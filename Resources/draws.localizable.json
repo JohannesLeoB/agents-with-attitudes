@@ -453,6 +453,10 @@
    "de": "Platzhalter einsetzen …",
    "en": "Insert placeholder …"
   },
+  "draws.menu.material": {
+   "de": "Als Material für …",
+   "en": "Use as material for …"
+  },
   "draws.menu.remove": {
    "de": "Entfernen",
    "en": "Remove"

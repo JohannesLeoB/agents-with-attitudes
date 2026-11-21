@@ -265,6 +265,9 @@ struct BoardCanvas: View {
             draws.selection = piece.id
             entries = [.row(MenuItem(id: "piece.label", label: appearance.text("draws.menu.label")) { write(spot) }),
                        .row(MenuItem(id: "piece.front", label: appearance.text("draws.menu.front")) { draws.raisePiece(piece.id) }),
+                       .row(MenuItem(id: "piece.material", label: appearance.text("draws.menu.material")) {
+                           _ = MenuPanel.shared.show(entries: materials(piece), anchor: .point(screen), window: NSApp.keyWindow, appearance: appearance)
+                       }),
                        .separator(id: "piece.shape"),
                        .row(MenuItem(id: "piece.turn", label: appearance.text("draws.menu.turn")) { draws.editPiece(piece.id) { $0.turn = ($0.turn + 90) % 360 } }),
                        .row(MenuItem(id: "piece.mirror", label: appearance.text("draws.board.mirror"), checked: piece.mirrored) {
@@ -278,6 +281,16 @@ struct BoardCanvas: View {
         }
         guard !entries.isEmpty else { return }
         _ = MenuPanel.shared.show(entries: entries, anchor: .point(screen), window: NSApp.keyWindow, appearance: appearance)
+    }
+
+    /// Hands a picture to the configurator: its caption becomes the material of the chosen part.
+    private func materials(_ piece: BoardPiece) -> [MenuEntry] {
+        let name = Format.join(piece.lines, separator: " ")
+        return MaterialPart.allCases.map { part in
+            .row(MenuItem(id: "material." + part.rawValue, label: appearance.text(part.key)) {
+                draws.choose(part, material: name.isEmpty ? nil : name)
+            })
+        }
     }
 
     /// Values a master field can carry, each added to the end of its text.

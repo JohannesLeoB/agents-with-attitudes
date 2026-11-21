@@ -16929,6 +16929,22 @@
         }
       }
     },
+    "draws.menu.material" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Material für …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use as material for …"
+          }
+        }
+      }
+    },
     "draws.menu.placeholder" : {
       "localizations" : {
         "de" : {
