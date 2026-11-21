@@ -94,7 +94,7 @@ struct AssistantMessage: View {
         }
         .padding(.vertical, user ? CGFloat(Tokens.Spacing.step8) : 0)
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(user ? appearance.color(surface.field) : Color.clear))
+        .plate(surface.field, shown: user)
     }
 
     @ViewBuilder

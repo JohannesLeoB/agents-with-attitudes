@@ -64,7 +64,7 @@ struct AssistantInput: View {
         .padding(.leading, CGFloat(Tokens.Spacing.step4))
         .padding(.trailing, CGFloat(Tokens.Spacing.step8))
         .frame(height: CGFloat(Tokens.Size.assistantFieldHeight))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(surface.field)))
+        .plate(surface.field)
         .opacity(off ? Tokens.Opacity.disabled : 1)
         .eventMonitor(.keyDown, active: focused && files) { sample in
             guard sample.event.modifierFlags.contains(.command), sample.event.charactersIgnoringModifiers == "v",

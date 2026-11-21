@@ -69,7 +69,7 @@ public struct ProseColumn: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(CGFloat(Tokens.Spacing.step8))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(field)))
+                .plate(field)
         case .rule:
             Rectangle().fill(appearance.color(ink.line)).frame(height: CGFloat(Tokens.Size.hairline))
         }
@@ -120,7 +120,7 @@ public struct ProseColumn: View {
         }
         .padding(CGFloat(Tokens.Spacing.step8))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(field)))
+        .plate(field)
     }
 
     private func cited(_ styled: AttributedString) -> AttributedString {

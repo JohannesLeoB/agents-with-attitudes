@@ -32,7 +32,7 @@ struct AssistantCard: View {
         .padding(.vertical, CGFloat(Tokens.Spacing.step8))
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(surface.field)))
+        .plate(surface.field)
     }
 }
 

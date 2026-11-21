@@ -114,7 +114,7 @@ struct DraftEditor: View {
             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Size.composeSheetMinHeight), alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(\.sheet)))
+            .plate(\.sheet)
             .environment(\.colorScheme, .light)
             .padding(CGFloat(Tokens.Spacing.step8))
     }
