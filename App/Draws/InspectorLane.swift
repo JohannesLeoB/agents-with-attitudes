@@ -9,7 +9,6 @@ struct InspectorLane: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let desk: DeskState
-    let sketch: SketchDesk
     @State private var fitAnchor = AnchorBox()
     @State private var scrolled = false
 
@@ -53,16 +52,20 @@ struct InspectorLane: View {
                     .typeStyle(Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
             } meta: {
-                Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, appearance))
-                    .monospacedDigit()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                if draws.editor == .configurator || draws.editor == .plan {
+                    Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, appearance))
+                        .monospacedDigit()
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
             } trailing: {
                 EmptyView()
             }
         } content: {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    stage
+                    if draws.editor == .configurator || draws.editor == .plan {
+                        stage
+                    }
                     switch draws.editor {
                     case .configurator:
                         zoneChoice
@@ -77,7 +80,7 @@ struct InspectorLane: View {
                             StylePanel(draws: draws)
                         }
                     case .draw:
-                        SketchPanel(draws: draws, desk: sketch)
+                        SketchPanel(draws: draws)
                     case .board:
                         if let master = draws.editedMaster {
                             MasterPanel(draws: draws, master: master)

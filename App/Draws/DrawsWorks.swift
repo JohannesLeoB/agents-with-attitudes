@@ -14,4 +14,8 @@ enum DrawsWorks {
         }
         return works
     }
+
+    static func masters() -> URL {
+        AppFolders.support.appending(path: "Draws", directoryHint: .isDirectory).appending(path: "Moodboard-Musterseiten.json")
+    }
 }

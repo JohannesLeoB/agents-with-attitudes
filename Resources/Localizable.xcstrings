@@ -13369,38 +13369,6 @@
         }
       }
     },
-    "draws.board.date" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datum"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date"
-          }
-        }
-      }
-    },
-    "draws.board.document" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dokument"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Document"
-          }
-        }
-      }
-    },
     "draws.board.field.client" : {
       "localizations" : {
         "de" : {
@@ -13742,13 +13710,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doppelklick aufs Feld schreibt den Text. Platzhalter: {room} {client} {heading} {topic} {date} {dateLong} {company} {year} {page} {footer} {number} {project}"
+            "value" : "Doppelklick schreibt den Text, Rechtsklick setzt Platzhalter ein, Pfeiltasten schieben (⇧ in Zehnern)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Double-click the field to write its text. Placeholders: {room} {client} {heading} {topic} {date} {dateLong} {company} {year} {page} {footer} {number} {project}"
+            "value" : "Double-click writes the text, right-click inserts placeholders, arrow keys move (⇧ by ten)."
           }
         }
       }
@@ -13849,22 +13817,6 @@
         }
       }
     },
-    "draws.board.master.unkept" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Draws-Vorlagen-Ordner gewählt (Einstellungen › Firma): Änderungen an Musterseiten bleiben nur bis zum Beenden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Draws templates folder chosen (Settings › Company): master changes last only until quit."
-          }
-        }
-      }
-    },
     "draws.board.master.upper" : {
       "localizations" : {
         "de" : {
@@ -13897,38 +13849,6 @@
         }
       }
     },
-    "draws.board.master.x" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Links (pt)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left (pt)"
-          }
-        }
-      }
-    },
-    "draws.board.master.y" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oben (pt)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top (pt)"
-          }
-        }
-      }
-    },
     "draws.board.masters" : {
       "localizations" : {
         "de" : {
@@ -13957,22 +13877,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mirror"
-          }
-        }
-      }
-    },
-    "draws.board.number" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projektnummer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project number"
           }
         }
       }
@@ -16105,38 +16009,6 @@
         }
       }
     },
-    "draws.layer.board.material" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Material"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Material"
-          }
-        }
-      }
-    },
-    "draws.layer.board.references" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Referenzen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "References"
-          }
-        }
-      }
-    },
     "draws.layer.configurator.base" : {
       "localizations" : {
         "de" : {
@@ -16357,38 +16229,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "View"
-          }
-        }
-      }
-    },
-    "draws.layer.render.geometry" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geometrie"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geometry"
-          }
-        }
-      }
-    },
-    "draws.layer.render.slots" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Material-Slots"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Material slots"
           }
         }
       }
@@ -17069,6 +16909,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Length …"
+          }
+        }
+      }
+    },
+    "draws.menu.placeholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platzhalter einsetzen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert placeholder …"
           }
         }
       }
@@ -18254,13 +18110,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einpassen"
+            "value" : "Maßstab · Klick passt ein (⌘0), Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fit"
+            "value" : "Scale · click fits (⌘0), zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
           }
         }
       }
@@ -18441,22 +18297,6 @@
         }
       }
     },
-    "draws.sketch.scale" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maßstab"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scale"
-          }
-        }
-      }
-    },
     "draws.sketch.scale.value" : {
       "localizations" : {
         "de" : {
@@ -18633,22 +18473,6 @@
         }
       }
     },
-    "draws.sketch.view" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ansicht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View"
-          }
-        }
-      }
-    },
     "draws.sketch.wall" : {
       "localizations" : {
         "de" : {
@@ -18661,38 +18485,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wall"
-          }
-        }
-      }
-    },
-    "draws.sketch.zoom.in" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergrößern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom in"
-          }
-        }
-      }
-    },
-    "draws.sketch.zoom.out" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verkleinern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom out"
           }
         }
       }

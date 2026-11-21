@@ -27,11 +27,14 @@ extension DrawsState {
         editingMaster.flatMap { id in boardSetup.masters.first { $0.id == id } }
     }
 
-    public var mastersKept: Bool { templatesFolder() != nil }
+    /// The company templates folder when chosen, else the app's own store.
+    var mastersURL: URL? {
+        templatesFolder()?.appendingPathComponent(Self.mastersFile) ?? mastersFallback
+    }
 
-    /// Reads the company's masters from the templates folder, if it holds any.
+    /// Reads the company's masters, if any were edited.
     public func loadMasters() {
-        guard let url = templatesFolder()?.appendingPathComponent(Self.mastersFile),
+        guard let url = mastersURL,
               let data = try? Data(contentsOf: url),
               let masters = try? JSONDecoder().decode([Master].self, from: data), !masters.isEmpty else { return }
         ownMasters = masters
@@ -79,12 +82,13 @@ extension DrawsState {
     }
 
     private func storeMasters() {
-        guard let folder = templatesFolder() else { return }
+        guard let url = mastersURL else { return }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         guard let data = try? encoder.encode(boardSetup.masters) else { return }
         do {
-            try data.write(to: folder.appendingPathComponent(Self.mastersFile), options: .atomic)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url, options: .atomic)
         } catch {
             failure = .plan("draws.failure.masters")
         }

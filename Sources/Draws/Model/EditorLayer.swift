@@ -52,9 +52,7 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
             [sketchTotals, sketchInstallation, sketchWalls, sketchNew, sketchNotes]
         case .configurator: [base, top, plinth]
         case .plan: [view, dimensions, legend, titleBlock, differences]
-        case .board: [EditorLayer(editor, "material", .apricot), EditorLayer(editor, "references", .rose)]
-        case .render: [EditorLayer(editor, "geometry", .ink), EditorLayer(editor, "slots", .apricot)]
-        case .files: []
+        case .board, .render, .files: []
         }
     }
 }

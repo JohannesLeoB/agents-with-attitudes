@@ -8,7 +8,6 @@ import SwiftUI
 struct SketchPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
-    let desk: SketchDesk
     @State private var lengthText = ""
     @State private var headingText = ""
     @State private var countText = ""
@@ -39,17 +38,6 @@ struct SketchPanel: View {
                     SegmentedControl(options: setup.lengthSteps.map { SegmentOption(id: $0, label: step($0, unit: "draws.sketch.number")) },
                                      selection: $draws.sketchSnap.lengthStep)
                         .fixedSize()
-                }
-            }
-            BlockHead(key: "draws.sketch.view")
-            FieldRow(label: appearance.text("draws.sketch.scale"), line: false) {
-                HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-                    Text(verbatim: appearance.format("draws.sketch.scale.value", Format.number(Int((PlanEngine.pointsPerMillimetre / desk.surface.scale).rounded()))))
-                        .designText(\.inkSecondary, Tokens.TextStyle.caption)
-                        .monospacedDigit()
-                    SymbolButton(help: appearance.string("draws.sketch.zoom.out"), glyph: .minus) { desk.zoom(by: 1 / Tokens.Scale.drawingButton) }
-                    SymbolButton(help: appearance.string("draws.sketch.zoom.in"), glyph: .plus) { desk.zoom(by: Tokens.Scale.drawingButton) }
-                    TextButton(label: appearance.text("draws.sketch.fit"), size: .compact) { desk.fit(SketchDesk.bounds(sketch, underlay: nil)) }
                 }
             }
             if let id = draws.selection, let stroke = sketch.strokes.first(where: { $0.id == id }) {

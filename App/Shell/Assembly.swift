@@ -202,6 +202,7 @@ final class Assembly {
         draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
         draws.company = { [settings] in settings.company[CompanyEntry.name.rawValue] ?? "" }
         draws.draftFolder = DrawsWorks.folder()
+        draws.mastersFallback = DrawsWorks.masters()
         draws.load()
         draws.refreshWorks()
         draws.findPictures = { text in

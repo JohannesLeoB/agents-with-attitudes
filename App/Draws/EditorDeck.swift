@@ -12,7 +12,7 @@ struct EditorDeck: View {
     var body: some View {
         let editor = draws.editor
         let main = EditorAction.main(of: editor)
-        CardDeck(entries: EditorKind.allCases.filter { $0 != editor }.map(entry), help: help, pick: pick) { named in
+        CardDeck(entries: EditorKind.allCases.filter { $0 != editor && $0 != .render }.map(entry), help: help, pick: pick) { named in
             DeckHead(glyph: main?.glyph ?? DrawsIcon.editor(editor), label: appearance.text(main?.key ?? editor.key),
                      meta: main == nil ? nil : appearance.string(editor.key), named: named) {
                 main?.run(draws)

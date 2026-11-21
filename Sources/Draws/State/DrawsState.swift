@@ -50,6 +50,8 @@ public final class DrawsState {
     @ObservationIgnored public var findPictures: @MainActor (String) -> [BoardFind] = { _ in [] }
     /// Folder in the app's own store that keeps work without a project, one file per work.
     @ObservationIgnored public var draftFolder: URL?
+    /// Where edited masters stay when no company templates folder is chosen.
+    @ObservationIgnored public var mastersFallback: URL?
     public internal(set) var draftName = ""
     public internal(set) var works: [DraftWork] = []
     /// Which shelf the files tab shows; empty shows all.

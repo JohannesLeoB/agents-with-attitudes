@@ -13,8 +13,6 @@ struct MasterPanel: View {
     @State private var heading = ""
     @State private var topic = ""
     @State private var size = ""
-    @State private var x = ""
-    @State private var y = ""
     @State private var width = ""
 
     private static let columns = [0, 1, 2, 3, 4]
@@ -22,9 +20,6 @@ struct MasterPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             BlockHead(key: "draws.board.master")
-            if !draws.mastersKept {
-                FieldRow(label: Text(verbatim: ""), sub: appearance.text("draws.board.master.unkept"), line: false) { EmptyView() }
-            }
             row("draws.board.master.name", $name) { text in draws.editMaster(master.id) { $0.name = text } }
             if master.id != draws.boardSetup.cover {
                 row("draws.board.field.heading", $heading) { text in draws.editMaster(master.id) { $0.heading = text } }
@@ -54,8 +49,6 @@ struct MasterPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             BlockHead(key: "draws.board.master.field")
             number("draws.board.master.size", $size) { value in draws.editField(field.id) { $0.size = value } }
-            number("draws.board.master.x", $x) { value in draws.editField(field.id) { $0.x = value } }
-            number("draws.board.master.y", $y) { value in draws.editField(field.id) { $0.y = value } }
             number("draws.board.master.width", $width) { value in draws.editField(field.id) { $0.width = value } }
             FieldRow(label: appearance.text("draws.board.master.align")) {
                 SegmentedControl(options: MasterField.Align.allCases.map { SegmentOption(id: $0, label: appearance.text("draws.board.master.align." + $0.rawValue)) },
@@ -74,8 +67,6 @@ struct MasterPanel: View {
         }
         .onChange(of: field, initial: true) { _, now in
             size = Format.number(Int(now.size.rounded()))
-            x = Format.number(Int(now.x.rounded()))
-            y = Format.number(Int(now.y.rounded()))
             width = Format.number(Int(now.width.rounded()))
         }
     }

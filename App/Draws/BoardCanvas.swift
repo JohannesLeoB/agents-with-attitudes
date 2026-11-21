@@ -97,6 +97,10 @@ struct BoardCanvas: View {
             }
             return .handled
         }
+        .onKeyPress(.leftArrow, phases: .down) { nudge($0, dx: -1, dy: 0) }
+        .onKeyPress(.rightArrow, phases: .down) { nudge($0, dx: 1, dy: 0) }
+        .onKeyPress(.upArrow, phases: .down) { nudge($0, dx: 0, dy: -1) }
+        .onKeyPress(.downArrow, phases: .down) { nudge($0, dx: 0, dy: 1) }
         .onKeyPress(.return) {
             guard let id = draws.selection, let spot = selectedSpot, spot.piece.id == id else { return .ignored }
             write(spot)
@@ -251,6 +255,9 @@ struct BoardCanvas: View {
             guard let field = fieldHit(point, scale: scale) else { return }
             draws.selection = field.id
             entries = [.row(MenuItem(id: "field.text", label: appearance.text("draws.menu.text")) { open(at: point, scale: scale) }),
+                       .row(MenuItem(id: "field.placeholder", label: appearance.text("draws.menu.placeholder")) {
+                           _ = MenuPanel.shared.show(entries: placeholders(field), anchor: .point(screen), window: NSApp.keyWindow, appearance: appearance)
+                       }),
                        .separator(id: "field.end"),
                        .row(MenuItem(id: "field.remove", label: appearance.text("draws.menu.remove")) { draws.removeField(field.id) })]
         } else if let spot = spots.reversed().first(where: { $0.frame.union($0.caption).contains(point) }) {
@@ -271,6 +278,32 @@ struct BoardCanvas: View {
         }
         guard !entries.isEmpty else { return }
         _ = MenuPanel.shared.show(entries: entries, anchor: .point(screen), window: NSApp.keyWindow, appearance: appearance)
+    }
+
+    /// Values a master field can carry, each added to the end of its text.
+    private func placeholders(_ field: MasterField) -> [MenuEntry] {
+        DrawsState.placeholderKeys.map { key in
+            .row(MenuItem(id: "placeholder." + key, label: appearance.text("draws.board.field." + key)) {
+                draws.editField(field.id) { $0.text = Format.join([$0.text, "{" + key + "}"], separator: " ") }
+            })
+        }
+    }
+
+    /// Arrow keys move the chosen field or collage picture by a point, with ⇧ by ten.
+    private func nudge(_ press: KeyPress, dx: Double, dy: Double) -> KeyPress.Result {
+        guard writing == nil, let id = draws.selection else { return .ignored }
+        let step = press.modifiers.contains(.shift) ? 10.0 : 1.0
+        if ownField(id) != nil {
+            draws.editField(id, key: "nudge") { $0.x += dx * step; $0.y += dy * step }
+            return .handled
+        }
+        guard let page = draws.shownPage, page.isCollage, page.pieces.contains(where: { $0.id == id }) else { return .ignored }
+        let area = draws.boardGeometry.content
+        draws.editPiece(id, key: "nudge") { piece in
+            piece.x = min(max(piece.x + dx * step / area.width, 0), 1)
+            piece.y = min(max(piece.y + dy * step / area.height, 0), 1)
+        }
+        return .handled
     }
 
     private func write(_ spot: BoardLayout.Spot) {

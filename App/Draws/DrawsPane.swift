@@ -60,7 +60,7 @@ struct DrawsPane: Pane {
         switch lane {
         case .leading: AnyView(EditorLane(draws: draws, folders: folders, desk: desk, drag: drag))
         case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, sketch: sketch, mail: mail, canMail: canMail))
-        case .trailing: AnyView(InspectorLane(draws: draws, desk: desk, sketch: sketch))
+        case .trailing: AnyView(InspectorLane(draws: draws, desk: desk))
         }
     }
 }

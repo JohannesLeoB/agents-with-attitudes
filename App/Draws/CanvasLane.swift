@@ -99,6 +99,11 @@ struct CanvasLane: View {
                         draws.tool = tool
                     })
                 }
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.sketch.fit"), glyph: .expand,
+                                              label: Text(verbatim: appearance.format("draws.sketch.scale.value",
+                                                                                      Format.number(Int((PlanEngine.pointsPerMillimetre / sketch.surface.scale).rounded()))))) {
+                    sketch.fit(SketchDesk.bounds(draws.sketch, underlay: nil))
+                })
             case .configurator, .plan:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.layers"), glyph: draws.editor.layers.contains(where: draws.isHidden) ? .eyeOff : .eye,
                                               anchor: layerAnchor) {

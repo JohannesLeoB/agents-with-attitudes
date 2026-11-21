@@ -4,36 +4,20 @@ import Design
 import Draws
 import SwiftUI
 
-/// Right lane of the moodboard: document lines, the shown page and the chosen picture.
+/// Right lane of the moodboard: the shown page and the chosen picture; text is written on the page itself.
 struct BoardPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
-    @State private var number = ""
 
     private static let columns = [0, 1, 2, 3, 4]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            document
             if let page = draws.shownPage {
                 pageBlock(page)
                 if let id = draws.selection, let piece = page.pieces.first(where: { $0.id == id }) {
                     pieceBlock(piece, collage: page.isCollage)
                 }
-            }
-        }
-        .onChange(of: draws.board.number, initial: true) { _, now in number = now }
-    }
-
-    private var document: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.board.document")
-            line("draws.board.number", $number) { text in draws.editBoard { $0.number = text } }
-            FieldRow(label: appearance.text("draws.board.date"), line: false) {
-                DatePicker(selection: Binding(get: { draws.board.date ?? Date() }, set: { date in draws.editBoard(key: "date") { $0.date = date } }),
-                           displayedComponents: .date) { EmptyView() }
-                    .labelsHidden()
-                    .datePickerStyle(.field)
             }
         }
     }
@@ -75,12 +59,6 @@ struct BoardPanel: View {
                 }
             }
             FieldRow(label: Text(verbatim: ""), sub: appearance.text("draws.board.picture.hint"), line: false) { EmptyView() }
-        }
-    }
-
-    private func line(_ key: String, _ text: Binding<String>, keep: @escaping (String) -> Void) -> some View {
-        FieldRow(label: appearance.text(key)) {
-            ValueField(text: text, labelKey: key) { keep(text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)) }
         }
     }
 }

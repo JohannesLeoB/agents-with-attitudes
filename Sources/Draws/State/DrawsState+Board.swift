@@ -126,7 +126,10 @@ extension DrawsState {
 
 extension DrawsState {
     /// Placeholders a person can write into directly on the page.
-    public static let writable = ["room", "client", "footer", "number", "heading", "topic"]
+    public static let writable = ["room", "client", "footer", "number", "heading", "topic", "date"]
+
+    /// Every value a master field can show, in the order a menu offers them.
+    public static let placeholderKeys = ["room", "client", "heading", "topic", "project", "number", "footer", "date", "dateLong", "company", "year", "page"]
 
     public func writableKeys(of field: MasterField) -> [String] {
         var keys: [String] = []
@@ -147,6 +150,7 @@ extension DrawsState {
         case "number": board.number
         case "heading": page?.heading ?? ""
         case "topic": page?.topic ?? ""
+        case "date": placeholders(for: page, company: "")["date"] ?? ""
         default: ""
         }
     }
@@ -159,6 +163,7 @@ extension DrawsState {
                 case "client": board.client = value
                 case "footer": board.footer = value
                 case "number": board.number = value
+                case "date": board.date = Self.day(value) ?? board.date
                 default: break
                 }
             }
@@ -166,5 +171,15 @@ extension DrawsState {
             if let heading = values["heading"] { board.pages[index].heading = heading }
             if let topic = values["topic"] { board.pages[index].topic = topic }
         }
+    }
+}
+
+extension DrawsState {
+    /// Reads a written date such as 24.02.2026 or 24.2.26; anything else leaves the date as it was.
+    static func day(_ text: String) -> Date? {
+        let parts = text.split { !$0.isNumber }.compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        let year = parts[2] < 100 ? 2000 + parts[2] : parts[2]
+        return Calendar.current.date(from: DateComponents(year: year, month: parts[1], day: parts[0]))
     }
 }

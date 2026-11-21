@@ -131,8 +131,17 @@ struct SketchCanvas: View {
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
+        .onKeyPress(characters: CharacterSet(charactersIn: "+=-0")) { press in
+            guard press.modifiers.contains(.command) else { return .ignored }
+            switch press.characters {
+            case "0": desk.fit(SketchDesk.bounds(draws.sketch, underlay: nil))
+            case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
+            default: desk.zoom(by: Tokens.Scale.drawingButton)
+            }
+            return .handled
+        }
         .onKeyPress(characters: .decimalDigits) { press in
-            guard chain != nil, editing == nil, calibrating == nil else { return .ignored }
+            guard chain != nil, editing == nil, calibrating == nil, press.modifiers.isEmpty else { return .ignored }
             typed += press.characters
             return .handled
         }
