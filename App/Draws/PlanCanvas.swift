@@ -18,13 +18,21 @@ struct PlanCanvas: View {
                 } else if let variant = draws.current, draws.setup.sheet.drawable {
                     let sheet = draws.setup.sheet
                     let unit = min((proxy.size.width - inset * 2) / sheet.width, (proxy.size.height - inset * 2) / sheet.height)
-                    PlanSheet(draws: draws, variant: variant, unit: max(unit, 0), date: Date(), printed: false, drag: drag)
+                    PlanSheet(draws: draws, variant: lifted(variant), unit: max(unit, 0), date: Date(), printed: false, drag: drag)
                 } else {
                     empty("draws.plan.noSheet")
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
+    }
+
+    private func lifted(_ variant: Variant) -> Variant {
+        var shown = variant
+        for index in shown.zones.indices {
+            if let lifted = drag.shown(zone: index, in: draws) { shown.zones[index] = lifted.zone }
+        }
+        return shown
     }
 
     private func empty(_ key: String) -> some View {

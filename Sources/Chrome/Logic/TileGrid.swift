@@ -7,6 +7,14 @@ public struct TileGrid: Equatable {
     public var itemHeight: CGFloat = 0
     public var count = 0
 
+    public init(width: CGFloat = 0, minimum: CGFloat = 0, spacing: CGFloat = 0, itemHeight: CGFloat = 0, count: Int = 0) {
+        self.width = width
+        self.minimum = minimum
+        self.spacing = spacing
+        self.itemHeight = itemHeight
+        self.count = count
+    }
+
     public var columns: Int {
         guard width > 0, minimum + spacing > 0 else { return 1 }
         return max(1, Int(((width + spacing) / (minimum + spacing)).rounded(.down)))

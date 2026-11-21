@@ -1,17 +1,11 @@
 import Chrome
 import Design
 import Draws
-import Stash
 import SwiftUI
 
 struct DrawsSpot: Hashable {
     let zone: Int
     let gap: Int
-}
-
-struct DrawsAim: Equatable {
-    let spot: DrawsSpot
-    let line: CGRect
 }
 
 enum DrawsLoad: Equatable {
@@ -24,24 +18,37 @@ enum DrawsLoad: Equatable {
         case .placed(_, _, _, let name): name
         }
     }
+
+    func source(in zone: Int) -> Int? {
+        guard case .placed(let from, let index, _, _) = self, from == zone else { return nil }
+        return index
+    }
 }
 
 struct DrawsLanding {
     let frame: CGRect
-    let aim: (CGPoint) -> DrawsAim?
+    let aim: (CGPoint) -> DrawsSpot?
+    let hole: () -> CGRect?
+}
+
+struct DrawsShown {
+    let zone: Zone
+    let hole: Int?
 }
 
 @MainActor
 @Observable
 final class DrawsDrag {
-    private(set) var phase: DragStage.Phase = .idle
+    private(set) var phase: DragPhase = .idle
     private(set) var load: DrawsLoad?
+    private(set) var front = false
     private(set) var choice: DragChoice<DrawsSpot> = .far
-    private(set) var aim: DrawsAim?
     private(set) var size: CGSize = .zero
     private(set) var place: CGPoint = .zero
     private(set) var scale: CGFloat = 1
     private(set) var fading = false
+    private(set) var landed: (zone: Int, index: Int)?
+    private(set) var homing = false
     var removed: String?
 
     @ObservationIgnored var appearance = Appearance(dark: false, still: false)
@@ -59,9 +66,28 @@ final class DrawsDrag {
         phase != .idle && self.load == load
     }
 
-    func lift(_ load: DrawsLoad, from frame: CGRect, pointer: CGPoint) -> Bool {
+    func shown(zone index: Int, in draws: DrawsState) -> DrawsShown? {
+        guard let load, draws.zones.indices.contains(index) else { return nil }
+        let committed = draws.zones[index]
+        let source = load.source(in: index).map { DrawsShown(zone: committed, hole: $0) }
+        switch phase {
+        case .idle:
+            return nil
+        case .settling:
+            if let landed { return landed.zone == index ? DrawsShown(zone: committed, hole: landed.index) : nil }
+            return homing ? source : nil
+        case .floating:
+            if let spot = choice.target, spot.zone == index, let result = Self.result(load, at: spot, in: draws) {
+                return DrawsShown(zone: result.zone, hole: result.index)
+            }
+            return source
+        }
+    }
+
+    func lift(_ load: DrawsLoad, from frame: CGRect, pointer: CGPoint, front: Bool = false) -> Bool {
         guard phase == .idle, !held else { return false }
         self.load = load
+        self.front = front
         self.pointer = pointer
         size = frame.size
         grab = CGSize(width: pointer.x - frame.minX, height: pointer.y - frame.minY)
@@ -70,7 +96,8 @@ final class DrawsDrag {
         scale = 1
         fading = false
         choice = .far
-        aim = nil
+        landed = nil
+        homing = false
         landing = nil
         phase = .floating
         serial += 1
@@ -87,30 +114,27 @@ final class DrawsDrag {
         self.pointer = pointer
         let frames = landings.map { (target: $0.key, frame: $0.value.frame) }
         landing = DragModel.target(under: pointer, among: frames, previous: landing, reach: .standard)
-        let next = landing.flatMap { landings[$0]?.aim(pointer) }
-        if next != aim {
-            withAnimation(animation(Tokens.Spring.near)) {
-                aim = next
-                choice = next.map { .target($0.spot) } ?? .far
-            }
-        }
+        let next: DragChoice<DrawsSpot> = landing.flatMap { landings[$0]?.aim(pointer) }.map { .target($0) } ?? .far
+        if next != choice { withAnimation(animation(Tokens.Spring.near)) { choice = next } }
         let origin = CGPoint(x: pointer.x - grab.width, y: pointer.y - grab.height)
         withAnimation(animation(Tokens.Spring.follow, paced: false)) { place = origin }
     }
 
     func drop(into draws: DrawsState) {
         guard phase == .floating, let load else { return }
+        let hole = landing.flatMap { landings[$0]?.hole() }
         switch (choice, load) {
-        case (.target(let spot), .cabinet(let cabinet)):
-            draws.place(cabinet, zone: spot.zone, at: spot.gap)
-            settle()
-        case (.target(let spot), .placed(let zone, let index, _, _)):
-            draws.transfer(zone: zone, at: index, to: spot.zone, gap: spot.gap)
-            settle()
+        case (.target(let spot), _):
+            let index = Self.result(load, at: spot, in: draws)?.index
+            switch load {
+            case .cabinet(let cabinet): draws.place(cabinet, zone: spot.zone, at: spot.gap)
+            case .placed(let zone, let position, _, _): draws.transfer(zone: zone, at: position, to: spot.zone, gap: spot.gap)
+            }
+            land(index.map { (zone: spot.zone, index: $0) }, in: hole)
         case (_, .placed(let zone, let index, _, let name)) where !canvas.contains(pointer):
             draws.remove(zone: zone, at: index)
             removed = name
-            settle()
+            vanish(in: nil)
         default:
             returnHome()
         }
@@ -126,27 +150,39 @@ final class DrawsDrag {
         held = false
     }
 
+    private static func result(_ load: DrawsLoad, at spot: DrawsSpot, in draws: DrawsState) -> (zone: Zone, index: Int)? {
+        switch load {
+        case .cabinet(let cabinet): draws.placing(cabinet, zone: spot.zone, at: spot.gap)
+        case .placed(let zone, let index, _, _): draws.transferring(zone: zone, at: index, to: spot.zone, gap: spot.gap)
+        }
+    }
+
     private func returnHome() {
         phase = .settling
-        withAnimation(animation(Tokens.Spring.near)) {
-            aim = nil
-            choice = .far
-        }
+        homing = true
+        withAnimation(animation(Tokens.Spring.near)) { choice = .far }
         finish(Tokens.Spring.drop) {
             place = home
             scale = 1
         }
     }
 
-    private func settle() {
+    private func land(_ spot: (zone: Int, index: Int)?, in hole: CGRect?) {
+        landed = spot
+        guard front, let hole, !hole.isNull else { return vanish(in: hole) }
         phase = .settling
-        let line = aim?.line
-        withAnimation(animation(Tokens.Spring.near)) {
-            aim = nil
-            choice = .far
-        }
         finish(Tokens.Spring.drop) {
-            if let line { place = CGPoint(x: line.midX - size.width / 2, y: line.midY - size.height / 2) }
+            place = hole.origin
+            size = hole.size
+            scale = 1
+        }
+    }
+
+    private func vanish(in hole: CGRect?) {
+        phase = .settling
+        let target = hole.flatMap { $0.isNull ? nil : $0 }
+        finish(Tokens.Spring.drop, fadeIn: true) {
+            if let target { place = CGPoint(x: target.midX - size.width / 2, y: target.midY - size.height / 2) }
             scale = CGFloat(Tokens.Scale.dragOverTarget)
             fading = true
         }
@@ -156,7 +192,8 @@ final class DrawsDrag {
         load = nil
         phase = .idle
         choice = .far
-        aim = nil
+        landed = nil
+        homing = false
         fading = false
         scale = 1
     }
@@ -165,7 +202,7 @@ final class DrawsDrag {
         paced ? appearance.spring(spring) : appearance.motion(.spring(spring))
     }
 
-    private func finish(_ spring: SpringMotion, _ change: () -> Void) {
+    private func finish(_ spring: SpringMotion, fadeIn: Bool = false, _ change: () -> Void) {
         let ticket = serial
         guard let motion = animation(spring) else {
             change()
@@ -173,7 +210,11 @@ final class DrawsDrag {
         }
         let landed = { [weak self] in
             guard let self, self.serial == ticket, self.phase == .settling else { return }
-            self.end()
+            if fadeIn {
+                withAnimation(self.animation(Tokens.Spring.near)) { self.end() }
+            } else {
+                self.end()
+            }
         }
         withAnimation(motion, completionCriteria: .logicallyComplete, change) { landed() }
         let paced = appearance.paced(spring)
@@ -186,43 +227,28 @@ final class DrawsDrag {
 }
 
 struct DrawsDragLayer: View {
-    @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let drag: DrawsDrag
-    @State private var origin: CGPoint = .zero
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear
-            if let aim = drag.aim {
-                Capsule()
-                    .fill(appearance.color(\.ink))
-                    .frame(width: CGFloat(Tokens.Size.dropLineWidth), height: aim.line.height)
-                    .offset(x: aim.line.midX - CGFloat(Tokens.Size.dropLineWidth) / 2 - origin.x, y: aim.line.minY - origin.y)
-                    .transition(.opacity)
-            }
-            if let load = drag.load {
-                DrawsDragImage(draws: draws, load: load)
-                    .frame(width: drag.size.width, height: drag.size.height)
-                    .shadowLayers(\.dragImage, shown: drag.phase == .floating)
-                    .scaleEffect(drag.scale)
-                    .opacity(drag.fading ? 0 : 1)
-                    .offset(x: drag.place.x - origin.x, y: drag.place.y - origin.y)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
+        DragLayer(size: drag.size, place: drag.place, scale: drag.scale, fading: drag.fading, floating: drag.phase == .floating,
+                  load: drag.load.map { DrawsDragImage(draws: draws, load: $0, front: drag.front) })
     }
 }
 
 struct DrawsDragImage: View {
+    @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let load: DrawsLoad
+    let front: Bool
 
     var body: some View {
-        PictureTile(figure: IsoFigure(faces: CabinetFigure.faces(figure)), title: Text(verbatim: load.name))
+        if front, case .placed(let zone, let index, _, let name) = load, draws.zones.indices.contains(zone) {
+            SegmentTile(face: DrawsText.face(draws.zones[zone], at: index, draws), label: Text(verbatim: name), help: Text(verbatim: name),
+                        selected: true) {}
+        } else {
+            PictureTile(figure: IsoFigure(faces: CabinetFigure.faces(figure)), title: Text(verbatim: load.name))
+        }
     }
 
     private var figure: [Face2D] {

@@ -6,9 +6,7 @@ import SwiftUI
 @MainActor
 @Observable
 public final class DragStage {
-    public enum Phase { case idle, floating, settling }
-
-    public private(set) var phase: Phase = .idle
+    public private(set) var phase: DragPhase = .idle
     public private(set) var item: Item?
     public private(set) var size: CGSize = .zero
     public private(set) var choice: DragChoice<DragTarget> = .far

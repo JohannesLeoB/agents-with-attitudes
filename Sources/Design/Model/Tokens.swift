@@ -169,7 +169,6 @@ public enum Tokens {
         public static let numberFieldWidth = 96.0
         public static let resizeHandleWidth = 8.0
         public static let snapDistance = 8.0
-        public static let dropLineHeight = 260.0
         public static let priceBandHeight = 8.0
         public static let agentPillHeight = 24.0
         public static let agentPillWidth = 56.0

@@ -3,6 +3,8 @@ import Core
 import Design
 import Foundation
 
+public enum DragPhase { case idle, floating, settling }
+
 public struct DragHit<State> {
     public let state: State
     public let index: Int
@@ -31,6 +33,14 @@ public struct DragReach: Equatable, Sendable {
     public var slotEnter: CGFloat
     public var slotExit: CGFloat
     public var stickiness: CGFloat
+
+    public init(targetEnter: CGFloat, targetExit: CGFloat, slotEnter: CGFloat, slotExit: CGFloat, stickiness: CGFloat) {
+        self.targetEnter = targetEnter
+        self.targetExit = targetExit
+        self.slotEnter = slotEnter
+        self.slotExit = slotExit
+        self.stickiness = stickiness
+    }
 
     public static let standard = DragReach(targetEnter: CGFloat(Tokens.Size.dropEnter), targetExit: CGFloat(Tokens.Size.dropExit),
                                     slotEnter: CGFloat(Tokens.Size.reorderReachEnter), slotExit: CGFloat(Tokens.Size.reorderReachExit),

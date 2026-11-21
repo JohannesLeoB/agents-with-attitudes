@@ -23,12 +23,7 @@ extension DrawsState {
     }
 
     public func moveSegment(from source: Int, to target: Int) {
-        reshape { pieces in
-            guard pieces.indices.contains(source), source != target else { return nil }
-            let destination = min(max(target, 0), pieces.count - 1)
-            pieces.insert(pieces.remove(at: source), at: destination)
-            return destination
-        }
+        reshape(Self.moving(from: source, to: target))
     }
 
     public func width(of cabinet: LibraryCabinet) -> Int {
@@ -54,11 +49,23 @@ extension DrawsState {
         guard let token = token(zone: source, at: position) else { return }
         remove(zone: source, at: position)
         selectZone(target)
-        reshape { pieces in
-            let at = min(max(gap, 0), pieces.count)
-            pieces.insert(Piece(token: token, fits: fits, override: override), at: at)
-            return at
+        reshape(Self.inserting(Piece(token: token, fits: fits, override: override), at: gap))
+    }
+
+    public func placing(_ cabinet: LibraryCabinet, zone index: Int, at gap: Int) -> (zone: Zone, index: Int)? {
+        guard zones.indices.contains(index), let piece = Self.piece(width: width(of: cabinet), code: cabinet.code) else { return nil }
+        return Self.reshaped(zones[index], Self.inserting(piece, at: gap))
+    }
+
+    public func transferring(zone source: Int, at position: Int, to target: Int, gap: Int) -> (zone: Zone, index: Int)? {
+        let zones = zones
+        guard zones.indices.contains(source), zones.indices.contains(target) else { return nil }
+        guard source != target else {
+            return Self.reshaped(zones[source], Self.moving(from: position, to: gap > position ? gap - 1 : gap)) ?? (zones[source], position)
         }
+        guard let token = token(zone: source, at: position) else { return nil }
+        let piece = Piece(token: token, fits: zones[source].compartments(at: position), override: zones[source].override(at: position))
+        return Self.reshaped(zones[target], Self.inserting(piece, at: gap))
     }
 
     public func token(zone index: Int, at position: Int) -> String? {
@@ -78,12 +85,8 @@ extension DrawsState {
     }
 
     public func insertSegment(width: Int, code: String, at index: Int, override: CabinetOverride = CabinetOverride()) {
-        guard width >= SegmentParser.segmentMinimum else { return }
-        reshape { pieces in
-            let target = min(max(index, 0), pieces.count)
-            pieces.insert(Piece(token: String(width) + CabinetWords.code(code), fits: [], override: override), at: target)
-            return target
-        }
+        guard let piece = Self.piece(width: width, code: code, override: override) else { return }
+        reshape(Self.inserting(piece, at: index))
     }
 
     public func insertCabinet(beside index: Int, after: Bool) {
@@ -118,17 +121,46 @@ extension DrawsState {
         var override: CabinetOverride
     }
 
-    private func reshape(_ edit: (inout [Piece]) -> Int?) {
-        guard let zone else { return }
+    private static func piece(width: Int, code: String, override: CabinetOverride = CabinetOverride()) -> Piece? {
+        width >= SegmentParser.segmentMinimum ? Piece(token: String(width) + CabinetWords.code(code), fits: [], override: override) : nil
+    }
+
+    private static func inserting(_ piece: Piece, at gap: Int) -> (inout [Piece]) -> Int? {
+        { pieces in
+            let at = min(max(gap, 0), pieces.count)
+            pieces.insert(piece, at: at)
+            return at
+        }
+    }
+
+    private static func moving(from source: Int, to target: Int) -> (inout [Piece]) -> Int? {
+        { pieces in
+            guard pieces.indices.contains(source), source != target else { return nil }
+            let destination = min(max(target, 0), pieces.count - 1)
+            pieces.insert(pieces.remove(at: source), at: destination)
+            return destination
+        }
+    }
+
+    private static func reshaped(_ zone: Zone, _ edit: (inout [Piece]) -> Int?) -> (zone: Zone, index: Int)? {
         let parts = SegmentParser.groups(zone.segments)
         var pieces = parts.groups.enumerated().map { Piece(token: $1, fits: zone.compartments(at: $0), override: zone.override(at: $0)) }
-        guard let chosen = edit(&pieces) else { return }
+        guard let chosen = edit(&pieces) else { return nil }
+        var next = zone
+        next.segments = SegmentParser.joined(lead: parts.lead, groups: pieces.map(\.token))
+        next.compartments = Zone.trimmed(pieces.map(\.fits)) { $0.isEmpty }
+        next.overrides = Zone.trimmed(pieces.map(\.override)) { $0.isEmpty }
+        return (next, chosen)
+    }
+
+    private func reshape(_ edit: (inout [Piece]) -> Int?) {
+        guard let zone, let result = Self.reshaped(zone, edit) else { return }
         changeZone {
-            $0.segments = SegmentParser.joined(lead: parts.lead, groups: pieces.map(\.token))
-            $0.compartments = Zone.trimmed(pieces.map(\.fits)) { $0.isEmpty }
-            $0.overrides = Zone.trimmed(pieces.map(\.override)) { $0.isEmpty }
+            $0.segments = result.zone.segments
+            $0.compartments = result.zone.compartments
+            $0.overrides = result.zone.overrides
         }
-        selectSegment(chosen)
+        selectSegment(result.index)
     }
 
     public var override: CabinetOverride { zone?.override(at: selectedSegment) ?? CabinetOverride() }
