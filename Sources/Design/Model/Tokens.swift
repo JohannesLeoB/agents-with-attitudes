@@ -510,6 +510,7 @@ public enum Tokens {
         public static let drawingZoomStep = 0.01
         public static let angleCatch = 0.34
         public static let windowOpen = 0.9
+        public static let pictureAspect = 0.75
         public static let tempoBrisk = 0.75
         public static let segmentSinkWidth = 0.6
         public static let segmentDrawerHandle = 0.36

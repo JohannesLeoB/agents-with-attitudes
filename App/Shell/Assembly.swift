@@ -200,6 +200,7 @@ final class Assembly {
         draws.templatesFolder = { [settings] in settings.drawsTemplates.isEmpty ? nil : URL(fileURLWithPath: settings.drawsTemplates, isDirectory: true) }
         draws.recentProjectIDs = { [settings] in settings.drawsRecent }
         draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
+        draws.company = { [settings] in settings.company[CompanyEntry.name.rawValue] ?? "" }
         let words = draws.setup.words
         let packLibrary = PlanEngine.packLibrary(draws.packs.kitchen)
         draws.library = { [stash] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) }

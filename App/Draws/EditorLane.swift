@@ -28,6 +28,8 @@ struct EditorLane: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if shelved {
                         CabinetLibrary(draws: draws, drag: drag, query: searching ? query : "")
+                    } else if draws.editor == .board {
+                        BoardPages(draws: draws)
                     } else {
                         LayerList(draws: draws, headed: draws.editor.live)
                     }

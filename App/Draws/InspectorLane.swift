@@ -78,7 +78,9 @@ struct InspectorLane: View {
                         }
                     case .draw:
                         SketchPanel(draws: draws, desk: sketch)
-                    case .board, .render:
+                    case .board:
+                        BoardPanel(draws: draws)
+                    case .render:
                         EmptyView()
                     }
                     if let filed = draws.filedNote {

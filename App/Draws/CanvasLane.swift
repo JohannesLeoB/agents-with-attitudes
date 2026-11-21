@@ -24,6 +24,7 @@ struct CanvasLane: View {
     @State private var layerAnchor = AnchorBox()
     @State private var notProject = false
     @State private var scrolled = false
+    @State private var pictures = BoardImages()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,11 +47,19 @@ struct CanvasLane: View {
         }
     }
 
+    private var signature: String {
+        let company = draws.company().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !company.isEmpty else { return "" }
+        return appearance.format("draws.board.signature", company, String(Calendar.current.component(.year, from: draws.board.date ?? Date())))
+    }
+
     private var canvas: some View {
         VStack(spacing: 0) {
             Group {
                 if draws.editor == .draw {
                     SketchCanvas(draws: draws, desk: sketch)
+                } else if draws.editor == .board {
+                    BoardCanvas(draws: draws, images: pictures, signature: signature)
                 } else {
                     DotCanvas {
                         switch draws.editor {

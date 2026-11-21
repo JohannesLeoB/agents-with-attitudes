@@ -277,7 +277,7 @@ extension DrawsState {
         keep(url) { [weak self] stored in self?.change { $0.sketch.underlay = SketchUnderlay(path: stored) } }
     }
 
-    private func keep(_ url: URL, then use: @escaping @MainActor (String) -> Void) {
+    func keep(_ url: URL, then use: @escaping @MainActor (String) -> Void) {
         if let inside = relative(url) { return use(inside) }
         guard let project, let port = port() else { return use(url.standardizedFileURL.path) }
         Task { [weak self] in

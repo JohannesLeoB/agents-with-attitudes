@@ -1241,6 +1241,130 @@
    "de": "{1}°",
    "en": "{1}°"
   },
+  "draws.board.pages": {
+   "de": "Seiten",
+   "en": "Pages"
+  },
+  "draws.board.cover": {
+   "de": "Titelblatt",
+   "en": "Title page"
+  },
+  "draws.board.add.collage": {
+   "de": "+ Collage",
+   "en": "+ Collage"
+  },
+  "draws.board.add.grid": {
+   "de": "+ Raster",
+   "en": "+ Grid"
+  },
+  "draws.board.add.file": {
+   "de": "Bild von Datei …",
+   "en": "Picture from file …"
+  },
+  "draws.board.page.up": {
+   "de": "Seite nach vorn",
+   "en": "Move page up"
+  },
+  "draws.board.page.down": {
+   "de": "Seite nach hinten",
+   "en": "Move page down"
+  },
+  "draws.board.page.remove": {
+   "de": "Seite entfernen",
+   "en": "Remove page"
+  },
+  "draws.board.hint": {
+   "de": "Bilder hierher ziehen oder links „Bild von Datei …“ wählen. Ziehen verschiebt, die Ecke unten rechts ändert die Größe, ⌥ und Ziehen verschiebt den Anschnitt.",
+   "en": "Drop pictures here or choose “Picture from file …” on the left. Drag moves, the lower right corner resizes, ⌥ and drag moves the crop."
+  },
+  "draws.board.document": {
+   "de": "Dokument",
+   "en": "Document"
+  },
+  "draws.board.room": {
+   "de": "Raum (Zeile 1)",
+   "en": "Room (line 1)"
+  },
+  "draws.board.client": {
+   "de": "Kunde (Zeile 2)",
+   "en": "Client (line 2)"
+  },
+  "draws.board.footer": {
+   "de": "Fußzeilen-Code",
+   "en": "Footer code"
+  },
+  "draws.board.number": {
+   "de": "Projektnummer",
+   "en": "Project number"
+  },
+  "draws.board.date": {
+   "de": "Datum",
+   "en": "Date"
+  },
+  "draws.board.page": {
+   "de": "Seite {1}",
+   "en": "Page {1}"
+  },
+  "draws.board.heading": {
+   "de": "Rubrik (Zeile 1)",
+   "en": "Heading (line 1)"
+  },
+  "draws.board.topic": {
+   "de": "Unterthema (Zeile 2)",
+   "en": "Topic (line 2)"
+  },
+  "draws.board.arrangement": {
+   "de": "Anordnung",
+   "en": "Arrangement"
+  },
+  "draws.board.collage": {
+   "de": "Collage",
+   "en": "Collage"
+  },
+  "draws.board.grid": {
+   "de": "{1}",
+   "en": "{1}"
+  },
+  "draws.board.picture": {
+   "de": "Bild",
+   "en": "Picture"
+  },
+  "draws.board.line.use": {
+   "de": "Verwendung",
+   "en": "Use"
+  },
+  "draws.board.line.product": {
+   "de": "Hersteller/Produkt",
+   "en": "Maker/product"
+  },
+  "draws.board.line.material": {
+   "de": "Material/Farbe",
+   "en": "Material/colour"
+  },
+  "draws.board.outline": {
+   "de": "Feine Rahmenlinie",
+   "en": "Fine outline"
+  },
+  "draws.board.follow": {
+   "de": "Höhe folgt dem Bild",
+   "en": "Height follows picture"
+  },
+  "draws.board.turn": {
+   "de": "Drehen",
+   "en": "Turn"
+  },
+  "draws.board.mirror": {
+   "de": "Spiegeln",
+   "en": "Mirror"
+  },
+  "draws.board.crop.hint": {
+   "de": "⌥ und Ziehen im Bild verschiebt den Anschnitt",
+   "en": "⌥ and drag in the picture moves the crop"
+  },
+  "draws.board.signature": {
+   "de": "{1} {2}",
+   "en": "{1} {2}"
+  },
   "draws.sketch.symbols": {
    "de": "Planzeichen",
    "en": "Plan symbols"

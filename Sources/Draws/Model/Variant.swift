@@ -19,9 +19,11 @@ public struct Variant: Codable, Identifiable, Hashable, Sendable {
     public var plinthLikeFront: Bool
     public var room: Room
     public var sketch: Sketch
+    public var board: Board
 
     public init(id: String = UUID().uuidString, letter: String, stage: Stage = .planning, zones: [Zone] = [],
-                materials: [String: String] = [:], plinthLikeFront: Bool = true, room: Room = Room(), sketch: Sketch = Sketch()) {
+                materials: [String: String] = [:], plinthLikeFront: Bool = true, room: Room = Room(), sketch: Sketch = Sketch(),
+                board: Board = Board()) {
         self.id = id
         self.letter = letter
         self.stage = stage
@@ -30,6 +32,7 @@ public struct Variant: Codable, Identifiable, Hashable, Sendable {
         self.plinthLikeFront = plinthLikeFront
         self.room = room
         self.sketch = sketch
+        self.board = board
     }
 
     public init(from decoder: any Decoder) throws {
@@ -44,6 +47,7 @@ public struct Variant: Codable, Identifiable, Hashable, Sendable {
         plinthLikeFront = try values.decodeIfPresent(Bool.self, forKey: .plinthLikeFront) ?? true
         room = try values.decodeIfPresent(Room.self, forKey: .room) ?? Room()
         sketch = try values.decodeIfPresent(Sketch.self, forKey: .sketch) ?? Sketch()
+        board = try values.decodeIfPresent(Board.self, forKey: .board) ?? Board()
     }
 
     private enum EarlierKeys: String, CodingKey {
@@ -61,6 +65,6 @@ public struct Variant: Codable, Identifiable, Hashable, Sendable {
 
     public func copy(as letter: String) -> Variant {
         Variant(letter: letter, stage: stage, zones: zones.map { $0.duplicate() }, materials: materials,
-                plinthLikeFront: plinthLikeFront, room: room, sketch: sketch)
+                plinthLikeFront: plinthLikeFront, room: room, sketch: sketch, board: board)
     }
 }

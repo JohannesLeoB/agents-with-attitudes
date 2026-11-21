@@ -12,6 +12,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case select, line, measure, calibrate, symbol, text
     case copy, retry, thumbUp, thumbDown, previous, next
     case cpu, bolt, lightbulb, tools, drop, box, checkCircle, plusMinus, question, belowLine, hammer, cart, sync, openLink, basket, swap
+    case up, down, turn, mirror
 
     var data: String {
         switch self {
@@ -109,6 +110,10 @@ public enum Icon: String, CaseIterable, Sendable {
         case .openLink: "M9.5 2.5h4v4M13.5 2.5L8 8M12 9.5v3h-9v-9h3"
         case .basket: "M2.5 6.5h11l-1.2 6.5H3.7ZM5.5 6.5L8 2.5l2.5 4M6.5 9v2.5M9.5 9v2.5"
         case .swap: "M3 5.5h10M10.5 3L13 5.5 10.5 8M13 10.5H3M5.5 8L3 10.5 5.5 13"
+        case .up: "M4 10l4-4 4 4"
+        case .down: "M4 6l4 4 4-4"
+        case .turn: "M12.5 8a4.5 4.5 0 1 1-1.3-3.2M12.5 2.5V5H10"
+        case .mirror: "M8 2v12M6 4.5L2.5 11.5H6ZM10 4.5l3.5 7H10Z"
         }
     }
 

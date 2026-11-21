@@ -18,6 +18,7 @@ public final class DrawsState {
     public var sketchSnap = SketchSnapping()
     public var selection: String?
     public var symbol: String?
+    public var boardPage: String?
     public var underlay = true
     public var comparing = false
     public private(set) var compareID: String?
@@ -43,6 +44,7 @@ public final class DrawsState {
     @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
     @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
     @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
+    @ObservationIgnored public var company: @MainActor () -> String = { "" }
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var lastEdit: String?
@@ -483,7 +485,7 @@ public final class DrawsState {
         }
     }
 
-    private func fetch(_ path: String, _ done: @escaping @MainActor (Data?) -> Void) -> Task<Void, Never> {
+    func fetch(_ path: String, _ done: @escaping @MainActor (Data?) -> Void) -> Task<Void, Never> {
         let project = project
         let port = port()
         return Task {

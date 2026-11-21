@@ -9,10 +9,11 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
     public var sheet: SheetTemplate
     public var fileName: String
     public var sketch: SketchSetup
+    public var board: BoardSetup
 
     public init(name: String = "", widths: [Int] = [], materials: [MaterialOption] = [],
                 look: Look = Look(), words: CabinetWords = CabinetWords(), sheet: SheetTemplate = SheetTemplate(), fileName: String = "",
-                sketch: SketchSetup = SketchSetup()) {
+                sketch: SketchSetup = SketchSetup(), board: BoardSetup = BoardSetup()) {
         self.name = name
         self.widths = widths
         self.materials = materials
@@ -21,10 +22,11 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
         self.sheet = sheet
         self.fileName = fileName
         self.sketch = sketch
+        self.board = board
     }
 
     enum CodingKeys: String, CodingKey {
-        case name, widths, materials, look, words, sheet, fileName, sketch
+        case name, widths, materials, look, words, sheet, fileName, sketch, board
     }
 
     public init(from decoder: any Decoder) throws {
@@ -37,6 +39,7 @@ public struct DrawingSetup: Decodable, Equatable, Sendable {
         sheet = try values.decodeIfPresent(SheetTemplate.self, forKey: .sheet) ?? SheetTemplate()
         fileName = try values.decodeIfPresent(String.self, forKey: .fileName) ?? ""
         sketch = try values.decodeIfPresent(SketchSetup.self, forKey: .sketch) ?? SketchSetup()
+        board = try values.decodeIfPresent(BoardSetup.self, forKey: .board) ?? BoardSetup()
     }
 
     public static let empty = DrawingSetup()
