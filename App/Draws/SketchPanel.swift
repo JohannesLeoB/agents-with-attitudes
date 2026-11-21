@@ -19,9 +19,6 @@ struct SketchPanel: View {
         let sketch = draws.sketch
         let setup = draws.setup.sketch
         VStack(alignment: .leading, spacing: 0) {
-            if draws.tool == .symbol, !setup.symbols.isEmpty {
-                library(setup)
-            }
             BlockHead(key: "draws.sketch.snap")
             FieldRow(label: appearance.text("draws.sketch.snap.ends")) {
                 ToggleSwitch(isOn: $draws.sketchSnap.endpoints, labelKey: "draws.sketch.snap.ends")
@@ -50,27 +47,6 @@ struct SketchPanel: View {
 
     private func step(_ value: Double, unit: String) -> Text {
         value == 0 ? appearance.text("draws.sketch.off") : Text(verbatim: appearance.format(unit, Format.number(Int(value))))
-    }
-
-    @ViewBuilder
-    private func library(_ setup: SketchSetup) -> some View {
-        let chosen = draws.symbol ?? setup.symbols.first?.id
-        let columns = [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.symbolTileMinWidth)), spacing: CGFloat(Tokens.Spacing.step4))]
-        BlockHead(key: "draws.sketch.symbols")
-        ForEach(setup.groups, id: \.self) { group in
-            if !group.isEmpty {
-                Text(verbatim: group)
-                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    .padding(.top, CGFloat(Tokens.Spacing.step8))
-            }
-            LazyVGrid(columns: columns, spacing: CGFloat(Tokens.Spacing.step4)) {
-                ForEach(setup.symbols.filter { $0.group == group }) { symbol in
-                    SymbolTile(path: IconPath(data: symbol.path), title: Text(verbatim: symbol.name), selected: symbol.id == chosen) {
-                        draws.symbol = symbol.id
-                    }
-                }
-            }
-        }
     }
 
     @ViewBuilder

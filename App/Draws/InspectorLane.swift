@@ -66,6 +66,7 @@ struct InspectorLane: View {
                     if draws.editor == .configurator || draws.editor == .plan {
                         stage
                     }
+                    LayerBlock(draws: draws)
                     switch draws.editor {
                     case .configurator:
                         zoneChoice

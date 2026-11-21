@@ -654,8 +654,8 @@
    "en": "Stage"
   },
   "draws.compile": {
-   "de": "Kompilieren",
-   "en": "Compile"
+   "de": "Ausgeben",
+   "en": "Output"
   },
   "draws.compile.pdf": {
    "de": "Plansatz als PDF",
@@ -916,6 +916,14 @@
   "draws.library.none": {
    "de": "Kein Korpus passt zur Suche",
    "en": "No cabinet matches the search"
+  },
+  "draws.symbols.search": {
+   "de": "Planzeichen suchen",
+   "en": "Search plan symbols"
+  },
+  "draws.symbols.search.prompt": {
+   "de": "Name oder Gruppe",
+   "en": "Name or group"
   },
   "draws.library.search": {
    "de": "Korpus suchen",
@@ -1524,10 +1532,6 @@
   "draws.board.signature": {
    "de": "{1} {2}",
    "en": "{1} {2}"
-  },
-  "draws.sketch.symbols": {
-   "de": "Planzeichen",
-   "en": "Plan symbols"
   },
   "draws.sketch.pin": {
    "de": "Notiz",

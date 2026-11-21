@@ -14374,13 +14374,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kompilieren"
+            "value" : "Ausgeben"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compile"
+            "value" : "Output"
           }
         }
       }
@@ -18393,22 +18393,6 @@
         }
       }
     },
-    "draws.sketch.symbols" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planzeichen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan symbols"
-          }
-        }
-      }
-    },
     "draws.sketch.underlay" : {
       "localizations" : {
         "de" : {
@@ -19101,6 +19085,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Σ {1} mm"
+          }
+        }
+      }
+    },
+    "draws.symbols.search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planzeichen suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search plan symbols"
+          }
+        }
+      }
+    },
+    "draws.symbols.search.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name oder Gruppe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name or group"
           }
         }
       }

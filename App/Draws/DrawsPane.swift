@@ -91,12 +91,7 @@ struct DrawsRail: View {
                              selected: index == draws.selectedZone) { draws.selectZone(index) }
                 }
             case .plan, .draw, .board, .render, .files:
-                return draws.editor.layers.map { layer in
-                    let visible = !draws.isHidden(layer)
-                    return RailMark(id: layer.id, face: .icon(visible ? .eye : .eyeOff), help: appearance.text(layer.key), selected: false) {
-                        draws.toggle(layer)
-                    }
-                }
+                return []
             }
         case .center:
             return draws.variants.map { variant in
@@ -111,7 +106,12 @@ struct DrawsRail: View {
             let name = DrawsText.variant(variant.letter, appearance)
             return [RailMark(id: "card." + variant.id, face: .text(variant.letter), help: Text(verbatim: name), selected: false) {
                 desk.unfold(.trailing)
-            }]
+            }] + draws.editor.layers.map { layer in
+                let visible = !draws.isHidden(layer)
+                return RailMark(id: layer.id, face: .icon(visible ? .eye : .eyeOff), help: appearance.text(layer.key), selected: false) {
+                    draws.toggle(layer)
+                }
+            }
         }
     }
 

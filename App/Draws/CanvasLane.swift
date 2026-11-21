@@ -21,7 +21,6 @@ struct CanvasLane: View {
     @State private var variantAnchor = AnchorBox()
     @State private var layoutAnchor = AnchorBox()
     @State private var underlayAnchor = AnchorBox()
-    @State private var layerAnchor = AnchorBox()
     @State private var notProject = false
     @State private var scrolled = false
     @State private var pictures = BoardImages()
@@ -105,10 +104,6 @@ struct CanvasLane: View {
                     sketch.fit(SketchDesk.bounds(draws.sketch, underlay: nil))
                 })
             case .configurator, .plan:
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.layers"), glyph: draws.editor.layers.contains(where: draws.isHidden) ? .eyeOff : .eye,
-                                              anchor: layerAnchor) {
-                    layerAnchor.showMenu(layerEntries)
-                })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
                     compileAnchor.showMenu(compileEntries)
                 })
@@ -171,12 +166,6 @@ struct CanvasLane: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         draws.underlay = true
         draws.useUnderlay(url)
-    }
-
-    private var layerEntries: [MenuEntry] {
-        return draws.editor.layers.map { layer in
-            .row(MenuItem(id: layer.id, label: appearance.text(layer.key), checked: !draws.isHidden(layer)) { draws.toggle(layer) })
-        }
     }
 
     private func layoutKey(_ id: String?) -> String {
