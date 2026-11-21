@@ -48,6 +48,8 @@ public final class DrawsState {
     @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
     @ObservationIgnored public var company: @MainActor () -> String = { "" }
     @ObservationIgnored public var findPictures: @MainActor (String) -> [BoardFind] = { _ in [] }
+    /// Where work without a project is kept in the app's own store, so it survives quitting.
+    @ObservationIgnored public var draftFile: URL?
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var lastEdit: String?
@@ -208,9 +210,9 @@ public final class DrawsState {
         pictured = nil
         underlaid = nil
         guard let project, let port = port() else {
-            let first = Variant(letter: VariantEngine.nextLetter(taken: []))
-            variants = [first]
-            currentID = first.id
+            let kept = draftFile.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([Variant].self, from: $0) } ?? []
+            variants = kept.isEmpty ? [Variant(letter: VariantEngine.nextLetter(taken: []))] : VariantEngine.sorted(kept)
+            currentID = variants.last?.id
             picture()
             return
         }
@@ -461,6 +463,25 @@ public final class DrawsState {
         }
     }
 
+    /// Writes all variants of the work without a project to the app's own store.
+    private func keepDraft() {
+        guard let draftFile, let data = try? JSONEncoder().encode(variants) else { return }
+        let previous = writing[""]
+        writing[""] = Task { [weak self] in
+            await previous?.value
+            let written = await Task.detached {
+                do {
+                    try FileManager.default.createDirectory(at: draftFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try data.write(to: draftFile, options: .atomic)
+                    return true
+                } catch {
+                    return false
+                }
+            }.value
+            if !written { self?.failure = .variantUnwritable }
+        }
+    }
+
     func picture() {
         let path = current?.room.photo ?? ""
         if path != pictured {
@@ -510,7 +531,7 @@ public final class DrawsState {
     }
 
     private func store(_ variant: Variant) {
-        guard projectID != nil else { return }
+        guard projectID != nil else { return keepDraft() }
         guard let project, let port = port() else {
             failure = .folder(.noRoot)
             return

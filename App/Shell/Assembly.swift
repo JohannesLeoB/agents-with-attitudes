@@ -201,6 +201,8 @@ final class Assembly {
         draws.recentProjectIDs = { [settings] in settings.drawsRecent }
         draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
         draws.company = { [settings] in settings.company[CompanyEntry.name.rawValue] ?? "" }
+        draws.draftFile = AppFolders.support.appending(path: "Draws", directoryHint: .isDirectory).appending(path: "ohne-projekt.json")
+        draws.load()
         draws.findPictures = { text in
             guard let shelf = DatasetShelf.active else { return [] }
             let found = shelf.datasets.filter { $0.folder != nil }.flatMap { shelf.media(of: $0.id)?.find(text, limit: .max) ?? [] }
