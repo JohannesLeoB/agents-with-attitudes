@@ -1457,6 +1457,18 @@
    "de": "Als PDF ausgeben (ins Projekt, sonst sichern)",
    "en": "Output as PDF (into the project, else save)"
   },
+  "draws.price": {
+   "de": "Schätzpreis netto",
+   "en": "Estimated net price"
+  },
+  "draws.price.guess": {
+   "de": "geschätzt",
+   "en": "estimated"
+  },
+  "draws.price.value": {
+   "de": "{1} €",
+   "en": "€{1}"
+  },
   "draws.board.pages": {
    "de": "Seiten",
    "en": "Pages"

@@ -218,6 +218,11 @@ struct ToolShelf {
         return [catalog, stock].compactMap { $0 }
     }
 
+    /// The estimator Draws asks for its live price range, fed from the same catalog as the assistant's estimates.
+    func priceEngine(articles: ArticleStore?) -> EstimateEngine {
+        estimateEngine(connector("airtable", .catalog), articles: articles)
+    }
+
     private func estimateEngine(_ airtable: Connector?, articles: ArticleStore?) -> EstimateEngine {
         let client = airtableClient(airtable)
         let learned = LearnedAnchorStore(store: learning)

@@ -69,6 +69,7 @@ struct InspectorLane: View {
                     LayerBlock(draws: draws)
                     switch draws.editor {
                     case .configurator:
+                        PriceBlock(draws: draws)
                         zoneChoice
                         SegmentPanel(draws: draws)
                         MaterialList(draws: draws)

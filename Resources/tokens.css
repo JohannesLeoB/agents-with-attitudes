@@ -394,6 +394,7 @@
     --motion-duration-menuHoverDelay: 160ms;
     --motion-duration-toast: 1800ms;
     --motion-duration-searchFocusDelay: 40ms;
+    --motion-duration-priceSettle: 600ms;
     --motion-duration-confirmDoneDelay: 900ms;
     --motion-duration-toastUndo: 4000ms;
     --motion-duration-scrollLineIn: 320ms;

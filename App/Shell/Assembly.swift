@@ -241,6 +241,7 @@ final class Assembly {
         self.articles = articles
         let groups = shelf.groups(articles: articles)
         toolCounts.count(groups)
+        DrawsPrice.wire(draws, engine: shelf.priceEngine(articles: articles))
         let conversationEngine = ConversationEngine(
             messages: conversationStore, provider: seed.provider ?? claude, registry: shelf.registry(groups), text: text,
             summaries: SummaryStore(database: database, userID: person.id), log: ConnectorLogStore(database: database),
@@ -263,6 +264,7 @@ final class Assembly {
 
     func reshelve() {
         articles = shelf.articles()
+        DrawsPrice.wire(draws, engine: shelf.priceEngine(articles: articles))
         let groups = shelf.groups(articles: articles)
         toolCounts.count(groups)
         conversationEngine.update(registry: shelf.registry(groups))

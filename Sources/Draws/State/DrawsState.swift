@@ -48,6 +48,8 @@ public final class DrawsState {
     @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
     @ObservationIgnored public var company: @MainActor () -> String = { "" }
     @ObservationIgnored public var findPictures: @MainActor (String) -> [BoardFind] = { _ in [] }
+    /// Asks the estimator for a price of a written-out kitchen and its cabinet count, without recording anything.
+    @ObservationIgnored public var guessPrice: @MainActor (String, Int) async -> PriceGuess? = { _, _ in nil }
     /// Folder in the app's own store that keeps work without a project, one file per work.
     @ObservationIgnored public var draftFolder: URL?
     /// Where edited masters stay when no company templates folder is chosen.

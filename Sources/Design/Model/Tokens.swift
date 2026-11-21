@@ -307,6 +307,7 @@ public enum Tokens {
         public static let menuHoverDelay = 0.16
         public static let toast = 1.8
         public static let searchFocusDelay = 0.04
+        public static let priceSettle = 0.6
         public static let confirmDoneDelay = 0.9
         public static let toastUndo = 4.0
         public static let scrollLineIn = 0.32

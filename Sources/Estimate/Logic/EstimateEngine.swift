@@ -43,12 +43,24 @@ public actor EstimateEngine: EstimatePort {
     }
 
     public func estimate(projectID: String?, text: String, override: EstimateOverride = EstimateOverride()) async throws -> CostEstimate {
+        try await run(projectID: projectID, text: text, override: override, keep: true)
+    }
+
+    /// The same estimate without writing a session to the learning ledger, for a price that follows the drawing as it changes.
+    public func preview(projectID: String?, text: String, override: EstimateOverride = EstimateOverride()) async throws -> CostEstimate {
+        try await run(projectID: projectID, text: text, override: override, keep: false)
+    }
+
+    static let previewID = "preview"
+
+    private func run(projectID: String?, text: String, override: EstimateOverride, keep: Bool) async throws -> CostEstimate {
         let request = parser.parse(text)
         if Self.isKitchen(request) || override.cabinetCount != nil {
-            return try await estimateKitchen(request, projectID: projectID, override: override)
+            return try await estimateKitchen(request, projectID: projectID, override: override, keep: keep)
         }
         let activeAnchors = try anchors.activeAnchors()
         let result = priceEvidence.estimate(request, anchors: activeAnchors, factors: try learningStore.activeFactors())
+        guard keep else { return Self.map(result, estimateID: Self.previewID, projectID: projectID ?? Self.noProjectID) }
         let session = try learningStore.saveSession(from: result)
         if let projectID { projectIDBySession[session.id] = projectID }
         shownBySession[session.id] = (result.totalRange.expected, result.baseTotalRange.expected)
@@ -63,7 +75,7 @@ public actor EstimateEngine: EstimatePort {
         return singleCabinets >= 2
     }
 
-    private func estimateKitchen(_ request: EstimateInput, projectID: String?, override: EstimateOverride) async throws -> CostEstimate {
+    private func estimateKitchen(_ request: EstimateInput, projectID: String?, override: EstimateOverride, keep: Bool) async throws -> CostEstimate {
         let engine = CabinetEngine(params: await cabinetParameters())
         var spec = engine.spec(components: request.components, scope: request.scope, distanceKm: override.distanceKm)
         var sizeHint: EstimateNote?
@@ -87,6 +99,10 @@ public actor EstimateEngine: EstimatePort {
             request: request, lines: [], totalRange: cabinet.range, laborValue: cabinet.installationShare,
             confidence: Self.cabinetConfidence, evidence: [], dataGaps: [],
             excludedRisks: cabinet.excludes.map(\.detail), scopeNotes: cabinet.assumptions)
+        guard keep else {
+            return Self.mapCabinet(cabinet, estimateID: Self.previewID, projectID: projectID ?? Self.noProjectID,
+                                   sizeHint: sizeHint, openFields: override.openFields)
+        }
         let session = try learningStore.saveSession(from: result)
 
         try learningStore.saveCabinetSnapshot(sessionID: session.id, snapshot: cabinet.parameterSnapshot)
