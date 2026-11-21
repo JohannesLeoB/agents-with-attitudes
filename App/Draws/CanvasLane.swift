@@ -124,6 +124,9 @@ struct CanvasLane: View {
                 })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.file"), glyph: .attach) { BoardPictures.choose(draws) })
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.stash"), glyph: .basket) { stashing = true })
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.export"), glyph: .export) {
+                    Task { await BoardExport.file(draws, company: draws.company()) }
+                })
             case .render, .files:
                 EmptyView()
             }

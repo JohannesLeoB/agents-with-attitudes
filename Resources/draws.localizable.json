@@ -1445,6 +1445,10 @@
    "de": "Arbeiten ohne Projekt liegen im Speicher der App und bleiben über das Beenden erhalten.",
    "en": "Work without a project is kept in the app's store and survives quitting."
   },
+  "draws.board.export": {
+   "de": "Als PDF ausgeben (ins Projekt, sonst sichern)",
+   "en": "Output as PDF (into the project, else save)"
+  },
   "draws.board.pages": {
    "de": "Seiten",
    "en": "Pages"

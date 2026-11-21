@@ -16,13 +16,15 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
     public var pieceWidth: Double = 0.3
     public var lines: Int = 3
     public var cover: String = ""
+    /// File name of the printed moodboard, with <JJMMTT>, <Firma>, <Raum>, <Kunde>, <Projekt>.
+    public var fileName: String = ""
     public var masters: [Master] = []
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case width, height, captionSize, captionLine, captionGap, captionMinWidth, gridGap, gridGapDense, gridShare, gridRise, snapSteps, pieceWidth,
-             lines, cover, masters
+             lines, cover, fileName, masters
     }
 
     public init(from decoder: any Decoder) throws {
@@ -43,6 +45,7 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
         pieceWidth = try number(.pieceWidth, base.pieceWidth)
         lines = try values.decodeIfPresent(Int.self, forKey: .lines) ?? base.lines
         cover = try values.decodeIfPresent(String.self, forKey: .cover) ?? ""
+        fileName = try values.decodeIfPresent(String.self, forKey: .fileName) ?? ""
         masters = try values.decodeIfPresent([Master].self, forKey: .masters) ?? []
     }
 }

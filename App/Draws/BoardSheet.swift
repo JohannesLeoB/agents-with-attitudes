@@ -23,6 +23,14 @@ final class BoardImages {
         return nil
     }
 
+    /// Loads every picture before a page is printed, since printing cannot wait for late pictures.
+    func preload(_ paths: [String], from draws: DrawsState) async {
+        for path in Set(paths) where images[path] == nil && !path.isEmpty {
+            guard let data = await draws.load(path), let image = NSImage(data: data) else { continue }
+            images[path] = image
+        }
+    }
+
     func aspect(_ piece: BoardPiece, from draws: DrawsState) -> Double {
         guard let size = image(piece.path, from: draws)?.size, size.width > 0, size.height > 0 else { return Tokens.Ratio.pictureAspect }
         let aspect = size.height / size.width
@@ -39,6 +47,7 @@ struct BoardSheet: View {
     let selected: String?
     let company: String
     var hiding: String? = nil
+    var printed = false
 
     private var setup: BoardSetup { draws.boardSetup }
     private var ink: Color { SheetDrawing.paper.color(\.sheetInk) }
@@ -47,7 +56,7 @@ struct BoardSheet: View {
         let values = draws.placeholders(for: page, company: company)
         ZStack(alignment: .topLeading) {
             SheetDrawing.paper.color(\.sheet)
-            if let master = draws.editedMaster {
+            if !printed, let master = draws.editedMaster {
                 masterBody(master)
             } else {
                 pageBody(values)

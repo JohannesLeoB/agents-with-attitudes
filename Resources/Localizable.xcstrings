@@ -13369,6 +13369,22 @@
         }
       }
     },
+    "draws.board.export" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als PDF ausgeben (ins Projekt, sonst sichern)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Output as PDF (into the project, else save)"
+          }
+        }
+      }
+    },
     "draws.board.field.client" : {
       "localizations" : {
         "de" : {
