@@ -51,6 +51,7 @@ struct SettingsDetail: View {
         case .account: AccountCard(context: context)
         case .companyData:
             CompanyCard(state: context.state)
+        case .drawsTemplates: DrawsTemplatesCard(state: context.state)
         case .contacts: ContactCard(context: context)
         case .newMailAccount: MailAccountSetupCard(context: context)
         case .allMailboxes: AllMailboxesCard(context: context)

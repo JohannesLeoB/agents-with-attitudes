@@ -8,6 +8,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case lock
     case account
     case companyData
+    case drawsTemplates
     case contacts
     case newMailAccount
     case allMailboxes
@@ -28,7 +29,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     public var group: SettingsGroup {
         switch self {
         case .profile, .appearance, .lock, .account: .me
-        case .companyData: .company
+        case .companyData, .drawsTemplates: .company
         case .contacts, .newMailAccount: .connections
         case .allMailboxes, .templates: .mail
         case .projectFolder, .folderScheme, .folderRoles, .formStarts, .formPhases, .formKinds: .projects

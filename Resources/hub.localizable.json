@@ -1756,6 +1756,34 @@
     "one": "%lld rule",
     "other": "%lld rules"
    }
+  },
+  "settings.section.drawsTemplates": {
+   "de": "Draws-Vorlagen",
+   "en": "Draws templates"
+  },
+  "settings.section.drawsTemplates.detail": {
+   "de": "Firmenvorlagen für Aufmaß, Pläne und Moodboards",
+   "en": "Company templates for surveys, plans and moodboards"
+  },
+  "settings.drawsTemplates.note": {
+   "de": "Draws liest Blätter, Planlayouts, Moodboard-Vorlagen und Planzeichen aus diesem Ordner. Die Dateien bleiben, wo sie sind.",
+   "en": "Draws reads sheets, plan layouts, moodboard templates and plan symbols from this folder. The files stay where they are."
+  },
+  "settings.drawsTemplates.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "settings.drawsTemplates.choose": {
+   "de": "Ordner wählen …",
+   "en": "Choose folder …"
+  },
+  "settings.drawsTemplates.none": {
+   "de": "Noch kein Ordner gewählt",
+   "en": "No folder chosen yet"
+  },
+  "settings.drawsTemplates.count": {
+   "de": "{1} Dateien",
+   "en": "{1} files"
   }
  }
 }

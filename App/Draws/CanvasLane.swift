@@ -139,7 +139,7 @@ struct CanvasLane: View {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.image, .pdf]
-        panel.directoryURL = draws.projectFolder
+        panel.directoryURL = draws.projectFolder ?? draws.templatesFolder()
         guard panel.runModal() == .OK, let url = panel.url else { return }
         draws.underlay = true
         draws.useUnderlay(url)

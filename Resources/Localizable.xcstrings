@@ -31598,6 +31598,86 @@
         }
       }
     },
+    "settings.drawsTemplates.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose folder …"
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} files"
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Ordner gewählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folder chosen yet"
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws liest Blätter, Planlayouts, Moodboard-Vorlagen und Planzeichen aus diesem Ordner. Die Dateien bleiben, wo sie sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws reads sheets, plan layouts, moodboard templates and plan symbols from this folder. The files stay where they are."
+          }
+        }
+      }
+    },
     "settings.failed.body" : {
       "localizations" : {
         "de" : {
@@ -34632,6 +34712,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What the datasets exchange with their sources"
+          }
+        }
+      }
+    },
+    "settings.section.drawsTemplates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws-Vorlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws templates"
+          }
+        }
+      }
+    },
+    "settings.section.drawsTemplates.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmenvorlagen für Aufmaß, Pläne und Moodboards"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Company templates for surveys, plans and moodboards"
           }
         }
       }

@@ -41,6 +41,7 @@ public final class DrawsState {
     @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }
     @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
     @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
+    @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored private var lastEdit: String?

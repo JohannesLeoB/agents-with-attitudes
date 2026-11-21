@@ -6,6 +6,7 @@ enum SettingsKey {
     static let lockOn = "settings.lock.on"
     static let lockDelay = "settings.lock.delay"
     static let drawsProjects = "settings.draws.projects"
+    static let drawsTemplates = "settings.draws.templates"
     static let drawsRecent = "settings.draws.recent"
     static let loadImages = "settings.privacy.loadImages"
     static let assistantOff = "settings.privacy.assistantOff"
