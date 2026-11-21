@@ -18,7 +18,7 @@ public final class SettingsState {
     public private(set) var toastUndo: (@MainActor () -> Void)?
     public private(set) var appearance: AppearanceChoice = .system
     public private(set) var destination: StartDestination = .mail
-    public private(set) var lockOn = true
+    public private(set) var lockOn = false
     public private(set) var lockDelay: LockDelay = .minutes5
     @ObservationIgnored public var lockChanged: @MainActor () -> Void = {}
     public private(set) var drawsProjects = false
@@ -76,7 +76,7 @@ public final class SettingsState {
         func flag(_ key: String) -> Bool? { SettingEngine.decoded(stored[key], as: Bool.self) }
         appearance = text(SettingsKey.appearance).flatMap(AppearanceChoice.init(rawValue:)) ?? .system
         destination = StartDestination.stored(text(SettingsKey.startDestination))
-        lockOn = flag(SettingsKey.lockOn) ?? true
+        lockOn = flag(SettingsKey.lockOn) ?? false
         lockDelay = text(SettingsKey.lockDelay).flatMap(LockDelay.init(rawValue:)) ?? .minutes5
         drawsProjects = flag(SettingsKey.drawsProjects) ?? false
         drawsRecent = SettingEngine.decoded(stored[SettingsKey.drawsRecent], as: [String].self) ?? []
