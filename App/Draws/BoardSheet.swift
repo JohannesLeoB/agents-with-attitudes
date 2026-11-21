@@ -38,6 +38,7 @@ struct BoardSheet: View {
     let page: BoardPage?
     let selected: String?
     let company: String
+    var hiding: String? = nil
 
     private var setup: BoardSetup { draws.boardSetup }
     private var ink: Color { SheetDrawing.paper.color(\.sheetInk) }
@@ -69,7 +70,7 @@ struct BoardSheet: View {
         }
         ForEach(resolved.fields) { field in
             MasterFieldText(field: field, text: draws.sample(field) { appearance.string("draws.board.field." + $0) }, ink: ink)
-                .opacity(own.contains(field.id) ? 1 : Tokens.Opacity.faint)
+                .opacity(field.id == hiding ? 0 : own.contains(field.id) ? 1 : Tokens.Opacity.faint)
                 .overlay(alignment: .topLeading) {
                     if field.id == selected {
                         Rectangle().strokeBorder(appearance.color(\.focus), lineWidth: CGFloat(Tokens.Size.hairline))
@@ -86,11 +87,13 @@ struct BoardSheet: View {
             if let page {
                 ForEach(BoardLayout.placed(page, draws: draws, images: images), id: \.piece.id) { spot in
                     picture(spot.piece, in: spot.frame)
-                    caption(spot.piece, box: spot.caption, leading: spot.leading)
+                    if spot.piece.id != hiding {
+                        caption(spot.piece, box: spot.caption, leading: spot.leading)
+                    }
                 }
             }
             ForEach(draws.master(of: page)?.fields ?? []) { field in
-                if let text = MasterText.fill(field.text, values) {
+                if field.id != hiding, let text = MasterText.fill(field.text, values) {
                     MasterFieldText(field: field, text: text, ink: ink)
                 }
             }

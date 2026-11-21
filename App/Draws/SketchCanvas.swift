@@ -89,6 +89,9 @@ struct SketchCanvas: View {
                     case .ended: hover = nil
                     }
                 }
+                .overlay {
+                    RightClickOverlay(local: { screen, point in menu(at: point, screen: screen, frame: frame) })
+                }
             if let editing, let stroke = sketch.strokes.first(where: { $0.id == editing }) {
                 numberField(stroke.from, stroke.to, label: "draws.field.length", frame: frame) { length in
                     draws.setLength(length, of: stroke.id)
@@ -254,6 +257,37 @@ struct SketchCanvas: View {
         let world = frame.world(point)
         return draws.sketch.mark(near: SketchPoint(x: world.x, y: world.y), within: max(setup.symbolSize / 2, Tokens.Size.snapDistance / frame.scale),
                                  layers: draws.shownSketchLayers)
+    }
+
+    /// Every command of the object under the pointer; the inspector keeps only its properties.
+    private func menu(at point: CGPoint, screen: NSPoint, frame: SurfaceFrame) {
+        let world = frame.world(point)
+        var entries: [MenuEntry] = []
+        if let mark = mark(at: point, frame: frame) {
+            draws.selection = mark.id
+            entries = [.row(MenuItem(id: "mark.label", label: appearance.text("draws.menu.label")) { name(mark) })]
+            if setup.symbol(mark.symbol)?.mount != .wall {
+                entries.append(.row(MenuItem(id: "mark.turn", label: appearance.text("draws.menu.turn")) {
+                    draws.editMark(mark.id) { $0.angle = ($0.angle + 90).truncatingRemainder(dividingBy: 360) }
+                }))
+            }
+            entries += [.separator(id: "mark.end"),
+                        .row(MenuItem(id: "mark.remove", label: appearance.text("draws.menu.remove")) { draws.removeMark(mark.id) })]
+        } else if let stroke = draws.sketch.stroke(near: SketchPoint(x: world.x, y: world.y), within: Tokens.Size.snapDistance / frame.scale,
+                                                   layers: draws.shownSketchLayers) {
+            draws.selection = stroke.id
+            entries = [.row(MenuItem(id: "stroke.length", label: appearance.text("draws.menu.length")) { edit(stroke) }),
+                       .separator(id: "stroke.origin")]
+            entries += SketchCertainty.allCases.map { certainty in
+                .row(MenuItem(id: "stroke." + certainty.rawValue, label: appearance.text(certainty.key), checked: stroke.certainty == certainty) {
+                    draws.setCertainty(certainty, of: stroke.id)
+                })
+            }
+            entries += [.separator(id: "stroke.end"),
+                        .row(MenuItem(id: "stroke.remove", label: appearance.text("draws.menu.remove")) { draws.removeStroke(stroke.id) })]
+        }
+        guard !entries.isEmpty else { return }
+        _ = MenuPanel.shared.show(entries: entries, anchor: .point(screen), window: NSApp.keyWindow, appearance: appearance)
     }
 
     private func spot(_ point: CGPoint, for symbol: SketchSymbol?, frame: SurfaceFrame) -> (at: SketchPoint, angle: Double) {

@@ -15,17 +15,19 @@ struct BoardCanvas: View {
     @State private var grip: Grip?
     @State private var dropping = false
     @State private var writing: Writing?
-    @State private var texts: [String] = []
-    @FocusState private var line0: Bool
-    @FocusState private var line1: Bool
-    @FocusState private var line2: Bool
+    @State private var text = ""
+    @FocusState private var typing: Bool
     @FocusState private var focused: Bool
 
-    /// What is being written in place: placeholders of a master field, or the caption of a picture.
+    /// Text written straight on the page, in the page's own type: placeholders of a master field, the caption of a picture,
+    /// or the raw text of a field while its master is edited.
     private struct Writing: Equatable {
+        let id: String
         let frame: CGRect
+        let font: Font
+        let align: TextAlignment
         let keys: [String]
-        let piece: String?
+        var piece: String? = nil
         var field: String? = nil
     }
 
@@ -44,7 +46,7 @@ struct BoardCanvas: View {
                 let scale = max(Tokens.Scale.drawingMin, min((space.size.width - inset * 2) / setup.width, (space.size.height - inset * 2) / setup.height))
                 let origin = CGPoint(x: (space.size.width - setup.width * scale) / 2, y: (space.size.height - setup.height * scale) / 2)
                 ZStack(alignment: .topLeading) {
-                    BoardSheet(draws: draws, images: images, page: draws.shownPage, selected: draws.selection, company: company)
+                    BoardSheet(draws: draws, images: images, page: draws.shownPage, selected: draws.selection, company: company, hiding: writing?.id)
                         .scaleEffect(scale, anchor: .topLeading)
                         .frame(width: setup.width * scale, height: setup.height * scale, alignment: .topLeading)
                         .shadowLayers(\.dragImage, shown: true)
@@ -63,6 +65,9 @@ struct BoardCanvas: View {
                         .simultaneousGesture(SpatialTapGesture(count: 2).onEnded { value in
                             open(at: page(value.location, scale: scale, origin: origin), scale: scale)
                         })
+                        .overlay {
+                            RightClickOverlay(local: { screen, point in menu(at: page(point, scale: scale, origin: origin), screen: screen, scale: scale) })
+                        }
                     if let writing {
                         writer(writing, scale: scale, origin: origin)
                     }
@@ -209,81 +214,117 @@ struct BoardCanvas: View {
         if draws.editingMaster != nil {
             guard let field = fieldHit(point, scale: scale) else { return }
             draws.selection = field.id
-            texts = [field.text.replacingOccurrences(of: "\n", with: "\\n")]
-            writing = Writing(frame: CGRect(x: field.x, y: field.y, width: field.width, height: BoardLayout.height(field)),
-                              keys: ["draws.board.master.text"], piece: nil, field: field.id)
-            return
+            return begin(Writing(id: field.id, frame: box(field), font: MasterFieldText.font(field), align: align(field), keys: [], field: field.id),
+                         text: field.text)
         }
         if let spot = spots.reversed().first(where: { $0.frame.union($0.caption).contains(point) }) {
             draws.selection = spot.piece.id
             return write(spot)
         }
         let page = draws.shownPage
-        let size = draws.boardSetup
         for field in (draws.master(of: page)?.fields ?? []).reversed() {
             let keys = draws.writableKeys(of: field)
-            let lines = Double(max(1, field.text.components(separatedBy: "\n").count))
-            let box = CGRect(x: field.x, y: field.y, width: field.width, height: max(field.size * Tokens.LineHeight.title * lines, size.captionLine))
-            guard !keys.isEmpty, box.insetBy(dx: -Tokens.Size.snapDistance / scale, dy: -Tokens.Size.snapDistance / scale).contains(point) else { continue }
-            texts = keys.map { draws.text($0, on: page) }
-            writing = Writing(frame: box, keys: keys, piece: nil)
-            return
+            let reach = Tokens.Size.snapDistance / scale
+            guard !keys.isEmpty, box(field).insetBy(dx: -reach, dy: -reach).contains(point) else { continue }
+            return begin(Writing(id: field.id, frame: box(field), font: MasterFieldText.font(field), align: align(field), keys: keys),
+                         text: keys.map { draws.text($0, on: page) }.joined(separator: "\n"))
         }
+    }
+
+    private func box(_ field: MasterField) -> CGRect {
+        CGRect(x: field.x, y: field.y, width: field.width, height: max(BoardLayout.height(field), draws.boardSetup.captionLine))
+    }
+
+    private func align(_ field: MasterField) -> TextAlignment {
+        field.align == .trailing ? .trailing : field.align == .center ? .center : .leading
+    }
+
+    private func begin(_ next: Writing, text: String) {
+        self.text = text
+        writing = next
+    }
+
+    /// Every command of the picture or master field under the pointer.
+    private func menu(at point: CGPoint, screen: NSPoint, scale: Double) {
+        var entries: [MenuEntry] = []
+        if draws.editingMaster != nil {
+            guard let field = fieldHit(point, scale: scale) else { return }
+            draws.selection = field.id
+            entries = [.row(MenuItem(id: "field.text", label: appearance.text("draws.menu.text")) { open(at: point, scale: scale) }),
+                       .separator(id: "field.end"),
+                       .row(MenuItem(id: "field.remove", label: appearance.text("draws.menu.remove")) { draws.removeField(field.id) })]
+        } else if let spot = spots.reversed().first(where: { $0.frame.union($0.caption).contains(point) }) {
+            let piece = spot.piece
+            draws.selection = piece.id
+            entries = [.row(MenuItem(id: "piece.label", label: appearance.text("draws.menu.label")) { write(spot) }),
+                       .row(MenuItem(id: "piece.front", label: appearance.text("draws.menu.front")) { draws.raisePiece(piece.id) }),
+                       .separator(id: "piece.shape"),
+                       .row(MenuItem(id: "piece.turn", label: appearance.text("draws.menu.turn")) { draws.editPiece(piece.id) { $0.turn = ($0.turn + 90) % 360 } }),
+                       .row(MenuItem(id: "piece.mirror", label: appearance.text("draws.board.mirror"), checked: piece.mirrored) {
+                           draws.editPiece(piece.id) { $0.mirrored.toggle() }
+                       }),
+                       .row(MenuItem(id: "piece.outline", label: appearance.text("draws.board.outline"), checked: piece.outline) {
+                           draws.editPiece(piece.id) { $0.outline.toggle() }
+                       }),
+                       .separator(id: "piece.end"),
+                       .row(MenuItem(id: "piece.remove", label: appearance.text("draws.menu.remove")) { draws.removePiece(piece.id) })]
+        }
+        guard !entries.isEmpty else { return }
+        _ = MenuPanel.shared.show(entries: entries, anchor: .point(screen), window: NSApp.keyWindow, appearance: appearance)
     }
 
     private func write(_ spot: BoardLayout.Spot) {
-        let count = draws.boardSetup.lines
-        texts = (0..<count).map { spot.piece.line($0) }
-        writing = Writing(frame: CGRect(x: spot.caption.minX, y: spot.caption.minY, width: max(spot.caption.width, spot.frame.width), height: spot.caption.height),
-                          keys: Self.lineKeys.prefix(count).map { $0 }, piece: spot.piece.id)
+        let setup = draws.boardSetup
+        let lines = (0..<setup.lines).map { spot.piece.line($0) }
+        begin(Writing(id: spot.piece.id, frame: CGRect(x: spot.caption.minX, y: spot.caption.minY, width: max(spot.caption.width, spot.frame.width),
+                                                        height: spot.caption.height),
+                      font: .system(size: setup.captionSize, design: .monospaced), align: spot.leading ? .leading : .trailing,
+                      keys: Array(repeating: "", count: setup.lines), piece: spot.piece.id),
+              text: lines.reversed().drop { $0.isEmpty }.reversed().joined(separator: "\n"))
     }
 
-    private static let lineKeys = ["draws.board.line.use", "draws.board.line.product", "draws.board.line.material"]
-
+    /// Takes what was written: one line per placeholder or caption line, a master field keeps its text as is.
     private func keep() {
         guard let writing else { return }
-        let kept = texts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-        if let field = writing.field {
-            draws.editField(field) { $0.text = (kept.first ?? "").replacingOccurrences(of: "\\n", with: "\n") }
-        } else if let piece = writing.piece {
-            draws.editPiece(piece) { $0.lines = kept }
-        } else {
-            draws.write(Dictionary(uniqueKeysWithValues: zip(writing.keys, kept)), on: draws.shownPage)
-        }
         self.writing = nil
         focused = true
+        if let field = writing.field {
+            return draws.editField(field) { $0.text = text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        }
+        var lines = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        if lines.count > writing.keys.count, !writing.keys.isEmpty {
+            lines = Array(lines.prefix(writing.keys.count - 1)) + [lines.dropFirst(writing.keys.count - 1).joined(separator: " ")]
+        }
+        if let piece = writing.piece {
+            draws.editPiece(piece) { $0.lines = lines }
+        } else {
+            let values = writing.keys.enumerated().map { ($1, lines.indices.contains($0) ? lines[$0] : "") }
+            draws.write(Dictionary(uniqueKeysWithValues: values), on: draws.shownPage)
+        }
     }
 
+    /// The text field sits exactly on the written text, in the same type and size, so writing happens on the page itself.
     private func writer(_ writing: Writing, scale: Double, origin: CGPoint) -> some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
-            ForEach(writing.keys.indices, id: \.self) { index in
-                let key = writing.keys[index]
-                InputField(text: Binding(get: { texts.indices.contains(index) ? texts[index] : "" }, set: { value in
-                    if texts.indices.contains(index) { texts[index] = value }
-                }), placeholder: appearance.text(writing.piece == nil && writing.field == nil ? "draws.board.field." + key : key), labelKey: key, focus: line(index))
-                    .onSubmit {
-                        if index + 1 < writing.keys.count { line(index + 1).wrappedValue = true } else { keep() }
-                    }
+        TextField(text: $text, axis: .vertical) { EmptyView() }
+            .textFieldStyle(.plain)
+            .font(writing.font)
+            .multilineTextAlignment(writing.align)
+            .foregroundStyle(SheetDrawing.paper.color(\.sheetInk))
+            .frame(width: writing.frame.width, alignment: writing.align == .trailing ? .trailing : writing.align == .center ? .center : .leading)
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(width: writing.frame.width * scale, alignment: .topLeading)
+            .offset(x: origin.x + writing.frame.minX * scale, y: origin.y + writing.frame.minY * scale)
+            .focused($typing)
+            .onSubmit {
+                let lines = text.components(separatedBy: "\n").count
+                if writing.field == nil, lines < writing.keys.count { text += "\n" } else { keep() }
             }
-        }
-        .padding(CGFloat(Tokens.Spacing.step8))
-        .frame(width: max(writing.frame.width * scale, Tokens.Size.inlineFieldMinWidth * 2))
-        .plate(\.lane)
-        .offset(x: origin.x + writing.frame.minX * scale - Tokens.Spacing.step8, y: origin.y + writing.frame.minY * scale - Tokens.Spacing.step8)
-        .onAppear { line0 = true }
-        .onExitCommand { self.writing = nil }
-        .onChange(of: line0 || line1 || line2) { _, now in
-            Task { @MainActor in if !(line0 || line1 || line2), self.writing == writing { keep() } }
-            _ = now
-        }
-    }
-
-    private func line(_ index: Int) -> FocusState<Bool>.Binding {
-        switch index {
-        case 0: $line0
-        case 1: $line1
-        default: $line2
-        }
+            .onAppear { typing = true }
+            .onExitCommand {
+                self.writing = nil
+                focused = true
+            }
+            .onChange(of: typing) { _, now in if !now, self.writing == writing { keep() } }
     }
 
     static func urls(_ providers: [NSItemProvider]) async -> [URL] {

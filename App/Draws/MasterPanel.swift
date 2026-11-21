@@ -70,9 +70,7 @@ struct MasterPanel: View {
             FieldRow(label: appearance.text("draws.board.master.upper")) {
                 ToggleSwitch(isOn: Binding(get: { field.upper }, set: { on in draws.editField(field.id) { $0.upper = on } }), labelKey: "draws.board.master.upper")
             }
-            FieldRow(label: Text(verbatim: ""), sub: appearance.text("draws.board.master.hint"), line: false) {
-                TextButton(label: appearance.text("draws.sketch.remove"), kind: .signal, size: .compact) { draws.removeField(field.id) }
-            }
+            FieldRow(label: Text(verbatim: ""), sub: appearance.text("draws.board.master.hint"), line: false) { EmptyView() }
         }
         .onChange(of: field, initial: true) { _, now in
             size = Format.number(Int(now.size.rounded()))

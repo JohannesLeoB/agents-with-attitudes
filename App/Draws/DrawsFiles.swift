@@ -15,7 +15,7 @@ struct DrawsFiles: View {
     static let shelves = ["works", "projects", "templates"]
 
     var body: some View {
-        OverviewGrid(groups: groups, size: .medium, hot: hot, entrance: false, hover: .lift) { hot = $0 }
+        OverviewGrid(groups: groups, size: .small, hot: hot, entrance: false, hover: .lift) { hot = $0 }
             .onAppear { draws.refreshWorks() }
     }
 

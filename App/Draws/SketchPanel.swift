@@ -105,14 +105,11 @@ struct SketchPanel: View {
         } else {
             BlockHead(key: "draws.sketch.pin")
         }
-        FieldRow(label: appearance.text("draws.sketch.mark.label")) {
+        FieldRow(label: appearance.text("draws.sketch.mark.label"), line: false) {
             ValueField(text: $labelText, labelKey: "draws.sketch.mark.label") {
                 let text = labelText.trimmingCharacters(in: .whitespacesAndNewlines)
                 draws.editMark(mark.id) { $0.label = text }
             }
-        }
-        FieldRow(label: Text(verbatim: ""), line: false) {
-            TextButton(label: appearance.text("draws.sketch.remove"), kind: .signal, size: .compact) { draws.removeMark(mark.id) }
         }
         .onChange(of: mark, initial: true) { _, now in
             countText = Format.number(now.count)
@@ -138,11 +135,10 @@ struct SketchPanel: View {
             }
             .monospacedDigit()
         }
-        FieldRow(label: appearance.text("draws.sketch.origin")) {
-            TextButton(label: appearance.text(stroke.certainty.key), size: .compact) { draws.cycleCertainty(of: stroke.id) }
-        }
-        FieldRow(label: Text(verbatim: ""), line: false) {
-            TextButton(label: appearance.text("draws.sketch.remove"), kind: .signal, size: .compact) { draws.removeStroke(stroke.id) }
+        FieldRow(label: appearance.text("draws.sketch.origin"), line: false) {
+            SegmentedControl(options: SketchCertainty.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
+                             selection: Binding(get: { stroke.certainty }, set: { draws.setCertainty($0, of: stroke.id) }))
+                .fixedSize()
         }
         .onChange(of: stroke, initial: true) { _, now in
             lengthText = String(Int(now.length.rounded()))

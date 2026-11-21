@@ -445,6 +445,26 @@
    "de": "Zurücksetzen",
    "en": "Reset"
   },
+  "draws.menu.length": {
+   "de": "Länge …",
+   "en": "Length …"
+  },
+  "draws.menu.label": {
+   "de": "Beschriftung …",
+   "en": "Label …"
+  },
+  "draws.menu.text": {
+   "de": "Text …",
+   "en": "Text …"
+  },
+  "draws.menu.turn": {
+   "de": "Um 90° drehen",
+   "en": "Turn 90°"
+  },
+  "draws.menu.front": {
+   "de": "Nach vorn",
+   "en": "Bring to front"
+  },
   "draws.menu.remove": {
    "de": "Entfernen",
    "en": "Remove"
@@ -1333,10 +1353,6 @@
    "de": "Großbuchstaben",
    "en": "Capitals"
   },
-  "draws.board.master.text": {
-   "de": "Text mit {Platzhaltern}, \\n für neue Zeile",
-   "en": "Text with {placeholders}, \\n for a new line"
-  },
   "draws.board.master.hint": {
    "de": "Doppelklick aufs Feld schreibt den Text. Platzhalter: {room} {client} {heading} {topic} {date} {dateLong} {company} {year} {page} {footer} {number} {project}",
    "en": "Double-click the field to write its text. Placeholders: {room} {client} {heading} {topic} {date} {dateLong} {company} {year} {page} {footer} {number} {project}"
@@ -1517,18 +1533,6 @@
    "de": "Bild",
    "en": "Picture"
   },
-  "draws.board.line.use": {
-   "de": "Verwendung",
-   "en": "Use"
-  },
-  "draws.board.line.product": {
-   "de": "Hersteller/Produkt",
-   "en": "Maker/product"
-  },
-  "draws.board.line.material": {
-   "de": "Material/Farbe",
-   "en": "Material/colour"
-  },
   "draws.board.outline": {
    "de": "Feine Rahmenlinie",
    "en": "Fine outline"
@@ -1656,10 +1660,6 @@
   "draws.sketch.certainty.estimated": {
    "de": "geschätzt",
    "en": "estimated"
-  },
-  "draws.sketch.remove": {
-   "de": "Löschen",
-   "en": "Delete"
   }
  }
 }

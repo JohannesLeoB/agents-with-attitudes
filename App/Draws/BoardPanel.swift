@@ -74,9 +74,7 @@ struct BoardPanel: View {
                     SymbolButton(help: appearance.string("draws.board.mirror"), glyph: .mirror) { draws.editPiece(piece.id) { $0.mirrored.toggle() } }
                 }
             }
-            FieldRow(label: Text(verbatim: ""), sub: appearance.text("draws.board.picture.hint"), line: false) {
-                TextButton(label: appearance.text("draws.sketch.remove"), kind: .signal, size: .compact) { draws.removePiece(piece.id) }
-            }
+            FieldRow(label: Text(verbatim: ""), sub: appearance.text("draws.board.picture.hint"), line: false) { EmptyView() }
         }
     }
 

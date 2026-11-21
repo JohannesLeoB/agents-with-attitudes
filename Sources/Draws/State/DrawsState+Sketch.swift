@@ -22,6 +22,13 @@ extension DrawsState {
         }
     }
 
+    public func setCertainty(_ certainty: SketchCertainty, of id: String) {
+        change { variant in
+            guard let index = variant.sketch.strokes.firstIndex(where: { $0.id == id }) else { return }
+            variant.sketch.strokes[index].certainty = certainty
+        }
+    }
+
     public func cycleCertainty(of id: String) {
         change { variant in
             guard let index = variant.sketch.strokes.firstIndex(where: { $0.id == id }) else { return }
