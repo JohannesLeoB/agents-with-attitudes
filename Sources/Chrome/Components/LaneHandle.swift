@@ -1,12 +1,9 @@
 import AppKit
-import Assistant
-import Chrome
-import Core
 import Design
 import Shell
 import SwiftUI
 
-struct LaneHandle: View {
+public struct LaneHandle: View {
     let desk: DeskState
     let lane: LaneKind
     let height: CGFloat
@@ -16,11 +13,17 @@ struct LaneHandle: View {
     @FocusState private var focused: Bool
     @State private var pointerFocus = false
 
+    public init(desk: DeskState, lane: LaneKind, height: CGFloat) {
+        self.desk = desk
+        self.lane = lane
+        self.height = height
+    }
+
     private var dragging: Bool { desk.draggedLane == lane }
 
     private var active: Bool { hovering || dragging }
 
-    var body: some View {
+    public var body: some View {
         let width = desk.widths.width(lane)
         let value = appearance.format("lane.handle.value", String(Int(width.rounded())))
         let thick = CGFloat(active ? Tokens.Size.handleThicknessActive : Tokens.Size.hairline)

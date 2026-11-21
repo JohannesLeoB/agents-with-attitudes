@@ -1,29 +1,46 @@
-import Chrome
 import Design
-import Shell
 import SwiftUI
+
+private struct HintPreference: PreferenceKey {
+    struct Hint: Equatable {
+        let key: String
+        let point: CGPoint
+    }
+
+    static let defaultValue: Hint? = nil
+
+    static func reduce(value: inout Hint?, nextValue: () -> Hint?) {
+        value = value ?? nextValue()
+    }
+}
+
+private enum HintSpace {
+    static let name = "dwellHint"
+}
 
 private struct HintLayer: ViewModifier {
     @Environment(\.appearance) private var appearance
 
     func body(content: Content) -> some View {
-        content.overlayPreferenceValue(HintPreference.self, alignment: .topLeading) { hint in
-            ZStack(alignment: .topLeading) {
-                if let hint {
-                    HintBubble(appearance.text(hint.key))
-                        .offset(x: hint.point.x, y: hint.point.y)
-                        .transition(.opacity)
+        content
+            .coordinateSpace(name: HintSpace.name)
+            .overlayPreferenceValue(HintPreference.self, alignment: .topLeading) { hint in
+                ZStack(alignment: .topLeading) {
+                    if let hint {
+                        HintBubble(appearance.text(hint.key))
+                            .offset(x: hint.point.x, y: hint.point.y)
+                            .transition(.opacity)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .allowsHitTesting(false)
+                .animation(appearance.ease(Tokens.Duration.hover), value: hint != nil)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .allowsHitTesting(false)
-            .animation(appearance.ease(Tokens.Duration.hover), value: hint != nil)
-        }
     }
 }
 
 extension View {
-    func dwellHintLayer() -> some View {
+    public func dwellHintLayer() -> some View {
         modifier(HintLayer())
     }
 }
@@ -40,7 +57,7 @@ private struct DwellHint: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Frame.space)) } action: { place = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(HintSpace.name)) } action: { place = $0 }
             .onChange(of: focused) { _, now in
                 shown = now ? CGPoint(x: place.width + CGFloat(Tokens.Spacing.step8), y: 0) : nil
             }
@@ -83,7 +100,7 @@ private struct DwellHint: ViewModifier {
 }
 
 extension View {
-    func dwellHint(_ key: String, focused: Bool = false) -> some View {
+    public func dwellHint(_ key: String, focused: Bool = false) -> some View {
         modifier(DwellHint(key: key, focused: focused))
     }
 }

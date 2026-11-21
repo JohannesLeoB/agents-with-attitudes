@@ -45,7 +45,8 @@ struct Frame: View {
                         .zIndex(Double(Tokens.Layer.lane))
                     handles(appearance)
                         .zIndex(Double(Tokens.Layer.handle))
-                    SyncButton(session: session)
+                    SyncButton(face: Initials.avatar(code: session.settings.profile.code, name: session.settings.profile.name),
+                               syncing: session.syncing, failed: session.syncFailed) { Task { await session.sync() } }
                         .offset(x: proxy.size.width - CGFloat(measure.edge + measure.blobWidth), y: CGFloat(measure.edge))
                         .zIndex(Double(Tokens.Layer.syncButton))
                     toasts(appearance)
