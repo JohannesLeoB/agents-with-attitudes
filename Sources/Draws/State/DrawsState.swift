@@ -31,6 +31,7 @@ public final class DrawsState {
     public private(set) var projectFolder: URL?
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
+    public private(set) var underlayData: Data?
     public internal(set) var filed: FiledPlan?
     public var searchingProjects = false
     public var projectQuery = ""
@@ -47,6 +48,8 @@ public final class DrawsState {
     @ObservationIgnored private var fetching: Task<Void, Never>?
     @ObservationIgnored private var picturing: Task<Void, Never>?
     @ObservationIgnored private var pictured: String?
+    @ObservationIgnored private var underlaying: Task<Void, Never>?
+    @ObservationIgnored private var underlaid: String?
     @ObservationIgnored private var taken: Set<String> = []
     @ObservationIgnored private var listed = true
     @ObservationIgnored private var typing: (variant: String, base: Zone, written: Zone)?
@@ -193,6 +196,7 @@ public final class DrawsState {
         projectFolder = nil
         rolePath = nil
         pictured = nil
+        underlaid = nil
         guard let project, let port = port() else {
             let first = Variant(letter: VariantEngine.nextLetter(taken: []))
             variants = [first]
@@ -421,7 +425,7 @@ public final class DrawsState {
         if selectedZone >= variant.zones.count { selectedZone = max(0, variant.zones.count - 1) }
         if selectedSegment >= zone.map(\.parsed.count) ?? 0 { selectedSegment = 0 }
         store(variant)
-        if variant.room.photo != photo { picture() }
+        if variant.room.photo != photo || variant.sketch.underlay?.path != underlaid { picture() }
     }
 
     private func restore(_ variant: Variant, zone: Int, segment: Int) {
@@ -449,14 +453,35 @@ public final class DrawsState {
 
     func picture() {
         let path = current?.room.photo ?? ""
-        guard path != pictured else { return }
-        pictured = path
-        picturing?.cancel()
-        photo = nil
-        guard !path.isEmpty else { return }
+        if path != pictured {
+            pictured = path
+            picturing?.cancel()
+            photo = nil
+            if !path.isEmpty {
+                picturing = fetch(path) { [weak self] data in
+                    guard let self, self.pictured == path else { return }
+                    self.photo = data
+                }
+            }
+        }
+        let under = current?.sketch.underlay?.path ?? ""
+        if under != underlaid {
+            underlaid = under
+            underlaying?.cancel()
+            underlayData = nil
+            if !under.isEmpty {
+                underlaying = fetch(under) { [weak self] data in
+                    guard let self, self.underlaid == under else { return }
+                    self.underlayData = data
+                }
+            }
+        }
+    }
+
+    private func fetch(_ path: String, _ done: @escaping @MainActor (Data?) -> Void) -> Task<Void, Never> {
         let project = project
         let port = port()
-        picturing = Task { [weak self] in
+        return Task {
             let data: Data?
             if path.hasPrefix("/") {
                 data = await Task.detached { try? Data(contentsOf: URL(fileURLWithPath: path)) }.value
@@ -465,8 +490,8 @@ public final class DrawsState {
             } else {
                 data = nil
             }
-            guard let self, !Task.isCancelled, self.pictured == path else { return }
-            self.photo = data
+            guard !Task.isCancelled else { return }
+            done(data)
         }
     }
 

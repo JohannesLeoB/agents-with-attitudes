@@ -16873,6 +16873,22 @@
         }
       }
     },
+    "draws.sketch.calibrate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echte Länge dieser Strecke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real length of this line"
+          }
+        }
+      }
+    },
     "draws.sketch.hint" : {
       "localizations" : {
         "de" : {
@@ -16901,6 +16917,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} mm"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underlay"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose underlay …"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove underlay"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show underlay"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay.uncalibrated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage nicht kalibriert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underlay not calibrated"
           }
         }
       }
@@ -17645,6 +17741,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Well"
+          }
+        }
+      }
+    },
+    "draws.tool.calibrate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maßstab setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set scale"
           }
         }
       }

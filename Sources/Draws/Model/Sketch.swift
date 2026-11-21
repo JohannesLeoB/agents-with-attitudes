@@ -46,16 +46,31 @@ public struct SketchStroke: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+public struct SketchUnderlay: Codable, Hashable, Sendable {
+    public var path: String
+    public var scale: Double?
+    public var calibrated: Bool
+
+    public init(path: String, scale: Double? = nil, calibrated: Bool = false) {
+        self.path = path
+        self.scale = scale
+        self.calibrated = calibrated
+    }
+}
+
 public struct Sketch: Codable, Hashable, Sendable {
     public var strokes: [SketchStroke]
+    public var underlay: SketchUnderlay?
 
-    public init(strokes: [SketchStroke] = []) {
+    public init(strokes: [SketchStroke] = [], underlay: SketchUnderlay? = nil) {
         self.strokes = strokes
+        self.underlay = underlay
     }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         strokes = try values.decodeIfPresent([SketchStroke].self, forKey: .strokes) ?? []
+        underlay = try values.decodeIfPresent(SketchUnderlay.self, forKey: .underlay)
     }
 
     public var isEmpty: Bool { strokes.isEmpty }

@@ -14,7 +14,10 @@ struct SketchCanvas: View {
     @State private var grabbed: SurfaceFrame?
     @State private var selected: String?
     @State private var editing: String?
+    @State private var calibrating: (from: SketchPoint, to: SketchPoint)?
     @State private var lengthText = ""
+    @State private var image: NSImage?
+    @State private var size: CGSize = .zero
     @FocusState private var focused: Bool
     @FocusState private var lengthFocused: Bool
 
@@ -22,12 +25,21 @@ struct SketchCanvas: View {
         let sketch = draws.sketch
         let shown = draws.shownSketchLayers
         DrawingSurface(frame: $surface) { frame in
+            if draws.underlay, let image, let rect = underlayRect(image, sketch) {
+                let corner = frame.view(rect.origin)
+                Image(nsImage: image)
+                    .resizable()
+                    .frame(width: rect.width * frame.scale, height: rect.height * frame.scale)
+                    .opacity(Tokens.Opacity.canvasUnderlay)
+                    .position(x: corner.x + rect.width * frame.scale / 2, y: corner.y + rect.height * frame.scale / 2)
+                    .allowsHitTesting(false)
+            }
             Canvas { context, _ in
                 for stroke in sketch.strokes where shown.contains(stroke.layer) {
                     draw(stroke, selected: stroke.id == selected, in: &context, frame: frame)
                 }
                 if let draft {
-                    draw(SketchStroke(kind: draws.tool == .measure ? .measure : .line, layer: "", from: draft.from, to: draft.to),
+                    draw(SketchStroke(kind: draws.tool == .line ? .line : .measure, layer: "", from: draft.from, to: draft.to),
                          selected: true, in: &context, frame: frame)
                 }
             }
@@ -44,9 +56,23 @@ struct SketchCanvas: View {
                     }
                 })
             if let editing, let stroke = sketch.strokes.first(where: { $0.id == editing }) {
-                lengthField(stroke, frame: frame)
+                numberField(stroke.from, stroke.to, label: "draws.field.length", frame: frame) { length in
+                    draws.setLength(length, of: stroke.id)
+                }
             }
-            if sketch.isEmpty, draft == nil {
+            if let calibrating {
+                numberField(calibrating.from, calibrating.to, label: "draws.sketch.calibrate", frame: frame) { real in
+                    draws.calibrate(measured: calibrating.from.distance(to: calibrating.to), real: real)
+                }
+            }
+            if let underlay = sketch.underlay, !underlay.calibrated {
+                Text(verbatim: appearance.string("draws.sketch.underlay.uncalibrated"))
+                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
+                    .padding(CGFloat(Tokens.Spacing.step12))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .allowsHitTesting(false)
+            }
+            if sketch.isEmpty, sketch.underlay == nil, draft == nil {
                 Text(verbatim: appearance.string("draws.sketch.hint"))
                     .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .multilineTextAlignment(.center)
@@ -56,9 +82,14 @@ struct SketchCanvas: View {
             }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+            self.size = size
             guard !fitted, size.width > 0 else { return }
             fitted = true
             surface = surface.fitting(bounds(sketch), into: size, margin: Tokens.Spacing.step32)
+        }
+        .onChange(of: draws.underlayData, initial: true) { _, data in
+            image = data.flatMap(NSImage.init(data:))
+            place()
         }
         .focusable()
         .focused($focused)
@@ -70,9 +101,10 @@ struct SketchCanvas: View {
             return .handled
         }
         .onKeyPress(.escape) {
-            guard draft != nil || selected != nil else { return .ignored }
+            guard draft != nil || selected != nil || calibrating != nil else { return .ignored }
             draft = nil
             selected = nil
+            close()
             return .handled
         }
         .onKeyPress(.return) {
@@ -85,25 +117,46 @@ struct SketchCanvas: View {
     private func edit(_ stroke: SketchStroke) {
         selected = stroke.id
         lengthText = String(Int(stroke.length.rounded()))
+        calibrating = nil
         editing = stroke.id
     }
 
-    private func lengthField(_ stroke: SketchStroke, frame: SurfaceFrame) -> some View {
-        let from = frame.view(CGPoint(x: stroke.from.x, y: stroke.from.y))
-        let to = frame.view(CGPoint(x: stroke.to.x, y: stroke.to.y))
-        return InputField(text: $lengthText, placeholder: nil, labelKey: "draws.field.length", focus: $lengthFocused)
+    private func close() {
+        editing = nil
+        calibrating = nil
+    }
+
+    private func numberField(_ start: SketchPoint, _ end: SketchPoint, label: String, frame: SurfaceFrame,
+                             submit: @escaping (Double) -> Void) -> some View {
+        let from = frame.view(CGPoint(x: start.x, y: start.y))
+        let to = frame.view(CGPoint(x: end.x, y: end.y))
+        return InputField(text: $lengthText, placeholder: appearance.text(label), labelKey: label, focus: $lengthFocused)
             .monospacedDigit()
             .frame(width: CGFloat(Tokens.Size.inlineFieldMinWidth))
             .background(appearance.color(\.lane))
             .position(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
             .onSubmit {
-                if let length = Int(lengthText.filter(\.isNumber)) { draws.setLength(Double(length), of: stroke.id) }
-                editing = nil
+                if let value = Int(lengthText.filter(\.isNumber)), value > 0 { submit(Double(value)) }
+                close()
                 focused = true
             }
-            .onExitCommand { editing = nil }
+            .onExitCommand { close() }
             .onAppear { lengthFocused = true }
-            .onChange(of: lengthFocused) { _, now in if !now { editing = nil } }
+            .onChange(of: lengthFocused) { _, now in if !now { close() } }
+    }
+
+    private func underlayRect(_ image: NSImage, _ sketch: Sketch) -> CGRect? {
+        guard let scale = sketch.underlay?.scale, image.size.width > 0 else { return nil }
+        return CGRect(x: 0, y: 0, width: image.size.width * scale, height: image.size.height * scale)
+    }
+
+    private func place() {
+        guard let image, image.size.width > 0, draws.sketch.underlay?.scale == nil, size.width > 0 else { return }
+        let margin = Tokens.Spacing.step32
+        let scale = (size.width - margin * 2) / surface.scale / image.size.width
+        draws.placeUnderlay(scale: scale)
+        let rect = CGRect(x: 0, y: 0, width: image.size.width * scale, height: image.size.height * scale)
+        surface = surface.fitting(rect.union(bounds(draws.sketch)), into: size, margin: margin)
     }
 
     private func pointer(_ frame: SurfaceFrame) -> some Gesture {
@@ -111,7 +164,7 @@ struct SketchCanvas: View {
             .onChanged { value in
                 focused = true
                 switch draws.tool {
-                case .line, .measure:
+                case .line, .measure, .calibrate:
                     let start = snapped(value.startLocation, from: nil, frame: frame)
                     draft = (start, snapped(value.location, from: start, frame: frame))
                 default:
@@ -126,6 +179,11 @@ struct SketchCanvas: View {
                     grabbed = nil
                 }
                 switch draws.tool {
+                case .calibrate:
+                    guard let draft, draft.from.distance(to: draft.to) * frame.scale >= Tokens.Size.dragStart else { return }
+                    editing = nil
+                    lengthText = String(Int(draft.from.distance(to: draft.to).rounded()))
+                    calibrating = draft
                 case .line, .measure:
                     guard let draft, draft.from.distance(to: draft.to) * frame.scale >= Tokens.Size.dragStart else { return }
                     draws.addStroke(draws.tool == .measure ? .measure : .line, from: draft.from, to: draft.to)

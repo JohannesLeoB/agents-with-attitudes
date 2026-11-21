@@ -270,13 +270,21 @@ extension DrawsState {
     }
 
     public func usePhoto(_ url: URL) {
-        if let inside = relative(url) { return show(photo: inside) }
-        guard let project, let port = port() else { return show(photo: url.standardizedFileURL.path) }
+        keep(url) { [weak self] stored in self?.show(photo: stored) }
+    }
+
+    public func useUnderlay(_ url: URL) {
+        keep(url) { [weak self] stored in self?.change { $0.sketch.underlay = SketchUnderlay(path: stored) } }
+    }
+
+    private func keep(_ url: URL, then use: @escaping @MainActor (String) -> Void) {
+        if let inside = relative(url) { return use(inside) }
+        guard let project, let port = port() else { return use(url.standardizedFileURL.path) }
         Task { [weak self] in
             do {
                 let placed = try await port.place(url, as: .presentation, in: project)
                 guard let self, self.projectID == project.id else { return }
-                self.show(photo: self.relative(placed) ?? placed.standardizedFileURL.path)
+                use(self.relative(placed) ?? placed.standardizedFileURL.path)
             } catch {
                 guard let self, self.projectID == project.id else { return }
                 self.failure = .folder(error as? ProjectFailure ?? .unwritable)

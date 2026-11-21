@@ -20,6 +20,7 @@ enum DrawsIcon {
         case .select: .select
         case .line: .line
         case .measure: .measure
+        case .calibrate: .calibrate
         case .symbol: .symbol
         case .text: .text
         }

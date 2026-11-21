@@ -37,4 +37,20 @@ public enum SketchEdit {
         }
         return next
     }
+
+    public static func calibrated(_ sketch: Sketch, measured: Double, real: Double) -> Sketch {
+        guard measured > 0, real > 0 else { return sketch }
+        let factor = real / measured
+        var next = sketch
+        for position in next.strokes.indices {
+            next.strokes[position].from = SketchPoint(x: (next.strokes[position].from.x * factor).rounded(), y: (next.strokes[position].from.y * factor).rounded())
+            next.strokes[position].to = SketchPoint(x: (next.strokes[position].to.x * factor).rounded(), y: (next.strokes[position].to.y * factor).rounded())
+        }
+        if var underlay = next.underlay, let scale = underlay.scale {
+            underlay.scale = scale * factor
+            underlay.calibrated = true
+            next.underlay = underlay
+        }
+        return next
+    }
 }

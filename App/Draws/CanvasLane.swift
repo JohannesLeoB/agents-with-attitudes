@@ -19,6 +19,7 @@ struct CanvasLane: View {
     @State private var compileAnchor = AnchorBox()
     @State private var variantAnchor = AnchorBox()
     @State private var layoutAnchor = AnchorBox()
+    @State private var underlayAnchor = AnchorBox()
     @State private var layerAnchor = AnchorBox()
     @State private var notProject = false
     @State private var scrolled = false
@@ -113,9 +114,34 @@ struct CanvasLane: View {
             return HeadTool(help: appearance.string("draws.layout.choose"), glyph: .grid, selected: draws.comparing,
                             label: appearance.text(draws.comparing ? "draws.compare.mode" : layoutKey(draws.packs.layout(draws.layout)?.id)),
                             anchor: layoutAnchor) { layoutAnchor.showMenu(layoutEntries) }
-        case .draw, .board, .render:
+        case .draw:
+            return HeadTool(help: appearance.string("draws.sketch.underlay"), glyph: .attach, selected: draws.sketch.underlay != nil && draws.underlay,
+                            label: appearance.text("draws.sketch.underlay"), anchor: underlayAnchor) {
+                if draws.sketch.underlay == nil { chooseUnderlay() } else { underlayAnchor.showMenu(underlayEntries) }
+            }
+        case .board, .render:
             return nil
         }
+    }
+
+    private var underlayEntries: [MenuEntry] {
+        [.row(MenuItem(id: "underlay.choose", label: appearance.text("draws.sketch.underlay.choose")) { chooseUnderlay() }),
+         .row(MenuItem(id: "underlay.show", label: appearance.text("draws.sketch.underlay.show"), checked: draws.underlay) { draws.underlay.toggle() }),
+         .separator(id: "underlay.line"),
+         .row(MenuItem(id: "underlay.remove", label: appearance.text("draws.sketch.underlay.remove")) { draws.removeUnderlay() })]
+    }
+
+    private func chooseUnderlay() {
+        let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.image, .pdf]
+        panel.directoryURL = draws.projectFolder
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        draws.underlay = true
+        draws.useUnderlay(url)
     }
 
     private var layerEntries: [MenuEntry] {

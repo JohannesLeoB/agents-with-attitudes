@@ -1208,6 +1208,34 @@
   "draws.field.length": {
    "de": "Länge",
    "en": "Length"
+  },
+  "draws.tool.calibrate": {
+   "de": "Maßstab setzen",
+   "en": "Set scale"
+  },
+  "draws.sketch.calibrate": {
+   "de": "Echte Länge dieser Strecke",
+   "en": "Real length of this line"
+  },
+  "draws.sketch.underlay": {
+   "de": "Unterlage",
+   "en": "Underlay"
+  },
+  "draws.sketch.underlay.choose": {
+   "de": "Unterlage wählen …",
+   "en": "Choose underlay …"
+  },
+  "draws.sketch.underlay.show": {
+   "de": "Unterlage zeigen",
+   "en": "Show underlay"
+  },
+  "draws.sketch.underlay.remove": {
+   "de": "Unterlage entfernen",
+   "en": "Remove underlay"
+  },
+  "draws.sketch.underlay.uncalibrated": {
+   "de": "Unterlage nicht kalibriert",
+   "en": "Underlay not calibrated"
   }
  }
 }

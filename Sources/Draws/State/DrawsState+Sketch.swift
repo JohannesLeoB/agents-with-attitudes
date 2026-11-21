@@ -24,4 +24,19 @@ extension DrawsState {
     public func removeStroke(_ id: String) {
         change { $0.sketch.strokes.removeAll { $0.id == id } }
     }
+
+    public func calibrate(measured: Double, real: Double) {
+        change { $0.sketch = SketchEdit.calibrated($0.sketch, measured: measured, real: real) }
+    }
+
+    public func placeUnderlay(scale: Double) {
+        change(key: "sketch.underlay.scale") { variant in
+            guard variant.sketch.underlay != nil, variant.sketch.underlay?.scale == nil else { return }
+            variant.sketch.underlay?.scale = scale
+        }
+    }
+
+    public func removeUnderlay() {
+        change { $0.sketch.underlay = nil }
+    }
 }

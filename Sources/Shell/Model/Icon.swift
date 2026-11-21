@@ -9,7 +9,7 @@ public enum Icon: String, CaseIterable, Sendable {
     case lock, envelope, doc, alert, tick, building, plug, system, contrast, key
     case tag, plus, gridS, gridL, clock
     case survey, sketch, configurator, board, plan, compare, render, eye, eyeOff
-    case select, line, measure, symbol, text
+    case select, line, measure, calibrate, symbol, text
     case copy, retry, thumbUp, thumbDown, previous, next
     case cpu, bolt, lightbulb, tools, drop, box, checkCircle, plusMinus, question, belowLine, hammer, cart, sync, openLink, basket, swap
 
@@ -86,6 +86,7 @@ public enum Icon: String, CaseIterable, Sendable {
         case .select: "M3 2l9 5-4 1.5L6.5 13Z"
         case .line: "M3 13L13 3"
         case .measure: "M2 8h12M2 5v6M14 5v6"
+        case .calibrate: "M2.5 4.5v7M13.5 4.5v7M2.5 8h11M5 6l-2.5 2 2.5 2M11 6l2.5 2-2.5 2"
         case .symbol: "M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3ZM8 6v4M6 8h4"
         case .text: "M3 3h10M8 3v10"
         case .copy: "M5.5 5.5h8v8h-8ZM10.5 5.5v-3h-8v8h3"
