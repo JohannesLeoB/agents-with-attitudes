@@ -29,10 +29,20 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
     public static let titleBlock = EditorLayer(.plan, "titleBlock", .inkTertiary)
     public static let differences = EditorLayer(.plan, "differences", .coral)
 
+    public static let sketchWalls = EditorLayer(.draw, "existing", .inkTertiary)
+    public static let sketchTotals = EditorLayer(.draw, "total", .ink)
+
+    public static func sketchLayer(for kind: SketchKind) -> EditorLayer {
+        switch kind {
+        case .line: sketchWalls
+        case .measure: sketchTotals
+        }
+    }
+
     static func layers(of editor: EditorKind) -> [EditorLayer] {
         switch editor {
         case .draw:
-            [EditorLayer(editor, "total", .ink), EditorLayer(editor, "water", .coral), EditorLayer(editor, "existing", .inkTertiary),
+            [sketchTotals, EditorLayer(editor, "water", .coral), sketchWalls,
              EditorLayer(editor, "new", .ink), EditorLayer(editor, "note", .apricot)]
         case .configurator: [base, top, plinth]
         case .plan: [view, dimensions, legend, titleBlock, differences]

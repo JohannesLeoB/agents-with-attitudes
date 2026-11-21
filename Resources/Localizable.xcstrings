@@ -14065,6 +14065,22 @@
         }
       }
     },
+    "draws.field.length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length"
+          }
+        }
+      }
+    },
     "draws.field.split" : {
       "localizations" : {
         "de" : {
@@ -16853,6 +16869,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "600t 600sp 600gs 800 3s"
+          }
+        }
+      }
+    },
+    "draws.sketch.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit „Linie“ Wände ziehen, mit „Maß“ bemaßen. Shift hält gerade Winkel. Scrollen verschiebt, ⌘ und Scrollen zoomt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draw walls with “Line”, dimension with “Measure”. Shift keeps straight angles. Scroll pans, ⌘ and scroll zooms."
+          }
+        }
+      }
+    },
+    "draws.sketch.length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm"
           }
         }
       }

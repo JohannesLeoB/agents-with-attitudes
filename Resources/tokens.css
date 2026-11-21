@@ -580,6 +580,8 @@
     --scale-overviewHot: 1.012;
     --scale-overviewOther: 0.988;
     --scale-dragLift: 1.02;
+    --scale-drawingMin: 0.02;
+    --scale-drawingMax: 2;
     --scale-dragOverTarget: 0.42;
     --scale-dropTarget: 1.02;
     --scale-blobBreath: 1.015;
@@ -595,6 +597,7 @@
     --ratio-imageTile: 1.3333;
     --ratio-fieldValueMax: 0.6;
     --ratio-dragTether: 0.3;
+    --ratio-drawingZoomStep: 0.01;
     --ratio-tempoBrisk: 0.75;
     --ratio-segmentSinkWidth: 0.6;
     --ratio-segmentDrawerHandle: 0.36;

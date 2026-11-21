@@ -46,13 +46,20 @@ struct CanvasLane: View {
 
     private var canvas: some View {
         VStack(spacing: 0) {
-            DotCanvas {
-                switch draws.editor {
-                case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
-                case .plan: PlanCanvas(draws: draws, drag: drag)
-                case .draw, .board, .render:
-                    ContentPlaceholder(kind: .empty, text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))),
-                                       glyph: { EmptyView() }, action: { EmptyView() })
+            Group {
+                if draws.editor == .draw {
+                    SketchCanvas(draws: draws)
+                } else {
+                    DotCanvas {
+                        switch draws.editor {
+                        case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
+                        case .plan: PlanCanvas(draws: draws, drag: drag)
+                        case .draw, .board, .render:
+                            ContentPlaceholder(kind: .empty,
+                                               text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))),
+                                               glyph: { EmptyView() }, action: { EmptyView() })
+                        }
+                    }
                 }
             }
             .padding(Raster.listInset)
@@ -77,7 +84,7 @@ struct CanvasLane: View {
             variants
             switch draws.editor {
             case .draw:
-                ForEach(CanvasMode.allCases) { tool in
+                ForEach(CanvasMode.working) { tool in
                     HeadToolButton(tool: HeadTool(help: appearance.string(tool.key), glyph: DrawsIcon.tool(tool), selected: draws.tool == tool) {
                         draws.tool = tool
                     })

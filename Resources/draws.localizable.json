@@ -1196,6 +1196,18 @@
   "draws.drawing.tooLarge": {
    "de": "Teil „{1}“ ist zu groß",
    "en": "Part “{1}” is too large"
+  },
+  "draws.sketch.hint": {
+   "de": "Mit „Linie“ Wände ziehen, mit „Maß“ bemaßen. Shift hält gerade Winkel. Scrollen verschiebt, ⌘ und Scrollen zoomt.",
+   "en": "Draw walls with “Line”, dimension with “Measure”. Shift keeps straight angles. Scroll pans, ⌘ and scroll zooms."
+  },
+  "draws.sketch.length": {
+   "de": "{1} mm",
+   "en": "{1} mm"
+  },
+  "draws.field.length": {
+   "de": "Länge",
+   "en": "Length"
   }
  }
 }

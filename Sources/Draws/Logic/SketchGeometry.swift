@@ -1,0 +1,40 @@
+import Foundation
+
+public enum SketchSnap {
+    public static func point(_ raw: SketchPoint, from start: SketchPoint?, ends: [SketchPoint], reach: Double, upright: Bool) -> SketchPoint {
+        if let end = ends.filter({ $0.distance(to: raw) <= reach }).min(by: { $0.distance(to: raw) < $1.distance(to: raw) }) {
+            return end
+        }
+        guard upright, let start else { return SketchPoint(x: raw.x.rounded(), y: raw.y.rounded()) }
+        let dx = raw.x - start.x
+        let dy = raw.y - start.y
+        let length = hypot(dx, dy).rounded()
+        let quarter = Double.pi / 4
+        let angle = (atan2(dy, dx) / quarter).rounded() * quarter
+        return SketchPoint(x: (start.x + cos(angle) * length).rounded(), y: (start.y + sin(angle) * length).rounded())
+    }
+}
+
+public enum SketchEdit {
+    public static func stretched(_ sketch: Sketch, at index: Int, to length: Double) -> Sketch {
+        guard sketch.strokes.indices.contains(index) else { return sketch }
+        let stroke = sketch.strokes[index]
+        let current = stroke.length
+        guard current > 0 else { return sketch }
+        let old = stroke.to
+        let end = SketchPoint(x: (stroke.from.x + (stroke.to.x - stroke.from.x) * length / current).rounded(),
+                              y: (stroke.from.y + (stroke.to.y - stroke.from.y) * length / current).rounded())
+        var moves = [old: end]
+        for (position, other) in sketch.strokes.enumerated() where position != index && (other.from == old || other.to == old) {
+            let far = other.from == old ? other.to : other.from
+            guard far != stroke.from, moves[far] == nil else { continue }
+            moves[far] = SketchPoint(x: far.x + end.x - old.x, y: far.y + end.y - old.y)
+        }
+        var next = sketch
+        for position in next.strokes.indices {
+            if let moved = moves[next.strokes[position].from] { next.strokes[position].from = moved }
+            if let moved = moves[next.strokes[position].to] { next.strokes[position].to = moved }
+        }
+        return next
+    }
+}
