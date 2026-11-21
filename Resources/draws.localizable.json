@@ -873,10 +873,6 @@
    "de": "Variante {1} klonen",
    "en": "Clone variant {1}"
   },
-  "draws.compare.mode": {
-   "de": "Planvergleich",
-   "en": "Plan comparison"
-  },
   "draws.variants": {
    "de": "Varianten",
    "en": "Variants"
@@ -1525,10 +1521,6 @@
    "de": "Die Zeichnungen lassen sich nicht lesen. PDF oder Bild wählen.",
    "en": "The drawings cannot be read. Choose a PDF or an image."
   },
-  "draws.overlay.show": {
-   "de": "{1} zeigen",
-   "en": "Show {1}"
-  },
   "draws.overlay.swap": {
    "de": "Älter und neuer tauschen",
    "en": "Swap older and newer"
@@ -1544,14 +1536,6 @@
   "draws.overlay.close": {
    "de": "Übereinanderlegen beenden",
    "en": "End overlay"
-  },
-  "draws.overlay.older": {
-   "de": "Älterer Stand · orange, was wegfällt",
-   "en": "Older state · orange, what goes"
-  },
-  "draws.overlay.newer": {
-   "de": "Neuerer Stand · petrol, was dazukommt",
-   "en": "Newer state · petrol, what comes"
   },
   "draws.overlay.hint": {
    "de": "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand und rastet dort ein, wo der Vergleich ihn hingelegt hat; Pfeiltasten um einen Punkt, mit ⇧ um zehn. Passpunkte (P): denselben Punkt erst im orangen, dann im petrolfarbenen Stand klicken; ein zweites Paar stellt Maßstab und Drehung.",
@@ -1576,10 +1560,6 @@
   "draws.overlay.pick.second": {
    "de": "Für Maßstab und Drehung einen zweiten Punkt weit weg im orangen Stand klicken, oder ⎋.",
    "en": "For scale and turn click a second point far away in the orange state, or ⎋."
-  },
-  "draws.overlay.marks": {
-   "de": "Fundstellen zeigen",
-   "en": "Show findings"
   },
   "draws.overlay.next": {
    "de": "Nächste Fundstelle",
@@ -1640,6 +1620,62 @@
   "draws.compare.change.changed.one": {
    "de": "geändert",
    "en": "changed"
+  },
+  "draws.editor.compare": {
+   "de": "Planvergleich",
+   "en": "Plan comparison"
+  },
+  "draws.editor.sub.compare": {
+   "de": "Zwei Stände übereinander",
+   "en": "Two states on each other"
+  },
+  "draws.layer.compare.older": {
+   "de": "Älterer Stand",
+   "en": "Older state"
+  },
+  "draws.layer.compare.newer": {
+   "de": "Neuerer Stand",
+   "en": "Newer state"
+  },
+  "draws.layer.compare.findings": {
+   "de": "Fundstellen",
+   "en": "Findings"
+  },
+  "draws.overlay.empty": {
+   "de": "Zwei Pläne übereinanderlegen: PDFs oder Bilder hierher ziehen oder wählen. Zwei Fassungen nebeneinander: rechts die zweite Fassung wählen.",
+   "en": "Lay two plans on each other: drop PDFs or images here or choose them. Two variants side by side: choose the second variant on the right."
+  },
+  "draws.overlay.choose.short": {
+   "de": "Zwei Pläne wählen …",
+   "en": "Choose two plans …"
+  },
+  "draws.overlay.more": {
+   "de": "Ansicht und Ausrichtung",
+   "en": "View and alignment"
+  },
+  "draws.overlay.base": {
+   "de": "Basis",
+   "en": "Base"
+  },
+  "draws.overlay.against": {
+   "de": "Gegen",
+   "en": "Against"
+  },
+  "draws.overlay.look.tracing": {
+   "de": "Durchpausen",
+   "en": "Tracing"
+  },
+  "draws.overlay.look.curtain": {
+   "de": "Vorhang",
+   "en": "Curtain"
+  },
+  "draws.overlay.place": {
+   "de": "{1}/{2}",
+   "en": "{1}/{2}"
+  },
+  "draws.overlay.previous": {
+   "de": "Vorige Fundstelle",
+   "en": "Previous finding"
   },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",

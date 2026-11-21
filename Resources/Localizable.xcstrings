@@ -14393,22 +14393,6 @@
         }
       }
     },
-    "draws.compare.mode" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planvergleich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan comparison"
-          }
-        }
-      }
-    },
     "draws.compare.none" : {
       "localizations" : {
         "de" : {
@@ -14801,6 +14785,22 @@
         }
       }
     },
+    "draws.editor.compare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planvergleich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan comparison"
+          }
+        }
+      }
+    },
     "draws.editor.configurator" : {
       "localizations" : {
         "de" : {
@@ -14893,6 +14893,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Material slots, comparison"
+          }
+        }
+      }
+    },
+    "draws.editor.sub.compare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Stände übereinander"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two states on each other"
           }
         }
       }
@@ -16185,6 +16201,54 @@
         }
       }
     },
+    "draws.layer.compare.findings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Findings"
+          }
+        }
+      }
+    },
+    "draws.layer.compare.newer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuerer Stand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newer state"
+          }
+        }
+      }
+    },
+    "draws.layer.compare.older" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älterer Stand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older state"
+          }
+        }
+      }
+    },
     "draws.layer.configurator.base" : {
       "localizations" : {
         "de" : {
@@ -17249,6 +17313,22 @@
         }
       }
     },
+    "draws.overlay.against" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Against"
+          }
+        }
+      }
+    },
     "draws.overlay.align" : {
       "localizations" : {
         "de" : {
@@ -17281,6 +17361,22 @@
         }
       }
     },
+    "draws.overlay.base" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        }
+      }
+    },
     "draws.overlay.choose" : {
       "localizations" : {
         "de" : {
@@ -17293,6 +17389,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose two drawings: the older and the newer state."
+          }
+        }
+      }
+    },
+    "draws.overlay.choose.short" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Pläne wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose two plans …"
           }
         }
       }
@@ -17325,6 +17437,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comparing …"
+          }
+        }
+      }
+    },
+    "draws.overlay.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Pläne übereinanderlegen: PDFs oder Bilder hierher ziehen oder wählen. Zwei Fassungen nebeneinander: rechts die zweite Fassung wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lay two plans on each other: drop PDFs or images here or choose them. Two variants side by side: choose the second variant on the right."
           }
         }
       }
@@ -17409,34 +17537,50 @@
         }
       }
     },
-    "draws.overlay.marks" : {
+    "draws.overlay.look.curtain" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fundstellen zeigen"
+            "value" : "Vorhang"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show findings"
+            "value" : "Curtain"
           }
         }
       }
     },
-    "draws.overlay.newer" : {
+    "draws.overlay.look.tracing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neuerer Stand · petrol, was dazukommt"
+            "value" : "Durchpausen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Newer state · petrol, what comes"
+            "value" : "Tracing"
+          }
+        }
+      }
+    },
+    "draws.overlay.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht und Ausrichtung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View and alignment"
           }
         }
       }
@@ -17453,22 +17597,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next finding"
-          }
-        }
-      }
-    },
-    "draws.overlay.older" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Älterer Stand · orange, was wegfällt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Older state · orange, what goes"
           }
         }
       }
@@ -17601,18 +17729,34 @@
         }
       }
     },
-    "draws.overlay.show" : {
+    "draws.overlay.place" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{1} zeigen"
+            "value" : "{1}/{2}"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show {1}"
+            "value" : "{1}/{2}"
+          }
+        }
+      }
+    },
+    "draws.overlay.previous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige Fundstelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous finding"
           }
         }
       }

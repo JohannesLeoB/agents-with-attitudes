@@ -10,6 +10,7 @@ enum DrawsIcon {
         case .draw: .sketch
         case .configurator: .configurator
         case .plan: .plan
+        case .compare: .compare
         case .board: .board
         case .render: .render
         case .files: .folder
@@ -35,6 +36,8 @@ enum DrawsIcon {
         case .coral: appearance.mood(\.coral)
         case .apricot: appearance.mood(\.apricot)
         case .rose: appearance.mood(\.rose)
+        case .older: appearance.color(\.sheetOlder)
+        case .newer: appearance.color(\.sheetNewer)
         }
     }
 }

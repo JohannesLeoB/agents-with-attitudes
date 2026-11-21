@@ -11,9 +11,6 @@ struct PlanPanel: View {
 
     var body: some View {
         let sheet = draws.setup.sheet
-        if draws.comparing {
-            compare
-        }
         BlockHead(text: appearance.text("draws.plan.template"), detail: sheet.name.isEmpty ? nil : Text(verbatim: sheet.name))
         fact("draws.plan.format", sheet.format)
         fact("draws.plan.scaleLabel", draws.planScale.map { PlanEngine.scaleLabel($0) } ?? draws.packs.template?.noScale ?? "")
@@ -30,6 +27,20 @@ struct PlanPanel: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .truncationMode(.tail)
+        }
+    }
+
+}
+
+/// Two variants side by side: which one to compare with and what changed per zone.
+struct ComparePanel: View {
+    @Environment(\.appearance) private var appearance
+    let draws: DrawsState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            compare
+            BlockNote(text: appearance.text("draws.overlay.empty"))
         }
     }
 

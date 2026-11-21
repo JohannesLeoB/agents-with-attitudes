@@ -7,6 +7,8 @@ public enum LayerTone: Sendable, Hashable {
     case coral
     case apricot
     case rose
+    case older
+    case newer
 }
 
 public struct EditorLayer: Identifiable, Hashable, Sendable {
@@ -28,6 +30,9 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
     public static let legend = EditorLayer(.plan, "legend", .inkTertiary)
     public static let titleBlock = EditorLayer(.plan, "titleBlock", .inkTertiary)
     public static let differences = EditorLayer(.plan, "differences", .coral)
+    public static let compareOlder = EditorLayer(.compare, "older", .older)
+    public static let compareNewer = EditorLayer(.compare, "newer", .newer)
+    public static let compareFindings = EditorLayer(.compare, "findings", .ink)
 
     public static let sketchWalls = EditorLayer(.draw, "existing", .inkTertiary)
     public static let sketchTotals = EditorLayer(.draw, "total", .ink)
@@ -52,6 +57,7 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
             [sketchTotals, sketchInstallation, sketchWalls, sketchNew, sketchNotes]
         case .configurator: [base, top, plinth]
         case .plan: [view, dimensions, legend, titleBlock, differences]
+        case .compare: [compareOlder, compareNewer, compareFindings]
         case .board, .render, .files: []
         }
     }

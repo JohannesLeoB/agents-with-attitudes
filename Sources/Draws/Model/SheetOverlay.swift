@@ -3,6 +3,13 @@ import Foundation
 /// Two drawings of the same room laid on each other like tracing paper: lines only the older one has, lines only the newer
 /// one has, and what both share.
 public struct SheetOverlay: Equatable, Sendable {
+    /// Both drawings printed on each other, or a curtain with the older left of its edge and the newer right of it.
+    public enum Look: String, CaseIterable, Sendable {
+        case tracing, curtain
+
+        public var key: String { "draws.overlay.look." + rawValue }
+    }
+
     public var older: URL
     public var newer: URL
     public var olderPage = 0
@@ -12,8 +19,6 @@ public struct SheetOverlay: Equatable, Sendable {
     public var degrees = 0.0
     public var shiftX = 0.0
     public var shiftY = 0.0
-    public var showsOlder = true
-    public var showsNewer = true
     /// What the comparison found; it lays the newer page roughly onto the older one, the shift above refines that by hand.
     public var comparison: PlanComparison?
     public var comparing = false
@@ -22,9 +27,11 @@ public struct SheetOverlay: Equatable, Sendable {
     public var pair = 0
     public var finding: Int?
     public var filter: PlanChange?
-    public var marks = true
     /// Clicks lay the newer drawing on the older one: a point in the older, the same point in the newer; a second pair sets scale and turn.
     public var picking = false
+    public var look = Look.tracing
+    /// Where the curtain's edge stands, from the left edge (0) to the right (1).
+    public var curtain = 0.5
 
     public init(older: URL, newer: URL) {
         self.older = older
@@ -75,7 +82,6 @@ public struct SheetOverlay: Equatable, Sendable {
     public mutating func swap() {
         (older, newer) = (newer, older)
         (olderPage, newerPage) = (newerPage, olderPage)
-        (showsOlder, showsNewer) = (showsNewer, showsOlder)
         scale = 1
         degrees = 0
         shiftX = 0
@@ -96,10 +102,19 @@ public struct SheetOverlay: Equatable, Sendable {
     }
 
     /// The finding after the chosen one, round again at the end.
-    public var nextFinding: PlanFinding? {
+    public var nextFinding: PlanFinding? { step(1) }
+
+    public var previousFinding: PlanFinding? { step(-1) }
+
+    private func step(_ by: Int) -> PlanFinding? {
         let list = shownFindings
         guard !list.isEmpty else { return nil }
-        let index = list.firstIndex { $0.number == finding }.map { ($0 + 1) % list.count } ?? 0
-        return list[index]
+        guard let index = list.firstIndex(where: { $0.number == finding }) else { return by > 0 ? list.first : list.last }
+        return list[(index + by + list.count) % list.count]
+    }
+
+    /// Place of the chosen finding among those shown, from 1; 0 before one is chosen.
+    public var findingPlace: Int {
+        (shownFindings.firstIndex { $0.number == finding } ?? -1) + 1
     }
 }

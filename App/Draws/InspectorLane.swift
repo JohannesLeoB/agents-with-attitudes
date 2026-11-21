@@ -38,7 +38,7 @@ struct InspectorLane: View {
                     })
                 })
             }
-        case .plan, .draw, .board, .render, .files:
+        case .plan, .compare, .draw, .board, .render, .files:
             EmptyView()
         }
     }
@@ -74,14 +74,16 @@ struct InspectorLane: View {
                         SegmentPanel(draws: draws)
                         MaterialList(draws: draws)
                         RoomChoice(draws: draws)
-                    case .plan where draws.overlay != nil:
-                        OverlayPanel(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
-                        if !draws.comparing {
-                            zoneChoice
-                            SegmentPanel(draws: draws)
-                            StylePanel(draws: draws)
+                        zoneChoice
+                        SegmentPanel(draws: draws)
+                        StylePanel(draws: draws)
+                    case .compare:
+                        if draws.overlay != nil {
+                            OverlayPanel(draws: draws)
+                        } else {
+                            ComparePanel(draws: draws)
                         }
                     case .draw:
                         SketchPanel(draws: draws)

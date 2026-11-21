@@ -22,7 +22,8 @@ public final class DrawsState {
     public var editingMaster: String?
     public internal(set) var ownMasters: [Master]?
     public var underlay = true
-    public var comparing = false
+    /// Variants side by side, when the comparison editor shows no drawings laid on each other.
+    public var comparing: Bool { editor == .compare && overlay == nil }
     /// Two drawings laid on each other on the plan desk; nil while the plan itself is shown.
     public var overlay: SheetOverlay?
     public private(set) var compareID: String?
@@ -209,7 +210,6 @@ public final class DrawsState {
         selectedZone = 0
         selectedSegment = 0
         compareID = nil
-        comparing = false
         failure = nil
         unreadable = 0
         taken = []
@@ -372,7 +372,6 @@ public final class DrawsState {
     }
 
     public func choose(layout id: String) {
-        comparing = false
         relayout(id)
     }
 

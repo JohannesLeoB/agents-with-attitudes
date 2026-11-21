@@ -25,6 +25,16 @@ struct OverlaySheet {
 
     static let types: [UTType] = [.pdf, .image]
 
+    /// The date a drawing stands for: from a name that starts with JJJJMMTT, else when the file last changed.
+    static func date(_ url: URL) -> Date? {
+        let digits = url.lastPathComponent.prefix(8)
+        if digits.count == 8, digits.allSatisfy(\.isNumber), let year = Int(digits.prefix(4)), let month = Int(digits.dropFirst(4).prefix(2)),
+           let day = Int(digits.suffix(2)), let date = Calendar.current.date(from: DateComponents(year: year, month: month, day: day)) {
+            return date
+        }
+        return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+    }
+
     /// Asks for two drawings and lays them on each other.
     @MainActor
     static func choose(_ draws: DrawsState, _ appearance: Appearance) {
@@ -88,6 +98,7 @@ struct OverlayCanvas: View {
     @State private var older: OverlaySheet?
     @State private var newer: OverlaySheet?
     @State private var held: CGPoint?
+    @State private var drawing = false
     @State private var picks: [CGPoint] = []
     @State private var pointed = false
     @FocusState private var focused: Bool
@@ -106,7 +117,9 @@ struct OverlayCanvas: View {
         DrawingSurface(frame: $desk.surface) { frame in
             if let older, let newer {
                 paper(older, newer, frame: frame)
-                if overlay.marks { marks(frame) }
+                labels(frame)
+                if !draws.isHidden(.compareFindings) { marks(frame) }
+                if overlay.look == .curtain { grip(frame) }
                 pickMarks(frame)
             } else if overlay.unreadable {
                 ContentPlaceholder(kind: .empty, text: appearance.text("draws.overlay.unreadable"), glyph: { EmptyView() }, action: { EmptyView() })
@@ -128,6 +141,15 @@ struct OverlayCanvas: View {
                                                   appearance: appearance)
                     })
                 }
+        }
+        .overlay(alignment: .bottom) {
+            if let pair = overlay.shownPair, !pair.findings.isEmpty, !draws.isHidden(.compareFindings) {
+                PagerBar(label: Text(verbatim: appearance.format("draws.overlay.place", String(overlay.findingPlace), String(overlay.shownFindings.count))),
+                         previousHelp: appearance.string("draws.overlay.previous"), nextHelp: appearance.string("draws.overlay.next"),
+                         previous: { draws.overlay?.finding = overlay.previousFinding?.number },
+                         next: { draws.overlay?.finding = overlay.nextFinding?.number })
+                    .padding(.bottom, CGFloat(Tokens.Spacing.step12))
+            }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { desk.size = $0 }
         .onChange(of: box, initial: true) { _, box in desk.content = box }
@@ -191,27 +213,87 @@ struct OverlayCanvas: View {
         let scale = frame.scale
         let corner = frame.view(box.origin)
         let laying = self.laying
+        let width = box.width * scale, height = box.height * scale
+        let curtain = overlay.look == .curtain
+        let edge = width * overlay.curtain
         return ZStack(alignment: .topLeading) {
             Rectangle().fill(SheetDrawing.paper.color(\.sheet))
-            if overlay.showsOlder {
-                inked(older, SheetDrawing.paper.colors.sheetOlder, scale: scale)
-                    .offset(x: -box.minX * scale, y: -box.minY * scale)
+            if !draws.isHidden(.compareOlder) {
+                ZStack(alignment: .topLeading) {
+                    inked(older, SheetDrawing.paper.colors.sheetOlder, scale: scale)
+                        .offset(x: -box.minX * scale, y: -box.minY * scale)
+                }
+                .frame(width: width, height: height, alignment: .topLeading)
+                .mask(alignment: .topLeading) { Rectangle().frame(width: curtain ? edge : width, height: height) }
             }
-            if overlay.showsNewer {
-                inked(newer, SheetDrawing.paper.colors.sheetNewer, scale: scale)
-                    .scaleEffect(laying.scale)
-                    .rotationEffect(.radians(laying.angle))
-                    .offset(x: (laying.shift.x - box.minX) * scale, y: (laying.shift.y - box.minY) * scale)
-                    .blendMode(.multiply)
+            if !draws.isHidden(.compareNewer) {
+                ZStack(alignment: .topLeading) {
+                    inked(newer, SheetDrawing.paper.colors.sheetNewer, scale: scale)
+                        .scaleEffect(laying.scale)
+                        .rotationEffect(.radians(laying.angle))
+                        .offset(x: (laying.shift.x - box.minX) * scale, y: (laying.shift.y - box.minY) * scale)
+                }
+                .frame(width: width, height: height, alignment: .topLeading)
+                .mask(alignment: .topLeading) { Rectangle().frame(width: curtain ? width - edge : width, height: height).offset(x: curtain ? edge : 0) }
+                .blendMode(curtain ? .normal : .multiply)
+            }
+            if curtain {
+                Rectangle()
+                    .fill(appearance.color(\.focus))
+                    .frame(width: CGFloat(Tokens.Size.segmentStroke), height: height)
+                    .offset(x: edge - CGFloat(Tokens.Size.segmentStroke) / 2)
             }
         }
-        .frame(width: box.width * scale, height: box.height * scale, alignment: .topLeading)
+        .frame(width: width, height: height, alignment: .topLeading)
         .clipped()
         .compositingGroup()
         .shadowLayers(\.dragImage, shown: true)
         .rotationEffect(.radians(frame.angle), anchor: .topLeading)
         .offset(x: corner.x, y: corner.y)
         .allowsHitTesting(false)
+    }
+
+    /// The grip in the middle of the curtain's edge.
+    private func grip(_ frame: SurfaceFrame) -> some View {
+        let box = self.box
+        let spot = frame.view(CGPoint(x: box.minX + box.width * overlay.curtain, y: box.midY))
+        let side = CGFloat(Tokens.Size.symbolSize)
+        return Glyph(.swap)
+            .foregroundStyle(appearance.color(\.ink))
+            .frame(width: side, height: side)
+            .background(Circle().fill(appearance.color(\.lane)))
+            .overlay(Circle().strokeBorder(appearance.color(\.lineStrong), lineWidth: CGFloat(Tokens.Size.hairline)))
+            .position(spot)
+            .allowsHitTesting(false)
+    }
+
+    /// Name and date of each state under its corner of the sheet: older left, newer right.
+    @ViewBuilder
+    private func labels(_ frame: SurfaceFrame) -> some View {
+        let box = self.box
+        let gap = CGFloat(Tokens.Spacing.step4) / frame.scale
+        let left = frame.view(CGPoint(x: box.minX, y: box.maxY + gap))
+        let right = frame.view(CGPoint(x: box.maxX, y: box.maxY + gap))
+        let half = box.width * frame.scale / 2
+        stamp(overlay.older, layer: .compareOlder)
+            .frame(width: half, alignment: .leading)
+            .rotationEffect(.radians(frame.angle), anchor: .topLeading)
+            .offset(x: left.x, y: left.y)
+            .allowsHitTesting(false)
+        stamp(overlay.newer, layer: .compareNewer)
+            .frame(width: half, alignment: .trailing)
+            .rotationEffect(.radians(frame.angle), anchor: .topTrailing)
+            .offset(x: right.x - half, y: right.y)
+            .allowsHitTesting(false)
+    }
+
+    private func stamp(_ url: URL, layer: EditorLayer) -> some View {
+        let date = OverlaySheet.date(url).map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(Format.locale(of: .main))) }
+        let swatch = Text(verbatim: "●").foregroundStyle(DrawsIcon.tone(layer.tone, appearance))
+        let name = Text(verbatim: Format.join([url.deletingPathExtension().lastPathComponent, date ?? ""], separator: " · "))
+        return Text("\(swatch) \(name)")
+            .designText(\.inkSecondary, Tokens.TextStyle.caption)
+            .lineLimit(1)
     }
 
     /// A black-on-white drawing printed in one ink: white stays paper, black takes the ink.
@@ -297,9 +379,20 @@ struct OverlayCanvas: View {
             .onChanged { value in
                 focused = true
                 guard !overlay.picking, hypot(value.translation.width, value.translation.height) >= Tokens.Size.dragStart else { return }
+                let from = frame.world(value.startLocation), to = frame.world(value.location)
+                let box = self.box
+                if held == nil, !drawing, overlay.look == .curtain,
+                   abs(from.x - (box.minX + box.width * overlay.curtain)) * frame.scale < Tokens.Size.snapDistance * 2 {
+                    drawing = true
+                }
+                if drawing {
+                    let share = min(max((to.x - box.minX) / max(box.width, 1), 0), 1)
+                    let stop = [0, 0.5, 1].min { abs($0 - share) < abs($1 - share) } ?? share
+                    draws.overlay?.curtain = abs(stop - share) * box.width * frame.scale < Tokens.Size.snapDistance ? stop : share
+                    return
+                }
                 let start = held ?? CGPoint(x: overlay.shiftX, y: overlay.shiftY)
                 held = start
-                let from = frame.world(value.startLocation), to = frame.world(value.location)
                 var shift = CGPoint(x: start.x + to.x - from.x, y: start.y + to.y - from.y)
                 if let settled = overlay.settledShift, hypot(shift.x - settled.x, shift.y - settled.y) < Tokens.Size.snapDistance / frame.scale {
                     shift = CGPoint(x: settled.x, y: settled.y)
@@ -308,7 +401,10 @@ struct OverlayCanvas: View {
                 draws.overlay?.shiftY = shift.y
             }
             .onEnded { value in
-                defer { held = nil }
+                defer {
+                    held = nil
+                    drawing = false
+                }
                 guard hypot(value.translation.width, value.translation.height) < Tokens.Size.dragStart else { return }
                 let point = frame.world(value.location)
                 if overlay.picking {
@@ -342,6 +438,12 @@ struct OverlayCanvas: View {
 
     /// Arrow keys move the newer drawing by a point, with ⇧ by ten.
     private func nudge(_ press: KeyPress, dx: Double, dy: Double) -> KeyPress.Result {
+        if press.modifiers.contains(.option), overlay.look == .curtain, dx != 0 {
+            let stops = [0, 0.5, 1.0]
+            let next = dx > 0 ? stops.first { $0 > overlay.curtain + 0.001 } : stops.last { $0 < overlay.curtain - 0.001 }
+            draws.overlay?.curtain = next ?? overlay.curtain
+            return .handled
+        }
         let step = press.modifiers.contains(.shift) ? 10.0 : 1.0
         draws.overlay?.shiftX += dx * step
         draws.overlay?.shiftY += dy * step
@@ -355,12 +457,22 @@ enum OverlayMenu {
     static func entries(_ draws: DrawsState, _ appearance: Appearance) -> [MenuEntry] {
         guard let overlay = draws.overlay else { return [] }
         return [
-            .row(MenuItem(id: "overlay.older", label: Text(verbatim: appearance.format("draws.overlay.show", overlay.older.lastPathComponent)),
-                          checked: overlay.showsOlder) { draws.overlay?.showsOlder.toggle() }),
-            .row(MenuItem(id: "overlay.newer", label: Text(verbatim: appearance.format("draws.overlay.show", overlay.newer.lastPathComponent)),
-                          checked: overlay.showsNewer) { draws.overlay?.showsNewer.toggle() }),
-            .row(MenuItem(id: "overlay.marks", label: appearance.text("draws.overlay.marks"), checked: overlay.marks) { draws.overlay?.marks.toggle() }),
+            .row(MenuItem(id: "overlay.older", label: appearance.text(EditorLayer.compareOlder.key), checked: !draws.isHidden(.compareOlder)) {
+                draws.toggle(.compareOlder)
+            }),
+            .row(MenuItem(id: "overlay.newer", label: appearance.text(EditorLayer.compareNewer.key), checked: !draws.isHidden(.compareNewer)) {
+                draws.toggle(.compareNewer)
+            }),
+            .row(MenuItem(id: "overlay.marks", label: appearance.text(EditorLayer.compareFindings.key), checked: !draws.isHidden(.compareFindings)) {
+                draws.toggle(.compareFindings)
+            }),
             .separator(id: "overlay.shown"),
+            .row(MenuItem(id: "overlay.look.tracing", label: appearance.text(SheetOverlay.Look.tracing.key), checked: overlay.look == .tracing) {
+                draws.overlay?.look = .tracing
+            }),
+            .row(MenuItem(id: "overlay.look.curtain", label: appearance.text(SheetOverlay.Look.curtain.key), meta: Text(verbatim: "⌥← ⌥→"),
+                          checked: overlay.look == .curtain) { draws.overlay?.look = .curtain }),
+            .separator(id: "overlay.looks"),
             .row(MenuItem(id: "overlay.pick", label: appearance.text("draws.overlay.pick"), meta: Text(verbatim: "P"), checked: overlay.picking) {
                 draws.overlay?.picking.toggle()
             }),
@@ -385,10 +497,8 @@ struct OverlayPanel: View {
         if let overlay = draws.overlay {
             VStack(alignment: .leading, spacing: 0) {
                 BlockHead(key: "draws.overlay.title", detail: status(overlay))
-                row(overlay.older, ink: SheetDrawing.paper.colors.sheetOlder, key: "draws.overlay.older",
-                    shown: Binding(get: { draws.overlay?.showsOlder ?? false }, set: { draws.overlay?.showsOlder = $0 }))
-                row(overlay.newer, ink: SheetDrawing.paper.colors.sheetNewer, key: "draws.overlay.newer",
-                    shown: Binding(get: { draws.overlay?.showsNewer ?? false }, set: { draws.overlay?.showsNewer = $0 }))
+                file("draws.overlay.base", overlay.older)
+                file("draws.overlay.against", overlay.newer)
                 BlockNote(text: appearance.text("draws.overlay.hint"))
                 if let comparison = overlay.comparison {
                     if comparison.pairs.count > 1 { pairs(comparison, chosen: overlay.pair) }
@@ -404,10 +514,12 @@ struct OverlayPanel: View {
                                                 Format.amount(overlay.degrees, digits: 1, locale: Format.locale(of: .main))))
     }
 
-    private func row(_ url: URL, ink: ColorValue, key: String, shown: Binding<Bool>) -> some View {
-        let swatch = Text(verbatim: "●").foregroundStyle(Color(red: ink.red, green: ink.green, blue: ink.blue))
-        return FieldRow(label: Text("\(swatch) \(url.lastPathComponent)"), sub: appearance.text(key)) {
-            ToggleSwitch(isOn: shown, labelKey: key)
+    private func file(_ key: String, _ url: URL) -> some View {
+        FieldRow(label: appearance.text(key)) {
+            Text(verbatim: url.lastPathComponent)
+                .designText(\.ink)
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
     }
 

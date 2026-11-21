@@ -69,11 +69,13 @@ struct CanvasLane: View {
                     BoardCanvas(draws: draws, images: pictures, company: draws.company(), desk: surfaces.board)
                 } else if draws.editor == .plan {
                     PlanCanvas(draws: draws, drag: drag, surfaces: surfaces)
+                } else if draws.editor == .compare {
+                    CompareCanvas(draws: draws, surfaces: surfaces)
                 } else {
                     DotCanvas {
                         switch draws.editor {
                         case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
-                        case .draw, .board, .plan, .render, .files:
+                        case .draw, .board, .plan, .compare, .render, .files:
                             ContentPlaceholder(kind: .empty,
                                                text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))),
                                                glyph: { EmptyView() }, action: { EmptyView() })
@@ -120,23 +122,7 @@ struct CanvasLane: View {
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
                     compileAnchor.showMenu(compileEntries)
                 })
-                if draws.editor == .plan {
-                    HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay"), glyph: .compare, selected: draws.overlay != nil,
-                                                  label: appearance.text("draws.overlay.title"), anchor: overlayAnchor) {
-                        if draws.overlay == nil {
-                            OverlaySheet.choose(draws, appearance)
-                        } else {
-                            overlayAnchor.showMenu(OverlayMenu.entries(draws, appearance))
-                        }
-                    })
-                    if let overlay = draws.overlay {
-                        HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay.pick.help"), glyph: .calibrate, selected: overlay.picking,
-                                                      label: appearance.text("draws.overlay.pick")) { draws.overlay?.picking.toggle() })
-                        overlayZoom
-                    } else if !draws.comparing {
-                        planZoom
-                    }
-                }
+                if draws.editor == .plan { planZoom }
             case .board where draws.editingMaster != nil:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) {
                     draws.addField()
@@ -165,6 +151,19 @@ struct CanvasLane: View {
                         }),
                     ])
                 })
+            case .compare:
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay"), glyph: .attach) { OverlaySheet.choose(draws, appearance) })
+                if let overlay = draws.overlay {
+                    SegmentedControl(options: SheetOverlay.Look.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
+                                     selection: Binding(get: { draws.overlay?.look ?? .tracing }, set: { draws.overlay?.look = $0 }))
+                        .fixedSize()
+                    HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay.pick.help"), glyph: .calibrate, selected: overlay.picking,
+                                                  label: appearance.text("draws.overlay.pick")) { draws.overlay?.picking.toggle() })
+                    HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay.more"), glyph: .more, anchor: overlayAnchor) {
+                        overlayAnchor.showMenu(OverlayMenu.entries(draws, appearance))
+                    })
+                    overlayZoom
+                }
             case .render, .files:
                 EmptyView()
             }
@@ -231,15 +230,15 @@ struct CanvasLane: View {
             return HeadTool(help: appearance.string("draws.underlay"), glyph: .attach, selected: draws.underlay,
                             label: appearance.text("draws.underlay")) { draws.underlay.toggle() }
         case .plan:
-            return HeadTool(help: appearance.string("draws.layout.choose"), glyph: .grid, selected: draws.comparing,
-                            label: appearance.text(draws.comparing ? "draws.compare.mode" : layoutKey(draws.packs.layout(draws.layout)?.id)),
+            return HeadTool(help: appearance.string("draws.layout.choose"), glyph: .grid,
+                            label: appearance.text(layoutKey(draws.packs.layout(draws.layout)?.id)),
                             anchor: layoutAnchor) { layoutAnchor.showMenu(layoutEntries) }
         case .draw:
             return HeadTool(help: appearance.string("draws.sketch.underlay"), glyph: .attach, selected: draws.sketch.underlay != nil && draws.underlay,
                             label: appearance.text("draws.sketch.underlay"), anchor: underlayAnchor) {
                 if draws.sketch.underlay == nil { chooseUnderlay() } else { underlayAnchor.showMenu(underlayEntries) }
             }
-        case .board, .render, .files:
+        case .board, .compare, .render, .files:
             return nil
         }
     }
@@ -272,14 +271,12 @@ struct CanvasLane: View {
         let chosen = draws.packs.layout(draws.layout)?.id
         let layouts: [MenuEntry] = draws.packs.layouts.map { layout in
             .row(MenuItem(id: "layout." + layout.id, label: appearance.text(layoutKey(layout.id)),
-                          checked: !draws.comparing && layout.id == chosen) {
+                          checked: layout.id == chosen) {
                 draws.choose(layout: layout.id)
             })
         }
         return layouts + [.separator(id: "layout.compare.line"),
-                          .row(MenuItem(id: "layout.compare", label: appearance.text("draws.compare.mode"), checked: draws.comparing) {
-                              draws.comparing.toggle()
-                          })]
+                          .row(MenuItem(id: "layout.compare", label: appearance.text("draws.editor.compare")) { draws.editor = .compare })]
     }
 
     private static let addition = "variant.add"
