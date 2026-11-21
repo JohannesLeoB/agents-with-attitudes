@@ -26,16 +26,18 @@ struct BoardCanvas: View {
         let frame: CGRect
         let keys: [String]
         let piece: String?
+        var field: String? = nil
     }
 
     private enum Grip {
         case move(id: String, x: Double, y: Double)
         case size(id: String, width: Double, height: Double?)
         case crop(id: String, x: Double, y: Double)
+        case field(id: String, x: Double, y: Double)
     }
 
     var body: some View {
-        let setup = draws.setup.board
+        let setup = draws.boardSetup
         DotCanvas {
             GeometryReader { space in
                 let inset = CGFloat(Tokens.Spacing.step32)
@@ -51,7 +53,7 @@ struct BoardCanvas: View {
                     if let spot = selectedSpot {
                         handle(spot.frame, scale: scale, origin: origin)
                     }
-                    if draws.shownPage?.pieces.isEmpty ?? false {
+                    if draws.editingMaster == nil, draws.shownPage?.pieces.isEmpty ?? false {
                         ContentPlaceholder(kind: .empty, text: appearance.text("draws.board.hint"), glyph: { EmptyView() }, action: { EmptyView() })
                             .allowsHitTesting(false)
                     }
@@ -80,8 +82,14 @@ struct BoardCanvas: View {
         .focused($focused)
         .focusEffectDisabled()
         .onKeyPress(.delete) {
-            guard let id = draws.selection, selectedSpot != nil else { return .ignored }
-            draws.removePiece(id)
+            guard let id = draws.selection else { return .ignored }
+            if ownField(id) != nil {
+                draws.removeField(id)
+            } else if selectedSpot != nil {
+                draws.removePiece(id)
+            } else {
+                return .ignored
+            }
             return .handled
         }
         .onKeyPress(.return) {
@@ -97,7 +105,8 @@ struct BoardCanvas: View {
     }
 
     private var spots: [BoardLayout.Spot] {
-        draws.shownPage.map { BoardLayout.placed($0, draws: draws, images: images) } ?? []
+        guard draws.editingMaster == nil else { return [] }
+        return draws.shownPage.map { BoardLayout.placed($0, draws: draws, images: images) } ?? []
     }
 
     private var selectedSpot: BoardLayout.Spot? {
@@ -134,11 +143,28 @@ struct BoardCanvas: View {
             .onEnded { value in
                 defer { grip = nil }
                 guard hypot(value.translation.width, value.translation.height) < Tokens.Size.dragStart else { return }
-                draws.selection = hit(page(value.location, scale: scale, origin: origin), scale: scale)?.piece.id
+                let point = page(value.location, scale: scale, origin: origin)
+                draws.selection = draws.editingMaster == nil ? hit(point, scale: scale)?.piece.id : fieldHit(point, scale: scale)?.id
             }
     }
 
+    private func ownField(_ id: String) -> MasterField? {
+        draws.editedMaster?.fields.first { $0.id == id }
+    }
+
+    private func fieldHit(_ point: CGPoint, scale: Double) -> MasterField? {
+        let reach = Tokens.Size.snapDistance / scale
+        return draws.editedMaster?.fields.reversed().first { field in
+            CGRect(x: field.x, y: field.y, width: field.width, height: BoardLayout.height(field)).insetBy(dx: -reach, dy: -reach).contains(point)
+        }
+    }
+
     private func take(_ point: CGPoint, scale: Double) -> Grip? {
+        if draws.editingMaster != nil {
+            guard let field = fieldHit(point, scale: scale) else { return nil }
+            draws.selection = field.id
+            return .field(id: field.id, x: field.x, y: field.y)
+        }
         guard let page = draws.shownPage else { return nil }
         let reach = Tokens.Size.snapDistance / scale
         if let spot = selectedSpot, page.isCollage, hypot(point.x - spot.frame.maxX, point.y - spot.frame.maxY) <= reach {
@@ -166,6 +192,11 @@ struct BoardCanvas: View {
                 piece.width = max(geometry.snapped(width + shift.width / area.width), 1 / max(geometry.setup.snapSteps, 1))
                 if let height { piece.height = max(height + shift.height / area.height, 1 / max(geometry.setup.snapSteps, 1)) }
             }
+        case .field(let id, let x, let y):
+            draws.editField(id, key: "move") { field in
+                field.x = (x + shift.width).rounded()
+                field.y = (y + shift.height).rounded()
+            }
         case .crop(let id, let x, let y):
             draws.editPiece(id, key: "crop") { piece in
                 piece.cropX = min(max(x - shift.width / area.width, 0), 1)
@@ -175,12 +206,20 @@ struct BoardCanvas: View {
     }
 
     private func open(at point: CGPoint, scale: Double) {
+        if draws.editingMaster != nil {
+            guard let field = fieldHit(point, scale: scale) else { return }
+            draws.selection = field.id
+            texts = [field.text.replacingOccurrences(of: "\n", with: "\\n")]
+            writing = Writing(frame: CGRect(x: field.x, y: field.y, width: field.width, height: BoardLayout.height(field)),
+                              keys: ["draws.board.master.text"], piece: nil, field: field.id)
+            return
+        }
         if let spot = spots.reversed().first(where: { $0.frame.union($0.caption).contains(point) }) {
             draws.selection = spot.piece.id
             return write(spot)
         }
         let page = draws.shownPage
-        let size = draws.setup.board
+        let size = draws.boardSetup
         for field in (draws.master(of: page)?.fields ?? []).reversed() {
             let keys = draws.writableKeys(of: field)
             let lines = Double(max(1, field.text.components(separatedBy: "\n").count))
@@ -193,7 +232,7 @@ struct BoardCanvas: View {
     }
 
     private func write(_ spot: BoardLayout.Spot) {
-        let count = draws.setup.board.lines
+        let count = draws.boardSetup.lines
         texts = (0..<count).map { spot.piece.line($0) }
         writing = Writing(frame: CGRect(x: spot.caption.minX, y: spot.caption.minY, width: max(spot.caption.width, spot.frame.width), height: spot.caption.height),
                           keys: Self.lineKeys.prefix(count).map { $0 }, piece: spot.piece.id)
@@ -204,7 +243,9 @@ struct BoardCanvas: View {
     private func keep() {
         guard let writing else { return }
         let kept = texts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-        if let piece = writing.piece {
+        if let field = writing.field {
+            draws.editField(field) { $0.text = (kept.first ?? "").replacingOccurrences(of: "\\n", with: "\n") }
+        } else if let piece = writing.piece {
             draws.editPiece(piece) { $0.lines = kept }
         } else {
             draws.write(Dictionary(uniqueKeysWithValues: zip(writing.keys, kept)), on: draws.shownPage)
@@ -219,7 +260,7 @@ struct BoardCanvas: View {
                 let key = writing.keys[index]
                 InputField(text: Binding(get: { texts.indices.contains(index) ? texts[index] : "" }, set: { value in
                     if texts.indices.contains(index) { texts[index] = value }
-                }), placeholder: appearance.text(writing.piece == nil ? "draws.board.field." + key : key), labelKey: key, focus: line(index))
+                }), placeholder: appearance.text(writing.piece == nil && writing.field == nil ? "draws.board.field." + key : key), labelKey: key, focus: line(index))
                     .onSubmit {
                         if index + 1 < writing.keys.count { line(index + 1).wrappedValue = true } else { keep() }
                     }

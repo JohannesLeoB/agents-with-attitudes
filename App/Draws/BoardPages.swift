@@ -13,18 +13,28 @@ struct BoardPages: View {
 
     var body: some View {
         SectionHead(text: appearance.text("draws.board.pages"))
-        LaneRow(glyph: .doc, label: appearance.text("draws.board.cover"), selected: draws.boardPage == nil) {
+        LaneRow(glyph: .doc, label: appearance.text("draws.board.cover"), selected: draws.editingMaster == nil && draws.boardPage == nil) {
+            draws.editingMaster = nil
             draws.boardPage = nil
             draws.selection = nil
         }
         ForEach(draws.board.pages) { page in
             LaneRow(glyph: page.isCollage ? .board : .grid,
                     label: Text(verbatim: Format.join([String(draws.pageNumber(page.id)), Format.join([page.heading, page.topic], separator: "/")])),
-                    selected: draws.boardPage == page.id, menu: { entries(page) }) {
+                    selected: draws.editingMaster == nil && draws.boardPage == page.id, menu: { entries(page) }) {
+                draws.editingMaster = nil
                 draws.boardPage = page.id
                 draws.selection = nil
             }
         }
+        SectionHead(text: appearance.text("draws.board.masters"))
+        ForEach(draws.boardSetup.masters) { master in
+            LaneRow(glyph: .docText, label: Text(verbatim: master.name), selected: draws.editingMaster == master.id) {
+                draws.editingMaster = master.id
+                draws.selection = nil
+            }
+        }
+        .onAppear { draws.loadMasters() }
     }
 
     private func entries(_ page: BoardPage) -> [MenuEntry] {

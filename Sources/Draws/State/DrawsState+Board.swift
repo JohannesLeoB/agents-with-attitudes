@@ -7,12 +7,12 @@ extension DrawsState {
     public var boardGeometry: BoardGeometry { geometry(of: shownPage) }
 
     public func geometry(of page: BoardPage?) -> BoardGeometry {
-        BoardGeometry(setup.board, master: master(of: page))
+        BoardGeometry(boardSetup, master: master(of: page))
     }
 
     /// The master a page is laid on with all it builds on; nil page is the title page.
     public func master(of page: BoardPage?) -> Master? {
-        let board = setup.board
+        let board = boardSetup
         guard let page else { return board.resolved(board.cover) }
         return board.resolved(page.master) ?? board.resolved(board.pageMasters.first?.id)
     }
@@ -45,7 +45,7 @@ extension DrawsState {
     }
 
     public func addPage(master id: String? = nil) {
-        let master = setup.board.master(id) ?? setup.board.pageMasters.first
+        let master = boardSetup.master(id) ?? boardSetup.pageMasters.first
         let page = BoardPage(master: master?.id ?? "", heading: master?.heading ?? "", topic: master?.topic ?? "", columns: master?.columns ?? 0)
         let after = boardPage.flatMap { id in board.pages.firstIndex { $0.id == id } }
         editBoard { board in

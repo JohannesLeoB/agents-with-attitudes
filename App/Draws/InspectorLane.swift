@@ -79,7 +79,11 @@ struct InspectorLane: View {
                     case .draw:
                         SketchPanel(draws: draws, desk: sketch)
                     case .board:
-                        BoardPanel(draws: draws)
+                        if let master = draws.editedMaster {
+                            MasterPanel(draws: draws, master: master)
+                        } else {
+                            BoardPanel(draws: draws)
+                        }
                     case .render:
                         EmptyView()
                     }

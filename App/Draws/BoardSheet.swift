@@ -39,13 +39,50 @@ struct BoardSheet: View {
     let selected: String?
     let company: String
 
-    private var setup: BoardSetup { draws.setup.board }
+    private var setup: BoardSetup { draws.boardSetup }
     private var ink: Color { SheetDrawing.paper.color(\.sheetInk) }
 
     var body: some View {
         let values = draws.placeholders(for: page, company: company)
         ZStack(alignment: .topLeading) {
             SheetDrawing.paper.color(\.sheet)
+            if let master = draws.editedMaster {
+                masterBody(master)
+            } else {
+                pageBody(values)
+            }
+        }
+        .frame(width: setup.width, height: setup.height)
+        .clipped()
+    }
+
+    /// A master while it is edited: its area, its own fields as samples, inherited fields faint.
+    @ViewBuilder
+    private func masterBody(_ master: Master) -> some View {
+        let resolved = setup.resolved(master.id) ?? master
+        let own = Set(master.fields.map(\.id))
+        if let area = resolved.area {
+            Rectangle()
+                .strokeBorder(appearance.color(\.focus), style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline), dash: [CGFloat(Tokens.Spacing.step4)]))
+                .frame(width: area.width, height: area.height)
+                .offset(x: area.x, y: area.y)
+        }
+        ForEach(resolved.fields) { field in
+            MasterFieldText(field: field, text: draws.sample(field) { appearance.string("draws.board.field." + $0) }, ink: ink)
+                .opacity(own.contains(field.id) ? 1 : Tokens.Opacity.faint)
+                .overlay(alignment: .topLeading) {
+                    if field.id == selected {
+                        Rectangle().strokeBorder(appearance.color(\.focus), lineWidth: CGFloat(Tokens.Size.hairline))
+                            .frame(width: field.width, height: BoardLayout.height(field))
+                            .offset(x: field.x, y: field.y)
+                    }
+                }
+        }
+    }
+
+    @ViewBuilder
+    private func pageBody(_ values: [String: String]) -> some View {
+        Group {
             if let page {
                 ForEach(BoardLayout.placed(page, draws: draws, images: images), id: \.piece.id) { spot in
                     picture(spot.piece, in: spot.frame)
@@ -58,8 +95,6 @@ struct BoardSheet: View {
                 }
             }
         }
-        .frame(width: setup.width, height: setup.height)
-        .clipped()
     }
 
     private func picture(_ piece: BoardPiece, in frame: CGRect) -> some View {
@@ -134,6 +169,11 @@ struct MasterFieldText: View {
 
 /// Frames of the pieces on a page: grid tiles or the collage as placed.
 enum BoardLayout {
+    /// Height a master field takes on the page, from its size and line count.
+    static func height(_ field: MasterField) -> Double {
+        field.size * Tokens.LineHeight.title * Double(max(1, field.text.components(separatedBy: "\n").count))
+    }
+
     struct Spot {
         let piece: BoardPiece
         let frame: CGRect

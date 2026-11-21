@@ -19,6 +19,8 @@ public final class DrawsState {
     public var selection: String?
     public var symbol: String?
     public var boardPage: String?
+    public var editingMaster: String?
+    public internal(set) var ownMasters: [Master]?
     public var underlay = true
     public var comparing = false
     public private(set) var compareID: String?
@@ -448,7 +450,7 @@ public final class DrawsState {
         remember(nil) { state in state.restore(now, zone: spot.zone, segment: spot.segment) }
     }
 
-    private func remember(_ key: String?, _ back: @escaping @MainActor (DrawsState) -> Void) {
+    func remember(_ key: String?, _ back: @escaping @MainActor (DrawsState) -> Void) {
         guard let undoManager else { return }
         let replaying = undoManager.isUndoing || undoManager.isRedoing
         if let key, !replaying, key == lastEdit, undoManager.canUndo { return }

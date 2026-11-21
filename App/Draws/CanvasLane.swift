@@ -103,9 +103,13 @@ struct CanvasLane: View {
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
                     compileAnchor.showMenu(compileEntries)
                 })
+            case .board where draws.editingMaster != nil:
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) {
+                    draws.addField()
+                })
             case .board:
                 HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.page"), glyph: .plus, anchor: pageAnchor) {
-                    pageAnchor.showMenu(draws.setup.board.pageMasters.map { master in
+                    pageAnchor.showMenu(draws.boardSetup.pageMasters.map { master in
                         .row(MenuItem(id: "master." + master.id, label: Text(verbatim: master.name)) { draws.addPage(master: master.id) })
                     })
                 })

@@ -1265,6 +1265,118 @@
    "de": "Unterthema",
    "en": "Topic"
   },
+  "draws.board.masters": {
+   "de": "Musterseiten",
+   "en": "Masters"
+  },
+  "draws.board.master": {
+   "de": "Musterseite",
+   "en": "Master"
+  },
+  "draws.board.master.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "draws.board.master.field": {
+   "de": "Textfeld",
+   "en": "Text field"
+  },
+  "draws.board.master.size": {
+   "de": "Größe (pt)",
+   "en": "Size (pt)"
+  },
+  "draws.board.master.x": {
+   "de": "Links (pt)",
+   "en": "Left (pt)"
+  },
+  "draws.board.master.y": {
+   "de": "Oben (pt)",
+   "en": "Top (pt)"
+  },
+  "draws.board.master.width": {
+   "de": "Breite (pt)",
+   "en": "Width (pt)"
+  },
+  "draws.board.master.align": {
+   "de": "Ausrichtung",
+   "en": "Alignment"
+  },
+  "draws.board.master.align.leading": {
+   "de": "Links",
+   "en": "Left"
+  },
+  "draws.board.master.align.center": {
+   "de": "Mitte",
+   "en": "Centre"
+  },
+  "draws.board.master.align.trailing": {
+   "de": "Rechts",
+   "en": "Right"
+  },
+  "draws.board.master.role": {
+   "de": "Schrift",
+   "en": "Type"
+  },
+  "draws.board.master.role.title": {
+   "de": "Titel",
+   "en": "Title"
+  },
+  "draws.board.master.role.mark": {
+   "de": "Mono",
+   "en": "Mono"
+  },
+  "draws.board.master.role.sign": {
+   "de": "Signet",
+   "en": "Signet"
+  },
+  "draws.board.master.upper": {
+   "de": "Großbuchstaben",
+   "en": "Capitals"
+  },
+  "draws.board.master.text": {
+   "de": "Text mit {Platzhaltern}, \\n für neue Zeile",
+   "en": "Text with {placeholders}, \\n for a new line"
+  },
+  "draws.board.master.hint": {
+   "de": "Doppelklick aufs Feld schreibt den Text. Platzhalter: {room} {client} {heading} {topic} {date} {dateLong} {company} {year} {page} {footer} {number} {project}",
+   "en": "Double-click the field to write its text. Placeholders: {room} {client} {heading} {topic} {date} {dateLong} {company} {year} {page} {footer} {number} {project}"
+  },
+  "draws.board.master.unkept": {
+   "de": "Kein Draws-Vorlagen-Ordner gewählt (Einstellungen › Firma): Änderungen an Musterseiten bleiben nur bis zum Beenden.",
+   "en": "No Draws templates folder chosen (Settings › Company): master changes last only until quit."
+  },
+  "draws.board.add.field": {
+   "de": "Textfeld",
+   "en": "Text field"
+  },
+  "draws.board.field.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "draws.board.field.date": {
+   "de": "Datum",
+   "en": "Date"
+  },
+  "draws.board.field.dateLong": {
+   "de": "Datum lang",
+   "en": "Long date"
+  },
+  "draws.board.field.company": {
+   "de": "Firma",
+   "en": "Company"
+  },
+  "draws.board.field.year": {
+   "de": "Jahr",
+   "en": "Year"
+  },
+  "draws.board.field.page": {
+   "de": "Seite",
+   "en": "Page"
+  },
+  "draws.failure.masters": {
+   "de": "Musterseiten konnten nicht im Vorlagen-Ordner gespeichert werden",
+   "en": "Masters could not be saved in the templates folder"
+  },
   "draws.board.pages": {
    "de": "Seiten",
    "en": "Pages"
