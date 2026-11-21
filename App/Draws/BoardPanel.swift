@@ -58,7 +58,7 @@ struct BoardPanel: View {
                     SymbolButton(help: appearance.string("draws.board.mirror"), glyph: .mirror) { draws.editPiece(piece.id) { $0.mirrored.toggle() } }
                 }
             }
-            FieldRow(label: Text(verbatim: ""), sub: appearance.text("draws.board.picture.hint"), line: false) { EmptyView() }
+            BlockNote(text: appearance.text("draws.board.picture.hint"))
         }
     }
 }

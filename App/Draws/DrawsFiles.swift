@@ -130,7 +130,7 @@ struct FilesPanel: View {
                 FieldRow(label: appearance.text("draws.files.variants")) {
                     Text(verbatim: work.letters.joined(separator: " · ")).designText(\.inkSecondary, Tokens.TextStyle.body)
                 }
-                FieldRow(label: Text(verbatim: ""), sub: appearance.text("draws.files.kept"), line: false) { EmptyView() }
+                BlockNote(text: appearance.text("draws.files.kept"))
                     .onChange(of: work.id, initial: true) { _, id in name = id }
             }
         }
