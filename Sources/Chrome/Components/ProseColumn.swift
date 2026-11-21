@@ -59,7 +59,7 @@ public struct ProseColumn: View {
             line(text, tone: ink.secondary, reveal: reveal)
                 .padding(.leading, CGFloat(Tokens.Spacing.step12))
                 .overlay(alignment: .leading) {
-                    Rectangle().fill(appearance.color(ink.line)).frame(width: CGFloat(Tokens.Size.hairline))
+                    Hairline(tone: ink.line, upright: true)
                 }
         case .code(let text):
             Text(verbatim: text)
@@ -71,7 +71,7 @@ public struct ProseColumn: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .plate(field)
         case .rule:
-            Rectangle().fill(appearance.color(ink.line)).frame(height: CGFloat(Tokens.Size.hairline))
+            Hairline(tone: ink.line)
         }
     }
 
@@ -107,7 +107,7 @@ public struct ProseColumn: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Rectangle().fill(appearance.color(ink.line)).frame(height: CGFloat(Tokens.Size.hairline)).gridCellUnsizedAxes(.horizontal)
+            Hairline(tone: ink.line).gridCellUnsizedAxes(.horizontal)
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, cell in

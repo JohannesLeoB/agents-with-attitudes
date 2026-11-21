@@ -54,9 +54,7 @@ public struct AnchoredMenu: View {
     }
 
     private var separator: some View {
-        Rectangle()
-            .fill(appearance.color(\.line))
-            .frame(height: CGFloat(Tokens.Size.hairline))
+        Hairline()
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
             .padding(.horizontal, CGFloat(Tokens.Size.menuSeparatorInset))
     }

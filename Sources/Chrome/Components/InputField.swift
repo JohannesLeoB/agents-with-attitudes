@@ -26,11 +26,7 @@ public struct InputField<Trailing: View>: View {
             trailing
         }
         .frame(height: CGFloat(Tokens.Size.controlHeight))
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(appearance.color(\.ink))
-                .frame(height: CGFloat(Tokens.Size.hairline))
-        }
+        .overlay(alignment: .bottom) { Hairline(tone: \.ink) }
     }
 
     private var field: some View {

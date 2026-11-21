@@ -84,7 +84,7 @@ struct ThreadItemRow: View {
         .padding(.top, CGFloat(first ? 0 : Tokens.Spacing.step16))
         .id(item.id)
         .overlay(alignment: .top) {
-            if !first { Rectangle().fill(appearance.color(\.sheetLine)).frame(height: CGFloat(Tokens.Size.hairline)) }
+            if !first { Hairline(tone: \.sheetLine) }
         }
         .padding(.top, CGFloat(Tokens.Spacing.step16))
     }

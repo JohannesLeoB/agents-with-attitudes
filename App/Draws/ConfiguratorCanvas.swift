@@ -289,7 +289,7 @@ struct ConfiguratorCanvas: View {
                     .frame(width: CGFloat(box.width * scale))
                     .padding(.top, CGFloat(Tokens.Spacing.step4))
                     .overlay(alignment: .leading) {
-                        Rectangle().fill(appearance.color(\.inkTertiary)).frame(width: CGFloat(Tokens.Size.hairline))
+                        Hairline(tone: \.inkTertiary, upright: true)
                     }
                     .offset(x: CGFloat(box.x * scale))
             }
