@@ -50,13 +50,7 @@ enum MessageExport {
 
     static func savePDF(_ inbox: InboxState, _ id: String, settings: SettingsState) async {
         guard let document = await inbox.mailDocument(id, render: { render($0, settings: settings, inbox: inbox) }) else { return }
-        let panel = NSSavePanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowedContentTypes = [.pdf]
-        panel.isExtensionHidden = false
-        panel.canSelectHiddenExtension = true
-        panel.nameFieldStringValue = document.name
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = SaveFlow.target(name: document.name, types: [.pdf]) else { return }
         do {
             try document.data.write(to: url.pathExtension.isEmpty ? url.appendingPathExtension("pdf") : url)
         } catch {

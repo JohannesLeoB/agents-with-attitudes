@@ -168,26 +168,13 @@ enum AttachmentExport {
 
     static func savePDF(_ data: Data, name: String) -> Bool {
         guard let document = pdf(data, name: name) else { return false }
-        let panel = NSSavePanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowedContentTypes = [.pdf]
-        panel.isExtensionHidden = false
-        panel.canSelectHiddenExtension = true
-        panel.nameFieldStringValue = ((name as NSString).deletingPathExtension as NSString).appendingPathExtension("pdf") ?? name
-        guard panel.runModal() == .OK, let url = panel.url else { return true }
+        let file = ((name as NSString).deletingPathExtension as NSString).appendingPathExtension("pdf") ?? name
+        guard let url = SaveFlow.target(name: file, types: [.pdf]) else { return true }
         return (try? document.write(to: url)) != nil
     }
 
     static func save(_ data: Data, name: String) -> Bool {
-        let panel = NSSavePanel()
-        panel.appearance = ForeignContent.panel
-        let type = UTType(filenameExtension: (name as NSString).pathExtension)
-        if let type { panel.allowedContentTypes = [type] }
-        panel.allowsOtherFileTypes = true
-        panel.isExtensionHidden = false
-        panel.canSelectHiddenExtension = true
-        panel.nameFieldStringValue = name
-        guard panel.runModal() == .OK, let url = panel.url else { return true }
+        guard let url = SaveFlow.target(name: name, types: SaveFlow.types(of: name), others: true) else { return true }
         return (try? data.write(to: url)) != nil
     }
 }

@@ -20,11 +20,7 @@ enum BoardExport {
             draws.startFiling(url, of: variant)
             return true
         }
-        let panel = NSSavePanel()
-        panel.appearance = ForeignContent.panel
-        panel.nameFieldStringValue = url.lastPathComponent
-        panel.allowedContentTypes = [.pdf]
-        guard panel.runModal() == .OK, let target = panel.url else { return false }
+        guard let target = SaveFlow.target(name: url.lastPathComponent, types: [.pdf]) else { return false }
         try? FileManager.default.removeItem(at: target)
         guard (try? FileManager.default.moveItem(at: url, to: target)) != nil else {
             draws.fail(.plan(PlanExport.unrendered))
