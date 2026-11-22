@@ -13033,6 +13033,22 @@
         }
       }
     },
+    "chrome.help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erklärung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explanation"
+          }
+        }
+      }
+    },
     "chrome.lane.fold" : {
       "localizations" : {
         "de" : {

@@ -711,6 +711,10 @@
    "de": "{1} falten",
    "en": "Fold {1}"
   },
+  "chrome.help": {
+   "de": "Erklärung",
+   "en": "Explanation"
+  },
   "chrome.lane.more": {
    "de": "Mehr",
    "en": "More"

@@ -38,10 +38,7 @@ struct ComparePanel: View {
     let draws: DrawsState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            compare
-            BlockNote(text: appearance.text("draws.overlay.empty"))
-        }
+        compare
     }
 
     @ViewBuilder

@@ -489,14 +489,13 @@ struct OverlayPanel: View {
     var body: some View {
         if let overlay = draws.overlay {
             VStack(alignment: .leading, spacing: 0) {
-                BlockHead(key: "draws.overlay.title", detail: status(overlay))
+                BlockHead(key: "draws.overlay.title", detail: status(overlay), help: appearance.text("draws.overlay.hint"))
                 file("draws.overlay.base", overlay.older)
                 file("draws.overlay.against", overlay.newer)
                 FieldRow(label: Text(verbatim: appearance.format("draws.overlay.laid", Format.amount(overlay.scale, digits: 3, locale: Format.locale(of: .main)),
                                                                  Format.amount(overlay.degrees, digits: 1, locale: Format.locale(of: .main))))) {
                     TextButton(label: appearance.text("draws.overlay.align"), size: .compact) { draws.layOverlay { $0.settle() } }
                 }
-                BlockNote(text: appearance.text("draws.overlay.hint"))
                 if let comparison = overlay.comparison {
                     if comparison.pairs.count > 1 { pairs(comparison, chosen: overlay.pair) }
                     findings(overlay)

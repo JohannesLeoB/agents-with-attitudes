@@ -39,7 +39,7 @@ struct BoardPanel: View {
 
     private func pieceBlock(_ piece: BoardPiece, collage: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.board.picture")
+            BlockHead(key: "draws.board.picture", help: appearance.text("draws.board.picture.hint"))
             FieldRow(label: appearance.text("draws.board.outline")) {
                 ToggleSwitch(isOn: Binding(get: { piece.outline }, set: { on in draws.editPiece(piece.id) { $0.outline = on } }),
                              labelKey: "draws.board.outline")
@@ -58,7 +58,6 @@ struct BoardPanel: View {
                     SymbolButton(help: appearance.string("draws.board.mirror"), glyph: .mirror) { draws.editPiece(piece.id) { $0.mirrored.toggle() } }
                 }
             }
-            BlockNote(text: appearance.text("draws.board.picture.hint"))
         }
     }
 }

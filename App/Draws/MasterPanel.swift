@@ -47,7 +47,7 @@ struct MasterPanel: View {
 
     private func fieldBlock(_ field: MasterField) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.board.master.field")
+            BlockHead(key: "draws.board.master.field", help: appearance.text("draws.board.master.hint"))
             number("draws.board.master.size", $size) { value in draws.editField(field.id) { $0.size = value } }
             number("draws.board.master.width", $width) { value in draws.editField(field.id) { $0.width = value } }
             FieldRow(label: appearance.text("draws.board.master.align")) {
@@ -63,7 +63,6 @@ struct MasterPanel: View {
             FieldRow(label: appearance.text("draws.board.master.upper")) {
                 ToggleSwitch(isOn: Binding(get: { field.upper }, set: { on in draws.editField(field.id) { $0.upper = on } }), labelKey: "draws.board.master.upper")
             }
-            BlockNote(text: appearance.text("draws.board.master.hint"))
         }
         .onChange(of: field, initial: true) { _, now in
             size = Format.number(Int(now.size.rounded()))
