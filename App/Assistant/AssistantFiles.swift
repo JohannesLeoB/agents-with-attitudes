@@ -66,7 +66,7 @@ private struct AnswerFileTile: View {
         .plate(surface.field, shown: framed)
         .task(id: file.id) {
             guard let url = session?.answerURL(file) else { return }
-            detail = AnswerFileFacts.detail(url, appearance: appearance)
+            detail = await AnswerFileFacts.detail(url, appearance: appearance)
             picture = await AnswerFileFacts.picture(url, scale: scale)
         }
     }

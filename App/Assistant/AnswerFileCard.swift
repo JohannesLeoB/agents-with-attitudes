@@ -57,7 +57,7 @@ struct AnswerFileCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .task(id: file.id) {
             guard let url = session.answerURL(file) else { return }
-            facts = AnswerFileFacts.detail(url, appearance: appearance)
+            facts = await AnswerFileFacts.detail(url, appearance: appearance)
         }
     }
 }
@@ -82,7 +82,7 @@ private struct AnswerFileBody: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: url) {
             guard AnswerFileFacts.isText(url), !AnswerFileFacts.isPDF(url) else { return }
-            text = AnswerFileFacts.lines(url)
+            text = await AnswerFileFacts.lines(url)
             loaded = true
         }
     }
