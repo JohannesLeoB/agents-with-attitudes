@@ -45,8 +45,8 @@ struct SettingsCenter: View {
                     .readsScrollEdge($scrolled)
             }
         }
-        .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
-            SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [],
+        .sheet(unwrapping: $cassetteURLs) { urls in
+            SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: urls,
                             commit: { try context.areas.create(from: $0, table: $1, mapping: $2, name: $3)?.result }) { cassetteURLs = nil }
         }
     }

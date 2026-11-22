@@ -48,10 +48,8 @@ struct CanvasLane: View {
         .onChange(of: undoManager.map(ObjectIdentifier.init), initial: true) { draws.undoManager = undoManager }
         .onChange(of: draws.filedNote) { _, note in if note != nil { answer() } }
         .sheet(isPresented: $stashing) { BoardStash(draws: draws) { stashing = false } }
-        .sheet(isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } })) {
-            if let preview {
-                PrintPreview(url: preview.url, close: { self.preview = nil }, output: preview.output)
-            }
+        .sheet(unwrapping: $preview) { shown in
+            PrintPreview(url: shown.url, close: { preview = nil }, output: shown.output)
         }
         .eventMonitor(.keyDown, active: drag.phase == .floating) { sample in
             guard sample.event.charactersIgnoringModifiers == "\u{1b}" else { return false }

@@ -32,11 +32,11 @@ struct DatasetDeck: View {
         } glyph: { open in
             StackGlyph(open: open, flap: false)
         }
-        .sheet(isPresented: Binding(get: { sourceURLs != nil }, set: { if !$0 { sourceURLs = nil } })) {
-            SourceSetupView(shelf: shelf, urls: sourceURLs ?? [], title: appearance.string("stash.source.newTitle")) { sourceURLs = nil }
+        .sheet(unwrapping: $sourceURLs) { urls in
+            SourceSetupView(shelf: shelf, urls: urls, title: appearance.string("stash.source.newTitle")) { sourceURLs = nil }
         }
-        .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
-            SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [], commit: { inventory, table, mapping, name in
+        .sheet(unwrapping: $cassetteURLs) { urls in
+            SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: urls, commit: { inventory, table, mapping, name in
                 let created = try areas.create(from: inventory, table: table, mapping: mapping, name: name)
                 made = created?.id
                 return created?.result
