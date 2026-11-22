@@ -1,12 +1,9 @@
 import AppKit
 import Assistant
 import Chrome
-import Core
 import Design
 import PDFKit
-import Project
 import QuickLookThumbnailing
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 

@@ -1,4 +1,3 @@
-import Design
 import Foundation
 
 public struct IconPath: Equatable, Sendable {

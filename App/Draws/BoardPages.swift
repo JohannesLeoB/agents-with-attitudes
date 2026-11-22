@@ -1,7 +1,6 @@
 import AppKit
 import Chrome
 import Core
-import Design
 import Draws
 import Shell
 import SwiftUI

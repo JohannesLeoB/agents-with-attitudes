@@ -2,7 +2,6 @@ import Design
 import SwiftUI
 
 public struct InputField<Trailing: View>: View {
-    @Environment(\.appearance) private var appearance
     @Binding var text: String
     let placeholder: Text?
     let labelKey: String

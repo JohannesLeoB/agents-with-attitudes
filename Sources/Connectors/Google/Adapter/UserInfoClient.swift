@@ -1,7 +1,5 @@
-import Assistant
 import Core
 import Foundation
-import Hub
 
 struct UserInfoClient: Sendable {
     static let endpoint = "https://www.googleapis.com/oauth2/v2/userinfo"

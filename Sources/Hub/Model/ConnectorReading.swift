@@ -1,5 +1,4 @@
 import Core
-import Design
 import Foundation
 
 public struct ConnectorReading: Identifiable, Equatable, Sendable {

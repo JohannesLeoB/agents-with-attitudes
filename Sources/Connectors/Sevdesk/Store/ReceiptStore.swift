@@ -2,7 +2,6 @@ import Assistant
 import Core
 import Foundation
 import GRDB
-import Hub
 import Storage
 
 public struct ReceiptStore: ReceiptPort {

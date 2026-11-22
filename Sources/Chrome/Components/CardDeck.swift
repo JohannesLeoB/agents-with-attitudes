@@ -1,5 +1,4 @@
 import Design
-import Shell
 import SwiftUI
 
 public struct CardDeck<Head: View, Glyph: View>: View {

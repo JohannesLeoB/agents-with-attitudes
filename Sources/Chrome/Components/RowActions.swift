@@ -1,7 +1,5 @@
 import AppKit
-import Core
 import Design
-import Shell
 import SwiftUI
 
 public struct RowActions<Content: View>: View {

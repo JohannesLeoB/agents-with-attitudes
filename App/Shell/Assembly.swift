@@ -4,7 +4,6 @@ import Chrome
 import ClickUp
 import Clockodo
 import Core
-import Design
 import Draws
 import Estimate
 import Foundation

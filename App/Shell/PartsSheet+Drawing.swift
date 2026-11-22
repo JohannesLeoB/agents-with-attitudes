@@ -1,7 +1,6 @@
 import Chrome
 import Design
 import Draws
-import Shell
 import SwiftUI
 
 extension PartsSheet {

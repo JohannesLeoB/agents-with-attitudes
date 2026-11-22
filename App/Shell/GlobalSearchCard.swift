@@ -50,7 +50,6 @@ struct GlobalSearchCard: View {
 }
 
 struct GlobalSearchRow: View {
-    @Environment(\.appearance) private var appearance
     let hit: FindHit
     let hot: Bool
     let go: () -> Void

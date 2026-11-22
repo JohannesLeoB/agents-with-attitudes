@@ -1,7 +1,6 @@
 import Core
 import Foundation
 import GRDB
-import Hub
 import Storage
 
 public final class ClaudeUsageStore: UsagePort {

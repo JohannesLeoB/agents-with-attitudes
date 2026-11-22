@@ -1,7 +1,5 @@
 import Core
 import Foundation
-import Hub
-import Storage
 
 public protocol AttachmentPort: Sendable {
     func save(_ url: URL) async throws -> AttachmentRef

@@ -14,7 +14,6 @@ public struct DetailGridItem: Identifiable {
 }
 
 public struct DetailGrid: View {
-    @Environment(\.appearance) private var appearance
     let items: [DetailGridItem]
 
     public init(items: [DetailGridItem]) {

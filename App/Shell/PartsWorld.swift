@@ -1,4 +1,3 @@
-import Airtable
 import Assistant
 import Core
 import Foundation

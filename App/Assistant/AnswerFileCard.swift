@@ -1,9 +1,7 @@
 import AppKit
 import Assistant
 import Chrome
-import Core
 import Design
-import Project
 import QuickLookThumbnailing
 import Shell
 import SwiftUI

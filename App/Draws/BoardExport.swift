@@ -1,6 +1,5 @@
 import AppKit
 import Chrome
-import Core
 import Draws
 import SwiftUI
 

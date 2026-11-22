@@ -1,6 +1,4 @@
 import AppKit
-import Design
-import Shell
 import SwiftUI
 
 public struct HeadTools<Content: View>: View {

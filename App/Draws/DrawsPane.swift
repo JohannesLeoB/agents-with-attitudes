@@ -1,7 +1,5 @@
 import Assistant
 import Chrome
-import Core
-import Design
 import Draws
 import Project
 import Shell

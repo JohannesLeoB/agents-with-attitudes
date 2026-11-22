@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 public struct OAuthMailEndpoints: Equatable, Sendable {
     public var incomingHost: String

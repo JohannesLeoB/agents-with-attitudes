@@ -1,8 +1,5 @@
 import Assistant
-import Core
 import Foundation
-import Hub
-import Mail
 
 struct CalendarListingClient: CalendarPort {
     let calendar: any CalendarFetchPort

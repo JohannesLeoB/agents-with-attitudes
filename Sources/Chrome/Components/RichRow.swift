@@ -1,7 +1,5 @@
 import AppKit
-import Core
 import Design
-import Shell
 import SwiftUI
 
 public struct RichRow<Face: View, Title: View, Meta: View, Lines: View, Actions: View>: View {

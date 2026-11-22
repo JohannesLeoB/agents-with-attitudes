@@ -48,7 +48,6 @@ extension View {
 private struct DwellHint: ViewModifier {
     let key: String
     let focused: Bool
-    @Environment(\.appearance) private var appearance
     @State private var pointer: CGPoint?
     @State private var anchor: CGPoint?
     @State private var shown: CGPoint?

@@ -1,6 +1,5 @@
 import AppKit
 import Assistant
-import Chrome
 import Core
 import Foundation
 import Project

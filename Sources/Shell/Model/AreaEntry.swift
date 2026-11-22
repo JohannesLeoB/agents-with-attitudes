@@ -1,4 +1,3 @@
-import Design
 import Foundation
 
 public struct AreaEntry: Sendable, Decodable, Equatable {

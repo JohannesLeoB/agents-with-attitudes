@@ -1,7 +1,5 @@
 import AppKit
 import Chrome
-import Core
-import Design
 import QuickLookUI
 import Shell
 import SwiftUI

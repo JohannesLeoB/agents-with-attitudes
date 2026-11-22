@@ -1,6 +1,5 @@
 import Chrome
 import Core
-import Design
 import Foundation
 import Shell
 import Stash

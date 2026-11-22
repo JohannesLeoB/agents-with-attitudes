@@ -2,7 +2,6 @@ import Design
 import SwiftUI
 
 public struct VariantPanel<Content: View>: View {
-    @Environment(\.appearance) private var appearance
     let title: Text
     let stage: Text
     let meta: Text

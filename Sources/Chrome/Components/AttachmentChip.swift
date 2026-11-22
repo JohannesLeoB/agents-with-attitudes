@@ -1,6 +1,5 @@
 import Core
 import Design
-import Shell
 import SwiftUI
 
 public struct AttachmentChip<Glyph: View>: View {

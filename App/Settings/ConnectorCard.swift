@@ -3,9 +3,7 @@ import Chrome
 import Core
 import Design
 import Foundation
-import Google
 import Hub
-import Mail
 import SwiftUI
 
 struct ConnectorCard: View {

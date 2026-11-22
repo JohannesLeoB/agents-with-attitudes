@@ -1,4 +1,3 @@
-import Chrome
 import Shell
 import Stash
 import SwiftUI

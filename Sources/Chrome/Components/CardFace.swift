@@ -58,7 +58,6 @@ public struct CardFace<Head: View, Content: View>: View {
 }
 
 private struct CardFinish: ViewModifier {
-    @Environment(\.appearance) private var appearance
     let lacquered: Bool
     let last: Bool
     let front: Bool

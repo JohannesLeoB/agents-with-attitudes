@@ -2,7 +2,6 @@ import Design
 import SwiftUI
 
 public struct SectionHead<Accessory: View>: View {
-    @Environment(\.appearance) private var appearance
     let text: Text
     let detail: Text?
     let truncation: Text.TruncationMode

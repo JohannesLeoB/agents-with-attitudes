@@ -1,6 +1,5 @@
 import Foundation
 import Hub
-import Shell
 
 public struct MessageSummary: Identifiable, Equatable, Sendable {
     public var id: String

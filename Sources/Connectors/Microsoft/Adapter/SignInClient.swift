@@ -1,8 +1,6 @@
-import Assistant
 import Core
 import Foundation
 import Hub
-import Mail
 
 struct SignInClient: SignInPort {
     let oauth: OAuthClient

@@ -1,5 +1,3 @@
-import Core
-import Design
 import Foundation
 
 public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {

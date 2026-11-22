@@ -1,4 +1,3 @@
-import Assistant
 import Foundation
 
 public struct TimeEntry: Identifiable, Sendable, Equatable {

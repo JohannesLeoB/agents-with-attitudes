@@ -1,6 +1,5 @@
 import CoreTransferable
 import Design
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 

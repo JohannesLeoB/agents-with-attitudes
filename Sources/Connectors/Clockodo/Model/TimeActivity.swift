@@ -1,4 +1,3 @@
-import Assistant
 import Foundation
 
 public struct TimeActivity: Hashable, Sendable, Identifiable {

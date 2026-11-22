@@ -1,8 +1,6 @@
 import Chrome
 import Core
-import Design
 import Shell
-import Stash
 import SwiftUI
 
 struct SidebarRow: View {

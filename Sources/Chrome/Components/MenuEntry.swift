@@ -1,6 +1,5 @@
 import AppKit
 import Carbon.HIToolbox
-import Design
 import Shell
 import SwiftUI
 

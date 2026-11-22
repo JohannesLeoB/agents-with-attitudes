@@ -1,4 +1,3 @@
-import Design
 import Foundation
 
 public struct CommandPlan<Action: Equatable & Sendable>: Equatable, Sendable {

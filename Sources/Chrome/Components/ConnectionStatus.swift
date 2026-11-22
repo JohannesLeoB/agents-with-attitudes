@@ -1,5 +1,4 @@
 import Design
-import Shell
 import SwiftUI
 
 public enum ConnectionState {

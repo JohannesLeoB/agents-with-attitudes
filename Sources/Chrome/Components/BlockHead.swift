@@ -1,4 +1,3 @@
-import Design
 import SwiftUI
 
 public struct BlockHead: View {

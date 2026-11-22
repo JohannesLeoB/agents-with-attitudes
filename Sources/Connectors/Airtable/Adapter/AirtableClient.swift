@@ -1,7 +1,5 @@
-import Assistant
 import Core
 import Foundation
-import Hub
 
 public struct AirtableClient: RecordFetchPort {
     static let endpoint = "https://api.airtable.com/v0"

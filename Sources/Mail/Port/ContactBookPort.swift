@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 public protocol ContactBookPort {
     func load() throws -> [Contact]

@@ -163,7 +163,6 @@ struct DrawsDragLayer: View {
 }
 
 struct DrawsDragImage: View {
-    @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let load: DrawsLoad
     let front: Bool

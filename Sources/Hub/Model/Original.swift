@@ -1,4 +1,3 @@
-import Core
 import Foundation
 
 public struct Original: Equatable, Codable, Sendable {

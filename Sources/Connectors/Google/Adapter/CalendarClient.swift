@@ -1,5 +1,4 @@
 import Core
-import Assistant
 import Foundation
 import PDFKit
 

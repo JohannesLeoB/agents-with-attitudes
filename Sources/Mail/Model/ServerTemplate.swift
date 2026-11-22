@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 struct ServerTemplate: Equatable, Sendable {
     let host: String

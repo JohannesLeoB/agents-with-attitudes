@@ -1,4 +1,3 @@
-import Core
 import Foundation
 
 public enum ConnectorEvent: Equatable, Sendable {

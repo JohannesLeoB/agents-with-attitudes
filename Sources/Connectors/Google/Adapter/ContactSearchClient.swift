@@ -1,8 +1,6 @@
 import Assistant
-import Core
 import Foundation
 import Hub
-import Mail
 
 struct ContactSearchClient: GoogleContactsPort {
     let contacts: any ContactsFetchPort

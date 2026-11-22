@@ -1,4 +1,3 @@
-import Chrome
 import Design
 import SwiftUI
 

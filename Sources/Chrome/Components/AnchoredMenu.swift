@@ -1,7 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
 import Design
-import Shell
 import SwiftUI
 
 public struct AnchoredMenu: View {

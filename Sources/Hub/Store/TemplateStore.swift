@@ -1,6 +1,5 @@
 import Core
 import Foundation
-import Storage
 
 public struct TemplateStore: TemplatePort {
     public static let extensions = ["html", "htm", "mustache"]

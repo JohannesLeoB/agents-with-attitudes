@@ -1,8 +1,6 @@
-import Assistant
 import Core
 import Foundation
 import Hub
-import Mail
 
 struct DriveFilesClient: FilesPort {
     let drive: any DriveFetchPort

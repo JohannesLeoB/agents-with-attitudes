@@ -1,7 +1,6 @@
 import Core
 import CoreGraphics
 import CryptoKit
-import Design
 import Foundation
 
 public enum MessageEngine {

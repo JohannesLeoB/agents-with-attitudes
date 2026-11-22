@@ -1,5 +1,3 @@
-import Chrome
-import Design
 import Stash
 import SwiftData
 import SwiftUI

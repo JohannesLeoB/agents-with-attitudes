@@ -1,4 +1,3 @@
-import Core
 import Foundation
 
 public enum DataKind: String, Codable, CaseIterable, Sendable {

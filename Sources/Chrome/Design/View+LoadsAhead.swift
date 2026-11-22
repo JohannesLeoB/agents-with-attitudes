@@ -1,7 +1,6 @@
 import AppKit
 import Core
 import Design
-import Shell
 import SwiftUI
 
 extension View {

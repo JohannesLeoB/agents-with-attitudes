@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 struct Account: Identifiable, Codable, Equatable, Sendable {
     var id: String
