@@ -118,10 +118,7 @@ struct SketchCanvas: View {
             }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-            desk.size = size
-            guard !desk.fitted, size.width > 0 else { return }
-            desk.fitted = true
-            desk.fit(sketch.bounds(underlay: image.flatMap { underlayRect($0, sketch) }))
+            desk.measure(size) { sketch.bounds(underlay: image.flatMap { underlayRect($0, sketch) }) }
         }
         .onChange(of: draws.underlayData, initial: true) { _, data in
             image = data.flatMap(NSImage.init(data:))

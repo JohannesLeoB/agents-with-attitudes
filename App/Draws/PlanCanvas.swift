@@ -23,10 +23,7 @@ struct PlanCanvas: View {
                     .offset(x: corner.x, y: corner.y)
             }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-                desk.size = size
-                guard !desk.fitted, size.width > 0 else { return }
-                desk.fitted = true
-                desk.fit(Self.box(draws))
+                desk.measure(size) { Self.box(draws) }
             }
             .onAppear {
                 desk.content = Self.box(draws)

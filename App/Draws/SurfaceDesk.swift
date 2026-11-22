@@ -17,6 +17,14 @@ final class SurfaceDesk {
     var overview = CGRect.null
     var unit = 1.0
 
+    /// Takes the measured size; the first real size fits the box.
+    func measure(_ size: CGSize, fitting box: () -> CGRect) {
+        self.size = size
+        guard !fitted, size.width > 0 else { return }
+        fitted = true
+        fit(box())
+    }
+
     func fitContent() { fit(content) }
 
     func fitAll() { fit(overview.isNull ? content : overview) }

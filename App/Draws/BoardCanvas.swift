@@ -110,10 +110,7 @@ struct BoardCanvas: View {
             desk.overview = boxes[1]
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-            desk.size = size
-            guard !desk.fitted, size.width > 0 else { return }
-            desk.fitted = true
-            desk.fit(Self.box(draws, Self.active(draws)))
+            desk.measure(size) { Self.box(draws, Self.active(draws)) }
         }
         .onChange(of: draws.boardPage) { _, _ in
             guard !picked else { return picked = false }
