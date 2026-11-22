@@ -311,6 +311,9 @@ public enum Tokens {
         public static let menuHoverDelay = 0.16
         public static let toast = 1.8
         public static let searchFocusDelay = 0.04
+        public static let bloom = 0.3
+        public static let answer = 3.0
+        public static let swallow = 0.46
         public static let priceSettle = 0.6
         public static let confirmDoneDelay = 0.9
         public static let toastUndo = 4.0
@@ -352,6 +355,7 @@ public enum Tokens {
         public static let blobReleaseSpan = 0.016
     }
     public enum Easing {
+        public static let bloom = CubicBezier(x1: 0.3, y1: 1.42, x2: 0.4, y2: 1.0)
         public static let standard = CubicBezier(x1: 0.2, y1: 0.8, x2: 0.2, y2: 1.0)
         public static let blobFlight = CubicBezier(x1: 0.2, y1: 1.15, x2: 0.3, y2: 1.0)
         public static let stack = CubicBezier(x1: 0.22, y1: 1.08, x2: 0.36, y2: 1.0)
@@ -498,6 +502,8 @@ public enum Tokens {
         public static let overlayRender = 3.0
         public static let dragOverTarget = 0.42
         public static let dropTarget = 1.02
+        public static let bloomFrom = 0.72
+        public static let swallow = 0.985
         public static let blobBreath = 1.015
         public static let blobEyeShut = 0.15
         public static let blobEyeLow = 0.55

@@ -30,6 +30,7 @@ struct CanvasLane: View {
     @State private var outputAnchor = AnchorBox()
     @State private var zoomAnchor = AnchorBox()
     @State private var overlayAnchor = AnchorBox()
+    @State private var answered = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,6 +46,7 @@ struct CanvasLane: View {
             if !linked { draws.choose(project: nil) }
         }
         .onChange(of: undoManager.map(ObjectIdentifier.init), initial: true) { draws.undoManager = undoManager }
+        .onChange(of: draws.filedNote) { _, note in if note != nil { answer() } }
         .sheet(isPresented: $stashing) { BoardStash(draws: draws) { stashing = false } }
         .sheet(isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } })) {
             if let preview {
@@ -159,26 +161,35 @@ struct CanvasLane: View {
         }
         switch draws.editor {
         case .configurator, .plan:
-            HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: answered ? .check : .export, anchor: compileAnchor) {
                 compileAnchor.showMenu(compileEntries)
             })
         case .board where draws.editingMaster == nil:
-            HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: outputAnchor) {
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: answered ? .check : .export, anchor: outputAnchor) {
                 outputAnchor.showMenu([
                     .row(MenuItem(id: "board.preview", label: appearance.text("draws.preview")) {
                         Task {
                             let company = draws.company()
                             guard let url = await BoardExport.preview(draws, company: company) else { return }
-                            preview = (url, { Task { await BoardExport.file(draws, company: company) } })
+                            preview = (url, { Task { if await BoardExport.file(draws, company: company) { answer() } } })
                         }
                     }),
                     .row(MenuItem(id: "board.pdf", label: appearance.text("draws.board.export")) {
-                        Task { await BoardExport.file(draws, company: draws.company()) }
+                        Task { if await BoardExport.file(draws, company: draws.company()) { answer() } }
                     }),
                 ])
             })
         default:
             EmptyView()
+        }
+    }
+
+    /// The output button answers with a tick for a moment after something went out.
+    private func answer() {
+        withAnimation(appearance.ease(Tokens.Duration.bloom, Tokens.Easing.bloom)) { answered = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(Tokens.Duration.answer))
+            withAnimation(appearance.ease(Tokens.Duration.bloom)) { answered = false }
         }
     }
 

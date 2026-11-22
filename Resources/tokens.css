@@ -398,6 +398,9 @@
     --motion-duration-menuHoverDelay: 160ms;
     --motion-duration-toast: 1800ms;
     --motion-duration-searchFocusDelay: 40ms;
+    --motion-duration-bloom: 300ms;
+    --motion-duration-answer: 3000ms;
+    --motion-duration-swallow: 460ms;
     --motion-duration-priceSettle: 600ms;
     --motion-duration-confirmDoneDelay: 900ms;
     --motion-duration-toastUndo: 4000ms;
@@ -437,6 +440,7 @@
     --motion-duration-flightLife: 1200ms;
     --motion-duration-overviewTileStagger: 24ms;
     --motion-duration-blobReleaseSpan: 16ms;
+    --motion-easing-bloom: cubic-bezier(0.3, 1.42, 0.4, 1.0);
     --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1.0);
     --motion-easing-blobFlight: cubic-bezier(0.2, 1.15, 0.3, 1.0);
     --motion-easing-stack: cubic-bezier(0.22, 1.08, 0.36, 1.0);
@@ -592,6 +596,8 @@
     --scale-overlayRender: 3;
     --scale-dragOverTarget: 0.42;
     --scale-dropTarget: 1.02;
+    --scale-bloomFrom: 0.72;
+    --scale-swallow: 0.985;
     --scale-blobBreath: 1.015;
     --scale-blobEyeShut: 0.15;
     --scale-blobEyeLow: 0.55;

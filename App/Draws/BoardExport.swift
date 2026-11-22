@@ -7,20 +7,32 @@ import SwiftUI
 /// Prints the moodboard, title page first, as one PDF: into the project's presentation folder, else where the user saves it.
 @MainActor
 enum BoardExport {
-    static func file(_ draws: DrawsState, company: String, date: Date = Date()) async {
-        guard !draws.filing, let variant = draws.current else { return }
+    /// Writes the moodboard PDF; true when it landed in the project or where the save panel pointed.
+    @discardableResult
+    static func file(_ draws: DrawsState, company: String, date: Date = Date()) async -> Bool {
+        guard !draws.filing, let variant = draws.current else { return false }
         let images = BoardImages()
         await images.preload(draws.board.pages.flatMap { $0.pieces.map(\.path) }, from: draws)
-        guard let url = render(draws, images: images, company: company, date: date) else { return draws.fail(.plan(PlanExport.unrendered)) }
-        if draws.canFile { return draws.startFiling(url, of: variant) }
+        guard let url = render(draws, images: images, company: company, date: date) else {
+            draws.fail(.plan(PlanExport.unrendered))
+            return false
+        }
+        if draws.canFile {
+            draws.startFiling(url, of: variant)
+            return true
+        }
         let panel = NSSavePanel()
         panel.appearance = ForeignContent.panel
         panel.nameFieldStringValue = url.lastPathComponent
         panel.allowedContentTypes = [.pdf]
-        guard panel.runModal() == .OK, let target = panel.url else { return }
+        guard panel.runModal() == .OK, let target = panel.url else { return false }
         try? FileManager.default.removeItem(at: target)
-        guard (try? FileManager.default.moveItem(at: url, to: target)) != nil else { return draws.fail(.plan(PlanExport.unrendered)) }
+        guard (try? FileManager.default.moveItem(at: url, to: target)) != nil else {
+            draws.fail(.plan(PlanExport.unrendered))
+            return false
+        }
         NSWorkspace.shared.activateFileViewerSelecting([target])
+        return true
     }
 
     /// The PDF as it would be printed, for the preview; nothing is filed.

@@ -12,16 +12,13 @@ struct CompareCanvas: View {
     let draws: DrawsState
     let surfaces: DrawsSurfaces
     @State private var dropping = false
+    @State private var landed = 0
 
     var body: some View {
         canvas
-            .overlay {
-                if dropping {
-                    RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-                        .strokeBorder(appearance.color(\.focus), lineWidth: CGFloat(Tokens.Size.segmentStroke))
-                }
-            }
+            .overlay { DropOutline(targeted: dropping, landed: landed) }
             .onDrop(of: [.fileURL], isTargeted: $dropping) { providers in
+                landed += 1
                 Task { @MainActor in lay(await Self.drawings(providers)) }
                 return true
             }

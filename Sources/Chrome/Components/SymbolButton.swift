@@ -82,7 +82,6 @@ struct SymbolFace<Face: View>: View {
     }
 
     private var fill: Color {
-        if look.selected { return appearance.color(\.inverse) }
         if live && reaction == .fill { return appearance.color(look.hoverFill) }
         return look.plate.map { appearance.color($0) } ?? Color.clear
     }
@@ -104,6 +103,13 @@ struct SymbolFace<Face: View>: View {
                 .frame(width: CGFloat(look.side), height: CGFloat(look.side))
                 .foregroundStyle(foreground)
                 .background(Circle().fill(fill))
+                .background {
+                    Circle()
+                        .fill(appearance.color(\.inverse))
+                        .scaleEffect(look.selected ? 1 : Tokens.Scale.bloomFrom)
+                        .opacity(look.selected ? 1 : 0)
+                        .animation(appearance.ease(Tokens.Duration.bloom, Tokens.Easing.bloom), value: look.selected)
+                }
                 .ring(Circle(), ring)
                 .overlay(alignment: .topTrailing) { if look.alert { AlertDot() } }
                 .contentShape(Circle())

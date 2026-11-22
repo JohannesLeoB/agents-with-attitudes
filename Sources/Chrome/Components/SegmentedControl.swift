@@ -15,6 +15,7 @@ public struct SegmentedControl<ID: Hashable>: View {
     @Environment(\.appearance) private var appearance
     let options: [SegmentOption<ID>]
     @Binding var selection: ID
+    @Namespace private var pill
 
     public init(options: [SegmentOption<ID>], selection: Binding<ID>) {
         self.options = options
@@ -32,7 +33,13 @@ public struct SegmentedControl<ID: Hashable>: View {
                         .foregroundStyle(appearance.color(on ? \.onInverse : \.inkSecondary))
                         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                         .frame(height: CGFloat(Tokens.Size.chipHeight))
-                        .background(Capsule().fill(on ? appearance.color(\.inverse) : Color.clear))
+                        .background {
+                            if on {
+                                Capsule()
+                                    .fill(appearance.color(\.inverse))
+                                    .matchedGeometryEffect(id: "segment", in: pill)
+                            }
+                        }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -41,5 +48,6 @@ public struct SegmentedControl<ID: Hashable>: View {
         }
         .padding(CGFloat(Tokens.Spacing.step2))
         .ring(Capsule(), appearance.color(\.lineStrong))
+        .animation(appearance.ease(Tokens.Duration.bloom, Tokens.Easing.bloom), value: selection)
     }
 }

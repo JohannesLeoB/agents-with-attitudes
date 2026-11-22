@@ -17,6 +17,7 @@ struct BoardCanvas: View {
     @State private var grabbed: SurfaceFrame?
     @State private var picked = false
     @State private var dropping = false
+    @State private var landed = 0
     @State private var writing: Writing?
     @State private var text = ""
     @FocusState private var typing: Bool
@@ -103,11 +104,7 @@ struct BoardCanvas: View {
                 writer(writing, frame: frame)
             }
         }
-        .overlay {
-            if dropping {
-                RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).strokeBorder(appearance.color(\.focus), lineWidth: CGFloat(Tokens.Size.segmentStroke))
-            }
-        }
+        .overlay { DropOutline(targeted: dropping, landed: landed) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
             desk.size = size
             guard !desk.fitted, size.width > 0 else { return }
@@ -122,6 +119,7 @@ struct BoardCanvas: View {
         .onChange(of: draws.board.pages.map(\.id)) { _, _ in desk.reveal(Self.box(draws, Self.active(draws))) }
         .onDrop(of: [.fileURL], isTargeted: $dropping) { providers, location in
             pick(location, frame: desk.surface)
+            landed += 1
             Task { @MainActor in draws.addPictures(await Self.urls(providers)) }
             return true
         }
