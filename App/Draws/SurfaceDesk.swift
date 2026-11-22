@@ -11,8 +11,16 @@ final class SurfaceDesk {
     var surface = SurfaceFrame()
     var size: CGSize = .zero
     var fitted = false
-    /// What the surface shows, in world units, for fitting from outside.
+    /// What the surface shows, in world units: the piece to fit, everything on it, and the scale of its own size.
     var content = CGRect.null
+    var overview = CGRect.null
+    var unit = 1.0
+
+    func fitContent() { fit(content) }
+
+    func fitAll() { fit(overview.isNull ? content : overview) }
+
+    func actualSize() { actual(content, scale: unit) }
 
     func fit(_ box: CGRect) {
         guard size.width > 0 else { return }
@@ -72,11 +80,42 @@ struct DrawsSurfaces {
     let board = SurfaceDesk()
     let plan = SurfaceDesk()
     let overlay = SurfaceDesk()
+
+    /// The surface the editor shows, if it shows one.
+    func desk(_ draws: DrawsState) -> SurfaceDesk? {
+        switch draws.editor {
+        case .draw: sketch
+        case .board: board
+        case .plan: plan
+        case .compare: draws.overlay == nil ? nil : overlay
+        case .configurator, .render, .files: nil
+        }
+    }
 }
 
 extension Sketch {
     func bounds(underlay: CGRect?) -> CGRect {
         let drawn = ends.reduce(CGRect.null) { $0.union(CGRect(x: $1.x, y: $1.y, width: 0, height: 0)) }
         return underlay.map { drawn.union($0) } ?? drawn
+    }
+}
+
+/// The view commands of a surface, the same in the head menu and the menu bar.
+@MainActor
+enum SurfaceView {
+    static func entries(_ desk: SurfaceDesk, _ appearance: Appearance, pages: Bool, turns: Bool) -> [MenuEntry] {
+        var entries: [MenuEntry] = [
+            .row(MenuItem(id: "zoom.fit", label: appearance.text(pages ? "draws.board.zoom.page" : "draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) {
+                desk.fitContent()
+            }),
+        ]
+        if pages {
+            entries.append(.row(MenuItem(id: "zoom.all", label: appearance.text("draws.board.zoom.all"), meta: Text(verbatim: "⌥⌘0")) { desk.fitAll() }))
+        }
+        entries.append(.row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) { desk.actualSize() }))
+        guard turns else { return entries }
+        return entries + [.separator(id: "turn.line"),
+                          .row(MenuItem(id: "turn.quarter", label: appearance.text("draws.view.turn")) { desk.turn(by: .pi / 2) }),
+                          .row(MenuItem(id: "turn.reset", label: appearance.text("draws.view.straighten")) { desk.straighten() })]
     }
 }

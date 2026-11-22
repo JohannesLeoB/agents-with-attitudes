@@ -105,6 +105,10 @@ struct BoardCanvas: View {
             }
         }
         .overlay { DropOutline(targeted: dropping, landed: landed) }
+        .onChange(of: [Self.box(draws, Self.active(draws)), Self.all(draws)], initial: true) { _, boxes in
+            desk.content = boxes[0]
+            desk.overview = boxes[1]
+        }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
             desk.size = size
             guard !desk.fitted, size.width > 0 else { return }
@@ -126,16 +130,6 @@ struct BoardCanvas: View {
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
-        .onKeyPress(characters: CharacterSet(charactersIn: "+=-01")) { press in
-            guard press.modifiers.contains(.command) else { return .ignored }
-            switch press.characters {
-            case "0": desk.fit(press.modifiers.contains(.option) ? Self.all(draws) : Self.box(draws, Self.active(draws)))
-            case "1": desk.actual(Self.box(draws, Self.active(draws)))
-            case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
-            default: desk.zoom(by: Tokens.Scale.drawingButton)
-            }
-            return .handled
-        }
         .onKeyPress(.delete) {
             guard let id = draws.selection else { return .ignored }
             if ownField(id) != nil {

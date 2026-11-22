@@ -195,53 +195,14 @@ struct CanvasLane: View {
 
     /// What the surface shows as a value in the head, and the menu behind it.
     private var zoom: (value: String, help: String, entries: () -> [MenuEntry])? {
-        switch draws.editor {
-        case .draw:
-            let sketch = surfaces.sketch
-            let ratio = Format.number(Int((PlanEngine.pointsPerMillimetre / sketch.surface.scale).rounded()))
-            return (appearance.format("draws.zoom.ratio", ratio), appearance.format("draws.sketch.fit", ratio), {
-                [.row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) {
-                    sketch.fit(draws.sketch.bounds(underlay: nil))
-                })] + turnEntries(sketch)
-            })
-        case .board:
-            let board = surfaces.board
-            let share = Format.number(Int((board.surface.scale * 100).rounded()))
-            return (appearance.format("draws.zoom.share", share), appearance.format("draws.board.zoom", share), boardZoomEntries)
-        case .plan:
-            let plan = surfaces.plan
-            let share = Format.number(Int((plan.surface.scale / PlanEngine.pointsPerMillimetre * 100).rounded()))
-            return (appearance.format("draws.zoom.share", share), appearance.format("draws.plan.zoom", share), {
-                [.row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) { plan.fit(PlanCanvas.box(draws)) }),
-                 .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
-                     plan.actual(PlanCanvas.box(draws), scale: PlanEngine.pointsPerMillimetre)
-                 })]
-            })
-        case .compare where draws.overlay != nil:
-            let table = surfaces.overlay
-            let share = Format.number(Int((table.surface.scale * 100).rounded()))
-            return (appearance.format("draws.zoom.share", share), appearance.format("draws.board.zoom", share), {
-                [.row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) { table.fit(table.content) }),
-                 .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
-                     table.actual(table.content)
-                 })] + turnEntries(table)
-            })
-        default:
-            return nil
+        guard let desk = surfaces.desk(draws) else { return nil }
+        let entries = { SurfaceView.entries(desk, appearance, pages: draws.editor == .board, turns: draws.editor != .plan) }
+        if draws.editor == .draw {
+            let ratio = Format.number(Int((PlanEngine.pointsPerMillimetre / desk.surface.scale).rounded()))
+            return (appearance.format("draws.zoom.ratio", ratio), appearance.format("draws.sketch.fit", ratio), entries)
         }
-    }
-
-    private func boardZoomEntries() -> [MenuEntry] {
-        let board = surfaces.board
-        return [
-            .row(MenuItem(id: "zoom.page", label: appearance.text("draws.board.zoom.page"), meta: Text(verbatim: "⌘0")) {
-                board.fit(BoardCanvas.box(draws, BoardCanvas.active(draws)))
-            }),
-            .row(MenuItem(id: "zoom.all", label: appearance.text("draws.board.zoom.all"), meta: Text(verbatim: "⌥⌘0")) { board.fit(BoardCanvas.all(draws)) }),
-            .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
-                board.actual(BoardCanvas.box(draws, BoardCanvas.active(draws)))
-            }),
-        ] + turnEntries(board)
+        let share = Format.number(Int((desk.surface.scale / desk.unit * 100).rounded()))
+        return (appearance.format("draws.zoom.share", share), appearance.format(draws.editor == .plan ? "draws.plan.zoom" : "draws.board.zoom", share), entries)
     }
 
     /// Where the piece belongs and how far it is: project, state and editor, the stage on the right.
@@ -260,13 +221,6 @@ struct CanvasLane: View {
         }
         .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
         .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-    }
-
-    /// Turning the view, the same on every surface; two fingers turn it as well.
-    private func turnEntries(_ surface: SurfaceDesk) -> [MenuEntry] {
-        [.separator(id: "turn.line"),
-         .row(MenuItem(id: "turn.quarter", label: appearance.text("draws.view.turn")) { surface.turn(by: .pi / 2) }),
-         .row(MenuItem(id: "turn.reset", label: appearance.text("draws.view.straighten")) { surface.straighten() })]
     }
 
     private var viewTool: HeadTool? {

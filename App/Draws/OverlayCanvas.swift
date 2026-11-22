@@ -164,16 +164,6 @@ struct OverlayCanvas: View {
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
-        .onKeyPress(characters: CharacterSet(charactersIn: "+=-01")) { press in
-            guard press.modifiers.contains(.command) else { return .ignored }
-            switch press.characters {
-            case "0": desk.fit(box)
-            case "1": desk.actual(box)
-            case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
-            default: desk.zoom(by: Tokens.Scale.drawingButton)
-            }
-            return .handled
-        }
         .onKeyPress(characters: CharacterSet(charactersIn: "np")) { press in
             guard press.modifiers.isEmpty else { return .ignored }
             if press.characters == "p" {

@@ -47,6 +47,7 @@ struct AlfaApp: App {
         .commands {
             ShellCommands(session: session)
             MailCommands(session: session)
+            DrawsCommands(session: session)
         }
     }
 }

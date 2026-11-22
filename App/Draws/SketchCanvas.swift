@@ -128,18 +128,10 @@ struct SketchCanvas: View {
             place()
         }
         .onChange(of: draws.tool) { _, _ in finish() }
+        .onChange(of: draws.sketch.bounds(underlay: nil), initial: true) { _, box in desk.content = box }
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
-        .onKeyPress(characters: CharacterSet(charactersIn: "+=-0")) { press in
-            guard press.modifiers.contains(.command) else { return .ignored }
-            switch press.characters {
-            case "0": desk.fit(draws.sketch.bounds(underlay: nil))
-            case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
-            default: desk.zoom(by: Tokens.Scale.drawingButton)
-            }
-            return .handled
-        }
         .onKeyPress(characters: .decimalDigits) { press in
             guard chain != nil, editing == nil, calibrating == nil, press.modifiers.isEmpty else { return .ignored }
             typed += press.characters

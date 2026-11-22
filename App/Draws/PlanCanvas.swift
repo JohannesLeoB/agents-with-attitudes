@@ -30,17 +30,9 @@ struct PlanCanvas: View {
                 desk.fitted = true
                 desk.fit(Self.box(draws))
             }
-            .focusable()
-            .focusEffectDisabled()
-            .onKeyPress(characters: CharacterSet(charactersIn: "+=-01")) { press in
-                guard press.modifiers.contains(.command) else { return .ignored }
-                switch press.characters {
-                case "0": desk.fit(Self.box(draws))
-                case "1": desk.actual(Self.box(draws), scale: PlanEngine.pointsPerMillimetre)
-                case "-": desk.zoom(by: 1 / Tokens.Scale.drawingButton)
-                default: desk.zoom(by: Tokens.Scale.drawingButton)
-                }
-                return .handled
+            .onAppear {
+                desk.content = Self.box(draws)
+                desk.unit = PlanEngine.pointsPerMillimetre
             }
         } else {
             DotCanvas {

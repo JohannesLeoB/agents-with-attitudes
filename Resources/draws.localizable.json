@@ -1701,6 +1701,18 @@
    "de": "Als Gegen",
    "en": "As against"
   },
+  "draws.menu.zoomIn": {
+   "de": "Vergrößern",
+   "en": "Zoom In"
+  },
+  "draws.menu.zoomOut": {
+   "de": "Verkleinern",
+   "en": "Zoom Out"
+  },
+  "draws.menu.fit": {
+   "de": "Einpassen",
+   "en": "Fit"
+  },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",
    "en": "Fit"
