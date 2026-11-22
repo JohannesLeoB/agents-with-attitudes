@@ -1,5 +1,21 @@
 [
  {
+  "build": 1061,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Planvergleich: Rückgängig fürs Ausrichten",
+    "text": "Ziehen, Pfeiltasten und Passpunkte am Leuchttisch nimmt ⌘Z zurück, ⇧⌘Z holt sie wieder. Rechts stehen Maßstab und Drehung mit „Ausrichtung zurücksetzen“. Gruppenmarken (G1 …) nur noch, wo mehrere Fundstellen gleich aussehen.",
+    "where": "Draws › Planvergleich"
+   },
+   {
+    "title": "Moodboard: Blätter stapeln sich",
+    "text": "Beim Scrollen bleibt ein Blatt oben mit einer Kante stehen, das nächste schiebt sich darüber. Ein Klick auf die Kante holt es zurück.",
+    "where": "Draws › Moodboard"
+   }
+  ]
+ },
+ {
   "build": 1060,
   "date": "2026-11-22",
   "items": [
