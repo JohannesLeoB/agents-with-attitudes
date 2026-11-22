@@ -397,13 +397,16 @@ struct OverlayCanvas: View {
                 if let settled = overlay.settledShift, hypot(shift.x - settled.x, shift.y - settled.y) < Tokens.Size.snapDistance / frame.scale {
                     shift = CGPoint(x: settled.x, y: settled.y)
                 }
-                draws.overlay?.shiftX = shift.x
-                draws.overlay?.shiftY = shift.y
+                draws.layOverlay(key: "drag") { overlay in
+                    overlay.shiftX = shift.x
+                    overlay.shiftY = shift.y
+                }
             }
             .onEnded { value in
                 defer {
                     held = nil
                     drawing = false
+                    draws.endEdit()
                 }
                 guard hypot(value.translation.width, value.translation.height) < Tokens.Size.dragStart else { return }
                 let point = frame.world(value.location)
@@ -420,6 +423,7 @@ struct OverlayCanvas: View {
     private func pick(_ point: CGPoint) {
         picks.append(point)
         guard picks.count % 2 == 0, var next = draws.overlay else { return }
+        defer { draws.endEdit() }
         let target = picks[picks.count - 2], source = picks[picks.count - 1]
         if picks.count == 2 {
             next.shiftX += target.x - source.x
@@ -431,9 +435,15 @@ struct OverlayCanvas: View {
             guard length > 0 else { return }
             laying.composed(&next, factor: hypot(wanted.x, wanted.y) / length, turn: atan2(wanted.y, wanted.x) - atan2(found.y, found.x),
                             from: anchor, to: anchor)
-            next.picking = false
         }
-        draws.overlay = next
+        let done = picks.count >= 4
+        draws.layOverlay { overlay in
+            overlay.scale = next.scale
+            overlay.degrees = next.degrees
+            overlay.shiftX = next.shiftX
+            overlay.shiftY = next.shiftY
+        }
+        if done { draws.overlay?.picking = false }
     }
 
     /// Arrow keys move the newer drawing by a point, with ⇧ by ten.
@@ -445,8 +455,10 @@ struct OverlayCanvas: View {
             return .handled
         }
         let step = press.modifiers.contains(.shift) ? 10.0 : 1.0
-        draws.overlay?.shiftX += dx * step
-        draws.overlay?.shiftY += dy * step
+        draws.layOverlay(key: "nudge") { overlay in
+            overlay.shiftX += dx * step
+            overlay.shiftY += dy * step
+        }
         return .handled
     }
 }
@@ -479,7 +491,7 @@ enum OverlayMenu {
             .row(MenuItem(id: "overlay.next", label: appearance.text("draws.overlay.next"), meta: Text(verbatim: "N")) {
                 if let next = overlay.nextFinding { draws.overlay?.finding = next.number }
             }),
-            .row(MenuItem(id: "overlay.align", label: appearance.text("draws.overlay.align")) { draws.overlay?.settle() }),
+            .row(MenuItem(id: "overlay.align", label: appearance.text("draws.overlay.align")) { draws.layOverlay { $0.settle() } }),
             .row(MenuItem(id: "overlay.swap", label: appearance.text("draws.overlay.swap")) { draws.overlay?.swap() }),
             .row(MenuItem(id: "overlay.other", label: appearance.text("draws.overlay.other")) { OverlaySheet.choose(draws, appearance) }),
             .separator(id: "overlay.end"),
@@ -499,6 +511,10 @@ struct OverlayPanel: View {
                 BlockHead(key: "draws.overlay.title", detail: status(overlay))
                 file("draws.overlay.base", overlay.older)
                 file("draws.overlay.against", overlay.newer)
+                FieldRow(label: Text(verbatim: appearance.format("draws.overlay.laid", Format.amount(overlay.scale, digits: 3, locale: Format.locale(of: .main)),
+                                                                 Format.amount(overlay.degrees, digits: 1, locale: Format.locale(of: .main))))) {
+                    TextButton(label: appearance.text("draws.overlay.align"), size: .compact) { draws.layOverlay { $0.settle() } }
+                }
                 BlockNote(text: appearance.text("draws.overlay.hint"))
                 if let comparison = overlay.comparison {
                     if comparison.pairs.count > 1 { pairs(comparison, chosen: overlay.pair) }

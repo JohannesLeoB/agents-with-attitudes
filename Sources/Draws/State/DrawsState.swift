@@ -63,7 +63,7 @@ public final class DrawsState {
     public var filesShelf = ""
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
-    @ObservationIgnored private var lastEdit: String?
+    @ObservationIgnored var lastEdit: String?
     @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
