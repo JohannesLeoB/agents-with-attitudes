@@ -125,6 +125,7 @@ struct MediaRail: View {
 enum MediaFolderPicker {
     static func pick(_ appearance: Appearance) -> URL? {
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.title = appearance.string("stash.media.pick.title")
         panel.prompt = appearance.string("stash.media.pick.prompt")
         panel.message = appearance.string("stash.media.pick.message")

@@ -30,6 +30,7 @@ enum WindowSnapshot {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         let sheet = SnapshotSheet(build: build, width: Double(window.frame.width), height: Double(window.frame.height), elements: elements)
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true

@@ -115,6 +115,7 @@ struct MediaTab: View {
 
     private func pickImages(multiple: Bool) -> [URL] {
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.title = appearance.string("stash.media.pick")
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = multiple
@@ -161,6 +162,7 @@ struct MediaTab: View {
 
     private func attach() {
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.title = appearance.string("stash.media.attach.title")
         panel.allowedContentTypes = [.pdf]
         panel.allowsMultipleSelection = true

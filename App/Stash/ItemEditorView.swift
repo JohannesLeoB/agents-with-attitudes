@@ -130,6 +130,7 @@ struct ItemEditorView: View {
 
     private func chooseImage() {
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.title = appearance.string("stash.media.pick")
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false

@@ -139,6 +139,7 @@ struct ScanSheet: View {
 
     private func openImage() {
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.title = appearance.string("stash.scan.imageTitle")
         panel.allowedContentTypes = [.png, .jpeg, .heic, .tiff]
         guard panel.runModal() == .OK, let url = panel.url,

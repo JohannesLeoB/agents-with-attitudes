@@ -364,6 +364,7 @@ struct CanvasLane: View {
 
     private func chooseFolder() {
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false

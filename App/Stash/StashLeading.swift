@@ -100,6 +100,7 @@ struct StashLeading: View {
 
     private func runImport(directory: URL? = nil) {
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         if let directory { panel.directoryURL = directory }
         panel.title = appearance.string("stash.import.title")
         panel.allowedContentTypes = [.commaSeparatedText, .json, .plainText, .png, .jpeg, .zip]
@@ -128,6 +129,7 @@ struct StashLeading: View {
     private func runExport() {
         app.trace("export.run")
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.title = appearance.string("stash.dataset.export")
         panel.prompt = appearance.string("stash.export.here")
         panel.canChooseFiles = false

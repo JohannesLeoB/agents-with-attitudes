@@ -213,6 +213,7 @@ extension InboxState {
 
 extension InboxState {
     public var pickedInList: [String] {
+        guard !picked.isEmpty else { return [] }
         let listed = Set(rows.map(\.id))
         return picked.filter { listed.contains($0) }
     }

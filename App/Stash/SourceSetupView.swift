@@ -59,6 +59,7 @@ public struct SourceSetupView: View {
     @MainActor
     public static func pick(folder: String = EarthFolderStore.inbox, title: String, message: String) -> [URL]? {
         let panel = NSOpenPanel()
+        panel.appearance = ForeignContent.panel
         panel.title = title
         panel.message = message
         panel.canChooseDirectories = true
