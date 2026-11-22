@@ -170,6 +170,7 @@ public enum Tokens {
         public static let snapDistance = 8.0
         public static let previewSheetWidth = 720.0
         public static let previewSheetHeight = 560.0
+        public static let helpWidth = 280.0
         public static let sheetPeek = 24.0
         public static let sheetGap = 40.0
         public static let symbolTileGlyph = 32.0
