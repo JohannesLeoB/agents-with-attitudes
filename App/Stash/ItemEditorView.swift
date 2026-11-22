@@ -129,12 +129,7 @@ struct ItemEditorView: View {
     }
 
     private func chooseImage() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.title = appearance.string("stash.media.pick")
-        panel.allowedContentTypes = [.image]
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.file([.image], title: appearance.string("stash.media.pick")) else { return }
         _ = ItemPicture.choose(url, for: item, app: app)
     }
 }

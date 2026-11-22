@@ -52,14 +52,7 @@ struct RoomChoice: View {
     }
 
     private func choose() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = [.image]
-        panel.directoryURL = draws.projectFolder
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.file([.image], from: draws.projectFolder) else { return }
         draws.usePhoto(url)
     }
 }

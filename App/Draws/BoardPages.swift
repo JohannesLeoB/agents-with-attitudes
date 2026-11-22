@@ -47,15 +47,9 @@ struct BoardPages: View {
 enum BoardPictures {
     @MainActor
     static func choose(_ draws: DrawsState) {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowsMultipleSelection = true
-        panel.allowedContentTypes = [.image]
-        panel.directoryURL = draws.projectFolder ?? draws.templatesFolder()
-        guard panel.runModal() == .OK else { return }
-        draws.addPictures(panel.urls, lines: BoardCaption.lines)
+        let urls = FilePick.files([.image], multiple: true, from: draws.projectFolder ?? draws.templatesFolder())
+        guard urls.isEmpty == false else { return }
+        draws.addPictures(urls, lines: BoardCaption.lines)
     }
 }
 

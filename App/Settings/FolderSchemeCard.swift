@@ -77,15 +77,7 @@ struct FolderSchemeCard: View {
     }
 
     static func pickFolder(from start: URL? = nil) -> URL? {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        panel.canCreateDirectories = true
-        panel.directoryURL = start
-        guard panel.runModal() == .OK else { return nil }
-        return panel.url
+        FilePick.folder(from: start)
     }
 
     private func save() {

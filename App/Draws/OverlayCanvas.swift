@@ -38,15 +38,9 @@ struct OverlaySheet {
     /// Asks for two drawings and lays them on each other.
     @MainActor
     static func choose(_ draws: DrawsState, _ appearance: Appearance) {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowsMultipleSelection = true
-        panel.allowedContentTypes = types
-        panel.message = appearance.string("draws.overlay.choose")
-        panel.directoryURL = draws.projectFolder ?? draws.templatesFolder()
-        guard panel.runModal() == .OK, let pair = SheetOverlay.pair(panel.urls) else { return }
+        let urls = FilePick.files(types, multiple: true, from: draws.projectFolder ?? draws.templatesFolder(),
+                                  message: appearance.string("draws.overlay.choose"))
+        guard let pair = SheetOverlay.pair(urls) else { return }
         draws.overlay = pair
     }
 }

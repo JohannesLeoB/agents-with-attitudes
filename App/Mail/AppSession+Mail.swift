@@ -90,12 +90,9 @@ extension AppSession {
     }
 
     func attachFiles(to id: UUID) {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = false
-        guard panel.runModal() == .OK else { return }
-        attach(urls: panel.urls, to: id)
+        let urls = FilePick.files(multiple: true)
+        guard urls.isEmpty == false else { return }
+        attach(urls: urls, to: id)
     }
 
     func attach(urls: [URL], to id: UUID) {

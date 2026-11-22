@@ -124,16 +124,7 @@ struct MediaRail: View {
 @MainActor
 enum MediaFolderPicker {
     static func pick(_ appearance: Appearance) -> URL? {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.title = appearance.string("stash.media.pick.title")
-        panel.prompt = appearance.string("stash.media.pick.prompt")
-        panel.message = appearance.string("stash.media.pick.message")
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK else { return nil }
-        return panel.url
+        FilePick.folder(title: appearance.string("stash.media.pick.title"), message: appearance.string("stash.media.pick.message"),
+                        prompt: appearance.string("stash.media.pick.prompt"))
     }
 }

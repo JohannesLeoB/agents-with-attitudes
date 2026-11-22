@@ -94,11 +94,7 @@ struct TemplatesCard: View {
     }
 
     static func add(state: SettingsState) {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowedContentTypes = TemplateStore.extensions.compactMap { UTType(filenameExtension: $0) }
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.file(TemplateStore.extensions.compactMap { UTType(filenameExtension: $0) }) else { return }
         if !state.addTemplate(from: url) { state.failed() }
     }
 }

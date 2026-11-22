@@ -251,14 +251,7 @@ struct CanvasLane: View {
     }
 
     private func chooseUnderlay() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = [.image, .pdf]
-        panel.directoryURL = draws.projectFolder ?? draws.templatesFolder()
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.file([.image, .pdf], from: draws.projectFolder ?? draws.templatesFolder()) else { return }
         draws.underlay = true
         draws.useUnderlay(url)
     }
@@ -363,13 +356,7 @@ struct CanvasLane: View {
     }
 
     private func chooseFolder() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        panel.prompt = appearance.string("draws.project.choose")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.folder(prompt: appearance.string("draws.project.choose")) else { return }
         notProject = !draws.choose(folder: url)
         if notProject { draws.searchingProjects = true }
     }

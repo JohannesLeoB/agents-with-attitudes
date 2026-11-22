@@ -58,15 +58,9 @@ public struct SourceSetupView: View {
 
     @MainActor
     public static func pick(folder: String = EarthFolderStore.inbox, title: String, message: String) -> [URL]? {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.title = title
-        panel.message = message
-        panel.canChooseDirectories = true
-        panel.allowsMultipleSelection = true
-        panel.allowedContentTypes = [.zip, .commaSeparatedText, .tabSeparatedText, .json, .plainText, .folder]
-        if let start = Self.earth(folder) { panel.directoryURL = start }
-        return panel.runModal() == .OK ? panel.urls : nil
+        let urls = FilePick.files([.zip, .commaSeparatedText, .tabSeparatedText, .json, .plainText, .folder], multiple: true, folders: true,
+                                  from: Self.earth(folder), title: title, message: message)
+        return urls.isEmpty ? nil : urls
     }
 
     private static func earth(_ folder: String) -> URL? {

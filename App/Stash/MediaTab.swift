@@ -114,12 +114,7 @@ struct MediaTab: View {
     }
 
     private func pickImages(multiple: Bool) -> [URL] {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.title = appearance.string("stash.media.pick")
-        panel.allowedContentTypes = [.image]
-        panel.allowsMultipleSelection = multiple
-        return panel.runModal() == .OK ? panel.urls : []
+        FilePick.files([.image], multiple: multiple, title: appearance.string("stash.media.pick"))
     }
 
     private func store(_ url: URL, tag: String) -> String? {
@@ -161,13 +156,7 @@ struct MediaTab: View {
     }
 
     private func attach() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.title = appearance.string("stash.media.attach.title")
-        panel.allowedContentTypes = [.pdf]
-        panel.allowsMultipleSelection = true
-        guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
+        for url in FilePick.files([.pdf], multiple: true, title: appearance.string("stash.media.attach.title")) {
             do {
                 let stored = try app.attachments.add(from: url, position: item.position)
                 context.insert(Attachment(itemPosition: item.position, filename: stored, title: url.lastPathComponent))

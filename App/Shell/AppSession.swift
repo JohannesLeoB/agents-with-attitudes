@@ -427,13 +427,9 @@ extension AppSession {
 
     func attachToAssistant() {
         guard assistantFiles else { return }
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = false
-        guard panel.runModal() == .OK else { return }
+        let urls = FilePick.files(multiple: true)
+        guard urls.isEmpty == false else { return }
         let chat = chat
-        let urls = panel.urls
         Task { await chat.attach(urls) }
     }
 

@@ -71,13 +71,7 @@ struct MailStoreBlock: View {
     }
 
     private func choose() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.folder() else { return }
         guard let bookmark = try? FolderBookmarkStore.bookmark(for: url) else {
             state.notify("settings.toast.mailStoreMove", failed: true)
             return

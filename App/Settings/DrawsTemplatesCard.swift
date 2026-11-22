@@ -30,13 +30,8 @@ struct DrawsTemplatesCard: View {
     }
 
     private func choose() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        if !state.drawsTemplates.isEmpty { panel.directoryURL = URL(fileURLWithPath: state.drawsTemplates, isDirectory: true) }
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let start = state.drawsTemplates.isEmpty ? nil : URL(fileURLWithPath: state.drawsTemplates, isDirectory: true)
+        guard let url = FilePick.folder(from: start) else { return }
         state.setDrawsTemplates(url.standardizedFileURL.path)
     }
 

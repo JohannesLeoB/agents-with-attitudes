@@ -137,11 +137,7 @@ struct ScanSheet: View {
     }
 
     private func openImage() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.title = appearance.string("stash.scan.imageTitle")
-        panel.allowedContentTypes = [.png, .jpeg, .heic, .tiff]
-        guard panel.runModal() == .OK, let url = panel.url,
+        guard let url = FilePick.file([.png, .jpeg, .heic, .tiff], title: appearance.string("stash.scan.imageTitle")),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return }
         do {
