@@ -57,3 +57,21 @@ extension ContentPlaceholder where Glyph == EmptyView, Action == EmptyView {
         self.init(kind: .loading, text: text, glyph: { EmptyView() }, action: { EmptyView() })
     }
 }
+
+extension ContentPlaceholder where Glyph == EmptyView, Action == EmptyView {
+    public init(kind: Kind, title: Text? = nil, text: Text) {
+        self.init(kind: kind, title: title, text: text, glyph: { EmptyView() }, action: { EmptyView() })
+    }
+}
+
+extension ContentPlaceholder where Action == EmptyView {
+    public init(kind: Kind, title: Text? = nil, text: Text, @ViewBuilder glyph: () -> Glyph) {
+        self.init(kind: kind, title: title, text: text, glyph: glyph, action: { EmptyView() })
+    }
+}
+
+extension ContentPlaceholder where Glyph == EmptyView {
+    public init(kind: Kind, title: Text? = nil, text: Text, @ViewBuilder action: () -> Action) {
+        self.init(kind: kind, title: title, text: text, glyph: { EmptyView() }, action: action)
+    }
+}

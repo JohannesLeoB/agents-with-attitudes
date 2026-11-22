@@ -113,7 +113,7 @@ struct SketchCanvas: View {
                     .allowsHitTesting(false)
             }
             if sketch.isEmpty, sketch.underlay == nil, draft == nil, chain == nil {
-                ContentPlaceholder(kind: .empty, text: appearance.text("draws.sketch.hint"), glyph: { EmptyView() }, action: { EmptyView() })
+                ContentPlaceholder(kind: .empty, text: appearance.text("draws.sketch.hint"))
                     .allowsHitTesting(false)
             }
         }

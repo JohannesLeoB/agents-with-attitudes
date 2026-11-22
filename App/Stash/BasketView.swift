@@ -50,7 +50,7 @@ struct BasketView: View {
             }
             if shown.isEmpty {
                 ContentPlaceholder(kind: .empty, text: appearance.text("stash.basket.empty"),
-                                   glyph: { Glyph(.basket) }, action: { EmptyView() })
+                                   glyph: { Glyph(.basket) })
             } else {
                 ScrollView {
                     VStack(spacing: 0) {

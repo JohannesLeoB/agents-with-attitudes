@@ -26,7 +26,7 @@ struct AddProjectAssemblySheet: View {
                     close: .done, action: appearance.text("stash.project.takeParts"), enabled: selected != nil, tall: true,
                     onClose: { dismiss() }, onAction: add) {
             if assemblies.isEmpty {
-                ContentPlaceholder(kind: .empty, text: appearance.text("stash.project.noAssembly"), glyph: { Glyph(.hammer) }, action: { EmptyView() })
+                ContentPlaceholder(kind: .empty, text: appearance.text("stash.project.noAssembly"), glyph: { Glyph(.hammer) })
             } else {
                 VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                     ItemPickList(items: assemblies, excluded: [], selected: $selected)

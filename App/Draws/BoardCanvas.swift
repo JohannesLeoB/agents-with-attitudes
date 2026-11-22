@@ -81,7 +81,7 @@ struct BoardCanvas: View {
             if draws.editingMaster == nil, draws.shownPage?.pieces.isEmpty ?? false {
                 let box = Self.box(draws, active)
                 let corner = frame.view(box.origin)
-                ContentPlaceholder(kind: .empty, text: appearance.text("draws.board.hint"), glyph: { EmptyView() }, action: { EmptyView() })
+                ContentPlaceholder(kind: .empty, text: appearance.text("draws.board.hint"))
                     .frame(width: box.width * frame.scale, height: box.height * frame.scale)
                     .rotationEffect(.radians(frame.angle), anchor: .topLeading)
                     .offset(x: corner.x, y: corner.y)

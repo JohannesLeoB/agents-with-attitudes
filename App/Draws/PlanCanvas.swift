@@ -56,6 +56,6 @@ struct PlanCanvas: View {
     }
 
     private func empty(_ key: String) -> some View {
-        ContentPlaceholder(kind: .empty, text: appearance.text(key), glyph: { EmptyView() }, action: { EmptyView() })
+        ContentPlaceholder(kind: .empty, text: appearance.text(key))
     }
 }

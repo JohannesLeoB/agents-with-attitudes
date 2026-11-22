@@ -34,7 +34,7 @@ struct ReorderView: View {
                 }
             }
             if shown.isEmpty {
-                ContentPlaceholder(kind: .empty, text: appearance.text("stash.reorder.empty"), glyph: { Glyph(.check) }, action: { EmptyView() })
+                ContentPlaceholder(kind: .empty, text: appearance.text("stash.reorder.empty"), glyph: { Glyph(.check) })
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) { ForEach(shown, id: \.position) { row($0) } }

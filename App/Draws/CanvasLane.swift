@@ -79,8 +79,7 @@ struct CanvasLane: View {
                         case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
                         case .draw, .board, .plan, .compare, .render, .files:
                             ContentPlaceholder(kind: .empty,
-                                               text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))),
-                                               glyph: { EmptyView() }, action: { EmptyView() })
+                                               text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))))
                         }
                     }
                 }

@@ -23,7 +23,7 @@ struct CheckoutsView: View {
                 HeaderTitle(text: Text(verbatim: title), count: checkouts.isEmpty ? nil : Format.number(checkouts.count))
             }
             if checkouts.isEmpty {
-                ContentPlaceholder(kind: .empty, text: appearance.text("stash.checkouts.empty"), glyph: { Glyph(.inbox) }, action: { EmptyView() })
+                ContentPlaceholder(kind: .empty, text: appearance.text("stash.checkouts.empty"), glyph: { Glyph(.inbox) })
             } else {
                 ScrollView {
                     VStack(spacing: 0) {

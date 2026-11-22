@@ -117,7 +117,7 @@ struct OverlayCanvas: View {
                 if overlay.look == .curtain { grip(frame) }
                 pickMarks(frame)
             } else if overlay.unreadable {
-                ContentPlaceholder(kind: .empty, text: appearance.text("draws.overlay.unreadable"), glyph: { EmptyView() }, action: { EmptyView() })
+                ContentPlaceholder(kind: .empty, text: appearance.text("draws.overlay.unreadable"))
                     .allowsHitTesting(false)
             }
             if overlay.picking {

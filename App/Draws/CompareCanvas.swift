@@ -53,7 +53,7 @@ struct CompareCanvas: View {
     }
 
     private func empty(_ key: String) -> some View {
-        ContentPlaceholder(kind: .empty, text: appearance.text(key), glyph: { EmptyView() }, action: {
+        ContentPlaceholder(kind: .empty, text: appearance.text(key), action: {
             TextButton(label: appearance.text("draws.overlay.choose.short"), kind: .accent, pressed: false) {
                 OverlaySheet.choose(draws, appearance)
             } glyph: { Glyph(.compare) }
