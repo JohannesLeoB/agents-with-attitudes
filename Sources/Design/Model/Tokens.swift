@@ -312,6 +312,7 @@ public enum Tokens {
         public static let toast = 1.8
         public static let searchFocusDelay = 0.04
         public static let bloom = 0.3
+        public static let orbFrame = 0.05
         public static let answer = 3.0
         public static let swallow = 0.46
         public static let priceSettle = 0.6

@@ -1,5 +1,16 @@
 [
  {
+  "build": 1065,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Ruhiger im Leerlauf",
+    "text": "Der Blob zeichnet seinen Farbwirbel nur noch 20-mal pro Sekunde und hält still, solange die App im Hintergrund liegt. Der Assistent setzt Material jetzt auch beim Namen, etwa „Melamin weiß“.",
+    "where": "überall"
+   }
+  ]
+ },
+ {
   "build": 1064,
   "date": "2026-11-22",
   "items": [
