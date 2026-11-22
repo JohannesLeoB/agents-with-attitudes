@@ -401,6 +401,7 @@
     --motion-duration-searchFocusDelay: 40ms;
     --motion-duration-bloom: 300ms;
     --motion-duration-orbFrame: 50ms;
+    --motion-duration-streamFrame: 33ms;
     --motion-duration-answer: 3000ms;
     --motion-duration-swallow: 460ms;
     --motion-duration-priceSettle: 600ms;

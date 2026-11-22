@@ -1,4 +1,5 @@
 import Core
+import Design
 import Foundation
 import Storage
 import os
@@ -350,14 +351,25 @@ public final class ConversationEngine {
     private func streamed(_ request: ConversationRequest, turn: Turn, trail: inout WebTrail, activities: inout [ContentBlock],
                           prose: inout Prose) async throws -> Streamed {
         var reply = Streamed()
+        let clock = ContinuousClock()
+        let frame = Duration.seconds(Tokens.Duration.streamFrame)
+        var shown = clock.now - frame
+        var pending = false
+        func show() {
+            messages.updateStreamingText(id: turn.placeholderID, text: prose.text, in: turn.conversation)
+            shown = clock.now
+            pending = false
+        }
         for try await part in provider.stream(request) {
             switch part {
             case .text(let delta):
                 if prose.paragraph { prose.text += "\n\n" }
                 prose.paragraph = false
                 prose.text += delta
-                messages.updateStreamingText(id: turn.placeholderID, text: prose.text, in: turn.conversation)
+                pending = true
+                if clock.now - shown >= frame { show() }
             case .block(let block):
+                if pending { show() }
                 reply.blocks.append(block)
                 if ContentEngine.isText(block) == false { prose.paragraph = prose.text.isEmpty == false }
                 let steps = trail.read([block])
@@ -377,6 +389,7 @@ public final class ConversationEngine {
                 reply.usage = (counted, model)
             }
         }
+        if pending { show() }
         try Task.checkCancellation()
         return reply
     }
