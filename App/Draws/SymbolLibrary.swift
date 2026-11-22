@@ -39,21 +39,3 @@ struct SymbolLibrary: View {
         }
     }
 }
-
-/// Layers of the open editor as the first block of the right lane, as in a layout program's layer panel.
-struct LayerBlock: View {
-    @Environment(\.appearance) private var appearance
-    let draws: DrawsState
-
-    var body: some View {
-        let layers = draws.editor.layers
-        if !layers.isEmpty {
-            BlockHead(key: "draws.layers")
-            ForEach(Array(layers.enumerated()), id: \.element.id) { index, layer in
-                FieldRow(label: Text(verbatim: appearance.string(layer.key)), line: index < layers.count - 1) {
-                    ToggleSwitch(isOn: Binding(get: { !draws.isHidden(layer) }, set: { _ in draws.toggle(layer) }), labelKey: layer.key)
-                }
-            }
-        }
-    }
-}

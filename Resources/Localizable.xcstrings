@@ -14902,13 +14902,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Material-Slots, Vergleich"
+            "value" : "Seiten, Musterseiten, Bilder"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Material slots, comparison"
+            "value" : "Pages, masters, pictures"
           }
         }
       }
@@ -14982,13 +14982,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blatt mit Plankopf, Planvergleich"
+            "value" : "Blatt mit Plankopf"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sheet with title block, plan comparison"
+            "value" : "Sheet with title block"
           }
         }
       }
@@ -16393,6 +16393,22 @@
         }
       }
     },
+    "draws.layer.hidden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ausgeblendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hidden"
+          }
+        }
+      }
+    },
     "draws.layer.hide" : {
       "localizations" : {
         "de" : {
@@ -16501,6 +16517,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show: {1}"
+          }
+        }
+      }
+    },
+    "draws.layer.shown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sichtbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shown"
           }
         }
       }

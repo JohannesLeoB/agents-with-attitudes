@@ -69,8 +69,8 @@ struct CompareCanvas: View {
             let factor = widest > 0 ? max(0, side - Tokens.Spacing.step16 * 2) / widest : 0
             ScrollView {
                 HStack(alignment: .top, spacing: CGFloat(gap)) {
-                    panel(other, factor: factor, marks: [:], width: side)
-                    panel(current, factor: factor, marks: draws.isHidden(.compareFindings) ? [:] : draws.changes, width: side)
+                    panel(other, factor: factor, marks: [:], width: side, layer: .compareOlder)
+                    panel(current, factor: factor, marks: draws.isHidden(.compareFindings) ? [:] : draws.changes, width: side, layer: .compareNewer)
                 }
             }
             .scrollIndicators(.never)
@@ -80,7 +80,7 @@ struct CompareCanvas: View {
         }
     }
 
-    private func panel(_ variant: Variant, factor: Double, marks: [Int: ZoneChange], width: Double) -> some View {
+    private func panel(_ variant: Variant, factor: Double, marks: [Int: ZoneChange], width: Double, layer: EditorLayer) -> some View {
         let stroke = Tokens.Size.segmentStroke
         let fine = Tokens.Size.hairline
         return VariantPanel(title: Text(verbatim: appearance.format("draws.variant.name", variant.letter)), stage: appearance.text(variant.stage.key),
@@ -95,7 +95,7 @@ struct CompareCanvas: View {
                         PlanFront(widths: widths, faces: DrawsText.faces(zone, draws), worktop: heights.worktop * factor,
                                   cabinet: heights.cabinet * factor, plinth: heights.plinth * factor, stroke: stroke,
                                   fine: fine, marked: marks[index]?.segments ?? [])
-                            .opacity(draws.isHidden(.compareNewer) ? Tokens.Opacity.canvasHidden : 1)
+                            .opacity(draws.isHidden(layer) ? Tokens.Opacity.canvasHidden : 1)
                         DimensionChain(widths: widths, labels: zone.parsed.map { Format.number($0.width) }, height: Tokens.Spacing.step16,
                                        stroke: fine, textSize: Tokens.TextSize.small)
                     }

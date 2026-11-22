@@ -46,12 +46,12 @@
    "en": "Zones, segments, compartments, material"
   },
   "draws.editor.sub.board": {
-   "de": "Material-Slots, Vergleich",
-   "en": "Material slots, comparison"
+   "de": "Seiten, Musterseiten, Bilder",
+   "en": "Pages, masters, pictures"
   },
   "draws.editor.sub.plan": {
-   "de": "Blatt mit Plankopf, Planvergleich",
-   "en": "Sheet with title block, plan comparison"
+   "de": "Blatt mit Plankopf",
+   "en": "Sheet with title block"
   },
   "draws.editor.sub.render": {
    "de": "Geometrie als Auftrag",
@@ -1712,6 +1712,14 @@
   "draws.menu.fit": {
    "de": "Einpassen",
    "en": "Fit"
+  },
+  "draws.layer.hidden": {
+   "de": "ausgeblendet",
+   "en": "hidden"
+  },
+  "draws.layer.shown": {
+   "de": "sichtbar",
+   "en": "shown"
   },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",

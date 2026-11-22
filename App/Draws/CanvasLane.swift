@@ -275,8 +275,7 @@ struct CanvasLane: View {
                 draws.choose(layout: layout.id)
             })
         }
-        return layouts + [.separator(id: "layout.compare.line"),
-                          .row(MenuItem(id: "layout.compare", label: appearance.text("draws.editor.compare")) { draws.editor = .compare })]
+        return layouts
     }
 
     private static let addition = "variant.add"
