@@ -51,10 +51,11 @@ struct BoardCanvas: View {
         let setup = draws.boardSetup
         let active = Self.active(draws)
         DrawingSurface(frame: $desk.surface) { frame in
+            let pinned = stacked(frame)
             ForEach(sheets) { sheet in
                 let box = Self.box(draws, sheet.index)
-                if desk.visible(box) {
-                    let corner = frame.view(box.origin)
+                if desk.visible(box) || pinned[sheet.index] != nil {
+                    let corner = pinned[sheet.index] ?? frame.view(box.origin)
                     let mine = sheet.index == active
                     BoardSheet(draws: draws, images: images, page: sheet.page, selected: mine ? draws.selection : nil, company: company,
                                hiding: mine ? writing?.id : nil)
@@ -64,11 +65,13 @@ struct BoardCanvas: View {
                         .rotationEffect(.radians(frame.angle), anchor: .topLeading)
                         .offset(x: corner.x, y: corner.y)
                         .allowsHitTesting(false)
-                    let foot = frame.view(CGPoint(x: box.minX, y: box.maxY + Tokens.Spacing.step4 / frame.scale))
-                    name(sheet, active: mine)
-                        .rotationEffect(.radians(frame.angle), anchor: .topLeading)
-                        .offset(x: foot.x, y: foot.y)
-                        .allowsHitTesting(false)
+                    if pinned[sheet.index] == nil {
+                        let foot = frame.view(CGPoint(x: box.minX, y: box.maxY + Tokens.Spacing.step4 / frame.scale))
+                        name(sheet, active: mine)
+                            .rotationEffect(.radians(frame.angle), anchor: .topLeading)
+                            .offset(x: foot.x, y: foot.y)
+                            .allowsHitTesting(false)
+                    }
                 }
             }
             if let spot = selectedSpot {
@@ -116,6 +119,7 @@ struct BoardCanvas: View {
             desk.reveal(Self.box(draws, Self.active(draws)))
         }
         .onChange(of: draws.editingMaster) { _, _ in desk.fit(Self.box(draws, Self.active(draws))) }
+        .onChange(of: draws.board.pages.map(\.id)) { _, _ in desk.reveal(Self.box(draws, Self.active(draws))) }
         .onDrop(of: [.fileURL], isTargeted: $dropping) { providers, location in
             pick(location, frame: desk.surface)
             Task { @MainActor in draws.addPictures(await Self.urls(providers)) }
@@ -207,7 +211,38 @@ struct BoardCanvas: View {
     }
 
     /// Brings the page under the pointer forward, keeping the view where it is.
+    /// Sheets scrolled past the top stay there like a stack of cards, an edge of each showing; the next sheet slides over them.
+    /// Only while the view is not turned.
+    private func stacked(_ frame: SurfaceFrame) -> [Int: CGPoint] {
+        guard frame.angle == 0, draws.editingMaster == nil else { return [:] }
+        let top = CGFloat(Tokens.Spacing.step12), peek = Tokens.Size.sheetPeek
+        let gone = sheets.map(\.index).filter { frame.view(Self.box(draws, $0).origin).y < top }
+        var spots: [Int: CGPoint] = [:]
+        for (place, index) in gone.enumerated() {
+            let step = max(0, place - (gone.count - Self.stackDepth))
+            spots[index] = CGPoint(x: frame.view(Self.box(draws, index).origin).x, y: top + Double(step) * peek)
+        }
+        return spots
+    }
+
+    private static let stackDepth = 3
+
+    /// The stacked sheet whose showing edge is under the point.
+    private func stackedSheet(at point: CGPoint, frame: SurfaceFrame) -> Int? {
+        let pinned = stacked(frame)
+        let below = pinned.values.map(\.y).max().map { $0 + Tokens.Size.sheetPeek } ?? 0
+        guard point.y < below else { return nil }
+        return pinned.filter { $0.value.y <= point.y }.max { $0.value.y < $1.value.y }?.key
+    }
+
     private func pick(_ point: CGPoint, frame: SurfaceFrame) {
+        if let index = stackedSheet(at: point, frame: frame) {
+            if index != Self.active(draws) {
+                draws.boardPage = index == 0 ? nil : draws.board.pages[index - 1].id
+                draws.selection = nil
+            }
+            return desk.reveal(Self.box(draws, index))
+        }
         guard draws.editingMaster == nil, let index = sheet(at: frame.world(point)), index != Self.active(draws) else { return }
         picked = true
         draws.boardPage = index == 0 ? nil : draws.board.pages[index - 1].id
