@@ -1,5 +1,26 @@
 [
  {
+  "build": 1060,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Draws: Blätter auf der Arbeitsfläche",
+    "text": "Grundriss, Moodboard und Plan liegen als Blätter auf einer Fläche: Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, ⌘0 passt ein, ⌘1 zeigt die Originalgröße. Das Moodboard zeigt alle Seiten untereinander, ein Klick holt eine Seite nach vorn. Grundriss und Moodboard drehen sich mit zwei Fingern.",
+    "where": "Draws › Zeichnen, Moodboard, Plan"
+   },
+   {
+    "title": "Planvergleich",
+    "text": "Eigener Editor: zwei PDFs oder Bilder übereinander, der ältere Stand orange, der neuere petrol, Gleiches wird dunkel. Vorhang mit Griff, Passpunkte zum Ausrichten, Fundstellen mit Liste und Blättern. Ohne Pläne stehen die Fassungen nebeneinander.",
+    "where": "Draws › Planvergleich"
+   },
+   {
+    "title": "Druckvorschau",
+    "text": "Moodboard und Plan zeigen vor dem Ausgeben das PDF so, wie es herauskommt.",
+    "where": "Draws › Moodboard, Plan › Ausgeben"
+   }
+  ]
+ },
+ {
   "build": 1059,
   "date": "2026-11-20",
   "items": [
