@@ -97,6 +97,7 @@ struct OverlayCanvas: View {
     @Bindable var desk: SurfaceDesk
     @State private var older: OverlaySheet?
     @State private var newer: OverlaySheet?
+    @State private var dates: [URL: Date] = [:]
     @State private var held: CGPoint?
     @State private var drawing = false
     @State private var picks: [CGPoint] = []
@@ -148,6 +149,7 @@ struct OverlayCanvas: View {
             let fresh = older == nil || newer == nil
             older = OverlaySheet.load(overlay.older, page: overlay.olderPage)
             newer = OverlaySheet.load(overlay.newer, page: overlay.newerPage)
+            dates = [overlay.older: OverlaySheet.date(overlay.older), overlay.newer: OverlaySheet.date(overlay.newer)].compactMapValues { $0 }
             draws.overlay?.unreadable = older == nil || newer == nil
             if fresh || !desk.fitted {
                 desk.fitted = true
@@ -269,7 +271,7 @@ struct OverlayCanvas: View {
     }
 
     private func stamp(_ url: URL, layer: EditorLayer) -> some View {
-        let date = OverlaySheet.date(url).map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(Format.locale(of: .main))) }
+        let date = dates[url].map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(Format.locale(of: .main))) }
         let swatch = Text(verbatim: "●").foregroundStyle(DrawsIcon.tone(layer.tone, appearance))
         let name = Text(verbatim: Format.join([url.deletingPathExtension().lastPathComponent, date ?? ""], separator: " · "))
         return Text("\(swatch) \(name)")

@@ -21,10 +21,12 @@ public struct StreamProse: View {
         self.field = field
     }
 
+    @Environment(\.controlActiveState) private var activity
+
     public var body: some View {
         let prose = ProseEngine.read(text)
         let length = text.count
-        TimelineView(.animation(paused: appearance.still)) { context in
+        TimelineView(.animation(paused: appearance.still || activity == .inactive)) { context in
             ProseColumn(prose: prose, ink: ink, field: field, reveal: reveal(at: context.date, length: length))
         }
         .onChange(of: length, initial: true) { _, next in

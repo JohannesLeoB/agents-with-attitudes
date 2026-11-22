@@ -5,10 +5,17 @@ import Design
 import Shell
 import SwiftUI
 
+/// Where the pointer is and where the blob sits; only the blob watches the pointer, the frame is read when needed.
+@MainActor
+@Observable
+final class BlobTrack {
+    var pointer: CGPoint?
+    @ObservationIgnored var frame = CGRect.zero
+}
+
 struct Blob: View {
     let session: AppSession
-    let pointer: CGPoint?
-    @Binding var frame: CGRect
+    let track: BlobTrack
     @Environment(\.appearance) private var appearance
     @State private var pressing = false
     @State private var held: CGPoint?
@@ -25,6 +32,7 @@ struct Blob: View {
     @State private var jolt = CGSize.zero
     @State private var breath = 1.0
     @State private var sleeping = false
+    @Environment(\.controlActiveState) private var activity
 
     private var desk: DeskState { session.desk }
 
@@ -87,16 +95,16 @@ struct Blob: View {
         .blobStretch(stretch, squeeze: squeezed ? Tokens.Scale.pressButton : breath)
         .offset(jolt)
         .onHover { desk.setHovering($0) }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Frame.space)) } action: { frame = $0 }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Frame.space)) } action: { track.frame = $0 }
         .animation(flight) {
             $0.padding(padding(origin: origin, open: open, docked: docked, up: up, right: right))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment(up: up, right: right))
         }
         .onChange(of: place, initial: true) { _, next in anchor = next }
-        .onChange(of: pointer) { _, next in follow(next) }
+        .onChange(of: track.pointer) { _, next in follow(next) }
         .onChange(of: session.chat.busy) { was, now in if was && !now { settle() } }
         .task { await blinkLoop() }
-        .task(id: mood == .rest || mood == .sleep) { await breathe(mood == .rest || mood == .sleep) }
+        .task(id: (mood == .rest || mood == .sleep) && activity != .inactive) { await breathe((mood == .rest || mood == .sleep) && activity != .inactive) }
         .task(id: awakeMood == .rest) { await doze(awakeMood == .rest) }
     }
 

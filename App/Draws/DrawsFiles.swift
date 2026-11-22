@@ -11,12 +11,14 @@ struct DrawsFiles: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     @State private var hot: String?
+    @State private var templateFiles: [URL] = []
 
     static let shelves = ["works", "projects", "templates"]
 
     var body: some View {
         OverviewGrid(groups: groups, size: .small, hot: hot, entrance: false, hover: .lift) { hot = $0 }
             .onAppear { draws.refreshWorks() }
+            .task(id: draws.templatesFolder()?.path) { templateFiles = Self.files(in: draws.templatesFolder()) }
     }
 
     private var groups: [OverviewGroup] {
@@ -77,9 +79,9 @@ struct DrawsFiles: View {
         return masters + layouts + folderFiles
     }
 
-    /// Files in the company templates folder and its first level of subfolders, opened in their own program.
-    private var folderFiles: [OverviewEntry] {
-        guard let root = draws.templatesFolder() else { return [] }
+    /// Files in the company templates folder and its first level of subfolders, read once per folder.
+    static func files(in root: URL?) -> [URL] {
+        guard let root else { return [] }
         let manager = FileManager.default
         let options: FileManager.DirectoryEnumerationOptions = [.skipsHiddenFiles]
         let top = (try? manager.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey], options: options)) ?? []
@@ -87,7 +89,12 @@ struct DrawsFiles: View {
             guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { return [url] }
             return (try? manager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: options)) ?? []
         }
-        return files.filter { !$0.hasDirectoryPath }.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }.map { url in
+        return files.filter { !$0.hasDirectoryPath }.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+    }
+
+    /// The template files, each opened in its own program.
+    private var folderFiles: [OverviewEntry] {
+        templateFiles.map { url in
             OverviewEntry(id: "file." + url.path, mark: .icon(.doc), headline: Text(verbatim: url.deletingPathExtension().lastPathComponent),
                           meta: Text(verbatim: url.deletingLastPathComponent().lastPathComponent), highlighted: false, body: "", preview: "",
                           current: false) {

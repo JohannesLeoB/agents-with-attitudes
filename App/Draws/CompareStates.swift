@@ -11,12 +11,13 @@ import UniformTypeIdentifiers
 struct CompareStates: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    @State private var drawings: [URL] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let overlay = draws.overlay {
                 SectionHead(text: appearance.text("draws.overlay.states"))
-                ForEach(Self.drawings(near: overlay.older), id: \.self) { url in
+                ForEach(drawings, id: \.self) { url in
                     let role = url == overlay.older ? "draws.overlay.base" : url == overlay.newer ? "draws.overlay.against" : nil
                     LaneRow(glyph: .doc, label: Text(verbatim: url.deletingPathExtension().lastPathComponent),
                             selected: role != nil, count: role.map(appearance.string), menu: {
@@ -29,6 +30,9 @@ struct CompareStates: View {
             } else {
                 BlockNote(text: appearance.text("draws.overlay.states.none"))
             }
+        }
+        .task(id: draws.overlay?.older.deletingLastPathComponent().path) {
+            drawings = draws.overlay.map { Self.drawings(near: $0.older) } ?? []
         }
     }
 

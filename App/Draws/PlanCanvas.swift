@@ -21,7 +21,7 @@ struct PlanCanvas: View {
         if let variant = draws.current, draws.setup.sheet.drawable {
             DrawingSurface(frame: Bindable(desk).surface, turns: false) { frame in
                 let corner = frame.view(CGPoint.zero)
-                PlanSheet(draws: draws, variant: lifted(variant), unit: frame.scale, date: Date(), printed: false, drag: drag)
+                PlanSheet(draws: draws, variant: lifted(variant), unit: frame.scale, date: Calendar.current.startOfDay(for: Date()), printed: false, drag: drag)
                     .offset(x: corner.x, y: corner.y)
             }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size in

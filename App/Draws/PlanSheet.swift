@@ -151,7 +151,7 @@ struct PlanSheet: View {
 
     @ViewBuilder
     private var logo: some View {
-        if !sheet.logo.isEmpty, let image = NSImage(contentsOfFile: sheet.logo) {
+        if let image = SheetLogo.image(sheet.logo) {
             Image(nsImage: image).resizable().scaledToFit()
         } else {
             Color.clear
@@ -267,5 +267,19 @@ struct PlanZone: View {
                     guard case .placed(let from, _, _, _)? = drag.load, from == zone else { return }
                     drag.drop(into: draws)
                 })
+    }
+}
+
+/// The company logo of the plan head, read from disk once per path instead of on every drawing.
+@MainActor
+enum SheetLogo {
+    private static var images: [String: NSImage] = [:]
+
+    static func image(_ path: String) -> NSImage? {
+        guard !path.isEmpty else { return nil }
+        if let image = images[path] { return image }
+        let image = NSImage(contentsOfFile: path)
+        images[path] = image
+        return image
     }
 }

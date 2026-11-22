@@ -12,12 +12,14 @@ public struct TextShimmer: View {
         self.ink = ink
     }
 
+    @Environment(\.controlActiveState) private var activity
+
     public var body: some View {
         text
             .foregroundStyle(appearance.color(ink.tertiary))
             .overlay {
                 if !appearance.still {
-                    TimelineView(.animation) { context in
+                    TimelineView(.animation(minimumInterval: Tokens.Duration.orbFrame, paused: activity == .inactive)) { context in
                         text
                             .foregroundStyle(appearance.color(ink.primary))
                             .mask { band(phase: phase(context.date)) }

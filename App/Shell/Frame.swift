@@ -11,8 +11,7 @@ struct Frame: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.locale) private var locale
-    @State private var pointer: CGPoint?
-    @State private var blobFrame = CGRect.zero
+    @State private var track = BlobTrack()
     @State private var growthStart: CGRect?
     @State private var growth = 1.0
     @State private var grown = 0
@@ -36,8 +35,8 @@ struct Frame: View {
                         .mask {
                             if let growthStart {
                                 GrowingSurface(progress: growth, start: growthStart)
-                            } else if session.assistantGrowth != grown && !appearance.still && !blobFrame.isEmpty {
-                                GrowingSurface(progress: 0, start: blobFrame)
+                            } else if session.assistantGrowth != grown && !appearance.still && !track.frame.isEmpty {
+                                GrowingSurface(progress: 0, start: track.frame)
                             } else {
                                 Rectangle()
                             }
@@ -57,7 +56,7 @@ struct Frame: View {
                             .allowsHitTesting(false)
                             .zIndex(Double(Tokens.Layer.drag))
                     }
-                    Blob(session: session, pointer: pointer, frame: $blobFrame)
+                    Blob(session: session, track: track)
                         .zIndex(Double(Tokens.Layer.blob))
                 }
                 .dwellHintLayer()
@@ -67,11 +66,11 @@ struct Frame: View {
                 }
                 .coordinateSpace(name: Self.space)
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-                .clickAway(active: desk.mode != nil, inside: blobFrame) { desk.close() }
+                .clickAway(active: desk.mode != nil, inside: { [track] in track.frame }) { desk.close() }
                 .onContinuousHover(coordinateSpace: .named(Self.space)) { phase in
                     switch phase {
-                    case .active(let point): pointer = point
-                    case .ended: pointer = nil
+                    case .active(let point): track.pointer = point
+                    case .ended: track.pointer = nil
                     }
                 }
                 .onAppear { desk.resize(PlaneSize(width: proxy.size.width, height: proxy.size.height)) }
@@ -146,8 +145,8 @@ struct Frame: View {
 
     private func grow(_ appearance: Appearance) {
         grown = session.assistantGrowth
-        guard let motion = appearance.ease(Tokens.Transition.stack), !blobFrame.isEmpty else { return }
-        growthStart = blobFrame
+        guard let motion = appearance.ease(Tokens.Transition.stack), !track.frame.isEmpty else { return }
+        growthStart = track.frame
         growth = 0
         Task { @MainActor in
             withAnimation(motion) {
