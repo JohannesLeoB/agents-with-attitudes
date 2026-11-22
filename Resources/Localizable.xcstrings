@@ -20633,6 +20633,38 @@
         }
       }
     },
+    "draws.zoom.ratio" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 1:{1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 1:{1}"
+          }
+        }
+      }
+    },
+    "draws.zoom.share" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} %"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} %"
+          }
+        }
+      }
+    },
     "error.resources" : {
       "comment" : "roh",
       "localizations" : {

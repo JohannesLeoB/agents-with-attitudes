@@ -43,12 +43,22 @@ struct InspectorLane: View {
         }
     }
 
+    /// What the right lane is about: the variant where the work is per variant, else the piece on the desk.
+    private func piece(_ variant: Variant) -> String {
+        switch draws.editor {
+        case .configurator, .plan: DrawsText.variant(variant.letter, appearance)
+        case .compare: draws.overlay?.newer.deletingPathExtension().lastPathComponent ?? appearance.string("draws.editor.compare")
+        case .board: draws.editingMaster != nil ? appearance.string("draws.board.masters") : appearance.string("draws.editor.board")
+        case .draw, .render, .files: appearance.string(draws.editor.key)
+        }
+    }
+
     private func card(_ variant: Variant) -> some View {
         CardFace(depth: 0, bring: {}) { ink in
             CardHeader(front: true, ink: ink, depth: 0) {
-                Text(verbatim: variant.letter)
+                Text(verbatim: draws.editor.live ? variant.letter : String(piece(variant).prefix(1)))
             } title: {
-                Text(verbatim: DrawsText.variant(variant.letter, appearance))
+                Text(verbatim: piece(variant))
                     .typeStyle(Tokens.TextStyle.bodyEmphasis)
                     .lineLimit(1)
             } meta: {

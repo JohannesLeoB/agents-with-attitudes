@@ -37,6 +37,16 @@ extension LaneHead {
         }
     }
 
+    /// Head with a trailing part after the search, filter and view tools: values and commands that belong to what is shown.
+    public init<Title: View, Actions: View, Trailing: View>(scrolled: Bool = false, search: HeadSearch? = nil, filter: HeadTool? = nil,
+                                                            view: HeadTool? = nil, fold: LaneFold? = nil, @ViewBuilder title: () -> Title,
+                                                            @ViewBuilder actions: () -> Actions,
+                                                            @ViewBuilder trailing: () -> Trailing) where Content == HeadSlots<Title, Actions> {
+        self.init(scrolled: scrolled) {
+            HeadSlots(search: search, filter: filter, view: view, fold: fold, title: title(), actions: actions(), trailing: AnyView(trailing()))
+        }
+    }
+
     public init<Title: View>(scrolled: Bool = false, search: HeadSearch? = nil, filter: HeadTool? = nil,
                              view: HeadTool? = nil, fold: LaneFold? = nil,
                              @ViewBuilder title: () -> Title) where Content == HeadSlots<Title, EmptyView> {
@@ -52,6 +62,8 @@ public struct HeadSlots<Title: View, Actions: View>: View {
     let fold: LaneFold?
     let title: Title
     let actions: Actions
+    let trailing: AnyView?
+    @State private var trailingWidth = 0.0
     @State private var room: Double?
     @State private var titleWidth: Double?
     @State private var actionsWidth = 0.0
@@ -59,13 +71,14 @@ public struct HeadSlots<Title: View, Actions: View>: View {
     @State private var toolWidths: [HeadSlot: Double] = [:]
     @State private var moreAnchor = AnchorBox()
 
-    init(search: HeadSearch?, filter: HeadTool?, view: HeadTool?, fold: LaneFold?, title: Title, actions: Actions) {
+    init(search: HeadSearch?, filter: HeadTool?, view: HeadTool?, fold: LaneFold?, title: Title, actions: Actions, trailing: AnyView? = nil) {
         self.search = search
         self.filter = filter
         self.view = view
         self.fold = fold
         self.title = title
         self.actions = actions
+        self.trailing = trailing
     }
 
     public var body: some View {
@@ -90,6 +103,10 @@ public struct HeadSlots<Title: View, Actions: View>: View {
                         .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { toolWidths[tool.slot] = $0 }
                 }
                 if !hidden.isEmpty { more(hidden) }
+                if let trailing {
+                    trailing
+                        .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { trailingWidth = $0 }
+                }
                 if let fold {
                     LaneTools(fold: fold)
                         .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { foldWidth = $0 }
@@ -118,7 +135,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
         }
         let gap = Tokens.Size.headGap
         let need = ((search?.active ?? false) ? nil : titleWidth) ?? Tokens.Size.headTitleMinWidth
-        let width = room.map { $0 - need - actionsWidth - (foldWidth > 0 ? foldWidth + gap : 0) - Double(HeadSlot.partGaps) * gap } ?? .infinity
+        let width = room.map { $0 - need - actionsWidth - trailingWidth - (foldWidth > 0 ? foldWidth + gap : 0) - Double(HeadSlot.partGaps) * gap } ?? .infinity
         return CommandBarEngine.plan(main: slots, tail: [], fan: [], fold: [], staticMore: false, width: width)
     }
 

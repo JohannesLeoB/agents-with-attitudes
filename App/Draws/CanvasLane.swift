@@ -85,6 +85,7 @@ struct CanvasLane: View {
             }
             .padding(Raster.listInset)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { drag.canvas = $0 }
+            foot
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
@@ -92,128 +93,162 @@ struct CanvasLane: View {
     private var head: some View {
         LaneHead(scrolled: scrolled, search: draws.linksProjects() ? projectSearch : nil, view: viewTool,
                  fold: LaneFold(desk: desk, lane: .center, name: draws.project?.title ?? appearance.string(draws.editor.key))) {
-            if draws.linksProjects(), let project = draws.project {
-                HeaderTitle(text: Text(verbatim: project.title), help: appearance.text("draws.project.choose"),
-                            menuTitle: appearance.text("draws.project.choose"), menu: projectEntries)
-            }
+            HeaderTitle(text: appearance.text(draws.editor.key), detail: appearance.text(draws.editor.subtitleKey))
         } actions: {
-            if draws.linksProjects(), draws.project == nil {
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.project.choose"), glyph: .folder, anchor: projectAnchor) {
+            if draws.linksProjects() {
+                HeadToolButton(tool: HeadTool(help: draws.project?.title ?? appearance.string("draws.project.choose"), glyph: .folder,
+                                              selected: draws.project != nil, anchor: projectAnchor) {
                     projectAnchor.showMenu(projectEntries())
                 })
             }
             variants
-            switch draws.editor {
-            case .draw:
-                ForEach(CanvasMode.working) { tool in
-                    HeadToolButton(tool: HeadTool(help: appearance.string(tool.key), glyph: DrawsIcon.tool(tool), selected: draws.tool == tool) {
-                        draws.tool = tool
-                    })
-                }
-                HeadToolButton(tool: HeadTool(help: appearance.format("draws.sketch.fit",
-                                                                      Format.number(Int((PlanEngine.pointsPerMillimetre / surfaces.sketch.surface.scale).rounded()))),
-                                              glyph: .expand, anchor: zoomAnchor) {
-                    let sketch = surfaces.sketch
-                    zoomAnchor.showMenu([.row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) {
-                        sketch.fit(draws.sketch.bounds(underlay: nil))
-                    })] + turnEntries(sketch))
-                })
-            case .configurator, .plan:
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
-                    compileAnchor.showMenu(compileEntries)
-                })
-                if draws.editor == .plan { planZoom }
-            case .board where draws.editingMaster != nil:
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) {
-                    draws.addField()
-                })
-                boardZoom
-            case .board:
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.page"), glyph: .plus, anchor: pageAnchor) {
-                    pageAnchor.showMenu(draws.boardSetup.pageMasters.map { master in
-                        .row(MenuItem(id: "master." + master.id, label: Text(verbatim: master.name)) { draws.addPage(master: master.id) })
-                    })
-                })
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.file"), glyph: .attach) { BoardPictures.choose(draws) })
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.stash"), glyph: .basket) { stashing = true })
-                boardZoom
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: outputAnchor) {
-                    outputAnchor.showMenu([
-                        .row(MenuItem(id: "board.preview", label: appearance.text("draws.preview")) {
-                            Task {
-                                let company = draws.company()
-                                guard let url = await BoardExport.preview(draws, company: company) else { return }
-                                preview = (url, { Task { await BoardExport.file(draws, company: company) } })
-                            }
-                        }),
-                        .row(MenuItem(id: "board.pdf", label: appearance.text("draws.board.export")) {
-                            Task { await BoardExport.file(draws, company: draws.company()) }
-                        }),
-                    ])
-                })
-            case .compare:
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay"), glyph: .attach) { OverlaySheet.choose(draws, appearance) })
-                if let overlay = draws.overlay {
-                    SegmentedControl(options: SheetOverlay.Look.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
-                                     selection: Binding(get: { draws.overlay?.look ?? .tracing }, set: { draws.overlay?.look = $0 }))
-                        .fixedSize()
-                    HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay.pick.help"), glyph: .calibrate, selected: overlay.picking,
-                                                  label: appearance.text("draws.overlay.pick")) { draws.overlay?.picking.toggle() })
-                    HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay.more"), glyph: .more, anchor: overlayAnchor) {
-                        overlayAnchor.showMenu(OverlayMenu.entries(draws, appearance))
-                    })
-                    overlayZoom
-                }
-            case .render, .files:
-                EmptyView()
-            }
+            tools
+        } trailing: {
+            trailing
         }
     }
 
-    /// Zoom of the moodboard sheets: the menu fits the page, all pages or shows the page at its own size.
-    private var boardZoom: some View {
+    /// The tools that work on the piece, then what puts something onto it.
+    @ViewBuilder
+    private var tools: some View {
+        switch draws.editor {
+        case .draw:
+            ForEach(CanvasMode.working) { tool in
+                HeadToolButton(tool: HeadTool(help: appearance.string(tool.key), glyph: DrawsIcon.tool(tool), selected: draws.tool == tool) {
+                    draws.tool = tool
+                })
+            }
+        case .board where draws.editingMaster != nil:
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) { draws.addField() })
+        case .board:
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.page"), glyph: .plus, anchor: pageAnchor) {
+                pageAnchor.showMenu(draws.boardSetup.pageMasters.map { master in
+                    .row(MenuItem(id: "master." + master.id, label: Text(verbatim: master.name)) { draws.addPage(master: master.id) })
+                })
+            })
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.file"), glyph: .attach) { BoardPictures.choose(draws) })
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.stash"), glyph: .basket) { stashing = true })
+        case .compare:
+            if let overlay = draws.overlay {
+                HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay.pick.help"), glyph: .calibrate, selected: overlay.picking,
+                                              label: appearance.text("draws.overlay.pick")) { draws.overlay?.picking.toggle() })
+            }
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay"), glyph: .attach) { OverlaySheet.choose(draws, appearance) })
+        case .configurator, .plan, .render, .files:
+            EmptyView()
+        }
+    }
+
+    /// Right of the head, the same order in every editor: how it is shown, how large, and what goes out.
+    @ViewBuilder
+    private var trailing: some View {
+        if draws.editor == .compare, draws.overlay != nil {
+            SegmentedControl(options: SheetOverlay.Look.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
+                             selection: Binding(get: { draws.overlay?.look ?? .tracing }, set: { draws.overlay?.look = $0 }))
+                .fixedSize()
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.overlay.more"), glyph: .more, anchor: overlayAnchor) {
+                overlayAnchor.showMenu(OverlayMenu.entries(draws, appearance))
+            })
+        }
+        if let zoom {
+            TextButton(label: Text(verbatim: zoom.value), size: .compact, pressed: false) { zoomAnchor.showMenu(zoom.entries()) }
+                .monospacedDigit()
+                .fixedSize()
+                .help(Text(verbatim: zoom.help))
+                .background { AnchorMarker(box: zoomAnchor) }
+        }
+        switch draws.editor {
+        case .configurator, .plan:
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: compileAnchor) {
+                compileAnchor.showMenu(compileEntries)
+            })
+        case .board where draws.editingMaster == nil:
+            HeadToolButton(tool: HeadTool(help: appearance.string("draws.compile"), glyph: .export, anchor: outputAnchor) {
+                outputAnchor.showMenu([
+                    .row(MenuItem(id: "board.preview", label: appearance.text("draws.preview")) {
+                        Task {
+                            let company = draws.company()
+                            guard let url = await BoardExport.preview(draws, company: company) else { return }
+                            preview = (url, { Task { await BoardExport.file(draws, company: company) } })
+                        }
+                    }),
+                    .row(MenuItem(id: "board.pdf", label: appearance.text("draws.board.export")) {
+                        Task { await BoardExport.file(draws, company: draws.company()) }
+                    }),
+                ])
+            })
+        default:
+            EmptyView()
+        }
+    }
+
+    /// What the surface shows as a value in the head, and the menu behind it.
+    private var zoom: (value: String, help: String, entries: () -> [MenuEntry])? {
+        switch draws.editor {
+        case .draw:
+            let sketch = surfaces.sketch
+            let ratio = Format.number(Int((PlanEngine.pointsPerMillimetre / sketch.surface.scale).rounded()))
+            return (appearance.format("draws.zoom.ratio", ratio), appearance.format("draws.sketch.fit", ratio), {
+                [.row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) {
+                    sketch.fit(draws.sketch.bounds(underlay: nil))
+                })] + turnEntries(sketch)
+            })
+        case .board:
+            let board = surfaces.board
+            let share = Format.number(Int((board.surface.scale * 100).rounded()))
+            return (appearance.format("draws.zoom.share", share), appearance.format("draws.board.zoom", share), boardZoomEntries)
+        case .plan:
+            let plan = surfaces.plan
+            let share = Format.number(Int((plan.surface.scale / PlanEngine.pointsPerMillimetre * 100).rounded()))
+            return (appearance.format("draws.zoom.share", share), appearance.format("draws.plan.zoom", share), {
+                [.row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) { plan.fit(PlanCanvas.box(draws)) }),
+                 .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
+                     plan.actual(PlanCanvas.box(draws), scale: PlanEngine.pointsPerMillimetre)
+                 })]
+            })
+        case .compare where draws.overlay != nil:
+            let table = surfaces.overlay
+            let share = Format.number(Int((table.surface.scale * 100).rounded()))
+            return (appearance.format("draws.zoom.share", share), appearance.format("draws.board.zoom", share), {
+                [.row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) { table.fit(table.content) }),
+                 .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
+                     table.actual(table.content)
+                 })] + turnEntries(table)
+            })
+        default:
+            return nil
+        }
+    }
+
+    private func boardZoomEntries() -> [MenuEntry] {
         let board = surfaces.board
-        return HeadToolButton(tool: HeadTool(help: appearance.format("draws.board.zoom", Format.number(Int((board.surface.scale * 100).rounded()))),
-                                             glyph: .expand, anchor: zoomAnchor) {
-            zoomAnchor.showMenu([
-                .row(MenuItem(id: "zoom.page", label: appearance.text("draws.board.zoom.page"), meta: Text(verbatim: "⌘0")) {
-                    board.fit(BoardCanvas.box(draws, BoardCanvas.active(draws)))
-                }),
-                .row(MenuItem(id: "zoom.all", label: appearance.text("draws.board.zoom.all"), meta: Text(verbatim: "⌥⌘0")) { board.fit(BoardCanvas.all(draws)) }),
-                .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
-                    board.actual(BoardCanvas.box(draws, BoardCanvas.active(draws)))
-                }),
-            ] + turnEntries(board))
-        })
+        return [
+            .row(MenuItem(id: "zoom.page", label: appearance.text("draws.board.zoom.page"), meta: Text(verbatim: "⌘0")) {
+                board.fit(BoardCanvas.box(draws, BoardCanvas.active(draws)))
+            }),
+            .row(MenuItem(id: "zoom.all", label: appearance.text("draws.board.zoom.all"), meta: Text(verbatim: "⌥⌘0")) { board.fit(BoardCanvas.all(draws)) }),
+            .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
+                board.actual(BoardCanvas.box(draws, BoardCanvas.active(draws)))
+            }),
+        ] + turnEntries(board)
     }
 
-    /// Zoom of the plan sheet; its own size is the printed size.
-    private var planZoom: some View {
-        let plan = surfaces.plan
-        return HeadToolButton(tool: HeadTool(help: appearance.format("draws.plan.zoom",
-                                                                     Format.number(Int((plan.surface.scale / PlanEngine.pointsPerMillimetre * 100).rounded()))),
-                                             glyph: .expand, anchor: zoomAnchor) {
-            zoomAnchor.showMenu([
-                .row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) { plan.fit(PlanCanvas.box(draws)) }),
-                .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
-                    plan.actual(PlanCanvas.box(draws), scale: PlanEngine.pointsPerMillimetre)
-                }),
-            ])
-        })
-    }
-
-    /// Zoom of the light table.
-    private var overlayZoom: some View {
-        let table = surfaces.overlay
-        return HeadToolButton(tool: HeadTool(help: appearance.format("draws.board.zoom", Format.number(Int((table.surface.scale * 100).rounded()))),
-                                             glyph: .expand, anchor: zoomAnchor) {
-            zoomAnchor.showMenu([
-                .row(MenuItem(id: "zoom.fit", label: appearance.text("draws.sketch.zoom.fit"), meta: Text(verbatim: "⌘0")) { table.fit(table.content) }),
-                .row(MenuItem(id: "zoom.actual", label: appearance.text("draws.board.zoom.actual"), meta: Text(verbatim: "⌘1")) {
-                    table.actual(table.content)
-                }),
-            ] + turnEntries(table))
-        })
+    /// Where the piece belongs and how far it is: project, state and editor, the stage on the right.
+    private var foot: some View {
+        let place = draws.project?.title ?? (draws.draftName.isEmpty ? appearance.string("draws.project.without") : draws.draftName)
+        let state = draws.current.map { DrawsText.variant($0.letter, appearance) }
+        return HStack(spacing: Raster.gap) {
+            Text(verbatim: [place, state, appearance.string(draws.editor.key)].compactMap { $0 }.joined(separator: " › "))
+                .designText(\.inkTertiary, Tokens.TextStyle.caption)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 0)
+            if draws.editor.live, draws.current != nil {
+                StageChip(label: appearance.text(draws.stage.key))
+            }
+        }
+        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
     }
 
     /// Turning the view, the same on every surface; two fingers turn it as well.

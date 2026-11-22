@@ -1677,6 +1677,14 @@
    "de": "Vorige Fundstelle",
    "en": "Previous finding"
   },
+  "draws.zoom.ratio": {
+   "de": "≈ 1:{1}",
+   "en": "≈ 1:{1}"
+  },
+  "draws.zoom.share": {
+   "de": "{1} %",
+   "en": "{1} %"
+  },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",
    "en": "Fit"
