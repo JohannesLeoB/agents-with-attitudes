@@ -96,8 +96,10 @@ struct ConfiguratorCanvas: View {
         let elevation = zone.flatMap(measure)
         let column = VStack(spacing: CGFloat(Tokens.Spacing.step24)) {
             VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                line("draws.zone") {
-                    InputField(text: $draws.zoneName, placeholder: Text(verbatim: zonePrompt), labelKey: "draws.zone")
+                if draws.zones.count > 1 {
+                    line("draws.zone") {
+                        InputField(text: $draws.zoneName, placeholder: Text(verbatim: zonePrompt), labelKey: "draws.zone")
+                    }
                 }
                 line("draws.segments") {
                     InputField(text: $draws.shorthand, placeholder: appearance.text("draws.segments.prompt"), labelKey: "draws.segments")

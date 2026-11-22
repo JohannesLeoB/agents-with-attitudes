@@ -63,7 +63,7 @@ struct InspectorLane: View {
                     .lineLimit(1)
             } meta: {
                 if draws.editor == .configurator || draws.editor == .plan {
-                    Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, appearance))
+                    Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, rows: variant.zones.count, appearance))
                         .monospacedDigit()
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
@@ -80,13 +80,13 @@ struct InspectorLane: View {
                     switch draws.editor {
                     case .configurator:
                         PriceBlock(draws: draws)
-                        zoneChoice
+                        if draws.zones.count > 1 { zoneChoice }
                         SegmentPanel(draws: draws)
                         MaterialList(draws: draws)
                         RoomChoice(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
-                        zoneChoice
+                        if draws.zones.count > 1 { zoneChoice }
                         SegmentPanel(draws: draws)
                         StylePanel(draws: draws)
                     case .compare:

@@ -1062,11 +1062,11 @@
    "en": "The user is working in the Stash \"{1}\": you help with this stock, search, show and propose changes. What the things in it are and how to work with them is given by the pack knowledge, if there is any below, not by an industry. "
   },
   "assistant.role.draws": {
-   "de": "Der Nutzer arbeitet gerade im Bereich Draws: Entwürfe aus Korpussen in Zonen und Varianten, gesetzt im Konfigurator und gezeichnet auf dem Planblatt. Du liest und änderst Konfigurator und Plan mit den Werkzeugen von Draws; jede Änderung nimmt der Nutzer mit ⌘Z zurück. Hängt er ein Foto, ein PDF oder eine Skizze an und sagt nichts anderes, baust du daraus die Korpusse im Konfigurator. ",
+   "de": "Der Nutzer arbeitet gerade im Bereich Draws: Entwürfe aus Korpussen in Zeilen und Varianten (im Werkzeug heißt eine Zeile zone; eine Zeile steht an einer Wand oder frei als Insel; zum Nutzer sagst du Zeile und Schrank), gesetzt im Konfigurator und gezeichnet auf dem Planblatt. Du liest und änderst Konfigurator und Plan mit den Werkzeugen von Draws; jede Änderung nimmt der Nutzer mit ⌘Z zurück. Hängt er ein Foto, ein PDF oder eine Skizze an und sagt nichts anderes, baust du daraus die Korpusse im Konfigurator. ",
    "en": "The user is working in the Draws area: designs made of cabinets in zones and variants, set in the configurator and drawn on the plan sheet. You read and change configurator and plan with the Draws tools; the user undoes each change with ⌘Z. If they attach a photo, a PDF or a sketch and say nothing else, you build the cabinets from it in the configurator. "
   },
   "assistant.focus.draws": {
-   "de": "In Draws offen: Projekt {1}, Variante {2}, Stufe {3}, Editor {4}, Zone {5} von {6}, gewählter Korpus {7} (Position, Breite, Typ, Kürzel).",
+   "de": "In Draws offen: Projekt {1}, Variante {2}, Stufe {3}, Editor {4}, Zeile {5} von {6}, gewählter Korpus {7} (Position, Breite, Typ, Kürzel).",
    "en": "Open in Draws: project {1}, variant {2}, stage {3}, editor {4}, zone {5} of {6}, selected cabinet {7} (position, width, type, code)."
   },
   "assistant.prompt.pack.header": {

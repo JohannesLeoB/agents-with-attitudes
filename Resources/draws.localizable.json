@@ -42,7 +42,7 @@
    "en": "Survey and sketch"
   },
   "draws.editor.sub.configurator": {
-   "de": "Zonen, Segmente, Fächer, Material",
+   "de": "Zeilen, Schränke, Fächer, Material",
    "en": "Zones, segments, compartments, material"
   },
   "draws.editor.sub.board": {
@@ -62,19 +62,19 @@
    "en": "{1} · still empty"
   },
   "draws.zone": {
-   "de": "Zone",
+   "de": "Zeile",
    "en": "Zone"
   },
   "draws.zone.default": {
-   "de": "Zone {1}",
+   "de": "Zeile {1}",
    "en": "Zone {1}"
   },
   "draws.zone.add": {
-   "de": "Zone ergänzen",
+   "de": "Zeile ergänzen",
    "en": "Add zone"
   },
   "draws.zone.remove": {
-   "de": "Zone entfernen",
+   "de": "Zeile entfernen",
    "en": "Remove zone"
   },
   "draws.deck.show": {
@@ -122,7 +122,7 @@
    "en": "Underlay"
   },
   "draws.segments": {
-   "de": "Segmente",
+   "de": "Schränke",
    "en": "Segments"
   },
   "draws.segments.prompt": {
@@ -264,7 +264,7 @@
    "en": "Collapse"
   },
   "draws.segment.label": {
-   "de": "Segment {1}: {2} mm, {3}",
+   "de": "Schrank {1}: {2} mm, {3}",
    "en": "Segment {1}: {2} mm, {3}"
   },
   "draws.layers": {
@@ -332,7 +332,7 @@
    "en": "Differences"
   },
   "draws.inspector.segment": {
-   "de": "Segment {1}",
+   "de": "Schrank {1}",
    "en": "Segment {1}"
   },
   "draws.field.width": {
@@ -784,13 +784,13 @@
    "en": "{1}: {2}"
   },
   "draws.compare.segments": {
-   "de": "Segment {1}",
+   "de": "Schrank {1}",
    "en": "segment {1}"
   },
   "draws.compare.removed": {
    "de": {
-    "one": "%lld Segment entfernt",
-    "other": "%lld Segmente entfernt"
+    "one": "%lld Schrank entfernt",
+    "other": "%lld Schränke entfernt"
    },
    "en": {
     "one": "%lld segment removed",
@@ -814,17 +814,17 @@
    "en": "Request for variant {1}, stage {2}."
   },
   "draws.mail.line": {
-   "de": "  Segment {1}: {2} mm, {3}",
+   "de": "  Schrank {1}: {2} mm, {3}",
    "en": "  Segment {1}: {2} mm, {3}"
   },
   "draws.mail.zones": {
-   "de": "Zonen:",
+   "de": "Zeilen:",
    "en": "Zones:"
   },
   "draws.mail.zone": {
    "de": {
-    "one": "- {1}: %lld Segment, {2} mm",
-    "other": "- {1}: %lld Segmente, {2} mm"
+    "one": "- {1}: %lld Schrank, {2} mm",
+    "other": "- {1}: %lld Schränke, {2} mm"
    },
    "en": {
     "one": "- {1}: %lld segment, {2} mm",
@@ -857,8 +857,8 @@
   },
   "draws.variant.meta": {
    "de": {
-    "one": "%lld Segment · {1} mm",
-    "other": "%lld Segmente · {1} mm"
+    "one": "%lld Schrank · {1} mm",
+    "other": "%lld Schränke · {1} mm"
    },
    "en": {
     "one": "%lld segment · {1} mm",
@@ -978,7 +978,7 @@
    "en": "Add width"
   },
   "draws.plan.drawingFailed": {
-   "de": "Diese Zone lässt sich nicht zeichnen: {1}",
+   "de": "Diese Zeile lässt sich nicht zeichnen: {1}",
    "en": "This zone cannot be drawn: {1}"
   },
   "draws.style.look": {
@@ -1122,7 +1122,7 @@
    "en": "Customer view"
   },
   "draws.plan.noZone": {
-   "de": "Noch keine Zone mit Korpussen",
+   "de": "Noch keine Zeile mit Korpussen",
    "en": "No zone with cabinets yet"
   },
   "draws.compile.filing": {
@@ -1230,7 +1230,7 @@
    "en": "Part “{1}” is too large"
   },
   "draws.sketch.hint": {
-   "de": "Klick setzt den Anfang, jeder weitere Klick eine Wand; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab.",
+   "de": "Klick setzt den Anfang, jeder weitere Klick eine Zeile; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab.",
    "en": "Click sets the start, each further click a wall; type a length and Return places it exactly. Esc ends the run. V select, L line, M dimension, K scale."
   },
   "draws.sketch.length": {
@@ -1866,7 +1866,7 @@
    "en": "View · scale ≈ 1:{1} · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers"
   },
   "draws.sketch.wall": {
-   "de": "Wand",
+   "de": "Zeile",
    "en": "Wall"
   },
   "draws.sketch.dimension": {
@@ -1892,6 +1892,16 @@
   "draws.sketch.certainty.estimated": {
    "de": "geschätzt",
    "en": "estimated"
+  },
+  "draws.variant.rows": {
+   "de": {
+    "one": "%lld Zeile",
+    "other": "%lld Zeilen"
+   },
+   "en": {
+    "one": "%lld row",
+    "other": "%lld rows"
+   }
   }
  }
 }

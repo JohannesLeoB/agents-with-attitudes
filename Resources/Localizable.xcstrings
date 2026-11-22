@@ -3438,7 +3438,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Draws offen: Projekt {1}, Variante {2}, Stufe {3}, Editor {4}, Zone {5} von {6}, gewählter Korpus {7} (Position, Breite, Typ, Kürzel)."
+            "value" : "In Draws offen: Projekt {1}, Variante {2}, Stufe {3}, Editor {4}, Zeile {5} von {6}, gewählter Korpus {7} (Position, Breite, Typ, Kürzel)."
           }
         },
         "en" : {
@@ -5934,7 +5934,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Nutzer arbeitet gerade im Bereich Draws: Entwürfe aus Korpussen in Zonen und Varianten, gesetzt im Konfigurator und gezeichnet auf dem Planblatt. Du liest und änderst Konfigurator und Plan mit den Werkzeugen von Draws; jede Änderung nimmt der Nutzer mit ⌘Z zurück. Hängt er ein Foto, ein PDF oder eine Skizze an und sagt nichts anderes, baust du daraus die Korpusse im Konfigurator. "
+            "value" : "Der Nutzer arbeitet gerade im Bereich Draws: Entwürfe aus Korpussen in Zeilen und Varianten (im Werkzeug heißt eine Zeile zone; eine Zeile steht an einer Wand oder frei als Insel; zum Nutzer sagst du Zeile und Schrank), gesetzt im Konfigurator und gezeichnet auf dem Planblatt. Du liest und änderst Konfigurator und Plan mit den Werkzeugen von Draws; jede Änderung nimmt der Nutzer mit ⌘Z zurück. Hängt er ein Foto, ein PDF oder eine Skizze an und sagt nichts anderes, baust du daraus die Korpusse im Konfigurator. "
           }
         },
         "en" : {
@@ -14449,13 +14449,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Segment entfernt"
+                  "value" : "%lld Schrank entfernt"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Segmente entfernt"
+                  "value" : "%lld Schränke entfernt"
                 }
               }
             }
@@ -14502,7 +14502,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segment {1}"
+            "value" : "Schrank {1}"
           }
         },
         "en" : {
@@ -14934,7 +14934,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zonen, Segmente, Fächer, Material"
+            "value" : "Zeilen, Schränke, Fächer, Material"
           }
         },
         "en" : {
@@ -15830,7 +15830,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segment {1}"
+            "value" : "Schrank {1}"
           }
         },
         "en" : {
@@ -16894,7 +16894,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "  Segment {1}: {2} mm, {3}"
+            "value" : "  Schrank {1}: {2} mm, {3}"
           }
         },
         "en" : {
@@ -16977,13 +16977,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "- {1}: %lld Segment, {2} mm"
+                  "value" : "- {1}: %lld Schrank, {2} mm"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "- {1}: %lld Segmente, {2} mm"
+                  "value" : "- {1}: %lld Schränke, {2} mm"
                 }
               }
             }
@@ -17014,7 +17014,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zonen:"
+            "value" : "Zeilen:"
           }
         },
         "en" : {
@@ -18462,7 +18462,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Zone lässt sich nicht zeichnen: {1}"
+            "value" : "Diese Zeile lässt sich nicht zeichnen: {1}"
           }
         },
         "en" : {
@@ -18574,7 +18574,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch keine Zone mit Korpussen"
+            "value" : "Noch keine Zeile mit Korpussen"
           }
         },
         "en" : {
@@ -19022,7 +19022,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segment {1}: {2} mm, {3}"
+            "value" : "Schrank {1}: {2} mm, {3}"
           }
         },
         "en" : {
@@ -19038,7 +19038,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segmente"
+            "value" : "Schränke"
           }
         },
         "en" : {
@@ -19198,7 +19198,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klick setzt den Anfang, jeder weitere Klick eine Wand; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab."
+            "value" : "Klick setzt den Anfang, jeder weitere Klick eine Zeile; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab."
           }
         },
         "en" : {
@@ -19518,7 +19518,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wand"
+            "value" : "Zeile"
           }
         },
         "en" : {
@@ -20601,13 +20601,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Segment · {1} mm"
+                  "value" : "%lld Schrank · {1} mm"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Segmente · {1} mm"
+                  "value" : "%lld Schränke · {1} mm"
                 }
               }
             }
@@ -20661,6 +20661,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New variant"
+          }
+        }
+      }
+    },
+    "draws.variant.rows" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeile"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeilen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows"
+                }
+              }
+            }
           }
         }
       }
@@ -20734,7 +20774,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone"
+            "value" : "Zeile"
           }
         },
         "en" : {
@@ -20750,7 +20790,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone ergänzen"
+            "value" : "Zeile ergänzen"
           }
         },
         "en" : {
@@ -20766,7 +20806,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone {1}"
+            "value" : "Zeile {1}"
           }
         },
         "en" : {
@@ -20782,7 +20822,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone entfernen"
+            "value" : "Zeile entfernen"
           }
         },
         "en" : {
