@@ -17361,6 +17361,38 @@
         }
       }
     },
+    "draws.overlay.as.against" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Gegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As against"
+          }
+        }
+      }
+    },
+    "draws.overlay.as.base" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As base"
+          }
+        }
+      }
+    },
     "draws.overlay.base" : {
       "localizations" : {
         "de" : {
@@ -17757,6 +17789,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Previous finding"
+          }
+        }
+      }
+    },
+    "draws.overlay.states" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stände im Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "States in the folder"
+          }
+        }
+      }
+    },
+    "draws.overlay.states.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sind zwei Pläne aufgelegt, stehen hier alle Zeichnungen aus ihrem Ordner. Ein Klick legt eine als neueren Stand auf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once two plans are laid on, all drawings from their folder stand here. A click lays one on as the newer state."
           }
         }
       }

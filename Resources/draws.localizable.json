@@ -1685,6 +1685,22 @@
    "de": "{1} %",
    "en": "{1} %"
   },
+  "draws.overlay.states": {
+   "de": "Stände im Ordner",
+   "en": "States in the folder"
+  },
+  "draws.overlay.states.none": {
+   "de": "Sind zwei Pläne aufgelegt, stehen hier alle Zeichnungen aus ihrem Ordner. Ein Klick legt eine als neueren Stand auf.",
+   "en": "Once two plans are laid on, all drawings from their folder stand here. A click lays one on as the newer state."
+  },
+  "draws.overlay.as.base": {
+   "de": "Als Basis",
+   "en": "As base"
+  },
+  "draws.overlay.as.against": {
+   "de": "Als Gegen",
+   "en": "As against"
+  },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",
    "en": "Fit"

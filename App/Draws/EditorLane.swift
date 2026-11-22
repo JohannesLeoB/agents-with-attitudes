@@ -34,6 +34,8 @@ struct EditorLane: View {
                         BoardPages(draws: draws)
                     } else if draws.editor == .files {
                         FilesShelves(draws: draws)
+                    } else if draws.editor == .compare {
+                        CompareStates(draws: draws)
                     }
                 }
                 .padding(.horizontal, Raster.listInset)
