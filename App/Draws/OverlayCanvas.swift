@@ -142,15 +142,6 @@ struct OverlayCanvas: View {
                     })
                 }
         }
-        .overlay(alignment: .bottom) {
-            if let pair = overlay.shownPair, !pair.findings.isEmpty, !draws.isHidden(.compareFindings) {
-                PagerBar(label: Text(verbatim: appearance.format("draws.overlay.place", String(overlay.findingPlace), String(overlay.shownFindings.count))),
-                         previousHelp: appearance.string("draws.overlay.previous"), nextHelp: appearance.string("draws.overlay.next"),
-                         previous: { draws.overlay?.finding = overlay.previousFinding?.number },
-                         next: { draws.overlay?.finding = overlay.nextFinding?.number })
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step12))
-            }
-        }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { desk.size = $0 }
         .onChange(of: box, initial: true) { _, box in desk.content = box }
         .task(id: [overlay.older.path, overlay.newer.path, String(overlay.olderPage), String(overlay.newerPage)]) {
@@ -565,12 +556,41 @@ struct OverlayPanel: View {
                 SegmentedControl(options: options, selection: Binding(get: { draws.overlay?.filter }, set: { draws.overlay?.filter = $0 }))
                     .fixedSize()
             }
-            ForEach(overlay.shownFindings) { found in
-                LaneRow(letters: String(found.number), label: appearance.text(found.change.key + ".one"),
-                        selected: found.number == overlay.finding, count: shared.contains(found.group) ? appearance.format("draws.overlay.group", String(found.group)) : nil) {
-                    draws.overlay?.finding = found.number
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(overlay.shownFindings) { found in
+                    LaneRow(letters: String(found.number), label: appearance.text(found.change.key + ".one"),
+                            selected: found.number == overlay.finding,
+                            count: shared.contains(found.group) ? appearance.format("draws.overlay.group", String(found.group)) : nil) {
+                        draws.overlay?.finding = found.number
+                    }
                 }
             }
+            .focusable()
+            .focusEffectDisabled()
+            .onKeyPress(.upArrow, phases: .down) { _ in
+                draws.overlay?.finding = overlay.previousFinding?.number
+                return .handled
+            }
+            .onKeyPress(.downArrow, phases: .down) { _ in
+                draws.overlay?.finding = overlay.nextFinding?.number
+                return .handled
+            }
+        }
+    }
+}
+
+/// Steps through the findings of the light table: back, where one stands, forward.
+struct OverlayPager: View {
+    @Environment(\.appearance) private var appearance
+    let draws: DrawsState
+
+    var body: some View {
+        if let overlay = draws.overlay, let pair = overlay.shownPair, !pair.findings.isEmpty, !draws.isHidden(.compareFindings) {
+            PagerBar(label: Text(verbatim: appearance.format("draws.overlay.place", String(overlay.findingPlace), String(overlay.shownFindings.count))),
+                     previousHelp: appearance.string("draws.overlay.previous"), nextHelp: appearance.string("draws.overlay.next"),
+                     previous: { draws.overlay?.finding = overlay.previousFinding?.number },
+                     next: { draws.overlay?.finding = overlay.nextFinding?.number })
+                .padding(.bottom, CGFloat(Tokens.Spacing.step12))
         }
     }
 }

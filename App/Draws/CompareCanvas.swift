@@ -31,6 +31,7 @@ struct CompareCanvas: View {
     private var canvas: some View {
         if let overlay = draws.overlay {
             OverlayCanvas(draws: draws, overlay: overlay, desk: surfaces.overlay)
+                .overlay(alignment: .bottom) { OverlayPager(draws: draws) }
         } else {
             DotCanvas {
                 let inset = Tokens.Spacing.step24
