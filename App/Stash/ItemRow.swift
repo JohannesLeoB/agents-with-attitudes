@@ -23,7 +23,9 @@ struct ItemRow: View {
                     Mark(fill: .filled) { Glyph(.tick) }
                         .frame(width: CGFloat(Tokens.Size.pictureRow), height: CGFloat(Tokens.Size.pictureRow))
                 } else {
-                    PictureMark(image: item.picture(app.images), path: item.glyph, side: Tokens.Size.pictureRow, inverted: selected)
+                    ItemThumbnail(item: item, images: app.images, side: Tokens.Size.pictureRow) {
+                        PictureMark(image: $0, path: item.glyph, side: Tokens.Size.pictureRow, inverted: selected)
+                    }
                 }
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
