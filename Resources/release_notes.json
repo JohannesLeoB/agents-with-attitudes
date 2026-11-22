@@ -1,5 +1,16 @@
 [
  {
+  "build": 1067,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Zeilen und Schränke",
+    "text": "Der Konfigurator spricht von Zeilen und Schränken statt von Zonen und Segmenten. Eine Zeile steht an einer Wand oder frei als Insel. Bei nur einer Zeile siehst du davon nichts; ab zwei steht die Zahl der Zeilen neben der Summe.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
   "build": 1066,
   "date": "2026-11-22",
   "items": [
