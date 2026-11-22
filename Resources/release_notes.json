@@ -1,5 +1,21 @@
 [
  {
+  "build": 1062,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Draws: ein Kopf für alle Editoren",
+    "text": "Links Editor und Untertitel, Ordner, Stand und Werkzeuge; rechts Ansicht, der Zoom als sichtbarer Wert und Ausgeben. Unten der Pfad Projekt › Stand › Editor und die Stufe. Rechts oben steht das Werkstück, nicht mehr überall „Variante A“.",
+    "where": "Draws"
+   },
+   {
+    "title": "Planvergleich: Blättern",
+    "text": "Die Leiste ‹ 3/7 › bleibt beim Zoomen stehen, in der Fundliste blättern ↑ und ↓.",
+    "where": "Draws › Planvergleich"
+   }
+  ]
+ },
+ {
   "build": 1061,
   "date": "2026-11-22",
   "items": [
