@@ -69,6 +69,17 @@ public struct RichRow<Face: View, Title: View, Meta: View, Lines: View, Actions:
                     .padding(.trailing, Raster.rowInset)
             }
         }
+        .overlayPreferenceValue(RowActionsOffered.self) { offers in
+            if !offers.isEmpty {
+                RightClickOverlay { point in
+                    let entries = offers.map { offer in
+                        MenuEntry.row(MenuItem(id: offer.help, label: Text(verbatim: offer.help), glyph: offer.glyph, danger: offer.glyph == .trash,
+                                               action: offer.action))
+                    }
+                    MenuPanel.shared.show(entries: entries, anchor: .point(point), window: NSApp.keyWindow, appearance: appearance)
+                }
+            }
+        }
         .environment(\.rowSelected, selected)
         .contentShape(shape)
         .onHover { hovering = $0 }
