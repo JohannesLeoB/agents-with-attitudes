@@ -46,10 +46,7 @@ struct CompareStates: View {
     static func drawings(near url: URL) -> [URL] {
         let folder = url.deletingLastPathComponent()
         let found = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
-        let drawings = found.filter { file in
-            guard let type = UTType(filenameExtension: file.pathExtension) else { return false }
-            return OverlaySheet.types.contains(where: type.conforms)
-        }
+        let drawings = found.filter { FileKind.of($0, OverlaySheet.types) }
         return drawings.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
     }
 }

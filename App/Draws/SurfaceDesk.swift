@@ -3,6 +3,7 @@ import Design
 import Draws
 import Observation
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Zoom and position of one drawing surface, kept while the editor is switched.
 @MainActor
@@ -117,5 +118,13 @@ enum SurfaceView {
         return entries + [.separator(id: "turn.line"),
                           .row(MenuItem(id: "turn.quarter", label: appearance.text("draws.view.turn")) { desk.turn(by: .pi / 2) }),
                           .row(MenuItem(id: "turn.reset", label: appearance.text("draws.view.straighten")) { desk.straighten() })]
+    }
+}
+
+/// Whether a file is one of the given kinds, by its name.
+enum FileKind {
+    static func of(_ url: URL, _ kinds: [UTType]) -> Bool {
+        guard let type = UTType(filenameExtension: url.pathExtension) else { return false }
+        return kinds.contains(where: type.conforms)
     }
 }

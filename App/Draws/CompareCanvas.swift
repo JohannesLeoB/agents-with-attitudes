@@ -17,11 +17,13 @@ struct CompareCanvas: View {
     var body: some View {
         canvas
             .overlay { DropOutline(targeted: dropping, landed: landed) }
-            .onDrop(of: [.fileURL], isTargeted: $dropping) { providers in
+            .dropDestination(for: URL.self) { urls, _ in
+                let drawings = urls.filter { FileKind.of($0, OverlaySheet.types) }
+                guard !drawings.isEmpty else { return false }
                 landed += 1
-                Task { @MainActor in lay(await Self.drawings(providers)) }
+                lay(drawings)
                 return true
-            }
+            } isTargeted: { dropping = $0 }
     }
 
     @ViewBuilder
@@ -48,17 +50,6 @@ struct CompareCanvas: View {
             draws.overlay?.newer = url
             draws.overlay?.comparison = nil
         }
-    }
-
-    static func drawings(_ providers: [NSItemProvider]) async -> [URL] {
-        var found: [URL] = []
-        for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
-            let url: URL? = await withCheckedContinuation { done in
-                _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
-            }
-            if let url, let type = UTType(filenameExtension: url.pathExtension), OverlaySheet.types.contains(where: type.conforms) { found.append(url) }
-        }
-        return found
     }
 
     private func empty(_ key: String) -> some View {

@@ -121,12 +121,14 @@ struct BoardCanvas: View {
         }
         .onChange(of: draws.editingMaster) { _, _ in desk.fit(Self.box(draws, Self.active(draws))) }
         .onChange(of: draws.board.pages.map(\.id)) { _, _ in desk.reveal(Self.box(draws, Self.active(draws))) }
-        .onDrop(of: [.fileURL], isTargeted: $dropping) { providers, location in
+        .dropDestination(for: URL.self) { urls, location in
+            let pictures = urls.filter { FileKind.of($0, [.image]) }
+            guard !pictures.isEmpty else { return false }
             pick(location, frame: desk.surface)
             landed += 1
-            Task { @MainActor in draws.addPictures(await Self.urls(providers)) }
+            draws.addPictures(pictures)
             return true
-        }
+        } isTargeted: { dropping = $0 }
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
@@ -520,16 +522,5 @@ struct BoardCanvas: View {
                 focused = true
             }
             .onChange(of: typing) { _, now in if !now, self.writing == writing { keep() } }
-    }
-
-    static func urls(_ providers: [NSItemProvider]) async -> [URL] {
-        var found: [URL] = []
-        for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
-            let url: URL? = await withCheckedContinuation { done in
-                _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
-            }
-            if let url, let type = UTType(filenameExtension: url.pathExtension), type.conforms(to: .image) { found.append(url) }
-        }
-        return found
     }
 }
