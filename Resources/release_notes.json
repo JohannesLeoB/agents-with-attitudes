@@ -1,5 +1,16 @@
 [
  {
+  "build": 1064,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Assistent hängt nicht mehr",
+    "text": "War der Assistent am Rand angedockt geöffnet, rechnete die App ohne Ende seine Höhe neu und reagierte nicht mehr. Jetzt richtet sich der Verlauf nur nach dem Platz über dem Eingabefeld.",
+    "where": "Assistent"
+   }
+  ]
+ },
+ {
   "build": 1063,
   "date": "2026-11-22",
   "items": [
