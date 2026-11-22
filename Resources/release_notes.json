@@ -1,5 +1,21 @@
 [
  {
+  "build": 1063,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Bedienelemente antworten",
+    "text": "Ein gewählter runder Knopf blüht aus der Mitte auf, in Umschaltern gleitet die Pille zum gewählten Feld. Abgelegte Dateien schluckt die Fläche sichtbar. Nach dem Ausgeben zeigt der Knopf kurz ein Häkchen.",
+    "where": "überall, Draws"
+   },
+   {
+    "title": "Planvergleich: Stände links",
+    "text": "Links stehen alle Zeichnungen aus dem Ordner des älteren Plans; ein Klick legt eine als neueren Stand auf, das Menü macht sie zur Basis.",
+    "where": "Draws › Planvergleich"
+   }
+  ]
+ },
+ {
   "build": 1062,
   "date": "2026-11-22",
   "items": [
