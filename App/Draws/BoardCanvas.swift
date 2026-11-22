@@ -143,10 +143,7 @@ struct BoardCanvas: View {
             }
             return .handled
         }
-        .onKeyPress(.leftArrow, phases: .down) { nudge($0, dx: -1, dy: 0) }
-        .onKeyPress(.rightArrow, phases: .down) { nudge($0, dx: 1, dy: 0) }
-        .onKeyPress(.upArrow, phases: .down) { nudge($0, dx: 0, dy: -1) }
-        .onKeyPress(.downArrow, phases: .down) { nudge($0, dx: 0, dy: 1) }
+        .onArrows { dx, dy, step, press in nudge(press, dx: dx, dy: dy, step: step) }
         .onKeyPress(.return) {
             guard let id = draws.selection, let spot = selectedSpot, spot.piece.id == id else { return .ignored }
             write(spot)
@@ -450,9 +447,8 @@ struct BoardCanvas: View {
     }
 
     /// Arrow keys move the chosen field or collage picture by a point, with ⇧ by ten.
-    private func nudge(_ press: KeyPress, dx: Double, dy: Double) -> KeyPress.Result {
+    private func nudge(_ press: KeyPress, dx: Double, dy: Double, step: Double) -> KeyPress.Result {
         guard writing == nil, let id = draws.selection else { return .ignored }
-        let step = press.modifiers.contains(.shift) ? 10.0 : 1.0
         if ownField(id) != nil {
             draws.editField(id, key: "nudge") { $0.x += dx * step; $0.y += dy * step }
             return .handled

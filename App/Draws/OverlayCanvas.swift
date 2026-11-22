@@ -169,10 +169,7 @@ struct OverlayCanvas: View {
             }
             return .handled
         }
-        .onKeyPress(.leftArrow, phases: .down) { nudge($0, dx: -1, dy: 0) }
-        .onKeyPress(.rightArrow, phases: .down) { nudge($0, dx: 1, dy: 0) }
-        .onKeyPress(.upArrow, phases: .down) { nudge($0, dx: 0, dy: -1) }
-        .onKeyPress(.downArrow, phases: .down) { nudge($0, dx: 0, dy: 1) }
+        .onArrows { dx, dy, step, press in nudge(press, dx: dx, dy: dy, step: step) }
         .onKeyPress(.escape) {
             if overlay.picking {
                 draws.overlay?.picking = false
@@ -424,14 +421,13 @@ struct OverlayCanvas: View {
     }
 
     /// Arrow keys move the newer drawing by a point, with ⇧ by ten.
-    private func nudge(_ press: KeyPress, dx: Double, dy: Double) -> KeyPress.Result {
+    private func nudge(_ press: KeyPress, dx: Double, dy: Double, step: Double) -> KeyPress.Result {
         if press.modifiers.contains(.option), overlay.look == .curtain, dx != 0 {
             let stops = [0, 0.5, 1.0]
             let next = dx > 0 ? stops.first { $0 > overlay.curtain + 0.001 } : stops.last { $0 < overlay.curtain - 0.001 }
             draws.overlay?.curtain = next ?? overlay.curtain
             return .handled
         }
-        let step = press.modifiers.contains(.shift) ? 10.0 : 1.0
         draws.layOverlay(key: "nudge") { overlay in
             overlay.shiftX += dx * step
             overlay.shiftY += dy * step
