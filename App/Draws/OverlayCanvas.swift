@@ -538,6 +538,7 @@ struct OverlayPanel: View {
 
     private func findings(_ overlay: SheetOverlay) -> some View {
         let all = overlay.shownPair?.findings ?? []
+        let shared = Set((overlay.shownPair?.groups ?? []).map(\.number))
         let options: [SegmentOption<PlanChange?>] = [SegmentOption(id: nil, label: Text(verbatim: appearance.format("draws.overlay.all", String(all.count))))]
             + PlanChange.allCases.map { change in
                 SegmentOption(id: change, label: Text(verbatim: appearance.format(change.key, String(all.filter { $0.change == change }.count))))
@@ -550,7 +551,7 @@ struct OverlayPanel: View {
             }
             ForEach(overlay.shownFindings) { found in
                 LaneRow(letters: String(found.number), label: appearance.text(found.change.key + ".one"),
-                        selected: found.number == overlay.finding, count: found.group > 0 ? appearance.format("draws.overlay.group", String(found.group)) : nil) {
+                        selected: found.number == overlay.finding, count: shared.contains(found.group) ? appearance.format("draws.overlay.group", String(found.group)) : nil) {
                     draws.overlay?.finding = found.number
                 }
             }
