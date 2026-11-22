@@ -1,5 +1,26 @@
 [
  {
+  "build": 1066,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Schneller beim Antworten",
+    "text": "Der Assistent schreibt seine Antwort im Bildtakt statt Stück für Stück; Gesprächsliste und Leiste zeichnen sich dabei nicht mehr dauernd neu. Antwortdateien werden im Hintergrund gelesen.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Bilder im Stash leichter",
+    "text": "Liste und Kacheln zeigen kleine Vorschaubilder, die im Hintergrund entstehen, statt jedes Bild in voller Größe zu laden.",
+    "where": "Stash"
+   },
+   {
+    "title": "Dialoge einheitlich",
+    "text": "Öffnen und Speichern laufen überall über denselben Systemdialog. Wo du einen Ordner wählst, kannst du jetzt auch einen neuen anlegen.",
+    "where": "überall"
+   }
+  ]
+ },
+ {
   "build": 1065,
   "date": "2026-11-22",
   "items": [
