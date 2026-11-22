@@ -23,6 +23,8 @@ public final class SettingsState {
     @ObservationIgnored public var lockChanged: @MainActor () -> Void = {}
     public private(set) var drawsProjects = false
     public private(set) var drawsRecent: [String] = []
+    /// Where Draws was left, as the area encodes it.
+    public private(set) var drawsPlace: Data?
     public private(set) var drawsTemplates = ""
     public private(set) var privacy = PrivacyChoices()
     public private(set) var templates: [TemplateFile] = []
@@ -81,6 +83,7 @@ public final class SettingsState {
         lockDelay = text(SettingsKey.lockDelay).flatMap(LockDelay.init(rawValue:)) ?? .minutes5
         drawsProjects = flag(SettingsKey.drawsProjects) ?? false
         drawsRecent = SettingEngine.decoded(stored[SettingsKey.drawsRecent], as: [String].self) ?? []
+        drawsPlace = SettingEngine.decoded(stored[SettingsKey.drawsPlace], as: Data.self)
         drawsTemplates = text(SettingsKey.drawsTemplates) ?? ""
         privacy = PrivacyChoices(
             loadImages: flag(SettingsKey.loadImages) ?? false,
@@ -169,6 +172,12 @@ public final class SettingsState {
     public func setDrawsTemplates(_ path: String) {
         guard save(SettingsKey.drawsTemplates, path) else { return }
         drawsTemplates = path
+    }
+
+    public func keepDrawsPlace(_ data: Data) {
+        guard data != drawsPlace else { return }
+        drawsPlace = data
+        save(SettingsKey.drawsPlace, data)
     }
 
     public func noteDrawsProject(_ id: String) {

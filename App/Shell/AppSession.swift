@@ -278,12 +278,22 @@ extension AppSession {
         assembly.shelf.skills.prepare()
         assembly.shelf.memory.prepare()
         chat.load()
+        _ = NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.keepDrawsPlace() }
+        }
     }
 
     func flushOnQuit() async {
         for shelf in areas.shelves.values { shelf.flushWrites() }
         await inbox.flushDrafts()
         await assembly.draws.flush()
+        keepDrawsPlace()
+    }
+
+    /// Remembers where Draws was left, so the next start opens there.
+    func keepDrawsPlace() {
+        guard let data = try? JSONEncoder().encode(assembly.draws.place) else { return }
+        settings.keepDrawsPlace(data)
     }
 
     func seeAssistant() {

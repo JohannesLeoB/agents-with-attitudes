@@ -204,6 +204,7 @@ final class Assembly {
         draws.mastersFallback = DrawsWorks.masters()
         draws.load()
         draws.refreshWorks()
+        if let place = settings.drawsPlace.flatMap({ try? JSONDecoder().decode(DrawsPlace.self, from: $0) }) { draws.resume(place) }
         draws.findPictures = { text in
             guard let shelf = DatasetShelf.active else { return [] }
             let found = shelf.datasets.filter { $0.folder != nil }.flatMap { shelf.media(of: $0.id)?.find(text, limit: .max) ?? [] }

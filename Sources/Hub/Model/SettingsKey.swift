@@ -8,6 +8,7 @@ enum SettingsKey {
     static let drawsProjects = "settings.draws.projects"
     static let drawsTemplates = "settings.draws.templates"
     static let drawsRecent = "settings.draws.recent"
+    static let drawsPlace = "settings.draws.place"
     static let loadImages = "settings.privacy.loadImages"
     static let assistantOff = "settings.privacy.assistantOff"
     static let chatFiles = "settings.privacy.chatFiles"

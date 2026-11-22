@@ -64,6 +64,8 @@ public final class DrawsState {
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored var lastEdit: String?
+    @ObservationIgnored var wantedVariant: String?
+    @ObservationIgnored var wantedProject: String?
     @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -181,7 +183,18 @@ public final class DrawsState {
         return ProjectListEngine.filter(projects.projects, query: query, category: .active)
     }
 
+    /// The variant to show after loading: the one the user left open, else the newest.
+    private func startVariant() -> String? {
+        defer { wantedVariant = nil }
+        if let wantedVariant, variants.contains(where: { $0.id == wantedVariant }) { return wantedVariant }
+        return variants.last?.id
+    }
+
     public func followFolders() {
+        if let wanted = wantedProject, projects.project(wanted) != nil {
+            wantedProject = nil
+            return choose(project: wanted)
+        }
         guard let projectID else { return load() }
         if projects.project(projectID) == nil {
             choose(project: nil)
@@ -223,7 +236,7 @@ public final class DrawsState {
             if draftName.isEmpty { draftName = listWorks().first?.id ?? "" }
             let kept = draftFile.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([Variant].self, from: $0) } ?? []
             variants = kept.isEmpty ? [Variant(letter: VariantEngine.nextLetter(taken: []))] : VariantEngine.sorted(kept)
-            currentID = variants.last?.id
+            currentID = startVariant()
             picture()
             return
         }
@@ -267,7 +280,7 @@ public final class DrawsState {
             if skipped > 0 { self.failure = .folder(.unreadable) }
             if found.isEmpty && cloud.isEmpty { found = [Variant(letter: VariantEngine.nextLetter(taken: letters))] }
             self.variants = VariantEngine.sorted(found)
-            self.currentID = self.variants.last?.id
+            self.currentID = self.startVariant()
             self.picture()
             guard !cloud.isEmpty else { return }
             self.fetching = Task { [weak self] in

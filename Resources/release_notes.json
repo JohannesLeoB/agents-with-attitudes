@@ -1,5 +1,21 @@
 [
  {
+  "build": 1068,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Draws merkt sich, wo du warst",
+    "text": "Nach einem Neustart öffnet Draws wieder dein Projekt oder deine Arbeit mit derselben Variante, demselben Editor und derselben Moodboard-Seite. Ein ausgerichteter Planvergleich liegt wieder so, wie du ihn verlassen hast.",
+    "where": "Draws"
+   },
+   {
+    "title": "Rechtsklick in Listen",
+    "text": "Wo eine Zeile beim Darüberfahren Knöpfe zeigt, bietet der Rechtsklick dieselben Handgriffe als Menü, etwa in der Gesprächsliste.",
+    "where": "überall"
+   }
+  ]
+ },
+ {
   "build": 1067,
   "date": "2026-11-22",
   "items": [
