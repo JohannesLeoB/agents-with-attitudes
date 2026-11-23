@@ -9,6 +9,9 @@ struct InspectorLane: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let desk: DeskState
+    let surfaces: DrawsSurfaces
+    let mail: (String, String, URL?) -> MailDraftResult
+    let canMail: () -> Bool
     @State private var fitAnchor = AnchorBox()
     @State private var scrolled = false
 
@@ -73,6 +76,7 @@ struct InspectorLane: View {
         } content: {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    ToolBlock(draws: draws, surfaces: surfaces)
                     if draws.editor == .configurator || draws.editor == .plan {
                         stage
                     }
@@ -83,7 +87,6 @@ struct InspectorLane: View {
                         if draws.zones.count > 1 { zoneChoice }
                         SegmentPanel(draws: draws)
                         MaterialList(draws: draws)
-                        RoomChoice(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
                         if draws.zones.count > 1 { zoneChoice }
@@ -108,6 +111,7 @@ struct InspectorLane: View {
                     case .files:
                         FilesPanel(draws: draws)
                     }
+                    OutputBlock(draws: draws, mail: mail, canMail: canMail)
                     if let filed = draws.filedNote {
                         FieldRow(label: appearance.text("draws.compile.filedLabel"), sub: Text(verbatim: filed), line: false) { EmptyView() }
                     }

@@ -25,6 +25,7 @@ struct EditorLane: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    SourceBlock(draws: draws)
                     if draws.editor == .draw {
                         SymbolLibrary(draws: draws, query: searching ? query : "")
                     } else if shelved {

@@ -1,5 +1,16 @@
 [
  {
+  "build": 1069,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Draws: Werkzeuge in die Seitenbahnen",
+    "text": "Der Kopf der Mittelbahn zeigt nur noch den Editor. Links stehen Projekt, Varianten und was hereinkommt (Unterlage, Seiten, Pläne, Raum), rechts Werkzeuge, Ansicht mit Größe und unten Ausgeben.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
   "build": 1068,
   "date": "2026-11-22",
   "items": [

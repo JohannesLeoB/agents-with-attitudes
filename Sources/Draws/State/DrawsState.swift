@@ -43,6 +43,8 @@ public final class DrawsState {
     public private(set) var underlayData: Data?
     public internal(set) var filed: FiledPlan?
     public var searchingProjects = false
+    /// The last folder the user chose is not a known project.
+    public var unknownFolder = false
     public var projectQuery = ""
     @ObservationIgnored public var linksProjects: @MainActor () -> Bool = { false }
     @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }

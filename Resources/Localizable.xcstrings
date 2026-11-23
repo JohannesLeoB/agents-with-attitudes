@@ -13289,6 +13289,38 @@
         }
       }
     },
+    "draws.board.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "draws.board.add.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite oder Bild …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page or picture …"
+          }
+        }
+      }
+    },
     "draws.board.add.field" : {
       "localizations" : {
         "de" : {
@@ -14545,6 +14577,38 @@
         }
       }
     },
+    "draws.compile.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeben …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send out …"
+          }
+        }
+      }
+    },
+    "draws.compile.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent out"
+          }
+        }
+      }
+    },
     "draws.compile.filedLabel" : {
       "localizations" : {
         "de" : {
@@ -14621,6 +14685,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan set as PDF"
+          }
+        }
+      }
+    },
+    "draws.compile.what" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF, Vorschau oder Mail"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF, preview or mail"
           }
         }
       }
@@ -17873,6 +17953,22 @@
         }
       }
     },
+    "draws.overlay.plans" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pläne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans"
+          }
+        }
+      }
+    },
     "draws.overlay.previous" : {
       "localizations" : {
         "de" : {
@@ -18693,6 +18789,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "€{1}"
+          }
+        }
+      }
+    },
+    "draws.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
           }
         }
       }
@@ -20417,6 +20529,22 @@
         }
       }
     },
+    "draws.tools" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkzeuge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
+          }
+        }
+      }
+    },
     "draws.underlay" : {
       "localizations" : {
         "de" : {
@@ -20717,6 +20845,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variants"
+          }
+        }
+      }
+    },
+    "draws.view" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "draws.view.look" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darstellung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look"
+          }
+        }
+      }
+    },
+    "draws.view.size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
           }
         }
       }

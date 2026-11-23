@@ -57,8 +57,8 @@ struct DrawsPane: Pane {
     func content(_ lane: LaneKind) -> AnyView {
         switch lane {
         case .leading: AnyView(EditorLane(draws: draws, folders: folders, desk: desk, drag: drag))
-        case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, surfaces: surfaces, mail: mail, canMail: canMail))
-        case .trailing: AnyView(InspectorLane(draws: draws, desk: desk))
+        case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, surfaces: surfaces))
+        case .trailing: AnyView(InspectorLane(draws: draws, desk: desk, surfaces: surfaces, mail: mail, canMail: canMail))
         }
     }
 }

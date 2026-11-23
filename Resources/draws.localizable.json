@@ -1902,6 +1902,50 @@
     "one": "%lld row",
     "other": "%lld rows"
    }
+  },
+  "draws.tools": {
+   "de": "Werkzeuge",
+   "en": "Tools"
+  },
+  "draws.view": {
+   "de": "Ansicht",
+   "en": "View"
+  },
+  "draws.view.look": {
+   "de": "Darstellung",
+   "en": "Look"
+  },
+  "draws.view.size": {
+   "de": "Größe",
+   "en": "Size"
+  },
+  "draws.compile.what": {
+   "de": "PDF, Vorschau oder Mail",
+   "en": "PDF, preview or mail"
+  },
+  "draws.compile.done": {
+   "de": "Ausgegeben",
+   "en": "Sent out"
+  },
+  "draws.compile.choose": {
+   "de": "Ausgeben …",
+   "en": "Send out …"
+  },
+  "draws.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "draws.board.add": {
+   "de": "Hinzufügen",
+   "en": "Add"
+  },
+  "draws.board.add.choose": {
+   "de": "Seite oder Bild …",
+   "en": "Page or picture …"
+  },
+  "draws.overlay.plans": {
+   "de": "Pläne",
+   "en": "Plans"
   }
  }
 }
