@@ -93,39 +93,10 @@ struct InspectorLane: View {
         } content: {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ToolBlock(draws: draws, surfaces: surfaces)
-                    LayerBlock(draws: draws)
-                    switch draws.editor {
-                    case .configurator:
-                        PriceBlock(draws: draws)
-                        if draws.zones.count > 1 { zoneChoice }
-                        SegmentPanel(draws: draws)
-                        MaterialList(draws: draws)
-                    case .plan:
-                        PlanPanel(draws: draws)
-                        StylePanel(draws: draws)
-                        LaneSection(id: "draws.segments", title: appearance.string("draws.segments")) {
-                            if draws.zones.count > 1 { zoneChoice }
-                            SegmentPanel(draws: draws)
-                        }
-                    case .compare:
-                        if draws.overlay != nil {
-                            OverlayPanel(draws: draws)
-                        } else {
-                            ComparePanel(draws: draws)
-                        }
-                    case .draw:
-                        SketchPanel(draws: draws)
-                    case .board:
-                        if let master = draws.editedMaster {
-                            MasterPanel(draws: draws, master: master)
-                        } else {
-                            BoardPanel(draws: draws)
-                        }
-                    case .render:
-                        EmptyView()
-                    case .files:
-                        FilesPanel(draws: draws)
+                    let shown = blocks
+                    ForEach(sections.ordered(shown.map(\.id)), id: \.self) { id in
+                        shown.first { $0.id == id }?.view
+                            .environment(\.laneBlock, id)
                     }
                 }
                 .padding(.bottom, Raster.contentTop)
@@ -135,6 +106,44 @@ struct InspectorLane: View {
             .scrollEdge($scrolled)
             foot
         }
+    }
+
+    /// The blocks of the open editor in code order; the user may drag them into another order.
+    private var blocks: [InspectorBlock] {
+        var list = [InspectorBlock("tools", ToolBlock(draws: draws, surfaces: surfaces, part: .tools)),
+                    InspectorBlock("view", ToolBlock(draws: draws, surfaces: surfaces, part: .view)),
+                    InspectorBlock("layers", LayerBlock(draws: draws))]
+        switch draws.editor {
+        case .configurator:
+            list += [InspectorBlock("price", PriceBlock(draws: draws)),
+                     InspectorBlock("segment", VStack(alignment: .leading, spacing: 0) {
+                         if draws.zones.count > 1 { zoneChoice }
+                         SegmentPanel(draws: draws)
+                     }),
+                     InspectorBlock("materials", MaterialList(draws: draws))]
+        case .plan:
+            list += [InspectorBlock("plan", PlanPanel(draws: draws)),
+                     InspectorBlock("style", StylePanel(draws: draws)),
+                     InspectorBlock("segments", LaneSection(id: "draws.segments", title: appearance.string("draws.segments")) {
+                         if draws.zones.count > 1 { zoneChoice }
+                         SegmentPanel(draws: draws)
+                     })]
+        case .compare:
+            list.append(draws.overlay != nil ? InspectorBlock("overlay", OverlayPanel(draws: draws)) : InspectorBlock("compare", ComparePanel(draws: draws)))
+        case .draw:
+            list.append(InspectorBlock("sketch", SketchPanel(draws: draws)))
+        case .board:
+            if let master = draws.editedMaster {
+                list.append(InspectorBlock("master", MasterPanel(draws: draws, master: master)))
+            } else {
+                list.append(InspectorBlock("board", BoardPanel(draws: draws)))
+            }
+        case .render:
+            break
+        case .files:
+            list.append(InspectorBlock("files", FilesPanel(draws: draws)))
+        }
+        return list
     }
 
     /// Ausgeben as the card's fixed foot, like Senden in Mail: always in reach, whatever the blocks above show.
@@ -199,5 +208,16 @@ struct KeepCabinet: View {
             try? await Task.sleep(for: .seconds(Tokens.Duration.answer))
             kept = false
         }
+    }
+}
+
+/// One movable block of the right lane.
+private struct InspectorBlock {
+    let id: String
+    let view: AnyView
+
+    init(_ id: String, _ view: some View) {
+        self.id = id
+        self.view = AnyView(view)
     }
 }

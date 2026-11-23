@@ -8,14 +8,17 @@ import SwiftUI
 /// Right lane, first: the tools that work on the piece, then how it is shown.
 struct ToolBlock: View {
     @Environment(\.appearance) private var appearance
+    enum Part { case tools, view }
+
     let draws: DrawsState
     let surfaces: DrawsSurfaces
+    let part: Part
     @State private var zoomAnchor = AnchorBox()
     @State private var layoutAnchor = AnchorBox()
 
     var body: some View {
         @Bindable var draws = draws
-        if hasTools {
+        if part == .tools, hasTools {
             LaneSection(id: "draws.tools", title: appearance.string("draws.tools")) {
             ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                 tools
@@ -34,7 +37,7 @@ struct ToolBlock: View {
             }
             }
         }
-        if hasView {
+        if part == .view, hasView {
             LaneSection(id: "draws.view", title: appearance.string("draws.view")) {
             if let overlay = draws.overlay, draws.editor == .compare {
                 FieldRow(label: appearance.text("draws.view.look")) {

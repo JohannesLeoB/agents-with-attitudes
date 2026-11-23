@@ -1,5 +1,21 @@
 [
  {
+  "build": 1085,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Blöcke rechts verschieben",
+    "text": "Fass einen Block an seiner Überschrift und zieh ihn auf die Überschrift eines anderen: nach unten gezogen landet er darunter, nach oben darüber. Die Reihenfolge merkt sich die App je Editor. Werkzeuge und Ansicht sind dafür zwei eigene Blöcke.",
+    "where": "Draws › rechte Bahn"
+   },
+   {
+    "title": "Mehr zum Schrank, Stufe bei Ausgeben",
+    "text": "Teile, Einheiten und Küchen-Setup stehen zugeklappt unter „Mehr zum Schrank“. Die Stufe steht unten bei Ausgeben, wo sie den Plankopf bestimmt.",
+    "where": "Draws › Konfigurator, Plan"
+   }
+  ]
+ },
+ {
   "build": 1084,
   "date": "2026-11-23",
   "items": [
