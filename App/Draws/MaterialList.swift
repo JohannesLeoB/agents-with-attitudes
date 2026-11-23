@@ -8,7 +8,6 @@ struct MaterialList: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     @State private var adding: MaterialPart?
-    @State private var newName = ""
 
     var body: some View {
         LaneSection(id: "draws.materials", title: appearance.string("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name)) {
@@ -19,14 +18,13 @@ struct MaterialList: View {
                 }
             }
         }
-            .alert(appearance.text("draws.material.add"), isPresented: Binding(get: { adding != nil }, set: { if !$0 { adding = nil } })) {
-                TextField(appearance.string("draws.own.name"), text: $newName)
-                Button(appearance.string("draws.material.add.done")) {
-                    draws.addMaterial(named: newName, for: adding)
-                    adding = nil
-                }
-                Button(appearance.string("draws.own.cancel"), role: .cancel) { adding = nil }
+        .sheet(item: $adding) { part in
+            NameSheet(title: appearance.text("draws.material.add"), labelKey: "draws.own.name", action: appearance.text("draws.material.add.done"),
+                      onClose: { adding = nil }) { name in
+                draws.addMaterial(named: name, for: part)
+                adding = nil
             }
+        }
     }
 
     private func label(_ part: MaterialPart) -> String {
@@ -57,7 +55,6 @@ struct MaterialList: View {
         }
         entries.append(.separator(id: "material.new"))
         entries.append(.row(MenuItem(id: "material.add", label: appearance.text("draws.material.add")) {
-            newName = ""
             adding = part
         }))
         return entries

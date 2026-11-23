@@ -73,49 +73,36 @@ public struct SourceSetupView: View {
     private var table: SourceTable? { tables.first { $0.name == tableName } }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
-            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
-                Text(verbatim: title).typeStyle(Tokens.TextStyle.title).foregroundStyle(appearance.color(\.ink))
-                Text(verbatim: summary).typeStyle(Tokens.TextStyle.caption).foregroundStyle(appearance.color(\.inkTertiary))
-            }
-            if let problem {
-                BlockNotice(kind: .failure, title: Text(verbatim: problem)) {
-                    if retry {
-                        TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) {
-                            self.problem = nil
-                            retry = false
-                            attempt += 1
+        DialogSheet(title: Text(verbatim: title), lead: Text(verbatim: summary), action: appearance.text("stash.source.readNow"),
+                    enabled: table != nil && mapping != nil, size: .large, tall: true, onClose: finish, onAction: importNow) {
+            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
+                if let problem {
+                    BlockNotice(kind: .failure, title: Text(verbatim: problem)) {
+                        if retry {
+                            TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) {
+                                self.problem = nil
+                                retry = false
+                                attempt += 1
+                            }
                         }
                     }
+                } else if let inventory {
+                    settings(inventory)
+                    if let pack = mapping?.pack {
+                        Text(verbatim: pack == SourceMapping.enclosed ? appearance.string("stash.source.fromEnclosed") : appearance.format("stash.source.fromPack", pack))
+                            .designText(\.inkSecondary, Tokens.TextStyle.caption)
+                    }
+                    if mapping != nil { columns }
+                    preview
+                } else {
+                    VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                        Spinner()
+                        if let reading { Text(verbatim: reading).designText(\.inkTertiary, Tokens.TextStyle.caption) }
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-            } else if let inventory {
-                settings(inventory)
-                if let pack = mapping?.pack {
-                    Text(verbatim: pack == SourceMapping.enclosed ? appearance.string("stash.source.fromEnclosed") : appearance.format("stash.source.fromPack", pack))
-                        .designText(\.inkSecondary, Tokens.TextStyle.caption)
-                }
-                if mapping != nil { columns }
-                preview
-            } else {
-                VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Spinner()
-                    if let reading { Text(verbatim: reading).designText(\.inkTertiary, Tokens.TextStyle.caption) }
-                }
-                .frame(maxWidth: .infinity)
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                Spacer(minLength: 0)
-                TextButton(label: appearance.text("common.cancel"), kind: .quiet) { finish() }
-                    .keyboardShortcut(.cancelAction)
-                TextButton(label: appearance.text("stash.source.readNow"), kind: .accent) { importNow() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(table == nil || mapping == nil)
             }
         }
-        .padding(CGFloat(Tokens.Spacing.step20))
-        .frame(minWidth: CGFloat(Tokens.Size.dialogWidthLarge), minHeight: CGFloat(Tokens.Size.dialogHeightLarge))
-        .background(appearance.color(\.lane))
         .task(id: attempt) { await load() }
     }
 

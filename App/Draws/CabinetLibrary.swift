@@ -25,7 +25,6 @@ struct CabinetLibrary: View {
     let query: String
     @State private var frames = Frames()
     @State private var renaming: LibraryCabinet?
-    @State private var newName = ""
     @State private var openGroup: CabinetGroup??
 
     @MainActor
@@ -39,13 +38,12 @@ struct CabinetLibrary: View {
             BlockNote(text: appearance.text(query.isEmpty ? "draws.library.empty" : "draws.library.none"), inList: true)
         }
         Color.clear.frame(height: 0)
-            .alert(appearance.text("draws.own.rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField(appearance.string("draws.own.name"), text: $newName)
-                Button(appearance.string("draws.own.rename.done")) {
-                    if let renaming { draws.renameOwn(renaming, to: newName) }
+            .sheet(item: $renaming) { cabinet in
+                NameSheet(title: appearance.text("draws.own.rename"), name: cabinet.name, labelKey: "draws.own.name",
+                          action: appearance.text("draws.own.rename.done"), onClose: { renaming = nil }) { name in
+                    draws.renameOwn(cabinet, to: name)
                     renaming = nil
                 }
-                Button(appearance.string("draws.own.cancel"), role: .cancel) { renaming = nil }
             }
         ForEach(CabinetGroup.allCases) { group in
             let members = cabinets.filter { $0.group == group }
@@ -114,7 +112,6 @@ struct CabinetLibrary: View {
 
     private func ownEntries(_ cabinet: LibraryCabinet) -> [MenuEntry] {
         var entries: [MenuEntry] = [.row(MenuItem(id: "own.rename", label: appearance.text("draws.own.rename")) {
-            newName = cabinet.name
             renaming = cabinet
         })]
         if draws.selected != nil {

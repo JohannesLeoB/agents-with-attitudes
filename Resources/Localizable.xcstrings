@@ -18433,22 +18433,6 @@
         }
       }
     },
-    "draws.own.cancel" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbrechen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        }
-      }
-    },
     "draws.own.keep" : {
       "localizations" : {
         "de" : {

@@ -29,29 +29,29 @@ public struct SyncSheet: View {
     private var sourceName: String { link?.kindTitle(appearance) ?? appearance.string("stash.syncSheet.source") }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step16)) {
-            head
+        let title = appearance.format("stash.syncSheet.title", link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName)
+        DialogSheet(title: Text(verbatim: title),
+                    lead: Text(verbatim: Format.join([link?.title(appearance) ?? "", appearance.string("stash.syncSheet.lead")])),
+                    action: appearance.text("stash.syncSheet.apply"), enabled: !(plan?.isEmpty ?? true), size: .large, tall: true,
+                    onClose: close,
+                    onAction: { if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone, revive: revive)) { close() } }) {
             content
-            Spacer(minLength: 0)
-            footer
+                .typeStyle(Tokens.TextStyle.body)
+                .foregroundStyle(appearance.color(\.ink))
+        } status: {
+            if let failure {
+                Text(verbatim: failure).designText(\.signal, Tokens.TextStyle.caption).lineLimit(2)
+            } else {
+                Text(verbatim: standText).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
+            }
+        } extras: {
+            if shelf.canUndo(id) {
+                TextButton(label: appearance.text("stash.syncSheet.undo"), kind: .quiet) { shelf.undo(id) }
+            }
+            TextButton(label: appearance.text("stash.syncSheet.again"), kind: .neutral) { Task { await shelf.pull(id) } }
         }
-        .typeStyle(Tokens.TextStyle.body)
-        .foregroundStyle(appearance.color(\.ink))
-        .padding(CGFloat(Tokens.Spacing.step20))
-        .background(appearance.color(\.lane))
-        .frame(minWidth: CGFloat(Tokens.Size.dialogWidthLarge), minHeight: CGFloat(Tokens.Size.dialogHeightLarge))
         .onAppear { start() }
         .onDisappear { shelf.dismiss(id) }
-    }
-
-    private var head: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
-            Text(verbatim: appearance.format("stash.syncSheet.title", link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName))
-                .typeStyle(Tokens.TextStyle.title)
-            Text(verbatim: Format.join([link?.title(appearance) ?? "", appearance.string("stash.syncSheet.lead")]))
-                .typeStyle(Tokens.TextStyle.caption)
-                .foregroundStyle(appearance.color(\.inkTertiary))
-        }
     }
 
     @ViewBuilder
@@ -185,28 +185,6 @@ public struct SyncSheet: View {
         Binding(get: { keepLocal.contains(key) }, set: { on in
             if on { keepLocal.insert(key) } else { keepLocal.remove(key) }
         })
-    }
-
-    private var footer: some View {
-        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            if let failure {
-                Text(verbatim: failure).designText(\.signal, Tokens.TextStyle.caption).lineLimit(2)
-            } else {
-                Text(verbatim: standText).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            if shelf.canUndo(id) {
-                TextButton(label: appearance.text("stash.syncSheet.undo"), kind: .quiet) { shelf.undo(id) }
-            }
-            TextButton(label: appearance.text("stash.syncSheet.again"), kind: .neutral) { Task { await shelf.pull(id) } }
-            TextButton(label: appearance.text("common.cancel"), kind: .quiet) { close() }
-                .keyboardShortcut(.cancelAction)
-            TextButton(label: appearance.text("stash.syncSheet.apply"), kind: .accent) {
-                if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone, revive: revive)) { close() }
-            }
-            .keyboardShortcut(.defaultAction)
-            .disabled(plan?.isEmpty ?? true)
-        }
     }
 
     private var failure: String? {

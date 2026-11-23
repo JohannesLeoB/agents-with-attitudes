@@ -1,10 +1,32 @@
 import Design
 import SwiftUI
 
-public struct DialogSheet<Content: View>: View {
+/// A dialog with title, lead, content and a button row: a status on the left, extra buttons, then cancel or done and the action.
+public struct DialogSheet<Content: View, Status: View, Extras: View>: View {
     public enum Close: Sendable {
         case cancel
         case done
+    }
+
+    /// One of three fixed dialog sizes; a tall dialog takes the size's height, else it fits its content.
+    public enum Size: Sendable {
+        case small, medium, large
+
+        var width: Double {
+            switch self {
+            case .small: Tokens.Size.dialogWidthSmall
+            case .medium: Tokens.Size.dialogWidthMedium
+            case .large: Tokens.Size.dialogWidthLarge
+            }
+        }
+
+        var height: Double {
+            switch self {
+            case .small: Tokens.Size.dialogHeightSmall
+            case .medium: Tokens.Size.dialogHeightMedium
+            case .large: Tokens.Size.dialogHeightLarge
+            }
+        }
     }
 
     @Environment(\.appearance) private var appearance
@@ -13,22 +35,29 @@ public struct DialogSheet<Content: View>: View {
     let close: Close
     let action: Text?
     let enabled: Bool
+    let size: Size
     let tall: Bool
     let onClose: () -> Void
     let onAction: () -> Void
     let content: Content
+    let status: Status
+    let extras: Extras
 
-    public init(title: Text, lead: Text? = nil, close: Close = .cancel, action: Text? = nil, enabled: Bool = true, tall: Bool = false,
-                onClose: @escaping () -> Void, onAction: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) {
+    public init(title: Text, lead: Text? = nil, close: Close = .cancel, action: Text? = nil, enabled: Bool = true, size: Size = .small,
+                tall: Bool = false, onClose: @escaping () -> Void, onAction: @escaping () -> Void = {}, @ViewBuilder content: () -> Content,
+                @ViewBuilder status: () -> Status, @ViewBuilder extras: () -> Extras) {
         self.title = title
         self.lead = lead
         self.close = close
         self.action = action
         self.enabled = enabled
+        self.size = size
         self.tall = tall
         self.onClose = onClose
         self.onAction = onAction
         self.content = content()
+        self.status = status()
+        self.extras = extras()
     }
 
     public var body: some View {
@@ -47,7 +76,9 @@ public struct DialogSheet<Content: View>: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: tall ? .infinity : nil, alignment: .topLeading)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                status
                 Spacer(minLength: 0)
+                extras
                 TextButton(label: appearance.text(close == .cancel ? "common.cancel" : "common.done"), kind: .quiet, action: onClose)
                     .keyboardShortcut(.cancelAction)
                 if let action {
@@ -57,7 +88,15 @@ public struct DialogSheet<Content: View>: View {
             }
         }
         .padding(CGFloat(Tokens.Spacing.step20))
-        .frame(width: CGFloat(Tokens.Size.dialogWidthSmall), height: tall ? CGFloat(Tokens.Size.dialogHeightSmall) : nil)
+        .frame(width: CGFloat(size.width), height: tall ? CGFloat(size.height) : nil)
         .background(appearance.color(\.lane))
+    }
+}
+
+extension DialogSheet where Status == EmptyView, Extras == EmptyView {
+    public init(title: Text, lead: Text? = nil, close: Close = .cancel, action: Text? = nil, enabled: Bool = true, size: Size = .small,
+                tall: Bool = false, onClose: @escaping () -> Void, onAction: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) {
+        self.init(title: title, lead: lead, close: close, action: action, enabled: enabled, size: size, tall: tall, onClose: onClose,
+                  onAction: onAction, content: content, status: { EmptyView() }, extras: { EmptyView() })
     }
 }
