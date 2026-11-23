@@ -139,16 +139,11 @@ public struct LaneSection<Content: View>: View {
             let open = !sections.isFolded(id)
             let toggle = { withAnimation(appearance.ease(Tokens.Duration.expand)) { sections.toggleFold(id) } }
             VStack(alignment: .leading, spacing: 0) {
-                SectionHead(text: Text(verbatim: title), detail: detail) {
-                    HStack(spacing: Raster.gap) {
-                        if let help { HelpMark(help) }
-                        Disclosure(open: open, help: "", content: { EmptyView() }, action: toggle)
-                    }
+                FoldHead(text: Text(verbatim: title), detail: detail, open: open, toggle: toggle) {
+                    if let help { HelpMark(help) }
                 }
                 .padding(.horizontal, Raster.listInset)
                 .background(targeted ? appearance.color(\.selection) : .clear)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: toggle)
                 .modifier(BlockMove(sections: sections, block: block, title: title, targeted: $targeted))
                 if open { content }
             }

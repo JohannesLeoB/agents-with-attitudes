@@ -144,15 +144,15 @@ public struct SyncSheet: View {
     private func block<Choices: View, Rows: View>(_ id: String, count: Int, folds: Bool = true, @ViewBuilder choices: () -> Choices,
                                                   @ViewBuilder rows: () -> Rows) -> some View {
         let open = !folds || unfolded.contains(id)
-        let label = Text(verbatim: "\(title(id)) \u{00B7} \(Format.number(count))")
-            .typeStyle(Tokens.TextStyle.captionEmphasis).foregroundStyle(appearance.color(\.inkTertiary))
+        let label = Text(verbatim: title(id))
+        let detail = Text(verbatim: Format.number(count))
         return VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
             if folds {
-                Disclosure(open: open, help: appearance.string(open ? "stash.syncSheet.fold" : "stash.syncSheet.unfold")) { label } action: {
+                FoldHead(text: label, detail: detail, open: open, help: appearance.string(open ? "stash.syncSheet.fold" : "stash.syncSheet.unfold")) {
                     if unfolded.contains(id) { unfolded.remove(id) } else { unfolded.insert(id) }
                 }
             } else {
-                label
+                SectionHead(text: label, detail: detail)
             }
             choices()
             if open { VStack(alignment: .leading, spacing: Tokens.Spacing.step4) { rows() } }

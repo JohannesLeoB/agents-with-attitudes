@@ -156,14 +156,11 @@ struct SidebarView: View {
         let title = appearance.string(section.key)
         let toggle = { withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = open ? nil : section } }
         return VStack(alignment: .leading, spacing: 0) {
-            SectionHead(text: Text(verbatim: title)) {
+            FoldHead(text: Text(verbatim: title), open: open, help: title, toggle: toggle) {
                 if let add {
                     SymbolButton(help: appearance.string(add.0), glyph: .plus, side: Tokens.Size.chipHeight, action: add.1)
                 }
-                Disclosure(open: open, help: title, content: { EmptyView() }, action: toggle)
             }
-            .contentShape(Rectangle())
-            .onTapGesture(perform: toggle)
             .itemDropTarget(accepts: false, springLoaded: { withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = section } }) { _ in false }
             .dragSpot(.group(section.rawValue))
             if open { content() }
