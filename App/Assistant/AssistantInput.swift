@@ -18,7 +18,7 @@ struct AssistantInput: View {
 
     private var ready: Bool { !off && chat.canSend }
 
-    private var faint: Color { appearance.color(surface.ink.primary).opacity(Tokens.Opacity.faint) }
+    private var faint: Color { appearance.color(surface.ink.tertiary) }
 
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {

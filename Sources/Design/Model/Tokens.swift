@@ -60,7 +60,6 @@ public enum Tokens {
         public static let toggleKnobOffsetOff = 2.0
         public static let selectionRingWidth = 2.0
         public static let dropLineWidth = 2.0
-        public static let overviewPopLift = 3.0
         public static let overviewHoverLift = 2.0
         public static let menuReelPerspective = 600.0
         public static let orbGlowBlur = 2.4
@@ -441,6 +440,7 @@ public enum Tokens {
         public static let switchGlass = 0.72
         public static let disabled = 0.4
         public static let settled = 0.4
+        public static let past = 0.6
         public static let overviewOther = 0.55
         public static let dragSource = 0.3
         public static let faint = 0.45

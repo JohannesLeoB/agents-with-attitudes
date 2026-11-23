@@ -38,7 +38,7 @@ struct HistoryTab: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .opacity(entry.reverted ? Tokens.Opacity.settled : 1)
+                .opacity(entry.reverted ? Tokens.Opacity.past : 1)
             }
         }
         .padding(.horizontal, Raster.markEdge)

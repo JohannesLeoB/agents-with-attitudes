@@ -169,7 +169,7 @@ struct RecipientEditor: View {
                 }
                 .padding(.leading, CGFloat(Tokens.Spacing.step8))
                 .padding(.trailing, CGFloat(Tokens.Spacing.step4))
-                .frame(height: CGFloat(Tokens.Size.rowHeight))
+                .frame(height: Raster.row)
             }
             .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
@@ -262,7 +262,7 @@ struct RecipientDetail: View {
             }
             .padding(.leading, CGFloat(Tokens.Size.edge))
             .padding(.trailing, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Size.rowHeight))
+            .frame(height: Raster.row)
             if open {
                 ScrollView {
                     VStack(spacing: 0) {

@@ -14,9 +14,9 @@ public struct LaneHead<Content: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: CGFloat(Tokens.Size.headGap)) { content }
+        HStack(spacing: Raster.gap) { content }
             .environment(\.headTool, true)
-            .padding(.leading, CGFloat(Tokens.Size.markEdge))
+            .padding(.leading, Raster.markEdge)
             .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
             .frame(height: Raster.head)
             .frame(maxWidth: .infinity)

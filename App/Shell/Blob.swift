@@ -574,7 +574,7 @@ struct BlobSearch: View {
         HStack(spacing: CGFloat(Tokens.Size.menuRowGap)) {
             ZStack(alignment: .leading) {
                 if open {
-                    EntryField(text: $desk.query, prompt: appearance.text("menu.search").foregroundStyle(appearance.color(\.onInverse).opacity(Tokens.Opacity.faint)),
+                    EntryField(text: $desk.query, prompt: appearance.text("menu.search").foregroundStyle(appearance.color(\.onInverseTertiary)),
                                labelKey: "menu.search", tone: \.onInverse, focus: $focused, onSubmit: submit)
                         .onAppear { focused = true }
                         .onKeyPress(.downArrow) { step(down: true) }

@@ -61,7 +61,6 @@
     --size-toggleKnobOffsetOff: 2px;
     --size-selectionRingWidth: 2px;
     --size-dropLineWidth: 2px;
-    --size-overviewPopLift: 3px;
     --size-overviewHoverLift: 2px;
     --size-menuReelPerspective: 600px;
     --size-orbGlowBlur: 2.4px;
@@ -557,6 +556,7 @@
     --opacity-switchGlass: 0.72;
     --opacity-disabled: 0.4;
     --opacity-settled: 0.4;
+    --opacity-past: 0.6;
     --opacity-overviewOther: 0.55;
     --opacity-dragSource: 0.3;
     --opacity-faint: 0.45;

@@ -24,7 +24,7 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
             group(plan.end)
         }
         .environment(\.headTool, !foot)
-        .padding(.leading, CGFloat(Tokens.Size.markEdge))
+        .padding(.leading, Raster.markEdge)
         .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
         .frame(height: Raster.head)
         .frame(maxWidth: .infinity)
