@@ -50325,22 +50325,6 @@
         }
       }
     },
-    "stash.part.has" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hat {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "has {1}"
-          }
-        }
-      }
-    },
     "stash.part.missing" : {
       "localizations" : {
         "de" : {

@@ -1545,10 +1545,6 @@
    "de": "Elektrik der Baugruppe",
    "en": "Assembly electrics"
   },
-  "stash.part.has": {
-   "de": "hat {1}",
-   "en": "has {1}"
-  },
   "stash.part.missing": {
    "de": "(nicht vorhanden)",
    "en": "(missing)"
