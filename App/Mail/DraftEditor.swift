@@ -213,13 +213,7 @@ private struct PlanNotice: View {
     var body: some View {
         Notice(kind: .warning, title: appearance.text("mail.later.folder"), text: nil, placement: .lane, glyph: { Glyph(.clock) }, actions: {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-                DatePicker(selection: $date, in: inbox.now..., displayedComponents: [.date, .hourAndMinute]) {
-                    appearance.text("mail.later.dateTime")
-                }
-                .labelsHidden()
-                .datePickerStyle(.field)
-                .environment(\.locale, appearance.locale)
-                .help(appearance.text("mail.later.dateTime"))
+                DateField(date: $date, from: inbox.now, label: appearance.text("mail.later.dateTime"))
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     TextButton(label: appearance.text("mail.later.plan"), kind: .accent, disabled: date <= inbox.now) {
                         Task { await inbox.plan(card, at: date) }

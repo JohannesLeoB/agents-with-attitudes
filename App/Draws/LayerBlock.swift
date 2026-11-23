@@ -26,9 +26,7 @@ struct LayerBlock: View {
                             .fixedSize()
                         }
                         if let ink {
-                            ColorPicker(selection: ink, supportsOpacity: false) { appearance.text("draws.layer.ink") }
-                                .labelsHidden()
-                                .help(appearance.text("draws.layer.ink"))
+                            ColorWell(color: ink, label: appearance.text("draws.layer.ink"))
                         }
                         SymbolButton(help: appearance.string(layer.key), glyph: hidden ? .eyeOff : .eye, ringed: false) { draws.toggle(layer) }
                             .accessibilityValue(appearance.text(hidden ? "draws.layer.hidden" : "draws.layer.shown"))
