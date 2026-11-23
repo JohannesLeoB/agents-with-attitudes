@@ -75,22 +75,17 @@ struct CanvasLane: View {
         }
     }
 
-    /// Where the piece belongs and how far it is: project, state and editor, the stage on the right.
+    /// Where the piece belongs: the work or project, and the variant where the editor works on one.
     private var foot: some View {
         let place = draws.project?.title ?? (draws.draftName.isEmpty ? appearance.string("draws.project.without") : draws.draftName)
-        let state = draws.current.map { DrawsText.variant($0.letter, appearance) }
-        return HStack(spacing: Raster.gap) {
-            Text(verbatim: [place, state, appearance.string(draws.editor.key)].compactMap { $0 }.joined(separator: " › "))
-                .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Spacer(minLength: 0)
-            if draws.editor.live, draws.current != nil {
-                StageChip(label: appearance.text(draws.stage.key))
-            }
-        }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+        let variant = draws.editor == .compare || draws.editor == .files ? nil : draws.current.map { DrawsText.variant($0.letter, appearance) }
+        return Text(verbatim: [place, variant].compactMap { $0 }.joined(separator: " › "))
+            .designText(\.inkTertiary, Tokens.TextStyle.caption)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Raster.markEdge)
+            .padding(.bottom, Raster.contentTop)
     }
 
     private var projectSearch: HeadSearch {
