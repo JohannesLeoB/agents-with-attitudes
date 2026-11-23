@@ -21,9 +21,6 @@ struct ConversationListLane: View {
                 head
                 if chat.unreadableConversations > 0 {
                     BlockNote(text: Text(verbatim: appearance.count("assistant.area.unreadable", chat.unreadableConversations)))
-                        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                        .padding(.vertical, CGFloat(Tokens.Spacing.step8))
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 content
             }

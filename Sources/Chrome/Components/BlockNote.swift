@@ -14,7 +14,7 @@ public struct BlockNote: View {
             .typeStyle(Tokens.TextStyle.caption, line: Tokens.TextStyle.caption.lineHeight)
             .foregroundStyle(appearance.color(\.inkTertiary))
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+            .padding(.horizontal, Raster.markEdge)
             .padding(.vertical, CGFloat(Tokens.Spacing.step8))
             .frame(maxWidth: .infinity, alignment: .leading)
     }

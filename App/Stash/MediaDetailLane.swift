@@ -69,8 +69,6 @@ struct MediaFileDetail: View {
             BlockHead(text: appearance.text("stash.media.fields"))
             fields
             BlockNote(text: Text(verbatim: sidecarNote))
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .padding(.vertical, CGFloat(Tokens.Spacing.step8))
         }
         .onAppear(perform: reset)
         .onDisappear(perform: commit)
@@ -208,12 +206,8 @@ struct MediaOverviewCard: View {
             .padding(.top, Raster.contentTop)
             if media.scanning {
                 BlockNote(text: appearance.text("stash.media.overview.reading"))
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                    .padding(.vertical, CGFloat(Tokens.Spacing.step8))
             }
             BlockNote(text: Text(verbatim: media.folder.path))
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .padding(.vertical, CGFloat(Tokens.Spacing.step8))
         }
     }
 }
