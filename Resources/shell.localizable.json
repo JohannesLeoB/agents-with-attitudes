@@ -35,10 +35,6 @@
     "other": "%lld items"
    }
   },
-  "shell.assistantCard.estimateRange": {
-   "de": "{1} – {2} € netto",
-   "en": "{1} – {2} € net"
-  },
   "shell.assistantCard.kind.appointment": {
    "de": "Termin",
    "en": "Appointment"
@@ -642,6 +638,14 @@
   "assistant.evidence.estimate": {
    "de": "Schätzung",
    "en": "Estimate"
+  },
+  "assistant.evidence.euros": {
+   "de": "{1} €",
+   "en": "€{1}"
+  },
+  "assistant.evidence.net": {
+   "de": "netto",
+   "en": "net"
   },
   "assistant.evidence.range": {
    "de": "Spanne",

@@ -3065,6 +3065,22 @@
         }
       }
     },
+    "assistant.evidence.euros" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} €"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "€{1}"
+          }
+        }
+      }
+    },
     "assistant.evidence.files" : {
       "localizations" : {
         "de" : {
@@ -3109,6 +3125,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail"
+          }
+        }
+      }
+    },
+    "assistant.evidence.net" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "netto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "net"
           }
         }
       }
@@ -41161,22 +41193,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Middle {1} €"
-          }
-        }
-      }
-    },
-    "shell.assistantCard.estimateRange" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} – {2} € netto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} – {2} € net"
           }
         }
       }

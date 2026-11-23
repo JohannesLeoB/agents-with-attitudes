@@ -116,15 +116,18 @@ struct EvidenceCard: View {
         }
     }
 
+    private func euros(_ value: Double) -> String {
+        appearance.format("assistant.evidence.euros", Format.amount(value, digits: 0, locale: appearance.locale))
+    }
+
     @ViewBuilder
     private var estimate: some View {
         ForEach(Array(evidence.ranges.enumerated()), id: \.offset) { _, range in
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 appearance.text("assistant.evidence.range")
                     .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                Text(verbatim: appearance.format("shell.assistantCard.estimateRange", Format.amount(range.low, digits: 0, locale: appearance.locale), Format.amount(range.high, digits: 0, locale: appearance.locale)))
-                    .typeStyle(Tokens.TextStyle.title)
-                    .foregroundStyle(appearance.color(\.ink))
+                PriceBand(from: Text(verbatim: euros(range.low)), note: appearance.text("assistant.evidence.net"), to: Text(verbatim: euros(range.high)),
+                          start: 0, share: 1)
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
         }
