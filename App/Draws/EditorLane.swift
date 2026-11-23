@@ -18,10 +18,10 @@ struct EditorLane: View {
     private var shelved: Bool { draws.editor == .configurator || draws.editor == .plan || draws.editor == .draw }
 
     var body: some View {
-        let name = appearance.string(draws.editor.key)
+        let name = appearance.string(draws.editor.laneKey)
         VStack(spacing: 0) {
             LaneHead(scrolled: scrolled, search: shelved ? search : nil, fold: LaneFold(desk: desk, lane: .leading, name: name)) {
-                HeaderTitle(text: Text(verbatim: name), help: appearance.text(draws.editor.subtitleKey))
+                HeaderTitle(text: Text(verbatim: name))
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {

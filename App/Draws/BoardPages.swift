@@ -11,7 +11,6 @@ struct BoardPages: View {
     let draws: DrawsState
 
     var body: some View {
-        SectionHead(text: appearance.text("draws.board.pages"))
         LaneRow(glyph: .doc, label: appearance.text("draws.board.cover"), selected: draws.editingMaster == nil && draws.boardPage == nil) {
             draws.editingMaster = nil
             draws.boardPage = nil

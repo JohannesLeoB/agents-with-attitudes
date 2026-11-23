@@ -14025,22 +14025,6 @@
         }
       }
     },
-    "draws.board.pages" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seiten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pages"
-          }
-        }
-      }
-    },
     "draws.board.picture" : {
       "localizations" : {
         "de" : {
@@ -16361,6 +16345,118 @@
         }
       }
     },
+    "draws.lane.board" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages"
+          }
+        }
+      }
+    },
+    "draws.lane.compare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stände"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "States"
+          }
+        }
+      }
+    },
+    "draws.lane.configurator" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinets"
+          }
+        }
+      }
+    },
+    "draws.lane.draw" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbole"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbols"
+          }
+        }
+      }
+    },
+    "draws.lane.files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        }
+      }
+    },
+    "draws.lane.plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinets"
+          }
+        }
+      }
+    },
+    "draws.lane.render" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufträge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jobs"
+          }
+        }
+      }
+    },
     "draws.layer.compare.findings" : {
       "localizations" : {
         "de" : {
@@ -16581,6 +16677,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colour of this state"
+          }
+        }
+      }
+    },
+    "draws.layer.ink.reset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
           }
         }
       }
@@ -18150,13 +18262,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stände im Ordner"
+            "value" : "Im selben Ordner"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "States in the folder"
+            "value" : "In the same folder"
           }
         }
       }
@@ -19726,13 +19838,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klick setzt den Anfang, jeder weitere Klick eine Zeile; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab."
+            "value" : "Klick setzt den Anfang, jeder weitere Klick eine Linie; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click sets the start, each further click a wall; type a length and Return places it exactly. Esc ends the run. V select, L line, M dimension, K scale."
+            "value" : "Click sets the start, each further click a line; type a length and Return places it exactly. Esc ends the run. V select, L line, M dimension, K scale."
           }
         }
       }
@@ -20046,13 +20158,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeile"
+            "value" : "Linie"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wall"
+            "value" : "Line"
           }
         }
       }
@@ -20678,13 +20790,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planzeichen suchen"
+            "value" : "Symbole suchen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search plan symbols"
+            "value" : "Search symbols"
           }
         }
       }

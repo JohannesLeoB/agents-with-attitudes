@@ -934,8 +934,8 @@
    "en": "No cabinet matches the search"
   },
   "draws.symbols.search": {
-   "de": "Planzeichen suchen",
-   "en": "Search plan symbols"
+   "de": "Symbole suchen",
+   "en": "Search symbols"
   },
   "draws.symbols.search.prompt": {
    "de": "Name oder Gruppe",
@@ -1230,8 +1230,8 @@
    "en": "Part “{1}” is too large"
   },
   "draws.sketch.hint": {
-   "de": "Klick setzt den Anfang, jeder weitere Klick eine Zeile; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab.",
-   "en": "Click sets the start, each further click a wall; type a length and Return places it exactly. Esc ends the run. V select, L line, M dimension, K scale."
+   "de": "Klick setzt den Anfang, jeder weitere Klick eine Linie; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab.",
+   "en": "Click sets the start, each further click a line; type a length and Return places it exactly. Esc ends the run. V select, L line, M dimension, K scale."
   },
   "draws.sketch.length": {
    "de": "{1} mm",
@@ -1489,10 +1489,6 @@
    "de": "Druckvorschau",
    "en": "Print preview"
   },
-  "draws.board.pages": {
-   "de": "Seiten",
-   "en": "Pages"
-  },
   "draws.board.cover": {
    "de": "Titelblatt",
    "en": "Title page"
@@ -1625,6 +1621,34 @@
    "de": "Planvergleich",
    "en": "Plan comparison"
   },
+  "draws.lane.draw": {
+   "de": "Symbole",
+   "en": "Symbols"
+  },
+  "draws.lane.configurator": {
+   "de": "Schränke",
+   "en": "Cabinets"
+  },
+  "draws.lane.plan": {
+   "de": "Schränke",
+   "en": "Cabinets"
+  },
+  "draws.lane.compare": {
+   "de": "Stände",
+   "en": "States"
+  },
+  "draws.lane.board": {
+   "de": "Seiten",
+   "en": "Pages"
+  },
+  "draws.lane.render": {
+   "de": "Aufträge",
+   "en": "Jobs"
+  },
+  "draws.lane.files": {
+   "de": "Dateien",
+   "en": "Files"
+  },
   "draws.editor.sub.compare": {
    "de": "Zwei Stände übereinander",
    "en": "Two states on each other"
@@ -1686,8 +1710,8 @@
    "en": "{1} %"
   },
   "draws.overlay.states": {
-   "de": "Stände im Ordner",
-   "en": "States in the folder"
+   "de": "Im selben Ordner",
+   "en": "In the same folder"
   },
   "draws.overlay.states.none": {
    "de": "Sind zwei Pläne aufgelegt, stehen hier alle Zeichnungen aus ihrem Ordner. Ein Klick legt eine als neueren Stand auf.",
@@ -1720,6 +1744,10 @@
   "draws.layer.shown": {
    "de": "sichtbar",
    "en": "shown"
+  },
+  "draws.layer.ink.reset": {
+   "de": "Standard",
+   "en": "Default"
   },
   "draws.layer.ink": {
    "de": "Farbe dieses Stands",
@@ -1870,8 +1898,8 @@
    "en": "View · scale ≈ 1:{1} · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers"
   },
   "draws.sketch.wall": {
-   "de": "Zeile",
-   "en": "Wall"
+   "de": "Linie",
+   "en": "Line"
   },
   "draws.sketch.dimension": {
    "de": "Maß",

@@ -28,6 +28,19 @@ extension CompareInks {
             })
     }
 
+    /// Whether the user picked an own ink for the layer of this tone; nil for layers without one.
+    static func own(_ tone: LayerTone, _ draws: DrawsState) -> Bool? {
+        switch tone {
+        case .older: draws.compareInks.older != nil
+        case .newer: draws.compareInks.newer != nil
+        default: nil
+        }
+    }
+
+    static func reset(_ tone: LayerTone, _ draws: DrawsState) {
+        if tone == .older { draws.compareInks.older = nil } else if tone == .newer { draws.compareInks.newer = nil }
+    }
+
     static func color(_ value: ColorValue) -> Color {
         Color(red: value.red, green: value.green, blue: value.blue)
     }

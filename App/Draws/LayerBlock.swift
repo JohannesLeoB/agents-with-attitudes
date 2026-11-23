@@ -19,6 +19,12 @@ struct LayerBlock: View {
                 let dot = Text(verbatim: "●").foregroundStyle(DrawsIcon.tone(layer.tone, appearance))
                 FieldRow(label: ink == nil ? Text("\(dot) \(appearance.string(layer.key))") : appearance.text(layer.key), line: index < layers.count - 1) {
                     HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                        if ink != nil, let own = CompareInks.own(layer.tone, draws), own {
+                            TextButton(label: appearance.text("draws.layer.ink.reset"), size: .compact, pressed: false) {
+                                CompareInks.reset(layer.tone, draws)
+                            }
+                            .fixedSize()
+                        }
                         if let ink {
                             ColorPicker(selection: ink, supportsOpacity: false) { appearance.text("draws.layer.ink") }
                                 .labelsHidden()

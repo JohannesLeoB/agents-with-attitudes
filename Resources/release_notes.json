@@ -1,5 +1,37 @@
 [
  {
+  "build": 1081,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Standardfarbe im Planvergleich",
+    "text": "Hat ein Stand eine eigene Farbe, steht daneben „Standard“; ein Klick holt Orange oder Petrol zurück.",
+    "where": "Draws › Planvergleich › Ebenen"
+   }
+  ]
+ },
+ {
+  "build": 1080,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Linke Bahn sagt, was drin ist",
+    "text": "Der Kopf links heißt jetzt Symbole, Schränke, Seiten, Stände oder Dateien statt noch einmal den Editornamen. Doppelte Überschriften darunter sind weg.",
+    "where": "Draws › linke Bahn"
+   },
+   {
+    "title": "Linie statt Zeile im Zeichnen",
+    "text": "Was im Zeichnen entsteht, heißt Linie, im Werkzeug wie in der Auswahl und im Hinweis. „Zeile“ bleibt dem Konfigurator.",
+    "where": "Draws › Zeichnen"
+   },
+   {
+    "title": "Push ohne Prüf-Hook",
+    "text": "Der Hook, der vor dem Hochladen gelöschte Prüfungen aufrief, ist entfernt.",
+    "where": "Repo"
+   }
+  ]
+ },
+ {
   "build": 1079,
   "date": "2026-11-23",
   "items": [
