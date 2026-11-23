@@ -118,10 +118,7 @@ struct CanvasLane: View {
                 }
                 LaneRow(glyph: .folder, label: appearance.text("draws.project.folder"), selected: false) { chooseFolder() }
                 if projects.isEmpty || draws.unknownFolder {
-                    Text(verbatim: appearance.string(draws.unknownFolder ? "draws.project.folder.unknown" : "draws.project.search.none"))
-                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(Raster.listInset)
+                    BlockNote(text: appearance.text(draws.unknownFolder ? "draws.project.folder.unknown" : "draws.project.search.none"), inList: true)
                 }
             }
             .padding(Raster.listInset)

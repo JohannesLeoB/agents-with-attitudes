@@ -18,10 +18,7 @@ struct SymbolLibrary: View {
         let found = words.isEmpty ? setup.symbols : setup.symbols.filter { $0.name.localizedStandardContains(words) || $0.group.localizedStandardContains(words) }
         let chosen = draws.tool == .symbol ? draws.symbol ?? setup.symbols.first?.id : nil
         if found.isEmpty {
-            Text(verbatim: appearance.string(words.isEmpty ? "draws.library.empty" : "draws.library.none"))
-                .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Raster.rowInset)
+            BlockNote(text: appearance.text(words.isEmpty ? "draws.library.empty" : "draws.library.none"), inList: true)
         }
         ForEach(setup.groups, id: \.self) { group in
             let members = found.filter { $0.group == group }

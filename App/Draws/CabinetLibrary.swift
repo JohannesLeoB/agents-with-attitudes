@@ -36,10 +36,7 @@ struct CabinetLibrary: View {
     var body: some View {
         let cabinets = found
         if cabinets.isEmpty {
-            Text(verbatim: appearance.string(query.isEmpty ? "draws.library.empty" : "draws.library.none"))
-                .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Raster.rowInset)
+            BlockNote(text: appearance.text(query.isEmpty ? "draws.library.empty" : "draws.library.none"), inList: true)
         }
         Color.clear.frame(height: 0)
             .alert(appearance.text("draws.own.rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {

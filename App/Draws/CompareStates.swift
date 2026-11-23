@@ -26,7 +26,7 @@ struct CompareStates: View {
                     }
                 }
             } else {
-                BlockNote(text: appearance.text("draws.overlay.states.none"))
+                BlockNote(text: appearance.text("draws.overlay.states.none"), inList: true)
             }
         }
         .task(id: draws.overlay?.older.deletingLastPathComponent().path) {
