@@ -1,5 +1,16 @@
 [
  {
+  "build": 1072,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Stash: Artikel rechts geordnet",
+    "text": "Der Name steht nicht mehr dreimal. Ansicht, Status, Korb, Bearbeiten und Löschen stehen in einer Zeile oben in der Karte. Herkunft und weitere Felder sind zugeklappt; Konfidenz und Quellfoto stehen bei der Herkunft.",
+    "where": "Stash"
+   }
+  ]
+ },
+ {
   "build": 1071,
   "date": "2026-11-23",
   "items": [

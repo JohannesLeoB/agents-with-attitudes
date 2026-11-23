@@ -47717,6 +47717,22 @@
         }
       }
     },
+    "stash.item.lane" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Article"
+          }
+        }
+      }
+    },
     "stash.item.less" : {
       "localizations" : {
         "de" : {

@@ -8,6 +8,10 @@ struct MasterTab: View {
     @Environment(\.appearance) private var appearance
     @Environment(StashState.self) private var app
     @Bindable var item: Item
+    @State private var opened: Set<String> = []
+
+    /// Sections that only matter now and then start closed.
+    private static let folded: Set<String> = ["stash.fact.group.extra", "stash.fact.group.origin"]
 
     private var source: String? { app.link.map { Format.join([$0.kindTitle(appearance), $0.tableName]) } }
 
@@ -24,8 +28,15 @@ struct MasterTab: View {
     var body: some View {
         let origins = OriginEngine.origins(of: item, mapping: app.profile, source: shownSource)
         ForEach(sections(origins)) { section in
-            BlockHead(text: appearance.text(section.key))
-            ForEach(section.lines) { FieldLineRow(line: $0) }
+            if Self.folded.contains(section.key) {
+                FoldSection(text: appearance.text(section.key), detail: Text(verbatim: Format.number(section.lines.count)), open: opened.contains(section.key),
+                            toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { opened.formSymmetricDifference([section.key]) } }) {
+                    ForEach(section.lines) { FieldLineRow(line: $0) }
+                }
+            } else {
+                BlockHead(text: appearance.text(section.key))
+                ForEach(section.lines) { FieldLineRow(line: $0) }
+            }
         }
         if !item.tagList.isEmpty {
             BlockHead(text: appearance.text("stash.fact.group.tags"))
@@ -57,21 +68,20 @@ struct MasterTab: View {
                 fact("stash.fact.makerNumber", item.manufacturerNumber, origin(.makerNumber, in: origins)),
                 fact("stash.fact.barcode", item.ean, origin(.barcode, in: origins)),
                 fact("stash.fact.condition", item.condition, origin(.condition, in: origins)),
-                fact("stash.fact.confidence", item.confidence, origin(.confidence, in: origins)),
-                fact("stash.fact.photoSource", item.photoSource, origin(.photoSource, in: origins)),
             ]),
             FieldSection(key: "stash.fact.group.extra", lines: item.extraFields.sorted { $0.key < $1.key }.map { key, value in
                 line(Text(verbatim: key), id: key, value, origins[key])
             }),
         ]
-        if let stamp = OriginEngine.decode(item.originJSON) {
-            sections.append(FieldSection(key: "stash.fact.group.origin", lines: [
-                fact("stash.fact.source", source ?? appearance.say(OriginEngine.title(stamp.src)), nil),
-                fact("stash.fact.record", stamp.rec ?? "", nil),
-                fact("stash.fact.synced", OriginEngine.date(stamp.at).map(SyncStatus.clock) ?? "", nil),
-                fact("stash.fact.changed", changedText(origins), nil),
-            ]))
-        }
+        let stamp = OriginEngine.decode(item.originJSON)
+        sections.append(FieldSection(key: "stash.fact.group.origin", lines: [
+            fact("stash.fact.source", stamp.map { source ?? appearance.say(OriginEngine.title($0.src)) } ?? "", nil),
+            fact("stash.fact.record", stamp?.rec ?? "", nil),
+            fact("stash.fact.synced", stamp.flatMap { OriginEngine.date($0.at) }.map(SyncStatus.clock) ?? "", nil),
+            fact("stash.fact.changed", changedText(origins), nil),
+            fact("stash.fact.confidence", item.confidence, origin(.confidence, in: origins)),
+            fact("stash.fact.photoSource", item.photoSource, origin(.photoSource, in: origins)),
+        ]))
         return sections.map { FieldSection(key: $0.key, lines: $0.lines.filter { !DatasetShape.blank($0.value) }) }.filter { !$0.lines.isEmpty }
     }
 

@@ -2912,6 +2912,10 @@
   "stash.unit.m": {
    "de": "m",
    "en": "m"
+  },
+  "stash.item.lane": {
+   "de": "Artikel",
+   "en": "Article"
   }
  }
 }
