@@ -34,9 +34,7 @@ extension DrawsState {
 
     /// Reads the company's masters, if any were edited.
     public func loadMasters() {
-        guard let url = mastersURL,
-              let data = try? Data(contentsOf: url),
-              let masters = try? JSONDecoder().decode([Master].self, from: data), !masters.isEmpty else { return }
+        guard let masters = readKept([Master].self, at: mastersURL, shared: templatesFolder() != nil), !masters.isEmpty else { return }
         ownMasters = masters
     }
 
@@ -82,15 +80,8 @@ extension DrawsState {
     }
 
     private func storeMasters() {
-        guard let url = mastersURL else { return }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        guard let data = try? encoder.encode(boardSetup.masters) else { return }
-        do {
-            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: url, options: .atomic)
-        } catch {
-            failure = .plan("draws.failure.masters")
-        }
+        writeKept(boardSetup.masters, to: mastersURL, encoder: encoder, failing: "draws.failure.masters")
     }
 }

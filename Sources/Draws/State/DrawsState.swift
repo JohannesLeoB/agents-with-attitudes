@@ -80,8 +80,10 @@ public final class DrawsState {
     /// Cabinets and materials the user added, and the file they are kept in.
     public internal(set) var own = OwnLibrary()
     @ObservationIgnored public var ownFile: URL? {
-        didSet { own = ownFile.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(OwnLibrary.self, from: $0) } ?? OwnLibrary() }
+        didSet { own = readKept(OwnLibrary.self, at: ownFile) ?? OwnLibrary() }
     }
+    /// Kept files that could not be read nor set aside; they are never written over.
+    @ObservationIgnored var blockedFiles: Set<URL> = []
     @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -240,7 +242,7 @@ public final class DrawsState {
         underlaid = nil
         guard let project, let port = port() else {
             if draftName.isEmpty { draftName = listWorks().first?.id ?? "" }
-            let kept = draftFile.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([Variant].self, from: $0) } ?? []
+            let kept = readKept([Variant].self, at: draftFile) ?? []
             variants = kept.isEmpty ? [Variant(letter: VariantEngine.nextLetter(taken: []))] : VariantEngine.sorted(kept)
             currentID = startVariant()
             picture()
@@ -503,6 +505,7 @@ public final class DrawsState {
     private func keepDraft() {
         if draftName.isEmpty { draftName = freshWorkName() }
         guard let draftFile, let data = try? JSONEncoder().encode(variants) else { return }
+        guard !blockedFiles.contains(draftFile.standardizedFileURL) else { return failure = .plan(Self.unkeptKey) }
         let previous = writing[""]
         writing[""] = Task { [weak self] in
             await previous?.value
@@ -515,7 +518,7 @@ public final class DrawsState {
                     return false
                 }
             }.value
-            if written { self?.works = self?.listWorks() ?? [] } else { self?.failure = .variantUnwritable }
+            if written { self?.works = self?.listWorks() ?? [] } else { self?.failure = .plan(DrawsState.unkeptKey) }
         }
     }
 

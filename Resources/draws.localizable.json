@@ -1373,6 +1373,30 @@
    "de": "Seite",
    "en": "Page"
   },
+  "draws.failure.setAside": {
+   "de": "Eine Datei war nicht lesbar. Sie liegt unverändert daneben (Endung .unreadable), hier geht es leer weiter.",
+   "en": "A file could not be read. It stays unchanged next to it (ending .unreadable); work continues empty here."
+  },
+  "draws.failure.blocked": {
+   "de": "Eine Datei war nicht lesbar. Sie bleibt unverändert, Änderungen daran werden nicht gespeichert.",
+   "en": "A file could not be read. It stays unchanged; changes to it are not saved."
+  },
+  "draws.failure.unkept": {
+   "de": "Arbeit konnte nicht gespeichert werden",
+   "en": "Work could not be saved"
+  },
+  "draws.failure.own": {
+   "de": "Eigene Schränke und Materialien konnten nicht gespeichert werden",
+   "en": "Own cabinets and materials could not be saved"
+  },
+  "draws.failure.renamed": {
+   "de": "Arbeit konnte nicht umbenannt werden",
+   "en": "Work could not be renamed"
+  },
+  "draws.failure.trashed": {
+   "de": "Arbeit konnte nicht in den Papierkorb gelegt werden",
+   "en": "Work could not be moved to the trash"
+  },
   "draws.failure.masters": {
    "de": "Musterseiten konnten nicht im Vorlagen-Ordner gespeichert werden",
    "en": "Masters could not be saved in the templates folder"

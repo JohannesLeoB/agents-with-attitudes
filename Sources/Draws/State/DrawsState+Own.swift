@@ -36,8 +36,7 @@ extension DrawsState {
         } else {
             own.cabinets.append(saved)
         }
-        storeOwn()
-        return true
+        return storeOwn()
     }
 
     public func renameOwn(_ cabinet: LibraryCabinet, to name: String) {
@@ -77,10 +76,9 @@ extension DrawsState {
     /// Materials to choose from: the setup's, then the user's own.
     public var materials: [MaterialOption] { setup.materials + own.materials }
 
-    func storeOwn() {
-        guard let ownFile, let data = try? JSONEncoder().encode(own) else { return }
-        try? FileManager.default.createDirectory(at: ownFile.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: ownFile, options: .atomic)
+    @discardableResult
+    func storeOwn() -> Bool {
+        writeKept(own, to: ownFile, failing: "draws.failure.own")
     }
 
     static func mount(_ kind: CabinetKind) -> CabinetMount {

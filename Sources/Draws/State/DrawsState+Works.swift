@@ -46,7 +46,11 @@ extension DrawsState {
         guard let draftFolder, !clean.isEmpty, clean != id, !works.contains(where: { $0.id == clean }) else { return }
         let from = draftFolder.appending(path: id + "." + Self.workExtension)
         let to = draftFolder.appending(path: clean + "." + Self.workExtension)
-        guard (try? FileManager.default.moveItem(at: from, to: to)) != nil else { return }
+        do {
+            try FileManager.default.moveItem(at: from, to: to)
+        } catch {
+            return failure = .plan("draws.failure.renamed")
+        }
         if draftName == id { draftName = clean }
         refreshWorks()
     }
@@ -54,7 +58,11 @@ extension DrawsState {
     /// Moves a work to the trash, from where it can be put back.
     public func trashWork(_ id: String) {
         guard let draftFolder else { return }
-        try? FileManager.default.trashItem(at: draftFolder.appending(path: id + "." + Self.workExtension), resultingItemURL: nil)
+        do {
+            try FileManager.default.trashItem(at: draftFolder.appending(path: id + "." + Self.workExtension), resultingItemURL: nil)
+        } catch {
+            return failure = .plan("draws.failure.trashed")
+        }
         if draftName == id {
             draftName = ""
             if projectID == nil { load() }
@@ -81,9 +89,7 @@ extension DrawsState {
     }
 
     private func keepWorkNow() {
-        guard let draftFile, let data = try? JSONEncoder().encode(variants) else { return }
-        try? FileManager.default.createDirectory(at: draftFile.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: draftFile, options: .atomic)
+        writeKept(variants, to: draftFile, failing: Self.unkeptKey)
         refreshWorks()
     }
 }

@@ -15105,6 +15105,22 @@
         }
       }
     },
+    "draws.failure.blocked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Datei war nicht lesbar. Sie bleibt unverändert, Änderungen daran werden nicht gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file could not be read. It stays unchanged; changes to it are not saved."
+          }
+        }
+      }
+    },
     "draws.failure.boardUnrendered" : {
       "localizations" : {
         "de" : {
@@ -15133,6 +15149,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masters could not be saved in the templates folder"
+          }
+        }
+      }
+    },
+    "draws.failure.own" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Schränke und Materialien konnten nicht gespeichert werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own cabinets and materials could not be saved"
+          }
+        }
+      }
+    },
+    "draws.failure.renamed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeit konnte nicht umbenannt werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work could not be renamed"
+          }
+        }
+      }
+    },
+    "draws.failure.setAside" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Datei war nicht lesbar. Sie liegt unverändert daneben (Endung .unreadable), hier geht es leer weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file could not be read. It stays unchanged next to it (ending .unreadable); work continues empty here."
+          }
+        }
+      }
+    },
+    "draws.failure.trashed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeit konnte nicht in den Papierkorb gelegt werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work could not be moved to the trash"
+          }
+        }
+      }
+    },
+    "draws.failure.unkept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeit konnte nicht gespeichert werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work could not be saved"
           }
         }
       }
