@@ -12,6 +12,7 @@ struct SegmentPanel: View {
     @State private var unitsOpen = false
     @State private var packOpen = false
     @State private var fitAnchor = AnchorBox()
+    @State private var moreOpen = false
 
     var body: some View {
         if let segment = draws.selected {
@@ -46,8 +47,11 @@ struct SegmentPanel: View {
                         .fixedSize()
                 }
             }
-            pieces
-            packValues(kind: kind, box: box)
+            FoldSection(text: appearance.text("draws.inspector.more"), open: moreOpen, inset: Raster.listInset,
+                        toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { moreOpen.toggle() } }) {
+                pieces
+                packValues(kind: kind, box: box)
+            }
             if draws.editor == .configurator { KeepCabinet(draws: draws) }
             }
             compartments

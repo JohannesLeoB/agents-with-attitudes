@@ -94,9 +94,6 @@ struct InspectorLane: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ToolBlock(draws: draws, surfaces: surfaces)
-                    if draws.editor == .configurator || draws.editor == .plan {
-                        stage
-                    }
                     LayerBlock(draws: draws)
                     switch draws.editor {
                     case .configurator:
@@ -153,14 +150,6 @@ struct InspectorLane: View {
             }
         }
         .padding(.bottom, Raster.contentTop)
-    }
-
-    private var stage: some View {
-        @Bindable var draws = draws
-        return FieldRow(label: appearance.text("draws.stage")) {
-            SegmentedControl(options: Stage.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) }, selection: $draws.stage)
-                .fixedSize()
-        }
     }
 
     private var zoneChoice: some View {

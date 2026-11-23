@@ -20,6 +20,9 @@ struct OutputBlock: View {
     var body: some View {
         if let entries {
             BlockHead(key: "draws.compile")
+            if draws.editor == .configurator || draws.editor == .plan {
+                stage
+            }
             FieldRow(label: answered ? appearance.text("draws.compile.done") : Text(verbatim: offered), line: false) {
                 ChoiceButton(label: appearance.text("draws.compile.choose"), entries: entries, anchor: anchor)
             }
@@ -27,6 +30,15 @@ struct OutputBlock: View {
             .sheet(unwrapping: $preview) { shown in
                 PrintPreview(url: shown.url, close: { preview = nil }, output: shown.output)
             }
+        }
+    }
+
+    /// The stage printed in the plan head, set where the plan goes out.
+    private var stage: some View {
+        @Bindable var draws = draws
+        return FieldRow(label: appearance.text("draws.stage")) {
+            SegmentedControl(options: Stage.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) }, selection: $draws.stage)
+                .fixedSize()
         }
     }
 

@@ -1729,6 +1729,10 @@
    "de": "sichtbar",
    "en": "shown"
   },
+  "draws.inspector.more": {
+   "de": "Mehr zum Schrank",
+   "en": "More about the cabinet"
+  },
   "draws.sections": {
    "de": "Blöcke",
    "en": "Blocks"
