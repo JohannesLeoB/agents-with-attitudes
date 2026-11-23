@@ -27,6 +27,8 @@ public final class SettingsState {
     public private(set) var drawsPlace: Data?
     /// The inks of the plan comparison, as the area encodes them.
     public private(set) var drawsInks: Data?
+    /// Which lane sections the user folded or hid, as the shell encodes them.
+    public private(set) var laneSections: Data?
     public private(set) var drawsTemplates = ""
     public private(set) var privacy = PrivacyChoices()
     public private(set) var templates: [TemplateFile] = []
@@ -87,6 +89,7 @@ public final class SettingsState {
         drawsRecent = SettingEngine.decoded(stored[SettingsKey.drawsRecent], as: [String].self) ?? []
         drawsPlace = SettingEngine.decoded(stored[SettingsKey.drawsPlace], as: Data.self)
         drawsInks = SettingEngine.decoded(stored[SettingsKey.drawsInks], as: Data.self)
+        laneSections = SettingEngine.decoded(stored[SettingsKey.laneSections], as: Data.self)
         drawsTemplates = text(SettingsKey.drawsTemplates) ?? ""
         privacy = PrivacyChoices(
             loadImages: flag(SettingsKey.loadImages) ?? false,
@@ -187,6 +190,12 @@ public final class SettingsState {
         guard data != drawsInks else { return }
         drawsInks = data
         save(SettingsKey.drawsInks, data)
+    }
+
+    public func keepLaneSections(_ data: Data) {
+        guard data != laneSections else { return }
+        laneSections = data
+        save(SettingsKey.laneSections, data)
     }
 
     public func noteDrawsProject(_ id: String) {

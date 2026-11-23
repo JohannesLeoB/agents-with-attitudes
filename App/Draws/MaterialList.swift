@@ -11,7 +11,14 @@ struct MaterialList: View {
     @State private var newName = ""
 
     var body: some View {
-        BlockHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
+        LaneSection(id: "draws.materials", title: appearance.string("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name)) {
+            ForEach(MaterialPart.allCases) { part in
+                FieldRow(label: appearance.text(part.key)) {
+                    ChoiceButton(label: Text(verbatim: label(part)), truncation: .middle, entries: { entries(part) })
+                        .opacity(draws.material(part) == nil ? Tokens.Opacity.settled : 1)
+                }
+            }
+        }
             .alert(appearance.text("draws.material.add"), isPresented: Binding(get: { adding != nil }, set: { if !$0 { adding = nil } })) {
                 TextField(appearance.string("draws.own.name"), text: $newName)
                 Button(appearance.string("draws.material.add.done")) {
@@ -20,12 +27,6 @@ struct MaterialList: View {
                 }
                 Button(appearance.string("draws.own.cancel"), role: .cancel) { adding = nil }
             }
-        ForEach(MaterialPart.allCases) { part in
-            FieldRow(label: appearance.text(part.key)) {
-                ChoiceButton(label: Text(verbatim: label(part)), truncation: .middle, entries: { entries(part) })
-                    .opacity(draws.material(part) == nil ? Tokens.Opacity.settled : 1)
-            }
-        }
     }
 
     private func label(_ part: MaterialPart) -> String {

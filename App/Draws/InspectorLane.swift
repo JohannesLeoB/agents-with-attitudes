@@ -8,18 +8,20 @@ import SwiftUI
 struct InspectorLane: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    let sections: LaneSections
     let desk: DeskState
     let surfaces: DrawsSurfaces
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
-    @State private var fitAnchor = AnchorBox()
     @State private var variantAnchor = AnchorBox()
     @State private var scrolled = false
-    @State private var cabinetsOpen = false
+    @State private var listed: [LaneSectionEntry] = []
+    @State private var sectionsAnchor = AnchorBox()
 
     var body: some View {
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: .trailing, name: appearance.string("area.draws.lane.trailing"))) {
+            LaneHead(scrolled: scrolled, view: listed.isEmpty ? nil : sectionsTool,
+                     fold: LaneFold(desk: desk, lane: .trailing, name: appearance.string("area.draws.lane.trailing"))) {
                 EmptyView()
             }
             if let variant = draws.current {
@@ -28,15 +30,25 @@ struct InspectorLane: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .environment(\.laneSections, sections)
+        .onChange(of: draws.editor, initial: true) { _, editor in sections.scope = "draws." + editor.rawValue }
     }
 
-    private var fitChoice: some View {
-        FieldRow(label: appearance.text("draws.fit.add")) {
-            ChoiceButton(label: appearance.text("draws.fit.choose"), entries: {
-                CompartmentKind.allCases.map { kind in
-                    .row(MenuItem(id: kind.id, label: appearance.text(kind.key + ".name")) { draws.addCompartment(kind) })
-                }
-            }, anchor: fitAnchor)
+    /// The head's choice of which blocks the lane shows; Ausgeben stays as the card's foot.
+    private var sectionsTool: HeadTool {
+        let hidden = listed.filter { sections.isHidden($0.id) }
+        return HeadTool(help: appearance.string("draws.sections.help"), glyph: .eye, selected: !hidden.isEmpty,
+                        label: appearance.text("draws.sections"), anchor: sectionsAnchor) {
+            var entries: [MenuEntry] = listed.map { entry in
+                .row(MenuItem(id: "section." + entry.id, label: Text(verbatim: entry.title), checked: !sections.isHidden(entry.id)) {
+                    sections.toggleHidden(entry.id)
+                })
+            }
+            if !hidden.isEmpty {
+                entries.append(.separator(id: "sections.line"))
+                entries.append(.row(MenuItem(id: "sections.all", label: appearance.text("draws.sections.all")) { sections.showAll(listed.map(\.id)) }))
+            }
+            sectionsAnchor.showMenu(entries)
         }
     }
 
@@ -95,16 +107,11 @@ struct InspectorLane: View {
                         PriceBlock(draws: draws)
                         if draws.zones.count > 1 { zoneChoice }
                         SegmentPanel(draws: draws)
-                        if draws.selected != nil {
-                            fitChoice
-                            KeepCabinet(draws: draws)
-                        }
                         MaterialList(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
                         StylePanel(draws: draws)
-                        FoldSection(text: appearance.text("draws.segments"), open: cabinetsOpen, inset: Raster.listInset,
-                                    toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { cabinetsOpen.toggle() } }) {
+                        LaneSection(id: "draws.segments", title: appearance.string("draws.segments")) {
                             if draws.zones.count > 1 { zoneChoice }
                             SegmentPanel(draws: draws)
                         }
@@ -127,16 +134,29 @@ struct InspectorLane: View {
                     case .files:
                         FilesPanel(draws: draws)
                     }
-                    OutputBlock(draws: draws, mail: mail, canMail: canMail)
-                    if let filed = draws.filedNote {
-                        FieldRow(label: appearance.text("draws.compile.filedLabel"), sub: Text(verbatim: filed), line: false) { EmptyView() }
-                    }
                 }
                 .padding(.bottom, Raster.contentTop)
+                .onPreferenceChange(LaneSectionList.self) { listed = $0 }
             }
             .scrollIndicators(.never)
             .scrollEdge($scrolled)
+            foot
         }
+    }
+
+    /// Ausgeben as the card's fixed foot, like Senden in Mail: always in reach, whatever the blocks above show.
+    @ViewBuilder
+    private var foot: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle()
+                .fill(appearance.color(\.line))
+                .frame(height: CGFloat(Tokens.Size.hairline))
+            OutputBlock(draws: draws, mail: mail, canMail: canMail)
+            if let filed = draws.filedNote {
+                FieldRow(label: appearance.text("draws.compile.filedLabel"), sub: Text(verbatim: filed), line: false) { EmptyView() }
+            }
+        }
+        .padding(.bottom, Raster.contentTop)
     }
 
     private var stage: some View {
@@ -171,7 +191,7 @@ struct InspectorLane: View {
 }
 
 /// Keeps the chosen cabinet with all its settings as an own library cabinet under a name.
-private struct KeepCabinet: View {
+struct KeepCabinet: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     @State private var name = ""

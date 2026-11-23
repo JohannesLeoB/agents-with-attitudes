@@ -480,13 +480,14 @@ struct OverlayPanel: View {
     var body: some View {
         if let overlay = draws.overlay {
             VStack(alignment: .leading, spacing: 0) {
-                BlockHead(key: "draws.overlay.title", detail: overlay.comparing ? appearance.text("draws.overlay.comparing") : nil,
-                          help: appearance.text("draws.overlay.hint"))
+                LaneSection(id: "draws.overlay.title", title: appearance.string("draws.overlay.title"),
+                            detail: overlay.comparing ? appearance.text("draws.overlay.comparing") : nil, help: appearance.text("draws.overlay.hint")) {
                 file("draws.overlay.base", overlay.older)
                 file("draws.overlay.against", overlay.newer)
                 FieldRow(label: Text(verbatim: appearance.format("draws.overlay.laid", Format.amount(overlay.scale, digits: 3, locale: Format.locale(of: .main)),
                                                                  Format.amount(overlay.degrees, digits: 1, locale: Format.locale(of: .main))))) {
                     TextButton(label: appearance.text("draws.overlay.align"), size: .compact) { draws.layOverlay { $0.settle() } }
+                }
                 }
                 if let comparison = overlay.comparison {
                     if comparison.pairs.count > 1 { pairs(comparison, chosen: overlay.pair) }
@@ -503,8 +504,7 @@ struct OverlayPanel: View {
     }
 
     private func pairs(_ comparison: PlanComparison, chosen: Int) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.overlay.pages")
+        LaneSection(id: "draws.overlay.pages", title: appearance.string("draws.overlay.pages")) {
             ForEach(Array(comparison.pairs.enumerated()), id: \.offset) { index, pair in
                 LaneRow(glyph: .doc, label: Text(verbatim: appearance.format("draws.overlay.pair", String(pair.olderPage),
                                                                              pair.newerPage.map(String.init) ?? "–")),
@@ -522,8 +522,7 @@ struct OverlayPanel: View {
             + PlanChange.allCases.map { change in
                 SegmentOption(id: change, label: Text(verbatim: appearance.format(change.key, String(all.filter { $0.change == change }.count))))
             }
-        return VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.overlay.findings")
+        return LaneSection(id: "draws.overlay.findings", title: appearance.string("draws.overlay.findings")) {
             FieldRow(label: appearance.text("draws.overlay.filter")) {
                 SegmentedControl(options: options, selection: Binding(get: { draws.overlay?.filter }, set: { draws.overlay?.filter = $0 }))
                     .fixedSize()

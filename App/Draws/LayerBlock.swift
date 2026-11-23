@@ -12,7 +12,7 @@ struct LayerBlock: View {
     var body: some View {
         let layers = draws.editor.layers
         if !layers.isEmpty {
-            BlockHead(key: "draws.layers")
+            LaneSection(id: "draws.layers", title: appearance.string("draws.layers")) {
             ForEach(Array(layers.enumerated()), id: \.element.id) { index, layer in
                 let hidden = draws.isHidden(layer)
                 let ink = CompareInks.binding(layer.tone, draws)
@@ -35,6 +35,7 @@ struct LayerBlock: View {
                     }
                 }
                 .opacity(hidden ? Tokens.Opacity.settled : 1)
+            }
             }
         }
     }

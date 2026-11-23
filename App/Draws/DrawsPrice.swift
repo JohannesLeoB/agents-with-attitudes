@@ -27,11 +27,12 @@ struct PriceBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let guess {
-                BlockHead(key: "draws.price")
-                PriceBand(from: Text(verbatim: euros(guess.low)), note: appearance.text("draws.price.guess"), to: Text(verbatim: euros(guess.high)),
-                          start: 0, share: 1)
-                    .padding(.horizontal, Raster.markEdge)
-                    .padding(.bottom, Raster.contentTop)
+                LaneSection(id: "draws.price", title: appearance.string("draws.price")) {
+                    PriceBand(from: Text(verbatim: euros(guess.low)), note: appearance.text("draws.price.guess"), to: Text(verbatim: euros(guess.high)),
+                              start: 0, share: 1)
+                        .padding(.horizontal, Raster.markEdge)
+                        .padding(.bottom, Raster.contentTop)
+                }
             }
         }
         .task(id: draws.current) {

@@ -681,10 +681,6 @@
    "de": "Anfrage Tischler als Mailentwurf",
    "en": "Joiner request as mail draft"
   },
-  "draws.compile.noProject": {
-   "de": "Erst ein Projekt wählen",
-   "en": "Choose a project first"
-  },
   "draws.plan.template": {
    "de": "Musterseite",
    "en": "Master page"
@@ -1740,6 +1736,18 @@
   "draws.layer.shown": {
    "de": "sichtbar",
    "en": "shown"
+  },
+  "draws.sections": {
+   "de": "Blöcke",
+   "en": "Blocks"
+  },
+  "draws.sections.help": {
+   "de": "Blöcke der rechten Bahn zeigen oder ausblenden",
+   "en": "Show or hide blocks of the right lane"
+  },
+  "draws.sections.all": {
+   "de": "Alle zeigen",
+   "en": "Show all"
   },
   "draws.layer.ink.reset": {
    "de": "Standard",

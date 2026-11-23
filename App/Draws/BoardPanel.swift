@@ -22,8 +22,7 @@ struct BoardPanel: View {
     }
 
     private func pageBlock(_ page: BoardPage) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BlockHead(text: Text(verbatim: appearance.format("draws.board.page", String(draws.pageNumber(page.id)))))
+        LaneSection(id: "draws.board.page", title: appearance.format("draws.board.page", String(draws.pageNumber(page.id)))) {
             FieldRow(label: appearance.text("draws.board.arrangement"), line: false) {
                 SegmentedControl(options: Self.columns.map { SegmentOption(id: $0, label: arrangement($0)) },
                                  selection: Binding(get: { page.columns }, set: { columns in draws.editPage(page.id) { $0.columns = columns } }))
@@ -37,8 +36,7 @@ struct BoardPanel: View {
     }
 
     private func pieceBlock(_ piece: BoardPiece, collage: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.board.picture", help: appearance.text("draws.board.picture.hint"))
+        LaneSection(id: "draws.board.picture", title: appearance.string("draws.board.picture"), help: appearance.text("draws.board.picture.hint")) {
             FieldRow(label: appearance.text("draws.board.outline")) {
                 ToggleSwitch(isOn: Binding(get: { piece.outline }, set: { on in draws.editPiece(piece.id) { $0.outline = on } }),
                              labelKey: "draws.board.outline")

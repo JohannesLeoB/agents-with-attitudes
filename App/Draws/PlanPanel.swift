@@ -11,16 +11,18 @@ struct PlanPanel: View {
 
     var body: some View {
         let sheet = draws.setup.sheet
-        BlockHead(text: appearance.text("draws.plan.template"), detail: sheet.name.isEmpty ? nil : Text(verbatim: sheet.name))
-        fact("draws.plan.format", sheet.format)
-        fact("draws.plan.scaleLabel", draws.planScale.map { PlanEngine.scaleLabel($0) } ?? draws.packs.template?.noScale ?? "")
-        fact("draws.plan.fields", Format.number(sheet.fields.count))
-        BlockHead(text: appearance.text("draws.plan.filing"))
-        if let rolePath = draws.rolePath {
-            BlockNote(text: Text(verbatim: rolePath))
-        } else {
-            BlockNotice(kind: .warning, title: appearance.text("draws.plan.noRole")) {
-                TextButton(label: appearance.text("draws.plan.noRole.fix"), size: .compact, pressed: false) { draws.openFolderScheme() }
+        LaneSection(id: "draws.plan.template", title: appearance.string("draws.plan.template"), detail: sheet.name.isEmpty ? nil : Text(verbatim: sheet.name)) {
+            fact("draws.plan.format", sheet.format)
+            fact("draws.plan.scaleLabel", draws.planScale.map { PlanEngine.scaleLabel($0) } ?? draws.packs.template?.noScale ?? "")
+            fact("draws.plan.fields", Format.number(sheet.fields.count))
+        }
+        LaneSection(id: "draws.plan.filing", title: appearance.string("draws.plan.filing")) {
+            if let rolePath = draws.rolePath {
+                BlockNote(text: Text(verbatim: rolePath))
+            } else {
+                BlockNotice(kind: .warning, title: appearance.text("draws.plan.noRole")) {
+                    TextButton(label: appearance.text("draws.plan.noRole.fix"), size: .compact, pressed: false) { draws.openFolderScheme() }
+                }
             }
         }
     }
@@ -43,9 +45,8 @@ struct ComparePanel: View {
         compare
     }
 
-    @ViewBuilder
     private var compare: some View {
-        BlockHead(text: appearance.text("draws.compare"))
+        LaneSection(id: "draws.compare", title: appearance.string("draws.compare")) {
         if let other = draws.compared, let current = draws.current {
             FieldRow(label: appearance.text("draws.compare.with")) {
                 ChoiceButton(label: Text(verbatim: appearance.format("draws.compare.pair", other.letter, current.letter)), entries: {
@@ -68,6 +69,7 @@ struct ComparePanel: View {
             }
         } else {
             BlockNote(text: appearance.text("draws.compare.none"))
+        }
         }
     }
 }

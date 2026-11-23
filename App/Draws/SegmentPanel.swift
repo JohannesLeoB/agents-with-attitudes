@@ -11,6 +11,7 @@ struct SegmentPanel: View {
     @State private var partsOpen = false
     @State private var unitsOpen = false
     @State private var packOpen = false
+    @State private var fitAnchor = AnchorBox()
 
     var body: some View {
         if let segment = draws.selected {
@@ -20,7 +21,7 @@ struct SegmentPanel: View {
             let kind = draws.cabinet(at: index)?.kind ?? .base
             let box = draws.box(at: index)
             let stock = override.kind == nil ? draws.cabinet(segment) : nil
-            BlockHead(text: Text(verbatim: appearance.format("draws.inspector.segment", String(index + 1))))
+            LaneSection(id: "draws.inspector.segment", title: appearance.format("draws.inspector.segment", String(index + 1))) {
             FieldRow(label: appearance.text("draws.field.width")) {
                 ChoiceButton(label: Text(verbatim: appearance.format("draws.value.mm", Format.number(segment.width))), entries: { widths(segment) })
                 dot(.sure)
@@ -55,9 +56,11 @@ struct SegmentPanel: View {
                         .designText(\.inkTertiary)
                 }
             }
-            compartments
             pieces
             packValues(kind: kind, box: box)
+            if draws.editor == .configurator { KeepCabinet(draws: draws) }
+            }
+            compartments
         }
     }
 
@@ -183,8 +186,7 @@ struct SegmentPanel: View {
     @ViewBuilder
     private var compartments: some View {
         let fits = draws.compartments
-        if !fits.isEmpty {
-            BlockHead(text: appearance.text("draws.fits"))
+        LaneSection(id: "draws.fits", title: appearance.string("draws.fits")) {
             ForEach(Array(fits.enumerated()), id: \.offset) { position, fit in
                 FieldRow(label: Text(verbatim: DrawsText.fit(fit, appearance))) {
                     if fit.kind.counted {
@@ -199,6 +201,13 @@ struct SegmentPanel: View {
                         draws.removeCompartment(at: position)
                     }
                 }
+            }
+            FieldRow(label: appearance.text("draws.fit.add")) {
+                ChoiceButton(label: appearance.text("draws.fit.choose"), entries: {
+                    CompartmentKind.allCases.map { kind in
+                        .row(MenuItem(id: kind.id, label: appearance.text(kind.key + ".name")) { draws.addCompartment(kind) })
+                    }
+                }, anchor: fitAnchor)
             }
         }
     }

@@ -1,5 +1,26 @@
 [
  {
+  "build": 1083,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Rechte Bahn nach deinem Wunsch",
+    "text": "Jeder Block rechts klappt mit einem Klick auf seine Überschrift zu und auf; „Blöcke“ oben im Kopf blendet Blöcke aus und wieder ein. Beides merkt sich die App je Editor. Ausgeben steht fest unten wie Senden in Mail.",
+    "where": "Draws › rechte Bahn"
+   },
+   {
+    "title": "Fach ergänzen bei den Fächern",
+    "text": "„Fach ergänzen“ steht jetzt im Block Fächer, direkt unter der Liste; „Als Korpus sichern“ am Ende des Schrank-Blocks.",
+    "where": "Draws › Konfigurator"
+   },
+   {
+    "title": "Plan als PDF ohne Projekt",
+    "text": "Ohne Projekt fragt Plan als PDF, wo die Datei hin soll, statt „Erst ein Projekt wählen“ zu melden. Mit Projekt landet sie wie bisher im Projektordner.",
+    "where": "Draws › Plan › Ausgeben"
+   }
+  ]
+ },
+ {
   "build": 1082,
   "date": "2026-11-23",
   "items": [

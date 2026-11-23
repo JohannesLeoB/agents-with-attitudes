@@ -16,7 +16,7 @@ struct ToolBlock: View {
     var body: some View {
         @Bindable var draws = draws
         if hasTools {
-            BlockHead(key: "draws.tools")
+            LaneSection(id: "draws.tools", title: appearance.string("draws.tools")) {
             ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                 tools
             }
@@ -29,9 +29,10 @@ struct ToolBlock: View {
                         .fixedSize()
                 }
             }
+            }
         }
         if hasView {
-            BlockHead(key: "draws.view")
+            LaneSection(id: "draws.view", title: appearance.string("draws.view")) {
             if let overlay = draws.overlay, draws.editor == .compare {
                 FieldRow(label: appearance.text("draws.view.look")) {
                     SegmentedControl(options: SheetOverlay.Look.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
@@ -57,6 +58,7 @@ struct ToolBlock: View {
                         .help(Text(verbatim: zoom.help))
                         .background { AnchorMarker(box: zoomAnchor) }
                 }
+            }
             }
         }
     }

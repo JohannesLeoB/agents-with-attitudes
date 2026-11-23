@@ -120,8 +120,7 @@ struct OutputBlock: View {
                 preview = (url, { PlanExport.file(draws) })
             }),
             .row(MenuItem(id: "plan.pdf", label: appearance.text("draws.compile.pdf"),
-                          meta: draws.filing ? appearance.text("draws.compile.filing")
-                              : PlanExport.blocked(draws).map { appearance.text($0.key) } ?? missing) { PlanExport.file(draws) }),
+                          meta: draws.filing ? appearance.text("draws.compile.filing") : missing) { PlanExport.file(draws) }),
             .row(MenuItem(id: "plan.mail", label: appearance.text("draws.compile.mail"),
                           meta: canMail() ? missing : appearance.text("draws.mail.none")) { mailPlan() }),
         ]

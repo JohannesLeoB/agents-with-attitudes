@@ -8,6 +8,7 @@ import SwiftUI
 @MainActor
 struct DrawsPane: Pane {
     let draws: DrawsState
+    let sections: LaneSections
     let folders: FolderConnectorState
     let desk: DeskState
     let mail: (String, String, URL?) -> MailDraftResult
@@ -58,7 +59,7 @@ struct DrawsPane: Pane {
         switch lane {
         case .leading: AnyView(EditorLane(draws: draws, folders: folders, desk: desk, drag: drag))
         case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, surfaces: surfaces))
-        case .trailing: AnyView(InspectorLane(draws: draws, desk: desk, surfaces: surfaces, mail: mail, canMail: canMail))
+        case .trailing: AnyView(InspectorLane(draws: draws, sections: sections, desk: desk, surfaces: surfaces, mail: mail, canMail: canMail))
         }
     }
 }

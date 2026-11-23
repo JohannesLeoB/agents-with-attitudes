@@ -18,7 +18,7 @@ struct SketchPanel: View {
         let sketch = draws.sketch
         let setup = draws.setup.sketch
         VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.sketch.snap")
+            LaneSection(id: "draws.sketch.snap", title: appearance.string("draws.sketch.snap")) {
             FieldRow(label: appearance.text("draws.sketch.snap.ends")) {
                 ToggleSwitch(isOn: $draws.sketchSnap.endpoints, labelKey: "draws.sketch.snap.ends")
             }
@@ -36,6 +36,7 @@ struct SketchPanel: View {
                         .fixedSize()
                 }
             }
+            }
             if let id = draws.selection, let stroke = sketch.strokes.first(where: { $0.id == id }) {
                 selection(stroke)
             } else if let id = draws.selection, let mark = sketch.marks.first(where: { $0.id == id }) {
@@ -50,8 +51,8 @@ struct SketchPanel: View {
 
     @ViewBuilder
     private func selection(_ mark: SketchMark, symbol: SketchSymbol?) -> some View {
-        if let symbol {
-            BlockHead(text: Text(verbatim: symbol.name))
+        LaneSection(id: "draws.selection", title: symbol?.name ?? appearance.string("draws.sketch.pin")) {
+        if symbol != nil {
             FieldRow(label: appearance.text("draws.sketch.mark.amount")) {
                 ValueField(text: $countText, labelKey: "draws.sketch.mark.amount") {
                     if let count = Int(countText.filter(\.isNumber)), count > 0 { draws.editMark(mark.id) { $0.count = count } }
@@ -65,14 +66,13 @@ struct SketchPanel: View {
                 }
                 .monospacedDigit()
             }
-        } else {
-            BlockHead(key: "draws.sketch.pin")
         }
         FieldRow(label: appearance.text("draws.sketch.mark.label"), line: false) {
             ValueField(text: $labelText, labelKey: "draws.sketch.mark.label") {
                 let text = labelText.trimmingCharacters(in: .whitespacesAndNewlines)
                 draws.editMark(mark.id) { $0.label = text }
             }
+        }
         }
         .onChange(of: mark, initial: true) { _, now in
             countText = Format.number(now.count)
@@ -83,7 +83,7 @@ struct SketchPanel: View {
 
     @ViewBuilder
     private func selection(_ stroke: SketchStroke) -> some View {
-        BlockHead(key: stroke.kind == .line ? "draws.sketch.wall" : "draws.sketch.dimension")
+        LaneSection(id: "draws.selection", title: appearance.string(stroke.kind == .line ? "draws.sketch.wall" : "draws.sketch.dimension")) {
         FieldRow(label: appearance.text("draws.field.length")) {
             ValueField(text: $lengthText, labelKey: "draws.field.length") {
                 if let length = Int(lengthText.filter(\.isNumber)), length > 0 { draws.setLength(Double(length), of: stroke.id) }
@@ -102,6 +102,7 @@ struct SketchPanel: View {
             SegmentedControl(options: SketchCertainty.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
                              selection: Binding(get: { stroke.certainty }, set: { draws.setCertainty($0, of: stroke.id) }))
                 .fixedSize()
+        }
         }
         .onChange(of: stroke, initial: true) { _, now in
             lengthText = String(Int(now.length.rounded()))

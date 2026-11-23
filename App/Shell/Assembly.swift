@@ -56,6 +56,7 @@ final class Assembly {
     let projects: ProjectsState
     let form: ProjectFormState
     let draws: DrawsState
+    let laneSections: LaneSections
     let attachments: ChatUploadStore
 
     struct Seed {
@@ -219,6 +220,11 @@ final class Assembly {
         let packLibrary = PlanEngine.packLibrary(draws.packs.kitchen)
         draws.library = { [stash, weak draws] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) + (draws?.ownCabinets ?? []) }
         self.draws = draws
+        let sections = LaneSections(settings.laneSections.flatMap { try? JSONDecoder().decode(LaneSections.Choice.self, from: $0) } ?? LaneSections.Choice())
+        sections.changed = { [settings] choice in
+            if let data = try? JSONEncoder().encode(choice) { settings.keepLaneSections(data) }
+        }
+        laneSections = sections
         folders.changed = { [projects, draws] in
             Task { @MainActor in
                 await projects.reload()

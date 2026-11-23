@@ -19,7 +19,7 @@ struct MasterPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.board.master")
+            LaneSection(id: "draws.board.master", title: appearance.string("draws.board.master")) {
             row("draws.board.master.name", $name) { text in draws.editMaster(master.id) { $0.name = text } }
             if master.id != draws.boardSetup.cover {
                 row("draws.board.field.heading", $heading) { text in draws.editMaster(master.id) { $0.heading = text } }
@@ -29,6 +29,7 @@ struct MasterPanel: View {
                                      selection: Binding(get: { master.columns }, set: { columns in draws.editMaster(master.id) { $0.columns = columns } }))
                         .fixedSize()
                 }
+            }
             }
             if let id = draws.selection, let field = master.fields.first(where: { $0.id == id }) {
                 fieldBlock(field)
@@ -46,8 +47,7 @@ struct MasterPanel: View {
     }
 
     private func fieldBlock(_ field: MasterField) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BlockHead(key: "draws.board.master.field", help: appearance.text("draws.board.master.hint"))
+        LaneSection(id: "draws.board.master.field", title: appearance.string("draws.board.master.field"), help: appearance.text("draws.board.master.hint")) {
             number("draws.board.master.size", $size) { value in draws.editField(field.id) { $0.size = value } }
             number("draws.board.master.width", $width) { value in draws.editField(field.id) { $0.width = value } }
             FieldRow(label: appearance.text("draws.board.master.align")) {
