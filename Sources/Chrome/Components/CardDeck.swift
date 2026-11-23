@@ -8,6 +8,7 @@ public struct CardDeck<Head: View, Glyph: View>: View {
     let help: (Bool, [DeckEntry]) -> String
     let menu: ((DeckEntry) -> [MenuEntry])?
     let pick: (DeckEntry) -> Void
+    let closesOnPick: Bool
     let head: (Bool) -> Head
     let glyph: (Bool) -> Glyph
     @State private var shut = false
@@ -17,13 +18,14 @@ public struct CardDeck<Head: View, Glyph: View>: View {
     @State private var flight: Task<Void, Never>?
 
     public init(entries: [DeckEntry], busy: Bool = false, help: @escaping (Bool, [DeckEntry]) -> String,
-                menu: ((DeckEntry) -> [MenuEntry])? = nil, pick: @escaping (DeckEntry) -> Void,
+                menu: ((DeckEntry) -> [MenuEntry])? = nil, closesOnPick: Bool = false, pick: @escaping (DeckEntry) -> Void,
                 @ViewBuilder head: @escaping (Bool) -> Head, @ViewBuilder glyph: @escaping (Bool) -> Glyph) {
         self.entries = entries
         self.busy = busy
         self.help = help
         self.menu = menu
         self.pick = pick
+        self.closesOnPick = closesOnPick
         self.head = head
         self.glyph = glyph
     }
@@ -83,6 +85,7 @@ public struct CardDeck<Head: View, Glyph: View>: View {
     private func choose(_ entry: DeckEntry, level: Int) {
         guard !busy, flying == nil else { return }
         pick(entry)
+        if closesOnPick { shut = true }
         guard !appearance.still else { return }
         flight?.cancel()
         lifted = false

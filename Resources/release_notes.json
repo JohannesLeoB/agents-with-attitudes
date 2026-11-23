@@ -1,5 +1,16 @@
 [
  {
+  "build": 1073,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Editor-Stapel klappt zu",
+    "text": "Nach der Wahl eines Editors klappt der Stapel unten links wieder zu und gibt die Bibliothek frei.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
   "build": 1072,
   "date": "2026-11-23",
   "items": [
