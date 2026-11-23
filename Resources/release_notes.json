@@ -1,5 +1,31 @@
 [
  {
+  "build": 1087,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Mail nimmt getippte Empfänger mit",
+    "text": "Eine getippte Adresse, die noch kein Empfänger-Chip ist, geht beim Senden mit, ohne dass das Feld vorher verlassen werden muss.",
+    "where": "Mail"
+   },
+   {
+    "title": "Stash-Kategorien aus deinen Daten",
+    "text": "Seitenleiste und Artikel-Editor zeigen die Gruppen, die in deinen Artikeln stehen, statt einer festen Liste. Stückliste und Beziehungen sind Listenzeilen wie in Korb und Projekt.",
+    "where": "DIY Stash"
+   },
+   {
+    "title": "Stift und Moodboard-Schrift aus dem Setup",
+    "text": "Stiftbreiten, Druckempfindlichkeit und die Hausschriften des Moodboards stehen im Draws-Setup statt im Code.",
+    "where": "Draws"
+   },
+   {
+    "title": "Besser lesbar",
+    "text": "Erledigte Schritte, rückgängig gemachte Einträge und Platzhalter sind kräftiger. Die Preisspanne im Assistenten zeigt sich wie der Schätzpreis in Draws.",
+    "where": "Assistent, Stash"
+   }
+  ]
+ },
+ {
   "build": 1086,
   "date": "2026-11-23",
   "items": [
