@@ -7,16 +7,18 @@ public struct AnchoredMenu: View {
     @Environment(\.appearance) private var appearance
     let width: Double?
     let entries: [MenuEntry]
+    /// Taller menus than this scroll; nil lets the menu take its natural height.
+    let maxHeight: Double?
     let dismiss: () -> Void
 
-    public init(width: Double? = nil, entries: [MenuEntry], dismiss: @escaping () -> Void = {}) {
+    public init(width: Double? = nil, entries: [MenuEntry], maxHeight: Double? = nil, dismiss: @escaping () -> Void = {}) {
         self.width = width
         self.entries = entries
+        self.maxHeight = maxHeight
         self.dismiss = dismiss
     }
 
-    public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.contextMenu))
+    private var rows: some View {
         VStack(spacing: 0) {
             ForEach(entries) { entry in
                 switch entry {
@@ -27,6 +29,19 @@ public struct AnchoredMenu: View {
             }
         }
         .padding(CGFloat(Tokens.Spacing.step4))
+    }
+
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.contextMenu))
+        Group {
+            if let maxHeight {
+                ScrollView { rows }
+                    .scrollIndicators(.automatic)
+                    .frame(height: CGFloat(maxHeight))
+            } else {
+                rows
+            }
+        }
         .frame(width: width.map { CGFloat($0) })
         .fixedSize(horizontal: width == nil, vertical: false)
         .background(shape.fill(appearance.color(\.menu)))

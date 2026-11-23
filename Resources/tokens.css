@@ -521,7 +521,6 @@
     --confirm-shakeFrom: 0.7;
     --confirm-shakeAmplitude: 1.5px;
     --confirm-shakeFrequency: 160;
-    --count-stackMaxCards: 6;
     --count-overviewLinesSmall: 3;
     --count-overviewLinesMedium: 4;
     --count-overviewLinesLarge: 8;
@@ -536,7 +535,6 @@
     --count-namedInline: 2;
     --count-blobShakes: 3;
     --count-feedbackExcerpt: 160;
-    --count-projectFilesMax: 8;
     --count-acceptanceShades: 6;
     --count-acceptanceLevels: 16;
     --count-sliderFineLimit: 200;

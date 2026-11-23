@@ -24,7 +24,6 @@ extension InboxState {
         dropPreviews()
         cards.append(OpenMessage(connector: connector, summary: summary, content: .bodyLoading, pinned: pin))
         attach(.message(id))
-        trimCards()
         await loadBody(id, in: connector)
         if !summary.flags.contains(.seen) { await setFlag(id, .seen, on: true, in: connector, quiet: true) }
     }

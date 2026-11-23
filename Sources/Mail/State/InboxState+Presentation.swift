@@ -409,14 +409,6 @@ extension InboxState {
         overview.hot = ref
     }
 
-    func trimCards() {
-        let connector = selectedConnector
-        while cards.filter({ $0.connector == connector }).count > Tokens.Count.stackMaxCards,
-              let index = cards.firstIndex(where: { $0.connector == connector }) {
-            detach(.message(cards.remove(at: index).id))
-        }
-    }
-
     public func commands(confirmDiscard: Bool, canFold: Bool, sendLabelled: Bool) -> CommandSet {
         var front: CommandEngine.Front?
         var trashes = true

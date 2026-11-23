@@ -403,7 +403,6 @@ public enum Tokens {
         public static let code = ["SF Mono", "ui-monospace", "monospace"]
     }
     public enum Count {
-        public static let stackMaxCards = 6
         public static let overviewLinesSmall = 3
         public static let overviewLinesMedium = 4
         public static let overviewLinesLarge = 8
@@ -418,7 +417,6 @@ public enum Tokens {
         public static let namedInline = 2
         public static let blobShakes = 3
         public static let feedbackExcerpt = 160
-        public static let projectFilesMax = 8
         public static let acceptanceShades = 6
         public static let acceptanceLevels = 16
         public static let sliderFineLimit = 200

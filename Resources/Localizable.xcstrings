@@ -28053,22 +28053,6 @@
         }
       }
     },
-    "mail.projectFiles.more" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} weitere im Projektordner"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} more in project folder"
-          }
-        }
-      }
-    },
     "mail.projectFiles.noRoot" : {
       "localizations" : {
         "de" : {

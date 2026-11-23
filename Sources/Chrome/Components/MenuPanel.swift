@@ -35,16 +35,18 @@ public final class MenuPanel {
         }
         let natural = NSHostingView(rootView: AnchoredMenu(entries: wrapped).environment(\.appearance, appearance)).fittingSize.width
         let width = MenuWidthEngine.width(fitting: Double(natural))
-        let root = AnchoredMenu(width: width, entries: wrapped, dismiss: { [weak self] in self?.close() })
+        let bounds = window.frame
+        let gap = CGFloat(Tokens.Spacing.step4)
+        let edge = CGFloat(Tokens.Size.edge)
+        let room = bounds.height - 2 * edge
+        let tall = NSHostingView(rootView: AnchoredMenu(width: width, entries: wrapped).environment(\.appearance, appearance)).fittingSize.height > room
+        let root = AnchoredMenu(width: width, entries: wrapped, maxHeight: tall ? Double(room) : nil, dismiss: { [weak self] in self?.close() })
             .padding(margin)
             .environment(\.appearance, appearance)
         let host = NSHostingView(rootView: root)
         let size = host.fittingSize
         let menuHeight = size.height - 2 * margin
         let menuWidth = size.width - 2 * margin
-        let bounds = window.frame
-        let gap = CGFloat(Tokens.Spacing.step4)
-        let edge = CGFloat(Tokens.Size.edge)
         let left: CGFloat
         var top: CGFloat
         switch anchor {
