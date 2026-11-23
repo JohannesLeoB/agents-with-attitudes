@@ -1919,10 +1919,6 @@
    "de": "Größe",
    "en": "Size"
   },
-  "draws.compile.what": {
-   "de": "PDF, Variante, Projekt",
-   "en": "PDF, variant, project"
-  },
   "draws.compile.done": {
    "de": "Ausgegeben",
    "en": "Sent out"
@@ -2042,6 +2038,18 @@
   "draws.overlay.choose.finding": {
    "de": "Fundstelle wählen",
    "en": "Choose a finding"
+  },
+  "draws.compile.offer.pdf": {
+   "de": "PDF",
+   "en": "PDF"
+  },
+  "draws.compile.offer.variant": {
+   "de": "Variante",
+   "en": "Variant"
+  },
+  "draws.compile.offer.project": {
+   "de": "Projekt",
+   "en": "Project"
   }
  }
 }

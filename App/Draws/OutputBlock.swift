@@ -20,7 +20,7 @@ struct OutputBlock: View {
     var body: some View {
         if let entries {
             BlockHead(key: "draws.compile")
-            FieldRow(label: appearance.text(answered ? "draws.compile.done" : "draws.compile.what"), line: false) {
+            FieldRow(label: answered ? appearance.text("draws.compile.done") : Text(verbatim: offered), line: false) {
                 ChoiceButton(label: appearance.text("draws.compile.choose"), entries: entries, anchor: anchor)
             }
             .onChange(of: draws.filedNote) { _, note in if note != nil { answer() } }
@@ -28,6 +28,19 @@ struct OutputBlock: View {
                 PrintPreview(url: shown.url, close: { preview = nil }, output: shown.output)
             }
         }
+    }
+
+    /// What the menu really holds, named in the row: a PDF only where the editor makes one, a project only where projects are linked.
+    private var offered: String {
+        var parts: [String] = []
+        switch draws.editor {
+        case .configurator, .plan: parts.append(appearance.string("draws.compile.offer.pdf"))
+        case .board where draws.editingMaster == nil: parts.append(appearance.string("draws.compile.offer.pdf"))
+        default: break
+        }
+        parts.append(appearance.string("draws.compile.offer.variant"))
+        if draws.linksProjects() { parts.append(appearance.string("draws.compile.offer.project")) }
+        return Format.join(parts, separator: ", ")
     }
 
     private var entries: (() -> [MenuEntry])? {
