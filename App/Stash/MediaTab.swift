@@ -45,10 +45,10 @@ struct MediaTab: View {
         linksSection
 
         head("stash.media.attachments")
+        if attachments.isEmpty {
+            BlockNote(text: appearance.text("stash.media.attachments.empty"))
+        }
         VStack(alignment: .leading, spacing: Raster.listInset) {
-            if attachments.isEmpty {
-                Text(verbatim: appearance.string("stash.media.attachments.empty")).designText(\.inkTertiary)
-            }
             ForEach(attachments) { attachment in
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     AttachmentChip(name: attachment.title) { Glyph.small(.doc) }

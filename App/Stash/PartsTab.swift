@@ -60,10 +60,10 @@ struct PartsTab: View {
     private var bomSection: some View {
         let buildable = AssemblyEngine.buildable(lines: lines, items: allItems)
         head("stash.part.bom")
+        if lines.isEmpty {
+            BlockNote(text: appearance.text("stash.part.bom.empty"))
+        }
         VStack(alignment: .leading, spacing: Raster.listInset) {
-            if lines.isEmpty {
-                Text(verbatim: appearance.string("stash.part.bom.empty")).designText(\.inkTertiary)
-            }
             ForEach(lines) { line in
                 let child = find(line.childPosition)
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -139,10 +139,10 @@ struct PartsTab: View {
     @ViewBuilder
     private var relationsSection: some View {
         head("stash.part.relations")
+        if entries.isEmpty {
+            BlockNote(text: appearance.text("stash.part.relations.empty"))
+        }
         VStack(alignment: .leading, spacing: Raster.listInset) {
-            if entries.isEmpty {
-                Text(verbatim: appearance.string("stash.part.relations.empty")).designText(\.inkTertiary)
-            }
             ForEach(entries) { entry in
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     Glyph(entry.icon, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
