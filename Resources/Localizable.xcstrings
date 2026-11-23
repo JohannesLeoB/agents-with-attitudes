@@ -15846,13 +15846,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geräte"
+            "value" : "Geräteschränke"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appliances"
+            "value" : "Appliance cabinets"
           }
         }
       }
@@ -19685,22 +19685,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segments"
-          }
-        }
-      }
-    },
-    "draws.segments.prompt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "600t 600sp 600gs 800 3s"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "600t 600sp 600gs 800 3s"
           }
         }
       }

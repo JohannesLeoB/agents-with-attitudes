@@ -92,7 +92,6 @@ public final class DrawsState {
     @ObservationIgnored private var underlaid: String?
     @ObservationIgnored private var taken: Set<String> = []
     @ObservationIgnored private var listed = true
-    @ObservationIgnored private var typing: (variant: String, base: Zone, written: Zone)?
     @ObservationIgnored private var writing: [String: Task<Void, Never>] = [:]
 
     public init(projects: ProjectsState, setup: DrawingSetup, port: @escaping @MainActor () -> (any FolderBundlePort)?) {
@@ -129,17 +128,8 @@ public final class DrawsState {
 
     public var compartments: [Compartment] { zone?.compartments(at: selectedSegment) ?? [] }
 
-    public var shorthand: String {
-        get { zone?.segments ?? "" }
-        set {
-            guard let zone, let currentID else { return }
-            let base = typing.flatMap { $0.variant == currentID && $0.written == zone ? $0.base : nil } ?? zone
-            var next = base
-            next.retype(newValue)
-            changeZone(key: "segments") { $0 = next }
-            typing = self.zone.map { (variant: currentID, base: base, written: $0) }
-        }
-    }
+    /// The open row written out as text, as the assistant reads and writes it.
+    public var shorthand: String { zone?.segments ?? "" }
 
     public var zoneName: String {
         get { zone?.name ?? "" }

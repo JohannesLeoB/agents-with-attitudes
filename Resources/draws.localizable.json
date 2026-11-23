@@ -125,10 +125,6 @@
    "de": "Schränke",
    "en": "Segments"
   },
-  "draws.segments.prompt": {
-   "de": "600t 600sp 600gs 800 3s",
-   "en": "600t 600sp 600gs 800 3s"
-  },
   "draws.sum": {
    "de": "Σ {1} mm",
    "en": "Σ {1} mm"
@@ -966,8 +962,8 @@
    "en": "Wall cabinets"
   },
   "draws.group.appliance": {
-   "de": "Geräte",
-   "en": "Appliances"
+   "de": "Geräteschränke",
+   "en": "Appliance cabinets"
   },
   "draws.group.finish": {
    "de": "Abschlüsse",

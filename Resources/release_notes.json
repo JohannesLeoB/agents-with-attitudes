@@ -1,5 +1,16 @@
 [
  {
+  "build": 1082,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Konfigurator ohne Textzeile",
+    "text": "Die Schrankzeile als Text (600sink 600hob …) steht nicht mehr über der Zeichnung. Schränke ziehst du von links hinein und stellst sie rechts ein; der Assistent liest und ändert die Küche weiter im Hintergrund. In der Bibliothek heißt „Geräte“ jetzt „Geräteschränke“.",
+    "where": "Draws › Konfigurator"
+   }
+  ]
+ },
+ {
   "build": 1081,
   "date": "2026-11-23",
   "items": [
