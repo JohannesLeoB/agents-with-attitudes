@@ -23,6 +23,7 @@ struct SketchCanvas: View {
     @State private var naming: String?
     @State private var labelText = ""
     @State private var image: NSImage?
+    @State private var ink: (points: [SketchPoint], widths: [Double]) = ([], [])
     @FocusState private var focused: Bool
     @FocusState private var lengthFocused: Bool
     @FocusState private var labelFocused: Bool
@@ -46,6 +47,12 @@ struct SketchCanvas: View {
                     .allowsHitTesting(false)
             }
             Canvas { context, _ in
+                for line in sketch.inks where shown.contains(line.layer) {
+                    draw(ink: line.points, widths: line.widths, in: &context, frame: frame)
+                }
+                if !ink.points.isEmpty {
+                    draw(ink: ink.points, widths: ink.widths, in: &context, frame: frame)
+                }
                 for stroke in sketch.strokes where shown.contains(stroke.layer) {
                     draw(stroke, selected: stroke.id == draws.selection, in: &context, frame: frame)
                 }
@@ -356,6 +363,19 @@ struct SketchCanvas: View {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
                 focused = true
+                let world = frame.world(value.location)
+                let point = SketchPoint(x: world.x, y: world.y)
+                if draws.tool == .pen {
+                    if ink.points.last.map({ $0.distance(to: point) * frame.scale >= Tokens.Size.inkStep }) ?? true {
+                        ink.points.append(point)
+                        ink.widths.append(penWidth(frame))
+                    }
+                    return
+                }
+                if draws.tool == .eraser {
+                    draws.eraseInk(at: point, within: Tokens.Size.snapDistance / frame.scale)
+                    return
+                }
                 let moved = hypot(value.translation.width, value.translation.height) >= Tokens.Size.dragStart
                 guard moved else { return }
                 if drawing, chain == nil {
@@ -378,6 +398,12 @@ struct SketchCanvas: View {
                     grabbed = nil
                     moving = nil
                 }
+                if draws.tool == .pen {
+                    draws.addInk(points: ink.points, widths: ink.widths)
+                    ink = ([], [])
+                    return
+                }
+                if draws.tool == .eraser { return }
                 let moved = hypot(value.translation.width, value.translation.height) >= Tokens.Size.dragStart
                 if drawing {
                     if moved, let line = draft {
@@ -472,6 +498,40 @@ struct SketchCanvas: View {
         let reach = CGFloat(Tokens.Spacing.step16) + max(size.width, size.height) / 2
         let toward = frame.turn(CGPoint(x: corner.bisector.x, y: corner.bisector.y))
         context.draw(label, at: CGPoint(x: point.x + toward.x * reach, y: point.y + toward.y * reach))
+    }
+
+    /// The pen's width here: on a tablet the pressure narrows it, with a mouse it stays as set; kept in world units.
+    private func penWidth(_ frame: SurfaceFrame) -> Double {
+        let event = NSApp.currentEvent
+        let pressure = event?.subtype == .tabletPoint ? Double(event?.pressure ?? 1) : 1
+        return draws.penWidth * (0.35 + 0.65 * pressure) / frame.scale
+    }
+
+    /// A freehand line as short round-capped pieces, each as wide as the pen was there.
+    private func draw(ink points: [SketchPoint], widths: [Double], in context: inout GraphicsContext, frame: SurfaceFrame) {
+        let tone = DrawsIcon.tone(EditorLayer.sketchNew.tone, appearance)
+        let shown = points.map { frame.view(CGPoint(x: $0.x, y: $0.y)) }
+        guard shown.count > 1 else {
+            if let dot = shown.first, let width = widths.first {
+                let side = width * frame.scale
+                context.fill(Path(ellipseIn: CGRect(x: dot.x - side / 2, y: dot.y - side / 2, width: side, height: side)), with: .color(tone))
+            }
+            return
+        }
+        let middle = { (a: CGPoint, b: CGPoint) in CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2) }
+        for index in 1..<shown.count {
+            var piece = Path()
+            if index == 1 {
+                piece.move(to: shown[0])
+                piece.addLine(to: middle(shown[0], shown[1]))
+            } else {
+                piece.move(to: middle(shown[index - 2], shown[index - 1]))
+                piece.addQuadCurve(to: middle(shown[index - 1], shown[index]), control: shown[index - 1])
+            }
+            if index == shown.count - 1 { piece.addLine(to: shown[index]) }
+            let width = (widths[index - 1] + widths[index]) / 2 * frame.scale
+            context.stroke(piece, with: .color(tone), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+        }
     }
 
     private func draw(_ stroke: SketchStroke, selected: Bool, in context: inout GraphicsContext, frame: SurfaceFrame) {

@@ -45,6 +45,21 @@ extension DrawsState {
         }
     }
 
+    /// Keeps a freehand line on the layer for new work; a line of a single point is dropped.
+    public func addInk(points: [SketchPoint], widths: [Double]) {
+        guard points.count > 1, points.count == widths.count else { return }
+        let ink = SketchInk(layer: EditorLayer.sketchNew.id, points: points, widths: widths)
+        change(key: nil) { $0.sketch.inks.append(ink) }
+    }
+
+    /// Removes the freehand lines the eraser touches; each removal is its own undo step.
+    public func eraseInk(at point: SketchPoint, within reach: Double) {
+        let shown = shownSketchLayers
+        let hit = sketch.inks.filter { shown.contains($0.layer) && $0.touches(point, within: reach) }.map(\.id)
+        guard !hit.isEmpty else { return }
+        change { $0.sketch.inks.removeAll { hit.contains($0.id) } }
+    }
+
     public func removeStroke(_ id: String) {
         change { $0.sketch.strokes.removeAll { $0.id == id } }
         if selection == id { selection = nil }

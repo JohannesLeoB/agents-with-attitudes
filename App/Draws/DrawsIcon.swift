@@ -20,6 +20,8 @@ enum DrawsIcon {
     static func tool(_ tool: CanvasMode) -> Icon {
         switch tool {
         case .select: .select
+        case .pen: .pen
+        case .eraser: .eraser
         case .line: .line
         case .measure: .measure
         case .calibrate: .calibrate

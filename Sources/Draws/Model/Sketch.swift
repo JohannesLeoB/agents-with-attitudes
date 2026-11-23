@@ -149,9 +149,29 @@ public struct SketchMark: Codable, Hashable, Identifiable, Sendable {
     public var isPin: Bool { symbol.isEmpty }
 }
 
+/// A freehand line drawn with the pen: points in world units, each with the line's width there.
+public struct SketchInk: Codable, Hashable, Identifiable, Sendable {
+    public var id: String
+    public var layer: String
+    public var points: [SketchPoint]
+    public var widths: [Double]
+
+    public init(id: String = UUID().uuidString, layer: String, points: [SketchPoint], widths: [Double]) {
+        self.id = id
+        self.layer = layer
+        self.points = points
+        self.widths = widths
+    }
+
+    public func touches(_ point: SketchPoint, within reach: Double) -> Bool {
+        points.contains { $0.distance(to: point) <= reach }
+    }
+}
+
 public struct Sketch: Codable, Hashable, Sendable {
     public var strokes: [SketchStroke]
     public var marks: [SketchMark]
+    public var inks: [SketchInk] = []
     public var underlay: SketchUnderlay?
 
     public init(strokes: [SketchStroke] = [], marks: [SketchMark] = [], underlay: SketchUnderlay? = nil) {
@@ -164,10 +184,11 @@ public struct Sketch: Codable, Hashable, Sendable {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         strokes = try values.decodeIfPresent([SketchStroke].self, forKey: .strokes) ?? []
         marks = try values.decodeIfPresent([SketchMark].self, forKey: .marks) ?? []
+        inks = try values.decodeIfPresent([SketchInk].self, forKey: .inks) ?? []
         underlay = try values.decodeIfPresent(SketchUnderlay.self, forKey: .underlay)
     }
 
-    public var isEmpty: Bool { strokes.isEmpty && marks.isEmpty }
+    public var isEmpty: Bool { strokes.isEmpty && marks.isEmpty && inks.isEmpty }
 
     public func mark(near point: SketchPoint, within reach: Double, layers: Set<String>) -> SketchMark? {
         marks.filter { layers.contains($0.layer) }
@@ -177,6 +198,9 @@ public struct Sketch: Codable, Hashable, Sendable {
     }
 
     public var ends: [SketchPoint] { strokes.flatMap { [$0.from, $0.to] } }
+
+    /// Every drawn point, for fitting the view: line ends and the pen's points.
+    public var drawnPoints: [SketchPoint] { ends + inks.flatMap(\.points) }
 
     public func stroke(near point: SketchPoint, within reach: Double, layers: Set<String>) -> SketchStroke? {
         strokes.filter { layers.contains($0.layer) }

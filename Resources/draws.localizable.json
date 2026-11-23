@@ -2010,6 +2010,30 @@
   "draws.project.add": {
    "de": "Zu Projekt hinzufügen",
    "en": "Add to project"
+  },
+  "draws.tool.pen": {
+   "de": "Stift",
+   "en": "Pen"
+  },
+  "draws.tool.eraser": {
+   "de": "Radierer",
+   "en": "Eraser"
+  },
+  "draws.pen.width": {
+   "de": "Strich",
+   "en": "Stroke"
+  },
+  "draws.pen.fine": {
+   "de": "fein",
+   "en": "fine"
+  },
+  "draws.pen.medium": {
+   "de": "mittel",
+   "en": "medium"
+  },
+  "draws.pen.bold": {
+   "de": "kräftig",
+   "en": "bold"
   }
  }
 }

@@ -104,7 +104,7 @@ struct DrawsSurfaces {
 
 extension Sketch {
     func bounds(underlay: CGRect?) -> CGRect {
-        let drawn = ends.reduce(CGRect.null) { $0.union(CGRect(x: $1.x, y: $1.y, width: 0, height: 0)) }
+        let drawn = drawnPoints.reduce(CGRect.null) { $0.union(CGRect(x: $1.x, y: $1.y, width: 0, height: 0)) }
         return underlay.map { drawn.union($0) } ?? drawn
     }
 }

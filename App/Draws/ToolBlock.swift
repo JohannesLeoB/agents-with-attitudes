@@ -21,6 +21,13 @@ struct ToolBlock: View {
                 tools
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step8))
+            if draws.editor == .draw, draws.tool == .pen {
+                FieldRow(label: appearance.text("draws.pen.width")) {
+                    SegmentedControl(options: Self.penWidths.map { SegmentOption(id: $0.width, label: appearance.text($0.key)) },
+                                     selection: $draws.penWidth)
+                        .fixedSize()
+                }
+            }
         }
         if hasView {
             BlockHead(key: "draws.view")
@@ -52,6 +59,8 @@ struct ToolBlock: View {
             }
         }
     }
+
+    static let penWidths: [(width: Double, key: String)] = [(1, "draws.pen.fine"), (2.5, "draws.pen.medium"), (5, "draws.pen.bold")]
 
     private var hasTools: Bool {
         switch draws.editor {

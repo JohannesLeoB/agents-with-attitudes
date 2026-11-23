@@ -15,6 +15,8 @@ public final class DrawsState {
     public private(set) var currentID: String?
     public var editor: EditorKind = .configurator
     public var tool: CanvasMode = .select
+    /// The pen's width on screen in points when drawn; kept in world units with the line.
+    public var penWidth = 2.5
     public var sketchSnap = SketchSnapping()
     public var selection: String?
     public var symbol: String?

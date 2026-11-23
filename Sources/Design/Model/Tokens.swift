@@ -140,6 +140,7 @@ public enum Tokens {
         public static let stackGlyphStroke = 1.15
         public static let listLaneMinimum = 224.0
         public static let dragStart = 4.0
+        public static let inkStep = 1.0
         public static let dropEnter = 6.0
         public static let dropExit = 26.0
         public static let reorderReachEnter = 140.0
