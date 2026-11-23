@@ -24,16 +24,12 @@ struct SymbolLibrary: View {
             let members = found.filter { $0.group == group }
             if !members.isEmpty {
                 let open = !words.isEmpty || (openGroup ?? setup.groups.first) == group
-                FoldSection(text: Text(verbatim: group), detail: Text(verbatim: Format.number(members.count)), open: open, toggle: {
-                    withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = open ? "" : group }
-                }) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.symbolTileMinWidth)), spacing: Raster.listInset)],
-                              spacing: Raster.listInset) {
-                        ForEach(members) { symbol in
-                            SymbolTile(path: IconPath(data: symbol.path), title: Text(verbatim: symbol.name), selected: symbol.id == chosen) {
-                                draws.symbol = symbol.id
-                                draws.tool = .symbol
-                            }
+                TileGroup(title: Text(verbatim: group), count: members.count, open: open, minimum: Tokens.Size.symbolTileMinWidth,
+                          toggle: { openGroup = open ? "" : group }) {
+                    ForEach(members) { symbol in
+                        SymbolTile(path: IconPath(data: symbol.path), title: Text(verbatim: symbol.name), selected: symbol.id == chosen) {
+                            draws.symbol = symbol.id
+                            draws.tool = .symbol
                         }
                     }
                 }
