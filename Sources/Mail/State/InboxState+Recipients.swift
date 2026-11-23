@@ -25,6 +25,28 @@ extension InboxState {
         setPeople(id, field, people)
     }
 
+    public func typedRecipient(_ id: UUID, _ field: RecipientField) -> String {
+        typedRecipients[Self.typedKey(id, field)] ?? ""
+    }
+
+    public func setTypedRecipient(_ id: UUID, _ field: RecipientField, _ text: String) {
+        typedRecipients[Self.typedKey(id, field)] = text.isEmpty ? nil : text
+    }
+
+    /// Turns typed addresses of every field into recipients, as leaving the field does; sending calls it first.
+    public func takeTypedRecipients(_ id: UUID) {
+        for field in RecipientField.allCases {
+            let value = typedRecipient(id, field).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard value.contains("@") else { continue }
+            addRecipient(id, field, entry: value)
+            setTypedRecipient(id, field, "")
+        }
+    }
+
+    private static func typedKey(_ id: UUID, _ field: RecipientField) -> String {
+        id.uuidString + "|" + field.rawValue
+    }
+
     public func removeRecipient(_ id: UUID, _ field: RecipientField, at index: Int) {
         guard let card = draft(id) else { return }
         var people = card.people(field)

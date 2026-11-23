@@ -327,6 +327,7 @@ extension InboxState {
     }
 
     public func send(_ id: UUID) async {
+        takeTypedRecipients(id)
         guard let index = drafts.firstIndex(where: { $0.id == id }) else { return }
         let card = drafts[index]
         if draftWork[id] != nil || card.state == .saving {

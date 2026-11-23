@@ -11,7 +11,6 @@ struct RecipientEditor: View {
     let field: RecipientField
     @Binding var showCopy: Bool
     @Binding var expanded: Bool
-    @State private var input = ""
     @State private var rejected = false
     @FocusState private var focused: Bool
 
@@ -83,8 +82,14 @@ struct RecipientEditor: View {
         }
     }
 
+    private var input: String { inbox.typedRecipient(card.id, field) }
+
+    private var typing: Binding<String> {
+        Binding(get: { inbox.typedRecipient(card.id, field) }, set: { inbox.setTypedRecipient(card.id, field, $0) })
+    }
+
     private var inputField: some View {
-        EntryField(text: $input, prompt: placeholder, labelKey: labelKey, tone: rejected ? \.signal : \.ink, focus: $focused, onSubmit: commit)
+        EntryField(text: typing, prompt: placeholder, labelKey: labelKey, tone: rejected ? \.signal : \.ink, focus: $focused, onSubmit: commit)
             .frame(minWidth: CGFloat(Tokens.Size.recipientInputMinWidth), minHeight: CGFloat(Tokens.Size.chipHeight))
             .padding(.leading, CGFloat(Tokens.Spacing.step4))
             .onAppear { if field == .to, people.isEmpty { focused = true } }
@@ -94,7 +99,7 @@ struct RecipientEditor: View {
             .onChange(of: input) { _, value in
                 rejected = false
                 if let last = value.last, last == "," || last == ";" || (last == " " && value.contains("@")) {
-                    input = String(value.dropLast())
+                    inbox.setTypedRecipient(card.id, field, String(value.dropLast()))
                     commit()
                 }
             }
@@ -116,7 +121,7 @@ struct RecipientEditor: View {
             rejected = true
             return
         }
-        input = ""
+        inbox.setTypedRecipient(card.id, field, "")
     }
 
     private func commitTyped() {
@@ -132,7 +137,7 @@ struct RecipientEditor: View {
                                       meta: item.name.isEmpty ? appearance.text(item.tag.key) : Text(verbatim: item.address),
                                       glyph: .person) {
                     inbox.addRecipient(card.id, field, entry: item.entry)
-                    input = ""
+                    inbox.setTypedRecipient(card.id, field, "")
                 }, highlighted: item.id == found.first?.id)
             }
         }
@@ -160,7 +165,7 @@ struct RecipientEditor: View {
                         .overlay(Circle().strokeBorder(appearance.color(\.lineStrong),
                                                        style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline),
                                                                           dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) })))
-                    EntryField(text: $input, prompt: appearance.text("mail.compose.add"), labelKey: "mail.compose.add", onSubmit: commit)
+                    EntryField(text: typing, prompt: appearance.text("mail.compose.add"), labelKey: "mail.compose.add", onSubmit: commit)
                 }
                 .padding(.leading, CGFloat(Tokens.Spacing.step8))
                 .padding(.trailing, CGFloat(Tokens.Spacing.step4))

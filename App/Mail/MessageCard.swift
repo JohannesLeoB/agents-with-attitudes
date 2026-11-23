@@ -237,12 +237,9 @@ extension MessageCard {
         }
 
         private func submit() {
-            NSApp.keyWindow?.makeFirstResponder(nil)
-            Task { @MainActor in
-                await withCheckedContinuation { continuation in DispatchQueue.main.async { continuation.resume() } }
-                guard case .draft(let id) = inbox.frontRef else { return }
-                if inbox.draft(id)?.canSend == true { perform(.send) } else { inbox.refuseSend(id) }
-            }
+            guard case .draft(let id) = inbox.frontRef else { return }
+            inbox.takeTypedRecipients(id)
+            if inbox.draft(id)?.canSend == true { perform(.send) } else { inbox.refuseSend(id) }
         }
 
         private func openProjects(_ anchor: AnchorBox) {
