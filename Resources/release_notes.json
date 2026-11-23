@@ -1,5 +1,16 @@
 [
  {
+  "build": 1070,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Aufklappen statt lange Listen",
+    "text": "Symbole und Schränke links sind nach Gruppen zum Aufklappen sortiert. Im Planvergleich blätterst du die Fundstellen rechts unter dem Filter; die ganze Liste liegt zugeklappt darunter. Die Karte oben rechts zeigt die Variante statt des Editornamens.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
   "build": 1069,
   "date": "2026-11-23",
   "items": [

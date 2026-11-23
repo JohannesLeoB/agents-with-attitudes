@@ -15553,6 +15553,22 @@
         }
       }
     },
+    "draws.fit.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fach …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartment …"
+          }
+        }
+      }
+    },
     "draws.fit.drawer" : {
       "localizations" : {
         "de" : {
@@ -17649,6 +17665,22 @@
         }
       }
     },
+    "draws.overlay.current" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nr. {1} · {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No. {1} · {2}"
+          }
+        }
+      }
+    },
     "draws.overlay.empty" : {
       "localizations" : {
         "de" : {
@@ -17741,6 +17773,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scale × {1} · turn {2}°"
+          }
+        }
+      }
+    },
+    "draws.overlay.list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Fundstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All findings"
           }
         }
       }

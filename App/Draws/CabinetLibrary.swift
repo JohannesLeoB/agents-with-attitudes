@@ -23,6 +23,7 @@ struct CabinetLibrary: View {
     let drag: DrawsDrag
     let query: String
     @State private var frames = Frames()
+    @State private var openGroup: CabinetGroup??
 
     @MainActor
     final class Frames {
@@ -40,11 +41,15 @@ struct CabinetLibrary: View {
         ForEach(CabinetGroup.allCases) { group in
             let members = cabinets.filter { $0.group == group }
             if !members.isEmpty {
-                SectionHead(text: appearance.text(group.key), detail: Text(verbatim: Format.number(members.count)))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.pictureGridMinimum)), spacing: Raster.listInset)],
-                          spacing: Raster.listInset) {
-                    ForEach(members) { cabinet in
-                        tile(cabinet)
+                let open = !query.isEmpty || (openGroup ?? CabinetGroup.allCases.first) == group
+                FoldSection(text: appearance.text(group.key), detail: Text(verbatim: Format.number(members.count)), open: open, toggle: {
+                    withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = open ? .some(nil) : group }
+                }) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.pictureGridMinimum)), spacing: Raster.listInset)],
+                              spacing: Raster.listInset) {
+                        ForEach(members) { cabinet in
+                            tile(cabinet)
+                        }
                     }
                 }
             }

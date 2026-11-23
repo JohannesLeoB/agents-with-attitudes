@@ -10,6 +10,7 @@ struct SymbolLibrary: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let query: String
+    @State private var openGroup: String?
 
     var body: some View {
         let setup = draws.setup.sketch
@@ -25,13 +26,17 @@ struct SymbolLibrary: View {
         ForEach(setup.groups, id: \.self) { group in
             let members = found.filter { $0.group == group }
             if !members.isEmpty {
-                SectionHead(text: Text(verbatim: group), detail: Text(verbatim: Format.number(members.count)))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.symbolTileMinWidth)), spacing: Raster.listInset)],
-                          spacing: Raster.listInset) {
-                    ForEach(members) { symbol in
-                        SymbolTile(path: IconPath(data: symbol.path), title: Text(verbatim: symbol.name), selected: symbol.id == chosen) {
-                            draws.symbol = symbol.id
-                            draws.tool = .symbol
+                let open = !words.isEmpty || (openGroup ?? setup.groups.first) == group
+                FoldSection(text: Text(verbatim: group), detail: Text(verbatim: Format.number(members.count)), open: open, toggle: {
+                    withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = open ? "" : group }
+                }) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.symbolTileMinWidth)), spacing: Raster.listInset)],
+                              spacing: Raster.listInset) {
+                        ForEach(members) { symbol in
+                            SymbolTile(path: IconPath(data: symbol.path), title: Text(verbatim: symbol.name), selected: symbol.id == chosen) {
+                                draws.symbol = symbol.id
+                                draws.tool = .symbol
+                            }
                         }
                     }
                 }

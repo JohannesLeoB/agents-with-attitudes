@@ -14,13 +14,12 @@ struct InspectorLane: View {
     let canMail: () -> Bool
     @State private var fitAnchor = AnchorBox()
     @State private var scrolled = false
+    @State private var cabinetsOpen = false
 
     var body: some View {
         VStack(spacing: 0) {
             LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: .trailing, name: appearance.string("area.draws.lane.trailing"))) {
                 EmptyView()
-            } actions: {
-                actions
             }
             if let variant = draws.current {
                 card(variant)
@@ -30,36 +29,34 @@ struct InspectorLane: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    @ViewBuilder
-    private var actions: some View {
-        switch draws.editor {
-        case .configurator:
-            if draws.selected != nil {
-                HeadToolButton(tool: HeadTool(help: appearance.string("draws.fit.add"), glyph: .plus, anchor: fitAnchor) {
-                    fitAnchor.showMenu(CompartmentKind.allCases.map { kind in
-                        .row(MenuItem(id: kind.id, label: appearance.text(kind.key + ".name")) { draws.addCompartment(kind) })
-                    })
-                })
-            }
-        case .plan, .compare, .draw, .board, .render, .files:
-            EmptyView()
+    private var fitChoice: some View {
+        FieldRow(label: appearance.text("draws.fit.add")) {
+            ChoiceButton(label: appearance.text("draws.fit.choose"), entries: {
+                CompartmentKind.allCases.map { kind in
+                    .row(MenuItem(id: kind.id, label: appearance.text(kind.key + ".name")) { draws.addCompartment(kind) })
+                }
+            }, anchor: fitAnchor)
         }
     }
 
     /// What the right lane is about: the variant where the work is per variant, else the piece on the desk.
     private func piece(_ variant: Variant) -> String {
         switch draws.editor {
-        case .configurator, .plan: DrawsText.variant(variant.letter, appearance)
+        case .configurator, .plan, .draw: DrawsText.variant(variant.letter, appearance)
+        case .board: draws.editingMaster != nil ? appearance.string("draws.board.masters") : DrawsText.variant(variant.letter, appearance)
         case .compare: draws.overlay?.newer.deletingPathExtension().lastPathComponent ?? appearance.string("draws.editor.compare")
-        case .board: draws.editingMaster != nil ? appearance.string("draws.board.masters") : appearance.string("draws.editor.board")
-        case .draw, .render, .files: appearance.string(draws.editor.key)
+        case .render, .files: appearance.string(draws.editor.key)
         }
     }
 
     private func card(_ variant: Variant) -> some View {
         CardFace(depth: 0, bring: {}) { ink in
             CardHeader(front: true, ink: ink, depth: 0) {
-                Text(verbatim: draws.editor.live ? variant.letter : String(piece(variant).prefix(1)))
+                switch draws.editor {
+                case .configurator, .plan, .draw: Text(verbatim: variant.letter)
+                case .board where draws.editingMaster == nil: Text(verbatim: variant.letter)
+                default: Glyph(DrawsIcon.editor(draws.editor))
+                }
             } title: {
                 Text(verbatim: piece(variant))
                     .typeStyle(Tokens.TextStyle.bodyEmphasis)
@@ -86,12 +83,16 @@ struct InspectorLane: View {
                         PriceBlock(draws: draws)
                         if draws.zones.count > 1 { zoneChoice }
                         SegmentPanel(draws: draws)
+                        if draws.selected != nil { fitChoice }
                         MaterialList(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
-                        if draws.zones.count > 1 { zoneChoice }
-                        SegmentPanel(draws: draws)
                         StylePanel(draws: draws)
+                        FoldSection(text: appearance.text("draws.segments"), open: cabinetsOpen,
+                                    toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { cabinetsOpen.toggle() } }) {
+                            if draws.zones.count > 1 { zoneChoice }
+                            SegmentPanel(draws: draws)
+                        }
                     case .compare:
                         if draws.overlay != nil {
                             OverlayPanel(draws: draws)

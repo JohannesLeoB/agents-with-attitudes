@@ -1946,6 +1946,18 @@
   "draws.overlay.plans": {
    "de": "Pläne",
    "en": "Plans"
+  },
+  "draws.overlay.current": {
+   "de": "Nr. {1} · {2}",
+   "en": "No. {1} · {2}"
+  },
+  "draws.overlay.list": {
+   "de": "Alle Fundstellen",
+   "en": "All findings"
+  },
+  "draws.fit.choose": {
+   "de": "Fach …",
+   "en": "Compartment …"
   }
  }
 }

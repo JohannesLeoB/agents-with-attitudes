@@ -477,11 +477,13 @@ enum OverlayMenu {
 struct OverlayPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    @State private var listed = false
 
     var body: some View {
         if let overlay = draws.overlay {
             VStack(alignment: .leading, spacing: 0) {
-                BlockHead(key: "draws.overlay.title", detail: status(overlay), help: appearance.text("draws.overlay.hint"))
+                BlockHead(key: "draws.overlay.title", detail: overlay.comparing ? appearance.text("draws.overlay.comparing") : nil,
+                          help: appearance.text("draws.overlay.hint"))
                 file("draws.overlay.base", overlay.older)
                 file("draws.overlay.against", overlay.newer)
                 FieldRow(label: Text(verbatim: appearance.format("draws.overlay.laid", Format.amount(overlay.scale, digits: 3, locale: Format.locale(of: .main)),
@@ -494,12 +496,6 @@ struct OverlayPanel: View {
                 }
             }
         }
-    }
-
-    private func status(_ overlay: SheetOverlay) -> Text {
-        if overlay.comparing { return appearance.text("draws.overlay.comparing") }
-        return Text(verbatim: appearance.format("draws.overlay.laid", Format.amount(overlay.scale, digits: 3, locale: Format.locale(of: .main)),
-                                                Format.amount(overlay.degrees, digits: 1, locale: Format.locale(of: .main))))
     }
 
     private func file(_ key: String, _ url: URL) -> some View {
@@ -533,10 +529,18 @@ struct OverlayPanel: View {
             }
         return VStack(alignment: .leading, spacing: 0) {
             BlockHead(key: "draws.overlay.findings")
-            FieldRow(label: appearance.text("draws.overlay.filter"), line: false) {
+            FieldRow(label: appearance.text("draws.overlay.filter")) {
                 SegmentedControl(options: options, selection: Binding(get: { draws.overlay?.filter }, set: { draws.overlay?.filter = $0 }))
                     .fixedSize()
             }
+            if let current = overlay.shownFindings.first(where: { $0.number == overlay.finding }) ?? overlay.shownFindings.first {
+                FieldRow(label: Text(verbatim: appearance.format("draws.overlay.current", String(current.number), appearance.string(current.change.key + ".one"))),
+                         line: false) {
+                    OverlayPager(draws: draws)
+                }
+            }
+            FoldSection(text: appearance.text("draws.overlay.list"), detail: Text(verbatim: Format.number(overlay.shownFindings.count)), open: listed,
+                        toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { listed.toggle() } }) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(overlay.shownFindings) { found in
                     LaneRow(letters: String(found.number), label: appearance.text(found.change.key + ".one"),
@@ -556,6 +560,7 @@ struct OverlayPanel: View {
                 draws.overlay?.finding = overlay.nextFinding?.number
                 return .handled
             }
+            }
         }
     }
 }
@@ -571,7 +576,6 @@ struct OverlayPager: View {
                      previousHelp: appearance.string("draws.overlay.previous"), nextHelp: appearance.string("draws.overlay.next"),
                      previous: { draws.overlay?.finding = overlay.previousFinding?.number },
                      next: { draws.overlay?.finding = overlay.nextFinding?.number })
-                .padding(.bottom, CGFloat(Tokens.Spacing.step12))
         }
     }
 }
