@@ -16,7 +16,7 @@ public final class DrawsState {
     public var editor: EditorKind = .configurator
     public var tool: CanvasMode = .select
     /// The pen's width on screen in points when drawn; kept in world units with the line.
-    public var penWidth = 2.5
+    public var penWidth: Double
     public var sketchSnap = SketchSnapping()
     public var selection: String?
     public var symbol: String?
@@ -101,6 +101,7 @@ public final class DrawsState {
         self.setup = setup
         self.port = port
         sketchSnap = SketchSnapping(endpoints: true, angleStep: setup.sketch.angleStep, lengthStep: setup.sketch.lengthStep)
+        penWidth = setup.sketch.penWidth
         let first = Variant(letter: VariantEngine.nextLetter(taken: []))
         variants = [first]
         currentID = first.id

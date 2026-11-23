@@ -18913,50 +18913,18 @@
         }
       }
     },
-    "draws.pen.bold" : {
+    "draws.pen.points" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kräftig"
+            "value" : "{1} pt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bold"
-          }
-        }
-      }
-    },
-    "draws.pen.fine" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "fein"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "fine"
-          }
-        }
-      }
-    },
-    "draws.pen.medium" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mittel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "medium"
+            "value" : "{1} pt"
           }
         }
       }

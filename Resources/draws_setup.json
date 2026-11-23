@@ -888,6 +888,7 @@
   ]
  },
  "sketch": {"angleSteps": [0, 5, 15, 45], "angleStep": 15, "lengthSteps": [0, 1, 5, 10, 50], "lengthStep": 10,
+  "penWidths": [1, 2.5, 5], "penWidth": 2.5, "penPressureFloor": 0.35,
   "symbolSize": 300,
   "symbols": [
    {"id": "socket", "name": "Steckdose", "group": "Steckdosen", "layer": "water", "mount": "wall", "path": "M8 16V12M3 12A5 5 0 0 1 13 12M4 5H12", "height": 300},

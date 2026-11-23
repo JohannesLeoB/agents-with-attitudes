@@ -2059,21 +2059,13 @@
    "de": "Radierer",
    "en": "Eraser"
   },
+  "draws.pen.points": {
+   "de": "{1} pt",
+   "en": "{1} pt"
+  },
   "draws.pen.width": {
    "de": "Strich",
    "en": "Stroke"
-  },
-  "draws.pen.fine": {
-   "de": "fein",
-   "en": "fine"
-  },
-  "draws.pen.medium": {
-   "de": "mittel",
-   "en": "medium"
-  },
-  "draws.pen.bold": {
-   "de": "kräftig",
-   "en": "bold"
   },
   "draws.failure.boardUnrendered": {
    "de": "Moodboard konnte nicht als PDF geschrieben werden",

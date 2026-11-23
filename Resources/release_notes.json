@@ -1,5 +1,26 @@
 [
  {
+  "build": 1086,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Dateien bleiben heil",
+    "text": "Kann alfa_os eine eigene Datei nicht lesen (Arbeit ohne Projekt, eigene Schränke und Materialien), legt es sie unverändert daneben (.unreadable) und meldet das, statt sie leer zu überschreiben. Die Musterseiten im Firmenordner bleiben liegen und werden nicht überschrieben.",
+    "where": "Draws"
+   },
+   {
+    "title": "Mail ohne Grenzen",
+    "text": "Alle Projektdateien lassen sich anhängen, offene Briefe werden nicht mehr ab dem siebten geschlossen. Lange Menüs scrollen.",
+    "where": "Mail"
+   },
+   {
+    "title": "Gleiche Bausteine überall",
+    "text": "Zähler mit − und +, Dialoge, Namensabfrage, Datums- und Farbfeld sowie die Texte in Listenzeilen kommen jetzt aus gemeinsamen Bausteinen und sehen überall gleich aus.",
+    "where": "Stash, Einstellungen, Draws, Mail, Assistent, Projekte"
+   }
+  ]
+ },
+ {
   "build": 1085,
   "date": "2026-11-23",
   "items": [

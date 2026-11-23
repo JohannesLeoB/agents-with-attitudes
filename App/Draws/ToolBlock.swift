@@ -25,9 +25,12 @@ struct ToolBlock: View {
             }
             .padding(.horizontal, Raster.markEdge)
             .padding(.vertical, CGFloat(Tokens.Spacing.step8))
-            if draws.editor == .draw, draws.tool == .pen {
+            if draws.editor == .draw, draws.tool == .pen, !draws.setup.sketch.penWidths.isEmpty {
                 FieldRow(label: appearance.text("draws.pen.width")) {
-                    SegmentedControl(options: Self.penWidths.map { SegmentOption(id: $0.width, label: appearance.text($0.key)) },
+                    SegmentedControl(options: draws.setup.sketch.penWidths.map { width in
+                                         SegmentOption(id: width, label: Text(verbatim: appearance.format("draws.pen.points",
+                                                                                                           Format.amount(width, digits: width.rounded() == width ? 0 : 1, locale: appearance.locale))))
+                                     },
                                      selection: $draws.penWidth)
                         .fixedSize()
                 }
@@ -99,7 +102,6 @@ struct ToolBlock: View {
         value == 0 ? appearance.text("draws.sketch.off") : Text(verbatim: appearance.format(unit, Format.number(Int(value))))
     }
 
-    static let penWidths: [(width: Double, key: String)] = [(1, "draws.pen.fine"), (2.5, "draws.pen.medium"), (5, "draws.pen.bold")]
 
     private var hasTools: Bool {
         switch draws.editor {

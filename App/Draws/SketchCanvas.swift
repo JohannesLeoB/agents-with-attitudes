@@ -504,7 +504,8 @@ struct SketchCanvas: View {
     private func penWidth(_ frame: SurfaceFrame) -> Double {
         let event = NSApp.currentEvent
         let pressure = event?.subtype == .tabletPoint ? Double(event?.pressure ?? 1) : 1
-        return draws.penWidth * (0.35 + 0.65 * pressure) / frame.scale
+        let floor = draws.setup.sketch.penPressureFloor
+        return draws.penWidth * (floor + (1 - floor) * pressure) / frame.scale
     }
 
     /// A freehand line as short round-capped pieces, each as wide as the pen was there.

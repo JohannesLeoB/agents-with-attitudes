@@ -75,19 +75,27 @@ public struct SketchSetup: Decodable, Equatable, Sendable {
     public var lengthStep: Double
     public var symbolSize: Double
     public var symbols: [SketchSymbol]
+    /// Pen widths on screen in points to choose from, and the one a new drawing starts with.
+    public var penWidths: [Double]
+    public var penWidth: Double
+    /// Share of the width a pen keeps at the lightest tablet pressure (0…1); 1 ignores pressure.
+    public var penPressureFloor: Double
 
     public init(angleSteps: [Double] = [], angleStep: Double = 0, lengthSteps: [Double] = [], lengthStep: Double = 0, symbolSize: Double = 0,
-                symbols: [SketchSymbol] = []) {
+                symbols: [SketchSymbol] = [], penWidths: [Double] = [], penWidth: Double = 1, penPressureFloor: Double = 1) {
         self.angleSteps = angleSteps
         self.angleStep = angleStep
         self.lengthSteps = lengthSteps
         self.lengthStep = lengthStep
         self.symbolSize = symbolSize
         self.symbols = symbols
+        self.penWidths = penWidths
+        self.penWidth = penWidth
+        self.penPressureFloor = penPressureFloor
     }
 
     enum CodingKeys: String, CodingKey {
-        case angleSteps, angleStep, lengthSteps, lengthStep, symbolSize, symbols
+        case angleSteps, angleStep, lengthSteps, lengthStep, symbolSize, symbols, penWidths, penWidth, penPressureFloor
     }
 
     public init(from decoder: any Decoder) throws {
@@ -98,6 +106,9 @@ public struct SketchSetup: Decodable, Equatable, Sendable {
         lengthStep = try values.decodeIfPresent(Double.self, forKey: .lengthStep) ?? 0
         symbolSize = try values.decodeIfPresent(Double.self, forKey: .symbolSize) ?? 0
         symbols = try values.decodeIfPresent([SketchSymbol].self, forKey: .symbols) ?? []
+        penWidths = try values.decodeIfPresent([Double].self, forKey: .penWidths) ?? []
+        penWidth = try values.decodeIfPresent(Double.self, forKey: .penWidth) ?? penWidths.first ?? 1
+        penPressureFloor = try values.decodeIfPresent(Double.self, forKey: .penPressureFloor) ?? 1
     }
 
     public func symbol(_ id: String) -> SketchSymbol? {
