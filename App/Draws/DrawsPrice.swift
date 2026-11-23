@@ -30,8 +30,8 @@ struct PriceBlock: View {
                 BlockHead(key: "draws.price")
                 PriceBand(from: Text(verbatim: euros(guess.low)), note: appearance.text("draws.price.guess"), to: Text(verbatim: euros(guess.high)),
                           start: 0, share: 1)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+                    .padding(.horizontal, Raster.markEdge)
+                    .padding(.bottom, Raster.contentTop)
             }
         }
         .task(id: draws.current) {

@@ -163,11 +163,8 @@ struct SegmentPanel: View {
     }
 
     private func value(_ text: Text) -> some View {
-        text
-            .designText(\.ink)
+        ValueText(text: text, tone: \.ink)
             .monospacedDigit()
-            .lineLimit(1)
-            .truncationMode(.tail)
     }
 
     private func dot(_ level: CertaintyDot.Level) -> some View {

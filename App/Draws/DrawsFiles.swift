@@ -128,14 +128,14 @@ struct FilesPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             if let project = draws.project {
                 BlockHead(key: "draws.files.open")
-                FieldRow(label: appearance.text("draws.files.project"), line: false) { Text(verbatim: project.title).designText(\.ink, Tokens.TextStyle.body) }
+                FieldRow(label: appearance.text("draws.files.project"), line: false) { ValueText(text: Text(verbatim: project.title), tone: \.ink) }
             } else if let work = draws.works.first(where: { $0.id == draws.draftName }) {
                 BlockHead(key: "draws.files.open")
                 FieldRow(label: appearance.text("draws.files.name")) {
                     ValueField(text: $name, labelKey: "draws.files.name") { draws.renameWork(work.id, to: name) }
                 }
                 FieldRow(label: appearance.text("draws.files.variants")) {
-                    Text(verbatim: work.letters.joined(separator: " · ")).designText(\.inkSecondary, Tokens.TextStyle.body)
+                    ValueText(text: Text(verbatim: work.letters.joined(separator: " · ")))
                 }
                 BlockNote(text: appearance.text("draws.files.kept"))
                     .onChange(of: work.id, initial: true) { _, id in name = id }

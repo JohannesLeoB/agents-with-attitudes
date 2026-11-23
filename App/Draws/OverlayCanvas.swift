@@ -500,10 +500,7 @@ struct OverlayPanel: View {
 
     private func file(_ key: String, _ url: URL) -> some View {
         FieldRow(label: appearance.text(key)) {
-            Text(verbatim: url.lastPathComponent)
-                .designText(\.ink)
-                .lineLimit(1)
-                .truncationMode(.middle)
+            ValueText(text: Text(verbatim: url.lastPathComponent), tone: \.ink, truncation: .middle)
         }
     }
 
