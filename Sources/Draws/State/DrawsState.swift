@@ -68,6 +68,11 @@ public final class DrawsState {
     @ObservationIgnored var lastEdit: String?
     @ObservationIgnored var wantedVariant: String?
     @ObservationIgnored var wantedProject: String?
+    /// Cabinets and materials the user added, and the file they are kept in.
+    public internal(set) var own = OwnLibrary()
+    @ObservationIgnored public var ownFile: URL? {
+        didSet { own = ownFile.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(OwnLibrary.self, from: $0) } ?? OwnLibrary() }
+    }
     @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -324,6 +329,13 @@ public final class DrawsState {
         afterLoading { state in
             Variant(letter: state.nextLetter, stage: .planning)
         }
+    }
+
+    /// Adds the open variant to a project as its next variant and opens it there; the work it came from stays as it is.
+    public func addCurrent(toProject id: String) {
+        guard let carried = current, id != projectID else { return }
+        choose(project: id)
+        afterLoading { state in carried.copy(as: state.nextLetter) }
     }
 
     public func clone(_ id: String) {

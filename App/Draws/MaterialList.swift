@@ -7,9 +7,19 @@ import SwiftUI
 struct MaterialList: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    @State private var adding: MaterialPart?
+    @State private var newName = ""
 
     var body: some View {
         BlockHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
+            .alert(appearance.text("draws.material.add"), isPresented: Binding(get: { adding != nil }, set: { if !$0 { adding = nil } })) {
+                TextField(appearance.string("draws.own.name"), text: $newName)
+                Button(appearance.string("draws.material.add.done")) {
+                    draws.addMaterial(named: newName, for: adding)
+                    adding = nil
+                }
+                Button(appearance.string("draws.own.cancel"), role: .cancel) { adding = nil }
+            }
         ForEach(MaterialPart.allCases) { part in
             FieldRow(label: appearance.text(part.key)) {
                 ChoiceButton(label: Text(verbatim: label(part)), truncation: .middle, entries: { entries(part) })
@@ -37,13 +47,18 @@ struct MaterialList: View {
                                      checked: chosen == nil && !(part == .plinth && draws.plinthLikeFront)) {
             draws.choose(part, material: nil)
         }))
-        if !draws.setup.materials.isEmpty { entries.append(.separator(id: "materials")) }
-        entries += draws.setup.materials.map { option in
+        if !draws.materials.isEmpty { entries.append(.separator(id: "materials")) }
+        entries += draws.materials.map { option in
             .row(MenuItem(id: option.id, label: Text(verbatim: option.name), meta: option.note.isEmpty ? nil : Text(verbatim: option.note),
                           checked: chosen == option.id) {
                 draws.choose(part, material: option.id)
             })
         }
+        entries.append(.separator(id: "material.new"))
+        entries.append(.row(MenuItem(id: "material.add", label: appearance.text("draws.material.add")) {
+            newName = ""
+            adding = part
+        }))
         return entries
     }
 }

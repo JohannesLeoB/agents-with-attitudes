@@ -7,31 +7,16 @@ import Project
 import Shell
 import SwiftUI
 
-/// Left lane, first: where the work belongs, which variant is open, and what comes onto it.
+/// Left lane, first: what comes onto the work.
 struct SourceBlock: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
-    @State private var projectAnchor = AnchorBox()
-    @State private var variantAnchor = AnchorBox()
     @State private var addAnchor = AnchorBox()
     @State private var underlayAnchor = AnchorBox()
     @State private var stashing = false
 
-    private static let addition = "variant.add"
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if draws.linksProjects() {
-                FieldRow(label: appearance.text("draws.project")) {
-                    ChoiceButton(label: Text(verbatim: draws.project?.title ?? appearance.string("draws.project.without")), truncation: .middle,
-                                 entries: projectEntries, anchor: projectAnchor)
-                }
-            }
-            if draws.editor != .files {
-                FieldRow(label: appearance.text("draws.variants")) {
-                    variants
-                }
-            }
             switch draws.editor {
             case .draw:
                 FieldRow(label: appearance.text("draws.sketch.underlay")) {
@@ -55,57 +40,6 @@ struct SourceBlock: View {
             }
         }
         .sheet(isPresented: $stashing) { BoardStash(draws: draws) { stashing = false } }
-    }
-
-    private var variants: some View {
-        let options = draws.variants.map { SegmentOption(id: $0.id, label: Text(verbatim: $0.letter)) }
-            + [SegmentOption(id: Self.addition, label: Text(verbatim: "+"))]
-        return SegmentedControl(options: options, selection: Binding(get: { draws.currentID ?? "" }, set: { id in
-            if id == Self.addition {
-                variantAnchor.showMenu(variantEntries)
-            } else {
-                draws.select(id)
-            }
-        }))
-        .fixedSize()
-        .background(AnchorMarker(box: variantAnchor))
-        .accessibilityLabel(appearance.text("draws.variants"))
-    }
-
-    private var variantEntries: [MenuEntry] {
-        var entries: [MenuEntry] = [.row(MenuItem(id: "variant.new", label: appearance.text("draws.variant.new")) { draws.add() })]
-        if let current = draws.current {
-            entries.append(.row(MenuItem(id: "variant.clone", label: Text(verbatim: appearance.format("draws.variant.clone", current.letter))) {
-                draws.clone(current.id)
-            }))
-        }
-        return entries
-    }
-
-    private func projectEntries() -> [MenuEntry] {
-        var entries: [MenuEntry] = [
-            .row(MenuItem(id: "none", label: appearance.text("draws.project.without"), checked: draws.projectID == nil) {
-                draws.choose(project: nil)
-            }),
-        ]
-        let recent = draws.recentProjects
-        if !recent.isEmpty { entries.append(.separator(id: "recent")) }
-        entries += recent.map { project in
-            .row(MenuItem(id: project.id, label: Text(verbatim: project.title), meta: project.number.isEmpty ? nil : Text(verbatim: project.number),
-                          checked: draws.projectID == project.id) {
-                draws.choose(project: project.id)
-            })
-        }
-        entries.append(.separator(id: "find"))
-        entries.append(.row(MenuItem(id: "search", label: appearance.text("draws.project.search")) { draws.searchingProjects = true }))
-        entries.append(.row(MenuItem(id: "folder", label: appearance.text("draws.project.folder")) { chooseFolder() }))
-        return entries
-    }
-
-    private func chooseFolder() {
-        guard let url = FilePick.folder(prompt: appearance.string("draws.project.choose")) else { return }
-        draws.unknownFolder = !draws.choose(folder: url)
-        if draws.unknownFolder { draws.searchingProjects = true }
     }
 
     private var underlayName: Text {

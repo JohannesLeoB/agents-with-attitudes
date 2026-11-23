@@ -1,5 +1,26 @@
 [
  {
+  "build": 1074,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Eigene Korpusse",
+    "text": "Rechts bei den Schrankwerten sicherst du den gewählten Schrank mit allem Eingestellten unter einem Namen. Er steht danach links in der Bibliothek; Rechtsklick benennt um, ersetzt ihn durch den gewählten Schrank oder löscht ihn.",
+    "where": "Draws"
+   },
+   {
+    "title": "Eigene Materialien",
+    "text": "In jeder Materialauswahl legst du mit „Neues Material …“ ein eigenes an; es steht danach in allen Auswahlen.",
+    "where": "Draws"
+   },
+   {
+    "title": "Projekt und Varianten als Ausgang",
+    "text": "Oben links musst du nichts mehr wählen. Unter „Ausgeben …“ kopierst du die Variante als neue oder fügst sie einem Projekt hinzu. Bei mehreren Varianten wechselst du über die Karte oben rechts.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
   "build": 1073,
   "date": "2026-11-23",
   "items": [

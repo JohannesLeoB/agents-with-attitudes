@@ -15,6 +15,10 @@ enum DrawsWorks {
         return works
     }
 
+    static func own() -> URL {
+        AppFolders.support.appending(path: "Draws", directoryHint: .isDirectory).appending(path: "Eigene.json")
+    }
+
     static func masters() -> URL {
         AppFolders.support.appending(path: "Draws", directoryHint: .isDirectory).appending(path: "Moodboard-Musterseiten.json")
     }

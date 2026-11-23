@@ -1,3 +1,4 @@
+import AppKit
 import Chrome
 import Core
 import Design
@@ -23,6 +24,8 @@ struct CabinetLibrary: View {
     let drag: DrawsDrag
     let query: String
     @State private var frames = Frames()
+    @State private var renaming: LibraryCabinet?
+    @State private var newName = ""
     @State private var openGroup: CabinetGroup??
 
     @MainActor
@@ -38,6 +41,15 @@ struct CabinetLibrary: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Raster.rowInset)
         }
+        Color.clear.frame(height: 0)
+            .alert(appearance.text("draws.own.rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+                TextField(appearance.string("draws.own.name"), text: $newName)
+                Button(appearance.string("draws.own.rename.done")) {
+                    if let renaming { draws.renameOwn(renaming, to: newName) }
+                    renaming = nil
+                }
+                Button(appearance.string("draws.own.cancel"), role: .cancel) { renaming = nil }
+            }
         ForEach(CabinetGroup.allCases) { group in
             let members = cabinets.filter { $0.group == group }
             if !members.isEmpty {
@@ -67,7 +79,8 @@ struct CabinetLibrary: View {
 
     private func tile(_ cabinet: LibraryCabinet) -> some View {
         let width = draws.width(of: cabinet)
-        let help = Format.join([cabinet.groupName, cabinet.code, cabinet.library])
+        let own = draws.isOwn(cabinet)
+        let help = own ? appearance.string("draws.own.cabinet") : Format.join([cabinet.groupName, cabinet.code, cabinet.library])
         return PictureTile(figure: IsoFigure(faces: CabinetFigure.faces(draws.figure(cabinet))), title: Text(verbatim: cabinet.name),
                            meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(width))))
             .opacity(drag.lifted(.cabinet(cabinet)) ? Tokens.Opacity.dragSource : 1)
@@ -90,8 +103,28 @@ struct CabinetLibrary: View {
                     guard drag.load == .cabinet(cabinet) else { return }
                     drag.drop(into: draws)
                 })
+            .overlay {
+                if own {
+                    RightClickOverlay { point in
+                        MenuPanel.shared.show(entries: ownEntries(cabinet), anchor: .point(point), window: NSApp.keyWindow, appearance: appearance)
+                    }
+                }
+            }
             .help(Text(verbatim: help))
             .accessibilityLabel(Text(verbatim: cabinet.name))
             .accessibilityHint(appearance.text("draws.library.add"))
+    }
+
+    private func ownEntries(_ cabinet: LibraryCabinet) -> [MenuEntry] {
+        var entries: [MenuEntry] = [.row(MenuItem(id: "own.rename", label: appearance.text("draws.own.rename")) {
+            newName = cabinet.name
+            renaming = cabinet
+        })]
+        if draws.selected != nil {
+            entries.append(.row(MenuItem(id: "own.replace", label: appearance.text("draws.own.replace")) { draws.replaceOwn(cabinet) }))
+        }
+        entries.append(.separator(id: "own.line"))
+        entries.append(.row(MenuItem(id: "own.remove", label: appearance.text("draws.own.remove"), danger: true) { draws.removeOwn(cabinet) }))
+        return entries
     }
 }

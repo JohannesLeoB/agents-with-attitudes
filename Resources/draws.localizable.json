@@ -1920,8 +1920,8 @@
    "en": "Size"
   },
   "draws.compile.what": {
-   "de": "PDF, Vorschau oder Mail",
-   "en": "PDF, preview or mail"
+   "de": "PDF, Variante, Projekt",
+   "en": "PDF, variant, project"
   },
   "draws.compile.done": {
    "de": "Ausgegeben",
@@ -1958,6 +1958,58 @@
   "draws.fit.choose": {
    "de": "Fach …",
    "en": "Compartment …"
+  },
+  "draws.own.cabinet": {
+   "de": "Eigener Korpus",
+   "en": "Own cabinet"
+  },
+  "draws.own.rename": {
+   "de": "Umbenennen …",
+   "en": "Rename …"
+  },
+  "draws.own.rename.done": {
+   "de": "Umbenennen",
+   "en": "Rename"
+  },
+  "draws.own.replace": {
+   "de": "Durch gewählten Schrank ersetzen",
+   "en": "Replace with chosen cabinet"
+  },
+  "draws.own.remove": {
+   "de": "Löschen",
+   "en": "Delete"
+  },
+  "draws.own.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "draws.own.cancel": {
+   "de": "Abbrechen",
+   "en": "Cancel"
+  },
+  "draws.own.keep": {
+   "de": "Als Korpus sichern",
+   "en": "Keep as cabinet"
+  },
+  "draws.own.kept": {
+   "de": "Gesichert",
+   "en": "Kept"
+  },
+  "draws.own.keep.done": {
+   "de": "Sichern",
+   "en": "Keep"
+  },
+  "draws.material.add": {
+   "de": "Neues Material …",
+   "en": "New material …"
+  },
+  "draws.material.add.done": {
+   "de": "Hinzufügen",
+   "en": "Add"
+  },
+  "draws.project.add": {
+   "de": "Zu Projekt hinzufügen",
+   "en": "Add to project"
   }
  }
 }

@@ -202,6 +202,7 @@ final class Assembly {
         draws.company = { [settings] in settings.company[CompanyEntry.name.rawValue] ?? "" }
         draws.draftFolder = DrawsWorks.folder()
         draws.mastersFallback = DrawsWorks.masters()
+        draws.ownFile = DrawsWorks.own()
         draws.load()
         draws.refreshWorks()
         if let place = settings.drawsPlace.flatMap({ try? JSONDecoder().decode(DrawsPlace.self, from: $0) }) { draws.resume(place) }
@@ -212,7 +213,7 @@ final class Assembly {
         }
         let words = draws.setup.words
         let packLibrary = PlanEngine.packLibrary(draws.packs.kitchen)
-        draws.library = { [stash] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) }
+        draws.library = { [stash, weak draws] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) + (draws?.ownCabinets ?? []) }
         self.draws = draws
         folders.changed = { [projects, draws] in
             Task { @MainActor in

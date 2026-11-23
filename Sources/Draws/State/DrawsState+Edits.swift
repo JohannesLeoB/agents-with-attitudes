@@ -32,6 +32,9 @@ extension DrawsState {
 
     public func place(_ cabinet: LibraryCabinet, zone index: Int, at gap: Int) {
         if index != selectedZone { selectZone(index) }
+        if let saved = saved(cabinet) {
+            return reshape(Self.inserting(Piece(token: saved.token, fits: saved.fits, override: saved.override), at: gap))
+        }
         insertSegment(width: width(of: cabinet), code: cabinet.code, at: gap)
     }
 
@@ -53,7 +56,11 @@ extension DrawsState {
     }
 
     public func placing(_ cabinet: LibraryCabinet, zone index: Int, at gap: Int) -> (zone: Zone, index: Int)? {
-        guard zones.indices.contains(index), let piece = Self.piece(width: width(of: cabinet), code: cabinet.code) else { return nil }
+        guard zones.indices.contains(index) else { return nil }
+        if let saved = saved(cabinet) {
+            return Self.reshaped(zones[index], Self.inserting(Piece(token: saved.token, fits: saved.fits, override: saved.override), at: gap))
+        }
+        guard let piece = Self.piece(width: width(of: cabinet), code: cabinet.code) else { return nil }
         return Self.reshaped(zones[index], Self.inserting(piece, at: gap))
     }
 

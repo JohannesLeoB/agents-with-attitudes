@@ -3,6 +3,7 @@ import Chrome
 import Core
 import Design
 import Draws
+import Project
 import Shell
 import SwiftUI
 
@@ -30,11 +31,48 @@ struct OutputBlock: View {
     }
 
     private var entries: (() -> [MenuEntry])? {
-        switch draws.editor {
-        case .configurator, .plan: { planEntries }
-        case .board where draws.editingMaster == nil: { boardEntries }
-        default: nil
+        guard draws.editor != .files, draws.current != nil else { return nil }
+        return {
+            var entries: [MenuEntry] = switch draws.editor {
+            case .configurator, .plan: planEntries
+            case .board where draws.editingMaster == nil: boardEntries
+            default: []
+            }
+            if !entries.isEmpty { entries.append(.separator(id: "out.work")) }
+            return entries + workEntries
         }
+    }
+
+    /// A copy as a new variant, and the variant added to a project: outputs like saving, nothing that has to be chosen before.
+    private var workEntries: [MenuEntry] {
+        var entries: [MenuEntry] = []
+        if let current = draws.current {
+            entries.append(.row(MenuItem(id: "variant.clone", label: Text(verbatim: appearance.format("draws.variant.clone", current.letter))) {
+                draws.clone(current.id)
+            }))
+        }
+        entries.append(.row(MenuItem(id: "variant.new", label: appearance.text("draws.variant.new")) { draws.add() }))
+        guard draws.linksProjects() else { return entries }
+        entries.append(.separator(id: "out.project"))
+        entries.append(.head(id: "project.head", label: appearance.text("draws.project.add")))
+        entries += draws.recentProjects.filter { $0.id != draws.projectID }.map { project in
+            .row(MenuItem(id: "project." + project.id, label: Text(verbatim: project.title),
+                          meta: project.number.isEmpty ? nil : Text(verbatim: project.number)) { draws.addCurrent(toProject: project.id) })
+        }
+        entries.append(.row(MenuItem(id: "project.search", label: appearance.text("draws.project.search")) { draws.searchingProjects = true }))
+        entries.append(.row(MenuItem(id: "project.folder", label: appearance.text("draws.project.folder")) { chooseFolder() }))
+        return entries
+    }
+
+    private func chooseFolder() {
+        guard let url = FilePick.folder(prompt: appearance.string("draws.project.choose")) else { return }
+        let name = url.standardizedFileURL.lastPathComponent
+        guard let project = draws.projects.projects.first(where: { $0.id == name || $0.id.hasSuffix(FolderSchemeEngine.separator + name) }) else {
+            draws.unknownFolder = true
+            draws.searchingProjects = true
+            return
+        }
+        draws.addCurrent(toProject: project.id)
     }
 
     /// The output answers with a word for a moment after something went out.

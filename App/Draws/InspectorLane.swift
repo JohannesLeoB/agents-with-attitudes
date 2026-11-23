@@ -13,6 +13,7 @@ struct InspectorLane: View {
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
     @State private var fitAnchor = AnchorBox()
+    @State private var variantAnchor = AnchorBox()
     @State private var scrolled = false
     @State private var cabinetsOpen = false
 
@@ -58,9 +59,18 @@ struct InspectorLane: View {
                 default: Glyph(DrawsIcon.editor(draws.editor))
                 }
             } title: {
-                Text(verbatim: piece(variant))
-                    .typeStyle(Tokens.TextStyle.bodyEmphasis)
-                    .lineLimit(1)
+                if draws.variants.count > 1, draws.editor != .compare, draws.editor != .files {
+                    ChoiceButton(label: Text(verbatim: piece(variant)), entries: {
+                        draws.variants.map { other in
+                            .row(MenuItem(id: other.id, label: Text(verbatim: DrawsText.variant(other.letter, appearance)),
+                                          checked: other.id == variant.id) { draws.select(other.id) })
+                        }
+                    }, anchor: variantAnchor)
+                } else {
+                    Text(verbatim: piece(variant))
+                        .typeStyle(Tokens.TextStyle.bodyEmphasis)
+                        .lineLimit(1)
+                }
             } meta: {
                 if draws.editor == .configurator || draws.editor == .plan {
                     Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, rows: variant.zones.count, appearance))
@@ -83,7 +93,10 @@ struct InspectorLane: View {
                         PriceBlock(draws: draws)
                         if draws.zones.count > 1 { zoneChoice }
                         SegmentPanel(draws: draws)
-                        if draws.selected != nil { fitChoice }
+                        if draws.selected != nil {
+                            fitChoice
+                            KeepCabinet(draws: draws)
+                        }
                         MaterialList(draws: draws)
                     case .plan:
                         PlanPanel(draws: draws)
@@ -151,6 +164,33 @@ struct InspectorLane: View {
                 }
                 return entries
             })
+        }
+    }
+}
+
+/// Keeps the chosen cabinet with all its settings as an own library cabinet under a name.
+private struct KeepCabinet: View {
+    @Environment(\.appearance) private var appearance
+    let draws: DrawsState
+    @State private var name = ""
+    @State private var kept = false
+
+    var body: some View {
+        FieldRow(label: appearance.text(kept ? "draws.own.kept" : "draws.own.keep"), line: false) {
+            ValueField(text: $name, labelKey: "draws.own.name", prompt: appearance.text("draws.own.name")) { keep() }
+                .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth) * 2)
+            TextButton(label: appearance.text("draws.own.keep.done"), size: .compact, pressed: false) { keep() }
+                .fixedSize()
+        }
+    }
+
+    private func keep() {
+        guard draws.keepCabinet(named: name) else { return }
+        name = ""
+        kept = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(Tokens.Duration.answer))
+            kept = false
         }
     }
 }

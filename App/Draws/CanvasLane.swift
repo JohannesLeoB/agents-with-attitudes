@@ -101,7 +101,11 @@ struct CanvasLane: View {
                               draws.unknownFolder = false
                               draws.searchingProjects.toggle()
                           },
-                          submit: { if let first = draws.foundProjects.first { draws.choose(project: first.id) } })
+                          submit: {
+                              guard let first = draws.foundProjects.first else { return }
+                              draws.searchingProjects = false
+                              draws.addCurrent(toProject: first.id)
+                          })
     }
 
     private var found: some View {
@@ -113,7 +117,8 @@ struct CanvasLane: View {
                 ForEach(projects) { project in
                     LaneRow(glyph: .folder, label: Text(verbatim: project.title), selected: draws.projectID == project.id,
                             count: project.number.isEmpty ? nil : project.number) {
-                        draws.choose(project: project.id)
+                        draws.searchingProjects = false
+                        draws.addCurrent(toProject: project.id)
                     }
                 }
                 LaneRow(glyph: .folder, label: appearance.text("draws.project.folder"), selected: false) { chooseFolder() }
