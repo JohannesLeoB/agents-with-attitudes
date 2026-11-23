@@ -176,25 +176,14 @@ struct ProjectRow: View {
         RichRow(selected: selected, separated: separated && !selected) {
             Mark(.text(Initials.from(project.title)), inverted: selected)
         } title: {
-            Text(verbatim: project.title)
-                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(Text(verbatim: project.name))
+            RowTitle(Text(verbatim: project.title), help: Text(verbatim: project.name))
         } meta: {
             if project.facts.favorite {
                 Glyph.small(.flag).foregroundStyle(appearance.color(tone.secondary))
             }
-            Text(verbatim: ProjectText.day(project.modified, locale: appearance.locale))
-                .designText(tone.tertiary, Tokens.TextStyle.caption)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+            RowMeta(Text(verbatim: ProjectText.day(project.modified, locale: appearance.locale)))
         } lines: {
-            Text(verbatim: ProjectText.subject(project))
-                .designText(tone.secondary)
-                .lineLimit(1)
-                .frame(height: Raster.line, alignment: .leading)
+            RowLine(Text(verbatim: ProjectText.subject(project)))
             Group {
                 if details.isEmpty {
                     appearance.text("projects.card.noDetails").designText(tone.tertiary, Tokens.TextStyle.bodyLight)

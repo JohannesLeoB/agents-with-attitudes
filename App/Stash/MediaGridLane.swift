@@ -205,30 +205,17 @@ struct MediaRow: View {
 
     var body: some View {
         let selected = media.selected?.id == file.id
-        let tone = InkSet.of(selected)
         let meta = MediaText.meta(file, appearance: appearance)
         RichRow(selected: selected, separated: !selected) {
             MediaThumbnail(file: file, side: Double(Raster.mark)) { image in
                 PictureMark(image: image, glyph: MediaText.glyph(file.kind), faint: file.cloud, inverted: selected)
             }
         } title: {
-            Text(verbatim: file.name)
-                .designText(file.cloud ? tone.tertiary : tone.primary, Tokens.TextStyle.bodyEmphasis)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .help(Text(verbatim: file.id))
+            RowTitle(Text(verbatim: file.name), truncation: .middle, help: Text(verbatim: file.id), faint: file.cloud)
         } meta: {
-            Text(verbatim: MediaText.date(file.modified, appearance: appearance))
-                .designText(tone.tertiary, Tokens.TextStyle.caption)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+            RowMeta(Text(verbatim: MediaText.date(file.modified, appearance: appearance)))
         } lines: {
-            Text(verbatim: Format.join([showsFolder ? file.folder : "", meta]))
-                .designText(tone.secondary, Tokens.TextStyle.caption)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .frame(height: Raster.line, alignment: .leading)
+            RowLine(Text(verbatim: Format.join([showsFolder ? file.folder : "", meta])), truncation: .middle)
         } actions: {
             RowActions {
                 RowAction(help: appearance.string("stash.media.finder"), glyph: .folder) { MediaActions.reveal(file) }

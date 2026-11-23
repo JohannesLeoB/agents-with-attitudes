@@ -55,27 +55,15 @@ struct GlobalSearchRow: View {
     let go: () -> Void
 
     var body: some View {
-        let tone = InkSet.of(hot)
         RichRow(selected: hot) {
             face
         } title: {
-            Text(verbatim: hit.title)
-                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
-                .lineLimit(1)
-                .truncationMode(.middle)
+            RowTitle(Text(verbatim: hit.title), truncation: .middle)
         } meta: {
-            Text(verbatim: hit.meta)
-                .designText(tone.tertiary, Tokens.TextStyle.caption)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+            RowMeta(Text(verbatim: hit.meta))
         } lines: {
             if !hit.line.isEmpty {
-                Text(verbatim: hit.line)
-                    .designText(tone.secondary, Tokens.TextStyle.caption)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .frame(height: Raster.line, alignment: .leading)
+                RowLine(Text(verbatim: hit.line), truncation: .middle)
             }
         }
         .onTapGesture(perform: go)
