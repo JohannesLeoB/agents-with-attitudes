@@ -1,5 +1,16 @@
 [
  {
+  "build": 1071,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Raum und Schrankwerte aufgeräumt",
+    "text": "Der Raum im Konfigurator ist links ein Abschnitt zum Aufklappen mit einer Auswahl für die Quelle. Fach ergänzen steht bei den Schrankwerten statt oben im Kopf. Im Plan liegen die Schrankwerte zugeklappt unter „Schränke“.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
   "build": 1070,
   "date": "2026-11-23",
   "items": [
