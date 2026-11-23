@@ -34,13 +34,13 @@ public struct ConnectorCatalogStore: ConnectorCatalogPort {
             fields: [ConnectorField(id: "email", secret: false), ConnectorField(id: "key", secret: true),
                      ConnectorField(id: "user", secret: false, optional: true)],
             supplies: [.time], extras: [], listsAccounts: false, providers: ["clockodo"],
-            logo: ConnectorLogo(resource: "clockodo", kind: .full, ground: \.clockodoBlue), hosts: ["my.clockodo.com"]),
+            logo: ConnectorLogo(resource: "clockodo", kind: .full, ground: .hex("#3657f7")), hosts: ["my.clockodo.com"]),
         ConnectorInfo(
             id: "claude", access: .key, companyOwned: false,
             fields: [ConnectorField(id: "key", secret: true),
                      ConnectorField(id: "model", secret: false, optional: true, fallbackKey: "settings.value.default", picked: true)],
             supplies: [.assistant], extras: [], listsAccounts: false, providers: ["claude"],
-            logo: ConnectorLogo(resource: "claude", kind: .full, ground: \.claudeClay), hosts: ["api.anthropic.com"]),
+            logo: ConnectorLogo(resource: "claude", kind: .full, ground: .hex("#d77655")), hosts: ["api.anthropic.com"]),
         ConnectorInfo(
             id: "airtable", access: .key, companyOwned: true,
             fields: [ConnectorField(id: "base", secret: false), ConnectorField(id: "token", secret: true)],
@@ -51,11 +51,11 @@ public struct ConnectorCatalogStore: ConnectorCatalogPort {
         ConnectorInfo(
             id: "sevdesk", access: .key, companyOwned: true, fields: [ConnectorField(id: "token", secret: true)],
             supplies: [.documents], extras: [], listsAccounts: false, providers: ["sevdesk"],
-            logo: ConnectorLogo(resource: "sevdesk", kind: .full, ground: \.sevdeskRed), hosts: ["my.sevdesk.de"]),
+            logo: ConnectorLogo(resource: "sevdesk", kind: .full, ground: .hex("#fb523b")), hosts: ["my.sevdesk.de"]),
         ConnectorInfo(
             id: "dhl", access: .key, companyOwned: true,
             fields: [ConnectorField(id: "key", secret: true)],
             supplies: [.shipping], extras: [], listsAccounts: false, providers: ["dhl"],
-            logo: ConnectorLogo(resource: "dhl", kind: .wide, ground: \.dhlYellow), hosts: ["api-eu.dhl.com"]),
+            logo: ConnectorLogo(resource: "dhl", kind: .wide, ground: .hex("#ffcb01")), hosts: ["api-eu.dhl.com"]),
     ])
 }

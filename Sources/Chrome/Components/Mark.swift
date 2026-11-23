@@ -149,7 +149,7 @@ struct LogoFace: View {
         }
         .padding(inset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(appearance.color(logo.ground))
+        .background(logo.ground.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? appearance.color(\.sheet))
         .accessibilityHidden(true)
     }
 }

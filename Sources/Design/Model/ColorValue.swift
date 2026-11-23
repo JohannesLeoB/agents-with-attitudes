@@ -11,3 +11,12 @@ public struct ColorValue: Sendable, Equatable {
         self.alpha = alpha
     }
 }
+
+extension ColorValue {
+    /// A solid colour from `#rrggbb`; black when the text is not one.
+    public static func hex(_ text: String) -> ColorValue {
+        let digits = text.hasPrefix("#") ? String(text.dropFirst()) : text
+        let value = digits.count == 6 ? UInt32(digits, radix: 16) ?? 0 : 0
+        return ColorValue(Double((value >> 16) & 0xff) / 255, Double((value >> 8) & 0xff) / 255, Double(value & 0xff) / 255, 1)
+    }
+}
