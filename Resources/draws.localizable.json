@@ -2038,6 +2038,10 @@
   "draws.failure.boardUnrendered": {
    "de": "Moodboard konnte nicht als PDF geschrieben werden",
    "en": "Moodboard could not be written as PDF"
+  },
+  "draws.overlay.choose.finding": {
+   "de": "Fundstelle wählen",
+   "en": "Choose a finding"
   }
  }
 }

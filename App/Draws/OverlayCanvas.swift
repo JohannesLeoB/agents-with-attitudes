@@ -533,9 +533,10 @@ struct OverlayPanel: View {
                 SegmentedControl(options: options, selection: Binding(get: { draws.overlay?.filter }, set: { draws.overlay?.filter = $0 }))
                     .fixedSize()
             }
-            if let current = overlay.shownFindings.first(where: { $0.number == overlay.finding }) ?? overlay.shownFindings.first {
-                FieldRow(label: Text(verbatim: appearance.format("draws.overlay.current", String(current.number), appearance.string(current.change.key + ".one"))),
-                         line: false) {
+            if !overlay.shownFindings.isEmpty {
+                let current = overlay.shownFindings.first { $0.number == overlay.finding }
+                FieldRow(label: current.map { Text(verbatim: appearance.format("draws.overlay.current", String($0.number), appearance.string($0.change.key + ".one"))) }
+                    ?? appearance.text("draws.overlay.choose.finding"), line: false) {
                     OverlayPager(draws: draws)
                 }
             }
@@ -572,7 +573,8 @@ struct OverlayPager: View {
 
     var body: some View {
         if let overlay = draws.overlay, let pair = overlay.shownPair, !pair.findings.isEmpty, !draws.isHidden(.compareFindings) {
-            PagerBar(label: Text(verbatim: appearance.format("draws.overlay.place", String(overlay.findingPlace), String(overlay.shownFindings.count))),
+            PagerBar(label: Text(verbatim: appearance.format("draws.overlay.place", overlay.findingPlace > 0 ? String(overlay.findingPlace) : "–",
+                                                             String(overlay.shownFindings.count))),
                      previousHelp: appearance.string("draws.overlay.previous"), nextHelp: appearance.string("draws.overlay.next"),
                      previous: { draws.overlay?.finding = overlay.previousFinding?.number },
                      next: { draws.overlay?.finding = overlay.nextFinding?.number })

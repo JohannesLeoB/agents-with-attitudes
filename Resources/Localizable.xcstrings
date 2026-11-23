@@ -17665,6 +17665,22 @@
         }
       }
     },
+    "draws.overlay.choose.finding" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundstelle wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a finding"
+          }
+        }
+      }
+    },
     "draws.overlay.choose.short" : {
       "localizations" : {
         "de" : {
