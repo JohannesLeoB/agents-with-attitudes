@@ -19,12 +19,14 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
     /// File name of the printed moodboard, with <JJMMTT>, <Firma>, <Raum>, <Kunde>, <Projekt>.
     public var fileName: String = ""
     public var masters: [Master] = []
+    /// The house fonts of the board's text roles (title, mark, sign, caption), as the company's look sets them.
+    public var fonts: [String: BoardFont] = [:]
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case width, height, captionSize, captionLine, captionGap, captionMinWidth, gridGap, gridGapDense, gridShare, gridRise, snapSteps, pieceWidth,
-             lines, cover, fileName, masters
+             lines, cover, fileName, masters, fonts
     }
 
     public init(from decoder: any Decoder) throws {
@@ -47,6 +49,30 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
         cover = try values.decodeIfPresent(String.self, forKey: .cover) ?? ""
         fileName = try values.decodeIfPresent(String.self, forKey: .fileName) ?? ""
         masters = try values.decodeIfPresent([Master].self, forKey: .masters) ?? []
+        fonts = try values.decodeIfPresent([String: BoardFont].self, forKey: .fonts) ?? [:]
+    }
+
+    public func font(_ role: String) -> BoardFont { fonts[role] ?? BoardFont() }
+}
+
+/// A font by family and weight: "system" is the system face, "monospaced" its monospaced cut, any other name an installed font.
+public struct BoardFont: Codable, Equatable, Sendable {
+    public var family: String
+    public var weight: Int
+
+    public init(family: String = "system", weight: Int = 400) {
+        self.family = family
+        self.weight = weight
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        family = try values.decodeIfPresent(String.self, forKey: .family) ?? "system"
+        weight = try values.decodeIfPresent(Int.self, forKey: .weight) ?? 400
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case family, weight
     }
 }
 

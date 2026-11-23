@@ -359,7 +359,7 @@ struct BoardCanvas: View {
         if draws.editingMaster != nil {
             guard let field = fieldHit(point, scale: scale) else { return }
             draws.selection = field.id
-            return begin(Writing(id: field.id, frame: box(field), font: MasterFieldText.font(field), align: align(field), keys: [], field: field.id),
+            return begin(Writing(id: field.id, frame: box(field), font: MasterFieldText.font(field, draws.boardSetup), align: align(field), keys: [], field: field.id),
                          text: field.text)
         }
         if let spot = spots.reversed().first(where: { $0.frame.union($0.caption).contains(point) }) {
@@ -371,7 +371,7 @@ struct BoardCanvas: View {
             let keys = draws.writableKeys(of: field)
             let reach = Tokens.Size.snapDistance / scale
             guard !keys.isEmpty, box(field).insetBy(dx: -reach, dy: -reach).contains(point) else { continue }
-            return begin(Writing(id: field.id, frame: box(field), font: MasterFieldText.font(field), align: align(field), keys: keys),
+            return begin(Writing(id: field.id, frame: box(field), font: MasterFieldText.font(field, draws.boardSetup), align: align(field), keys: keys),
                          text: keys.map { draws.text($0, on: page) }.joined(separator: "\n"))
         }
     }
@@ -464,7 +464,7 @@ struct BoardCanvas: View {
         let lines = (0..<setup.lines).map { spot.piece.line($0) }
         begin(Writing(id: spot.piece.id, frame: CGRect(x: spot.caption.minX, y: spot.caption.minY, width: max(spot.caption.width, spot.frame.width),
                                                         height: spot.caption.height),
-                      font: .system(size: setup.captionSize, design: .monospaced), align: spot.leading ? .leading : .trailing,
+                      font: BoardType.font(setup.font("caption"), size: setup.captionSize), align: spot.leading ? .leading : .trailing,
                       keys: Array(repeating: "", count: setup.lines), piece: spot.piece.id),
               text: lines.reversed().drop { $0.isEmpty }.reversed().joined(separator: "\n"))
     }

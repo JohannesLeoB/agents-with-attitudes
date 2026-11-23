@@ -78,7 +78,7 @@ struct BoardSheet: View {
                 .offset(x: area.x, y: area.y)
         }
         ForEach(resolved.fields) { field in
-            MasterFieldText(field: field, text: draws.sample(field) { appearance.string("draws.board.field." + $0) }, ink: ink)
+            MasterFieldText(field: field, text: draws.sample(field) { appearance.string("draws.board.field." + $0) }, ink: ink, setup: setup)
                 .opacity(field.id == hiding ? 0 : own.contains(field.id) ? 1 : Tokens.Opacity.faint)
                 .overlay(alignment: .topLeading) {
                     if field.id == selected {
@@ -103,7 +103,7 @@ struct BoardSheet: View {
             }
             ForEach(draws.master(of: page)?.fields ?? []) { field in
                 if field.id != hiding, let text = MasterText.fill(field.text, values) {
-                    MasterFieldText(field: field, text: text, ink: ink)
+                    MasterFieldText(field: field, text: text, ink: ink, setup: setup)
                 }
             }
         }
@@ -145,7 +145,7 @@ struct BoardSheet: View {
                 Text(verbatim: line).frame(height: setup.captionLine)
             }
         }
-        .font(.system(size: setup.captionSize, design: .monospaced))
+        .font(BoardType.font(setup.font("caption"), size: setup.captionSize))
         .foregroundStyle(ink)
         .frame(width: box.width, alignment: leading ? .leading : .trailing)
         .offset(x: box.minX, y: box.minY)
@@ -157,10 +157,11 @@ struct MasterFieldText: View {
     let field: MasterField
     let text: String
     let ink: Color
+    let setup: BoardSetup
 
     var body: some View {
         Text(verbatim: field.upper ? text.uppercased() : text)
-            .font(Self.font(field))
+            .font(Self.font(field, setup))
             .foregroundStyle(ink)
             .multilineTextAlignment(field.align == .trailing ? .trailing : field.align == .center ? .center : .leading)
             .lineLimit(field.role == .sign ? 1 : nil)
@@ -170,11 +171,25 @@ struct MasterFieldText: View {
             .offset(x: field.x, y: field.y)
     }
 
-    static func font(_ field: MasterField) -> Font {
-        switch field.role {
-        case .title: .system(size: field.size, weight: .medium)
-        case .mark: .system(size: field.size, design: .monospaced)
-        case .sign: .system(size: field.size, weight: .bold, design: .monospaced)
+    static func font(_ field: MasterField, _ setup: BoardSetup) -> Font {
+        BoardType.font(setup.font(field.role.rawValue), size: field.size)
+    }
+}
+
+/// Turns a house font of the board setup into a font of the given size.
+enum BoardType {
+    static func font(_ face: BoardFont, size: Double) -> Font {
+        let weight: Font.Weight = switch face.weight {
+        case ..<350: .light
+        case ..<450: .regular
+        case ..<550: .medium
+        case ..<650: .semibold
+        default: .bold
+        }
+        return switch face.family {
+        case "system": .system(size: size, weight: weight)
+        case "monospaced": .system(size: size, weight: weight, design: .monospaced)
+        default: .custom(face.family, size: size).weight(weight)
         }
     }
 }
