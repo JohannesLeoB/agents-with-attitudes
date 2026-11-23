@@ -92,6 +92,10 @@ public enum SketchEdit {
         for position in next.marks.indices {
             next.marks[position].at = SketchPoint(x: (next.marks[position].at.x * factor).rounded(), y: (next.marks[position].at.y * factor).rounded())
         }
+        for position in next.inks.indices {
+            next.inks[position].points = next.inks[position].points.map { SketchPoint(x: $0.x * factor, y: $0.y * factor) }
+            next.inks[position].widths = next.inks[position].widths.map { $0 * factor }
+        }
         if var underlay = next.underlay, let scale = underlay.scale {
             underlay.scale = scale * factor
             underlay.calibrated = true

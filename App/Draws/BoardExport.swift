@@ -6,6 +6,8 @@ import SwiftUI
 /// Prints the moodboard, title page first, as one PDF: into the project's presentation folder, else where the user saves it.
 @MainActor
 enum BoardExport {
+    static let unrendered = "draws.failure.boardUnrendered"
+
     /// Writes the moodboard PDF; true when it landed in the project or where the save panel pointed.
     @discardableResult
     static func file(_ draws: DrawsState, company: String, date: Date = Date()) async -> Bool {
@@ -13,7 +15,7 @@ enum BoardExport {
         let images = BoardImages()
         await images.preload(draws.board.pages.flatMap { $0.pieces.map(\.path) }, from: draws)
         guard let url = render(draws, images: images, company: company, date: date) else {
-            draws.fail(.plan(PlanExport.unrendered))
+            draws.fail(.plan(Self.unrendered))
             return false
         }
         if draws.canFile {
@@ -23,7 +25,7 @@ enum BoardExport {
         guard let target = SaveFlow.target(name: url.lastPathComponent, types: [.pdf]) else { return false }
         try? FileManager.default.removeItem(at: target)
         guard (try? FileManager.default.moveItem(at: url, to: target)) != nil else {
-            draws.fail(.plan(PlanExport.unrendered))
+            draws.fail(.plan(Self.unrendered))
             return false
         }
         NSWorkspace.shared.activateFileViewerSelecting([target])

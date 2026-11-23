@@ -15105,6 +15105,22 @@
         }
       }
     },
+    "draws.failure.boardUnrendered" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moodboard konnte nicht als PDF geschrieben werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moodboard could not be written as PDF"
+          }
+        }
+      }
+    },
     "draws.failure.masters" : {
       "localizations" : {
         "de" : {

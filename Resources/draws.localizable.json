@@ -2034,6 +2034,10 @@
   "draws.pen.bold": {
    "de": "kräftig",
    "en": "bold"
+  },
+  "draws.failure.boardUnrendered": {
+   "de": "Moodboard konnte nicht als PDF geschrieben werden",
+   "en": "Moodboard could not be written as PDF"
   }
  }
 }
