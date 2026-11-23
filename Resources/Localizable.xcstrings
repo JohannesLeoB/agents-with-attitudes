@@ -15201,22 +15201,6 @@
         }
       }
     },
-    "draws.field.front" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front"
-          }
-        }
-      }
-    },
     "draws.field.height" : {
       "localizations" : {
         "de" : {
@@ -21245,22 +21229,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Units"
-          }
-        }
-      }
-    },
-    "draws.value.empty" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "leer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "empty"
           }
         }
       }

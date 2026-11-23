@@ -482,8 +482,6 @@ struct OverlayPanel: View {
             VStack(alignment: .leading, spacing: 0) {
                 LaneSection(id: "draws.overlay.title", title: appearance.string("draws.overlay.title"),
                             detail: overlay.comparing ? appearance.text("draws.overlay.comparing") : nil, help: appearance.text("draws.overlay.hint")) {
-                file("draws.overlay.base", overlay.older)
-                file("draws.overlay.against", overlay.newer)
                 FieldRow(label: Text(verbatim: appearance.format("draws.overlay.laid", Format.amount(overlay.scale, digits: 3, locale: Format.locale(of: .main)),
                                                                  Format.amount(overlay.degrees, digits: 1, locale: Format.locale(of: .main))))) {
                     TextButton(label: appearance.text("draws.overlay.align"), size: .compact) { draws.layOverlay { $0.settle() } }
@@ -494,12 +492,6 @@ struct OverlayPanel: View {
                     findings(overlay)
                 }
             }
-        }
-    }
-
-    private func file(_ key: String, _ url: URL) -> some View {
-        FieldRow(label: appearance.text(key)) {
-            ValueText(text: Text(verbatim: url.lastPathComponent), tone: \.ink, truncation: .middle)
         }
     }
 

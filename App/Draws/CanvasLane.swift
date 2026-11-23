@@ -75,11 +75,10 @@ struct CanvasLane: View {
         }
     }
 
-    /// Where the piece belongs: the work or project, and the variant where the editor works on one.
+    /// Where the piece belongs: the work or project; the variant stands in the right lane's card.
     private var foot: some View {
         let place = draws.project?.title ?? (draws.draftName.isEmpty ? appearance.string("draws.project.without") : draws.draftName)
-        let variant = draws.editor == .compare || draws.editor == .files ? nil : draws.current.map { DrawsText.variant($0.letter, appearance) }
-        return Text(verbatim: [place, variant].compactMap { $0 }.joined(separator: " › "))
+        return Text(verbatim: place)
             .designText(\.inkTertiary, Tokens.TextStyle.caption)
             .lineLimit(1)
             .truncationMode(.middle)

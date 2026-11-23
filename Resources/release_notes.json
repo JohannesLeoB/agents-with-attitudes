@@ -1,5 +1,21 @@
 [
  {
+  "build": 1084,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Weniger doppelt in Draws",
+    "text": "Die Variante steht nur noch oben in der rechten Karte, nicht zusätzlich als Buchstabe und im Fuß. Die Front wählst du unter Material, sie steht nicht noch einmal beim Schrank. Basis und Gegen wählst du links in der Liste, rechts stehen sie nicht mehr. Das Symbol-Werkzeug wählst du über die Bibliothek links.",
+    "where": "Draws"
+   },
+   {
+    "title": "Fang beim Werkzeug",
+    "text": "Endpunkte, Winkel und Länge stehen jetzt direkt unter den Werkzeugen, sobald Linie, Maß oder Maßstab aktiv ist.",
+    "where": "Draws › Zeichnen"
+   }
+  ]
+ },
+ {
   "build": 1083,
   "date": "2026-11-23",
   "items": [

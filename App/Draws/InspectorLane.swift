@@ -65,11 +65,7 @@ struct InspectorLane: View {
     private func card(_ variant: Variant) -> some View {
         CardFace(depth: 0, bring: {}) { ink in
             CardHeader(front: true, ink: ink, depth: 0) {
-                switch draws.editor {
-                case .configurator, .plan, .draw: Text(verbatim: variant.letter)
-                case .board where draws.editingMaster == nil: Text(verbatim: variant.letter)
-                default: Glyph(DrawsIcon.editor(draws.editor))
-                }
+                Glyph(DrawsIcon.editor(draws.editor))
             } title: {
                 if draws.variants.count > 1, draws.editor != .compare, draws.editor != .files {
                     ChoiceButton(label: Text(verbatim: piece(variant)), entries: {

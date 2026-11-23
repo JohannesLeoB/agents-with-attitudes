@@ -17,7 +17,6 @@ struct SegmentPanel: View {
         if let segment = draws.selected {
             let index = draws.selectedSegment
             let override = draws.override
-            let front = draws.material(.front)
             let kind = draws.cabinet(at: index)?.kind ?? .base
             let box = draws.box(at: index)
             let stock = override.kind == nil ? draws.cabinet(segment) : nil
@@ -45,15 +44,6 @@ struct SegmentPanel: View {
                     SegmentedControl(options: [HingeSide.left, HingeSide.right].map { SegmentOption(id: $0, label: Text(verbatim: DrawsText.hinge($0, appearance))) },
                                      selection: Binding(get: { hinge }, set: { draws.setHinge($0, at: index) }))
                         .fixedSize()
-                }
-            }
-            FieldRow(label: appearance.text("draws.field.front")) {
-                if let front {
-                    value(Text(verbatim: front.name))
-                    dot(.likely)
-                } else {
-                    appearance.text("draws.value.empty")
-                        .designText(\.inkTertiary)
                 }
             }
             pieces

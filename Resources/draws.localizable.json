@@ -339,10 +339,6 @@
    "de": "Typ",
    "en": "Type"
   },
-  "draws.field.front": {
-   "de": "Front",
-   "en": "Front"
-  },
   "draws.field.height": {
    "de": "Höhe",
    "en": "Height"
@@ -552,10 +548,6 @@
   "draws.value.mm": {
    "de": "{1} mm",
    "en": "{1} mm"
-  },
-  "draws.value.empty": {
-   "de": "leer",
-   "en": "empty"
   },
   "draws.unit.mm": {
    "de": "mm",

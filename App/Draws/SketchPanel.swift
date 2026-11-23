@@ -18,35 +18,12 @@ struct SketchPanel: View {
         let sketch = draws.sketch
         let setup = draws.setup.sketch
         VStack(alignment: .leading, spacing: 0) {
-            LaneSection(id: "draws.sketch.snap", title: appearance.string("draws.sketch.snap")) {
-            FieldRow(label: appearance.text("draws.sketch.snap.ends")) {
-                ToggleSwitch(isOn: $draws.sketchSnap.endpoints, labelKey: "draws.sketch.snap.ends")
-            }
-            if !setup.angleSteps.isEmpty {
-                FieldRow(label: appearance.text("draws.sketch.snap.angle")) {
-                    SegmentedControl(options: setup.angleSteps.map { SegmentOption(id: $0, label: step($0, unit: "draws.sketch.angle")) },
-                                     selection: $draws.sketchSnap.angleStep)
-                        .fixedSize()
-                }
-            }
-            if !setup.lengthSteps.isEmpty {
-                FieldRow(label: appearance.text("draws.sketch.snap.length"), line: false) {
-                    SegmentedControl(options: setup.lengthSteps.map { SegmentOption(id: $0, label: step($0, unit: "draws.sketch.number")) },
-                                     selection: $draws.sketchSnap.lengthStep)
-                        .fixedSize()
-                }
-            }
-            }
             if let id = draws.selection, let stroke = sketch.strokes.first(where: { $0.id == id }) {
                 selection(stroke)
             } else if let id = draws.selection, let mark = sketch.marks.first(where: { $0.id == id }) {
                 selection(mark, symbol: setup.symbol(mark.symbol))
             }
         }
-    }
-
-    private func step(_ value: Double, unit: String) -> Text {
-        value == 0 ? appearance.text("draws.sketch.off") : Text(verbatim: appearance.format(unit, Format.number(Int(value))))
     }
 
     @ViewBuilder

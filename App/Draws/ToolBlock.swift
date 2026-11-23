@@ -29,6 +29,9 @@ struct ToolBlock: View {
                         .fixedSize()
                 }
             }
+            if draws.editor == .draw, Self.snapping.contains(draws.tool) {
+                snap
+            }
             }
         }
         if hasView {
@@ -63,6 +66,36 @@ struct ToolBlock: View {
         }
     }
 
+    /// Tools whose points catch on ends, angles and lengths; their catch settings stand right under the tools.
+    static let snapping: Set<CanvasMode> = [.line, .measure, .calibrate]
+
+    @ViewBuilder
+    private var snap: some View {
+        @Bindable var draws = draws
+        let setup = draws.setup.sketch
+        FieldRow(label: appearance.text("draws.sketch.snap.ends")) {
+            ToggleSwitch(isOn: $draws.sketchSnap.endpoints, labelKey: "draws.sketch.snap.ends")
+        }
+        if !setup.angleSteps.isEmpty {
+            FieldRow(label: appearance.text("draws.sketch.snap.angle")) {
+                SegmentedControl(options: setup.angleSteps.map { SegmentOption(id: $0, label: step($0, unit: "draws.sketch.angle")) },
+                                 selection: $draws.sketchSnap.angleStep)
+                    .fixedSize()
+            }
+        }
+        if !setup.lengthSteps.isEmpty {
+            FieldRow(label: appearance.text("draws.sketch.snap.length")) {
+                SegmentedControl(options: setup.lengthSteps.map { SegmentOption(id: $0, label: step($0, unit: "draws.sketch.number")) },
+                                 selection: $draws.sketchSnap.lengthStep)
+                    .fixedSize()
+            }
+        }
+    }
+
+    private func step(_ value: Double, unit: String) -> Text {
+        value == 0 ? appearance.text("draws.sketch.off") : Text(verbatim: appearance.format(unit, Format.number(Int(value))))
+    }
+
     static let penWidths: [(width: Double, key: String)] = [(1, "draws.pen.fine"), (2.5, "draws.pen.medium"), (5, "draws.pen.bold")]
 
     private var hasTools: Bool {
@@ -90,7 +123,7 @@ struct ToolBlock: View {
     private var tools: some View {
         switch draws.editor {
         case .draw:
-            ForEach(CanvasMode.working) { tool in
+            ForEach(CanvasMode.working.filter { $0 != .symbol }) { tool in
                 TextButton(label: appearance.text(tool.key), kind: draws.tool == tool ? .accent : .neutral, size: .compact, pressed: false,
                            action: { draws.tool = tool }) {
                     Glyph(DrawsIcon.tool(tool))
