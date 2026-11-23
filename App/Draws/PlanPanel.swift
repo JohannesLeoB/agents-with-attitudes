@@ -16,17 +16,19 @@ struct PlanPanel: View {
         fact("draws.plan.scaleLabel", draws.planScale.map { PlanEngine.scaleLabel($0) } ?? draws.packs.template?.noScale ?? "")
         fact("draws.plan.fields", Format.number(sheet.fields.count))
         BlockHead(text: appearance.text("draws.plan.filing"))
-        FieldRow(label: Text(verbatim: draws.rolePath ?? appearance.string("draws.plan.noRole")), line: false) { EmptyView() }
-            .opacity(draws.rolePath == nil ? Tokens.Opacity.settled : 1)
+        if let rolePath = draws.rolePath {
+            BlockNote(text: Text(verbatim: rolePath))
+        } else {
+            BlockNotice(kind: .warning, title: appearance.text("draws.plan.noRole")) {
+                TextButton(label: appearance.text("draws.plan.noRole.fix"), size: .compact, pressed: false) { draws.openFolderScheme() }
+            }
+        }
     }
 
     private func fact(_ key: String, _ value: String) -> some View {
         FieldRow(label: appearance.text(key)) {
-            Text(verbatim: value)
-                .designText(\.ink)
+            ValueText(text: Text(verbatim: value), tone: \.ink)
                 .monospacedDigit()
-                .lineLimit(1)
-                .truncationMode(.tail)
         }
     }
 
@@ -57,7 +59,7 @@ struct ComparePanel: View {
             }
             let changes = draws.changes.sorted { $0.key < $1.key }
             if changes.isEmpty {
-                FieldRow(label: appearance.text("draws.compare.same"), line: false) { EmptyView() }
+                BlockNote(text: appearance.text("draws.compare.same"))
             }
             ForEach(changes, id: \.key) { index, change in
                 let zones = draws.zones.indices.contains(index) ? draws.zones : other.zones
@@ -65,7 +67,7 @@ struct ComparePanel: View {
                 FieldRow(label: Text(verbatim: DrawsText.change(change, zone: name, appearance))) { EmptyView() }
             }
         } else {
-            FieldRow(label: appearance.text("draws.compare.none"), line: false) { EmptyView() }
+            BlockNote(text: appearance.text("draws.compare.none"))
         }
     }
 }

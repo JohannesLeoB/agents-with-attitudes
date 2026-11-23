@@ -73,6 +73,7 @@ final class AppSession {
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? .noAccount },
                                    canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag(),
                                    surfaces: DrawsSurfaces())
+        assembly.draws.openFolderScheme = { [weak self] in self?.openSettingsCard(.section(.projectFolder)) }
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         let drawsPack = assembly.draws.setup.words.pack
         assembly.packAdapter.drawsPacks = { [weak self] in

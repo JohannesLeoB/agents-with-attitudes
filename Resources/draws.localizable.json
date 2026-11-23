@@ -2050,6 +2050,10 @@
   "draws.compile.offer.project": {
    "de": "Projekt",
    "en": "Project"
+  },
+  "draws.plan.noRole.fix": {
+   "de": "Ordnerschema öffnen",
+   "en": "Open folder scheme"
   }
  }
 }

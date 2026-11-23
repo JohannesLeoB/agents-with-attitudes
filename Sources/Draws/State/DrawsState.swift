@@ -51,6 +51,8 @@ public final class DrawsState {
     @ObservationIgnored public var linksProjects: @MainActor () -> Bool = { false }
     @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }
     @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
+    /// Opens the folder scheme in the settings, where the filing roles are set.
+    @ObservationIgnored public var openFolderScheme: @MainActor () -> Void = {}
     @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
     @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
     @ObservationIgnored public var company: @MainActor () -> String = { "" }
