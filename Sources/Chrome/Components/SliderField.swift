@@ -55,8 +55,8 @@ public struct SliderField: View {
             }
             .frame(height: CGFloat(Tokens.Size.controlHeightSmall))
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .padding(.top, CGFloat(Tokens.Spacing.step8))
+        .padding(.horizontal, Raster.markEdge)
+        .padding(.top, Raster.contentTop)
         .padding(.bottom, CGFloat(Tokens.Spacing.step4))
         .opacity(enabled ? 1 : Tokens.Opacity.disabled)
         .allowsHitTesting(enabled)
