@@ -67,7 +67,7 @@ struct PartsTab: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(lines) { line in
                 let child = find(line.childPosition)
-                LaneRow(path: MainCategory.icon(for: child?.mainCategory ?? "").path,
+                LaneRow(path: GroupIcons.icon(for: child?.mainCategory ?? "").path,
                         label: Text(verbatim: appearance.item(line.childPosition, child?.name ?? appearance.string("stash.part.missing"))),
                         selected: app.selectedPosition == line.childPosition,
                         count: child.map { Format.number($0.quantity) },

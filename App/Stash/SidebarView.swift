@@ -22,8 +22,7 @@ struct SidebarView: View {
 
     private var places: StashPlaces {
         StashPlaces(items: items, baskets: baskets, basketLines: basketLines, projects: projects, projectLines: projectLines,
-                    checkoutCount: checkoutCount, references: app.shelf?.projectReferences() ?? [],
-                    firstDataset: app.datasetID == Dataset.first.id, appearance: appearance)
+                    checkoutCount: checkoutCount, references: app.shelf?.projectReferences() ?? [], appearance: appearance)
     }
 
     private var containers: [String] {

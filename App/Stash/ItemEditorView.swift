@@ -28,7 +28,7 @@ struct ItemEditorView: View {
                 text("stash.editor.container", $item.container)
                 FieldRow(label: appearance.text("stash.editor.category")) {
                     ValueField(text: $item.mainCategory, labelKey: "stash.editor.category", prompt: appearance.text("stash.editor.categoryPrompt"))
-                    let choices = app.datasetID == Dataset.first.id ? MainCategory.allCases.map(\.rawValue) : groups
+                    let choices = groups
                     if !choices.isEmpty {
                         ChoiceButton(label: appearance.text("stash.editor.pick")) { entries(choices) { item.mainCategory = $0 } }
                     }

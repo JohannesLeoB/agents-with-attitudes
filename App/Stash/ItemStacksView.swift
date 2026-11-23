@@ -63,7 +63,7 @@ struct ItemStacksView: View {
 
     private func icon(_ list: [Item]) -> Icon {
         guard app.groupBy == .category, let first = list.first else { return .folder }
-        return MainCategory.icon(for: first.mainCategory)
+        return GroupIcons.icon(for: first.mainCategory)
     }
 
     private func header(_ title: String, icon: Icon, count: Int, isOpen: Bool) -> some View {

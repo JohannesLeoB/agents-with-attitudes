@@ -14,7 +14,7 @@ extension Item {
         isQuantityConfirmed ? quantityText : appearance.format("stash.quantity.estimated", quantityText)
     }
 
-    var glyph: IconPath { MainCategory.icon(for: mainCategory).path }
+    var glyph: IconPath { GroupIcons.icon(for: mainCategory).path }
 
     func picture(_ images: ImageStore) -> NSImage? { images.image(named: imageFile) }
 

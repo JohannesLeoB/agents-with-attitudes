@@ -92,7 +92,7 @@ struct BasketView: View {
         let item = items.first { $0.position == line.position }
         let have = item?.quantity ?? 0
         let short = have < line.qty
-        return LaneRow(path: MainCategory.icon(for: item?.mainCategory ?? "").path,
+        return LaneRow(path: GroupIcons.icon(for: item?.mainCategory ?? "").path,
                        label: Text(verbatim: appearance.item(line.position, item?.name ?? "")), selected: app.selectedPosition == line.position,
                        count: Format.number(have),
                        attention: short,

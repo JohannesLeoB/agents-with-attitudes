@@ -132,6 +132,7 @@ final class Assembly {
         let receipts = ReceiptStore(database: database)
         do { try receipts.adopt(legacy: defaults) } catch { Log.failure("ReceiptsUnadopted", detail: String(describing: error)) }
         do { try PackStore.moveRenamed(root: AppPaths.packsDir) } catch { Log.failure("PacksUnmoved", detail: String(describing: error)) }
+        GroupIcons.load(Bundle.main.url(forResource: "stash_groups", withExtension: "json"))
         var stash: DatasetShelf?
         do { stash = try DatasetShelf() } catch { Log.failure("StashUnopened", detail: String(describing: error)) }
         try self.init(Seed(directory: directory, database: database, settingStore: settingStore, settings: settings, keychain: keychain,
