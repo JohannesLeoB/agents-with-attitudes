@@ -1,5 +1,16 @@
 [
  {
+  "build": 1078,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Aufräumen, erster Teil",
+    "text": "Stufe und Editorname stehen nicht mehr doppelt; Ausgeben nennt nur, was es gibt; im Planvergleich steht „Fundstelle wählen“ statt „0/29“; fehlt im Plan die Ablage-Rolle, führt ein Knopf ins Ordnerschema; Regler, Hinweise und Leertexte stehen auf den Bezugslinien; Stiftstriche bleiben beim Kalibrieren an ihrem Platz.",
+    "where": "Draws, Assistent, Stash"
+   }
+  ]
+ },
+ {
   "build": 1077,
   "date": "2026-11-23",
   "items": [
