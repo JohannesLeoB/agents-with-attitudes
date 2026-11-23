@@ -66,10 +66,12 @@ struct InspectorLane: View {
                                           checked: other.id == variant.id) { draws.select(other.id) })
                         }
                     }, anchor: variantAnchor)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     Text(verbatim: piece(variant))
                         .typeStyle(Tokens.TextStyle.bodyEmphasis)
                         .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } meta: {
                 if draws.editor == .configurator || draws.editor == .plan {
@@ -101,7 +103,7 @@ struct InspectorLane: View {
                     case .plan:
                         PlanPanel(draws: draws)
                         StylePanel(draws: draws)
-                        FoldSection(text: appearance.text("draws.segments"), open: cabinetsOpen,
+                        FoldSection(text: appearance.text("draws.segments"), open: cabinetsOpen, inset: Raster.listInset,
                                     toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { cabinetsOpen.toggle() } }) {
                             if draws.zones.count > 1 { zoneChoice }
                             SegmentPanel(draws: draws)

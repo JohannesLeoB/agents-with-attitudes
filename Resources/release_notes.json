@@ -1,5 +1,27 @@
 [
  {
+  "build": 1077,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Gleiche Linien in allen Bahnen",
+    "text": "Aufklappbare Abschnitte stehen auf derselben Linie wie die übrigen Köpfe. Symbole links in zwei Spalten mit gleich großen Namen. Schranknamen in der Zeichnung liegen auf einer Fläche und werden nicht mehr von Linien durchkreuzt.",
+    "where": "Draws, Stash"
+   }
+  ]
+ },
+ {
+  "build": 1076,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Werkzeuge mit Namen, Bahnen auf einer Linie",
+    "text": "Die Werkzeuge rechts zeigen Symbol und Namen und brechen um. Links stehen Unterlage, Raum und Hinzufügen auf derselben Linie wie die Gruppen darunter. Symbolnamen brechen nicht mehr mitten im Wort um, die Karte oben rechts steht linksbündig.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
   "build": 1075,
   "date": "2026-11-23",
   "items": [

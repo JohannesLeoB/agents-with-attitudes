@@ -26,20 +26,23 @@ struct EditorLane: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     SourceBlock(draws: draws)
-                    if draws.editor == .draw {
-                        SymbolLibrary(draws: draws, query: searching ? query : "")
-                    } else if shelved {
-                        CabinetLibrary(draws: draws, drag: drag, query: searching ? query : "")
-                    } else if draws.editor == .board {
-                        BoardPages(draws: draws)
-                    } else if draws.editor == .files {
-                        FilesShelves(draws: draws)
-                    } else if draws.editor == .compare {
-                        CompareStates(draws: draws)
+                        .padding(.top, Raster.contentTop)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if draws.editor == .draw {
+                            SymbolLibrary(draws: draws, query: searching ? query : "")
+                        } else if shelved {
+                            CabinetLibrary(draws: draws, drag: drag, query: searching ? query : "")
+                        } else if draws.editor == .board {
+                            BoardPages(draws: draws)
+                        } else if draws.editor == .files {
+                            FilesShelves(draws: draws)
+                        } else if draws.editor == .compare {
+                            CompareStates(draws: draws)
+                        }
                     }
+                    .padding(.horizontal, Raster.listInset)
+                    .padding(.vertical, Raster.contentTop)
                 }
-                .padding(.horizontal, Raster.listInset)
-                .padding(.vertical, Raster.contentTop)
             }
             .scrollIndicators(.hidden)
             .scrollEdge($scrolled)

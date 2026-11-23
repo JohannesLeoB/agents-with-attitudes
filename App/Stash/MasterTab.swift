@@ -29,7 +29,7 @@ struct MasterTab: View {
         let origins = OriginEngine.origins(of: item, mapping: app.profile, source: shownSource)
         ForEach(sections(origins)) { section in
             if Self.folded.contains(section.key) {
-                FoldSection(text: appearance.text(section.key), detail: Text(verbatim: Format.number(section.lines.count)), open: opened.contains(section.key),
+                FoldSection(text: appearance.text(section.key), detail: Text(verbatim: Format.number(section.lines.count)), open: opened.contains(section.key), inset: Raster.listInset,
                             toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { opened.formSymmetricDifference([section.key]) } }) {
                     ForEach(section.lines) { FieldLineRow(line: $0) }
                 }

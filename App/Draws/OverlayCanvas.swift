@@ -137,7 +137,7 @@ struct OverlayCanvas: View {
                     })
                 }
         }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { desk.size = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size in desk.measure(size) { box } }
         .onChange(of: box, initial: true) { _, box in desk.content = box }
         .task(id: [overlay.older.path, overlay.newer.path, String(overlay.olderPage), String(overlay.newerPage)]) {
             let fresh = older == nil || newer == nil
@@ -145,7 +145,7 @@ struct OverlayCanvas: View {
             newer = OverlaySheet.load(overlay.newer, page: overlay.newerPage)
             dates = [overlay.older: OverlaySheet.date(overlay.older), overlay.newer: OverlaySheet.date(overlay.newer)].compactMapValues { $0 }
             draws.overlay?.unreadable = older == nil || newer == nil
-            if fresh || !desk.fitted {
+            if fresh || !desk.fitted, desk.size.width > 0 {
                 desk.fitted = true
                 desk.fit(box)
             }
@@ -539,7 +539,7 @@ struct OverlayPanel: View {
                     OverlayPager(draws: draws)
                 }
             }
-            FoldSection(text: appearance.text("draws.overlay.list"), detail: Text(verbatim: Format.number(overlay.shownFindings.count)), open: listed,
+            FoldSection(text: appearance.text("draws.overlay.list"), detail: Text(verbatim: Format.number(overlay.shownFindings.count)), open: listed, inset: Raster.listInset,
                         toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { listed.toggle() } }) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(overlay.shownFindings) { found in

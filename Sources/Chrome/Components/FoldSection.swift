@@ -8,12 +8,15 @@ public struct FoldSection<Content: View>: View {
     let detail: Text?
     let open: Bool
     let toggle: () -> Void
+    let inset: CGFloat
     let content: Content
 
-    public init(text: Text, detail: Text? = nil, open: Bool, toggle: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    /// `inset` lines the head up with section heads inside a list when the section itself stands outside it.
+    public init(text: Text, detail: Text? = nil, open: Bool, inset: CGFloat = 0, toggle: @escaping () -> Void, @ViewBuilder content: () -> Content) {
         self.text = text
         self.detail = detail
         self.open = open
+        self.inset = inset
         self.toggle = toggle
         self.content = content()
     }
@@ -23,6 +26,7 @@ public struct FoldSection<Content: View>: View {
             SectionHead(text: text, detail: detail) {
                 Disclosure(open: open, help: "", content: { EmptyView() }, action: toggle)
             }
+            .padding(.horizontal, inset)
             .contentShape(Rectangle())
             .onTapGesture(perform: toggle)
             if open { content }

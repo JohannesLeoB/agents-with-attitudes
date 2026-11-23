@@ -28,7 +28,8 @@ public struct SymbolTile: View {
                 .frame(width: glyph, height: glyph)
             title
                 .designText(selected ? \.onInverse : \.inkSecondary, Tokens.TextStyle.caption)
-                .lineLimit(2)
+                .lineLimit(1)
+                .truncationMode(.tail)
                 .multilineTextAlignment(.center)
         }
         .padding(CGFloat(Tokens.Spacing.step8))

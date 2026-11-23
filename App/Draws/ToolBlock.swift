@@ -17,9 +17,10 @@ struct ToolBlock: View {
         @Bindable var draws = draws
         if hasTools {
             BlockHead(key: "draws.tools")
-            HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+            ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                 tools
             }
+            .padding(.horizontal, Raster.markEdge)
             .padding(.vertical, CGFloat(Tokens.Spacing.step8))
             if draws.editor == .draw, draws.tool == .pen {
                 FieldRow(label: appearance.text("draws.pen.width")) {
@@ -88,18 +89,24 @@ struct ToolBlock: View {
         switch draws.editor {
         case .draw:
             ForEach(CanvasMode.working) { tool in
-                HeadToolButton(tool: HeadTool(help: appearance.string(tool.key), glyph: DrawsIcon.tool(tool), selected: draws.tool == tool) {
-                    draws.tool = tool
-                })
+                TextButton(label: appearance.text(tool.key), kind: draws.tool == tool ? .accent : .neutral, size: .compact, pressed: false,
+                           action: { draws.tool = tool }) {
+                    Glyph(DrawsIcon.tool(tool))
+                }
+                .fixedSize()
             }
         case .board:
-            HeadToolButton(tool: HeadTool(help: appearance.string("draws.board.add.field"), glyph: .text) { draws.addField() })
+            TextButton(label: appearance.text("draws.board.add.field"), size: .compact, pressed: false, action: { draws.addField() }) {
+                Glyph(.text)
+            }
+            .fixedSize()
         case .compare:
             if let overlay = draws.overlay {
                 TextButton(label: appearance.text("draws.overlay.pick"), kind: overlay.picking ? .accent : .neutral, size: .compact, pressed: false,
                            action: { draws.overlay?.picking.toggle() }) {
                     Glyph(.calibrate)
                 }
+                .fixedSize()
                 .help(appearance.text("draws.overlay.pick.help"))
             }
         case .configurator, .plan, .render, .files:

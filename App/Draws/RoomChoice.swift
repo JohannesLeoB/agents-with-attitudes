@@ -14,7 +14,7 @@ struct RoomChoice: View {
 
     var body: some View {
         let room = draws.room
-        FoldSection(text: appearance.text("draws.room"), detail: appearance.text(room.kind.key), open: open,
+        FoldSection(text: appearance.text("draws.room"), detail: appearance.text(room.kind.key), open: open, inset: Raster.listInset,
                     toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { open.toggle() } }) {
             FieldRow(label: appearance.text("draws.room.source")) {
                 ChoiceButton(label: appearance.text(room.kind.key), entries: {
