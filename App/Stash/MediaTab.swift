@@ -100,11 +100,7 @@ struct MediaTab: View {
             .help(Text(verbatim: name))
             .onTapGesture { preview = app.images.url(of: name) }
             .accessibilityAddTraits(.isButton)
-            .overlay {
-                RightClickOverlay { point in
-                    MenuPanel.shared.show(entries: menu(name, isMain: isMain), anchor: .point(point), window: NSApp.keyWindow, appearance: appearance)
-                }
-            }
+            .rightClickMenu { menu(name, isMain: isMain) }
     }
 
     private func menu(_ name: String, isMain: Bool) -> [MenuEntry] {

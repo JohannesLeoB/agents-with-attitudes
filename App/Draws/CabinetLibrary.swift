@@ -98,13 +98,7 @@ struct CabinetLibrary: View {
                     guard drag.load == .cabinet(cabinet) else { return }
                     drag.drop(into: draws)
                 })
-            .overlay {
-                if own {
-                    RightClickOverlay { point in
-                        MenuPanel.shared.show(entries: ownEntries(cabinet), anchor: .point(point), window: NSApp.keyWindow, appearance: appearance)
-                    }
-                }
-            }
+            .rightClickMenu { own ? ownEntries(cabinet) : [] }
             .help(Text(verbatim: help))
             .accessibilityLabel(Text(verbatim: cabinet.name))
             .accessibilityHint(appearance.text("draws.library.add"))

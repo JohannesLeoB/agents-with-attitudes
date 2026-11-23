@@ -225,13 +225,7 @@ struct MediaRow: View {
         .onTapGesture(perform: choose)
         .simultaneousGesture(TapGesture(count: 2).onEnded(open))
         .onDrag { MediaActions.drag(file) }
-        .overlay {
-            RightClickOverlay { point in
-                choose()
-                MenuPanel.shared.show(entries: MediaActions.menu(file, media: media, appearance: appearance), anchor: .point(point),
-                                      window: NSApp.keyWindow, appearance: appearance)
-            }
-        }
+        .rightClickMenu(before: choose) { MediaActions.menu(file, media: media, appearance: appearance) }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { choose() }
@@ -255,13 +249,7 @@ struct MediaTile: View {
         .onTapGesture(perform: choose)
         .simultaneousGesture(TapGesture(count: 2).onEnded(open))
         .onDrag { MediaActions.drag(file) }
-        .overlay {
-            RightClickOverlay { point in
-                choose()
-                MenuPanel.shared.show(entries: MediaActions.menu(file, media: media, appearance: appearance), anchor: .point(point),
-                                      window: NSApp.keyWindow, appearance: appearance)
-            }
-        }
+        .rightClickMenu(before: choose) { MediaActions.menu(file, media: media, appearance: appearance) }
         .accessibilityAction { choose() }
     }
 }
