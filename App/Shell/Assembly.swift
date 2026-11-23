@@ -206,6 +206,10 @@ final class Assembly {
         draws.load()
         draws.refreshWorks()
         if let place = settings.drawsPlace.flatMap({ try? JSONDecoder().decode(DrawsPlace.self, from: $0) }) { draws.resume(place) }
+        if let inks = settings.drawsInks.flatMap({ try? JSONDecoder().decode(CompareInks.self, from: $0) }) { draws.compareInks = inks }
+        draws.keepCompareInks = { [settings] inks in
+            if let data = try? JSONEncoder().encode(inks) { settings.keepDrawsInks(data) }
+        }
         draws.findPictures = { text in
             guard let shelf = DatasetShelf.active else { return [] }
             let found = shelf.datasets.filter { $0.folder != nil }.flatMap { shelf.media(of: $0.id)?.find(text, limit: .max) ?? [] }

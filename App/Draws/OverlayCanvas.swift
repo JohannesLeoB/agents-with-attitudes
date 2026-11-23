@@ -194,7 +194,7 @@ struct OverlayCanvas: View {
             Rectangle().fill(SheetDrawing.paper.color(\.sheet))
             if !draws.isHidden(.compareOlder) {
                 ZStack(alignment: .topLeading) {
-                    inked(older, SheetDrawing.paper.colors.sheetOlder, scale: scale)
+                    inked(older, draws.compareInks.olderValue, scale: scale)
                         .offset(x: -box.minX * scale, y: -box.minY * scale)
                 }
                 .frame(width: width, height: height, alignment: .topLeading)
@@ -202,7 +202,7 @@ struct OverlayCanvas: View {
             }
             if !draws.isHidden(.compareNewer) {
                 ZStack(alignment: .topLeading) {
-                    inked(newer, SheetDrawing.paper.colors.sheetNewer, scale: scale)
+                    inked(newer, draws.compareInks.newerValue, scale: scale)
                         .scaleEffect(laying.scale)
                         .rotationEffect(.radians(laying.angle))
                         .offset(x: (laying.shift.x - box.minX) * scale, y: (laying.shift.y - box.minY) * scale)
@@ -263,7 +263,7 @@ struct OverlayCanvas: View {
 
     private func stamp(_ url: URL, layer: EditorLayer) -> some View {
         let date = dates[url].map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(Format.locale(of: .main))) }
-        let swatch = Text(verbatim: "●").foregroundStyle(DrawsIcon.tone(layer.tone, appearance))
+        let swatch = Text(verbatim: "●").foregroundStyle(DrawsIcon.tone(layer.tone, appearance, inks: draws.compareInks))
         let name = Text(verbatim: Format.join([url.deletingPathExtension().lastPathComponent, date ?? ""], separator: " · "))
         return Text("\(swatch) \(name)")
             .designText(\.inkSecondary, Tokens.TextStyle.caption)
@@ -281,14 +281,13 @@ struct OverlayCanvas: View {
             .frame(width: sheet.size.width * scale, height: sheet.size.height * scale)
     }
 
-    static func ink(_ change: PlanChange) -> Color {
-        let colors = SheetDrawing.paper.colors
+    static func ink(_ change: PlanChange, _ inks: CompareInks) -> Color {
         let value = switch change {
-        case .added: colors.sheetNewer
-        case .removed: colors.sheetOlder
-        case .changed: colors.sheetInk
+        case .added: inks.newerValue
+        case .removed: inks.olderValue
+        case .changed: SheetDrawing.paper.colors.sheetInk
         }
-        return Color(red: value.red, green: value.green, blue: value.blue)
+        return CompareInks.color(value)
     }
 
     /// Numbered frames around the findings; the chosen one stronger.
@@ -297,7 +296,7 @@ struct OverlayCanvas: View {
             let rect = found.rect(pointsPerPixel: points)
             let corner = frame.view(rect.origin)
             let chosen = found.number == overlay.finding
-            let ink = Self.ink(found.change)
+            let ink = Self.ink(found.change, draws.compareInks)
             ZStack(alignment: .topLeading) {
                 Rectangle()
                     .strokeBorder(ink, lineWidth: CGFloat(chosen ? Tokens.Size.segmentStroke * 2 : Tokens.Size.hairline * 2))
@@ -319,15 +318,14 @@ struct OverlayCanvas: View {
         let reach = CGFloat(Tokens.Spacing.step8)
         return ForEach(Array(picks.enumerated()), id: \.offset) { index, point in
             let spot = frame.view(point)
-            let colors = SheetDrawing.paper.colors
-            let value = index % 2 == 0 ? colors.sheetOlder : colors.sheetNewer
+            let value = index % 2 == 0 ? draws.compareInks.olderValue : draws.compareInks.newerValue
             Path { path in
                 path.move(to: CGPoint(x: spot.x - reach, y: spot.y))
                 path.addLine(to: CGPoint(x: spot.x + reach, y: spot.y))
                 path.move(to: CGPoint(x: spot.x, y: spot.y - reach))
                 path.addLine(to: CGPoint(x: spot.x, y: spot.y + reach))
             }
-            .stroke(Color(red: value.red, green: value.green, blue: value.blue), lineWidth: CGFloat(Tokens.Size.segmentStroke))
+            .stroke(CompareInks.color(value), lineWidth: CGFloat(Tokens.Size.segmentStroke))
             .allowsHitTesting(false)
         }
     }

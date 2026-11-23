@@ -41,6 +41,17 @@ public struct CompareSetup: Codable, Equatable, Sendable {
     public var pointsPerPixel: Double { 72 / Double(dpi) }
 }
 
+/// The inks the comparison prints its two states in, as hex; empty keeps the app's own sheet colours.
+public struct CompareInks: Codable, Equatable, Sendable {
+    public var older: String?
+    public var newer: String?
+
+    public init(older: String? = nil, newer: String? = nil) {
+        self.older = older
+        self.newer = newer
+    }
+}
+
 public enum PlanChange: String, Codable, CaseIterable, Sendable {
     case added, removed, changed
 

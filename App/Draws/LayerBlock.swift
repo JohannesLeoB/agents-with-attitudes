@@ -15,10 +15,18 @@ struct LayerBlock: View {
             BlockHead(key: "draws.layers")
             ForEach(Array(layers.enumerated()), id: \.element.id) { index, layer in
                 let hidden = draws.isHidden(layer)
+                let ink = CompareInks.binding(layer.tone, draws)
                 let dot = Text(verbatim: "●").foregroundStyle(DrawsIcon.tone(layer.tone, appearance))
-                FieldRow(label: Text("\(dot) \(appearance.string(layer.key))"), line: index < layers.count - 1) {
-                    SymbolButton(help: appearance.string(layer.key), glyph: hidden ? .eyeOff : .eye, ringed: false) { draws.toggle(layer) }
-                        .accessibilityValue(appearance.text(hidden ? "draws.layer.hidden" : "draws.layer.shown"))
+                FieldRow(label: ink == nil ? Text("\(dot) \(appearance.string(layer.key))") : appearance.text(layer.key), line: index < layers.count - 1) {
+                    HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                        if let ink {
+                            ColorPicker(selection: ink, supportsOpacity: false) { appearance.text("draws.layer.ink") }
+                                .labelsHidden()
+                                .help(appearance.text("draws.layer.ink"))
+                        }
+                        SymbolButton(help: appearance.string(layer.key), glyph: hidden ? .eyeOff : .eye, ringed: false) { draws.toggle(layer) }
+                            .accessibilityValue(appearance.text(hidden ? "draws.layer.hidden" : "draws.layer.shown"))
+                    }
                 }
                 .opacity(hidden ? Tokens.Opacity.settled : 1)
             }

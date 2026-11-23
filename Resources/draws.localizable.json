@@ -1721,6 +1721,10 @@
    "de": "sichtbar",
    "en": "shown"
   },
+  "draws.layer.ink": {
+   "de": "Farbe dieses Stands",
+   "en": "Colour of this state"
+  },
   "draws.sketch.zoom.fit": {
    "de": "Einpassen",
    "en": "Fit"

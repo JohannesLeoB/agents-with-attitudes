@@ -1,5 +1,16 @@
 [
  {
+  "build": 1079,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Farben im Planvergleich frei wählbar",
+    "text": "Älterer und neuerer Stand haben in der Ebenenliste ein Farbfeld. Ein Klick öffnet den Farbwähler; die Wahl färbt Zeichnung, Fundstellen und Passpunkte und bleibt gespeichert.",
+    "where": "Draws › Planvergleich › Ebenen"
+   }
+  ]
+ },
+ {
   "build": 1078,
   "date": "2026-11-23",
   "items": [

@@ -30,7 +30,8 @@ enum DrawsIcon {
         }
     }
 
-    static func tone(_ tone: LayerTone, _ appearance: Appearance) -> Color {
+    @MainActor
+    static func tone(_ tone: LayerTone, _ appearance: Appearance, inks: CompareInks = CompareInks()) -> Color {
         switch tone {
         case .ink: appearance.color(\.ink)
         case .inkSecondary: appearance.color(\.inkSecondary)
@@ -38,8 +39,8 @@ enum DrawsIcon {
         case .coral: appearance.mood(\.coral)
         case .apricot: appearance.mood(\.apricot)
         case .rose: appearance.mood(\.rose)
-        case .older: appearance.color(\.sheetOlder)
-        case .newer: appearance.color(\.sheetNewer)
+        case .older: CompareInks.color(inks.olderValue)
+        case .newer: CompareInks.color(inks.newerValue)
         }
     }
 }

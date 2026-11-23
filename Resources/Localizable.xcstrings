@@ -16569,6 +16569,22 @@
         }
       }
     },
+    "draws.layer.ink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe dieses Stands"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colour of this state"
+          }
+        }
+      }
+    },
     "draws.layer.plan.differences" : {
       "localizations" : {
         "de" : {

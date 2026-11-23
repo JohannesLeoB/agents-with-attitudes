@@ -29,6 +29,10 @@ public final class DrawsState {
     /// Two drawings laid on each other on the plan desk; nil while the plan itself is shown.
     public var overlay: SheetOverlay?
     public private(set) var compareID: String?
+    /// The user's inks for the two states laid on each other.
+    public var compareInks = CompareInks() {
+        didSet { if compareInks != oldValue { keepCompareInks(compareInks) } }
+    }
     public internal(set) var selectedZone = 0
     public internal(set) var selectedSegment = 0
     public private(set) var hidden: Set<String> = []
@@ -53,6 +57,7 @@ public final class DrawsState {
     @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
     /// Opens the folder scheme in the settings, where the filing roles are set.
     @ObservationIgnored public var openFolderScheme: @MainActor () -> Void = {}
+    @ObservationIgnored public var keepCompareInks: @MainActor (CompareInks) -> Void = { _ in }
     @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
     @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
     @ObservationIgnored public var company: @MainActor () -> String = { "" }

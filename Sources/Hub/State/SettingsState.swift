@@ -25,6 +25,8 @@ public final class SettingsState {
     public private(set) var drawsRecent: [String] = []
     /// Where Draws was left, as the area encodes it.
     public private(set) var drawsPlace: Data?
+    /// The inks of the plan comparison, as the area encodes them.
+    public private(set) var drawsInks: Data?
     public private(set) var drawsTemplates = ""
     public private(set) var privacy = PrivacyChoices()
     public private(set) var templates: [TemplateFile] = []
@@ -84,6 +86,7 @@ public final class SettingsState {
         drawsProjects = flag(SettingsKey.drawsProjects) ?? false
         drawsRecent = SettingEngine.decoded(stored[SettingsKey.drawsRecent], as: [String].self) ?? []
         drawsPlace = SettingEngine.decoded(stored[SettingsKey.drawsPlace], as: Data.self)
+        drawsInks = SettingEngine.decoded(stored[SettingsKey.drawsInks], as: Data.self)
         drawsTemplates = text(SettingsKey.drawsTemplates) ?? ""
         privacy = PrivacyChoices(
             loadImages: flag(SettingsKey.loadImages) ?? false,
@@ -178,6 +181,12 @@ public final class SettingsState {
         guard data != drawsPlace else { return }
         drawsPlace = data
         save(SettingsKey.drawsPlace, data)
+    }
+
+    public func keepDrawsInks(_ data: Data) {
+        guard data != drawsInks else { return }
+        drawsInks = data
+        save(SettingsKey.drawsInks, data)
     }
 
     public func noteDrawsProject(_ id: String) {
