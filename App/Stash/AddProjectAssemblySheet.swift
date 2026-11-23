@@ -30,7 +30,7 @@ struct AddProjectAssemblySheet: View {
             } else {
                 VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                     ItemPickList(items: assemblies, excluded: [], selected: $selected)
-                    FieldRow(label: appearance.text("stash.field.count"), line: false) { QuantityStepper(value: $count) }
+                    FieldRow(label: appearance.text("stash.field.count"), line: false) { CountStepper(value: $count, in: StockSteps.lineRange, label: appearance.text("stash.field.count")) }
                 }
             }
         }

@@ -176,7 +176,7 @@ struct ProjectView: View {
                        attention: short > 0,
                        action: { app.select(line.position) }) {
             if line.state != .consumed {
-                QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
+                CountStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }), in: StockSteps.lineRange, label: appearance.text("stash.field.quantity"))
                 RowActions {
                     RowAction(help: appearance.string("stash.project.remove"), glyph: .minus) {
                         run("project.remove") { try ProjectEngine.removeLine(line, context: context); try context.save() }

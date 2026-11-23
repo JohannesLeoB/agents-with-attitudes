@@ -42,7 +42,7 @@ struct ItemEditorView: View {
                     Text(verbatim: item.quantityText).designText(\.inkSecondary)
                 }
                 FieldRow(label: appearance.text("stash.editor.minimum")) {
-                    QuantityStepper(value: $item.minQuantity, range: StockSteps.range)
+                    CountStepper(value: $item.minQuantity, in: StockSteps.range, label: appearance.text("stash.editor.minimum"))
                 }
                 choice("stash.editor.unit", item.unit, Self.units, prefix: "stash.unit.") { item.unit = $0 }
                 FieldRow(label: appearance.text("stash.editor.counted")) {

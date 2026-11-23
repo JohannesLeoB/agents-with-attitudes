@@ -19,7 +19,7 @@ struct AddToBasketSheet: View {
                     onClose: { dismiss() }, onAction: add) {
             VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 ItemPickList(items: items, excluded: [], selected: $selected)
-                FieldRow(label: appearance.text("stash.field.quantity"), line: false) { QuantityStepper(value: $qty) }
+                FieldRow(label: appearance.text("stash.field.quantity"), line: false) { CountStepper(value: $qty, in: StockSteps.lineRange, label: appearance.text("stash.field.quantity")) }
             }
         }
     }

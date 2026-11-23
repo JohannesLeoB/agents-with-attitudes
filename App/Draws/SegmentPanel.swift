@@ -182,14 +182,10 @@ struct SegmentPanel: View {
         let fits = draws.compartments
         LaneSection(id: "draws.fits", title: appearance.string("draws.fits")) {
             ForEach(Array(fits.enumerated()), id: \.offset) { position, fit in
-                FieldRow(label: Text(verbatim: DrawsText.fit(fit, appearance))) {
+                FieldRow(label: fit.kind.counted ? appearance.text(fit.kind.key + ".name") : Text(verbatim: DrawsText.fit(fit, appearance))) {
                     if fit.kind.counted {
-                        SymbolButton(help: appearance.string("draws.fit.less"), glyph: .minus, disabled: fit.count <= 1) {
-                            draws.step(compartment: position, by: -1)
-                        }
-                        SymbolButton(help: appearance.string("draws.fit.more"), glyph: .plus) {
-                            draws.step(compartment: position, by: 1)
-                        }
+                        CountStepper(value: Binding(get: { fit.count }, set: { draws.step(compartment: position, by: $0 - fit.count) }), in: 1...Int.max,
+                                     label: appearance.text(fit.kind.key + ".name"))
                     }
                     SymbolButton(help: appearance.string("draws.fit.remove"), glyph: .close) {
                         draws.removeCompartment(at: position)

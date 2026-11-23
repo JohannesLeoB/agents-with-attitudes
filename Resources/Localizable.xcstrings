@@ -13033,6 +13033,38 @@
         }
       }
     },
+    "chrome.count.less" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less"
+          }
+        }
+      }
+    },
+    "chrome.count.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
     "chrome.help" : {
       "localizations" : {
         "de" : {
@@ -15717,38 +15749,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drawers"
-          }
-        }
-      }
-    },
-    "draws.fit.less" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eins weniger"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One fewer"
-          }
-        }
-      }
-    },
-    "draws.fit.more" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eins mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One more"
           }
         }
       }
@@ -54373,18 +54373,18 @@
         }
       }
     },
-    "stash.stock.minimumStep" : {
+    "stash.stock.minimumLabel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindest {1}"
+            "value" : "Mindest"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minimum {1}"
+            "value" : "Minimum"
           }
         }
       }
@@ -54501,18 +54501,18 @@
         }
       }
     },
-    "stash.stock.targetStep" : {
+    "stash.stock.targetLabel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soll {1}"
+            "value" : "Soll"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Target {1}"
+            "value" : "Target"
           }
         }
       }

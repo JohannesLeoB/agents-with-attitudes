@@ -97,7 +97,7 @@ struct BasketView: View {
                        count: Format.number(have),
                        attention: short,
                        action: { app.select(line.position) }) {
-            QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
+            CountStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }), in: StockSteps.lineRange, label: appearance.text("stash.field.quantity"))
             RowActions {
                 RowAction(help: appearance.string("stash.basket.remove"), glyph: .minus) {
                     context.delete(line)

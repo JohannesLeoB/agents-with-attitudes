@@ -2549,9 +2549,13 @@
    "de": "Mindestbestand {1}.",
    "en": "Minimum {1}."
   },
-  "stash.stock.minimumStep": {
-   "de": "Mindest {1}",
-   "en": "Minimum {1}"
+  "stash.stock.minimumLabel": {
+   "de": "Mindest",
+   "en": "Minimum"
+  },
+  "stash.stock.targetLabel": {
+   "de": "Soll",
+   "en": "Target"
   },
   "stash.stock.now": {
    "de": "Bestand: {1}",
@@ -2580,10 +2584,6 @@
   "stash.stock.set": {
    "de": "Setzen",
    "en": "Set"
-  },
-  "stash.stock.targetStep": {
-   "de": "Soll {1}",
-   "en": "Target {1}"
   },
   "stash.stock.title": {
    "de": "Bestand",

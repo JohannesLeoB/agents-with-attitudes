@@ -675,6 +675,14 @@
    "de": "Anheften · bleibt im Stapel",
    "en": "Pin · stays in the stack"
   },
+  "chrome.count.less": {
+   "de": "Weniger",
+   "en": "Less"
+  },
+  "chrome.count.more": {
+   "de": "Mehr",
+   "en": "More"
+  },
   "chrome.confirm.no": {
    "de": "Nein",
    "en": "No"

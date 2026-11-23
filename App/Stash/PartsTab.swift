@@ -73,7 +73,7 @@ struct PartsTab: View {
                         Text(verbatim: appearance.format("stash.part.has", String(child.quantity)))
                             .designText(child.quantity >= line.qty ? \.inkTertiary : \.signal, Tokens.TextStyle.caption)
                     }
-                    QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
+                    CountStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }), in: StockSteps.lineRange, label: appearance.text("stash.field.quantity"))
                     SymbolButton(help: appearance.string("stash.part.remove"), glyph: .minus, tone: \.signal) {
                         context.delete(line)
                         context.saveLogged()
@@ -87,7 +87,7 @@ struct PartsTab: View {
                     Text(verbatim: appearance.format("stash.part.buildable", String(buildable)))
                         .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
                     Spacer(minLength: 0)
-                    QuantityStepper(value: $buildCount)
+                    CountStepper(value: $buildCount, in: StockSteps.lineRange, label: appearance.text("stash.field.count"))
                     TextButton(label: appearance.text("stash.part.build"), kind: .accent) { fabricate() }
                         .disabled(buildable < buildCount || item.status.blocksStock)
                 }
