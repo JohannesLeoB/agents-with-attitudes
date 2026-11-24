@@ -176,10 +176,6 @@ public enum Tokens {
         public static let symbolTileGlyph = 32.0
         public static let symbolTileMinWidth = 100.0
         public static let priceBandHeight = 8.0
-        public static let agentPillHeight = 24.0
-        public static let agentPillWidth = 56.0
-        public static let agentPillDot = 12.0
-        public static let agentPillBlur = 3.0
         public static let selectionBarHeight = 40.0
         public static let exportPageWidth = 595.0
         public static let exportPageHeight = 842.0
@@ -343,7 +339,6 @@ public enum Tokens {
         public static let glassDelay = 0.04
         public static let springLoad = 0.7
         public static let edgeScrollTick = 0.016
-        public static let agentPillLoop = 3.2
         public static let textShimmer = 2.0
         public static let orbSleep = 60.0
         public static let orbPeek = 1.8
@@ -425,7 +420,6 @@ public enum Tokens {
         public static let previewLines = 2
         public static let listWindow = 60
         public static let listWindowStep = 120
-        public static let agentPillDots = 3
         public static let orbDots = 3
         public static let blobReleaseSamples = 6
     }
@@ -536,8 +530,6 @@ public enum Tokens {
         public static let planChainLine = 0.62
         public static let planTick = 0.22
         public static let planStampTracking = 0.08
-        public static let agentPillTravel = 0.35
-        public static let agentPillSwell = 1.2
         public static let textShimmerBand = 0.3
         public static let spreadLane = 0.5
         public static let caretOn = 0.5

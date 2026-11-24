@@ -177,10 +177,6 @@
     --size-symbolTileGlyph: 32px;
     --size-symbolTileMinWidth: 100px;
     --size-priceBandHeight: 8px;
-    --size-agentPillHeight: 24px;
-    --size-agentPillWidth: 56px;
-    --size-agentPillDot: 12px;
-    --size-agentPillBlur: 3px;
     --size-selectionBarHeight: 40px;
     --size-exportPageWidth: 595px;
     --size-exportPageHeight: 842px;
@@ -430,7 +426,6 @@
     --motion-duration-glassDelay: 40ms;
     --motion-duration-springLoad: 700ms;
     --motion-duration-edgeScrollTick: 16ms;
-    --motion-duration-agentPillLoop: 3200ms;
     --motion-duration-textShimmer: 2000ms;
     --motion-duration-orbSleep: 60000ms;
     --motion-duration-orbPeek: 1800ms;
@@ -543,7 +538,6 @@
     --count-previewLines: 2;
     --count-listWindow: 60;
     --count-listWindowStep: 120;
-    --count-agentPillDots: 3;
     --count-orbDots: 3;
     --count-blobReleaseSamples: 6;
     --opacity-ringOnColor: 0.3;
@@ -628,8 +622,6 @@
     --ratio-planChainLine: 0.62;
     --ratio-planTick: 0.22;
     --ratio-planStampTracking: 0.08;
-    --ratio-agentPillTravel: 0.35;
-    --ratio-agentPillSwell: 1.2;
     --ratio-textShimmerBand: 0.3;
     --ratio-spreadLane: 0.5;
     --ratio-caretOn: 0.5;

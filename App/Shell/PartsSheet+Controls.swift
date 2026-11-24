@@ -7,8 +7,8 @@ import SwiftUI
 
 extension PartsSheet {
     var controlParts: [Part] {
-        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, pillButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
-         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView, hintBubble,
+        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, pillButton, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
+         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, textShimmer, toastView, hintBubble,
          selectionBar, blockNotice, notice, contentPlaceholder]
     }
 
@@ -241,20 +241,6 @@ extension PartsSheet {
         ])
     }
 
-    private var foldingActions: Part {
-        let actions = sample.menu.enumerated().map { index, label in
-            FoldingAction(id: label, label: text(label), kind: index == 0 ? .accent : .neutral, disabled: index == 2, action: {})
-        }
-        return Part(name: "FoldingActions", group: "buttons", variants: [
-            variant("wide", ["actions": String(actions.count), "disabled": "third"], width: lane * 2) {
-                FoldingActions(actions: actions, moreHelp: sample.action)
-            },
-            variant("folded", ["actions": String(actions.count), "fits": "partly, rest in more"], width: lane) {
-                FoldingActions(actions: actions, moreHelp: sample.action)
-            }
-        ])
-    }
-
     private var statTile: Part {
         Part(name: "StatTile", group: "fields", variants: [
             variant("rest", ["value": sample.count, "symbol": "Glyph inbox"], width: lane / 2) {
@@ -332,19 +318,6 @@ extension PartsSheet {
             variant("rest", ["side": PartsSheet.points(Tokens.Size.symbolSize)]) { Spinner() },
             variant("track", ["side": PartsSheet.points(Tokens.Spacing.step12), "track": "lineStrong"]) {
                 Spinner(side: Tokens.Size.iconSmall, arc: .quarter, stroke: Tokens.Size.spinnerStroke, track: \.lineStrong)
-            }
-        ])
-    }
-
-    private var agentPill: Part {
-        Part(name: "AgentPill", group: "notices", variants: [
-            variant("running", ["label": sample.working]) { AgentPill(label: text(sample.working)) },
-            variant("paused", ["paused": "true"]) { AgentPill(label: text(sample.working), paused: true) },
-            variant("withShimmer", ["text": "TextShimmer"]) {
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    AgentPill(label: text(sample.working))
-                    TextShimmer(text: text(sample.working))
-                }
             }
         ])
     }
