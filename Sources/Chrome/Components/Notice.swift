@@ -82,7 +82,7 @@ public struct Notice<Glyph: View, Actions: View>: View {
         }
         .padding(CGFloat(Tokens.Spacing.step8))
         .background(
-            RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
+            RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
                 .fill(appearance.color(ground))
         )
         .padding(.horizontal, placement == .lane || placement == .block ? Raster.listInset : 0)

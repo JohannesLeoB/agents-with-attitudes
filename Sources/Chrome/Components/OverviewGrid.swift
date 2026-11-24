@@ -207,7 +207,7 @@ public struct OverviewTile: View {
 
     private var head: some View {
         let ink = appearance.color(\.ink)
-        return CardHeader(front: false, ink: ink, inset: Raster.rowInset, dot: entry.highlighted ? AlertDot(tone: dotTone, backdrop: \.well) : nil) {
+        return CardHeader(front: false, ink: ink, inset: Raster.rowInset, textEdge: Raster.rowInset + Raster.mark + Raster.markGap, dot: entry.highlighted ? AlertDot(tone: dotTone, backdrop: \.well) : nil) {
             MarkFaceView(face: entry.mark)
         } title: {
             entry.headline.designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1).truncationMode(entry.headlineTruncation)

@@ -106,8 +106,8 @@ struct ConversationLane: View {
     }
 
     private var head: some View {
-        LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: .center, name: title)) {
-            HStack(spacing: Raster.gap) {
+        LaneHead(scrolled: scrolled, markFirst: true, fold: LaneFold(desk: desk, lane: .center, name: title)) {
+            HStack(spacing: LaneHead<EmptyView>.markTitleGap) {
                 OrbFace(mood: orbMood, look: orbLook, busy: clock.flash == nil && orbMood == .open && chat.busy)
                 HeaderTitle(text: Text(verbatim: title), detail: Text(verbatim: stateLine),
                             detailTone: phase == .failed ? \.signal : \.inkTertiary, help: Text(verbatim: chat.current?.title ?? title))

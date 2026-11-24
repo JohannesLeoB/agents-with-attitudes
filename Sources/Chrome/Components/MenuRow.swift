@@ -49,7 +49,7 @@ public struct MenuRow: View {
             .padding(.horizontal, CGFloat(Tokens.Size.menuRowPadding))
             .frame(height: CGFloat(Tokens.Size.menuRowHeight))
             .background(
-                RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
+                RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.menuRow))
                     .fill(hovering || highlighted ? appearance.color(inverted ? \.inverseHot : \.hover) : Color.clear)
             )
             .contentShape(Rectangle())

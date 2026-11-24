@@ -249,11 +249,11 @@ public enum Tokens {
         public static let blob = 20.0
         public static let contextMenu = 16.0
         public static let card = 22.0
-        public static let row = 12.0
+        public static let row = 14.0
         public static let notice = 8.0
         public static let field = 4.0
         public static let stroke = 2.0
-        public static let cardBottom = 0.0
+        public static let cardBottom = 22.0
         public static let mark = 16.0
     }
     public enum Duration {

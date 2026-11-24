@@ -236,11 +236,11 @@
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
     --radius-card: 22px;
-    --radius-row: 12px;
+    --radius-row: 14px;
     --radius-notice: 8px;
     --radius-field: 4px;
     --radius-stroke: 2px;
-    --radius-cardBottom: 0px;
+    --radius-cardBottom: 22px;
     --radius-mark: 16px;
     --spacing-step2: 2px;
     --spacing-step4: 4px;

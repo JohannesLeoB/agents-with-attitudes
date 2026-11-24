@@ -6,17 +6,23 @@ import SwiftUI
 public struct LaneHead<Content: View>: View {
     @Environment(\.appearance) private var appearance
     let scrolled: Bool
+    let markFirst: Bool
     let content: Content
 
-    public init(scrolled: Bool = false, @ViewBuilder content: () -> Content) {
+    /// `markFirst`: the head opens with a mark, which then sits in the lane's corner, concentric with it.
+    public init(scrolled: Bool = false, markFirst: Bool = false, @ViewBuilder content: () -> Content) {
         self.scrolled = scrolled
+        self.markFirst = markFirst
         self.content = content()
     }
+
+    /// The gap after a leading mark that keeps the title on the text edge.
+    public static var markTitleGap: CGFloat { Raster.textEdge - Raster.cornerInset - Raster.mark }
 
     public var body: some View {
         HStack(spacing: Raster.gap) { content }
             .environment(\.headTool, true)
-            .padding(.leading, Raster.markEdge)
+            .padding(.leading, markFirst ? Raster.cornerInset : Raster.markEdge)
             .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
             .frame(height: Raster.head)
             .frame(maxWidth: .infinity)
@@ -29,10 +35,10 @@ public struct LaneHead<Content: View>: View {
 }
 
 extension LaneHead {
-    public init<Title: View, Actions: View>(scrolled: Bool = false, search: HeadSearch? = nil, filter: HeadTool? = nil,
+    public init<Title: View, Actions: View>(scrolled: Bool = false, markFirst: Bool = false, search: HeadSearch? = nil, filter: HeadTool? = nil,
                                             view: HeadTool? = nil, fold: LaneFold? = nil, @ViewBuilder title: () -> Title,
                                             @ViewBuilder actions: () -> Actions) where Content == HeadSlots<Title, Actions> {
-        self.init(scrolled: scrolled) {
+        self.init(scrolled: scrolled, markFirst: markFirst) {
             HeadSlots(search: search, filter: filter, view: view, fold: fold, title: title(), actions: actions())
         }
     }

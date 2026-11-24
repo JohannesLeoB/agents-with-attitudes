@@ -12,7 +12,7 @@ public enum CommandBarEngine {
             let more = !hidden.isEmpty || staticMore
             var result = tail
             if more { result.append(.more) }
-            if !fan.isEmpty || !fold.isEmpty { result.append(.separator) }
+            if !result.isEmpty, !fan.isEmpty || !fold.isEmpty { result.append(.separator) }
             return result + fan + fold
         }
         var main = start

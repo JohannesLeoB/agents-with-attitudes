@@ -6,6 +6,7 @@ public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: V
     let front: Bool
     let ink: Color
     let inset: CGFloat
+    let textEdge: CGFloat
     let dot: AlertDot?
     let depth: Int?
     let face: Face
@@ -13,11 +14,13 @@ public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: V
     let meta: Meta
     let trailing: Trailing
 
-    public init(front: Bool, ink: Color, inset: CGFloat = Raster.markEdge, dot: AlertDot? = nil, depth: Int? = nil, @ViewBuilder mark: () -> Face,
+    /// The mark sits in the card's corner, concentric with it; the title keeps the text edge of the rows below.
+    public init(front: Bool, ink: Color, inset: CGFloat = Raster.cornerInset, textEdge: CGFloat = Raster.textEdge, dot: AlertDot? = nil, depth: Int? = nil, @ViewBuilder mark: () -> Face,
                 @ViewBuilder title: () -> Title, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
         self.front = front
         self.ink = ink
         self.inset = inset
+        self.textEdge = textEdge
         self.dot = dot
         self.depth = depth
         face = mark()
@@ -30,7 +33,7 @@ public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: V
         HStack(spacing: Raster.gap) {
             Mark(ink: ink) { face }
                 .overlay(alignment: .topTrailing) { if let dot { dot } }
-                .padding(.trailing, Raster.markGap - Raster.gap)
+                .padding(.trailing, textEdge - inset - Raster.mark - Raster.gap)
             title.layoutPriority(1)
             metaSlot
             trailing
