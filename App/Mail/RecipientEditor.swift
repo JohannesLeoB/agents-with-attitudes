@@ -166,7 +166,7 @@ struct RecipientEditor: View {
                                                                           dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) })))
                     EntryField(text: typing, prompt: appearance.text("mail.compose.add"), labelKey: "mail.compose.add", onSubmit: commit)
                 }
-                .padding(.leading, CGFloat(Tokens.Spacing.step8))
+                .padding(.leading, Raster.rowInset)
                 .padding(.trailing, CGFloat(Tokens.Spacing.step4))
                 .frame(height: Raster.row)
             }
@@ -207,7 +207,7 @@ struct RecipientRow<Trailing: View>: View {
             Spacer(minLength: 0)
             trailing
         }
-        .padding(.leading, CGFloat(Tokens.Spacing.step8))
+        .padding(.leading, Raster.rowInset)
         .padding(.trailing, CGFloat(Tokens.Spacing.step4))
         .frame(height: CGFloat(Tokens.Size.personRowHeight))
         .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(hovering ? appearance.color(\.hover) : Color.clear))

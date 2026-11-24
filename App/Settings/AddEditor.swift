@@ -84,7 +84,7 @@ struct AddEditor: View {
             if flow.needsAddress {
                 Notice(kind: .failure, title: appearance.text("settings.add.check"), text: appearance.text("settings.account.needAddress"))
             }
-            FieldRow(label: Text(verbatim: ""), line: false) {
+            FieldRow(line: false) {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     TextButton(label: appearance.text("settings.account.continue"), kind: .accent) { flow.proceed() }
                     cancelButton
@@ -92,7 +92,7 @@ struct AddEditor: View {
             }
         case .searching:
             Notice(kind: .warning, title: appearance.text("settings.account.searching"), text: Text(verbatim: value(ProviderPresets.addressField)))
-            FieldRow(label: Text(verbatim: ""), line: false) { cancelButton }
+            FieldRow(line: false) { cancelButton }
         case .found(let domain):
             Notice(kind: .success, title: appearance.text("settings.account.found"),
                         text: Text(verbatim: appearance.format("settings.account.foundText", domain)))
@@ -142,7 +142,7 @@ struct AddEditor: View {
     }
 
     private func actions(primary: String, back: Bool) -> some View {
-        FieldRow(label: Text(verbatim: ""), sub: flow.work.map { appearance.text($0.key) }, line: false) {
+        FieldRow(sub: flow.work.map { appearance.text($0.key) }, line: false) {
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 TextButton(label: appearance.text(primary), kind: .accent, disabled: flow.busy) { submit() }
                 if back {

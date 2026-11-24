@@ -56,7 +56,7 @@ struct AssistantMessage: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: user ? .trailing : .leading)
-        .padding(.leading, user ? CGFloat(Tokens.Spacing.step28) : 0)
+        .padding(.leading, user ? Raster.mark : 0)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(appearance.text(user ? "shell.assistantMessage.user" : "shell.assistantMessage.assistant"))
     }

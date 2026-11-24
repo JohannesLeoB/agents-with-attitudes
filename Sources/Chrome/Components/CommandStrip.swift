@@ -80,3 +80,10 @@ private struct Anchored<Content: View>: View {
         content(anchor).background(AnchorMarker(box: anchor))
     }
 }
+
+extension Raster {
+    /// What a lane of this width leaves for its command head or foot between the strip's edges.
+    public static func commandRoom(_ width: Double) -> Double {
+        width - Double(markEdge) - Tokens.Size.headPadRight
+    }
+}

@@ -237,7 +237,7 @@ struct SettingsCommandHead: View {
         let tail = asking.map { [CommandSlot<SettingsCommand>(id: "pill", action: $0, kind: .pill, cost: Tokens.Size.commandConfirmWidth)] } ?? []
         let fold = context.desk.canFold && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: !moreOnly.isEmpty,
-                                         width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
+                                         width: Raster.commandRoom(width))
         return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: \.glyph, help: help, perform: perform,
                            more: more) {
             pill

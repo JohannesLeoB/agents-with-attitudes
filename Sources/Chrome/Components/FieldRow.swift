@@ -9,7 +9,7 @@ public enum TextFit: Sendable {
 
 public struct FieldRow<Trailing: View>: View {
     @Environment(\.appearance) private var appearance
-    let label: Text
+    private(set) var label: Text?
     let sub: Text?
     let line: Bool
     let labelWidth: Double?
@@ -31,6 +31,12 @@ public struct FieldRow<Trailing: View>: View {
         self.trailing = trailing()
     }
 
+    /// A row without a label: its controls stand where values stand, as in a form's closing row.
+    public init(sub: Text? = nil, line: Bool = true, @ViewBuilder trailing: () -> Trailing) {
+        self.init(label: Text(verbatim: ""), sub: sub, line: line, trailing: trailing)
+        self.label = nil
+    }
+
     private var room: CGFloat? {
         width.map { max(0, $0 - 2 * Raster.markEdge + CGFloat(Tokens.Size.confirmPillOffset)) }
     }
@@ -39,19 +45,21 @@ public struct FieldRow<Trailing: View>: View {
         Group {
             if let labelWidth {
                 HStack(spacing: CGFloat(labelGap)) {
-                    label.designText(\.inkTertiary, Tokens.TextStyle.caption).frame(width: CGFloat(labelWidth), alignment: .leading)
+                    (label ?? Text(verbatim: "")).designText(\.inkTertiary, Tokens.TextStyle.caption).frame(width: CGFloat(labelWidth), alignment: .leading)
                     trailing
                 }
             } else {
                 FieldRowLayout(gap: CGFloat(Tokens.Spacing.step12), rise: CGFloat(Tokens.Spacing.step4), minimum: CGFloat(Tokens.Size.fieldLabelMinWidth)) {
                     VStack(alignment: .leading, spacing: 0) {
-                        label
-                            .lineLimit(labelFit == .wrap ? 2 : 1)
-                            .truncationMode(labelFit == .middle ? .middle : .tail)
-                            .fixedSize(horizontal: labelFit == .whole, vertical: true)
-                            .help(label)
-                            .typeStyle(Tokens.TextStyle.body)
-                            .foregroundStyle(appearance.color(\.ink))
+                        if let label {
+                            label
+                                .lineLimit(labelFit == .wrap ? 2 : 1)
+                                .truncationMode(labelFit == .middle ? .middle : .tail)
+                                .fixedSize(horizontal: labelFit == .whole, vertical: true)
+                                .help(label)
+                                .typeStyle(Tokens.TextStyle.body)
+                                .foregroundStyle(appearance.color(\.ink))
+                        }
                         if let sub {
                             sub
                                 .lineLimit(subFit == .middle ? 2 : nil)

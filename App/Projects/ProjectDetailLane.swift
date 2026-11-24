@@ -208,7 +208,7 @@ struct ProjectCommandHead: View {
             ? [CommandSlot<ProjectCommand>(id: "overview", action: projects.overview ? .backToStack : .overview)] : []
         let fold = desk.canFold ? [CommandSlot<ProjectCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: [], fan: fan, fold: fold, staticMore: false,
-                                         width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
+                                         width: Raster.commandRoom(width))
         return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: glyph, help: help, perform: perform,
                            more: more) {
             TextButton(label: appearance.text("projects.action.promote"), kind: .neutral, disabled: projects.promoting) { perform(.promote) } glyph: {

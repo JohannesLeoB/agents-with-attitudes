@@ -70,7 +70,7 @@ struct MailAccountSetupCard: View {
                     AddEditor(flow: flow, sockets: reading.sockets, socket: socket, added: added, cancelled: cancelled)
                 } else {
                     if flow.actedOn == id { ConnectorProgress(flow: flow, checked: false) }
-                    FieldRow(label: Text(verbatim: ""), line: false) {
+                    FieldRow(line: false) {
                         TextButton(label: appearance.text("settings.accounts.add"), kind: .accent, disabled: flow.busy || reading.sockets.isEmpty) {
                             open(reading)
                         }
