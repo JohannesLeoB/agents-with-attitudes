@@ -18,7 +18,8 @@ public struct ValueText: View {
 
     public var body: some View {
         text
-            .lineLimit(1)
+            .lineLimit(truncation == .tail ? Tokens.Count.valueLines : 1)
+            .multilineTextAlignment(.trailing)
             .truncationMode(truncation)
             .help(text)
             .typeStyle(compact ? Tokens.TextStyle.compact : Tokens.TextStyle.body)

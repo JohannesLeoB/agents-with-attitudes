@@ -542,6 +542,7 @@
     --count-sliderScaleMinimum: 20;
     --count-overviewStaggerCap: 8;
     --count-overviewTitleLines: 2;
+    --count-valueLines: 2;
     --count-statLabelLines: 2;
     --count-previewLines: 2;
     --count-listWindow: 60;

@@ -39,12 +39,14 @@ struct SegmentPanel: View {
             FieldRow(label: appearance.text("draws.field.split")) {
                 ChoiceButton(label: Text(verbatim: DrawsText.split(draws, at: index, appearance)),
                              entries: { CabinetMenu.splits(draws, at: index, appearance: appearance) })
+                noDot
             }
             if let hinge = draws.hinge(at: index) {
                 FieldRow(label: appearance.text("draws.field.hinge")) {
                     SegmentedControl(options: [HingeSide.left, HingeSide.right].map { SegmentOption(id: $0, label: Text(verbatim: DrawsText.hinge($0, appearance))) },
                                      selection: Binding(get: { hinge }, set: { draws.setHinge($0, at: index) }))
                         .fixedSize()
+                    noDot
                 }
             }
             FoldSection(text: appearance.text("draws.inspector.more"), open: moreOpen, inset: Raster.listInset,
@@ -84,12 +86,12 @@ struct SegmentPanel: View {
         let values = draws.packs.values
         let open = rows.contains { values[$0.path]?.decided != true }
         FieldRow(label: appearance.text("draws.pack.values")) {
-            if open { mark(nil) }
             Disclosure(open: packOpen, help: appearance.string(packOpen ? "draws.fold.hide" : "draws.fold.show"), content: {
                 Text(verbatim: Format.number(rows.count))
                     .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
             }, action: { packOpen.toggle() })
+            if open { mark(nil) } else { noDot }
         }
         if packOpen {
             ForEach(rows, id: \.path) { row in
@@ -108,6 +110,8 @@ struct SegmentPanel: View {
             if let value = draws.packs.values[path] {
                 if !value.decided {
                     CertaintyDot(level: value.status == .open ? .guess : .likely, label: Text(verbatim: DrawsText.source(value, appearance)))
+                } else {
+                    noDot
                 }
             } else {
                 CertaintyDot(level: .guess, label: appearance.text("draws.status.none"))
@@ -156,12 +160,18 @@ struct SegmentPanel: View {
                     .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
             }, action: toggle)
+            noDot
         }
     }
 
     private func value(_ text: Text) -> some View {
         ValueText(text: text, tone: \.ink)
             .monospacedDigit()
+    }
+
+    /// Keeps the dot's place in rows without one, so every control ends on the same edge.
+    private var noDot: some View {
+        Color.clear.frame(width: CGFloat(Tokens.Size.statusDot), height: CGFloat(Tokens.Size.statusDot))
     }
 
     private func dot(_ level: CertaintyDot.Level) -> some View {

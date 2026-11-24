@@ -82,6 +82,7 @@ public struct AddTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: size.fitsContent ? nil : CGFloat(size.tileHeight), alignment: .top)
+        .frame(maxHeight: size.fitsContent ? .infinity : nil, alignment: .top)
         .background(shape.fill(lit ? appearance.color(\.hover) : Color.clear))
         .ring(shape, appearance.color(lit ? \.lineStrong : \.line))
     }

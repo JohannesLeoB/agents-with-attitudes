@@ -173,12 +173,13 @@ public struct OverviewTile: View {
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .help(Text(verbatim: entry.body))
-            .padding(.horizontal, CGFloat(Tokens.Size.edge))
+            .padding(.horizontal, Raster.rowInset)
             .padding(.top, CGFloat(Tokens.Spacing.step4))
             .padding(.bottom, bottom)
             if !fits { Spacer(minLength: 0) }
         }
         .frame(height: fits ? nil : CGFloat(size.tileHeight))
+        .frame(maxHeight: fits ? .infinity : nil, alignment: .top)
         .background(shape.fill(appearance.color(\.well)))
         .ring(shape, entry.current ? appearance.color(\.inkTertiary) : appearance.color(\.line))
         .overlay(alignment: .bottomLeading) { badge }
@@ -230,9 +231,8 @@ public struct OverviewTile: View {
             VStack(alignment: .leading, spacing: 0) {
                 entry.headline
                     .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
-                    .lineLimit(Tokens.Count.overviewTitleLines)
+                    .lineLimit(1)
                     .truncationMode(entry.headlineTruncation)
-                    .fixedSize(horizontal: false, vertical: true)
                 entry.meta?
                     .designText(entry.signal ? \.signal : \.inkTertiary, Tokens.TextStyle.caption)
                     .monospacedDigit()
@@ -255,7 +255,7 @@ public struct OverviewTile: View {
             badge
                 .designText(\.inkTertiary, Tokens.TextStyle.caption)
                 .lineLimit(1)
-                .padding(.horizontal, CGFloat(Tokens.Size.edge))
+                .padding(.horizontal, Raster.rowInset)
                 .padding(.bottom, CGFloat(Tokens.Spacing.step12))
         }
     }

@@ -1,5 +1,27 @@
 [
  {
+  "build": 1091,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Fluchtlinien gerichtet",
+    "text": "Belege im Assistenten, Ebenen und Schrank-Werte in Draws, Kacheln der Einstellungen und die Stash-Übersicht stehen wieder auf den Kanten wie in Mail. Kacheln einer Reihe sind gleich hoch, Mailadressen brechen nicht mehr im Wort um, lange Werte nehmen zwei Zeilen statt abgeschnitten zu werden. Projekte zeigt rechts einen Hinweis, wenn nichts offen ist.",
+    "where": "Einstellungen, Assistent, Draws, Stash, Projekte"
+   }
+  ]
+ },
+ {
+  "build": 1090,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Keine falsche Fehlermeldung mehr",
+    "text": "„Das hat nicht geklappt“ beim Öffnen der Einstellungen kam von einer fest eingetragenen Airtable-Tabelle für Preis-Anker, die es bei dir nicht gibt. Der Schätzer liest seine Tabellen jetzt aus den Firmenwerten und nimmt ohne eigene Tabelle seine eingebauten Anker.",
+    "where": "Einstellungen, Schätzpreis"
+   }
+  ]
+ },
+ {
   "build": 1089,
   "date": "2026-11-24",
   "items": [

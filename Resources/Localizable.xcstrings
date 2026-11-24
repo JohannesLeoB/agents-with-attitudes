@@ -30218,6 +30218,22 @@
         }
       }
     },
+    "projects.detail.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Projekt links wählen, dann öffnet es sich hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a project on the left and it opens here."
+          }
+        }
+      }
+    },
     "projects.empty" : {
       "localizations" : {
         "de" : {

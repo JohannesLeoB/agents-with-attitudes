@@ -141,7 +141,7 @@ struct ProjectFactsCard: View {
                 }
             }
         }
-        .padding(.horizontal, Raster.listInset)
+        .padding(.horizontal, Raster.markEdge)
     }
 
     private func pill(_ current: String, among values: [String], set: @escaping (String) -> Void) -> some View {

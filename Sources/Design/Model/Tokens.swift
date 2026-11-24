@@ -424,6 +424,7 @@ public enum Tokens {
         public static let sliderScaleMinimum = 20
         public static let overviewStaggerCap = 8
         public static let overviewTitleLines = 2
+        public static let valueLines = 2
         public static let statLabelLines = 2
         public static let previewLines = 2
         public static let listWindow = 60

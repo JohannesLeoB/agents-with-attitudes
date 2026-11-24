@@ -31,7 +31,8 @@ struct OverviewView: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: Raster.listInset) {
-                    ChipWrapLayout(gap: Raster.listInset) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.overviewTileMinWidthSmall)), spacing: Raster.listInset)],
+                              alignment: .leading, spacing: Raster.listInset) {
                         stat("stash.overview.items", one: "stash.overview.items.one", items.count, .doc)
                         stat("stash.overview.containers", containerCount, .box)
                         stat("stash.overview.relations", one: "stash.overview.relations.one", relationCount, .link)
@@ -57,12 +58,11 @@ struct OverviewView: View {
     private var distribution: some View {
         let counts = categoryCounts
         SectionHead(text: appearance.text("stash.overview.distribution"))
-        VStack(alignment: .leading, spacing: Raster.listInset) {
-            let maximum = max(1, counts.map(\.count).max() ?? 1)
+        let maximum = max(1, counts.map(\.count).max() ?? 1)
+        Grid(alignment: .leading, horizontalSpacing: Raster.gap, verticalSpacing: Raster.listInset) {
             ForEach(counts, id: \.name) { entry in
-                HStack(spacing: Raster.gap) {
+                GridRow {
                     Text(verbatim: entry.name).designText(\.ink).lineLimit(1)
-                        .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
                     GeometryReader { proxy in
                         RoundedRectangle(cornerRadius: Tokens.Radius.field)
                             .fill(appearance.color(\.inkSecondary))

@@ -99,7 +99,7 @@ struct InspectorLane: View {
                             .environment(\.laneBlock, id)
                     }
                 }
-                .padding(.bottom, Raster.contentTop)
+                .padding(.vertical, Raster.contentTop)
                 .onPreferenceChange(LaneSectionList.self) { listed = $0 }
             }
             .scrollIndicators(.never)

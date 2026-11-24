@@ -1,6 +1,10 @@
 {
  "_rule": "Keys used by the Project area and its folder connector; text is resolved by the app.",
  "keys": {
+  "projects.detail.none": {
+   "de": "Ein Projekt links wählen, dann öffnet es sich hier.",
+   "en": "Pick a project on the left and it opens here."
+  },
   "projects.connector.folder": {
    "de": "Projektordner",
    "en": "Project folder"

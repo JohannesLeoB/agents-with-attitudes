@@ -19,10 +19,14 @@ struct ProjectDetailLane: View {
         GeometryReader { proxy in
             VStack(spacing: 0) {
                 ProjectCommandHead(projects: projects, form: form, desk: desk, width: Double(proxy.size.width))
-                CardStack(order: projects.open, overviewOpen: projects.overview) { card, depth in
-                    ProjectStackCard(projects: projects, form: form, cartLine: cartLine, card: card, depth: depth, preview: $preview)
-                } overview: {
-                    overview
+                if projects.open.isEmpty {
+                    ContentPlaceholder(kind: .empty, text: appearance.text("projects.detail.none"))
+                } else {
+                    CardStack(order: projects.open, overviewOpen: projects.overview) { card, depth in
+                        ProjectStackCard(projects: projects, form: form, cartLine: cartLine, card: card, depth: depth, preview: $preview)
+                    } overview: {
+                        overview
+                    }
                 }
             }
         }
