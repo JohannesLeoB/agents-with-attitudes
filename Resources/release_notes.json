@@ -1,5 +1,16 @@
 [
  {
+  "build": 1096,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Schätzer liest sein Fachwissen aus dem Pack",
+    "text": "Materialwörter, Kostenmodell, Frontausführungen, Preisregeln, Anfrage-Wörter und Startanker liegen in einer Pack-Datei statt im Programm. Die Schätzungen rechnen dieselben Zahlen wie vorher.",
+    "where": "Assistent › Schätzen, Draws › Schätzpreis"
+   }
+  ]
+ },
+ {
   "build": 1095,
   "date": "2026-11-24",
   "items": [
