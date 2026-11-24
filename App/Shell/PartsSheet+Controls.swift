@@ -371,19 +371,19 @@ extension PartsSheet {
         let kinds: [NoticeKind] = [.failure, .success, .warning]
         let titles = [sample.noticeTitle, sample.successTitle, sample.warningTitle]
         let plain = kinds.enumerated().map { index, kind in
-            variant(String(describing: kind), ["kind": String(describing: kind)], width: lane) { BlockNotice(kind: kind, title: text(titles[index])) }
+            variant(String(describing: kind), ["kind": String(describing: kind)], width: lane) { Notice(kind: kind, title: text(titles[index])) }
         }
-        return Part(name: "BlockNotice", group: "notices", variants: plain + [
+        return Part(name: "Notice block", group: "notices", variants: plain + [
             variant("text", ["kind": "failure", "text": "yes"], width: lane) {
-                BlockNotice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText))
+                Notice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText))
             },
             variant("actions", ["kind": "failure", "actions": "TextButton"], width: lane) {
-                BlockNotice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText)) {
+                Notice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText)) {
                     TextButton(label: text(sample.button), size: .compact, action: {})
                 }
             },
             variant("inverted", ["kind": "warning", "inverted": "true", "actions": "TextButton"], width: lane, ground: \.inverse) {
-                BlockNotice(kind: .warning, title: text(sample.warningTitle), inverted: true) {
+                Notice(kind: .warning, title: text(sample.warningTitle), inverted: true) {
                     TextButton(label: text(sample.button), kind: .inverse, size: .compact, action: {})
                 }
             }

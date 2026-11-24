@@ -42,11 +42,11 @@ struct LinkStateRows: View {
         }
         switch face.state {
         case .failed:
-            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title",
+            Notice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title",
                                                                                 face.reason ?? appearance.string(SettingsState.noResponseKey))),
                         text: face.body) { fixButton }
         case .unreadable:
-            BlockNotice(kind: .failure, title: appearance.text("settings.unreadable.title"), text: appearance.text("settings.unreadable.body")) {
+            Notice(kind: .failure, title: appearance.text("settings.unreadable.title"), text: appearance.text("settings.unreadable.body")) {
                 fixButton
             }
         default:
@@ -158,6 +158,6 @@ struct DisconnectNotice: View {
 
     var body: some View {
         let parts = [appearance.format(key, name), UsedByBlock.affected(uses, appearance: appearance), extra]
-        BlockNotice(kind: .warning, title: Text(verbatim: parts.compactMap { $0 }.joined(separator: " ")))
+        Notice(kind: .warning, title: Text(verbatim: parts.compactMap { $0 }.joined(separator: " ")))
     }
 }

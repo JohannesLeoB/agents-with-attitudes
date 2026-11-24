@@ -18,7 +18,7 @@ struct FolderSchemeCard: View {
         let paths = folders.paths
         VStack(spacing: 0) {
             if folders.unreadable {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsState.unreadableKey))
+                Notice(kind: .failure, title: appearance.text(SettingsState.unreadableKey))
             }
             BlockNote(text: appearance.text("projects.folder.scheme.note"))
             FieldRow(label: appearance.text("projects.folder.pattern"), sub: appearance.text("projects.folder.pattern.sub")) {
@@ -112,7 +112,7 @@ struct FolderRolesCard: View {
         VStack(spacing: 0) {
             BlockNote(text: appearance.text("projects.folder.roles.note"))
             if !dangling.isEmpty {
-                BlockNotice(kind: .warning, title: Text(verbatim: FolderRolesCard.dangling(dangling.count, appearance: appearance)))
+                Notice(kind: .warning, title: Text(verbatim: FolderRolesCard.dangling(dangling.count, appearance: appearance)))
             }
             ForEach(ProjectRole.allCases) { role in
                 roleRow(role, dangling: dangling.contains(role), paths: paths, last: role == ProjectRole.allCases.last)

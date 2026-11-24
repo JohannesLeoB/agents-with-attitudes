@@ -152,7 +152,7 @@ struct AssistantSettingsCard: View {
                 }
             }
             if !privacy.readable {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsState.unreadableKey), text: nil)
+                Notice(kind: .failure, title: appearance.text(SettingsState.unreadableKey), text: nil)
             }
         }
     }

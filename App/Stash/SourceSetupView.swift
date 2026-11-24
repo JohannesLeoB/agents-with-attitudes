@@ -77,7 +77,7 @@ public struct SourceSetupView: View {
                     enabled: table != nil && mapping != nil, size: .large, tall: true, onClose: finish, onAction: importNow) {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
                 if let problem {
-                    BlockNotice(kind: .failure, title: Text(verbatim: problem)) {
+                    Notice(kind: .failure, title: Text(verbatim: problem)) {
                         if retry {
                             TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) {
                                 self.problem = nil

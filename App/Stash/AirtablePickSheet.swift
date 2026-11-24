@@ -67,7 +67,7 @@ struct AirtablePickSheet: View {
                             shelf: shelf, port: chosen.port, link: chosen.link, close: close)
         } else if ports.isEmpty {
             page(action: appearance.text("stash.airtable.toConnections"), onAction: openConnections) {
-                BlockNotice(kind: .warning, title: appearance.text("stash.airtable.noConnection.title"),
+                Notice(kind: .warning, title: appearance.text("stash.airtable.noConnection.title"),
                             text: appearance.text("stash.airtable.noConnection.text"))
             } extras: {
                 EmptyView()
@@ -174,9 +174,9 @@ struct AirtablePickSheet: View {
         if loading {
             BlockNote(text: appearance.text("stash.airtable.loading"))
         } else if let failure {
-            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format(failure.key, arguments: failure.arguments)))
+            Notice(kind: .failure, title: Text(verbatim: appearance.format(failure.key, arguments: failure.arguments)))
         } else if baseMissing {
-            BlockNotice(kind: .warning, title: appearance.text("stash.airtable.noBase.title"), text: appearance.text("stash.airtable.noBase.text"))
+            Notice(kind: .warning, title: appearance.text("stash.airtable.noBase.title"), text: appearance.text("stash.airtable.noBase.text"))
         } else {
             BlockNote(text: appearance.text("stash.airtable.readOnly"))
         }

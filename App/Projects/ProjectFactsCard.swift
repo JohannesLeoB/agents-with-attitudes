@@ -18,7 +18,7 @@ struct ProjectFactsCard: View {
         let facts = project.facts
         VStack(alignment: .leading, spacing: 0) {
             if !project.factsLoaded {
-                BlockNotice(kind: .warning,
+                Notice(kind: .warning,
                             title: appearance.text(project.factsStatus == .cloud ? "projects.facts.cloud" : ProjectFailure.factsUnreadable.key)) {
                     TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { Task { await projects.reload() } }
                 }

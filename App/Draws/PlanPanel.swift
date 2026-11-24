@@ -20,7 +20,7 @@ struct PlanPanel: View {
             if let rolePath = draws.rolePath {
                 BlockNote(text: Text(verbatim: rolePath))
             } else {
-                BlockNotice(kind: .warning, title: appearance.text("draws.plan.noRole")) {
+                Notice(kind: .warning, title: appearance.text("draws.plan.noRole")) {
                     TextButton(label: appearance.text("draws.plan.noRole.fix"), size: .compact, pressed: false) { draws.openFolderScheme() }
                 }
             }

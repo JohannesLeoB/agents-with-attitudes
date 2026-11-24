@@ -53,9 +53,9 @@ struct ProjectFormCard: View {
                 }
             }
             if form.unreadable {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsState.unreadableKey))
+                Notice(kind: .failure, title: appearance.text(SettingsState.unreadableKey))
             } else if form.failed {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsState.notDoneKey))
+                Notice(kind: .failure, title: appearance.text(SettingsState.notDoneKey))
             }
         }
     }

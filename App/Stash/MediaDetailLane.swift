@@ -60,7 +60,7 @@ struct MediaFileDetail: View {
                 .padding(.horizontal, Raster.listInset)
                 .padding(.top, Raster.contentTop)
             if file.cloud {
-                BlockNotice(kind: .warning, title: appearance.text("stash.media.cloud"), text: appearance.text("stash.media.cloud.text")) {
+                Notice(kind: .warning, title: appearance.text("stash.media.cloud"), text: appearance.text("stash.media.cloud.text")) {
                     TextButton(label: appearance.text("stash.media.download"), kind: .neutral) { media.fetch(file.id) }
                 }
                 .padding(.top, Raster.listInset)

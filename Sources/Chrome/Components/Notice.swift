@@ -11,6 +11,8 @@ public enum NoticePlacement {
     case free
     case lane
     case sheet
+    /// A notice among the blocks of a lane or card: on the list inset with a little air above and below.
+    case block
 }
 
 public struct Notice<Glyph: View, Actions: View>: View {
@@ -83,8 +85,9 @@ public struct Notice<Glyph: View, Actions: View>: View {
             RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
                 .fill(appearance.color(ground))
         )
-        .padding(.horizontal, placement == .lane ? Raster.listInset : 0)
+        .padding(.horizontal, placement == .lane || placement == .block ? Raster.listInset : 0)
         .padding(.top, top)
+        .padding(.bottom, placement == .block ? CGFloat(Tokens.Spacing.step4) : 0)
     }
 
     private var top: CGFloat {
@@ -92,6 +95,22 @@ public struct Notice<Glyph: View, Actions: View>: View {
         case .free: 0
         case .lane: CGFloat(Tokens.Spacing.step8)
         case .sheet: CGFloat(Tokens.Spacing.step16)
+        case .block: CGFloat(Tokens.Spacing.step4)
         }
+    }
+}
+
+extension Notice where Glyph == Chrome.Glyph {
+    /// A notice with the glyph its kind calls for, placed among the blocks of a lane or card unless told otherwise.
+    public init(kind: NoticeKind, title: Text, text: Text? = nil, inverted: Bool = false, placement: NoticePlacement = .block,
+                @ViewBuilder actions: () -> Actions) {
+        self.init(kind: kind, title: title, text: text, inverted: inverted, placement: placement,
+                  glyph: { Chrome.Glyph(kind == .success ? .check : .alert) }, actions: actions)
+    }
+}
+
+extension Notice where Glyph == Chrome.Glyph, Actions == EmptyView {
+    public init(kind: NoticeKind, title: Text, text: Text? = nil, inverted: Bool = false, placement: NoticePlacement = .block) {
+        self.init(kind: kind, title: title, text: text, inverted: inverted, placement: placement) { EmptyView() }
     }
 }

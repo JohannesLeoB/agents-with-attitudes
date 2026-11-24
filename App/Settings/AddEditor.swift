@@ -82,7 +82,7 @@ struct AddEditor: View {
             ForEach(fields.filter { $0.id == ProviderPresets.addressField }) { field in row(field) }
             providerPicker
             if flow.needsAddress {
-                BlockNotice(kind: .failure, title: appearance.text("settings.add.check"), text: appearance.text("settings.account.needAddress"))
+                Notice(kind: .failure, title: appearance.text("settings.add.check"), text: appearance.text("settings.account.needAddress"))
             }
             FieldRow(label: Text(verbatim: ""), line: false) {
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -91,16 +91,16 @@ struct AddEditor: View {
                 }
             }
         case .searching:
-            BlockNotice(kind: .warning, title: appearance.text("settings.account.searching"), text: Text(verbatim: value(ProviderPresets.addressField)))
+            Notice(kind: .warning, title: appearance.text("settings.account.searching"), text: Text(verbatim: value(ProviderPresets.addressField)))
             FieldRow(label: Text(verbatim: ""), line: false) { cancelButton }
         case .found(let domain):
-            BlockNotice(kind: .success, title: appearance.text("settings.account.found"),
+            Notice(kind: .success, title: appearance.text("settings.account.found"),
                         text: Text(verbatim: appearance.format("settings.account.foundText", domain)))
             ForEach(fields.filter(shownWhenFound)) { field in row(field) }
             notices
             actions(primary: "settings.account.signIn", back: true)
         case .manual:
-            BlockNotice(kind: .warning, title: appearance.text("settings.account.notFound"), text: appearance.text("settings.account.notFoundText"))
+            Notice(kind: .warning, title: appearance.text("settings.account.notFound"), text: appearance.text("settings.account.notFoundText"))
             ForEach(fields) { field in row(field) }
             notices
             actions(primary: "settings.account.signIn", back: true)
@@ -130,12 +130,12 @@ struct AddEditor: View {
     @ViewBuilder
     private var notices: some View {
         if !missing.isEmpty {
-            BlockNotice(kind: .failure, title: appearance.text("settings.add.check"),
+            Notice(kind: .failure, title: appearance.text("settings.add.check"),
                         text: Text(verbatim: appearance.format("settings.add.missing",
                                                                missing.map { appearance.string(title($0)) }.joined(separator: ", "))))
         }
         if let failure = flow.failure {
-            BlockNotice(kind: .failure, title: appearance.text("settings.add.failed.title"),
+            Notice(kind: .failure, title: appearance.text("settings.add.failed.title"),
                         text: Text(verbatim: [failure.line(appearance), failure.detail].compactMap { $0 }.joined(separator: "\n")))
                 .textSelection(.enabled)
         }
