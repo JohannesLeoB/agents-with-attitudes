@@ -1,9 +1,17 @@
 import Foundation
 
 struct EstimateRequestParser: Sendable {
+    private let lexicon: MaterialLexicon
+    private let cost: CostModel
+
+    init(_ pack: EstimatePack) {
+        lexicon = MaterialLexicon(pack.lexicon)
+        cost = CostModel(pack.cost)
+    }
+
     func parse(_ text: String) -> EstimateInput {
         let lower = text.lowercased()
-        let materials = MaterialLexicon.shared.materialCanonicals(in: lower)
+        let materials = lexicon.materialCanonicals(in: lower)
         var scope = parseScope(lower)
         var components: [EstimateComponent] = []
         let drawerCount = parseDrawerCount(lower)
@@ -59,7 +67,7 @@ struct EstimateRequestParser: Sendable {
             components.append(EstimateComponent(type: .wallCabinets, quantity: parseRun(lower) ?? 1, unit: .runningMetre, materials: materials))
         }
 
-        if lower.contains("arbeitsplatte") || lower.contains("waschtischplatte") || lower.contains("fensterbank") || lower.contains("ap ") || lower.contains("stein") || lower.contains("marmor") || lower.contains("granit") || lower.contains("dekton") || MaterialLexicon.shared.mentionsWorktopSurface(in: lower) {
+        if lower.contains("arbeitsplatte") || lower.contains("waschtischplatte") || lower.contains("fensterbank") || lower.contains("ap ") || lower.contains("stein") || lower.contains("marmor") || lower.contains("granit") || lower.contains("dekton") || lexicon.mentionsWorktopSurface(in: lower) {
             if !scope.excludesWorktop && !scope.excludesStone {
                 let area = parseArea(lower) ?? 1
                 components.append(EstimateComponent(type: .stoneCountertop, quantity: area, unit: area == 1 ? .scope : .squareMetre, materials: materials, componentClass: .worktopSurface))
@@ -134,7 +142,7 @@ struct EstimateRequestParser: Sendable {
             #"([0-9]+(?:[,.][0-9]+)?)\s*cm\s+(?:[a-zäöüß-]+\s+){0,2}unterschrank"#,
             #"([0-9]+(?:[,.][0-9]+)?)\s*cm"#,
         ]
-        guard let centimeters = firstDouble(patterns: patterns, in: lower) else { return CostModel.cabinetWidthM }
+        guard let centimeters = firstDouble(patterns: patterns, in: lower) else { return cost.cabinetWidthM }
         return centimeters / 100
     }
 

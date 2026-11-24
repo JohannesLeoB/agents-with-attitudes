@@ -233,8 +233,12 @@ struct ToolShelf {
             auditStore: audit,
             parameterPort: EstimateParameterStore.companyTable.isEmpty ? nil : client.map { EstimateParameterStore(fetch: $0) },
             workshopFactors: workshop,
-            actorUserID: personID)
+            actorUserID: personID,
+            pack: Self.estimatePack)
     }
+
+    /// The estimator's trade knowledge, shipped with the app as the company's pack.
+    static let estimatePack = EstimatePack.load(Bundle.main.url(forResource: "estimate_pack", withExtension: "json"))
 }
 
 extension ToolShelf {

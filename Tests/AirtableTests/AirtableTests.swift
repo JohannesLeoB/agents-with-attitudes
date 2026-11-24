@@ -120,14 +120,12 @@ final class AirtableTests: XCTestCase {
         row("p5", ["Schl\u{00FC}ssel": .string("anfahrt_pro_km")]),
     ]
 
-    func testEstimationParametersMergeOverSeed() async throws {
+    func testEstimationParametersReadByKey() async throws {
         let store = EstimateParameterStore(fetch: FakeRecords(["Sch\u{00E4}tzmodell": modelRows]), baseID: "appBase", table: "Sch\u{00E4}tzmodell")
         let parameters = try await store.load()
-        let seed = CabinetParameters.seed()
-        XCTAssertEqual(parameters?.variablePerCabinet, 700)
-        XCTAssertEqual(parameters?.bandLow, 0.7)
-        XCTAssertEqual(parameters?.travelPerKm, seed.travelPerKm)
-        XCTAssertEqual(parameters?.fixedBase, seed.fixedBase)
+        XCTAssertEqual(parameters?["variabel_pro_korpus"], 700)
+        XCTAssertEqual(parameters?["band_low"], 0.7)
+        XCTAssertNil(parameters?["fixkosten_sockel"])
         let viaPort = await store.parameters()
         XCTAssertEqual(viaPort, parameters)
         XCTAssertEqual(EstimateParameterStore.number(.string("1,5")), 1.5)

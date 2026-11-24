@@ -1,6 +1,8 @@
 import Foundation
 
 struct ComponentEstimateEngine: Sendable {
+    let cost: CostModel
+
     func selectCandidates(for requirement: ComponentRequirement, anchors: [CandidateReleaseDecision]) -> [CandidateReleaseDecision] {
         anchors
             .filter { !$0.isSuperseded && ($0.isReleaseReady || $0.sourceKind == .ruleBasedAnchor) }
@@ -138,7 +140,7 @@ struct ComponentEstimateEngine: Sendable {
         if candidate.ruleNotes == "component_price_atom" {
             let lower = [candidate.component, candidate.title, candidate.evidenceQuote].joined(separator: " ").lowercased()
             if lower.contains("per_lfm") {
-                let length = component.unit == .piece ? (component.widthM ?? CostModel.cabinetWidthM) : component.quantity
+                let length = component.unit == .piece ? (component.widthM ?? cost.cabinetWidthM) : component.quantity
                 let scaled = base * Decimal(length)
                 if component.componentClass == .baseUnit && component.unit == .piece {
                     return max(scaled, Decimal(820))

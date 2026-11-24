@@ -2,7 +2,13 @@ import Foundation
 
 struct PriceEvidenceEngine: Sendable {
     private let resolver = ComponentResolveEngine()
-    private let components = ComponentEstimateEngine()
+    private let components: ComponentEstimateEngine
+    private let cost: CostModel
+
+    init(_ pack: EstimatePack) {
+        cost = CostModel(pack.cost)
+        components = ComponentEstimateEngine(cost: cost)
+    }
 
     func estimate(_ request: EstimateInput, anchors: [CandidateReleaseDecision], factors: [ActiveFactor]) -> EstimateResult {
         let requirements = resolver.resolve(request)
@@ -68,7 +74,7 @@ struct PriceEvidenceEngine: Sendable {
             confidence = max(0.1, confidence * pow(0.6, Double(missingComponents)))
             dataGaps.append(EstimateNote("estimate.gap.missingComponents", [String(missingComponents)]))
         }
-        let baseLaborValue = expected * CostModel.laborShare
+        let baseLaborValue = expected * cost.laborShare
         let excluded = [
             EstimateNote("estimate.excluded.atomic"),
             EstimateNote("estimate.excluded.carryover"),
@@ -78,9 +84,9 @@ struct PriceEvidenceEngine: Sendable {
         ]
         let scopeNotes = request.scope.notes.isEmpty ? [EstimateNote("estimate.scope.default")] : request.scope.notes
         let calibration = applyActiveFactors(baseTotal: baseTotal, lines: lines, factors: factors)
-        let laborValue = calibration.total.expected * CostModel.laborShare
+        let laborValue = calibration.total.expected * cost.laborShare
 
-        let bottomUp = BottomUpCostEngine().estimate(components: requirements.map(\.component))
+        let bottomUp = BottomUpCostEngine(cost: cost).estimate(components: requirements.map(\.component))
         if bottomUp.total > 0 {
             let floorEUR = bottomUp.total.double
             let ratio = calibration.total.expected.double / floorEUR

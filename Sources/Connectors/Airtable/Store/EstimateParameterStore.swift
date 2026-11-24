@@ -20,7 +20,7 @@ public struct EstimateParameterStore: CabinetParameterPort {
         self.table = table
     }
 
-    public func load() async throws -> CabinetParameters? {
+    public func load() async throws -> [String: Double]? {
         let records = try await fetch.fetchRecords(baseID: baseID, table: table)
         var values: [String: Double] = [:]
         for record in records {
@@ -28,11 +28,10 @@ public struct EstimateParameterStore: CabinetParameterPort {
                   let value = Self.number(record.fields[Self.valueField]) else { continue }
             values[key] = value
         }
-        guard values.isEmpty == false else { return nil }
-        return CabinetParameters.from(parameters: values, fallback: .seed())
+        return values.isEmpty ? nil : values
     }
 
-    public func parameters() async -> CabinetParameters? {
+    public func parameters() async -> [String: Double]? {
         (try? await load()) ?? nil
     }
 

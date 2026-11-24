@@ -37,6 +37,8 @@ targets:
         buildPhase: resources
       - path: Resources/stash_groups.json
         buildPhase: resources
+      - path: Resources/estimate_pack.json
+        buildPhase: resources
       - path: Resources/parts_sheet.json
         buildPhase: resources
       - path: Resources/parts_sheet_worst.json

@@ -15,8 +15,9 @@ public actor EstimateEngine: EstimatePort {
     private let parameterPort: (any CabinetParameterPort)?
     private let workshopFactors: WorkshopFactors
     private let actorUserID: String
-    private let parser = EstimateRequestParser()
-    private let priceEvidence = PriceEvidenceEngine()
+    private let pack: EstimatePack
+    private let parser: EstimateRequestParser
+    private let priceEvidence: PriceEvidenceEngine
 
     private var parametersCache: CabinetParameters?
     private var projectIDBySession: [String: String] = [:]
@@ -30,8 +31,12 @@ public actor EstimateEngine: EstimatePort {
         auditStore: (any AuditPort)? = nil,
         parameterPort: (any CabinetParameterPort)? = nil,
         workshopFactors: WorkshopFactors = WorkshopFactors(),
-        actorUserID: String = "local-user"
+        actorUserID: String = "local-user",
+        pack: EstimatePack = .empty
     ) {
+        self.pack = pack
+        parser = EstimateRequestParser(pack)
+        priceEvidence = PriceEvidenceEngine(pack)
         self.anchors = anchors
         self.learningStore = learningStore
         self.articlePrices = articlePrices
@@ -76,14 +81,13 @@ public actor EstimateEngine: EstimatePort {
     }
 
     private func estimateKitchen(_ request: EstimateInput, projectID: String?, override: EstimateOverride, keep: Bool) async throws -> CostEstimate {
-        let engine = CabinetEngine(params: await cabinetParameters())
+        let engine = CabinetEngine(params: await cabinetParameters(), pack: pack)
         var spec = engine.spec(components: request.components, scope: request.scope, distanceKm: override.distanceKm)
         var sizeHint: EstimateNote?
 
         if let count = override.cabinetCount, count > 0 { spec.cabinetCount = count }
         if let frontExecution = override.frontExecution {
-            spec.frontExecution = FrontExecution(rawValue: frontExecution.lowercased())
-                ?? FrontExecution.infer(from: [frontExecution])
+            spec.frontExecution = FrontExecution.named(frontExecution, in: pack) ?? FrontExecution.infer(from: [frontExecution], in: pack)
         }
         if let legrabox = override.drawersLegrabox, legrabox >= 0 { spec.drawersLegrabox = legrabox }
         if let solid = override.drawersSolid, solid >= 0 { spec.drawersSolid = solid }
@@ -113,10 +117,9 @@ public actor EstimateEngine: EstimatePort {
 
     private func cabinetParameters() async -> CabinetParameters {
         if let cached = parametersCache { return cached }
-        guard var fetched = await parameterPort?.parameters() else { return CabinetParameters.seed(workshopFactors: workshopFactors) }
-        for (key, value) in workshopFactors.values where fetched.workshopFactors[key] == nil {
-            fetched.workshopFactors[key] = value
-        }
+        let seed = CabinetParameters.seed(pack, workshopFactors: workshopFactors)
+        guard let values = await parameterPort?.parameters() else { return seed }
+        let fetched = CabinetParameters.from(parameters: values, fallback: seed)
         parametersCache = fetched
         return fetched
     }

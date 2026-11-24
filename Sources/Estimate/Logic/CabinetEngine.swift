@@ -2,6 +2,7 @@ import Foundation
 
 struct CabinetEngine: Sendable {
     let params: CabinetParameters
+    let pack: EstimatePack
 
     func estimate(_ spec: CabinetSpec) -> CabinetEstimate {
         let fix = params.fixedBase
@@ -19,7 +20,7 @@ struct CabinetEngine: Sendable {
 
         let workshopFactor = params.workshopFactor(for: spec.workshop)
         let expected = (fix + variable + drawers) * Decimal(finite: workshopFactor) + travel
-        let (lo, hi) = spec.frontExecution.isThinPrior
+        let (lo, hi) = spec.frontExecution.thin
             ? (params.bandLowThin, params.bandHighThin) : (params.bandLow, params.bandHigh)
         let range = PriceRange(low: expected * Decimal(finite: lo), expected: expected, high: expected * Decimal(finite: hi), currency: "EUR")
 
@@ -30,7 +31,7 @@ struct CabinetEngine: Sendable {
         var assumptions: [EstimateNote] = [
             EstimateNote("estimate.cabinet.calibration"),
             EstimateNote("estimate.cabinet.fixedBase", [EstimateNote.amount(fix)]),
-            EstimateNote("estimate.cabinet.variable", [EstimateNote.amount(params.variablePerCabinet), String(spec.cabinetCount), EstimateNote.fixed(multiplier, digits: 2), spec.frontExecution.localizationKey]),
+            EstimateNote("estimate.cabinet.variable", [EstimateNote.amount(params.variablePerCabinet), String(spec.cabinetCount), EstimateNote.fixed(multiplier, digits: 2), spec.frontExecution.label]),
             EstimateNote("estimate.cabinet.allIn", [spec.installationBasis.localizationKey]),
         ]
         if spec.drawersLegrabox + spec.drawersSolid > 0 {
@@ -39,8 +40,8 @@ struct CabinetEngine: Sendable {
         if travel > 0 {
             assumptions.append(EstimateNote("estimate.cabinet.travel", [EstimateNote.amount(travel), String(Int(spec.distanceKm ?? 0)), String(Int(params.travelFreeKm)), EstimateNote.amount(params.travelPerKm)]))
         }
-        if spec.frontExecution.isThinPrior {
-            assumptions.append(EstimateNote("estimate.cabinet.thinPrior", [spec.frontExecution.localizationKey]))
+        if spec.frontExecution.thin {
+            assumptions.append(EstimateNote("estimate.cabinet.thinPrior", [spec.frontExecution.label]))
         }
         if workshopFactor != 1.0 {
             assumptions.append(EstimateNote("estimate.cabinet.workshopFactor", [EstimateNote.fixed(workshopFactor, digits: 2), spec.workshop ?? "?"]))
@@ -52,7 +53,7 @@ struct CabinetEngine: Sendable {
         var snapshot: [String: Double] = [
             "fixkosten_sockel": fix.double,
             "variabel_pro_korpus": params.variablePerCabinet.double,
-            "front_faktor_\(spec.frontExecution.rawValue)": multiplier,
+            CabinetCalibrationTarget.frontFactor(spec.frontExecution.id).key: multiplier,
             "montage_stunden_pro_korpus": params.installationHoursPerCabinet,
             "montage_stundensatz_default": hourlyRate.double,
         ]
@@ -74,23 +75,23 @@ struct CabinetEngine: Sendable {
         var cabinets = 0.0
         var drawers = 0
         let materials = components.reduce(into: Set<String>()) { $0.formUnion($1.materials) }
+        let cost = CostModel(pack.cost)
         for component in components {
-            let width = CostModel.cabinetWidthM
             switch component.componentClass {
-            case .kitchenRun: cabinets += (component.widthM ?? component.quantity) / width
-            case .baseUnit: cabinets += max(1.0, (component.widthM ?? width) / width)
-            case .tallCabinetBlock: cabinets += max(1.0, (component.widthM ?? component.quantity) / width)
-            case .island: cabinets += ((component.widthM ?? component.quantity) / width) * CostModel.islandFactor
+            case .kitchenRun: cabinets += cost.cabinets(in: component.widthM ?? component.quantity)
+            case .baseUnit: cabinets += max(1.0, component.widthM.map(cost.cabinets(in:)) ?? 1)
+            case .tallCabinetBlock: cabinets += max(1.0, cost.cabinets(in: component.widthM ?? component.quantity))
+            case .island: cabinets += cost.cabinets(in: component.widthM ?? component.quantity) * cost.islandFactor
             case .aggregateKitchen:
-                if let measured = component.widthM { cabinets += measured / width }
-                else if component.unit == .runningMetre { cabinets += component.quantity / width }
+                if let measured = component.widthM { cabinets += cost.cabinets(in: measured) }
+                else if component.unit == .runningMetre { cabinets += cost.cabinets(in: component.quantity) }
             default: break
             }
             drawers += component.drawerCount
         }
-        let execution = FrontExecution.infer(from: materials)
-        let solidDrawers = execution == .veneer || execution == .solidWood
-            || materials.contains(where: { ["massiv", "massivholz", "eiche", "nussbaum"].contains($0.lowercased()) }) ? drawers : 0
+        let execution = FrontExecution.infer(from: materials, in: pack)
+        let solidDrawers = execution.solidDrawers
+            || materials.contains(where: { pack.solidDrawerMaterials.contains($0.lowercased()) }) ? drawers : 0
         let legraboxDrawers = drawers - solidDrawers
         let installationNote = EstimateNote("estimate.scope.installationIncluded")
         let basis: InstallationBasis = scope.includesInstallation ? .included : (scope.notes.contains(installationNote) ? .separate : .unknown)
