@@ -48,13 +48,12 @@ struct RecipientEditor: View {
                 }
             }
             .padding(.vertical, inline && !people.isEmpty ? CGFloat(Tokens.Spacing.step8) : 0)
-            .padding(.leading, CGFloat(Tokens.Size.edge))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.markEdge)
             .frame(minHeight: CGFloat(Tokens.Size.formRowHeight))
             if !found.isEmpty { suggestions(found) }
             if !inline && expanded { list }
         }
-        .overlay(alignment: .bottom) { Hairline().padding(.horizontal, CGFloat(Tokens.Size.edge)) }
+        .overlay(alignment: .bottom) { Hairline().padding(.horizontal, Raster.markEdge) }
         .animation(appearance.ease(Tokens.Duration.expand), value: expanded)
     }
 
@@ -141,8 +140,8 @@ struct RecipientEditor: View {
                 }, highlighted: item.id == found.first?.id)
             }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+        .padding(.horizontal, Raster.listInset)
+        .padding(.bottom, Raster.listInset)
     }
 
     private var list: some View {
@@ -171,8 +170,8 @@ struct RecipientEditor: View {
                 .padding(.trailing, CGFloat(Tokens.Spacing.step4))
                 .frame(height: Raster.row)
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
+            .padding(.bottom, Raster.listInset)
         }
         .frame(maxHeight: CGFloat(Tokens.Size.recipientListMaxHeight))
         .fixedSize(horizontal: false, vertical: true)
@@ -211,7 +210,7 @@ struct RecipientRow<Trailing: View>: View {
         .padding(.leading, CGFloat(Tokens.Spacing.step8))
         .padding(.trailing, CGFloat(Tokens.Spacing.step4))
         .frame(height: CGFloat(Tokens.Size.personRowHeight))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.field)).fill(hovering ? appearance.color(\.hover) : Color.clear))
+        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(hovering ? appearance.color(\.hover) : Color.clear))
         .contentShape(Rectangle())
         .help(Text(verbatim: help))
         .onHover { hovering = $0 }
@@ -260,8 +259,7 @@ struct RecipientDetail: View {
                 } action: { session.inbox.toggleRecipients(card.id) }
                 Spacer(minLength: 0)
             }
-            .padding(.leading, CGFloat(Tokens.Size.edge))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.markEdge)
             .frame(height: Raster.row)
             if open {
                 ScrollView {
@@ -270,8 +268,8 @@ struct RecipientDetail: View {
                             PersonRow(session: session, card: card, person: person, group: people.group(at: index))
                         }
                     }
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+                    .padding(.horizontal, Raster.listInset)
+                    .padding(.bottom, Raster.listInset)
                 }
                 .frame(maxHeight: CGFloat(Tokens.Size.recipientListMaxHeight))
                 .fixedSize(horizontal: false, vertical: true)

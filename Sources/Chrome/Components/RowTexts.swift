@@ -1,8 +1,6 @@
 import Design
 import SwiftUI
 
-/// The texts of a RichRow as Mail sets them; each reads whether its row is selected and inks itself to match.
-
 /// The row's name: emphasised, one line; faint for things not at hand.
 public struct RowTitle: View {
     @Environment(\.rowSelected) private var selected
@@ -48,20 +46,23 @@ public struct RowMeta: View {
     }
 }
 
-/// The line under the title: a preview or where the thing belongs.
+/// The line under the title: a preview or where the thing belongs; faint when it only says that something is missing.
 public struct RowLine: View {
     @Environment(\.rowSelected) private var selected
     let text: Text
     let truncation: Text.TruncationMode
+    let faint: Bool
 
-    public init(_ text: Text, truncation: Text.TruncationMode = .tail) {
+    public init(_ text: Text, truncation: Text.TruncationMode = .tail, faint: Bool = false) {
         self.text = text
         self.truncation = truncation
+        self.faint = faint
     }
 
     public var body: some View {
+        let ink = InkSet.of(selected)
         text
-            .designText(InkSet.of(selected).secondary, Tokens.TextStyle.bodyLight)
+            .designText(faint ? ink.tertiary : ink.secondary, Tokens.TextStyle.bodyLight)
             .lineLimit(1)
             .truncationMode(truncation)
             .frame(height: Raster.line, alignment: .leading)

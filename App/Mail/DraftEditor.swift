@@ -108,12 +108,12 @@ struct DraftEditor: View {
         }
             .frame(minHeight: CGFloat(Tokens.Size.composeTextMinHeight))
             .padding(.top, CGFloat(Tokens.Spacing.step16))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.rowInset)
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Size.composeSheetMinHeight), alignment: .topLeading)
             .plate(\.sheet)
             .environment(\.colorScheme, .light)
-            .padding(CGFloat(Tokens.Spacing.step8))
+            .padding(Raster.listInset)
     }
 
     private var attachments: some View {
@@ -125,7 +125,7 @@ struct DraftEditor: View {
                                    onRemove: { inbox.removeAttachment(card.id, at: index) }, glyph: { Glyph.small(.doc) })
                 }
             }
-            .padding(.horizontal, CGFloat(Tokens.Size.edge))
+            .padding(.horizontal, Raster.listInset)
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
         }
         .scrollIndicators(.hidden)
@@ -247,7 +247,7 @@ struct FormatRow: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
             .frame(height: CGFloat(Tokens.Size.formRowHeight))
             .overlay(alignment: .top) { Hairline() }
         }

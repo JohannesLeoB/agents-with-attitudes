@@ -184,15 +184,7 @@ struct ProjectRow: View {
             RowMeta(Text(verbatim: ProjectText.day(project.modified, locale: appearance.locale)))
         } lines: {
             RowLine(Text(verbatim: ProjectText.subject(project)))
-            Group {
-                if details.isEmpty {
-                    appearance.text("projects.card.noDetails").designText(tone.tertiary, Tokens.TextStyle.bodyLight)
-                } else {
-                    Text(verbatim: details).designText(tone.secondary, Tokens.TextStyle.bodyLight)
-                }
-            }
-            .lineLimit(1)
-            .frame(height: Raster.line, alignment: .leading)
+            RowLine(details.isEmpty ? appearance.text("projects.card.noDetails") : Text(verbatim: details), faint: details.isEmpty)
         } actions: {
             RowActions {
                 ForEach(ProjectActions.commands(project, projects: projects, appearance: appearance)) { command in

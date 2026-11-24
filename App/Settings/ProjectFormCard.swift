@@ -101,7 +101,7 @@ private struct ProjectFormAddRow: View {
                 text = ""
             }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-        .padding(.vertical, CGFloat(Tokens.Spacing.step8))
+        .padding(.horizontal, Raster.markEdge)
+        .padding(.vertical, Raster.contentTop)
     }
 }

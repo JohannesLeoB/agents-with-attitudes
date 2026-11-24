@@ -47,8 +47,8 @@ struct FolderSchemeCard: View {
                 } action: {
                     preview.toggle()
                 }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                .padding(.vertical, CGFloat(Tokens.Spacing.step8))
+                .padding(.horizontal, Raster.markEdge)
+                .padding(.vertical, Raster.contentTop)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if preview, !paths.isEmpty {

@@ -43,7 +43,7 @@ struct HTMLBody: View {
         return HTMLTheme(text: colors.sheetInk, secondary: colors.sheetInkTertiary, line: colors.sheetLine, background: colors.sheet,
                          fontSize: Tokens.TextStyle.mailBody.size, lineHeight: Tokens.TextStyle.mailBody.lineHeight / Tokens.TextStyle.mailBody.size, quoteBar: Tokens.Size.quoteBarWidth,
                          quoteGap: Tokens.Spacing.step12, tileWell: colors.sheetWell, tileInk: colors.mark, tileTextSize: Tokens.TextSize.small,
-                         tileStripe: Tokens.Size.imageTileStripe, tileRatio: Tokens.Ratio.imageTile, tileRadius: Tokens.Radius.tile,
+                         tileStripe: Tokens.Size.imageTileStripe, tileRatio: Tokens.Ratio.imageTile, tileRadius: Tokens.Radius.notice,
                          tileGap: Tokens.Spacing.step8)
     }
 
