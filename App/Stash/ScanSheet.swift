@@ -63,7 +63,7 @@ struct ScanSheet: View {
             }
         }
         .aspectRatio(CGFloat(Tokens.Ratio.video), contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.card)))
+        .clipShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
     }
 
     @ViewBuilder

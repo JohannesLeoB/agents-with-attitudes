@@ -94,7 +94,6 @@ struct ItemDetailView: View {
         }
     }
 
-    /// What the user does with the article, in one row at the top of the card: which view, which status, into a basket, edit, delete.
     private var actions: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
             if !app.isEditing {

@@ -18,10 +18,10 @@ struct HistoryTab: View {
 
     var body: some View {
         BlockHead(text: appearance.text("stash.history.title"))
+        if entries.isEmpty {
+            BlockNote(text: appearance.text("stash.history.empty"))
+        }
         VStack(alignment: .leading, spacing: Raster.listInset) {
-            if entries.isEmpty {
-                BlockNote(text: appearance.text("stash.history.empty"))
-            }
             ForEach(entries) { entry in
                 HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
                     Text(verbatim: StockSteps.signed(entry.delta))

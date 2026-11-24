@@ -33,13 +33,14 @@ struct MediaTab: View {
                       spacing: Raster.listInset) {
                 ForEach(pictures, id: \.self) { name in tile(name, isMain: name == item.imageFile) }
             }
+            .padding(.horizontal, Raster.listInset)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                 TextButton(label: appearance.text("stash.media.chooseMain"), kind: .neutral) { chooseMain() }
                 TextButton(label: appearance.text("stash.media.addPicture"), kind: .neutral) { addExtra() }
                 Spacer(minLength: 0)
             }
+            .padding(.horizontal, Raster.markEdge)
         }
-        .padding(.horizontal, Raster.markEdge)
         .quickLookPreview($preview, in: pictures.map(app.images.url))
 
         linksSection
@@ -48,23 +49,26 @@ struct MediaTab: View {
         if attachments.isEmpty {
             BlockNote(text: appearance.text("stash.media.attachments.empty"))
         }
-        VStack(alignment: .leading, spacing: Raster.listInset) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(attachments) { attachment in
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    AttachmentChip(name: attachment.title) { Glyph.small(.doc) }
-                    Spacer(minLength: 0)
-                    SymbolButton(help: appearance.string("shell.action.open"), glyph: .openLink) {
-                        if !app.attachments.open(attachment.filename) {
-                            app.fail(CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: attachment.title]),
-                                     title: Phrase("stash.media.attach.unopened"))
-                        }
+                LaneRow(path: Icon.doc.path, label: Text(verbatim: attachment.title), selected: false, action: { open(attachment) }) {
+                    RowActions {
+                        RowAction(help: appearance.string("stash.attachment.remove"), glyph: .minus) { remove(attachment) }
                     }
-                    SymbolButton(help: appearance.string("stash.attachment.remove"), glyph: .minus, tone: \.signal) { remove(attachment) }
                 }
             }
+        }
+        .padding(.horizontal, Raster.listInset)
+        VStack(alignment: .leading, spacing: Raster.listInset) {
             TextButton(label: appearance.text("stash.media.attach"), kind: .neutral) { attach() }
         }
         .padding(.horizontal, Raster.markEdge)
+    }
+
+    private func open(_ attachment: Attachment) {
+        if !app.attachments.open(attachment.filename) {
+            app.fail(CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: attachment.title]), title: Phrase("stash.media.attach.unopened"))
+        }
     }
 
     private func head(_ key: String) -> some View {

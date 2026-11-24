@@ -87,21 +87,17 @@ struct PartsTab: View {
         .padding(.horizontal, Raster.listInset)
         VStack(alignment: .leading, spacing: Raster.listInset) {
             TextButton(label: appearance.text("stash.part.add"), kind: .neutral) { showAddLine = true }
-            if !lines.isEmpty {
-                Hairline()
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Text(verbatim: appearance.format("stash.part.buildable", String(buildable)))
-                        .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
-                    Spacer(minLength: 0)
-                    CountStepper(value: $buildCount, in: StockSteps.lineRange, label: appearance.text("stash.field.count"))
-                    TextButton(label: appearance.text("stash.part.build"), kind: .accent) { fabricate() }
-                        .disabled(buildable < buildCount || item.status.blocksStock)
-                }
-            }
         }
         .padding(.horizontal, Raster.markEdge)
         .sheet(isPresented: $showAddLine) {
             AddBomLineSheet(parent: item, items: allItems, existing: Set(lines.map(\.childPosition)))
+        }
+        if !lines.isEmpty {
+            FieldRow(label: Text(verbatim: appearance.format("stash.part.buildable", String(buildable))), line: false) {
+                CountStepper(value: $buildCount, in: StockSteps.lineRange, label: appearance.text("stash.field.count"))
+                TextButton(label: appearance.text("stash.part.build"), kind: .accent) { fabricate() }
+                    .disabled(buildable < buildCount || item.status.blocksStock)
+            }
         }
     }
 
