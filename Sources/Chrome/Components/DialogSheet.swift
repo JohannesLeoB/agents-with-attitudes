@@ -2,6 +2,8 @@ import Design
 import SwiftUI
 
 /// A dialog with title, lead, content and a button row: a status on the left, extra buttons, then cancel or done and the action.
+/// It is laid out like a lane: title and button row stand on the mark edge, the content brings its own edges (field rows,
+/// notes and heads on the mark edge, lists, tiles and fields on the list inset).
 public struct DialogSheet<Content: View, Status: View, Extras: View>: View {
     public enum Close: Sendable {
         case cancel
@@ -73,6 +75,7 @@ public struct DialogSheet<Content: View, Status: View, Extras: View>: View {
                         .lineLimit(1)
                 }
             }
+            .padding(.horizontal, Raster.markEdge)
             content
                 .frame(maxWidth: .infinity, maxHeight: tall ? .infinity : nil, alignment: .topLeading)
             HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -86,8 +89,9 @@ public struct DialogSheet<Content: View, Status: View, Extras: View>: View {
                         .keyboardShortcut(.defaultAction)
                 }
             }
+            .padding(.horizontal, Raster.markEdge)
         }
-        .padding(CGFloat(Tokens.Spacing.step20))
+        .padding(.vertical, CGFloat(Tokens.Spacing.step20))
         .frame(width: CGFloat(size.width), height: tall ? CGFloat(size.height) : nil)
         .background(appearance.color(\.lane))
     }

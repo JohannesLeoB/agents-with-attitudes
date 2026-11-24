@@ -91,6 +91,7 @@ public struct SourceSetupView: View {
                     if let pack = mapping?.pack {
                         Text(verbatim: pack == SourceMapping.enclosed ? appearance.string("stash.source.fromEnclosed") : appearance.format("stash.source.fromPack", pack))
                             .designText(\.inkSecondary, Tokens.TextStyle.caption)
+                            .padding(.horizontal, Raster.markEdge)
                     }
                     if mapping != nil { columns }
                     preview
@@ -168,7 +169,7 @@ public struct SourceSetupView: View {
 
     private var preview: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHead(text: appearance.text("stash.source.preview"))
+            BlockHead(text: appearance.text("stash.source.preview"))
             ForEach(Array((table?.preview ?? []).enumerated()), id: \.offset) { _, row in
                 FieldRow(label: Text(verbatim: value(.title, row) ?? "\u{2013}"), labelFit: .whole) {
                     Text(verbatim: Format.join([value(.quantity, row) ?? "", value(.group, row) ?? "", value(.place, row) ?? ""]))

@@ -59,6 +59,7 @@ struct StashLeading: View {
                 Text(verbatim: appearance.say(shown.summary.phrase))
                     .designText(\.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Raster.markEdge)
             }
         }
     }

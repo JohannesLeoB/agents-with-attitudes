@@ -61,12 +61,13 @@ public struct SyncSheet: View {
                 Spinner()
                 Text(verbatim: status.hint(appearance) ?? "").foregroundStyle(appearance.color(\.inkSecondary))
             }
+            .padding(.horizontal, Raster.markEdge)
         } else if let plan, !plan.isEmpty {
             ScrollView { sections(plan) }
         } else if let hint = status?.hint(appearance) {
-            Text(verbatim: hint).foregroundStyle(appearance.color(\.inkSecondary))
+            BlockNote(text: Text(verbatim: hint))
         } else {
-            appearance.text("stash.syncSheet.current").foregroundStyle(appearance.color(\.inkSecondary))
+            BlockNote(text: appearance.text("stash.syncSheet.current"))
         }
     }
 
@@ -147,15 +148,21 @@ public struct SyncSheet: View {
         let label = Text(verbatim: title(id))
         let detail = Text(verbatim: Format.number(count))
         return VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
-            if folds {
-                FoldHead(text: label, detail: detail, open: open, help: appearance.string(open ? "stash.syncSheet.fold" : "stash.syncSheet.unfold")) {
-                    if unfolded.contains(id) { unfolded.remove(id) } else { unfolded.insert(id) }
+            Group {
+                if folds {
+                    FoldHead(text: label, detail: detail, open: open, help: appearance.string(open ? "stash.syncSheet.fold" : "stash.syncSheet.unfold")) {
+                        if unfolded.contains(id) { unfolded.remove(id) } else { unfolded.insert(id) }
+                    }
+                } else {
+                    SectionHead(text: label, detail: detail)
                 }
-            } else {
-                SectionHead(text: label, detail: detail)
             }
+            .padding(.horizontal, Raster.listInset)
             choices()
-            if open { VStack(alignment: .leading, spacing: Tokens.Spacing.step4) { rows() } }
+            if open {
+                VStack(alignment: .leading, spacing: Tokens.Spacing.step4) { rows() }
+                    .padding(.horizontal, Raster.markEdge)
+            }
         }
     }
 

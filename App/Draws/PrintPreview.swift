@@ -17,6 +17,7 @@ struct PrintPreview: View {
                     }) {
             MediaPreview(url: url, stamp: url.path)
                 .frame(minWidth: CGFloat(Tokens.Size.previewSheetWidth), minHeight: CGFloat(Tokens.Size.previewSheetHeight))
+                .padding(.horizontal, Raster.listInset)
         }
     }
 }

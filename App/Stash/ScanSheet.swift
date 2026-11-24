@@ -30,6 +30,7 @@ struct ScanSheet: View {
                 }
                 result
             }
+            .padding(.horizontal, Raster.listInset)
         }
         .task { await model.begin() }
         .onDisappear { model.end() }

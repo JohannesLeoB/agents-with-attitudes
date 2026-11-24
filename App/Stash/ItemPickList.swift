@@ -31,5 +31,6 @@ struct ItemPickList: View {
             }
             .frame(minHeight: CGFloat(Tokens.Size.listMinHeight))
         }
+        .padding(.horizontal, Raster.listInset)
     }
 }

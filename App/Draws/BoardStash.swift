@@ -19,6 +19,7 @@ struct BoardStash: View {
         DialogSheet(title: appearance.text("draws.board.stash"), lead: appearance.text("draws.board.stash.lead"),
                     action: appearance.text("draws.board.stash.add"), enabled: !chosen.isEmpty, tall: true, onClose: close, onAction: add) {
             InputField(text: $query, placeholder: appearance.text("draws.board.stash.search"), labelKey: "draws.board.stash.search")
+                .padding(.horizontal, Raster.listInset)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.mediaTileEstimate / 2)), spacing: CGFloat(Tokens.Spacing.step8))],
                           spacing: CGFloat(Tokens.Spacing.step8)) {
@@ -31,6 +32,7 @@ struct BoardStash: View {
                 }
             }
             .frame(minHeight: CGFloat(Tokens.Size.mediaTileThumbnail))
+            .padding(.horizontal, Raster.listInset)
         }
         .task(id: query) {
             found = draws.findPictures(query.trimmingCharacters(in: .whitespacesAndNewlines))
