@@ -1,5 +1,16 @@
 [
  {
+  "build": 1092,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Eine Kante in Dialogen und Listen",
+    "text": "Dialoge stehen wie eine Bahn: Titel, Feldzeilen und Hinweise auf einer Linie, Listen und Felder auf einer zweiten. In Mail enden die Empfängerzeilen rechts wie Von und Betreff, im Planvergleich stehen Seiten und Fundstellen wie andere Listen, in Stash sind Anhänge, Mindest, Soll und „baubar“ gewöhnliche Zeilen.",
+    "where": "Überall"
+   }
+  ]
+ },
+ {
   "build": 1091,
   "date": "2026-11-24",
   "items": [
