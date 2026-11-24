@@ -1,5 +1,16 @@
 [
  {
+  "build": 1101,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Ecken konzentrisch",
+    "text": "Bahnen runden etwas weiter, und alles, was in einer Ecke sitzt, hat denselben Mittelpunkt wie die Rundung: Neue Mail und der Stapel-Knopf unten in Mail, Plan unten in Draws, die Knöpfe links in der Fußleiste eines Entwurfs, Ausgeben rechts unten in Draws.",
+    "where": "Überall"
+   }
+  ]
+ },
+ {
   "build": 1100,
   "date": "2026-11-24",
   "items": [
