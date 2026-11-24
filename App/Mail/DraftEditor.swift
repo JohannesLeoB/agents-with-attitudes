@@ -166,7 +166,6 @@ struct FromButton: View {
                 Glyph.small(.chevron).foregroundStyle(appearance.color(\.inkTertiary))
             }
         }
-        .padding(.leading, -CGFloat(Tokens.Spacing.step8))
         .background(AnchorMarker(box: anchor))
     }
 

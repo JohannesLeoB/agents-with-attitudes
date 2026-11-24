@@ -1,6 +1,7 @@
 import Design
 import SwiftUI
 
+/// A hover pill around any label; the label stands on the column edge and the pill hangs out beyond it.
 public struct PillButton<Label: View>: View {
     @Environment(\.appearance) private var appearance
     let press: Double
@@ -22,6 +23,7 @@ public struct PillButton<Label: View>: View {
                 button.buttonStyle(PressScaleButtonStyle(scale: press))
             }
         }
+        .padding(.leading, -CGFloat(Tokens.Spacing.step8))
         .onHover { hovering = $0 }
         .animation(appearance.ease(Tokens.Duration.hover), value: hovering)
     }

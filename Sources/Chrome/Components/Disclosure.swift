@@ -25,7 +25,6 @@ public struct Disclosure<Content: View>: View {
                     .rotationEffect(.radians(open ? .pi : 0))
             }
         }
-        .padding(.leading, -CGFloat(Tokens.Spacing.step8))
         .help(Text(verbatim: help))
         .animation(appearance.ease(Tokens.Duration.expand), value: open)
     }
