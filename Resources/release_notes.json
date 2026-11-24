@@ -1,5 +1,16 @@
 [
  {
+  "build": 1103,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Größere Druckvorschau",
+    "text": "Die Druckvorschau füllt jetzt fast das ganze Fenster, das Blatt steht im richtigen Format darin.",
+    "where": "Draws › Ausgeben › Vorschau"
+   }
+  ]
+ },
+ {
   "build": 1102,
   "date": "2026-11-24",
   "items": [
