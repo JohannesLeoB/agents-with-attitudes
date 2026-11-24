@@ -13,7 +13,6 @@ struct InspectorLane: View {
     let surfaces: DrawsSurfaces
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
-    @State private var variantAnchor = AnchorBox()
     @State private var scrolled = false
     @State private var listed: [LaneSectionEntry] = []
     @State private var sectionsAnchor = AnchorBox()
@@ -22,11 +21,23 @@ struct InspectorLane: View {
         VStack(spacing: 0) {
             LaneHead(scrolled: scrolled, view: listed.isEmpty ? nil : sectionsTool,
                      fold: LaneFold(desk: desk, lane: .trailing, name: appearance.string("area.draws.lane.trailing"))) {
-                EmptyView()
+                if let variant = draws.current { title(variant) }
             }
-            if let variant = draws.current {
-                card(variant)
-                    .padding(.top, Raster.contentTop)
+            if draws.current != nil {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        let shown = blocks
+                        ForEach(sections.ordered(shown.map(\.id)), id: \.self) { id in
+                            shown.first { $0.id == id }?.view
+                                .environment(\.laneBlock, id)
+                        }
+                    }
+                    .padding(.vertical, Raster.contentTop)
+                    .onPreferenceChange(LaneSectionList.self) { listed = $0 }
+                }
+                .scrollIndicators(.never)
+                .scrollEdge($scrolled)
+                foot
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -34,7 +45,21 @@ struct InspectorLane: View {
         .onChange(of: draws.editor, initial: true) { _, editor in sections.scope = "draws." + editor.rawValue }
     }
 
-    /// The head's choice of which blocks the lane shows; the output block stays as the card's foot.
+    /// The piece the lane works on, with its sums where the editor has them; with several variants a click chooses another.
+    private func title(_ variant: Variant) -> HeaderTitle {
+        let meta = draws.editor == .configurator || draws.editor == .plan
+            ? Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, rows: variant.zones.count, appearance))
+            : nil
+        let choosing = draws.variants.count > 1 && draws.editor != .compare && draws.editor != .files
+        return HeaderTitle(text: Text(verbatim: piece(variant)), detail: meta, menu: choosing ? {
+            draws.variants.map { other in
+                .row(MenuItem(id: other.id, label: Text(verbatim: DrawsText.variant(other.letter, appearance)),
+                              checked: other.id == variant.id) { draws.select(other.id) })
+            }
+        } : nil)
+    }
+
+    /// The head's choice of which blocks the lane shows; the output block stays as the lane's foot.
     private var sectionsTool: HeadTool {
         let hidden = listed.filter { sections.isHidden($0.id) }
         return HeadTool(help: appearance.string("draws.sections.help"), glyph: .eye, selected: !hidden.isEmpty,
@@ -59,52 +84,6 @@ struct InspectorLane: View {
         case .board: draws.editingMaster != nil ? appearance.string("draws.board.masters") : DrawsText.variant(variant.letter, appearance)
         case .compare: draws.overlay?.newer.deletingPathExtension().lastPathComponent ?? appearance.string("draws.editor.compare")
         case .render, .files: appearance.string(draws.editor.key)
-        }
-    }
-
-    private func card(_ variant: Variant) -> some View {
-        CardFace(depth: 0, bring: {}) { ink in
-            CardHeader(front: true, ink: ink, depth: 0) {
-                Glyph(DrawsIcon.editor(draws.editor))
-            } title: {
-                if draws.variants.count > 1, draws.editor != .compare, draws.editor != .files {
-                    ChoiceButton(label: Text(verbatim: piece(variant)), entries: {
-                        draws.variants.map { other in
-                            .row(MenuItem(id: other.id, label: Text(verbatim: DrawsText.variant(other.letter, appearance)),
-                                          checked: other.id == variant.id) { draws.select(other.id) })
-                        }
-                    }, anchor: variantAnchor)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    Text(verbatim: piece(variant))
-                        .typeStyle(Tokens.TextStyle.bodyEmphasis)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            } meta: {
-                if draws.editor == .configurator || draws.editor == .plan {
-                    Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, rows: variant.zones.count, appearance))
-                        .monospacedDigit()
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-            } trailing: {
-                EmptyView()
-            }
-        } content: {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    let shown = blocks
-                    ForEach(sections.ordered(shown.map(\.id)), id: \.self) { id in
-                        shown.first { $0.id == id }?.view
-                            .environment(\.laneBlock, id)
-                    }
-                }
-                .padding(.vertical, Raster.contentTop)
-                .onPreferenceChange(LaneSectionList.self) { listed = $0 }
-            }
-            .scrollIndicators(.never)
-            .scrollEdge($scrolled)
-            foot
         }
     }
 
@@ -146,7 +125,7 @@ struct InspectorLane: View {
         return list
     }
 
-    /// The output block as the card's fixed foot, like the send row in Mail: always in reach, whatever the blocks above show.
+    /// The output block as the lane's fixed foot, like the send row in Mail: always in reach, whatever the blocks above show.
     @ViewBuilder
     private var foot: some View {
         VStack(alignment: .leading, spacing: 0) {
