@@ -3691,6 +3691,12 @@
    "endbetrag",
    "zwischensumme",
    "summe"
+  ],
+  "frontMaterials": [
+   "linoleum",
+   "eiche",
+   "edelstahl",
+   "fenix"
   ]
  },
  "request": {

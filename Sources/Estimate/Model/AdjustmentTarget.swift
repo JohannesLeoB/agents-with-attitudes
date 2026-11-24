@@ -14,7 +14,7 @@ enum AdjustmentTarget: String, CaseIterable, Identifiable, Sendable {
 
     var localizationKey: String { "estimate.target.\(rawValue)" }
 
-    func matches(component: EstimateComponent) -> Bool {
+    func matches(component: EstimateComponent, frontMaterials: [String]) -> Bool {
         switch self {
         case .wholeEstimate:
             return true
@@ -27,7 +27,7 @@ enum AdjustmentTarget: String, CaseIterable, Identifiable, Sendable {
         case .drawers:
             return component.type == .drawerAddon || component.drawerCount > 0
         case .fronts:
-            return component.materials.contains("linoleum") || component.materials.contains("eiche") || component.materials.contains("edelstahl") || component.materials.contains("fenix")
+            return !component.materials.isDisjoint(with: frontMaterials)
         case .worktop:
             return component.componentClass == .worktopSurface
         case .logistics:

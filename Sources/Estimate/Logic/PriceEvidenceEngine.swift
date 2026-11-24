@@ -4,8 +4,10 @@ struct PriceEvidenceEngine: Sendable {
     private let resolver: ComponentResolveEngine
     private let components: ComponentEstimateEngine
     private let cost: CostModel
+    private let frontMaterials: [String]
 
     init(_ pack: EstimatePack) {
+        frontMaterials = pack.pricing.frontMaterials
         cost = CostModel(pack.cost)
         components = ComponentEstimateEngine(cost: cost, pricing: pack.pricing)
         resolver = ComponentResolveEngine(addonMaterials: pack.pricing.addonMaterials)
@@ -125,7 +127,7 @@ struct PriceEvidenceEngine: Sendable {
                 basis = baseTotal.expected
             } else {
                 basis = lines
-                    .filter { factor.target.matches(component: $0.component) }
+                    .filter { factor.target.matches(component: $0.component, frontMaterials: frontMaterials) }
                     .map(\.priceRange.expected)
                     .reduce(Decimal(0), +)
             }

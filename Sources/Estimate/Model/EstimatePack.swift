@@ -144,6 +144,8 @@ public struct EstimatePack: Codable, Sendable {
         var anchorClasses: [AnchorClass] = []
         /// Words of sum lines in an offer, whose prices are no anchors.
         var sumWords: [String] = []
+        /// Materials that make a component count for a correction aimed at the fronts.
+        var frontMaterials: [String] = []
     }
 
     /// Hand-kept anchors the estimator starts from before any price source answers.
