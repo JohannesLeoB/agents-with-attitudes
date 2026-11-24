@@ -1,5 +1,16 @@
 [
  {
+  "build": 1099,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Alle Nachrichten immer abgeglichen",
+    "text": "Bei Gmail gleicht alfa_os jetzt auch „Alle Nachrichten“ regelmäßig ab. Archivierte Mails sind vorgehalten und beim Tippen in der Suche zu finden.",
+    "where": "Mail › Google › Alle"
+   }
+  ]
+ },
+ {
   "build": 1098,
   "date": "2026-11-24",
   "items": [
