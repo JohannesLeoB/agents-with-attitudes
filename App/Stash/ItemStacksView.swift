@@ -37,10 +37,9 @@ struct ItemStacksView: View {
         return VStack(spacing: 0) {
             ZStack(alignment: .top) {
                 ForEach((0..<backCount).reversed(), id: \.self) { index in
-                    RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
+                    plate
                         .fill(appearance.color(\.well))
-                        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
-                            .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
+                        .ring(plate, appearance.color(\.line))
                         .frame(height: Raster.head)
                         .padding(.horizontal, CGFloat(index + 1) * Tokens.Spacing.step8)
                         .offset(y: CGFloat(index + 1) * Tokens.Spacing.step8)
@@ -61,6 +60,8 @@ struct ItemStacksView: View {
         .animation(appearance.ease(Tokens.Duration.stackLift), value: isOpen)
     }
 
+    private var plate: RoundedRectangle { RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row), style: .continuous) }
+
     private func icon(_ list: [Item]) -> Icon {
         guard app.groupBy == .category, let first = list.first else { return .folder }
         return GroupIcons.icon(for: first.mainCategory)
@@ -78,9 +79,8 @@ struct ItemStacksView: View {
         .padding(.horizontal, Raster.rowInset)
         .frame(height: Raster.head)
         .frame(maxWidth: .infinity)
-        .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous)
-            .strokeBorder(appearance.color(\.line), lineWidth: Tokens.Size.hairline))
+        .background(appearance.color(\.well), in: plate)
+        .ring(plate, appearance.color(\.line))
         .contentShape(Rectangle())
         .onTapGesture(perform: toggle)
     }

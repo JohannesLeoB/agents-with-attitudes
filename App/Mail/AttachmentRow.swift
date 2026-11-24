@@ -23,8 +23,7 @@ struct AttachmentRow: View {
             Glyph(.doc)
                 .foregroundStyle(appearance.color(\.sheetInkTertiary))
                 .frame(width: CGFloat(Tokens.Size.symbolSize), height: CGFloat(Tokens.Size.symbolSize))
-                .overlay(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
-                    .strokeBorder(appearance.color(\.sheetLineStrong), lineWidth: CGFloat(Tokens.Size.hairline)))
+                .ring(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice)), appearance.color(\.sheetLineStrong))
             HStack(spacing: 0) {
                 Text(verbatim: FileName.stem(row.name)).lineLimit(1).truncationMode(.tail)
                 Text(verbatim: FileName.suffix(row.name)).lineLimit(1).fixedSize()

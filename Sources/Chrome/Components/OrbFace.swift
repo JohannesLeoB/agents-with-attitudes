@@ -165,7 +165,7 @@ public struct OrbFace: View {
         .compositingGroup()
         .frame(width: side, height: side)
         .clipShape(Circle())
-        .overlay(Circle().strokeBorder(appearance.color(\.orbRim), lineWidth: CGFloat(Tokens.Size.hairline)))
+        .ring(Circle(), appearance.color(\.orbRim))
         .animation(appearance.ease(Tokens.Duration.blobEyes), value: glow)
     }
 

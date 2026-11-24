@@ -101,7 +101,6 @@ public enum Tokens {
         public static let listMinHeight = 200.0
         public static let previewMaxHeight = 300.0
         public static let columnNumber = 70.0
-        public static let columnWide = 180.0
         public static let railReserveTop = 24.0
         public static let railReserveBottom = 96.0
         public static let overviewActionsOffset = 6.0

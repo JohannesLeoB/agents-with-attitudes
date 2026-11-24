@@ -236,7 +236,7 @@ struct OverlayCanvas: View {
             .foregroundStyle(appearance.color(\.ink))
             .frame(width: side, height: side)
             .background(Circle().fill(appearance.color(\.lane)))
-            .overlay(Circle().strokeBorder(appearance.color(\.lineStrong), lineWidth: CGFloat(Tokens.Size.hairline)))
+            .ring(Circle(), appearance.color(\.lineStrong))
             .position(spot)
             .allowsHitTesting(false)
     }

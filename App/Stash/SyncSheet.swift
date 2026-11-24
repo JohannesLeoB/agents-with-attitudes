@@ -91,9 +91,8 @@ public struct SyncSheet: View {
             if !conflicts.isEmpty {
                 block("conflicts", count: conflicts.count, folds: false) {
                     ForEach(conflicts) { change in
-                        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
-                            line(position(change.position, change.name),
-                                 detail: appearance.format("stash.syncSheet.conflict", change.column, shown(change.local), sourceName, shown(change.incoming)))
+                        line(position(change.position, change.name),
+                             detail: appearance.format("stash.syncSheet.conflict", change.column, shown(change.local), sourceName, shown(change.incoming))) {
                             appearance.text("stash.syncSheet.keepLocal").designText(\.inkSecondary, Tokens.TextStyle.caption).fixedSize()
                             ToggleSwitch(isOn: kept(change.id), labelKey: "stash.syncSheet.keepLocal")
                         }
@@ -147,7 +146,7 @@ public struct SyncSheet: View {
         let open = !folds || unfolded.contains(id)
         let label = Text(verbatim: title(id))
         let detail = Text(verbatim: Format.number(count))
-        return VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
+        return VStack(alignment: .leading, spacing: 0) {
             Group {
                 if folds {
                     FoldHead(text: label, detail: detail, open: open, help: appearance.string(open ? "stash.syncSheet.fold" : "stash.syncSheet.unfold")) {
@@ -160,8 +159,7 @@ public struct SyncSheet: View {
             .padding(.horizontal, Raster.listInset)
             choices()
             if open {
-                VStack(alignment: .leading, spacing: Tokens.Spacing.step4) { rows() }
-                    .padding(.horizontal, Raster.markEdge)
+                rows()
             }
         }
     }
@@ -178,10 +176,11 @@ public struct SyncSheet: View {
     }
 
     private func line(_ title: String, detail: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
-            Text(title).lineLimit(1).frame(minWidth: CGFloat(Tokens.Size.columnWide), alignment: .leading)
-            Text(detail).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-        }
+        line(title, detail: detail) { EmptyView() }
+    }
+
+    private func line<Trailing: View>(_ title: String, detail: String, @ViewBuilder trailing: () -> Trailing) -> some View {
+        FieldRow(label: Text(verbatim: title), sub: Text(verbatim: detail), trailing: trailing)
     }
 
     private func shown(_ value: String) -> String {
