@@ -57,7 +57,7 @@ public enum MailboxRange: String, CaseIterable, Sendable {
     case year
     case all
 
-    public static let standard = MailboxRange.days30
+    public static let standard = MailboxRange.all
     public static let earliest = Date(timeIntervalSince1970: 631_152_000)
 
     public var days: Int? {
