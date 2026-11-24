@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 /// The trade knowledge the estimator reads: words for materials, the cost model, front executions and the seed parameters.
@@ -222,10 +223,14 @@ public struct EstimatePack: Codable, Sendable {
 
     public static let empty = EstimatePack()
 
+    /// The pack at this file; a missing or unreadable file is logged and gives the empty pack.
     public static func load(_ url: URL?) -> EstimatePack {
-        guard let url, let data = try? Data(contentsOf: url), let pack = try? JSONDecoder().decode(EstimatePack.self, from: data) else {
+        guard let url else { return .empty }
+        do {
+            return try JSONDecoder().decode(EstimatePack.self, from: Data(contentsOf: url))
+        } catch {
+            Log.failure("EstimatePackUnreadable", detail: url.lastPathComponent + ": " + String(describing: error))
             return .empty
         }
-        return pack
     }
 }
