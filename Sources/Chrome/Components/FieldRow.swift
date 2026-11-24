@@ -16,11 +16,13 @@ public struct FieldRow<Trailing: View>: View {
     let labelGap: Double
     let labelFit: TextFit
     let subFit: TextFit
+    /// The row lies in the lane's bottom corner: its trailing control sits concentric with the corner.
+    let corner: Bool
     let trailing: Trailing
     @State private var width: CGFloat?
 
     public init(label: Text, sub: Text? = nil, line: Bool = true, labelWidth: Double? = nil, labelGap: Double = Tokens.Spacing.step8,
-                labelFit: TextFit = .wrap, subFit: TextFit = .wrap, @ViewBuilder trailing: () -> Trailing) {
+                labelFit: TextFit = .wrap, subFit: TextFit = .wrap, corner: Bool = false, @ViewBuilder trailing: () -> Trailing) {
         self.label = label
         self.sub = sub
         self.line = line
@@ -28,6 +30,7 @@ public struct FieldRow<Trailing: View>: View {
         self.labelGap = labelGap
         self.labelFit = labelFit
         self.subFit = subFit
+        self.corner = corner
         self.trailing = trailing()
     }
 
@@ -78,7 +81,8 @@ public struct FieldRow<Trailing: View>: View {
                 .padding(.vertical, Raster.contentTop)
             }
         }
-        .padding(.horizontal, Raster.markEdge)
+        .padding(.leading, Raster.markEdge)
+        .padding(.trailing, corner ? Raster.cornerInset : Raster.markEdge)
         .frame(minHeight: CGFloat(Tokens.Size.formRowHeight))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .overlay(alignment: .bottom) {

@@ -130,12 +130,11 @@ struct InspectorLane: View {
     private var foot: some View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline()
-            OutputBlock(draws: draws, mail: mail, canMail: canMail)
+            OutputBlock(draws: draws, mail: mail, canMail: canMail, corner: draws.filedNote == nil)
             if let filed = draws.filedNote {
                 FieldRow(label: appearance.text("draws.compile.filedLabel"), sub: Text(verbatim: filed), line: false) { EmptyView() }
             }
         }
-        .padding(.bottom, Raster.contentTop)
     }
 
     private var zoneChoice: some View {

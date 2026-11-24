@@ -245,10 +245,10 @@ public enum Tokens {
         public static let step40 = 40.0
     }
     public enum Radius {
-        public static let lane = 20.0
+        public static let lane = 22.0
         public static let blob = 20.0
         public static let contextMenu = 16.0
-        public static let card = 20.0
+        public static let card = 22.0
         public static let row = 12.0
         public static let notice = 8.0
         public static let field = 4.0

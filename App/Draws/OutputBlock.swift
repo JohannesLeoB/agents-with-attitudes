@@ -13,6 +13,8 @@ struct OutputBlock: View {
     let draws: DrawsState
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
+    /// The block ends the lane, so its last control sits in the corner.
+    var corner = false
     @State private var anchor = AnchorBox()
     @State private var preview: (url: URL, output: () -> Void)?
     @State private var answered = false
@@ -23,7 +25,7 @@ struct OutputBlock: View {
             if draws.editor == .configurator || draws.editor == .plan {
                 stage
             }
-            FieldRow(label: answered ? appearance.text("draws.compile.done") : Text(verbatim: offered), line: false) {
+            FieldRow(label: answered ? appearance.text("draws.compile.done") : Text(verbatim: offered), line: false, corner: corner) {
                 ChoiceButton(label: appearance.text("draws.compile.choose"), entries: entries, anchor: anchor)
             }
             .onChange(of: draws.filedNote) { _, note in if note != nil { answer() } }

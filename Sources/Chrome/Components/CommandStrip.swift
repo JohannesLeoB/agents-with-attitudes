@@ -24,7 +24,7 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
             group(plan.end)
         }
         .environment(\.headTool, !foot)
-        .padding(.leading, Raster.markEdge)
+        .padding(.leading, foot ? Raster.cornerInset : Raster.markEdge)
         .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
         .frame(height: Raster.head)
         .frame(maxWidth: .infinity)
@@ -83,7 +83,7 @@ private struct Anchored<Content: View>: View {
 
 extension Raster {
     /// What a lane of this width leaves for its command head or foot between the strip's edges.
-    public static func commandRoom(_ width: Double) -> Double {
-        width - Double(markEdge) - Tokens.Size.headPadRight
+    public static func commandRoom(_ width: Double, foot: Bool = false) -> Double {
+        width - Double(foot ? cornerInset : markEdge) - Tokens.Size.headPadRight
     }
 }

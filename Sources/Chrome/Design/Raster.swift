@@ -24,6 +24,9 @@ public enum Raster {
 
     public static var rowInset: CGFloat { markEdge - listInset }
 
+    /// Where a mark or control sits in a lane corner: half the head around it, so it shares the corner's centre.
+    public static var cornerInset: CGFloat { (head - mark) / 2 }
+
     public static var gap: CGFloat { CGFloat(Tokens.Size.headGap) }
 
     public static var lineTop: CGFloat { (row - line) / 2 }
