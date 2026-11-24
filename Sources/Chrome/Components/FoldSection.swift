@@ -38,7 +38,7 @@ extension FoldHead where Accessory == EmptyView {
     }
 }
 
-/// A section head that opens and closes what follows it; a click anywhere on the head toggles.
+/// A FoldHead together with the content it opens, for sections whose open state the caller keeps.
 public struct FoldSection<Content: View>: View {
     let text: Text
     let detail: Text?

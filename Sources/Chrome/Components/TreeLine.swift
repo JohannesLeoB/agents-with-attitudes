@@ -58,7 +58,7 @@ public struct TreeLine<Trailing: View>: View {
                 .opacity(hovering ? 1 : 0)
                 .allowsHitTesting(hovering)
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+        .padding(.horizontal, Raster.rowInset)
         .frame(height: Raster.row)
         .background(shape.fill(hovering ? appearance.color(\.hover) : Color.clear))
         .contentShape(shape)

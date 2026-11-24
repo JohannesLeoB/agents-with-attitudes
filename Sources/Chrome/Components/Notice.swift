@@ -56,19 +56,19 @@ public struct Notice<Glyph: View, Actions: View>: View {
     }
 
     public var body: some View {
-        let symbol = CGFloat(Tokens.Size.symbolSize)
-        HStack(alignment: .top, spacing: CGFloat(Tokens.Spacing.step20)) {
+        let symbol = Raster.mark
+        HStack(alignment: .top, spacing: Raster.markGap) {
             glyph
                 .foregroundStyle(appearance.color(symbolTone))
                 .frame(width: symbol, height: symbol)
                 .ring(Circle(), appearance.color(onSheet ? \.sheetLineStrong : symbolTone))
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
                 title
-                    .typeStyle(Tokens.TextStyle.bodyEmphasis, line: Tokens.Size.textLine)
+                    .typeStyle(Tokens.TextStyle.bodyEmphasis, line: Double(Raster.line))
                     .foregroundStyle(appearance.color(titleTone))
                 if let text {
                     text
-                        .typeStyle(Tokens.TextStyle.body, line: Tokens.Size.textLine)
+                        .typeStyle(Tokens.TextStyle.body, line: Double(Raster.line))
                         .foregroundStyle(appearance.color(textTone))
                 }
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) { actions }
@@ -83,7 +83,7 @@ public struct Notice<Glyph: View, Actions: View>: View {
             RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
                 .fill(appearance.color(ground))
         )
-        .padding(.horizontal, placement == .lane ? CGFloat(Tokens.Spacing.step8) : 0)
+        .padding(.horizontal, placement == .lane ? Raster.listInset : 0)
         .padding(.top, top)
     }
 

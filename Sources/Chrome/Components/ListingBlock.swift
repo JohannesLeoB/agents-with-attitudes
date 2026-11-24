@@ -15,7 +15,7 @@ public struct ListingBlock: View {
             .foregroundStyle(appearance.color(\.inkSecondary))
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+            .padding(.horizontal, Raster.markEdge)
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             .frame(maxWidth: .infinity, alignment: .leading)
     }

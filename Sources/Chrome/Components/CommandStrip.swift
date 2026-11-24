@@ -44,7 +44,7 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
     private func view(_ slot: CommandSlot<Action>) -> some View {
         switch slot.kind {
         case .separator:
-            Rectangle().fill(appearance.color(\.line)).frame(width: CGFloat(Tokens.Size.hairline), height: CGFloat(Tokens.Size.controlHeightSmall))
+            Hairline(upright: true).frame(height: CGFloat(Tokens.Size.controlHeightSmall))
         case .pill:
             pill()
         case .more:

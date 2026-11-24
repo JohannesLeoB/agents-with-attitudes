@@ -28,7 +28,7 @@ public struct StatTile<Symbol: View>: View {
             }
         }
         .padding(.leading, Raster.rowInset)
-        .padding(.trailing, Raster.markEdge)
+        .padding(.trailing, Raster.rowInset)
         .padding(.vertical, CGFloat(Tokens.Spacing.step4))
         .frame(maxWidth: .infinity, minHeight: Raster.head, alignment: .leading)
         .background(appearance.color(\.well), in: RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row), style: .continuous))

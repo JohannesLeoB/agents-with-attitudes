@@ -22,7 +22,7 @@ public struct LaneHead<Content: View>: View {
             .frame(maxWidth: .infinity)
             .background(appearance.color(\.lane))
             .overlay(alignment: .bottom) {
-                Rectangle().fill(scrolled ? appearance.color(\.line) : Color.clear).frame(height: CGFloat(Tokens.Size.hairline))
+                Hairline().opacity(scrolled ? 1 : 0)
             }
             .animation(appearance.ease(scrolled ? Tokens.Duration.scrollLineIn : Tokens.Duration.scrollLineOut), value: scrolled)
     }
@@ -133,7 +133,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
             CommandSlot(id: tool.slot.rawValue, action: tool.slot, priority: tool.slot.priority,
                         cost: toolWidths[tool.slot] ?? Tokens.Size.symbolSize)
         }
-        let gap = Tokens.Size.headGap
+        let gap = Double(Raster.gap)
         let need = ((search?.active ?? false) ? nil : titleWidth) ?? Tokens.Size.headTitleMinWidth
         let width = room.map { $0 - need - actionsWidth - trailingWidth - (foldWidth > 0 ? foldWidth + gap : 0) - Double(HeadSlot.partGaps) * gap } ?? .infinity
         return CommandBarEngine.plan(main: slots, tail: [], fan: [], fold: [], staticMore: false, width: width)

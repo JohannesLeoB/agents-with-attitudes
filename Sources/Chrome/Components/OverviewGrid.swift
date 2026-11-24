@@ -154,7 +154,7 @@ public struct OverviewTile: View {
     private var fits: Bool { size.fitsContent }
 
     private var bottom: CGFloat {
-        fits && entry.badge == nil && entry.commands.isEmpty ? CGFloat(Tokens.Size.edge) : Raster.head
+        fits && entry.badge == nil && entry.commands.isEmpty ? Raster.markEdge : Raster.head
     }
 
     public var body: some View {

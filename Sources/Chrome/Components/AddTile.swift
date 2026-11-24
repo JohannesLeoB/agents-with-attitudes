@@ -74,7 +74,7 @@ public struct AddTile: View {
                     .designText(\.ink)
                     .lineLimit(Tokens.Count.overviewTitleLines, reservesSpace: true)
                     .padding(.top, CGFloat(Tokens.Spacing.step4))
-                    .padding(.bottom, CGFloat(Tokens.Size.edge))
+                    .padding(.bottom, Raster.markEdge)
                     .accessibilityHidden(true)
             } else {
                 Spacer(minLength: 0)
