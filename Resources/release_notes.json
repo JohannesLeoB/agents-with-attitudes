@@ -1,5 +1,16 @@
 [
  {
+  "build": 1098,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Ältere Mails kommen sofort",
+    "text": "Wird der Zeitraum eines Kontos weiter, holt der nächste Abgleich die älteren Mails gleich nach, nicht erst mit der nächsten neuen Mail.",
+    "where": "Mail"
+   }
+  ]
+ },
+ {
   "build": 1097,
   "date": "2026-11-24",
   "items": [
