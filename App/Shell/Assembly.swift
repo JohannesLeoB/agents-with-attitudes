@@ -106,7 +106,10 @@ final class Assembly {
                                       openBrowser: openBrowser),
             keychain: keychain, cadence: TimerCadence(), cost: CostStore(database: database), catalog: Self.ports(),
             cadences: Self.cadences,
-            writeFailed: { [settings] in settings.failed() })
+            writeFailed: { [settings] what, error in
+                Log.failure("ConnectorWrite", detail: what + ": " + String(describing: error))
+                settings.fail(what + ": " + error.localizedDescription)
+            })
         let connections = try Connections.make(configuration, database: database)
 
         let events = Broadcast<MailboxEvent>()
@@ -189,7 +192,10 @@ final class Assembly {
             }),
             files: files, chatFiles: ConversationFileStore(attachments: attachments, files: files, cards: conversationStore), cards: conversationStore,
             steps: conversationStore, skills: skills, memory: memory,
-            toolFailed: { [settings] in settings.failed() })
+            toolFailed: { [settings] what, error in
+                Log.failure("ToolFailed", detail: what + ": " + String(describing: error))
+                settings.fail(what + ": " + error.localizedDescription)
+            })
 
         self.folders = folders
         self.projects = projects

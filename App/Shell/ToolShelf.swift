@@ -41,7 +41,8 @@ struct ToolShelf {
     let steps: any StepPort
     let skills: SkillStore
     let memory: MemoryStore
-    let toolFailed: @MainActor () -> Void
+    /// A tool's setup that failed: what it was and why.
+    let toolFailed: @MainActor (String, any Error) -> Void
 
     func articles() -> ArticleStore? {
         airtableClient(connector("airtable", .catalog)).map { ArticleStore(fetch: $0) }
@@ -153,8 +154,7 @@ struct ToolShelf {
         do {
             return try access.port(type, for: found.id)
         } catch {
-            Log.failure("ToolPortUnbuilt", detail: "google." + capability.rawValue + ": " + String(describing: error))
-            toolFailed()
+            toolFailed("google." + capability.rawValue, error)
             return nil
         }
     }
@@ -221,10 +221,10 @@ struct ToolShelf {
         let learned = LearnedAnchorStore(store: learning)
         let pdf = PdfAnchorStore(store: learning)
         var primary: any PriceAnchorPort = SeedAnchors()
-        if let client {
+        if let client, !AnchorRowStore.companyTable.isEmpty {
             let anchors = AnchorStore(source: AnchorRowStore(fetch: client), fallback: SeedAnchors())
             Task {
-                do { _ = try await anchors.warmUp() } catch { toolFailed() }
+                do { _ = try await anchors.warmUp() } catch { toolFailed("airtable.priceAnchors", error) }
             }
             primary = anchors
         }
@@ -232,7 +232,7 @@ struct ToolShelf {
             anchors: CompositeAnchorStore(primary: primary, learned: learned, pdfLearned: pdf),
             articlePrices: articles,
             auditStore: audit,
-            parameterPort: client.map { EstimateParameterStore(fetch: $0) },
+            parameterPort: EstimateParameterStore.companyTable.isEmpty ? nil : client.map { EstimateParameterStore(fetch: $0) },
             workshopFactors: workshop,
             actorUserID: personID)
     }

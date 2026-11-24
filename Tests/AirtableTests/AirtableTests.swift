@@ -121,7 +121,7 @@ final class AirtableTests: XCTestCase {
     ]
 
     func testEstimationParametersMergeOverSeed() async throws {
-        let store = EstimateParameterStore(fetch: FakeRecords(["Sch\u{00E4}tzmodell": modelRows]), baseID: "appBase")
+        let store = EstimateParameterStore(fetch: FakeRecords(["Sch\u{00E4}tzmodell": modelRows]), baseID: "appBase", table: "Sch\u{00E4}tzmodell")
         let parameters = try await store.load()
         let seed = CabinetParameters.seed()
         XCTAssertEqual(parameters?.variablePerCabinet, 700)

@@ -1,5 +1,27 @@
 [
  {
+  "build": 1089,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Hintergrundfehler mit Grund",
+    "text": "Scheitert das Vorbereiten eines Werkzeugs im Hintergrund (etwa die Preis-Anker aus Airtable für den Schätzpreis), nennt die Meldung, was es war und warum.",
+    "where": "Einstellungen"
+   }
+  ]
+ },
+ {
+  "build": 1088,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Fehler der Integrationen mit Grund",
+    "text": "Scheitert das Speichern eines Anschlusses, nennt die Meldung, was nicht gespeichert wurde und warum, statt nur „Das hat nicht geklappt“.",
+    "where": "Einstellungen › Integrationen"
+   }
+  ]
+ },
+ {
   "build": 1087,
   "date": "2026-11-23",
   "items": [

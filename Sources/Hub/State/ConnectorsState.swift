@@ -120,7 +120,7 @@ final class ConnectorsState: RulesPort {
     }
 
     func persist<V: Encodable>(_ key: String, _ value: V) {
-        do { try settingStore.store(value, forKey: key) } catch { configuration.writeFailed() }
+        do { try settingStore.store(value, forKey: key) } catch { configuration.writeFailed(key, error) }
     }
 
     func emit(_ event: ConnectorEvent) {
@@ -131,7 +131,7 @@ final class ConnectorsState: RulesPort {
         guard let index = records.firstIndex(where: { $0.id == id }) else { return }
         change(&records[index])
         if persist {
-            do { try connectorStore.save(records[index]) } catch { configuration.writeFailed() }
+            do { try connectorStore.save(records[index]) } catch { configuration.writeFailed(id, error) }
         }
         emit(.connectorChanged(id))
     }
@@ -146,7 +146,7 @@ final class ConnectorsState: RulesPort {
     }
 
     private func store(_ entry: ReportEntry) {
-        do { try connectorStore.append(entry, limit: configuration.reportLimit) } catch { configuration.writeFailed() }
+        do { try connectorStore.append(entry, limit: configuration.reportLimit) } catch { configuration.writeFailed(entry.connector + ".report", error) }
         reports[entry.connector] = ReportEngine.appended(entry, to: reports[entry.connector] ?? [], limit: configuration.reportLimit)
     }
 
@@ -291,7 +291,7 @@ extension ConnectorsState {
     private func save(_ id: Connector.ID, _ state: ConnectorState) {
         guard var connector = record(id) else { return }
         connector.state = state
-        do { try connectorStore.save(connector) } catch { configuration.writeFailed() }
+        do { try connectorStore.save(connector) } catch { configuration.writeFailed(id, error) }
     }
 }
 
