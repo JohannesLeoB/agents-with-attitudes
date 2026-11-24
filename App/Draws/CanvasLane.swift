@@ -62,7 +62,7 @@ struct CanvasLane: View {
                     }
                 }
             }
-            .padding(Raster.listInset)
+            .padding([.horizontal, .bottom], Raster.listInset)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { drag.canvas = $0 }
             foot
         }
