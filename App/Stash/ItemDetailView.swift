@@ -161,7 +161,7 @@ struct ItemDetailView: View {
                 }
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
                     if let volts = item.voltageV {
-                        StageChip(label: Text(verbatim: NumberText.format(volts) + " V"), inverted: true)
+                        StageChip(label: Text(verbatim: Format.measure(volts, UnitElectricPotentialDifference.volts)), inverted: true)
                     }
                     if item.isBroken {
                         StageChip(label: appearance.text("stash.item.broken"), signal: true)

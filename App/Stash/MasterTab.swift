@@ -48,17 +48,17 @@ struct MasterTab: View {
     }
 
     private func sections(_ origins: [String: ValueOrigin]) -> [FieldSection] {
-        let unit: (Double?, String) -> String = { value, unit in value.map { NumberText.format($0) + " " + unit } ?? "" }
+        let unit: (Double?, Dimension) -> String = { value, unit in value.map { Format.measure($0, unit) } ?? "" }
         var sections = [
             FieldSection(key: "stash.fact.group.electrical", lines: [
-                fact("stash.fact.voltage", unit(item.voltageV, "V"), origin(.voltage, in: origins)),
-                fact("stash.fact.current", unit(item.currentA, "A"), origin(.current, in: origins)),
+                fact("stash.fact.voltage", unit(item.voltageV, UnitElectricPotentialDifference.volts), origin(.voltage, in: origins)),
+                fact("stash.fact.current", unit(item.currentA, UnitElectricCurrent.amperes), origin(.current, in: origins)),
                 fact("stash.fact.parameters", item.electricalParameters, origin(.electrical, in: origins)),
             ]),
             FieldSection(key: "stash.fact.group.measures", lines: [
                 fact("stash.fact.shape", item.dimensionsNote, origin(.dimensions, in: origins)),
                 fact("stash.fact.dimensions", dimensionText, nil),
-                fact("stash.fact.pitch", unit(item.pitchMM, "mm"), origin(.pitch, in: origins)),
+                fact("stash.fact.pitch", unit(item.pitchMM, UnitLength.millimeters), origin(.pitch, in: origins)),
             ]),
             FieldSection(key: "stash.fact.group.identity", lines: [
                 fact("stash.fact.sku", item.sku, nil),
@@ -101,6 +101,6 @@ struct MasterTab: View {
     private var dimensionText: String {
         let parts: [(String, Double?)] = [("stash.fact.width", item.widthMM), ("stash.fact.height", item.heightMM),
                                           ("stash.fact.depth", item.depthMM), ("stash.fact.length", item.lengthMM)]
-        return Format.join(parts.compactMap { part in part.1.map { appearance.string(part.0) + " " + NumberText.format($0) + " mm" } })
+        return Format.join(parts.compactMap { part in part.1.map { appearance.string(part.0) + " " + Format.measure($0, UnitLength.millimeters) } })
     }
 }

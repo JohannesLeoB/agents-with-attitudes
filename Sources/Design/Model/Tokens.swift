@@ -219,7 +219,6 @@ public enum Tokens {
         public static let iconTinyStroke = 1.8
         public static let controlHeight = 28.0
         public static let feedbackSide = 24.0
-        public static let historyDeltaWidth = 44.0
         public static let overviewBarHeight = 12.0
         public static let switchWidth = 32.0
         public static let controlHeightSmall = 20.0

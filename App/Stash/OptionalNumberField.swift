@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Stash
 import SwiftUI
@@ -14,7 +15,7 @@ struct OptionalNumberField: View {
             ValueField(text: $text, labelKey: labelKey) { value = NumberText.parse(text) }
             Text(verbatim: unit).designText(\.inkTertiary)
         }
-        .onAppear { text = NumberText.format(value) }
-        .onChange(of: value) { _, new in text = NumberText.format(new) }
+        .onAppear { text = Format.decimal(value) }
+        .onChange(of: value) { _, new in text = Format.decimal(new) }
     }
 }
