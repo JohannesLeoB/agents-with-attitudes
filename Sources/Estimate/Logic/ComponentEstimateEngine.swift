@@ -18,7 +18,7 @@ struct ComponentEstimateEngine: Sendable {
                 if anchor.componentClass == .alternative { return false }
                 let carryforwardStatus = anchor.carryforwardRuleStatus.lowercased()
                 let carryforwardSafe = carryforwardStatus.hasPrefix("double_ep_gp") || carryforwardStatus.contains("double_e_g_price")
-                if CarryforwardRule.isForbiddenContext(anchor.evidenceQuote) && !carryforwardSafe {
+                if CarryforwardRule.isForbiddenContext(anchor.evidenceQuote, words: pricing.sumWords) && !carryforwardSafe {
                     return false
                 }
                 if !densityCompatible(anchor: anchor, requirement: requirement) { return false }
@@ -38,7 +38,8 @@ struct ComponentEstimateEngine: Sendable {
         guard component.componentClass == .kitchenRun || component.componentClass == .aggregateKitchen else { return true }
         let queryDensity = EquipmentDensity.classifyQuery(
             drawerCount: component.drawerCount,
-            lengthM: component.unit == .runningMetre ? component.quantity : component.widthM
+            lengthM: component.unit == .runningMetre ? component.quantity : component.widthM,
+            bands: pricing.densityBands
         )
         guard queryDensity != .unknown else { return true }
         return !queryDensity.isHardIncompatible(with: anchor.equipmentDensity)
@@ -103,7 +104,8 @@ struct ComponentEstimateEngine: Sendable {
         if component.componentClass == .kitchenRun || component.componentClass == .aggregateKitchen {
             let queryDensity = EquipmentDensity.classifyQuery(
                 drawerCount: component.drawerCount,
-                lengthM: component.unit == .runningMetre ? component.quantity : component.widthM
+                lengthM: component.unit == .runningMetre ? component.quantity : component.widthM,
+                bands: pricing.densityBands
             )
             if let queryLevel = queryDensity.level, let anchorLevel = anchor.equipmentDensity.level {
                 if queryLevel == anchorLevel { score += weights.densitySame } else if abs(queryLevel - anchorLevel) == 1 { score += weights.densityNear }

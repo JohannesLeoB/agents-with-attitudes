@@ -31,18 +31,18 @@ enum EquipmentDensity: String, Equatable, Sendable, CaseIterable {
         }
     }
 
-    static func classify(drawersPerLfm value: Double?) -> EquipmentDensity {
-        guard let value, value >= 0 else { return .unknown }
+    /// The density of drawers per running metre against the pack's band ends; without bands it is unknown.
+    static func classify(drawersPerLfm value: Double?, bands: [Double]) -> EquipmentDensity {
+        guard let value, value >= 0, !bands.isEmpty else { return .unknown }
         if value == 0 { return .none }
-        if value <= 1.5 { return .low }
-        if value <= 3.0 { return .medium }
-        if value <= 4.5 { return .high }
+        let steps: [EquipmentDensity] = [.low, .medium, .high]
+        for (index, end) in bands.prefix(steps.count).enumerated() where value <= end { return steps[index] }
         return .veryHigh
     }
 
-    static func classifyQuery(drawerCount: Int, lengthM: Double?) -> EquipmentDensity {
+    static func classifyQuery(drawerCount: Int, lengthM: Double?, bands: [Double]) -> EquipmentDensity {
         guard drawerCount > 0, let lengthM, lengthM > 0 else { return .unknown }
-        return classify(drawersPerLfm: Double(drawerCount) / lengthM)
+        return classify(drawersPerLfm: Double(drawerCount) / lengthM, bands: bands)
     }
 
     func isHardIncompatible(with other: EquipmentDensity) -> Bool {

@@ -219,9 +219,9 @@ struct ToolShelf {
         let client = airtableClient(airtable)
         let learned = LearnedAnchorStore(store: learning)
         let pdf = PdfAnchorStore(store: learning)
-        var primary: any PriceAnchorPort = SeedAnchors()
+        var primary: any PriceAnchorPort = SeedAnchors(Self.estimatePack)
         if let client, !AnchorRowStore.companyTable.isEmpty {
-            let anchors = AnchorStore(source: AnchorRowStore(fetch: client), fallback: SeedAnchors())
+            let anchors = AnchorStore(source: AnchorRowStore(fetch: client), fallback: SeedAnchors(Self.estimatePack), pack: Self.estimatePack)
             Task {
                 do { _ = try await anchors.warmUp() } catch { toolFailed("airtable.priceAnchors", error) }
             }

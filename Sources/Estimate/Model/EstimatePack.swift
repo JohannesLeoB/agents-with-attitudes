@@ -89,6 +89,11 @@ public struct EstimatePack: Codable, Sendable {
             let byArea: Bool
         }
 
+        public struct AnchorClass: Codable, Sendable {
+            let componentClass: String
+            let words: [String]
+        }
+
         public struct Weights: Codable, Sendable {
             var atom = 0.0
             var rule = 0.0
@@ -133,6 +138,31 @@ public struct EstimatePack: Codable, Sendable {
         var ruleAnchors: [RuleAnchor] = []
         var weights = Weights()
         var spread = Spread()
+        /// Drawers per running metre where low, medium and high density end; above the last is very high.
+        var densityBands: [Double] = []
+        /// Words that sort an anchor without a class into one; the first list with a hit wins.
+        var anchorClasses: [AnchorClass] = []
+        /// Words of sum lines in an offer, whose prices are no anchors.
+        var sumWords: [String] = []
+    }
+
+    /// Hand-kept anchors the estimator starts from before any price source answers.
+    public struct Seed: Codable, Sendable {
+        public struct Anchor: Codable, Sendable {
+            let id: String
+            let component: String
+            let price: Decimal
+            let title: String
+            let quote: String
+            let componentClass: String
+        }
+
+        var project = ""
+        var trade = ""
+        var confidence = 0.0
+        var reason = ""
+        var notes = ""
+        var anchors: [Anchor] = []
     }
 
     /// Words a request is read by: what names a run, an island, a tall block, a worktop, what the scope leaves out, and sizes beyond belief.
@@ -184,6 +214,7 @@ public struct EstimatePack: Codable, Sendable {
     var cabinet: [String: Double] = [:]
     var pricing = Pricing()
     var request = Request()
+    var seed = Seed()
 
     public init() {}
 
