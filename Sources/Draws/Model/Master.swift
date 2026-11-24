@@ -60,7 +60,7 @@ public struct MasterField: Codable, Hashable, Identifiable, Sendable {
         case leading, center, trailing
     }
 
-    /// Which house font the field uses: the grotesk for titles, the mono for marks, the bold mono for the signature.
+    /// Which of the board's house fonts the field uses; the company's look sets the font for each role.
     public enum Role: String, Codable, CaseIterable, Sendable {
         case title, mark, sign
     }

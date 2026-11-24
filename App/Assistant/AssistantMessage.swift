@@ -37,7 +37,7 @@ struct AssistantMessage: View {
             }
             if turn.kind == .assistant {
                 AssistantFeedback(turn: turn, last: last)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step12 - (Tokens.Size.feedbackSide - Tokens.Size.iconSmall) / 2))
             }
             if turn.kind == .failed {
                 ViewThatFits(in: .horizontal) {

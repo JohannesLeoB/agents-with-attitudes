@@ -65,11 +65,7 @@ struct ConversationListLane: View {
         let found = chat.found
         if found.isEmpty {
             ContentPlaceholder(kind: chat.conversations.isEmpty ? .empty : .noResults,
-                               text: appearance.text(chat.conversations.isEmpty ? "assistant.area.empty" : "assistant.area.noResults")) {
-                Glyph(chat.conversations.isEmpty ? .compose : .search)
-            } action: {
-                EmptyView()
-            }
+                               text: appearance.text(chat.conversations.isEmpty ? "assistant.area.empty" : "assistant.area.noResults"), glyph: { Glyph(chat.conversations.isEmpty ? .compose : .search) })
         } else {
             let groups = ConversationGroupEngine.groups(found)
             let lasts = Set(groups.compactMap { $0.conversations.last?.id })

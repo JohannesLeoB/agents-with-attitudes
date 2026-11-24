@@ -46,11 +46,7 @@ struct AnswerFileCard: View {
             if let url = session.answerURL(file) {
                 AnswerFileBody(url: url, lines: file.lines)
             } else {
-                ContentPlaceholder(kind: .failed, text: appearance.text("shell.answerFile.missing")) {
-                    Glyph(.alert)
-                } action: {
-                    EmptyView()
-                }
+                ContentPlaceholder(kind: .failed, text: appearance.text("shell.answerFile.missing"), glyph: { Glyph(.alert) })
             }
         }
         .readsScrollEdge($scrolled)
@@ -96,7 +92,7 @@ private struct AnswerFileBody: View {
                         Text(verbatim: row.isEmpty ? " " : row)
                             .designText(marked ? \.ink : \.inkSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+                            .padding(.horizontal, Raster.markEdge)
                             .background(marked ? appearance.color(\.selection) : Color.clear)
                             .id(index + 1)
                     }

@@ -42,7 +42,7 @@ struct ConversationFileStrip: View {
                     }
                 }
             }
-            .padding(.leading, CGFloat(Tokens.Spacing.step8))
+            .padding(.leading, Raster.rowInset)
             .frame(height: Raster.row)
             ScrollViewReader { reader in
                 ScrollView(.horizontal) {
@@ -61,7 +61,7 @@ struct ConversationFileStrip: View {
                 }
             }
         }
-        .padding([.horizontal, .bottom], CGFloat(Tokens.Spacing.step8))
+        .padding([.horizontal, .bottom], Raster.listInset)
         .overlay(alignment: .top) { Hairline() }
     }
 }

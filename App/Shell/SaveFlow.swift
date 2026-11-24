@@ -10,7 +10,6 @@ enum SaveFlow {
         case failed(any Error)
     }
 
-    /// The system save panel with the extension shown; nil when cancelled.
     static func target(name: String, types: [UTType], others: Bool = false, title: String? = nil) -> URL? {
         let panel = NSSavePanel()
         panel.appearance = ForeignContent.panel

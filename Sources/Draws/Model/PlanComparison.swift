@@ -1,6 +1,6 @@
 import Foundation
 
-/// How finely and how strictly two drawings are compared; the defaults come from the plan comparison of the predecessor.
+/// How finely and how strictly two drawings are compared.
 public struct CompareSetup: Codable, Equatable, Sendable {
     /// Raster resolution the drawings are compared at.
     public var dpi = 60

@@ -54,7 +54,7 @@ public struct BoardGeometry: Sendable {
                       width: width, height: height)
     }
 
-    /// Frame of a piece shown in a grid: the picture fitted inside its tile, kept to the tile's left and bottom.
+    /// Frame of a piece shown in a grid: the picture fitted inside its tile, centred across it and kept to its bottom.
     public func fitted(_ tile: CGRect, aspect: Double) -> CGRect {
         guard aspect > 0 else { return tile }
         var size = CGSize(width: tile.width, height: tile.width * aspect)

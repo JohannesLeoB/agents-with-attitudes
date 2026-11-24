@@ -28,7 +28,7 @@ struct AssistantCard: View {
             }
         }
         .padding(.vertical, CGFloat(Tokens.Spacing.step8))
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
+        .padding(.horizontal, Raster.rowInset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .plate(surface.field)
     }

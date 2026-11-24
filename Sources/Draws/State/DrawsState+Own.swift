@@ -21,7 +21,7 @@ extension DrawsState {
         return own.cabinets.first { $0.id == id }
     }
 
-    /// Keeps the chosen cabinet with every setting under a name; with an existing id it replaces that one.
+    /// Keeps the chosen cabinet with every setting under a name; with an existing id it replaces that one's settings and keeps its name.
     @discardableResult
     public func keepCabinet(named name: String, replacing id: String? = nil) -> Bool {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)

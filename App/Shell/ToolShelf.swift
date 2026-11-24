@@ -41,7 +41,6 @@ struct ToolShelf {
     let steps: any StepPort
     let skills: SkillStore
     let memory: MemoryStore
-    /// A tool's setup that failed: what it was and why.
     let toolFailed: @MainActor (String, any Error) -> Void
 
     func articles() -> ArticleStore? {

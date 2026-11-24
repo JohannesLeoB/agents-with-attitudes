@@ -184,8 +184,8 @@ struct Frame: View {
         let width = CGFloat(widths.width(lane))
         return ZStack(alignment: .topLeading) {
             session.toast
-                .frame(maxWidth: max(0, width - CGFloat(Tokens.Spacing.step16)))
-                .padding(.bottom, CGFloat(Tokens.Size.headerHeight + Tokens.Spacing.step8))
+                .frame(maxWidth: max(0, width - 2 * Raster.listInset))
+                .padding(.bottom, Raster.head + Raster.listInset)
                 .frame(width: width, height: CGFloat(measure.laneHeight(desk.window)), alignment: .bottom)
                 .offset(x: CGFloat(measure.lefts(widths)[lane.index]), y: CGFloat(measure.strip))
         }

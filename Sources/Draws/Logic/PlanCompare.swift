@@ -98,7 +98,7 @@ public enum PlanCompare {
 
     // MARK: Pairing
 
-    /// The page averaged down to n × n and normalised, to tell pages apart.
+    /// The page averaged down to size × size and normalised, to tell pages apart.
     static func signature(_ image: GrayImage, size: Int = 160) -> [Float] {
         var values = [Float](repeating: 0, count: size * size)
         image.pixels.withUnsafeBufferPointer { pixels in

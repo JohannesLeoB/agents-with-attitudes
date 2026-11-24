@@ -47,7 +47,9 @@ struct AssistantComposer: View {
     }
 
     private func notice(_ key: String, offered: Bool, open: @escaping () -> Void) -> some View {
-        BlockNotice(kind: .warning, title: appearance.text(key), inverted: surface == .panel) {
+        Notice(kind: .warning, title: appearance.text(key), text: nil, inverted: surface == .panel) {
+            Glyph(.alert)
+        } actions: {
             if offered {
                 TextButton(label: appearance.text("shell.action.openSettings"), kind: surface.button, plate: surface.primaryPlate, action: open)
             }

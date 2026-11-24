@@ -138,11 +138,7 @@ struct ConversationLane: View {
     private var content: some View {
         let turns = chat.turns
         if turns.isEmpty {
-            ContentPlaceholder(kind: .empty, title: appearance.text("assistant.area.new"), text: appearance.text("assistant.area.start")) {
-                Glyph(.compose)
-            } action: {
-                EmptyView()
-            }
+            ContentPlaceholder(kind: .empty, title: appearance.text("assistant.area.new"), text: appearance.text("assistant.area.start"), glyph: { Glyph(.compose) })
         } else {
             ScrollView(.vertical) {
                 VStack(spacing: CGFloat(Tokens.Spacing.step16)) {
@@ -168,9 +164,9 @@ struct ConversationLane: View {
     private var composer: some View {
         AssistantComposer(session: session)
             .frame(maxWidth: CGFloat(Tokens.Size.conversationColumn))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step16))
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
+            .padding(.bottom, Raster.markEdge)
+            .padding(.top, Raster.contentTop)
             .frame(maxWidth: .infinity)
     }
 }
