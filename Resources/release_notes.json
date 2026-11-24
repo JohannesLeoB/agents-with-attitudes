@@ -1,5 +1,16 @@
 [
  {
+  "build": 1100,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Variante im Bahnkopf",
+    "text": "Rechts in Draws steht die Variante jetzt im Kopf der Bahn, mit Korpuszahl und Breite darunter; ein Klick wählt eine andere. Die Karte darunter mit eigenem Kopf ist weg, beim Scrollen scheint nichts mehr durch.",
+    "where": "Draws › rechte Bahn"
+   }
+  ]
+ },
+ {
   "build": 1099,
   "date": "2026-11-24",
   "items": [
