@@ -27,7 +27,8 @@ private struct HintLayer: ViewModifier {
             .overlayPreferenceValue(HintPreference.self, alignment: .topLeading) { hint in
                 ZStack(alignment: .topLeading) {
                     if let hint {
-                        HintBubble(appearance.text(hint.key))
+                        StageChip(label: appearance.text(hint.key), inverted: true)
+                            .allowsHitTesting(false)
                             .offset(x: hint.point.x, y: hint.point.y)
                             .transition(.opacity)
                     }

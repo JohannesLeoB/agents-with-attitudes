@@ -26,15 +26,8 @@ public struct CertaintyDot: View {
     }
 
     public var body: some View {
-        let side = CGFloat(Tokens.Size.statusDot)
-        ZStack {
-            if let fill { Circle().fill(appearance.color(fill)) }
-        }
-        .frame(width: side, height: side)
-        .overlay {
-            Circle().strokeBorder(appearance.color(level == .sure ? \.ink : \.inkTertiary), lineWidth: CGFloat(Tokens.Size.hairline))
-        }
-        .help(label)
+        StatusDot(fill: fill.map(appearance.color), ring: appearance.color(level == .sure ? \.ink : \.inkTertiary))
+            .help(label)
         .accessibilityElement()
         .accessibilityLabel(label)
     }

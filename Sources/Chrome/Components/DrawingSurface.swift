@@ -18,34 +18,9 @@ public struct DrawingSurface<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
-        ZStack(alignment: .topLeading) {
-            shape.fill(appearance.color(\.well))
-            Canvas { context, size in
-                let step = frame.gridStep(minimum: Tokens.Size.dotGridStep)
-                let dot = CGFloat(Tokens.Size.hairline)
-                let corners = [CGPoint.zero, CGPoint(x: size.width, y: 0), CGPoint(x: 0, y: size.height), CGPoint(x: size.width, y: size.height)]
-                    .map(frame.world)
-                let low = CGPoint(x: corners.map(\.x).min() ?? 0, y: corners.map(\.y).min() ?? 0)
-                let high = CGPoint(x: corners.map(\.x).max() ?? 0, y: corners.map(\.y).max() ?? 0)
-                var dots = Path()
-                var y = (low.y / step).rounded(.down) * step
-                while y <= high.y {
-                    var x = (low.x / step).rounded(.down) * step
-                    while x <= high.x {
-                        let point = frame.view(CGPoint(x: x, y: y))
-                        dots.addEllipse(in: CGRect(x: point.x - dot, y: point.y - dot, width: dot * 2, height: dot * 2))
-                        x += step
-                    }
-                    y += step
-                }
-                context.fill(dots, with: .color(appearance.color(\.lineStrong)))
-            }
-            .allowsHitTesting(false)
+        DotWell(frame: frame, step: frame.gridStep(minimum: Tokens.Size.dotGridStep)) {
             content(frame)
         }
-        .clipShape(shape)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .eventMonitor(.scrollWheel) { sample in
             guard let local = sample.local, CGRect(origin: .zero, size: size).contains(local) else { return false }
@@ -74,5 +49,51 @@ public struct DrawingSurface<Content: View>: View {
                 if let twist { frame = frame.squared(within: Tokens.Ratio.turnCatch, around: twist.anchor) }
                 twist = nil
             }, including: turns ? .all : .subviews)
+    }
+}
+
+/// The well a drawing lies on: dots every step of the world, as the frame shows it.
+struct DotWell<Content: View>: View {
+    @Environment(\.appearance) private var appearance
+    let frame: SurfaceFrame
+    let step: Double
+    let alignment: Alignment
+    let content: Content
+
+    init(frame: SurfaceFrame, step: Double, alignment: Alignment = .topLeading, @ViewBuilder content: () -> Content) {
+        self.frame = frame
+        self.step = step
+        self.alignment = alignment
+        self.content = content()
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
+        ZStack(alignment: alignment) {
+            shape.fill(appearance.color(\.well))
+            Canvas { context, size in
+                let dot = CGFloat(Tokens.Size.hairline)
+                let corners = [CGPoint.zero, CGPoint(x: size.width, y: 0), CGPoint(x: 0, y: size.height), CGPoint(x: size.width, y: size.height)]
+                    .map(frame.world)
+                let low = CGPoint(x: corners.map(\.x).min() ?? 0, y: corners.map(\.y).min() ?? 0)
+                let high = CGPoint(x: corners.map(\.x).max() ?? 0, y: corners.map(\.y).max() ?? 0)
+                var dots = Path()
+                var y = (low.y / step).rounded(.down) * step
+                while y <= high.y {
+                    var x = (low.x / step).rounded(.down) * step
+                    while x <= high.x {
+                        let point = frame.view(CGPoint(x: x, y: y))
+                        dots.addEllipse(in: CGRect(x: point.x - dot, y: point.y - dot, width: dot * 2, height: dot * 2))
+                        x += step
+                    }
+                    y += step
+                }
+                context.fill(dots, with: .color(appearance.color(\.lineStrong)))
+            }
+            .allowsHitTesting(false)
+            content
+        }
+        .clipShape(shape)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

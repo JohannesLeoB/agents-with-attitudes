@@ -19,9 +19,7 @@ struct LayerBlock: View {
                 FieldRow(label: appearance.text(layer.key), line: index < layers.count - 1) {
                     HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                         if ink == nil {
-                            Circle()
-                                .fill(DrawsIcon.tone(layer.tone, appearance))
-                                .frame(width: CGFloat(Tokens.Size.statusDot), height: CGFloat(Tokens.Size.statusDot))
+                            StatusDot(fill: DrawsIcon.tone(layer.tone, appearance))
                                 .accessibilityHidden(true)
                         }
                         if ink != nil, let own = CompareInks.own(layer.tone, draws), own {

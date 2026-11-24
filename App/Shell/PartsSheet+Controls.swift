@@ -8,7 +8,7 @@ import SwiftUI
 extension PartsSheet {
     var controlParts: [Part] {
         [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, pillButton, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
-         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, textShimmer, toastView, hintBubble,
+         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, textShimmer, toastView, statusDot,
          selectionBar, blockNotice, notice, contentPlaceholder]
     }
 
@@ -337,10 +337,11 @@ extension PartsSheet {
         ])
     }
 
-    private var hintBubble: Part {
-        Part(name: "HintBubble", group: "notices", variants: [
-            variant("text", ["text": sample.toast]) { HintBubble(text(sample.toast)) },
-            variant("value", ["text": "laneRestWidth"]) { HintBubble(text(String(Int(Tokens.Size.laneRestWidth))).monospacedDigit()) }
+    private var statusDot: Part {
+        Part(name: "StatusDot", group: "marks", variants: [
+            variant("fill", ["fill": "ink"]) { Themed { appearance in StatusDot(fill: appearance.color(\.ink)) } },
+            variant("ring", ["ring": "inkTertiary"]) { Themed { appearance in StatusDot(fill: nil, ring: appearance.color(\.inkTertiary)) } },
+            variant("both", ["fill": "signal", "ring": "signal"]) { Themed { appearance in StatusDot(fill: appearance.color(\.signal), ring: appearance.color(\.signal)) } }
         ])
     }
 

@@ -51,18 +51,8 @@ public struct ConnectionStatus: View {
     private var spins: Bool { state == .connecting || state == .working }
 
     public var body: some View {
-        let dot = CGFloat(Tokens.Size.statusDot)
-        let line = CGFloat(Tokens.Size.hairline)
         HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            ZStack {
-                if let dotFill {
-                    Circle().fill(appearance.color(dotFill))
-                }
-            }
-            .frame(width: dot, height: dot)
-            .overlay {
-                Circle().strokeBorder(appearance.color(border), lineWidth: line)
-            }
+            StatusDot(fill: dotFill.map(appearance.color), ring: appearance.color(border))
             .overlay {
                 if spins {
                     Spinner(side: Tokens.Size.iconSmall, arc: .status, stroke: Tokens.Size.iconStroke,

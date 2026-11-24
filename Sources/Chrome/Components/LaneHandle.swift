@@ -39,7 +39,8 @@ public struct LaneHandle: View {
         .frame(width: CGFloat(Tokens.Size.gutter), height: height)
         .overlay(alignment: .top) {
             if dragging {
-                HintBubble(Text(verbatim: value).monospacedDigit())
+                StageChip(label: Text(verbatim: value).monospacedDigit(), inverted: true)
+                    .allowsHitTesting(false)
                     .padding(.top, CGFloat(Tokens.Spacing.step12))
             }
         }

@@ -265,9 +265,7 @@ struct OverlayCanvas: View {
         let date = dates[url].map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(Format.locale(of: .main))) }
         let name = Text(verbatim: Format.join([url.deletingPathExtension().lastPathComponent, date ?? ""], separator: " · "))
         return HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
-            Circle()
-                .fill(DrawsIcon.tone(layer.tone, appearance, inks: draws.compareInks))
-                .frame(width: CGFloat(Tokens.Size.statusDot), height: CGFloat(Tokens.Size.statusDot))
+            StatusDot(fill: DrawsIcon.tone(layer.tone, appearance, inks: draws.compareInks))
             name
                 .designText(\.inkSecondary, Tokens.TextStyle.caption)
                 .lineLimit(1)
