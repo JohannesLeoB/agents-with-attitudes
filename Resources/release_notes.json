@@ -1,5 +1,26 @@
 [
  {
+  "build": 1105,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Entwurf über die ganze Karte",
+    "text": "Der Text eines Entwurfs wächst mit, das Blatt reicht bis zum Fuß, und es rollt nur noch die Karte. Vorher war der Text in einem kleinen Feld eingesperrt.",
+    "where": "Mail › Entwurf"
+   },
+   {
+    "title": "Befehlsleiste in der Ecke",
+    "text": "Der erste Knopf oben in den rechten Karten sitzt jetzt konzentrisch in der Ecke, wie die Knöpfe rechts.",
+    "where": "Mail, Einstellungen, Projekte"
+   },
+   {
+    "title": "Druckvorschau mit PDFKit",
+    "text": "Die Druckvorschau zeigt das Blatt Seite für Seite, auf die Breite eingepasst.",
+    "where": "Draws › Ausgeben › Vorschau"
+   }
+  ]
+ },
+ {
   "build": 1104,
   "date": "2026-11-24",
   "items": [
