@@ -183,7 +183,8 @@ struct ProjectRow: View {
             }
             RowMeta(Text(verbatim: ProjectText.day(project.modified, locale: appearance.locale)))
         } lines: {
-            RowLine(Text(verbatim: ProjectText.subject(project)))
+            let subject = ProjectText.subject(project)
+            if !subject.isEmpty { RowLine(Text(verbatim: subject)) }
             RowLine(details.isEmpty ? appearance.text("projects.card.noDetails") : Text(verbatim: details), faint: details.isEmpty)
         } actions: {
             RowActions {

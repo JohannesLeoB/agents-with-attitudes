@@ -5,8 +5,12 @@ import SwiftUI
 
 @MainActor
 enum ProjectText {
+    /// The customer, else the folder name; empty when it would only repeat the title.
     static func subject(_ project: Project) -> String {
-        !project.customer.isEmpty && project.customer != project.title ? project.customer : project.name
+        let subject = !project.customer.isEmpty && project.customer != project.title ? project.customer : project.name
+        let same = subject.trimmingCharacters(in: .whitespacesAndNewlines)
+            .compare(project.title.trimmingCharacters(in: .whitespacesAndNewlines), options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+        return same ? "" : subject
     }
 
     static func details(_ project: Project) -> String {
