@@ -25,7 +25,7 @@ struct OverlaySheet {
 
     static let types: [UTType] = [.pdf, .image]
 
-    /// The date a drawing stands for: from a name that starts with JJJJMMTT, else when the file last changed.
+    /// The date a drawing stands for: from a name that starts with YYYYMMDD, else when the file last changed.
     static func date(_ url: URL) -> Date? {
         let digits = url.lastPathComponent.prefix(8)
         if digits.count == 8, digits.allSatisfy(\.isNumber), let year = Int(digits.prefix(4)), let month = Int(digits.dropFirst(4).prefix(2)),
@@ -263,11 +263,15 @@ struct OverlayCanvas: View {
 
     private func stamp(_ url: URL, layer: EditorLayer) -> some View {
         let date = dates[url].map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(Format.locale(of: .main))) }
-        let swatch = Text(verbatim: "●").foregroundStyle(DrawsIcon.tone(layer.tone, appearance, inks: draws.compareInks))
         let name = Text(verbatim: Format.join([url.deletingPathExtension().lastPathComponent, date ?? ""], separator: " · "))
-        return Text("\(swatch) \(name)")
-            .designText(\.inkSecondary, Tokens.TextStyle.caption)
-            .lineLimit(1)
+        return HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+            Circle()
+                .fill(DrawsIcon.tone(layer.tone, appearance, inks: draws.compareInks))
+                .frame(width: CGFloat(Tokens.Size.statusDot), height: CGFloat(Tokens.Size.statusDot))
+            name
+                .designText(\.inkSecondary, Tokens.TextStyle.caption)
+                .lineLimit(1)
+        }
     }
 
     /// A black-on-white drawing printed in one ink: white stays paper, black takes the ink.
@@ -504,6 +508,7 @@ struct OverlayPanel: View {
                     draws.overlay?.choose(pair: index)
                 }
             }
+            .padding(.horizontal, Raster.listInset)
         }
     }
 
@@ -537,6 +542,7 @@ struct OverlayPanel: View {
                     }
                 }
             }
+            .padding(.horizontal, Raster.listInset)
             .focusable()
             .focusEffectDisabled()
             .onKeyPress(.upArrow, phases: .down) { _ in

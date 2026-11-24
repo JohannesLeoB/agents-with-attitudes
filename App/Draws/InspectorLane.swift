@@ -34,7 +34,7 @@ struct InspectorLane: View {
         .onChange(of: draws.editor, initial: true) { _, editor in sections.scope = "draws." + editor.rawValue }
     }
 
-    /// The head's choice of which blocks the lane shows; Ausgeben stays as the card's foot.
+    /// The head's choice of which blocks the lane shows; the output block stays as the card's foot.
     private var sectionsTool: HeadTool {
         let hidden = listed.filter { sections.isHidden($0.id) }
         return HeadTool(help: appearance.string("draws.sections.help"), glyph: .eye, selected: !hidden.isEmpty,
@@ -124,7 +124,7 @@ struct InspectorLane: View {
         case .plan:
             list += [InspectorBlock("plan", PlanPanel(draws: draws)),
                      InspectorBlock("style", StylePanel(draws: draws)),
-                     InspectorBlock("segments", LaneSection(id: "draws.segments", title: appearance.string("draws.segments")) {
+                     InspectorBlock("segment", VStack(alignment: .leading, spacing: 0) {
                          if draws.zones.count > 1 { zoneChoice }
                          SegmentPanel(draws: draws)
                      })]
@@ -146,13 +146,11 @@ struct InspectorLane: View {
         return list
     }
 
-    /// Ausgeben as the card's fixed foot, like Senden in Mail: always in reach, whatever the blocks above show.
+    /// The output block as the card's fixed foot, like the send row in Mail: always in reach, whatever the blocks above show.
     @ViewBuilder
     private var foot: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Rectangle()
-                .fill(appearance.color(\.line))
-                .frame(height: CGFloat(Tokens.Size.hairline))
+            Hairline()
             OutputBlock(draws: draws, mail: mail, canMail: canMail)
             if let filed = draws.filedNote {
                 FieldRow(label: appearance.text("draws.compile.filedLabel"), sub: Text(verbatim: filed), line: false) { EmptyView() }
@@ -197,6 +195,7 @@ struct KeepCabinet: View {
                 .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth) * 2)
             TextButton(label: appearance.text("draws.own.keep.done"), size: .compact, pressed: false) { keep() }
                 .fixedSize()
+            Color.clear.frame(width: CGFloat(Tokens.Size.statusDot), height: CGFloat(Tokens.Size.statusDot))
         }
     }
 

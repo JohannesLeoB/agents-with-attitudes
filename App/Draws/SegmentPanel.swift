@@ -85,14 +85,12 @@ struct SegmentPanel: View {
         let rows = DrawsText.packRows(kind: kind, box: box)
         let values = draws.packs.values
         let open = rows.contains { values[$0.path]?.decided != true }
-        FieldRow(label: appearance.text("draws.pack.values")) {
-            Disclosure(open: packOpen, help: appearance.string(packOpen ? "draws.fold.hide" : "draws.fold.show"), content: {
-                Text(verbatim: Format.number(rows.count))
-                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    .monospacedDigit()
-            }, action: { packOpen.toggle() })
-            if open { mark(nil) } else { noDot }
+        FoldHead(text: appearance.text("draws.pack.values"), detail: Text(verbatim: Format.number(rows.count)), open: packOpen,
+                 help: appearance.string(packOpen ? "draws.fold.hide" : "draws.fold.show"),
+                 toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { packOpen.toggle() } }) {
+            if open { mark(nil) }
         }
+        .padding(.horizontal, Raster.listInset)
         if packOpen {
             ForEach(rows, id: \.path) { row in
                 let value = values[row.path]
@@ -136,6 +134,7 @@ struct SegmentPanel: View {
                         SymbolButton(help: appearance.format(off ? "draws.layer.show" : "draws.layer.hide", part.name), glyph: off ? .eyeOff : .eye) {
                             draws.toggle(part: part.id)
                         }
+                        noDot
                     }
                     .opacity(off ? Tokens.Opacity.faint : 1)
                     .animation(appearance.ease(Tokens.Duration.toggle), value: off)
@@ -154,14 +153,10 @@ struct SegmentPanel: View {
     }
 
     private func fold(_ key: String, count: Int, open: Bool, toggle: @escaping () -> Void) -> some View {
-        FieldRow(label: appearance.text(key)) {
-            Disclosure(open: open, help: appearance.string(open ? "draws.fold.hide" : "draws.fold.show"), content: {
-                Text(verbatim: Format.number(count))
-                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    .monospacedDigit()
-            }, action: toggle)
-            noDot
-        }
+        FoldHead(text: appearance.text(key), detail: Text(verbatim: Format.number(count)), open: open,
+                 help: appearance.string(open ? "draws.fold.hide" : "draws.fold.show"),
+                 toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { toggle() } })
+            .padding(.horizontal, Raster.listInset)
     }
 
     private func value(_ text: Text) -> some View {

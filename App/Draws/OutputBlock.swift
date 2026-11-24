@@ -68,7 +68,7 @@ struct OutputBlock: View {
         }
     }
 
-    /// A copy as a new variant, and the variant added to a project: outputs like saving, nothing that has to be chosen before.
+    /// Copy as a new variant, and add the variant to a project.
     private var workEntries: [MenuEntry] {
         var entries: [MenuEntry] = []
         if let current = draws.current {

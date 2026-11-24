@@ -200,7 +200,7 @@ struct ConfiguratorCanvas: View {
         return VStack(spacing: 0) {
             if !elevation.lane(true).isEmpty {
                 widths(zone, elevation, wall: true)
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step10))
+                    .padding(.bottom, CGFloat(Tokens.Spacing.step8))
                     .overlay(alignment: .bottom) { Hairline(tone: \.inkTertiary) }
                     .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             }
@@ -232,7 +232,7 @@ struct ConfiguratorCanvas: View {
                     .offset(x: CGFloat(Tokens.Size.symbolSize + Tokens.Spacing.step8))
             }
             widths(zone, elevation, wall: false)
-                .padding(.top, CGFloat(Tokens.Spacing.step10))
+                .padding(.top, CGFloat(Tokens.Spacing.step8))
                 .overlay(alignment: .top) { Hairline(tone: \.inkTertiary) }
             Text(verbatim: appearance.format("draws.sum", Format.number(zone.total)))
                 .designText(\.inkSecondary, Tokens.TextStyle.caption)

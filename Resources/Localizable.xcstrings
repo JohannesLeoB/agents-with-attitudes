@@ -19785,22 +19785,6 @@
         }
       }
     },
-    "draws.segments" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schränke"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segments"
-          }
-        }
-      }
-    },
     "draws.sketch.angle" : {
       "localizations" : {
         "de" : {
