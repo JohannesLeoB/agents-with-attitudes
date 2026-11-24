@@ -1,0 +1,138 @@
+{
+ "title": "Zustände",
+ "about": "Die Bereiche in den Zuständen, die der Rundgang nicht zeigt: Entwurf, Draws-Editoren mit Schränken, Druckvorschau, jede Einstellungsgruppe. Hell und dunkel.",
+ "world": "welt/werkstatt.json",
+ "window": {
+  "width": 1512,
+  "height": 982
+ },
+ "scale": 2,
+ "settle": 0.8,
+ "timeout": 20,
+ "themes": [
+  "hell",
+  "dunkel"
+ ],
+ "steps": [
+  {
+   "title": "Mail",
+   "do": "openArea",
+   "area": "mail"
+  },
+  {
+   "title": "Mail · neuer Entwurf",
+   "do": "compose",
+   "about": "Ein leerer Entwurf neben dem Eingang."
+  },
+  {
+   "title": "Assistent",
+   "do": "openArea",
+   "area": "assistant"
+  },
+  {
+   "title": "Projekte",
+   "do": "openArea",
+   "area": "projects"
+  },
+  {
+   "title": "Draws",
+   "do": "openArea",
+   "area": "draws"
+  },
+  {
+   "title": "Draws · Schränke gesetzt",
+   "do": "drawsPlace",
+   "about": "Fünf Schränke aus der Bibliothek in der ersten Zeile.",
+   "text": "5"
+  },
+  {
+   "title": "Draws · Plan",
+   "do": "drawsEditor",
+   "text": "plan"
+  },
+  {
+   "title": "Draws · Zeichnen",
+   "do": "drawsEditor",
+   "text": "draw"
+  },
+  {
+   "title": "Draws · Planvergleich",
+   "do": "drawsEditor",
+   "text": "compare"
+  },
+  {
+   "title": "Draws · Moodboard",
+   "do": "drawsEditor",
+   "text": "board"
+  },
+  {
+   "title": "Draws · Dateien",
+   "do": "drawsEditor",
+   "text": "files"
+  },
+  {
+   "title": "Draws · Konfigurator",
+   "do": "drawsEditor",
+   "text": "configurator"
+  },
+  {
+   "title": "Draws · Druckvorschau",
+   "do": "planPreview",
+   "about": "Der Plan als Druckvorschau, wie er die App verlässt."
+  },
+  {
+   "title": "Draws · Druckvorschau zu",
+   "do": "closeSheet"
+  },
+  {
+   "title": "DIY Stash",
+   "do": "openArea",
+   "area": "stash"
+  },
+  {
+   "title": "Lager",
+   "do": "openArea",
+   "area": "stash-0"
+  },
+  {
+   "title": "Einstellungen",
+   "do": "openArea",
+   "area": "settings"
+  },
+  {
+   "title": "Einstellungen · Ich",
+   "do": "settingsGroup",
+   "text": "me"
+  },
+  {
+   "title": "Einstellungen · Firma",
+   "do": "settingsGroup",
+   "text": "company"
+  },
+  {
+   "title": "Einstellungen · Integrationen",
+   "do": "settingsGroup",
+   "text": "connections"
+  },
+  {
+   "title": "Einstellungen · Mail",
+   "do": "settingsGroup",
+   "text": "mail"
+  },
+  {
+   "title": "Einstellungen · Projekte",
+   "do": "settingsGroup",
+   "text": "projects"
+  },
+  {
+   "title": "Einstellungen · Bereiche",
+   "do": "settingsGroup",
+   "text": "areas"
+  },
+  {
+   "title": "Einstellungen · System",
+   "do": "settingsGroup",
+   "text": "system"
+  }
+ ]
+}

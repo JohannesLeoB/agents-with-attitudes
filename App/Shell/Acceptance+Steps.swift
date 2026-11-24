@@ -1,4 +1,9 @@
 import AppKit
+import Chrome
+import Design
+import SwiftUI
+import Hub
+import Draws
 import Assistant
 import Shell
 
@@ -40,6 +45,32 @@ extension Acceptance {
             desk.unfold(try lane(step))
         case "wait":
             try await rest(step.seconds)
+        case "drawsEditor":
+            guard let editor = EditorKind(rawValue: step.text ?? "") else { throw Failure(description: "drawsEditor " + (step.text ?? "")) }
+            session.assembly.draws.editor = editor
+        case "drawsPlace":
+            let draws = session.assembly.draws
+            let cabinets = draws.library()
+            guard !cabinets.isEmpty else { throw Failure(description: "drawsPlace") }
+            for index in 0..<(Int(step.text ?? "") ?? 1) {
+                draws.place(cabinets[index % cabinets.count], zone: 0, at: draws.segments.count)
+            }
+        case "settingsGroup":
+            guard let group = SettingsGroup.listed.first(where: { $0.id == step.text }) else {
+                throw Failure(description: "settingsGroup " + (step.text ?? ""))
+            }
+            session.settings.select(group, showing: nil)
+        case "compose":
+            _ = session.inbox.compose()
+        case "planPreview":
+            guard let window = stage?.window, let url = PlanExport.render(session.assembly.draws) else { throw Failure(description: "planPreview") }
+            try? FileManager.default.copyItem(at: url, to: out.appendingPathComponent(String(format: "%02d", shots + 1) + "-" + Self.slug(step.title) + ".pdf"))
+            let sheet = NSWindow(contentViewController: NSHostingController(rootView: AcceptanceSheet(session: session) {
+                PrintPreview(url: url, close: {}, output: {})
+            }))
+            window.beginSheet(sheet) { _ in }
+        case "closeSheet":
+            if let window = stage?.window, let sheet = window.attachedSheet { window.endSheet(sheet) }
         default:
             throw Failure(description: "do " + step.action)
         }
@@ -48,5 +79,16 @@ extension Acceptance {
     private func lane(_ step: AcceptanceScenario.Step) throws -> LaneKind {
         guard let lane = LaneKind(rawValue: step.lane ?? "") else { throw Failure(description: "lane " + (step.lane ?? "")) }
         return lane
+    }
+}
+
+/// A dialog opened by a tour step, themed like the window it sits on.
+private struct AcceptanceSheet<Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    let session: AppSession
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content.environment(\.appearance, Appearance(dark: scheme == .dark, still: true, tempo: Appearance.tempo(session.settings.gait)))
     }
 }

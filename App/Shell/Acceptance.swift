@@ -27,8 +27,8 @@ final class Acceptance {
     let texts = Texts()
     private(set) var seen: [String] = []
     private(set) var narrowest: [LaneKind: Double] = [:]
-    private var shots = 0
-    private var stage: (window: NSWindow, host: NSView)?
+    private(set) var shots = 0
+    private(set) var stage: (window: NSWindow, host: NSView)?
     private var world: PartsWorld?
 
     init(scenario: AcceptanceScenario, source: URL, out: URL) {
@@ -257,6 +257,11 @@ final class Acceptance {
             do {
                 try PartsSheet.capture(stage.host, size: stage.host.bounds.size, scale: scenario.scale, to: out.appendingPathComponent(file))
                 taken.append(AcceptanceShot(theme: theme, file: file))
+                if let sheet = stage.window.attachedSheet?.contentView {
+                    let dialog = String(format: "%02d", shots) + "-" + Self.slug(title) + "-dialog-" + Self.slug(theme) + ".png"
+                    try PartsSheet.capture(sheet, size: sheet.bounds.size, scale: scenario.scale, to: out.appendingPathComponent(dialog))
+                    taken.append(AcceptanceShot(theme: theme, file: dialog))
+                }
             } catch {
                 Self.complain(file + ": " + String(describing: error))
             }

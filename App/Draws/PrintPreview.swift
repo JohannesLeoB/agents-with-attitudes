@@ -15,7 +15,8 @@ struct PrintPreview: View {
                         close()
                         output()
                     }) {
-            MediaPreview(url: url, stamp: url.path)
+            PDFPages(url: url)
+                .clipShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
                 .padding(.horizontal, Raster.listInset)
         }
     }
