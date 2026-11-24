@@ -27,6 +27,7 @@ struct OutputBlock: View {
                 ChoiceButton(label: appearance.text("draws.compile.choose"), entries: entries, anchor: anchor)
             }
             .onChange(of: draws.filedNote) { _, note in if note != nil { answer() } }
+            .momentary($answered)
             .sheet(unwrapping: $preview) { shown in
                 PrintPreview(url: shown.url, close: { preview = nil }, output: shown.output)
             }
@@ -103,10 +104,6 @@ struct OutputBlock: View {
     /// The output answers with a word for a moment after something went out.
     private func answer() {
         withAnimation(appearance.ease(Tokens.Duration.bloom, Tokens.Easing.bloom)) { answered = true }
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(Tokens.Duration.answer))
-            withAnimation(appearance.ease(Tokens.Duration.bloom)) { answered = false }
-        }
     }
 
     private var boardEntries: [MenuEntry] {

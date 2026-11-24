@@ -197,16 +197,13 @@ struct KeepCabinet: View {
                 .fixedSize()
             Color.clear.frame(width: CGFloat(Tokens.Size.statusDot), height: CGFloat(Tokens.Size.statusDot))
         }
+        .momentary($kept)
     }
 
     private func keep() {
         guard draws.keepCabinet(named: name) else { return }
         name = ""
         kept = true
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(Tokens.Duration.answer))
-            kept = false
-        }
     }
 }
 

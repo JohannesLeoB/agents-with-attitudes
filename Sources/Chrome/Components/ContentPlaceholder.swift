@@ -26,14 +26,10 @@ public struct ContentPlaceholder<Glyph: View, Action: View>: View {
     }
 
     public var body: some View {
-        let symbol = CGFloat(Tokens.Size.symbolSize)
         VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-            ZStack {
+            Mark(tone: \.inkTertiary) {
                 if kind == .loading { Spinner() } else { glyph }
             }
-            .foregroundStyle(appearance.color(\.inkTertiary))
-            .frame(width: symbol, height: symbol)
-            .ring(Circle(), appearance.color(\.lineStrong))
             if let title {
                 title
                     .typeStyle(Tokens.TextStyle.bodyEmphasis, line: Tokens.TextStyle.bodyEmphasis.lineHeight)

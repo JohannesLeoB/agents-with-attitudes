@@ -304,11 +304,7 @@ struct ConfiguratorCanvas: View {
     }
 
     private func widthField(_ index: Int, width: CGFloat) -> some View {
-        InputField(text: $widthText, placeholder: nil, labelKey: "draws.field.width", focus: $widthFocused)
-            .monospacedDigit()
-            .frame(width: max(width, CGFloat(Tokens.Size.inlineFieldMinWidth)))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
-            .background(appearance.color(\.lane))
+        CanvasField(text: $widthText, labelKey: "draws.field.width", focus: $widthFocused, width: width)
             .onSubmit { commitWidth(index) }
             .onExitCommand { widthEdit = nil }
             .onAppear { widthFocused = true }

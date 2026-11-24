@@ -238,10 +238,8 @@ struct SketchCanvas: View {
 
     private func labelField(_ mark: SketchMark, frame: SurfaceFrame) -> some View {
         let point = frame.view(CGPoint(x: mark.at.x, y: mark.at.y))
-        return InputField(text: $labelText, placeholder: appearance.text("draws.sketch.mark.label"), labelKey: "draws.sketch.mark.label",
-                          focus: $labelFocused)
-            .frame(width: CGFloat(Tokens.Size.inlineFieldMinWidth))
-            .background(appearance.color(\.lane))
+        return CanvasField(text: $labelText, placeholder: appearance.text("draws.sketch.mark.label"), labelKey: "draws.sketch.mark.label",
+                           focus: $labelFocused)
             .position(x: point.x, y: point.y - CGFloat(Tokens.Spacing.step24))
             .onSubmit {
                 keep(labelText, on: mark.id)
@@ -332,10 +330,7 @@ struct SketchCanvas: View {
                              submit: @escaping (Double) -> Void) -> some View {
         let from = frame.view(CGPoint(x: start.x, y: start.y))
         let to = frame.view(CGPoint(x: end.x, y: end.y))
-        return InputField(text: $lengthText, placeholder: appearance.text(label), labelKey: label, focus: $lengthFocused)
-            .monospacedDigit()
-            .frame(width: CGFloat(Tokens.Size.inlineFieldMinWidth))
-            .background(appearance.color(\.lane))
+        return CanvasField(text: $lengthText, placeholder: appearance.text(label), labelKey: label, focus: $lengthFocused)
             .position(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
             .onSubmit {
                 if let value = Int(lengthText.filter(\.isNumber)), value > 0 { submit(Double(value)) }
