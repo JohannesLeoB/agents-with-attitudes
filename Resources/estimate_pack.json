@@ -3484,5 +3484,125 @@
   "band_high": 1.4,
   "band_low_thin": 0.62,
   "band_high_thin": 1.58
+ },
+ "pricing": {
+  "addonMaterials": [
+   "eiche",
+   "legrabox"
+  ],
+  "addonWords": [
+   "schub",
+   "drawer",
+   "legrabox"
+  ],
+  "addonAnchorWords": [
+   "drawer",
+   "schubkasten",
+   "schubkästen",
+   "legrabox"
+  ],
+  "addonRejectWords": [
+   "unterschrank",
+   "60cm"
+  ],
+  "singleUnitWords": [
+   "60cm"
+  ],
+  "largeUnitWords": [
+   "pantry",
+   "hochschrank",
+   "insel",
+   "einbauschrank",
+   "gesamtküche",
+   "gesamt küche"
+  ],
+  "ruleAnchorPrefix": "BASE_",
+  "alternativeWords": [
+   "alternative",
+   "mehrpreis"
+  ],
+  "singleUnitAtomMax": 1800,
+  "singleUnitMin": 820,
+  "logisticsMax": 3500,
+  "materials": [
+   {
+    "material": "edelstahl",
+    "missingFactor": 1.18,
+    "bonus": 0.7
+   },
+   {
+    "material": "fenix",
+    "missingFactor": 1.12,
+    "bonus": 0
+   },
+   {
+    "material": "eiche",
+    "missingFactor": 1.08,
+    "bonus": 0,
+    "addonBonus": 0.6
+   }
+  ],
+  "runWords": [
+   {
+    "word": "linoleum",
+    "bonus": 0.25
+   }
+  ],
+  "areaFactors": [
+   {
+    "materials": [
+     "stein",
+     "naturstein"
+    ],
+    "factor": 0.44
+   }
+  ],
+  "ruleAnchors": [
+   {
+    "id": "BASE_DRAWER_LEGRABOX",
+    "material": "legrabox",
+    "byArea": false
+   },
+   {
+    "id": "BASE_DRAWER_OAK_UPCHARGE",
+    "material": "eiche",
+    "byArea": false
+   },
+   {
+    "id": "BASE_LINOL_FRONT_PER_LFM",
+    "material": "linoleum",
+    "byArea": false
+   },
+   {
+    "id": "BASE_STAINLESS_FRONT_PER_M2",
+    "material": "edelstahl",
+    "byArea": true
+   }
+  ],
+  "weights": {
+   "atom": 1.4,
+   "rule": 0.35,
+   "material": 0.28,
+   "addon": 1.2,
+   "singleUnit": 1.0,
+   "densitySame": 0.6,
+   "densityNear": 0.2,
+   "alternative": -1.5,
+   "ruleWeight": 0.2,
+   "minWeight": 0.1,
+   "minScale": 0.35
+  },
+  "spread": {
+   "unmeasured": 0.4,
+   "floorSingleUnit": 0.12,
+   "floor": 0.1,
+   "max": 0.45,
+   "singleUnit": 0.14,
+   "manyFrom": 4,
+   "many": 0.12,
+   "fewFrom": 2,
+   "few": 0.16,
+   "one": 0.22
+  }
  }
 }

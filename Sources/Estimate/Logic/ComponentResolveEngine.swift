@@ -1,6 +1,9 @@
 import Foundation
 
 struct ComponentResolveEngine: Sendable {
+    /// Materials a drawer named in the text keeps from its run.
+    let addonMaterials: [String]
+
     func resolve(_ request: EstimateInput) -> [ComponentRequirement] {
         var components: [EstimateComponent] = []
         for component in request.components {
@@ -12,7 +15,7 @@ struct ComponentResolveEngine: Sendable {
             components.append(adjusted)
 
             if component.drawerCount > 0 {
-                let materials = component.materials.filter { $0 == "eiche" || $0 == "legrabox" }
+                let materials = component.materials.filter(addonMaterials.contains)
                 components.append(EstimateComponent(
                     type: .drawerAddon,
                     quantity: Double(component.drawerCount),

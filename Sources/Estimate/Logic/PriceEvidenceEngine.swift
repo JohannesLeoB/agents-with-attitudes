@@ -1,13 +1,14 @@
 import Foundation
 
 struct PriceEvidenceEngine: Sendable {
-    private let resolver = ComponentResolveEngine()
+    private let resolver: ComponentResolveEngine
     private let components: ComponentEstimateEngine
     private let cost: CostModel
 
     init(_ pack: EstimatePack) {
         cost = CostModel(pack.cost)
-        components = ComponentEstimateEngine(cost: cost)
+        components = ComponentEstimateEngine(cost: cost, pricing: pack.pricing)
+        resolver = ComponentResolveEngine(addonMaterials: pack.pricing.addonMaterials)
     }
 
     func estimate(_ request: EstimateInput, anchors: [CandidateReleaseDecision], factors: [ActiveFactor]) -> EstimateResult {

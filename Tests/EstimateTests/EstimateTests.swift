@@ -258,7 +258,7 @@ final class EstimateTests: XCTestCase {
 
     func testResolverAddsDrawerAndLogisticsLines() {
         let request = EstimateRequestParser(pack).parse("Küche 4 lfm mit 6 Schubkästen und Insel 2 x 1 m")
-        let requirements = ComponentResolveEngine().resolve(request)
+        let requirements = ComponentResolveEngine(addonMaterials: pack.pricing.addonMaterials).resolve(request)
         XCTAssertEqual(requirements.map(\.component.type), [.baseCabinetRun, .drawerAddon, .island, .delivery])
         XCTAssertEqual(requirements[0].minEvidenceCount, 2)
         XCTAssertEqual(requirements[0].maxScaleFactor, 1.8)
@@ -279,7 +279,7 @@ final class EstimateTests: XCTestCase {
     }
 
     func testCandidateSelectionScoresDensityAndDropsZeroScores() {
-        let engine = ComponentEstimateEngine(cost: CostModel(pack.cost))
+        let engine = ComponentEstimateEngine(cost: CostModel(pack.cost), pricing: pack.pricing)
         let ranked = engine.selectCandidates(for: runRequirement(quantity: 4), anchors: [
             offer("A", title: "60cm Zeile", score: 0.2),
             offer("B", title: "Zeile", score: 0.5),
@@ -294,7 +294,7 @@ final class EstimateTests: XCTestCase {
     }
 
     func testOfferPriceScalesByLengthWithinBounds() {
-        let engine = ComponentEstimateEngine(cost: CostModel(pack.cost))
+        let engine = ComponentEstimateEngine(cost: CostModel(pack.cost), pricing: pack.pricing)
         let source = [offer("L", title: "Zeile 2 m", score: 0.5)]
         XCTAssertEqual(numeric(engine.price(requirement: runRequirement(quantity: 3), candidates: source)), 1500, accuracy: 1e-6)
         XCTAssertEqual(numeric(engine.price(requirement: runRequirement(quantity: 10), candidates: source)), 1800, accuracy: 1e-6)

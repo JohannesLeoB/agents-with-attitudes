@@ -62,6 +62,79 @@ public struct EstimatePack: Codable, Sendable {
         let signals: [String]
     }
 
+    /// What it takes to weigh price evidence: words that tie an anchor to a component, caps, upcharges and score weights.
+    public struct Pricing: Codable, Sendable {
+        public struct MaterialRule: Codable, Sendable {
+            let material: String
+            /// Applied when the request names the material and the anchor does not.
+            let missingFactor: Double
+            let bonus: Double
+            var addonBonus: Double?
+        }
+
+        public struct WordBonus: Codable, Sendable {
+            let word: String
+            let bonus: Double
+        }
+
+        public struct AreaFactor: Codable, Sendable {
+            let materials: [String]
+            let factor: Double
+        }
+
+        /// A rule-based anchor that only prices when the request names its material, per piece or by area.
+        public struct RuleAnchor: Codable, Sendable {
+            let id: String
+            let material: String
+            let byArea: Bool
+        }
+
+        public struct Weights: Codable, Sendable {
+            var atom = 0.0
+            var rule = 0.0
+            var material = 0.0
+            var addon = 0.0
+            var singleUnit = 0.0
+            var densitySame = 0.0
+            var densityNear = 0.0
+            var alternative = 0.0
+            var ruleWeight = 0.0
+            var minWeight = 0.1
+            var minScale = 0.0
+        }
+
+        public struct Spread: Codable, Sendable {
+            var unmeasured = 0.0
+            var floorSingleUnit = 0.0
+            var floor = 0.0
+            var max = 1.0
+            var singleUnit = 0.0
+            var manyFrom = 0
+            var many = 0.0
+            var fewFrom = 0
+            var few = 0.0
+            var one = 0.0
+        }
+
+        var addonMaterials: [String] = []
+        var addonWords: [String] = []
+        var addonAnchorWords: [String] = []
+        var addonRejectWords: [String] = []
+        var singleUnitWords: [String] = []
+        var largeUnitWords: [String] = []
+        var ruleAnchorPrefix = ""
+        var alternativeWords: [String] = []
+        var singleUnitAtomMax: Decimal?
+        var singleUnitMin: Decimal = 0
+        var logisticsMax: Decimal?
+        var materials: [MaterialRule] = []
+        var runWords: [WordBonus] = []
+        var areaFactors: [AreaFactor] = []
+        var ruleAnchors: [RuleAnchor] = []
+        var weights = Weights()
+        var spread = Spread()
+    }
+
     var name = ""
     var lexicon = Lexicon()
     var cost = Cost()
@@ -70,6 +143,7 @@ public struct EstimatePack: Codable, Sendable {
     var solidDrawerMaterials: [String] = []
     /// Seed values for the cabinet model, keyed like the estimation table's rows.
     var cabinet: [String: Double] = [:]
+    var pricing = Pricing()
 
     public init() {}
 

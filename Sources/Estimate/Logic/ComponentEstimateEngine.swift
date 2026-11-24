@@ -1,7 +1,13 @@
 import Foundation
 
 struct ComponentEstimateEngine: Sendable {
+    /// Markers the price corpus writes on anchors priced per component, per running metre or per square metre.
+    static let atom = "component_price_atom"
+    static let perRunningMetre = "per_lfm"
+    static let perSquareMetre = "per_m2"
+
     let cost: CostModel
+    let pricing: EstimatePack.Pricing
 
     func selectCandidates(for requirement: ComponentRequirement, anchors: [CandidateReleaseDecision]) -> [CandidateReleaseDecision] {
         anchors
@@ -38,32 +44,36 @@ struct ComponentEstimateEngine: Sendable {
         return !queryDensity.isHardIncompatible(with: anchor.equipmentDensity)
     }
 
+    private func mentions(_ text: String, _ words: [String]) -> Bool {
+        words.contains { text.contains($0) }
+    }
+
     private func scopeCompatible(anchor: CandidateReleaseDecision, requirement: ComponentRequirement) -> Bool {
+        let rules = pricing
         if requirement.component.type == .drawerAddon {
             let lower = [anchor.candidateID, anchor.component, anchor.title].joined(separator: " ").lowercased()
-            if lower.contains("unterschrank") || lower.contains("60cm") { return false }
-            return anchor.sourceKind == .ruleBasedAnchor && (lower.contains("drawer") || lower.contains("schubkasten") || lower.contains("schubkästen") || lower.contains("legrabox"))
+            if mentions(lower, rules.addonRejectWords) { return false }
+            return anchor.sourceKind == .ruleBasedAnchor && mentions(lower, rules.addonAnchorWords)
         }
         if requirement.component.componentClass == .baseUnit {
             let lower = [anchor.component, anchor.title, anchor.evidenceQuote].joined(separator: " ").lowercased()
             if requirement.component.unit == .piece {
-                if anchor.sourceKind != .ruleBasedAnchor && anchor.ruleNotes != "component_price_atom" { return false }
-                if anchor.ruleNotes == "component_price_atom", anchor.priceNetGuess > Decimal(1800) { return false }
+                if anchor.sourceKind != .ruleBasedAnchor && anchor.ruleNotes != Self.atom { return false }
+                if anchor.ruleNotes == Self.atom, let cap = rules.singleUnitAtomMax, anchor.priceNetGuess > cap { return false }
             }
-            if requirement.component.type != .drawerAddon && (lower.contains("schub") || lower.contains("drawer") || lower.contains("legrabox")) {
+            if requirement.component.type != .drawerAddon && mentions(lower, rules.addonWords) {
                 return false
             }
-            if lower.contains("pantry") || lower.contains("hochschrank") || lower.contains("insel") || lower.contains("einbauschrank") || lower.contains("gesamtküche") || lower.contains("gesamt küche") {
-                return anchor.sourceKind == .ruleBasedAnchor && anchor.candidateID.hasPrefix("BASE_")
+            if mentions(lower, rules.largeUnitWords) {
+                return anchor.sourceKind == .ruleBasedAnchor && !rules.ruleAnchorPrefix.isEmpty && anchor.candidateID.hasPrefix(rules.ruleAnchorPrefix)
             }
         }
         if requirement.component.componentClass == .worktopSurface,
            requirement.component.unit == .squareMetre,
-           anchor.ruleNotes != "component_price_atom" {
+           anchor.ruleNotes != Self.atom {
             return false
         }
-        if requirement.component.componentClass == .logistics,
-           anchor.priceNetGuess > Decimal(3500) {
+        if requirement.component.componentClass == .logistics, let cap = rules.logisticsMax, anchor.priceNetGuess > cap {
             return false
         }
         return true
@@ -71,19 +81,24 @@ struct ComponentEstimateEngine: Sendable {
 
     private func score(anchor: CandidateReleaseDecision, requirement: ComponentRequirement) -> Double {
         let component = requirement.component
+        let weights = pricing.weights
         var score = anchor.decisionScore + anchor.confidence
         let lower = [anchor.component, anchor.title, anchor.evidenceQuote, anchor.ruleNotes].joined(separator: " ").lowercased()
-        if anchor.ruleNotes == "component_price_atom" { score += 1.4 }
-        if anchor.sourceKind == .ruleBasedAnchor { score += 0.35 }
+        if anchor.ruleNotes == Self.atom { score += weights.atom }
+        if anchor.sourceKind == .ruleBasedAnchor { score += weights.rule }
         for material in component.materials where lower.contains(material.lowercased()) {
-            score += 0.28
+            score += weights.material
         }
         if component.type == .drawerAddon {
-            if lower.contains("schub") || lower.contains("drawer") || lower.contains("legrabox") { score += 1.2 }
-            if component.materials.contains("eiche") && lower.contains("eiche") { score += 0.6 }
+            if mentions(lower, pricing.addonWords) { score += weights.addon }
+            for rule in pricing.materials where component.materials.contains(rule.material) && lower.contains(rule.material) {
+                score += rule.addonBonus ?? 0
+            }
         }
-        if component.componentClass == .baseUnit && lower.contains("60cm") { score += 1.0 }
-        if component.componentClass == .kitchenRun && lower.contains("linoleum") { score += 0.25 }
+        if component.componentClass == .baseUnit && mentions(lower, pricing.singleUnitWords) { score += weights.singleUnit }
+        if component.componentClass == .kitchenRun {
+            for word in pricing.runWords where lower.contains(word.word) { score += word.bonus }
+        }
 
         if component.componentClass == .kitchenRun || component.componentClass == .aggregateKitchen {
             let queryDensity = EquipmentDensity.classifyQuery(
@@ -91,11 +106,13 @@ struct ComponentEstimateEngine: Sendable {
                 lengthM: component.unit == .runningMetre ? component.quantity : component.widthM
             )
             if let queryLevel = queryDensity.level, let anchorLevel = anchor.equipmentDensity.level {
-                if queryLevel == anchorLevel { score += 0.6 } else if abs(queryLevel - anchorLevel) == 1 { score += 0.2 }
+                if queryLevel == anchorLevel { score += weights.densitySame } else if abs(queryLevel - anchorLevel) == 1 { score += weights.densityNear }
             }
         }
-        if component.materials.contains("edelstahl") && lower.contains("edelstahl") { score += 0.7 }
-        if lower.contains("alternative") || lower.contains("mehrpreis") { score -= 1.5 }
+        for rule in pricing.materials where component.materials.contains(rule.material) && lower.contains(rule.material) {
+            score += rule.bonus
+        }
+        if mentions(lower, pricing.alternativeWords) { score += weights.alternative }
         return score
     }
 
@@ -108,9 +125,10 @@ struct ComponentEstimateEngine: Sendable {
                 .reduce(Decimal(0), +)
             if additive > 0 { return additive }
         }
+        let weights = pricing.weights
         let weighted = candidates.reduce((sum: Decimal(0), weights: Decimal(0))) { partial, candidate in
             let unitAdjusted = adjustedPrice(candidate: candidate, requirement: requirement)
-            let weight = Decimal(max(0.1, candidate.decisionScore + (candidate.sourceKind == .ruleBasedAnchor ? 0.2 : 0)))
+            let weight = Decimal(max(weights.minWeight, candidate.decisionScore + (candidate.sourceKind == .ruleBasedAnchor ? weights.ruleWeight : 0)))
             return (partial.sum + unitAdjusted * weight, partial.weights + weight)
         }
         return weighted.weights == 0 ? 0 : weighted.sum / weighted.weights
@@ -121,59 +139,51 @@ struct ComponentEstimateEngine: Sendable {
         let base = candidate.ruleSafePriceNet ?? candidate.priceNetGuess
 
         if candidate.sourceKind == .ruleBasedAnchor {
-            switch candidate.candidateID {
-            case "BASE_DRAWER_LEGRABOX":
-                return component.materials.contains("legrabox") ? base * Decimal(component.quantity) : 0
-            case "BASE_DRAWER_OAK_UPCHARGE":
-                return component.materials.contains("eiche") ? base * Decimal(component.quantity) : 0
-            case "BASE_LINOL_FRONT_PER_LFM":
-                return component.materials.contains("linoleum") ? base * Decimal(component.quantity) : 0
-            case "BASE_STAINLESS_FRONT_PER_M2":
-                let area = Decimal((component.widthM ?? component.quantity) * (component.depthM ?? 1.0))
-                return component.materials.contains("edelstahl") ? base * max(Decimal(1), area) : 0
-            default:
+            guard let rule = pricing.ruleAnchors.first(where: { $0.id == candidate.candidateID }) else {
                 return base * (component.unit == .piece ? Decimal(component.quantity) : Decimal(1))
             }
+            guard component.materials.contains(rule.material) else { return 0 }
+            if rule.byArea {
+                let area = Decimal((component.widthM ?? component.quantity) * (component.depthM ?? 1.0))
+                return base * max(Decimal(1), area)
+            }
+            return base * Decimal(component.quantity)
         }
 
         var price = base
-        if candidate.ruleNotes == "component_price_atom" {
+        if candidate.ruleNotes == Self.atom {
             let lower = [candidate.component, candidate.title, candidate.evidenceQuote].joined(separator: " ").lowercased()
-            if lower.contains("per_lfm") {
+            if lower.contains(Self.perRunningMetre) {
                 let length = component.unit == .piece ? (component.widthM ?? cost.cabinetWidthM) : component.quantity
                 let scaled = base * Decimal(length)
                 if component.componentClass == .baseUnit && component.unit == .piece {
-                    return max(scaled, Decimal(820))
+                    return max(scaled, pricing.singleUnitMin)
                 }
                 return scaled
             }
-            if lower.contains("per_m2") {
+            if lower.contains(Self.perSquareMetre) {
                 var adjusted = base * Decimal(component.quantity)
-                if component.materials.contains("stein") || component.materials.contains("naturstein") {
-                    adjusted *= Decimal(string: "0.44")!
+                for area in pricing.areaFactors where !component.materials.isDisjoint(with: area.materials) {
+                    adjusted *= Decimal(written: area.factor)
                 }
                 return adjusted
             }
             return base * (component.unit == .piece ? Decimal(component.quantity) : Decimal(1))
         }
         if let sourceLength = candidate.lengthM, sourceLength > 0, component.quantity > 0, component.unit == .runningMetre {
-            let ratio = min(requirement.maxScaleFactor, max(0.35, component.quantity / sourceLength))
+            let ratio = min(requirement.maxScaleFactor, max(pricing.weights.minScale, component.quantity / sourceLength))
             price *= Decimal(ratio)
         }
-        if component.materials.contains("edelstahl") && !candidate.materialsText.lowercased().contains("edelstahl") {
-            price *= Decimal(string: "1.18")!
-        }
-        if component.materials.contains("fenix") && !candidate.materialsText.lowercased().contains("fenix") {
-            price *= Decimal(string: "1.12")!
-        }
-        if component.materials.contains("eiche") && !candidate.materialsText.lowercased().contains("eiche") {
-            price *= Decimal(string: "1.08")!
+        let named = candidate.materialsText.lowercased()
+        for rule in pricing.materials where component.materials.contains(rule.material) && !named.contains(rule.material) {
+            price *= Decimal(written: rule.missingFactor)
         }
         return price
     }
 
     func spreadFactor(for requirement: ComponentRequirement, evidenceCount: Int, candidates: [CandidateReleaseDecision]) -> Decimal {
-        if requirement.component.sizeQuality != .measured { return Decimal(string: "0.40")! }
+        let spread = pricing.spread
+        if requirement.component.sizeQuality != .measured { return Decimal(written: spread.unmeasured) }
 
         if requirement.component.type != .drawerAddon {
             let unit = candidates
@@ -185,16 +195,16 @@ struct ComponentEstimateEngine: Sendable {
                 let median = unit[unit.count / 2]
                 if median > 0 {
                     let relHalfWidth = (unit.last! - unit.first!) / (2 * median)
-                    let floor = requirement.component.componentClass == .baseUnit ? 0.12 : 0.10
-                    return Decimal(min(0.45, max(floor, relHalfWidth)))
+                    let floor = requirement.component.componentClass == .baseUnit ? spread.floorSingleUnit : spread.floor
+                    return Decimal(min(spread.max, max(floor, relHalfWidth)))
                 }
             }
         }
 
-        if requirement.component.componentClass == .baseUnit { return Decimal(string: "0.14")! }
-        if evidenceCount >= 4 { return Decimal(string: "0.12")! }
-        if evidenceCount >= 2 { return Decimal(string: "0.16")! }
-        return Decimal(string: "0.22")!
+        if requirement.component.componentClass == .baseUnit { return Decimal(written: spread.singleUnit) }
+        if evidenceCount >= spread.manyFrom { return Decimal(written: spread.many) }
+        if evidenceCount >= spread.fewFrom { return Decimal(written: spread.few) }
+        return Decimal(written: spread.one)
     }
 
     func rationale(for requirement: ComponentRequirement, evidenceCount: Int) -> EstimateNote {
