@@ -31,6 +31,6 @@ public struct PagerBar: View {
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
         .padding(.vertical, CGFloat(Tokens.Spacing.step4))
         .background(Capsule().fill(appearance.color(\.menu)))
-        .overlay(Capsule().strokeBorder(appearance.color(\.line), lineWidth: CGFloat(Tokens.Size.hairline)))
+        .ring(Capsule(), appearance.color(\.line))
     }
 }

@@ -18,12 +18,7 @@ public struct GlassSheet<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.lane))
-        ZStack {
-            Rectangle()
-                .fill(appearance.color(\.hover))
-                .contentShape(Rectangle())
-                .onTapGesture {}
+        GlassPanel(width: Tokens.Size.dialogWidthSmall) {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step16)) {
                 VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                     mark
@@ -43,14 +38,7 @@ public struct GlassSheet<Content: View>: View {
                         .keyboardShortcut(.defaultAction)
                 }
             }
-            .padding(CGFloat(Tokens.Spacing.step24))
-            .frame(width: CGFloat(Tokens.Size.dialogWidthSmall))
-            .frame(maxHeight: CGFloat(Tokens.Size.glassSheetMaxHeight))
-            .glassEffect(.regular, in: shape)
-            .shadowLayers(shape)
-            .padding(CGFloat(Tokens.Spacing.step24))
         }
-        .transition(.opacity)
     }
 
     private var column: some View {

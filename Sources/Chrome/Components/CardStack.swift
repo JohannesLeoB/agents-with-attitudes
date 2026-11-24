@@ -25,7 +25,7 @@ public struct CardStack<Item: Hashable, Card: View, Over: View>: View {
                 if order.isEmpty {
                     shape
                         .fill(appearance.color(\.lane))
-                        .overlay(shape.strokeBorder(appearance.color(\.line), lineWidth: CGFloat(Tokens.Size.hairline)))
+                        .ring(shape, appearance.color(\.line))
                         .accessibilityLabel(appearance.text("chrome.stack.empty"))
                 }
                 ZStack(alignment: .top) {
