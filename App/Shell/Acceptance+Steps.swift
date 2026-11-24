@@ -61,7 +61,7 @@ extension Acceptance {
             }
             session.settings.select(group, showing: nil)
         case "compose":
-            _ = session.inbox.compose()
+            if let body = step.text { _ = session.inbox.compose(subject: step.area ?? "", body: body) } else { _ = session.inbox.compose() }
         case "planPreview":
             guard let window = stage?.window, let url = PlanExport.render(session.assembly.draws) else { throw Failure(description: "planPreview") }
             try? FileManager.default.copyItem(at: url, to: out.appendingPathComponent(String(format: "%02d", shots + 1) + "-" + Self.slug(step.title) + ".pdf"))

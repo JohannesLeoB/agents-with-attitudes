@@ -17,6 +17,8 @@ struct DraftEditor: View {
     @State private var rich = RichTextController()
     @State private var dropOver = false
     @State private var reveal = 0
+    /// The card's visible height: the letter fills at least this much, so its sheet reaches the foot.
+    @State private var visible: CGFloat = 0
     private static let attachmentStrip = "draft.attachments"
 
     private var inbox: InboxState { session.inbox }
@@ -29,7 +31,9 @@ struct DraftEditor: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     fields
+                        .frame(minHeight: visible, alignment: .top)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visible = $0 }
                 .scrollIndicators(.automatic)
                 .onChange(of: reveal) { proxy.scrollTo(Self.attachmentStrip, anchor: .bottom) }
             }
@@ -106,11 +110,11 @@ struct DraftEditor: View {
         BodyEditor(text: card.draft.body, html: card.draft.bodyHTML, signature: card.draft.signed, rich: rich) { text, html in
             inbox.setBody(card.id, text: text, html: html)
         }
-            .frame(minHeight: CGFloat(Tokens.Size.composeTextMinHeight))
+            .frame(minHeight: CGFloat(Tokens.Size.composeTextMinHeight), maxHeight: .infinity)
             .padding(.top, CGFloat(Tokens.Spacing.step16))
             .padding(.horizontal, Raster.rowInset)
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Size.composeSheetMinHeight), alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Size.composeSheetMinHeight), maxHeight: .infinity, alignment: .topLeading)
             .plate(\.sheet)
             .environment(\.colorScheme, .light)
             .padding(Raster.listInset)

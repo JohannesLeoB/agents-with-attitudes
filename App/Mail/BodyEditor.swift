@@ -20,7 +20,8 @@ struct BodyEditor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSScrollView()
         scroll.drawsBackground = false
-        scroll.hasVerticalScroller = true
+        scroll.hasVerticalScroller = false
+        scroll.verticalScrollElasticity = .none
         let view = SignatureTextView(frame: .zero)
         view.isVerticallyResizable = true
         view.isHorizontallyResizable = false
@@ -49,6 +50,17 @@ struct BodyEditor: NSViewRepresentable {
             }
         }
         return scroll
+    }
+
+    /// As tall as its text at the offered width, so the card scrolls the whole letter and nothing scrolls inside it.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView scroll: NSScrollView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width > 0, let view = scroll.documentView as? NSTextView,
+              let container = view.textContainer, let layout = view.layoutManager else { return nil }
+        container.containerSize = NSSize(width: width, height: .greatestFiniteMagnitude)
+        layout.ensureLayout(for: container)
+        let height = ceil(layout.usedRect(for: container).height)
+        let offered = proposal.height.flatMap { $0.isFinite ? $0 : nil } ?? 0
+        return CGSize(width: width, height: max(height, offered))
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
