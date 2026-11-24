@@ -1,3 +1,4 @@
+import AppKit
 import Design
 import SwiftUI
 
@@ -10,24 +11,35 @@ public struct DialogSheet<Content: View, Status: View, Extras: View>: View {
         case done
     }
 
-    /// One of three fixed dialog sizes; a tall dialog takes the size's height, else it fits its content.
+    /// One of three fixed dialog sizes, or a page as large as the window allows; a tall dialog takes the size's height, else it fits its content.
     public enum Size: Sendable {
-        case small, medium, large
+        case small, medium, large, page
 
-        var width: Double {
+        @MainActor var width: Double {
             switch self {
             case .small: Tokens.Size.dialogWidthSmall
             case .medium: Tokens.Size.dialogWidthMedium
             case .large: Tokens.Size.dialogWidthLarge
+            case .page: Self.room.width
             }
         }
 
-        var height: Double {
+        @MainActor var height: Double {
             switch self {
             case .small: Tokens.Size.dialogHeightSmall
             case .medium: Tokens.Size.dialogHeightMedium
             case .large: Tokens.Size.dialogHeightLarge
+            case .page: Self.room.height
             }
+        }
+
+        /// The window's content less a margin all round, for a sheet that shows a whole page.
+        @MainActor private static var room: CGSize {
+            let margin = 2 * Tokens.Spacing.step40
+            guard let window = NSApp.mainWindow?.contentLayoutRect.size else {
+                return CGSize(width: Tokens.Size.previewSheetWidth, height: Tokens.Size.previewSheetHeight)
+            }
+            return CGSize(width: window.width - margin, height: window.height - margin)
         }
     }
 

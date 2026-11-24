@@ -11,12 +11,11 @@ struct PrintPreview: View {
 
     var body: some View {
         DialogSheet(title: appearance.text("draws.preview"), lead: Text(verbatim: url.lastPathComponent), close: .done,
-                    action: appearance.text("draws.compile"), tall: true, onClose: close, onAction: {
+                    action: appearance.text("draws.compile"), size: .page, tall: true, onClose: close, onAction: {
                         close()
                         output()
                     }) {
             MediaPreview(url: url, stamp: url.path)
-                .frame(minWidth: CGFloat(Tokens.Size.previewSheetWidth), minHeight: CGFloat(Tokens.Size.previewSheetHeight))
                 .padding(.horizontal, Raster.listInset)
         }
     }
