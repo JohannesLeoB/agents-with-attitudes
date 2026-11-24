@@ -1,5 +1,26 @@
 [
  {
+  "build": 1094,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Maße mit Komma",
+    "text": "Spannung, Strom und Maße in Stash stehen in deiner Sprache: „2,5 mm“ statt „2.5 mm“, auch in den Zahlenfeldern.",
+    "where": "Stash › Teil"
+   },
+   {
+    "title": "Verlauf und Abgleich als Zeilen",
+    "text": "Der Lagerverlauf eines Teils und die Änderungen im Abgleich-Dialog sind gewöhnliche Zeilen wie in den Einstellungen: Was geschah links, darunter wann und wer, die Menge rechts.",
+    "where": "Stash › Teil › Verlauf, Stash › Abgleichen"
+   },
+   {
+    "title": "Kacheln überall gleich",
+    "text": "Alle Kachelraster haben denselben Abstand; die Bildsuche im Moodboard nimmt die Kachelbreite der Teilebilder.",
+    "where": "Überall"
+   }
+  ]
+ },
+ {
   "build": 1093,
   "date": "2026-11-24",
   "items": [
