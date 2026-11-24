@@ -8,9 +8,7 @@ struct ConversationLane: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
     @State private var scrolled = false
-    @State private var flash: OrbMood?
-    @State private var flashing: Task<Void, Never>?
-    @State private var sleeping = false
+    @State private var clock = MoodClock<OrbMood>()
     @State private var peeking = false
     @State private var peekTask: Task<Void, Never>?
     @State private var critiquing = false
@@ -45,10 +43,10 @@ struct ConversationLane: View {
     }
 
     private var orbMood: OrbMood {
-        if let flash { return flash }
+        if let flash = clock.flash { return flash }
         if critiquing { return .listen }
         switch phase {
-        case .ready: return sleeping ? .sleep : .open
+        case .ready: return clock.sleeping ? .sleep : .open
         case .listening: return .curious
         case .thinking: return .open
         case .answering: return .listen
@@ -90,13 +88,7 @@ struct ConversationLane: View {
     }
 
     private func show(_ mood: OrbMood) {
-        flashing?.cancel()
-        flash = mood
-        flashing = Task {
-            try? await Task.sleep(for: .seconds(Tokens.Duration.moodHold))
-            guard !Task.isCancelled else { return }
-            flash = nil
-        }
+        clock.show(mood)
     }
 
     private func peek() {
@@ -110,17 +102,13 @@ struct ConversationLane: View {
     }
 
     private func doze() async {
-        sleeping = false
-        guard phase == .ready else { return }
-        try? await Task.sleep(for: .seconds(Tokens.Duration.orbSleep))
-        guard !Task.isCancelled else { return }
-        sleeping = true
+        await clock.doze(phase == .ready)
     }
 
     private var head: some View {
         LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: .center, name: title)) {
             HStack(spacing: Raster.gap) {
-                OrbFace(mood: orbMood, look: orbLook, busy: flash == nil && orbMood == .open && chat.busy)
+                OrbFace(mood: orbMood, look: orbLook, busy: clock.flash == nil && orbMood == .open && chat.busy)
                 HeaderTitle(text: Text(verbatim: title), detail: Text(verbatim: stateLine),
                             detailTone: phase == .failed ? \.signal : \.inkTertiary, help: Text(verbatim: chat.current?.title ?? title))
                     .accessibilityAddTraits(.updatesFrequently)

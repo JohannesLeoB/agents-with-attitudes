@@ -27,22 +27,20 @@ struct Blob: View {
     @State private var anchor = BlobAnchor(up: false, right: false)
     @FocusState private var faceFocused: Bool
     @State private var facePointer = false
-    @State private var flash: BlobMood?
-    @State private var flashing: Task<Void, Never>?
+    @State private var clock = MoodClock<BlobMood>()
     @State private var jolt = CGSize.zero
     @State private var breath = 1.0
-    @State private var sleeping = false
     @Environment(\.controlActiveState) private var activity
 
     private var desk: DeskState { session.desk }
 
     private var mood: BlobMood {
         let awake = awakeMood
-        return awake == .rest && sleeping ? .sleep : awake
+        return awake == .rest && clock.sleeping ? .sleep : awake
     }
 
     private var awakeMood: BlobMood {
-        if let flash { return flash }
+        if let flash = clock.flash { return flash }
         let chat = session.chat
         if chat.busy { return chat.phase == .answering ? .answering : .working }
         if session.assistantUnseen && desk.mode == nil && !desk.docked { return .notice }
@@ -110,15 +108,11 @@ struct Blob: View {
 
     private func settle() {
         let failed = session.chat.turns.last?.kind == .failed
-        flashing?.cancel()
-        flash = failed ? .failed : .done
-        flashing = Task {
-            if !appearance.still {
+        let still = appearance.still
+        clock.show(failed ? .failed : .done) {
+            if !still {
                 if failed { await shake() } else { await hop() }
             }
-            try? await Task.sleep(for: .seconds(Tokens.Duration.moodHold))
-            guard !Task.isCancelled else { return }
-            flash = nil
         }
     }
 
@@ -141,11 +135,7 @@ struct Blob: View {
     }
 
     private func doze(_ resting: Bool) async {
-        sleeping = false
-        guard resting else { return }
-        try? await Task.sleep(for: .seconds(Tokens.Duration.orbSleep))
-        guard !Task.isCancelled else { return }
-        sleeping = true
+        await clock.doze(resting)
     }
 
     private func breathe(_ on: Bool) async {
