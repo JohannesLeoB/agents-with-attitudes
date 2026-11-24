@@ -1,5 +1,16 @@
 [
  {
+  "build": 1097,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Alle Mails vorgehalten",
+    "text": "Mailkonten ohne gewählten Zeitraum halten jetzt alle Mails vor statt der letzten 30 Tage. Die Suche beim Tippen findet damit auch ältere Mails. Einschränken kannst du es je Konto unter Zeitraum.",
+    "where": "Einstellungen › Mail › Konto › Zeitraum"
+   }
+  ]
+ },
+ {
   "build": 1096,
   "date": "2026-11-24",
   "items": [
