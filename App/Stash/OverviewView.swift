@@ -31,8 +31,7 @@ struct OverviewView: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: Raster.listInset) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.overviewTileMinWidthSmall)), spacing: Raster.listInset)],
-                              alignment: .leading, spacing: Raster.listInset) {
+                    TileColumns(minimum: Tokens.Size.overviewTileMinWidthSmall, alignment: .leading) {
                         stat("stash.overview.items", one: "stash.overview.items.one", items.count, .doc)
                         stat("stash.overview.containers", containerCount, .box)
                         stat("stash.overview.relations", one: "stash.overview.relations.one", relationCount, .link)

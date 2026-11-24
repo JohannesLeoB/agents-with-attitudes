@@ -99,8 +99,7 @@ public struct OverviewGrid: View {
 
     public var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(size.tileMinWidth)), spacing: CGFloat(Tokens.Spacing.step8), alignment: .top)],
-                      spacing: CGFloat(Tokens.Spacing.step8)) {
+            TileColumns(minimum: size.tileMinWidth) {
                 ForEach(groups) { group in
                     Section {
                         ForEach(Array(group.entries.enumerated()), id: \.element.id) { index, entry in

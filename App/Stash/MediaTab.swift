@@ -29,8 +29,7 @@ struct MediaTab: View {
     var body: some View {
         head("stash.media.pictures")
         VStack(alignment: .leading, spacing: Raster.listInset) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.pictureGridMinimum)), spacing: Raster.listInset, alignment: .top)],
-                      spacing: Raster.listInset) {
+            TileColumns(minimum: Tokens.Size.pictureGridMinimum) {
                 ForEach(pictures, id: \.self) { name in tile(name, isMain: name == item.imageFile) }
             }
             .padding(.horizontal, Raster.listInset)

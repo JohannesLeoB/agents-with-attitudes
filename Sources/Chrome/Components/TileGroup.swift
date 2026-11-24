@@ -24,7 +24,7 @@ public struct TileGroup<Tiles: View>: View {
     public var body: some View {
         FoldSection(text: title, detail: Text(verbatim: Format.number(count)), open: open,
                     toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { toggle() } }) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(minimum)), spacing: Raster.listInset)], spacing: Raster.listInset) {
+            TileColumns(minimum: minimum) {
                 tiles
             }
         }

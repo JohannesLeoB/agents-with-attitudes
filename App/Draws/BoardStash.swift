@@ -21,8 +21,7 @@ struct BoardStash: View {
             InputField(text: $query, placeholder: appearance.text("draws.board.stash.search"), labelKey: "draws.board.stash.search")
                 .padding(.horizontal, Raster.listInset)
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.mediaTileEstimate / 2)), spacing: CGFloat(Tokens.Spacing.step8))],
-                          spacing: CGFloat(Tokens.Spacing.step8)) {
+                TileColumns(minimum: Tokens.Size.pictureGridMinimum) {
                     ForEach(found) { find in
                         PictureTile(image: thumbs[find.id], glyph: .board, title: Text(verbatim: find.name), meta: Text(verbatim: find.place),
                                     selected: chosen.contains(find.id))

@@ -30,7 +30,7 @@ struct ItemTilesView: View {
     var body: some View {
         let shown = displayed
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.columnMinimum), spacing: Self.gap)], spacing: Self.gap) {
+            TileColumns(minimum: Self.columnMinimum) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
                     ItemTile(item: item, images: app.images, selected: app.selectedPosition == item.position || app.picked.contains(item.position))
                         .opacity(app.stage.opacity(of: item.position))
