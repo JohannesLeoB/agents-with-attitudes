@@ -214,7 +214,7 @@ struct Blob: View {
                 BlobSearch(desk: desk) { session.findEverywhere($0) }
             }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.blobInset))
+        .padding(.horizontal, CGFloat(Tokens.Size.capsuleMarkInset))
         .frame(maxWidth: .infinity, alignment: docked ? .center : .leading)
         .frame(height: CGFloat(desk.measure.blobHeight))
         .overlay(alignment: .topTrailing) {

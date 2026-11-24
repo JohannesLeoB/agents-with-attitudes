@@ -55,13 +55,13 @@ public struct RangeSlider: View {
             let lowerX = position(shown.lower, scale: scale, width: width)
             let upperX = position(shown.upper, scale: scale, width: width)
             ZStack(alignment: .leading) {
-                Capsule().fill(appearance.color(\.lineStrong)).frame(height: CGFloat(Tokens.Spacing.step6))
+                Capsule().fill(appearance.color(\.lineStrong)).frame(height: CGFloat(Tokens.Size.rangeTrack))
                 if shown.lower > 0 {
-                    Capsule().fill(appearance.color(\.signal).opacity(Tokens.Opacity.sliderFloor)).frame(width: lowerX, height: CGFloat(Tokens.Spacing.step6))
+                    Capsule().fill(appearance.color(\.signal).opacity(Tokens.Opacity.sliderFloor)).frame(width: lowerX, height: CGFloat(Tokens.Size.rangeTrack))
                 }
                 if shown.upper > shown.lower {
                     Capsule().fill(appearance.color(\.ink).opacity(Tokens.Opacity.sliderBand))
-                        .frame(width: max(upperX - lowerX, 0), height: CGFloat(Tokens.Spacing.step6))
+                        .frame(width: max(upperX - lowerX, 0), height: CGFloat(Tokens.Size.rangeTrack))
                         .offset(x: lowerX)
                 }
                 Rectangle().fill(appearance.color(marker < shown.lower ? \.signal : \.inkSecondary))

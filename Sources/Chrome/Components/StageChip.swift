@@ -23,7 +23,7 @@ public struct StageChip: View {
             .designText(ink, Tokens.TextStyle.caption)
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step10))
+            .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             .frame(height: CGFloat(Tokens.Size.chipHeight))
             .background(Capsule().fill(appearance.color(inverted ? \.inverse : \.well)))
             .help(label)

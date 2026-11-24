@@ -25,7 +25,7 @@ public struct GlassSearch<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.glassSheet))
+        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.lane))
         ZStack(alignment: .top) {
             Rectangle()
                 .fill(appearance.color(\.hover))

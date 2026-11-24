@@ -230,6 +230,7 @@
     --size-controlHeightSmall: 20px;
     --size-markLarge: 56px;
     --size-sliderTrack: 2px;
+    --size-rangeTrack: 6px;
     --size-caret: 2px;
     --size-dash: 2px;
     --size-tilesBreakpoint: 320px;
@@ -241,19 +242,15 @@
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
     --radius-card: 20px;
-    --radius-glassSheet: 24px;
     --radius-row: 12px;
     --radius-notice: 8px;
-    --radius-tile: 8px;
     --radius-field: 4px;
     --radius-stroke: 2px;
     --radius-cardBottom: 0px;
     --radius-mark: 16px;
     --spacing-step2: 2px;
     --spacing-step4: 4px;
-    --spacing-step6: 6px;
     --spacing-step8: 8px;
-    --spacing-step10: 10px;
     --spacing-step12: 12px;
     --spacing-step16: 16px;
     --spacing-step20: 20px;
@@ -261,7 +258,6 @@
     --spacing-step28: 28px;
     --spacing-step32: 32px;
     --spacing-step40: 40px;
-    --spacing-blobInset: 6px;
     --typography-size-small: 11.5px;
     --typography-size-body: 13px;
     --typography-size-title: 18px;

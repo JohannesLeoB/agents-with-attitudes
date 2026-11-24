@@ -137,7 +137,7 @@ struct LogoFace: View {
         switch logo.kind {
         case .full: 0
         case .wide: CGFloat(Tokens.Spacing.step4)
-        case .mark: CGFloat(Tokens.Spacing.step6)
+        case .mark: (Raster.mark - CGFloat(Tokens.Size.icon)) / 2
         }
     }
 

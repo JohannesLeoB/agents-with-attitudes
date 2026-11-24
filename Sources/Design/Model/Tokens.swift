@@ -229,6 +229,7 @@ public enum Tokens {
         public static let controlHeightSmall = 20.0
         public static let markLarge = 56.0
         public static let sliderTrack = 2.0
+        public static let rangeTrack = 6.0
         public static let caret = 2.0
         public static let dash = 2.0
         public static let tilesBreakpoint = 320.0
@@ -240,9 +241,7 @@ public enum Tokens {
     public enum Spacing {
         public static let step2 = 2.0
         public static let step4 = 4.0
-        public static let step6 = 6.0
         public static let step8 = 8.0
-        public static let step10 = 10.0
         public static let step12 = 12.0
         public static let step16 = 16.0
         public static let step20 = 20.0
@@ -250,17 +249,14 @@ public enum Tokens {
         public static let step28 = 28.0
         public static let step32 = 32.0
         public static let step40 = 40.0
-        public static let blobInset = 6.0
     }
     public enum Radius {
         public static let lane = 20.0
         public static let blob = 20.0
         public static let contextMenu = 16.0
         public static let card = 20.0
-        public static let glassSheet = 24.0
         public static let row = 12.0
         public static let notice = 8.0
-        public static let tile = 8.0
         public static let field = 4.0
         public static let stroke = 2.0
         public static let cardBottom = 0.0

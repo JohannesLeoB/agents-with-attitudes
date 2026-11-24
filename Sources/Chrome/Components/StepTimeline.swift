@@ -142,7 +142,7 @@ public struct StepTimeline: View {
                     .foregroundStyle(appearance.color(ink.secondary))
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step6))
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                     .frame(height: CGFloat(Tokens.Size.stepDetail))
                     .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.field)).fill(appearance.color(field)))
                     .help(Text(verbatim: detail))

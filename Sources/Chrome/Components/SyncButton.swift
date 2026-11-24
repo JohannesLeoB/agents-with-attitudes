@@ -38,14 +38,14 @@ public struct SyncButton: View {
                     .rotationEffect(.degrees(Self.arcStart + turn))
             }
             .frame(width: ring, height: ring)
-            .padding(.horizontal, CGFloat(Tokens.Spacing.blobInset))
+            .padding(.horizontal, CGFloat(Tokens.Size.capsuleMarkInset))
             .frame(width: CGFloat(Tokens.Size.syncButtonWidth), height: CGFloat(Tokens.Size.syncButtonHeight), alignment: .trailing)
             .foregroundStyle(appearance.color(\.onInverse))
             .background(Capsule().fill(appearance.color(\.inverse)))
             .overlay(alignment: .topLeading) {
                 if failed {
                     AlertDot()
-                        .padding(.top, CGFloat(Tokens.Spacing.blobInset))
+                        .padding(.top, CGFloat(Tokens.Size.capsuleMarkInset))
                         .padding(.leading, CGFloat(Tokens.Spacing.step12))
                 }
             }

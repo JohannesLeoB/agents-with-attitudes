@@ -18,7 +18,7 @@ public struct GlassSheet<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.glassSheet))
+        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.lane))
         ZStack {
             Rectangle()
                 .fill(appearance.color(\.hover))
