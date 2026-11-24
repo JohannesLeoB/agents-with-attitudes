@@ -44,9 +44,8 @@ final class EstimateTests: XCTestCase {
         XCTAssertEqual(NumberParser.decimal("99 EUR"), Decimal(99))
         XCTAssertNil(NumberParser.decimal("  "))
         XCTAssertEqual(NumberParser.double("2,5"), 2.5)
-        XCTAssertEqual(NumberParser.integerWord("Zwölf"), 12)
-        XCTAssertEqual(NumberParser.integerWord("fuenfzehn"), 15)
-        XCTAssertNil(NumberParser.integerWord("hundert"))
+        XCTAssertEqual(EstimateRequestParser(pack).parse("4 lfm Küche mit zwölf Schubladen").components.first?.drawerCount, 12)
+        XCTAssertEqual(EstimateRequestParser(.empty).parse("4 lfm Küche mit zwölf Schubladen").components.first?.drawerCount, 0)
     }
 
     func testNoticeAmountRoundsHalfEvenAndRoundTripsJSON() {

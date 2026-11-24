@@ -60,7 +60,7 @@ public actor EstimateEngine: EstimatePort {
 
     private func run(projectID: String?, text: String, override: EstimateOverride, keep: Bool) async throws -> CostEstimate {
         let request = parser.parse(text)
-        if Self.isKitchen(request) || override.cabinetCount != nil {
+        if isKitchen(request) || override.cabinetCount != nil {
             return try await estimateKitchen(request, projectID: projectID, override: override, keep: keep)
         }
         let activeAnchors = try anchors.activeAnchors()
@@ -72,9 +72,8 @@ public actor EstimateEngine: EstimatePort {
         return Self.map(result, estimateID: session.id, projectID: projectID ?? Self.noProjectID)
     }
 
-    static func isKitchen(_ request: EstimateInput) -> Bool {
-        let text = request.rawText.lowercased()
-        if text.contains("küche") || text.contains("kueche") || text.contains("kitchen") { return true }
+    private func isKitchen(_ request: EstimateInput) -> Bool {
+        if parser.isKitchen(request.rawText) { return true }
         if request.components.contains(where: { [.kitchenRun, .island, .aggregateKitchen].contains($0.componentClass) }) { return true }
         let singleCabinets = request.components.filter { [.baseUnit, .tallCabinetBlock].contains($0.componentClass) }.count
         return singleCabinets >= 2

@@ -3604,5 +3604,171 @@
    "few": 0.16,
    "one": 0.22
   }
+ },
+ "request": {
+  "kitchenWords": [
+   "küche",
+   "kueche",
+   "kitchen"
+  ],
+  "runUnits": [
+   "laufmeter",
+   "lfm"
+  ],
+  "lengthUnits": [
+   "laufende meter",
+   "meter",
+   "m"
+  ],
+  "runWords": [
+   "küchenzeile",
+   "kuechenzeile",
+   "unterschränke",
+   "unterschraenke",
+   "us",
+   "unterbau",
+   "zeile",
+   "rückzeile",
+   "rueckzeile",
+   "wandzeile",
+   "spülenzeile",
+   "spuelenzeile",
+   "us-zeile"
+  ],
+  "runSuffixes": [
+   "küche"
+  ],
+  "runGuessWords": [
+   "zeile",
+   "rückzeile",
+   "rueckzeile",
+   "unterschränke",
+   "unterschraenke"
+  ],
+  "runGuessM": 4.0,
+  "singleUnitWords": [
+   "unterschrank",
+   "unterschränk",
+   "unterschraenk",
+   "unterbau",
+   "korpus unten"
+  ],
+  "singleUnitShort": "us",
+  "aggregateWords": [
+   "gesamtküche",
+   "gesamtkuche",
+   "gesamtkueche",
+   "einbauküche",
+   "einbaukueche"
+  ],
+  "islandWords": [
+   "insel",
+   "küchenblock",
+   "kuechenblock"
+  ],
+  "tallStandaloneWords": [
+   "treppenschrank",
+   "geräteschrank",
+   "geraeteschrank",
+   "schrankblock",
+   "schrank block",
+   "einbauschrank",
+   "nischen-hochschrank",
+   "nischenhochschrank"
+  ],
+  "tallWords": [
+   "hochschrank",
+   "hochschr",
+   "hochschränke"
+  ],
+  "wallWords": [
+   "hängeschrank",
+   "haengeschrank"
+  ],
+  "worktopWords": [
+   "arbeitsplatte",
+   "waschtischplatte",
+   "fensterbank",
+   "ap ",
+   "stein",
+   "marmor",
+   "granit",
+   "dekton"
+  ],
+  "deliveryWords": [
+   "lieferung"
+  ],
+  "installationWords": [
+   "montage"
+  ],
+  "withoutDelivery": [
+   "ohne lieferung"
+  ],
+  "withoutInstallation": [
+   "ohne montage"
+  ],
+  "withoutAppliances": [
+   "ohne geräte",
+   "ohne geraete",
+   "geräte bauseits",
+   "geraete bauseits",
+   "ohne elektro",
+   "ohne anschlüsse",
+   "ohne anschluesse",
+   "/geräte",
+   "/geraete"
+  ],
+  "withoutWorktop": [
+   "ohne arbeitsplatte",
+   "ohne ap",
+   "ohne ap/"
+  ],
+  "withoutStone": [
+   "ohne stein",
+   "ohne dekton"
+  ],
+  "areaUnits": [
+   "m2",
+   "m²",
+   "qm"
+  ],
+  "drawerWords": [
+   "schubkästen",
+   "schubkaesten",
+   "schubladen",
+   "legraboxen",
+   "legrabox"
+  ],
+  "numberWords": {
+   "ein": 1,
+   "eine": 1,
+   "einen": 1,
+   "eins": 1,
+   "zwei": 2,
+   "drei": 3,
+   "vier": 4,
+   "fünf": 5,
+   "fuenf": 5,
+   "sechs": 6,
+   "sieben": 7,
+   "acht": 8,
+   "neun": 9,
+   "zehn": 10,
+   "elf": 11,
+   "zwölf": 12,
+   "zwoelf": 12,
+   "dreizehn": 13,
+   "vierzehn": 14,
+   "fünfzehn": 15,
+   "fuenfzehn": 15
+  },
+  "sizeCaps": {
+   "run": 20,
+   "tall": 20,
+   "island": 8,
+   "islandArea": 12,
+   "worktop": 30,
+   "singleUnit": 1.5
+  }
  }
 }

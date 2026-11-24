@@ -135,6 +135,45 @@ public struct EstimatePack: Codable, Sendable {
         var spread = Spread()
     }
 
+    /// Words a request is read by: what names a run, an island, a tall block, a worktop, what the scope leaves out, and sizes beyond belief.
+    public struct Request: Codable, Sendable {
+        public struct SizeCaps: Codable, Sendable {
+            var run: Double?
+            var tall: Double?
+            var island: Double?
+            var islandArea: Double?
+            var worktop: Double?
+            var singleUnit: Double?
+        }
+
+        var kitchenWords: [String] = []
+        var runUnits: [String] = []
+        var lengthUnits: [String] = []
+        var runWords: [String] = []
+        var runSuffixes: [String] = []
+        var runGuessWords: [String] = []
+        var runGuessM = 0.0
+        var singleUnitWords: [String] = []
+        var singleUnitShort = ""
+        var aggregateWords: [String] = []
+        var islandWords: [String] = []
+        var tallStandaloneWords: [String] = []
+        var tallWords: [String] = []
+        var wallWords: [String] = []
+        var worktopWords: [String] = []
+        var deliveryWords: [String] = []
+        var installationWords: [String] = []
+        var withoutDelivery: [String] = []
+        var withoutInstallation: [String] = []
+        var withoutAppliances: [String] = []
+        var withoutWorktop: [String] = []
+        var withoutStone: [String] = []
+        var areaUnits: [String] = []
+        var drawerWords: [String] = []
+        var numberWords: [String: Int] = [:]
+        var sizeCaps = SizeCaps()
+    }
+
     var name = ""
     var lexicon = Lexicon()
     var cost = Cost()
@@ -144,6 +183,7 @@ public struct EstimatePack: Codable, Sendable {
     /// Seed values for the cabinet model, keyed like the estimation table's rows.
     var cabinet: [String: Double] = [:]
     var pricing = Pricing()
+    var request = Request()
 
     public init() {}
 
