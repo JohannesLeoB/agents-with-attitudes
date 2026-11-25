@@ -67,6 +67,8 @@ struct ItemEditorView: View {
                 text("stash.fact.maker", $item.manufacturer)
                 text("stash.fact.model", $item.modelType)
                 text("stash.fact.makerNumber", $item.manufacturerNumber)
+                text("stash.fact.material", $item.material)
+                text("stash.fact.color", $item.color)
                 text("stash.fact.barcode", $item.ean)
                 text("stash.fact.group.tags", Binding(get: { item.tags }, set: { item.tags = $0.lowercased() }), prompt: "stash.editor.tagsPrompt")
 

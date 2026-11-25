@@ -45,6 +45,8 @@ public final class Item {
     public var customRank: Int = 0
     public var sourceKey: String = ""
     public var originJSON: String = ""
+    public var material: String = ""
+    public var color: String = ""
 
     public init(position: Int) {
         self.position = position
@@ -120,7 +122,7 @@ extension Item {
 
     public var searchHaystack: String {
         [String(position), name, container, mainCategory, subcategory, tags, manufacturer,
-         modelType, manufacturerNumber, ean, dimensionsNote, electricalParameters]
+         modelType, manufacturerNumber, ean, material, color, dimensionsNote, electricalParameters]
             .joined(separator: " ")
     }
 }
@@ -132,7 +134,7 @@ extension Item {
         "Hersteller_Artikelnr", "EAN_Barcode", "Einheit", "Breite_mm", "Hoehe_mm", "Tiefe_mm",
         "Laenge_mm", "Spannung_V", "Strom_A", "Rastermass_mm", "Tags", "Produktlink",
         "Datenblatt_Link", "Zustand", "Konfidenz", "Quelle_Foto", "SF_Symbol", "Referenzlink",
-        "Bilddatei"
+        "Bilddatei", "Material", "Farbe"
     ]
 
     public static let numericColumns: Set<String> = [
@@ -147,7 +149,7 @@ extension Item {
             manufacturerNumber, ean, unit, NumberText.format(widthMM), NumberText.format(heightMM),
             NumberText.format(depthMM), NumberText.format(lengthMM), NumberText.format(voltageV), NumberText.format(currentA),
             NumberText.format(pitchMM), tags, productLink, datasheetLink, condition, confidence,
-            photoSource, sfSymbol, referenceLink, imageFile
+            photoSource, sfSymbol, referenceLink, imageFile, material, color
         ]
     }
 
@@ -185,6 +187,8 @@ extension Item {
         set("SF_Symbol", &sfSymbol)
         set("Referenzlink", &referenceLink)
         set("Bilddatei", &imageFile)
+        set("Material", &material)
+        set("Farbe", &color)
         if let minimum = Int(text("Mindestbestand")) { minQuantity = max(0, minimum) }
         if let target = Int(text("Sollbestand")) { targetQuantity = max(0, target) }
         if let status = ItemStatus(stored: text("Status")) { statusRaw = status.rawValue }

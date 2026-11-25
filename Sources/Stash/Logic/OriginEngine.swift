@@ -107,6 +107,8 @@ public enum OriginEngine {
         case .model: base = item.modelType
         case .makerNumber: base = item.manufacturerNumber
         case .barcode: base = item.ean
+        case .material: base = item.material
+        case .color: base = item.color
         case .link: base = item.productLink
         case .datasheet: base = item.datasheetLink
         case .image:
@@ -155,6 +157,8 @@ public enum OriginEngine {
         case .model: item.modelType = probe.modelType
         case .makerNumber: item.manufacturerNumber = probe.manufacturerNumber
         case .barcode: item.ean = probe.ean
+        case .material: item.material = probe.material
+        case .color: item.color = probe.color
         case .link: item.productLink = probe.productLink
         case .datasheet: item.datasheetLink = probe.datasheetLink
         case .image:

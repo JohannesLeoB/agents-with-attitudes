@@ -1,7 +1,7 @@
 import Foundation
 
 public enum SourceRole: String, CaseIterable, Codable, Sendable, Identifiable {
-    case title, number, quantity, unit, group, subgroup, place, maker, model, makerNumber, barcode
+    case title, number, quantity, unit, group, subgroup, place, maker, model, makerNumber, barcode, material, color
     case photoSource, symbol, referenceLink
     case link, datasheet, image, minimum, tags, condition, confidence, counted
     case voltage, current, pitch, width, height, depth, length, electrical, dimensions
@@ -18,6 +18,7 @@ public enum SourceRole: String, CaseIterable, Codable, Sendable, Identifiable {
         case .title, .number, .group, .subgroup, .tags: .name
         case .quantity, .unit, .minimum, .counted, .place, .condition, .confidence: .stock
         case .maker, .model, .makerNumber, .barcode: .maker
+        case .material, .color: .finish
         case .image, .photoSource, .symbol, .link, .referenceLink, .datasheet: .media
         case .voltage, .current, .electrical: .electrical
         case .pitch, .width, .height, .depth, .length, .dimensions: .measures
@@ -27,7 +28,7 @@ public enum SourceRole: String, CaseIterable, Codable, Sendable, Identifiable {
 }
 
 public enum SourceRoleGroup: String, CaseIterable, Sendable, Identifiable {
-    case name, stock, maker, media, electrical, measures, other
+    case name, stock, maker, finish, media, electrical, measures, other
 
     public var id: String { rawValue }
 

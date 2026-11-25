@@ -191,6 +191,8 @@ public enum SourceImportStore {
         case .model: item.modelType = value
         case .makerNumber: item.manufacturerNumber = value
         case .barcode: item.ean = value
+        case .material: item.material = value
+        case .color: item.color = value
         case .link: item.productLink = value
         case .datasheet: item.datasheetLink = value
         case .image: break

@@ -65,6 +65,8 @@ struct MasterTab: View {
                 fact("stash.fact.maker", item.manufacturer, origin(.maker, in: origins)),
                 fact("stash.fact.model", item.modelType, origin(.model, in: origins)),
                 fact("stash.fact.makerNumber", item.manufacturerNumber, origin(.makerNumber, in: origins)),
+                fact("stash.fact.material", item.material, origin(.material, in: origins)),
+                fact("stash.fact.color", item.color, origin(.color, in: origins)),
                 fact("stash.fact.barcode", item.ean, origin(.barcode, in: origins)),
                 fact("stash.fact.condition", item.condition, origin(.condition, in: origins)),
             ]),

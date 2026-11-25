@@ -2922,6 +2922,26 @@
     "one": "%lld date or key was missing in the folder; filled in with today or a new key.",
     "other": "%lld dates or keys were missing in the folder; filled in with today or new keys."
    }
+  },
+  "stash.role.material": {
+   "de": "Material / Oberfläche",
+   "en": "Material / finish"
+  },
+  "stash.role.color": {
+   "de": "Farbe",
+   "en": "Colour"
+  },
+  "stash.role.group.finish": {
+   "de": "Material und Farbe",
+   "en": "Material and colour"
+  },
+  "stash.fact.material": {
+   "de": "Material / Oberfläche",
+   "en": "Material / finish"
+  },
+  "stash.fact.color": {
+   "de": "Farbe",
+   "en": "Colour"
   }
  }
 }

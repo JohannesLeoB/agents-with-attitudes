@@ -46629,6 +46629,22 @@
         }
       }
     },
+    "stash.fact.color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colour"
+          }
+        }
+      }
+    },
     "stash.fact.condition" : {
       "localizations" : {
         "de" : {
@@ -46865,6 +46881,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maker no."
+          }
+        }
+      }
+    },
+    "stash.fact.material" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material / Oberfläche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material / finish"
           }
         }
       }
@@ -52101,6 +52133,22 @@
         }
       }
     },
+    "stash.role.color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colour"
+          }
+        }
+      }
+    },
     "stash.role.condition" : {
       "localizations" : {
         "de" : {
@@ -52273,6 +52321,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Electrical"
+          }
+        }
+      }
+    },
+    "stash.role.group.finish" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material und Farbe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material and colour"
           }
         }
       }
@@ -52465,6 +52529,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maker number"
+          }
+        }
+      }
+    },
+    "stash.role.material" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material / Oberfläche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material / finish"
           }
         }
       }
