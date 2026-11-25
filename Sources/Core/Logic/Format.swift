@@ -15,6 +15,10 @@ public enum Format {
         value.formatted(.number.locale(locale(of: .main)))
     }
 
+    public static func percent(_ share: Double) -> String {
+        share.formatted(.percent.precision(.fractionLength(0)).locale(locale(of: .main)))
+    }
+
     public static func amount(_ value: Double, digits: Int, locale: Locale) -> String {
         value.formatted(.number.precision(.fractionLength(digits)).locale(locale))
     }

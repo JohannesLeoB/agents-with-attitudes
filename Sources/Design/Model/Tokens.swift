@@ -376,6 +376,7 @@ public enum Tokens {
         public static let regular = 400
         public static let medium = 500
         public static let semibold = 600
+        public static let bold = 700
     }
     public enum LineHeight {
         public static let small = 16.0
@@ -420,6 +421,8 @@ public enum Tokens {
         public static let listWindowStep = 120
         public static let orbDots = 3
         public static let blobReleaseSamples = 6
+        public static let boardStackDepth = 3
+        public static let overlayScaleDigits = 3
     }
     public enum Opacity {
         public static let ringOnColor = 0.3
@@ -548,6 +551,7 @@ public enum Tokens {
         public static let swallowPhases = [0.1, 0.3, 0.6]
         public static let gridSteps = [2.0, 2.5, 2.0]
         public static let surfaceScale = 0.1
+        public static let focusShare = 0.25
     }
     public enum Glyph {
         public static let stackBox = 20.0
@@ -584,6 +588,15 @@ public enum Tokens {
         public static let syncArcStart = -90.0
         public static let syncSweep = 720.0
         public static let syncErrorArc = 0.25
+        public static let lidBlinkTurn = 0.5
+        public static let lidWinkShut = 0.44
+        public static let lidWinkOpen = 0.68
+        public static let pulsePeakAt = 0.5
+        public static let searchTapeLensCenter = 7.0
+        public static let searchTapeLensRadius = 5.5
+        public static let searchTapeHandleStart = 11.0
+        public static let searchTapeHandleEnd = 14.5
+        public static let searchTapeHandleShare = 0.25
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body, monospaced: false)

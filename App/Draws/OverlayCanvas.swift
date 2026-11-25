@@ -14,7 +14,7 @@ struct OverlaySheet {
     static func load(_ url: URL, page: Int) -> OverlaySheet? {
         if let document = PDFDocument(url: url), document.pageCount > 0, let shown = document.page(at: min(max(page, 0), document.pageCount - 1)) {
             let bounds = shown.bounds(for: .cropBox)
-            let size = shown.rotation % 180 == 0 ? bounds.size : CGSize(width: bounds.height, height: bounds.width)
+            let size = QuarterTurn.isSideways(shown.rotation) ? CGSize(width: bounds.height, height: bounds.width) : bounds.size
             let render = Tokens.Scale.overlayRender
             return OverlaySheet(image: shown.thumbnail(of: CGSize(width: size.width * render, height: size.height * render), for: .cropBox), size: size)
         }
@@ -24,10 +24,14 @@ struct OverlaySheet {
 
     static let types: [UTType] = [.pdf, .image]
 
+    private static let stamp = "yyyyMMdd"
+
     static func date(_ url: URL) -> Date? {
-        let digits = url.lastPathComponent.prefix(8)
-        if digits.count == 8, digits.allSatisfy(\.isNumber), let year = Int(digits.prefix(4)), let month = Int(digits.dropFirst(4).prefix(2)),
-           let day = Int(digits.suffix(2)), let date = Calendar.current.date(from: DateComponents(year: year, month: month, day: day)) {
+        let digits = url.lastPathComponent.prefix(stamp.count)
+        let reader = DateFormatter()
+        reader.locale = Locale(identifier: "en_US_POSIX")
+        reader.dateFormat = stamp
+        if digits.allSatisfy(\.isNumber), let date = reader.date(from: String(digits)) {
             return date
         }
         return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
@@ -51,7 +55,7 @@ struct OverlayLaying {
     init(_ overlay: SheetOverlay, newer: CGSize) {
         middle = CGPoint(x: newer.width / 2, y: newer.height / 2)
         scale = overlay.scale
-        angle = overlay.degrees * .pi / 180
+        angle = Angle.degrees(overlay.degrees).radians
         shift = CGPoint(x: overlay.shiftX, y: overlay.shiftY)
     }
 
@@ -71,7 +75,7 @@ struct OverlayLaying {
         let moved = CGPoint(x: to.x + factor * (base.x * cos(turn) - base.y * sin(turn)) - middle.x,
                             y: to.y + factor * (base.x * sin(turn) + base.y * cos(turn)) - middle.y)
         overlay.scale = scale * factor
-        overlay.degrees = (angle + turn) * 180 / .pi
+        overlay.degrees = Angle.radians(angle + turn).degrees
         overlay.shiftX = moved.x
         overlay.shiftY = moved.y
     }
@@ -266,7 +270,7 @@ struct OverlayCanvas: View {
             .resizable()
             .interpolation(.high)
             .colorInvert()
-            .colorMultiply(Color(red: 1 - ink.red, green: 1 - ink.green, blue: 1 - ink.blue))
+            .colorMultiply(CompareInks.color(ink.inverted))
             .colorInvert()
             .frame(width: sheet.size.width * scale, height: sheet.size.height * scale)
     }
@@ -344,7 +348,7 @@ struct OverlayCanvas: View {
                 }
                 if drawing {
                     let share = min(max((to.x - box.minX) / max(box.width, 1), 0), 1)
-                    let stop = [0, 0.5, 1].min { abs($0 - share) < abs($1 - share) } ?? share
+                    let stop = SheetOverlay.curtainStop(near: share)
                     draws.overlay?.curtain = abs(stop - share) * box.width * frame.scale < Tokens.Size.snapDistance ? stop : share
                     return
                 }
@@ -392,7 +396,7 @@ struct OverlayCanvas: View {
             laying.composed(&next, factor: hypot(wanted.x, wanted.y) / length, turn: atan2(wanted.y, wanted.x) - atan2(found.y, found.x),
                             from: anchor, to: anchor)
         }
-        let done = picks.count >= 4
+        let done = picks.count >= SheetOverlay.alignmentPicks
         draws.layOverlay { overlay in
             overlay.scale = next.scale
             overlay.degrees = next.degrees
@@ -404,9 +408,7 @@ struct OverlayCanvas: View {
 
     private func nudge(_ press: KeyPress, dx: Double, dy: Double, step: Double) -> KeyPress.Result {
         if press.modifiers.contains(.option), overlay.look == .curtain, dx != 0 {
-            let stops = [0, 0.5, 1.0]
-            let next = dx > 0 ? stops.first { $0 > overlay.curtain + 0.001 } : stops.last { $0 < overlay.curtain - 0.001 }
-            draws.overlay?.curtain = next ?? overlay.curtain
+            draws.overlay?.curtain = overlay.curtainStop(forward: dx > 0) ?? overlay.curtain
             return .handled
         }
         draws.layOverlay(key: "nudge") { overlay in
@@ -463,7 +465,7 @@ struct OverlayPanel: View {
             VStack(alignment: .leading, spacing: 0) {
                 LaneSection(id: "draws.overlay.title", title: appearance.string("draws.overlay.title"),
                             detail: overlay.comparing ? appearance.text("draws.overlay.comparing") : nil, help: appearance.text("draws.overlay.hint")) {
-                FieldRow(label: Text(verbatim: appearance.format("draws.overlay.laid", Format.amount(overlay.scale, digits: 3, locale: Format.locale(of: .main)),
+                FieldRow(label: Text(verbatim: appearance.format("draws.overlay.laid", Format.amount(overlay.scale, digits: Tokens.Count.overlayScaleDigits, locale: Format.locale(of: .main)),
                                                                  Format.amount(overlay.degrees, digits: 1, locale: Format.locale(of: .main))))) {
                     TextButton(label: appearance.text("draws.overlay.align"), size: .compact) { draws.layOverlay { $0.settle() } }
                 }

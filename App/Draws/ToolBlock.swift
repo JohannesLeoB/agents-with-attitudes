@@ -171,7 +171,7 @@ struct ToolBlock: View {
             let ratio = Format.number(Int((PlanEngine.pointsPerMillimetre / desk.surface.scale).rounded()))
             return (appearance.format("draws.zoom.ratio", ratio), appearance.format("draws.sketch.fit", ratio), entries)
         }
-        let share = Format.number(Int((desk.surface.scale / desk.unit * 100).rounded()))
-        return (appearance.format("draws.zoom.share", share), appearance.format(draws.editor == .plan ? "draws.plan.zoom" : "draws.board.zoom", share), entries)
+        let share = Format.percent(desk.surface.scale / desk.unit)
+        return (share, appearance.format(draws.editor == .plan ? "draws.plan.zoom" : "draws.board.zoom", share), entries)
     }
 }

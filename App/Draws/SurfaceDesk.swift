@@ -61,7 +61,7 @@ final class SurfaceDesk {
     func focus(_ box: CGRect) {
         guard size.width > 0 else { return }
         let shown = surface.view(box)
-        let wanted = min(size.width, size.height) / 4
+        let wanted = min(size.width, size.height) * Tokens.Ratio.focusShare
         let largest = max(shown.width, shown.height, 1)
         let next = largest < wanted / 2 ? surface.zoomed(by: wanted / largest, around: middle) : surface
         let point = next.view(CGPoint(x: box.midX, y: box.midY))

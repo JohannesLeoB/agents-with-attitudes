@@ -14222,13 +14222,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern, Ziehen auf freier Fläche verschiebt"
+            "value" : "Ansicht · {1} · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern, Ziehen auf freier Fläche verschiebt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers, drag on empty space moves"
+            "value" : "View · {1} · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers, drag on empty space moves"
           }
         }
       }
@@ -19294,13 +19294,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ansicht · {1} % der Druckgröße · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen"
+            "value" : "Ansicht · {1} der Druckgröße · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "View · {1} % of print size · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
+            "value" : "View · {1} of print size · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
           }
         }
       }
@@ -21645,22 +21645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "≈ 1:{1}"
-          }
-        }
-      }
-    },
-    "draws.zoom.share" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} %"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} %"
           }
         }
       }

@@ -14,8 +14,6 @@ struct MasterPanel: View {
     @State private var size = ""
     @State private var width = ""
 
-    private static let columns = [0, 1, 2, 3, 4]
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             LaneSection(id: "draws.board.master", title: appearance.string("draws.board.master")) {
@@ -23,11 +21,7 @@ struct MasterPanel: View {
             if master.id != draws.boardSetup.cover {
                 row("draws.board.field.heading", $heading) { text in draws.editMaster(master.id) { $0.heading = text } }
                 row("draws.board.field.topic", $topic) { text in draws.editMaster(master.id) { $0.topic = text } }
-                FieldRow(label: appearance.text("draws.board.arrangement"), line: false) {
-                    SegmentedControl(options: Self.columns.map { SegmentOption(id: $0, label: arrangement($0)) },
-                                     selection: Binding(get: { master.columns }, set: { columns in draws.editMaster(master.id) { $0.columns = columns } }))
-                        .fixedSize()
-                }
+                ArrangementRow(choices: draws.boardSetup.gridColumns, columns: master.columns) { columns in draws.editMaster(master.id) { $0.columns = columns } }
             }
             }
             if let id = draws.selection, let field = master.fields.first(where: { $0.id == id }) {
@@ -39,10 +33,6 @@ struct MasterPanel: View {
             heading = now.heading
             topic = now.topic
         }
-    }
-
-    private func arrangement(_ columns: Int) -> Text {
-        columns == 0 ? appearance.text("draws.board.collage") : Text(verbatim: appearance.format("draws.board.grid", String(columns)))
     }
 
     private func fieldBlock(_ field: MasterField) -> some View {

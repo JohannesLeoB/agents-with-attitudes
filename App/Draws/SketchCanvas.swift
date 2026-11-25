@@ -58,7 +58,7 @@ struct SketchCanvas: View {
                 }
                 if shown.contains(EditorLayer.sketchWalls.id) {
                     for corner in SketchCorners.corners(sketch)
-                    where corner.walls.contains(where: { $0 == draws.selection }) || abs(corner.degrees - 90) > 0.5 {
+                    where corner.walls.contains(where: { $0 == draws.selection }) || !corner.isSquare {
                         draw(corner, in: &context, frame: frame)
                     }
                 }
@@ -273,7 +273,7 @@ struct SketchCanvas: View {
             }
             if setup.symbol(mark.symbol)?.mount != .wall {
                 entries.append(.row(MenuItem(id: "mark.turn", label: appearance.text("draws.menu.turn")) {
-                    draws.editMark(mark.id) { $0.angle = ($0.angle + 90).truncatingRemainder(dividingBy: 360) }
+                    draws.editMark(mark.id) { $0.angle = QuarterTurn.after($0.angle) }
                 }))
             }
             entries += [.separator(id: "mark.end"),
@@ -456,7 +456,7 @@ struct SketchCanvas: View {
             let outline = GlyphOutline(icon: IconPath(data: symbol.path)).path(in: CGRect(x: 0, y: 0, width: box, height: box))
             figure.stroke(outline, with: .color(tone),
                           style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.segmentStroke) / unit, lineCap: .round, lineJoin: .round))
-            let turn = mark.angle * .pi / 180 + frame.angle
+            let turn = Angle.degrees(mark.angle).radians + frame.angle
             let lift = (x: (box / 2 - anchor.x) * unit, y: (box / 2 - anchor.y) * unit)
             middle = CGPoint(x: point.x + lift.x * cos(turn) - lift.y * sin(turn), y: point.y + lift.x * sin(turn) + lift.y * cos(turn))
             reach += unit * box / 2
@@ -468,7 +468,7 @@ struct SketchCanvas: View {
         var parts: [String] = []
         if mark.count > 1 { parts.append(appearance.format("draws.sketch.mark.count", Format.number(mark.count))) }
         if let height = mark.height {
-            parts.append(appearance.format("draws.sketch.mark.height", Format.amount(height / 1000, digits: 2, locale: Format.locale(of: .main))))
+            parts.append(appearance.format("draws.sketch.mark.height", Format.amount(Measurement(value: height, unit: UnitLength.millimeters).converted(to: .meters).value, digits: 2, locale: Format.locale(of: .main))))
         }
         if !mark.label.isEmpty { parts.append(mark.label) }
         guard !parts.isEmpty else { return }
@@ -476,14 +476,14 @@ struct SketchCanvas: View {
             .font(Font(Typeface.font(Tokens.TextStyle.caption) as CTFont))
             .foregroundStyle(tone))
         let size = label.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity))
-        let turn = mark.angle * .pi / 180 + frame.angle
+        let turn = Angle.degrees(mark.angle).radians + frame.angle
         let away = symbol?.mount == .wall ? CGPoint(x: sin(turn), y: -cos(turn)) : CGPoint(x: 1, y: 0)
         let gap = reach + abs(away.x) * size.width / 2 + abs(away.y) * size.height / 2
         context.draw(label, at: CGPoint(x: middle.x + away.x * gap, y: middle.y + away.y * gap))
     }
 
     private func draw(_ corner: SketchCorner, in context: inout GraphicsContext, frame: SurfaceFrame) {
-        guard corner.degrees < 179.5 else { return }
+        guard !corner.isStraight else { return }
         let point = frame.view(CGPoint(x: corner.point.x, y: corner.point.y))
         let label = context.resolve(Text(verbatim: appearance.format("draws.sketch.angle", Format.number(Int(corner.degrees.rounded()))))
             .font(Font(Typeface.font(Tokens.TextStyle.caption) as CTFont))

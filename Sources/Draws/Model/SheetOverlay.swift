@@ -25,6 +25,18 @@ public struct SheetOverlay: Equatable, Sendable {
     public var look = Look.tracing
     public var curtain = 0.5
 
+    public static let curtainStops = [0, 0.5, 1.0]
+    public static let alignmentPicks = 4
+    private static let stopTolerance = 0.001
+
+    public static func curtainStop(near share: Double) -> Double {
+        curtainStops.min { abs($0 - share) < abs($1 - share) } ?? share
+    }
+
+    public func curtainStop(forward: Bool) -> Double? {
+        forward ? Self.curtainStops.first { $0 > curtain + Self.stopTolerance } : Self.curtainStops.last { $0 < curtain - Self.stopTolerance }
+    }
+
     public init(older: URL, newer: URL) {
         self.older = older
         self.newer = newer

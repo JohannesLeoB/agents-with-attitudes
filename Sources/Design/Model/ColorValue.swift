@@ -13,6 +13,8 @@ public struct ColorValue: Sendable, Equatable {
 }
 
 extension ColorValue {
+    public var inverted: ColorValue { ColorValue(1 - red, 1 - green, 1 - blue, alpha) }
+
     public static func hex(_ text: String) -> ColorValue {
         let digits = text.hasPrefix("#") ? String(text.dropFirst()) : text
         let value = digits.count == 6 ? UInt32(digits, radix: 16) ?? 0 : 0

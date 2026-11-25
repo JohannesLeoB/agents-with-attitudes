@@ -136,5 +136,5 @@ public struct BoardPiece: Codable, Hashable, Identifiable, Sendable {
         lines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.map { $0.uppercased() }
     }
 
-    public var quarterTurned: Bool { ((turn % 360) + 360) % 360 == 90 || ((turn % 360) + 360) % 360 == 270 }
+    public var quarterTurned: Bool { QuarterTurn.isSideways(turn) }
 }

@@ -43,6 +43,7 @@ struct PriceBlock: View {
     }
 
     private func euros(_ value: Double) -> String {
-        appearance.format("draws.price.value", Format.number(Int((value / 100).rounded() * 100)))
+        let step = draws.setup.priceStep
+        return appearance.format("draws.price.value", Format.number(Int(step > 0 ? (value / step).rounded() * step : value.rounded())))
     }
 }

@@ -194,13 +194,11 @@ struct BoardCanvas: View {
         let gone = sheets.map(\.index).filter { frame.view(Self.box(draws, $0).origin).y < top }
         var spots: [Int: CGPoint] = [:]
         for (place, index) in gone.enumerated() {
-            let step = max(0, place - (gone.count - Self.stackDepth))
+            let step = max(0, place - (gone.count - Tokens.Count.boardStackDepth))
             spots[index] = CGPoint(x: frame.view(Self.box(draws, index).origin).x, y: top + Double(step) * peek)
         }
         return spots
     }
-
-    private static let stackDepth = 3
 
     private func stackedSheet(at point: CGPoint, frame: SurfaceFrame) -> Int? {
         let pinned = stacked(frame)
@@ -393,7 +391,7 @@ struct BoardCanvas: View {
                            _ = MenuPanel.shared.show(entries: materials(piece), anchor: .point(screen), window: NSApp.keyWindow, appearance: appearance)
                        }),
                        .separator(id: "piece.shape"),
-                       .row(MenuItem(id: "piece.turn", label: appearance.text("draws.menu.turn")) { draws.editPiece(piece.id) { $0.turn = ($0.turn + 90) % 360 } }),
+                       .row(MenuItem(id: "piece.turn", label: appearance.text("draws.menu.turn")) { draws.editPiece(piece.id) { $0.turn = QuarterTurn.after($0.turn) } }),
                        .row(MenuItem(id: "piece.mirror", label: appearance.text("draws.board.mirror"), checked: piece.mirrored) {
                            draws.editPiece(piece.id) { $0.mirrored.toggle() }
                        }),

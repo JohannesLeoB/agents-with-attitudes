@@ -46,6 +46,13 @@ public enum Typeface {
         Double((text as NSString).size(withAttributes: [.font: font(size: size, weight: weight)]).width)
     }
 
+    public static func weight(_ value: Int) -> Font.Weight {
+        let steps: [(value: Int, weight: Font.Weight)] = [(Tokens.Weight.light, .light), (Tokens.Weight.regular, .regular),
+                                                          (Tokens.Weight.medium, .medium), (Tokens.Weight.semibold, .semibold),
+                                                          (Tokens.Weight.bold, .bold)]
+        return steps.min { abs($0.value - value) < abs($1.value - value) }?.weight ?? .regular
+    }
+
     private static func value(_ weight: Font.Weight) -> Int {
         switch weight {
         case .light: Tokens.Weight.light

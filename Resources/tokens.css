@@ -262,6 +262,7 @@
     --typography-weight-regular: 400;
     --typography-weight-medium: 500;
     --typography-weight-semibold: 600;
+    --typography-weight-bold: 700;
     --typography-lineHeight-small: 16px;
     --typography-lineHeight-body: 1.35;
     --typography-lineHeight-title: 1.25;
@@ -538,6 +539,8 @@
     --count-listWindowStep: 120;
     --count-orbDots: 3;
     --count-blobReleaseSamples: 6;
+    --count-boardStackDepth: 3;
+    --count-overlayScaleDigits: 3;
     --opacity-ringOnColor: 0.3;
     --opacity-ringOnMark: 0.22;
     --opacity-cardMeta: 0.72;
@@ -638,6 +641,7 @@
     --ratio-tapeFade: 0.4;
     --ratio-arrowShiftStep: 10;
     --ratio-surfaceScale: 0.1;
+    --ratio-focusShare: 0.25;
     --glyph-stack-box: 20;
     --glyph-stack-width: 14;
     --glyph-stack-height: 10;
@@ -656,6 +660,15 @@
     --glyph-sync-arcStart: -90;
     --glyph-sync-sweep: 720;
     --glyph-sync-errorArc: 0.25;
+    --glyph-lid-blinkTurn: 0.5;
+    --glyph-lid-winkShut: 0.44;
+    --glyph-lid-winkOpen: 0.68;
+    --glyph-pulse-peakAt: 0.5;
+    --glyph-searchTape-lensCenter: 7;
+    --glyph-searchTape-lensRadius: 5.5;
+    --glyph-searchTape-handleStart: 11;
+    --glyph-searchTape-handleEnd: 14.5;
+    --glyph-searchTape-handleShare: 0.25;
     --color-ground: #ffffff;
     --color-line: #e8e8e8;
     --color-lineStrong: #d9d9d9;

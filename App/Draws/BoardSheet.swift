@@ -117,7 +117,7 @@ struct BoardSheet: View {
                     .frame(width: turned ? filled.height : filled.width, height: turned ? filled.width : filled.height)
                     .scaleEffect(x: piece.mirrored ? -1 : 1, y: 1)
                     .rotationEffect(.degrees(Double(piece.turn)))
-                    .offset(x: (0.5 - piece.cropX) * (filled.width - frame.width), y: (0.5 - piece.cropY) * (filled.height - frame.height))
+                    .offset(x: (UnitPoint.center.x - piece.cropX) * (filled.width - frame.width), y: (UnitPoint.center.y - piece.cropY) * (filled.height - frame.height))
             } else {
                 Rectangle().fill(SheetDrawing.paper.color(\.sheetWell))
             }
@@ -173,13 +173,7 @@ struct MasterFieldText: View {
 
 enum BoardType {
     static func font(_ face: BoardFont, size: Double) -> Font {
-        let weight: Font.Weight = switch face.weight {
-        case ..<350: .light
-        case ..<450: .regular
-        case ..<550: .medium
-        case ..<650: .semibold
-        default: .bold
-        }
+        let weight = Typeface.weight(face.weight)
         return switch face.family {
         case "system": .system(size: size, weight: weight)
         case "monospaced": .system(size: size, weight: weight, design: .monospaced)

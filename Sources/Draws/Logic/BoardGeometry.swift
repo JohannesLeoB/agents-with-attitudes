@@ -14,7 +14,7 @@ public struct BoardGeometry: Sendable {
     public var page: CGSize { CGSize(width: setup.width, height: setup.height) }
 
     private func gap(_ columns: Int) -> Double {
-        columns >= 4 ? setup.gridGapDense : setup.gridGap
+        columns >= setup.gridDenseFrom ? setup.gridGapDense : setup.gridGap
     }
 
     private func captionRoom() -> Double {

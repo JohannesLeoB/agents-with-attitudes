@@ -50,17 +50,3 @@ enum BoardPictures {
         draws.addPictures(urls, lines: BoardCaption.lines)
     }
 }
-
-enum BoardCaption {
-    static func lines(_ url: URL) -> [String] {
-        [url.deletingLastPathComponent().lastPathComponent, title(url.lastPathComponent)]
-    }
-
-    static func title(_ name: String) -> String {
-        var words = (name as NSString).deletingPathExtension
-            .replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "-", with: " ")
-            .split(separator: " ").map(String.init)
-        while let last = words.last, last.count >= 4, last.allSatisfy(\.isNumber) { words.removeLast() }
-        return words.joined(separator: " ")
-    }
-}
