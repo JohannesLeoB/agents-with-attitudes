@@ -43810,13 +43810,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Artikel hinzufügen"
+            "value" : "Artikel hinzufügen …"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add item"
+            "value" : "Add item …"
           }
         }
       }
@@ -43885,6 +43885,38 @@
         }
       }
     },
+    "stash.basket.layout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darstellung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout"
+          }
+        }
+      }
+    },
+    "stash.basket.list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
     "stash.basket.menu" : {
       "localizations" : {
         "de" : {
@@ -43945,6 +43977,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basket {1}"
+          }
+        }
+      }
+    },
+    "stash.basket.offer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgabe und Ziele"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receipt and targets"
           }
         }
       }
@@ -44025,6 +44073,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} in basket · {2} in stock"
+          }
+        }
+      }
+    },
+    "stash.basket.tiles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kacheln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiles"
+          }
+        }
+      }
+    },
+    "stash.basket.view" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
           }
         }
       }

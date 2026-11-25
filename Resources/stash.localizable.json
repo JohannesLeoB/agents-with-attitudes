@@ -188,8 +188,8 @@
    "en": "Remove attachment"
   },
   "stash.basket.add": {
-   "de": "Artikel hinzufügen",
-   "en": "Add item"
+   "de": "Artikel hinzufügen …",
+   "en": "Add item …"
   },
   "stash.basket.addTitle": {
    "de": "Artikel in „{1}“",
@@ -206,6 +206,26 @@
   "stash.basket.empty": {
    "de": "Der Korb ist leer",
    "en": "The basket is empty"
+  },
+  "stash.basket.layout": {
+   "de": "Darstellung",
+   "en": "Layout"
+  },
+  "stash.basket.list": {
+   "de": "Liste",
+   "en": "List"
+  },
+  "stash.basket.offer": {
+   "de": "Ausgabe und Ziele",
+   "en": "Receipt and targets"
+  },
+  "stash.basket.tiles": {
+   "de": "Kacheln",
+   "en": "Tiles"
+  },
+  "stash.basket.view": {
+   "de": "Ansicht",
+   "en": "View"
   },
   "stash.basket.menu": {
    "de": "Korb",

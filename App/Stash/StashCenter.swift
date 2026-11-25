@@ -32,7 +32,7 @@ struct StashCenter: View {
                 MiddleLane(allItems: items, filter: filter, relations: relations)
             case .basket(let uid):
                 if let basket = baskets.first(where: { $0.uid == uid }) {
-                    BasketView(basket: basket, lines: basketLines, items: items, checkouts: checkouts)
+                    BasketView(basket: basket, lines: basketLines, items: items)
                 } else {
                     Color.clear
                 }

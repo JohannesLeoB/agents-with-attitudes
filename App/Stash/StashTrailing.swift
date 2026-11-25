@@ -12,6 +12,7 @@ struct StashTrailing: View {
     @Query(sort: \Basket.created) private var baskets: [Basket]
     @Query private var checkouts: [Checkout]
     @Query private var checkoutLines: [CheckoutLine]
+    @Query private var basketLines: [BasketLine]
 
     private var stack: [Item] { app.open.compactMap { position in items.first { $0.position == position } } }
 
@@ -34,6 +35,11 @@ struct StashTrailing: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if case .basket(let uid) = app.workspace, let basket = baskets.first(where: { $0.uid == uid }) {
+                BasketFoot(basket: basket, lines: basketLines, items: items, checkouts: checkouts)
+            }
+        }
     }
 
     private var overview: some View {
