@@ -75,6 +75,35 @@ public struct TableClient: Sendable {
         return found
     }
 
+    /// The base as it comes, one file per table with its records as the API returns them.
+    /// Without named tables it reads the schema first and copies every table; a key without schema access names its tables.
+    public func copy(space: String, tables named: [String] = [], into folder: URL) async throws -> [String: Int] {
+        var tables = named.map { (id: $0, name: $0) }
+        if named.isEmpty {
+            let schema = try await send(URL(string: "\(Self.endpoint)/meta/bases/\(space)/tables"), base: space, meta: true)
+            try Self.write(schema, to: folder.appendingPathComponent("schema.json"))
+            tables = try decode(SchemaPage.self, from: schema).tables.map { (id: $0.id, name: $0.name) }
+        }
+        var counts: [String: Int] = [:]
+        for table in tables {
+            var records: [Any] = []
+            var offset: String?
+            repeat {
+                var components = URLComponents(string: "\(Self.endpoint)/\(space)/\(table.id)")
+                components?.queryItems = [URLQueryItem(name: "pageSize", value: String(Self.pageSize))]
+                    + (offset.map { [URLQueryItem(name: "offset", value: $0)] } ?? [])
+                let page = try JSONSerialization.jsonObject(with: try await send(components?.url, base: space, meta: false)) as? [String: Any]
+                records += page?["records"] as? [Any] ?? []
+                offset = page?["offset"] as? String
+            } while offset != nil
+            let body: [String: Any] = ["id": table.id, "table": table.name, "records": records]
+            try Self.write(try JSONSerialization.data(withJSONObject: body, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
+                           to: folder.appendingPathComponent(table.id + ".json"))
+            counts[table.name] = records.count
+        }
+        return counts
+    }
+
     public func names(space: String, table: String, primaryField: String) async throws -> [String: String] {
         let rows = try await rows(space: space, table: table, fieldIDs: [primaryField])
         var names: [String: String] = [:]

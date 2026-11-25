@@ -14,6 +14,7 @@ struct AlfaApp: App {
     init() {
         PartsSheet.runIfAsked()
         Acceptance.runIfAsked()
+        AirtableCopy.runIfAsked()
         let moved = ContainerMoveStore.run()
         if !moved.failed.isEmpty { Log.failure("ContainerMoveFailed", detail: moved.failed.joined(separator: ", ")) }
         EarthFolderStore.prepare(EarthFolderStore.folder())
