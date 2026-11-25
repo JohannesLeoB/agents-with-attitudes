@@ -47,6 +47,6 @@ enum BoardPictures {
     static func choose(_ draws: DrawsState) {
         let urls = FilePick.files([.image], multiple: true, from: draws.projectFolder ?? draws.templatesFolder())
         guard urls.isEmpty == false else { return }
-        draws.addPictures(urls, lines: BoardCaption.lines)
+        draws.addPictures(urls)
     }
 }

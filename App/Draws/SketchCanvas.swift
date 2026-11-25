@@ -56,12 +56,6 @@ struct SketchCanvas: View {
                 for stroke in sketch.strokes where shown.contains(stroke.layer) {
                     draw(stroke, selected: stroke.id == draws.selection, in: &context, frame: frame)
                 }
-                if shown.contains(EditorLayer.sketchWalls.id) {
-                    for corner in SketchCorners.corners(sketch)
-                    where corner.walls.contains(where: { $0 == draws.selection }) || !corner.isSquare {
-                        draw(corner, in: &context, frame: frame)
-                    }
-                }
                 for mark in sketch.marks where shown.contains(mark.layer) {
                     draw(mark, selected: mark.id == draws.selection, in: &context, frame: frame)
                 }
@@ -480,18 +474,6 @@ struct SketchCanvas: View {
         let away = symbol?.mount == .wall ? CGPoint(x: sin(turn), y: -cos(turn)) : CGPoint(x: 1, y: 0)
         let gap = reach + abs(away.x) * size.width / 2 + abs(away.y) * size.height / 2
         context.draw(label, at: CGPoint(x: middle.x + away.x * gap, y: middle.y + away.y * gap))
-    }
-
-    private func draw(_ corner: SketchCorner, in context: inout GraphicsContext, frame: SurfaceFrame) {
-        guard !corner.isStraight else { return }
-        let point = frame.view(CGPoint(x: corner.point.x, y: corner.point.y))
-        let label = context.resolve(Text(verbatim: appearance.format("draws.sketch.angle", Format.number(Int(corner.degrees.rounded()))))
-            .font(Font(Typeface.font(Tokens.TextStyle.caption) as CTFont))
-            .foregroundStyle(appearance.color(\.inkTertiary)))
-        let size = label.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity))
-        let reach = CGFloat(Tokens.Spacing.step16) + max(size.width, size.height) / 2
-        let toward = frame.turn(CGPoint(x: corner.bisector.x, y: corner.bisector.y))
-        context.draw(label, at: CGPoint(x: point.x + toward.x * reach, y: point.y + toward.y * reach))
     }
 
     private func penWidth(_ frame: SurfaceFrame) -> Double {

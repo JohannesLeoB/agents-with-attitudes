@@ -20,7 +20,7 @@ struct BoardPanel: View {
 
     private func pageBlock(_ page: BoardPage) -> some View {
         LaneSection(id: "draws.board.page", title: appearance.format("draws.board.page", String(draws.pageNumber(page.id)))) {
-            ArrangementRow(choices: draws.boardSetup.gridColumns, columns: page.columns) { columns in draws.editPage(page.id) { $0.columns = columns } }
+            ArrangementRow(columns: page.columns) { columns in draws.editPage(page.id) { $0.columns = columns } }
         }
     }
 

@@ -13465,6 +13465,22 @@
         }
       }
     },
+    "draws.board.columns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columns"
+          }
+        }
+      }
+    },
     "draws.board.cover" : {
       "localizations" : {
         "de" : {
@@ -13701,22 +13717,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Height follows picture"
-          }
-        }
-      }
-    },
-    "draws.board.grid" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1}"
           }
         }
       }
@@ -14117,6 +14117,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Double-click the picture to write its caption, ⌥ and drag moves the crop"
+          }
+        }
+      }
+    },
+    "draws.board.raster" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grid"
           }
         }
       }
@@ -14614,13 +14630,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgeben"
+            "value" : "Checkout"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Output"
+            "value" : "Checkout"
           }
         }
       }
@@ -14630,13 +14646,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgeben …"
+            "value" : "Checkout …"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send out …"
+            "value" : "Checkout …"
           }
         }
       }
@@ -14646,13 +14662,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgegeben"
+            "value" : "Checkout erledigt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sent out"
+            "value" : "Checked out"
           }
         }
       }

@@ -21,7 +21,6 @@
   "prefixes": {"e": "finish"},
   "fronts": {"Schub": "drawer", "Schubkasten": "drawer", "Auszug": "drawer", "Tür": "door", "Klappe": "door", "Paar": "door", "offen": "open", "Gerät": "appliance", "Blende": "drawer"}},
  "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
- "priceStep": 100,
  "sheet": {
   "name": "A3 quer mit Spalte",
   "format": "A3 quer",
@@ -911,7 +910,7 @@
    {"id": "sill", "name": "Brüstungshöhe", "group": "Höhen", "layer": "total", "mount": "wall", "path": "M8 16V10M3 10H13M5 5H11L8 10Z"}
   ]},
  "board": {"width": 842, "height": 595, "captionSize": 6.8, "captionLine": 9.5, "captionGap": 6, "captionMinWidth": 140, "gridGap": 48,
-  "gridGapDense": 14, "gridColumns": [0, 1, 2, 3, 4], "gridDenseFrom": 4, "gridShare": 0.62, "gridRise": 0.42, "snapSteps": 40, "pieceWidth": 0.3, "lines": 3, "cover": "cover",
+  "gridGapDense": 14, "gridDenseFrom": 4, "gridShare": 0.62, "gridRise": 0.42, "snapSteps": 40, "pieceWidth": 0.3, "lines": 3, "cover": "cover",
   "fonts": {"title": {"family": "system", "weight": 500}, "mark": {"family": "monospaced", "weight": 400}, "sign": {"family": "monospaced", "weight": 700}, "caption": {"family": "monospaced", "weight": 400}}, "fileName": "<JJMMTT>_<Firma>_Moodboard_<Raum>_<Kunde>.pdf",
   "masters": [
    {"id": "cover", "name": "Deckblatt", "fields": [{"id": "title", "text": "{room}\n{client}", "x": 14, "y": 14, "width": 560, "role": "title", "size": 24}, {"id": "date", "text": "{date}", "x": 14, "y": 14, "width": 814, "align": "trailing", "role": "mark", "size": 7}, {"id": "sign", "text": "{company}", "x": 14, "y": 528, "width": 814, "align": "trailing", "role": "sign", "size": 44, "upper": true}]},

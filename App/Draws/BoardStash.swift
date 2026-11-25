@@ -50,8 +50,7 @@ struct BoardStash: View {
 
     private func add() {
         let picked = chosen.compactMap { id in found.first { $0.id == id } }
-        let lines = Dictionary(uniqueKeysWithValues: picked.map { ($0.url, [$0.place.components(separatedBy: "/").last ?? "", BoardCaption.title($0.name)]) })
-        draws.addPictures(picked.map(\.url)) { lines[$0] ?? [] }
+        draws.addPictures(picked.map(\.url))
         close()
     }
 }

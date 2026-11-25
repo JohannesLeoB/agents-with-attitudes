@@ -650,8 +650,8 @@
    "en": "Stage"
   },
   "draws.compile": {
-   "de": "Ausgeben",
-   "en": "Output"
+   "de": "Checkout",
+   "en": "Checkout"
   },
   "draws.compile.pdf": {
    "de": "Plansatz als PDF",
@@ -1821,10 +1821,6 @@
    "de": "Collage",
    "en": "Collage"
   },
-  "draws.board.grid": {
-   "de": "{1}",
-   "en": "{1}"
-  },
   "draws.board.picture": {
    "de": "Bild",
    "en": "Picture"
@@ -1960,12 +1956,12 @@
    "en": "Size"
   },
   "draws.compile.done": {
-   "de": "Ausgegeben",
-   "en": "Sent out"
+   "de": "Checkout erledigt",
+   "en": "Checked out"
   },
   "draws.compile.choose": {
-   "de": "Ausgeben …",
-   "en": "Send out …"
+   "de": "Checkout …",
+   "en": "Checkout …"
   },
   "draws.project": {
    "de": "Projekt",
@@ -2082,6 +2078,14 @@
   "draws.plan.noRole.fix": {
    "de": "Ordnerschema öffnen",
    "en": "Open folder scheme"
+  },
+  "draws.board.raster": {
+   "de": "Raster",
+   "en": "Grid"
+  },
+  "draws.board.columns": {
+   "de": "Spalten",
+   "en": "Columns"
   }
  }
 }

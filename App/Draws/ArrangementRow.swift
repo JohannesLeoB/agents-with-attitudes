@@ -4,18 +4,22 @@ import SwiftUI
 
 struct ArrangementRow: View {
     @Environment(\.appearance) private var appearance
-    let choices: [Int]
     let columns: Int
     let pick: (Int) -> Void
 
+    private enum Kind: Hashable { case collage, grid }
+
     var body: some View {
         FieldRow(label: appearance.text("draws.board.arrangement"), line: false) {
-            SegmentedControl(options: choices.map { SegmentOption(id: $0, label: label($0)) }, selection: Binding(get: { columns }, set: pick))
-                .fixedSize()
+            HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+                SegmentedControl(options: [SegmentOption(id: Kind.collage, label: appearance.text("draws.board.collage")),
+                                           SegmentOption(id: Kind.grid, label: appearance.text("draws.board.raster"))],
+                                 selection: Binding(get: { columns == 0 ? .collage : .grid }, set: { pick($0 == .collage ? 0 : max(columns, 1)) }))
+                    .fixedSize()
+                if columns > 0 {
+                    CountStepper(value: Binding(get: { columns }, set: pick), in: 1...Int.max, label: appearance.text("draws.board.columns"))
+                }
+            }
         }
-    }
-
-    private func label(_ columns: Int) -> Text {
-        columns == 0 ? appearance.text("draws.board.collage") : Text(verbatim: appearance.format("draws.board.grid", String(columns)))
     }
 }

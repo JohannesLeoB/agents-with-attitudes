@@ -21,7 +21,7 @@ struct MasterPanel: View {
             if master.id != draws.boardSetup.cover {
                 row("draws.board.field.heading", $heading) { text in draws.editMaster(master.id) { $0.heading = text } }
                 row("draws.board.field.topic", $topic) { text in draws.editMaster(master.id) { $0.topic = text } }
-                ArrangementRow(choices: draws.boardSetup.gridColumns, columns: master.columns) { columns in draws.editMaster(master.id) { $0.columns = columns } }
+                ArrangementRow(columns: master.columns) { columns in draws.editMaster(master.id) { $0.columns = columns } }
             }
             }
             if let id = draws.selection, let field = master.fields.first(where: { $0.id == id }) {

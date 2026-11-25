@@ -9,7 +9,6 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
     public var captionMinWidth: Double = 140
     public var gridGap: Double = 48
     public var gridGapDense: Double = 14
-    public var gridColumns: [Int] = [0, 1, 2, 3, 4]
     public var gridDenseFrom: Int = 4
     public var gridShare: Double = 0.62
     public var gridRise: Double = 0.42
@@ -24,7 +23,7 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case width, height, captionSize, captionLine, captionGap, captionMinWidth, gridGap, gridGapDense, gridColumns, gridDenseFrom, gridShare, gridRise, snapSteps, pieceWidth,
+        case width, height, captionSize, captionLine, captionGap, captionMinWidth, gridGap, gridGapDense, gridDenseFrom, gridShare, gridRise, snapSteps, pieceWidth,
              lines, cover, fileName, masters, fonts
     }
 
@@ -40,7 +39,6 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
         captionMinWidth = try number(.captionMinWidth, base.captionMinWidth)
         gridGap = try number(.gridGap, base.gridGap)
         gridGapDense = try number(.gridGapDense, base.gridGapDense)
-        gridColumns = try values.decodeIfPresent([Int].self, forKey: .gridColumns) ?? base.gridColumns
         gridDenseFrom = try values.decodeIfPresent(Int.self, forKey: .gridDenseFrom) ?? base.gridDenseFrom
         gridShare = try number(.gridShare, base.gridShare)
         gridRise = try number(.gridRise, base.gridRise)
