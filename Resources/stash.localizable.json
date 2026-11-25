@@ -2912,6 +2912,16 @@
   "stash.item.lane": {
    "de": "Artikel",
    "en": "Article"
+  },
+  "stash.folder.filledIn": {
+   "de": {
+    "one": "Im Ordner fehlte %lld Datum oder Kennung; ergänzt mit heute oder einer neuen Kennung.",
+    "other": "Im Ordner fehlten %lld Daten oder Kennungen; ergänzt mit heute oder neuen Kennungen."
+   },
+   "en": {
+    "one": "%lld date or key was missing in the folder; filled in with today or a new key.",
+    "other": "%lld dates or keys were missing in the folder; filled in with today or new keys."
+   }
   }
  }
 }

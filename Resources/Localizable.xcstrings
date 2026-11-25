@@ -47253,6 +47253,46 @@
         }
       }
     },
+    "stash.folder.filledIn" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Im Ordner fehlte %lld Datum oder Kennung; ergänzt mit heute oder einer neuen Kennung."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Im Ordner fehlten %lld Daten oder Kennungen; ergänzt mit heute oder neuen Kennungen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld date or key was missing in the folder; filled in with today or a new key."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dates or keys were missing in the folder; filled in with today or new keys."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "stash.folder.pulled" : {
       "localizations" : {
         "de" : {

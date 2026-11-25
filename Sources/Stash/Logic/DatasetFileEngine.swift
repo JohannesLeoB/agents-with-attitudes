@@ -1,4 +1,5 @@
 import Core
+import CryptoKit
 import Foundation
 import SwiftData
 
@@ -229,7 +230,7 @@ public enum DatasetFileEngine {
             for model in (try? context.fetch(FetchDescriptor<T>())) ?? [] { context.delete(model) }
         }
         func int(_ row: [String: String], _ key: String) -> Int { Int(row[key] ?? "") ?? 0 }
-        func uid(_ row: [String: String], _ key: String) -> UUID { UUID(uuidString: row[key] ?? "") ?? UUID() }
+        func uid(_ row: [String: String], _ key: String) -> UUID { stableUID(row[key] ?? "") }
         func date(_ row: [String: String], _ key: String) -> Date { (try? clock.parse(row[key] ?? "")) ?? Date() }
         func optionalDate(_ row: [String: String], _ key: String) -> Date? { try? clock.parse(row[key] ?? "") }
         func bool(_ row: [String: String], _ key: String) -> Bool { row[key] == flag(true) }
@@ -309,6 +310,37 @@ public enum DatasetFileEngine {
                 context.insert(line)
             }
         }
+    }
+
+    /// The row's key as a UUID: as written when it is one, else derived from its text so rows that point at it keep pointing at it.
+    /// Only an empty key gets a new one.
+    static func stableUID(_ text: String) -> UUID {
+        if let uid = UUID(uuidString: text) { return uid }
+        guard !text.isEmpty else { return UUID() }
+        var bytes = Array(SHA256.hash(data: Data(text.utf8)).prefix(16))
+        bytes[6] = (bytes[6] & 0x0F) | 0x50
+        bytes[8] = (bytes[8] & 0x3F) | 0x80
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+                           bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
+    }
+
+    /// Fields the stores need that a file may leave out: a missing date becomes today, a missing key a new one.
+    static let filledIn: [DatasetTable: (dates: [String], keys: [String])] = [
+        .stock: (["date"], []), .attachments: (["added"], []), .baskets: (["created"], ["uid"]), .basketLines: ([], ["basket"]),
+        .checkouts: (["date"], ["uid"]), .checkoutLines: ([], ["checkout"]), .projects: (["created"], ["uid"]), .projectLines: ([], ["project"]),
+    ]
+
+    /// How many values of the file the import has to fill in, so the user hears of it instead of finding today's date in old rows.
+    public static func fillIns(_ file: DatasetFile) -> Int {
+        guard !file.isLoose else { return 0 }
+        var count = 0
+        for (table, fields) in filledIn {
+            for row in file.rows(of: table) {
+                count += fields.dates.filter { (try? clock.parse(row[$0] ?? "")) == nil }.count
+                count += fields.keys.filter { (row[$0] ?? "").isEmpty }.count
+            }
+        }
+        return count
     }
 
     private static func day(_ date: Date) -> String { clock.format(date.addingTimeInterval(halfMillisecond)) }

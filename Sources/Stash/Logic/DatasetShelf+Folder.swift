@@ -118,6 +118,8 @@ extension DatasetShelf {
             stamp(id, folder: folder, rows: file.rows(of: .items).count, fingerprint: kept > 0 ? nil : fingerprint)
             record(id, .pull, start: start, read: file.rows, written: changed)
             if changed > 0 { host.app.notify(Phrase("stash.folder.pulled", count: changed)) }
+            let filled = DatasetFileEngine.fillIns(file)
+            if filled > 0 { host.app.notify(Phrase("stash.folder.filledIn", count: filled)) }
         } catch {
             fail(id, .pull, error, start: start)
         }
