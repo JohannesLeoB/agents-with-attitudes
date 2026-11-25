@@ -34621,6 +34621,22 @@
         }
       }
     },
+    "settings.detail.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Eintrag in der Mitte wählen, dann öffnet er sich hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an entry in the middle and it opens here."
+          }
+        }
+      }
+    },
     "settings.disconnect.ask" : {
       "localizations" : {
         "de" : {

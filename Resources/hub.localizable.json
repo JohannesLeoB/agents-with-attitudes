@@ -1784,6 +1784,10 @@
   "settings.drawsTemplates.count": {
    "de": "{1} Dateien",
    "en": "{1} files"
+  },
+  "settings.detail.none": {
+   "de": "Einen Eintrag in der Mitte wählen, dann öffnet er sich hier.",
+   "en": "Choose an entry in the middle and it opens here."
   }
  }
 }

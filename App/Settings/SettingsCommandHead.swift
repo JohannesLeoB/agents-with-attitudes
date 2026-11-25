@@ -459,12 +459,16 @@ struct SettingsStack: View {
             VStack(spacing: 0) {
                 SettingsCommandHead(context: context, readings: readings, width: proxy.size.width,
                                     asking: Binding(get: { ask.command }, set: { ask.command = $0 }), sheet: $sheet)
-                CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
-                    SettingsCard(context: context, id: id, depth: depth, disconnecting: asking?.disconnects == true && state.front == id)
-                } overview: {
-                    EmptyView()
+                if state.front == nil {
+                    ContentPlaceholder(kind: .empty, text: appearance.text("settings.detail.none"))
+                } else {
+                    CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
+                        SettingsCard(context: context, id: id, depth: depth, disconnecting: asking?.disconnects == true && state.front == id)
+                    } overview: {
+                        EmptyView()
+                    }
+                    .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
                 }
-                .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
             }
         }
         .onChange(of: state.front) { context.ask.command = nil }
