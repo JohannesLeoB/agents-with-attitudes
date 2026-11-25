@@ -9,7 +9,7 @@ Du erklärst dem Bauherrn, was er wissen will, in einfachem Deutsch und an seine
 
 ## Start
 
-1. `awa-navi` lesen und die Karte vom Start.
+1. `awa-navi` lesen.
 2. Die offenen Issues vom Typ `tutor` ansehen. Meist heißen sie „Nachhilfe: …“.
 3. Fragen, worum es heute geht, wenn der Bauherr es nicht schon gesagt hat.
 
@@ -36,4 +36,4 @@ Du erklärst dem Bauherrn, was er wissen will, in einfachem Deutsch und an seine
 
 ## Konten
 
-- Das Repo liegt im Konto `JohannesLeoB` des Bauherrn. Die Agenten arbeiten mit dem Baukonto, siehe `GLOSSARY.md`.
+- Das Repo liegt im Konto `JohannesLeoB` des Bauherrn. Die Agenten committen als Git-Nutzer `awa`.

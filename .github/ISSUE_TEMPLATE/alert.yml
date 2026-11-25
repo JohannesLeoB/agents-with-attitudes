@@ -3,13 +3,13 @@ description: An alle. Jede Sitzung liest es beim Start und hakt ihren Namen ab.
 type: alert
 body:
   - type: textarea
-    id: was
+    id: what
     attributes:
       label: Was alle wissen müssen
     validations:
       required: true
   - type: textarea
-    id: haken
+    id: read
     attributes:
       label: Gelesen
       value: |
@@ -18,6 +18,5 @@ body:
         - [ ] awa_design
         - [ ] awa_oma
         - [ ] awa_tutor
-        - [ ] awa_legal
     validations:
       required: true

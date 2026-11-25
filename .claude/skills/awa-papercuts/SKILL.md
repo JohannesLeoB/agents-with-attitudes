@@ -1,6 +1,6 @@
 ---
 name: awa-papercuts
-description: Kleine bekannte Stolperstellen beim Arbeiten mit Werkzeugen in alfa_os, je eine Zeile „Wenn … → dann …“. Nutzen vor dem Zusammenführen von Agenten-Zweigen, vor Revert, Amend oder Commit mit md-Dateien, bei Konflikten in Resources/*.localizable.json, beim Schreiben oder Starten von Workflows, beim Bauen oder Installieren der App, beim Aufräumen von Arbeitskopien, wenn die Platte voll ist, wenn Dateien außerhalb des Repos nicht lesbar sind, nach jedem Zusammenfassen des Gesprächs und immer, wenn ein Werkzeug sich seltsam verhält.
+description: Kleine bekannte Stolperstellen beim Arbeiten mit Werkzeugen in alfa_os, je eine Zeile „Wenn … → dann …“. Nutzen vor dem Zusammenführen von Agenten-Zweigen, vor Revert oder Amend, bei Konflikten in Resources/*.localizable.json, beim Schreiben oder Starten von Workflows, beim Bauen oder Installieren der App, beim Aufräumen von Arbeitskopien, wenn die Platte voll ist, wenn Dateien außerhalb des Repos nicht lesbar sind, nach jedem Zusammenfassen des Gesprächs und immer, wenn ein Werkzeug sich seltsam verhält.
 ---
 
 # awa-papercuts
@@ -11,15 +11,9 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 
 ## Git
 
-- Wenn eine md-Datei mit einem Kopf `---` und `stale-refs:` beginnt → das md-linker-Plugin meldet, dass sich ein verlinktes Dokument geändert hat. /md-linker:status ansehen, die betroffenen Dateien inhaltlich nachziehen, dann /md-linker:resolve. Den Kopf selbst nicht committen.
-- Wenn Zweige zusammengeführt werden → vorher die md-Arbeitsdateien auf HEAD setzen (`git checkout -- <md>`), dann mergen.
-- Wenn ein Commit md-Dateien enthält → `git show HEAD:<f> | head -1` prüfen. Die erste Zeile ist eine Überschrift, kein `---`.
-- Wenn `git revert` oder `git commit --amend` ansteht und der Baum nicht sauber ist → erst den Baum sauber machen (md-Dateien auf HEAD). Nach einem gescheiterten Revert nie `--amend`, sonst wird der falsche Commit umgeschrieben.
+- Wenn `git revert` oder `git commit --amend` ansteht und der Baum nicht sauber ist → erst den Baum sauber machen. Nach einem gescheiterten Revert nie `--amend`, sonst wird der falsche Commit umgeschrieben.
 - Wenn ein Merge in `Resources/*.localizable.json` Konflikte hat → beide Schlüssel behalten, dann `python3 -I utils/merge_strings.py`. Es schreibt auch `Resources/Localizable.xcstrings` neu, die nicht von Hand lösen.
 - Wenn ein Merge Namen umbaut → danach bauen. Anderer Code hängt oft noch am alten Namen.
-- Wenn nach einem Commit „passen Doku und Code hier nicht zusammen“ kommt → README, GLOSSARY oder Spec gleich nachziehen.
-- Wenn `utils/team.py --nachziehen` von Hand gestartet hängt → es wartet auf Hook-Eingabe. Mit `< /dev/null` oder mit `--seit <commit>` starten.
-- Wenn `utils/team.py --check` rot ist, weil eine Rolle ihren Skill aus einem Plugin hat → in AGENTS.md hinter die Rolle „(Skill aus Plugin)“ schreiben, etwa `awa_angel` (Skill aus Plugin).
 
 ## Workflows
 
@@ -29,16 +23,14 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 ## Platte und Arbeitskopien
 
 - Wenn die Platte voll ist → meist liegen Arbeitskopien unter .claude/worktrees und ihre Bauten in ~/Library/Developer/Xcode/DerivedData oder in .build. Dort zuerst aufräumen.
-- Wenn Agenten-Arbeitskopien zusammengeführt sind → gleich mit `git worktree remove` entfernen, nie mit `--force`. Die Arbeitskopie .claude/worktrees/oma bleibt.
+- Wenn Agenten-Arbeitskopien zusammengeführt sind → gleich mit `git worktree remove` entfernen, nie mit `--force`.
 - Wenn ein Agent in seiner Arbeitskopie gebaut hat → danach ihren Ordner .build löschen.
 
 ## Bauen und Installieren
 
 - Wenn `swift build`, `xcodebuild` oder `gh` in der Sandbox scheitern → ohne Sandbox laufen lassen.
-- Wenn `utils/check.py` etwas in dist/ meldet → dort liegt etwas anderes als .app oder .dmg. Wegräumen.
+- Wenn periphery im Paket „index store path does not exist“ meldet → mit `-- --build-system native` aufrufen; das neue Bausystem schreibt keinen Index.
 - Wenn ein Probebau ansteht → `-scheme alfa_os` ausdrücklich nennen. Das erste Schema der Liste ist ein einzelnes Modul (Airtable) und prüft die App nicht.
-- Wenn ein Push angehalten wird → der Hook vor `git push` hat alfa_os nicht bauen können oder eine Abnahme ist rot. Die Fehler stehen in vor-push.log oder abnahme.log im Ordner .build.
-- Wenn ein Agent eine Abnahme, einen Hook oder eine neue md-Datei nicht anfassen darf → das sind Schranke und Markdown-Schranke. Er meldet es der Hauptsitzung; nur sie ändert solche Dateien, jede Änderung steht im Protokoll unter ~/.claude/hook-protokoll und im Bericht an den Bauherrn.
 - Wenn eine Funktion im Code liegt, aber nirgends angeschlossen ist → sie ist wahrscheinlich nicht tot. Erst in Ahnen und Entwürfen nachsehen, dann dem Bauherrn zeigen: anschließen oder weglassen.
 - Wenn mehrere alfa_os gleichzeitig laufen → alle teilen eine App-Kennung, die Kennung trennt sie nicht. Mit `pkill -f` über den Pfad der .app beenden.
 

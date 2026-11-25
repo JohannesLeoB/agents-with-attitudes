@@ -4,20 +4,20 @@ type: tutor
 labels: ["nachhilfe"]
 body:
   - type: input
-    id: ziel
+    id: goal
     attributes:
       label: Ziel
       description: Was der Bauherr danach versteht oder selbst kann.
     validations:
       required: true
   - type: textarea
-    id: erklaeren
+    id: explain
     attributes:
       label: Was erklärt werden soll
     validations:
       required: true
   - type: textarea
-    id: fertig
+    id: done
     attributes:
       label: Fertig, wenn
     validations:

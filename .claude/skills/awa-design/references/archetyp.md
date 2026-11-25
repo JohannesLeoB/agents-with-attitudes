@@ -2,7 +2,7 @@
 
 Stash ist mehr als ein Lager: quasi ein allgemeiner Typus. So kann die App angeschlossene Tabellen zeigen, etwa Lager, Katalog, Kontakte, Belege, Mediathek, Aufgaben.
 
-Die Wörter (Datensatz, Eintrag, Spalte, Gruppe, Pack, Schaltkasten) und ihre Namen im Code stehen in `GLOSSARY.md`.
+Die Wörter (Datensatz, Eintrag, Spalte, Gruppe, Pack, Schaltkasten) heißen im Code so, wie der Bauteilbogen sie zeigt.
 
 ## Rollen statt Spalten
 

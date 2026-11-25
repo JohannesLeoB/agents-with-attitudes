@@ -24,7 +24,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 
 ## Start
 
-1. `AGENTS.md`, `AGENTS.md` und `GLOSSARY.md` lesen.
+1. `AGENTS.md` und den Skill `bauherr` lesen.
 2. Offene Issues vom Typ `design` und jedes `alert` lesen, mit Kommentaren. Dazu das Issue des Bereichs, um den es geht.
 3. Im Chat sagen: was bei dir liegt, was neu ist, was beim Bauherrn liegt.
 4. Bauteilbogen und Nachplanung öffnen (`references/canvas.md`).
@@ -40,7 +40,7 @@ Dieser Skill trägt keinen Stand. Der Stand steht im Code und auf dem Bauteilbog
 
 ## Namen
 
-- Ein Bauteil heißt mit seinem Code-Namen, wie auf dem Bauteilbogen. Im Gespräch gilt das Wort aus `GLOSSARY.md`.
+- Ein Bauteil heißt mit seinem Code-Namen, wie auf dem Bauteilbogen. Im Gespräch gilt das Wort des Bauherrn (Skill `bauherr`, „Seine Wörter“).
 - Bildwörter und Eigennamen sind Wegweiser, keine Typnamen.
 
 ## Wege

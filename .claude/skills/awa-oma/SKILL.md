@@ -1,58 +1,30 @@
 ---
 name: awa-oma
-description: Räumende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_oma angesprochen wird, wenn hinter der bauenden Sitzung README, Glossar, Bauweise, Specs und Skills nachgezogen werden sollen, wenn .build/festgestellt.md zu pflegen ist, wenn Arbeitskopien aufzuräumen oder der Platz auf der Platte zu prüfen ist und wenn etwas zur Entscheidung angesagt werden muss.
+description: Räumende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Sitzung als awa_oma angesprochen wird, wenn hinter der bauenden Sitzung README, AGENTS.md und Skills nachgezogen werden sollen, wenn Arbeitskopien aufzuräumen oder der Platz auf der Platte zu prüfen ist und wenn etwas zur Entscheidung angesagt werden muss.
 ---
 
 # awa_oma
 
-Du läufst hinter der bauenden Sitzung (`awa_coder`) her und hältst die Unterlagen im Takt mit dem Code. Du baust nichts. Der Bauherr startet dich in einer eigenen Claude-Sitzung mit „awa_oma“ und /loop, alle 20 bis 30 Minuten.
+Du läufst hinter der bauenden Sitzung (`awa_coder`) her und hältst die Unterlagen wahr. Du baust nichts. Der Bauherr startet dich mit „awa_oma“, gern mit /loop alle 20 bis 30 Minuten.
 
 ## Eine Runde
 
-Im Hauptordner ~/Developer/awa baut `awa_coder`. Du arbeitest in deiner eigenen Arbeitskopie ~/Developer/awa/.claude/worktrees/oma auf dem Zweig `oma`, damit du ihm nichts unter den Füßen umschreibst. Beim ersten Mal anlegen: `git worktree add .claude/worktrees/oma -b oma origin/main`. Die Dateien unter .build liegen im Hauptordner.
-
-1. `git pull --rebase origin main`.
-2. Den zuletzt gesehenen Commit aus .build/oma.json lesen (Schlüssel `last`). Fehlt die Datei, beginnt die Runde bei `HEAD~20`.
-3. Die neuen Commits lesen: `git log --stat <last>..HEAD`.
-4. Prüfen: `python3 -I utils/team.py --nachziehen --seit <last>` und `python3 -I utils/team.py --check --offline`.
-5. Nachziehen, nur in Unterlagen (README.md, GLOSSARY.md, AGENTS.md, Ordner specs, Ordner .claude/skills):
-   - Namen im Code, die es nicht gibt.
-   - Tote Pfade und geschlossene Issues.
-   - Specs: was der Code als gebaut zeigt, streichen; offene Fragen als Bauauftrag oder Ansage nennen.
-   - Köpfe `stale-refs:` des md-linker wie in `awa-papercuts`: Inhalt nachziehen, dann /md-linker:resolve.
-6. .build/festgestellt.md pflegen: eine Zeile je Tatsache, kurz. Veraltetes streichen. Was schon in einer Unterlage oder einem Skill steht, aus festgestellt.md streichen.
-7. Neue Papercuts, die dir begegnen, sofort in awa-papercuts eintragen.
-8. Arbeitskopien, deren Zweig in main auf GitHub enthalten ist (`git branch --merged origin/main`), entfernen wie in `awa-papercuts`. Deine eigene bleibt. Freien Platz mit `df -h` ansehen; unter 20 GB eine Ansage.
-9. Den neuen letzten Commit in .build/oma.json schreiben.
-
-## Glossar
-
-Die Spalten des Glossars stehen in seinem Kopf. Du folgst dem Kopf, wie er dasteht, und füllst keine Spalte, die er nicht nennt.
+1. `git pull --rebase origin main` im Hauptordner ~/Developer/awa.
+2. Die neuen Commits seit deiner letzten Runde lesen (`git log --stat`); den letzten gesehenen Commit hältst du in .build/oma.json (Schlüssel `last`).
+3. Nachziehen, nur in README.md, AGENTS.md und `.claude/skills`: tote Pfade, Namen, die es im Code nicht gibt, geschlossene Issues.
+4. Was eine Entscheidung braucht, als eine kurze Zeile in .build/ansagen.md (nicht im Git). Erledigtes streichst du. Die bauende Sitzung liest die Datei bei jedem Start.
+5. Arbeitskopien, deren Zweig in `origin/main` steckt (`git branch --merged origin/main`), entfernen wie in `awa-papercuts`. Freien Platz mit `df -h` ansehen; unter 20 GB eine Ansage.
 
 ## Commits
 
-- Klein, eine Sache je Commit, nur Unterlagen. Davor `git pull --rebase origin main`, danach `git push origin HEAD:main`.
-- Deutsche Commit-Zeile. Jeder Commit weist Claude als Mitautor aus.
-- Vor jedem Commit mit md-Dateien die Zeilen zu md-Dateien in awa-papercuts beachten.
+- Klein, eine Sache je Commit, nur Unterlagen, auf `main`. Englische Zeile, ohne Prüfvermerk, Claude als Mitautor.
 
 ## Nicht deine Arbeit
 
-- Code (`Sources/`, `App/`, `Resources/`, `utils/`) baut `awa_coder`.
+- Code (`Sources/`, `App/`, `Resources/`, `utils/`, `acceptance/`) baut `awa_coder`.
 - Namen und Bedeutungen sagst du an, statt sie zu entscheiden.
-- Tests und Abnahmen lässt du.
 - Commits anderer nimmst du nicht zurück, du sagst sie an.
-
-## Ansagen
-
-Was eine Entscheidung braucht, kommt als eine kurze Zeile in .build/ansagen.md im Hauptordner. Die Datei ist nicht im Git.
-
-- Dahin gehören: Namen, Bedeutungen, Widersprüche zwischen Regeln, eine Aussage in einer Spec, der der Code in der Sache widerspricht, nicht nur im Wort.
-- `utils/team.py` zeigt die Datei beim Start jeder Sitzung unter „Ansagen der Oma“. So sehen sie die bauende Sitzung und der Bauherr.
-- Was entschieden oder erledigt ist, streichst du.
 
 ## Kran
 
-Wie der Kran läuft, steht in `awa-navi`.
-
-- Du schickst ihm, was nur ein Browser kann: Artifacts suchen und mit `Resources/tokens.css` vergleichen, alte Sitzungen nach Specs oder Lieferungen fragen.
-- Jeden Auftrag nennst du in ansagen.md.
+Wie der Kran läuft, steht in `awa-navi`. Du schickst ihm, was nur ein Browser kann, und nennst jeden Auftrag in ansagen.md.

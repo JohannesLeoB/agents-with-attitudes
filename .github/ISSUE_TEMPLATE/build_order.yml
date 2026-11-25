@@ -1,30 +1,30 @@
 name: Bauauftrag
-description: Ein Bauschritt in fünf Zeilen, im Baustellen-Vokabular aus dem GLOSSARY.md.
+description: Ein Bauschritt: Ziel, Wo, Fertig wenn, Nicht.
 type: coder
 labels: ["bauauftrag"]
 body:
   - type: input
-    id: ziel
+    id: goal
     attributes:
       label: Ziel
     validations:
       required: true
   - type: input
-    id: wo
+    id: where
     attributes:
       label: Wo
       description: Ordner, die berührt werden dürfen.
     validations:
       required: true
   - type: textarea
-    id: fertig
+    id: done
     attributes:
       label: Fertig, wenn
       description: Prüfbar ohne den bauenden Agenten zu fragen.
     validations:
       required: true
   - type: textarea
-    id: nicht
+    id: not
     attributes:
       label: Nicht
       description: Was dieser Auftrag nicht anfasst.
