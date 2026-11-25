@@ -1,5 +1,41 @@
 [
  {
+  "build": 1106,
+  "date": "2026-11-25",
+  "items": [
+   {
+    "title": "Entwurf rollt beim Tippen mit",
+    "text": "Wer am Ende eines langen Briefes weiterschreibt, sieht die Einfügemarke: die Karte rollt mit.",
+    "where": "Mail › Entwurf"
+   },
+   {
+    "title": "Hinweis statt leerem Rahmen",
+    "text": "Ist rechts noch nichts geöffnet, steht dort ein kurzer Hinweis statt eines leeren Kartenrahmens.",
+    "where": "Einstellungen"
+   },
+   {
+    "title": "Lange Wörter an Silben getrennt",
+    "text": "Beschriftungen in schmalen Bahnen trennen lange Wörter mit Bindestrich an einer Silbe, etwa Artikelbezeich-nung, statt mitten im Wort umzubrechen.",
+    "where": "Formulare in allen Bereichen"
+   },
+   {
+    "title": "Kürzel ohne Maße",
+    "text": "Kürzel überspringen Maße und Einheiten: Eiche Leimholz 26 mm wird EL.",
+    "where": "Stash, Kontakte, Karten"
+   },
+   {
+    "title": "Stash-Import ergänzt ehrlich",
+    "text": "Beim Einlesen eines Ordners erfindet der Stash keine Werte mehr; fehlende Kennungen und Daten ergänzt er beständig und sagt, wie viele es waren.",
+    "where": "Stash › Ordner einlesen"
+   },
+   {
+    "title": "Fehler werden gemeldet",
+    "text": "Ein fehlgeschlagener Umzug alter Daten und ein Ladefehler aus iCloud werden gemeldet, statt still zu warten.",
+    "where": "Start, Projekte"
+   }
+  ]
+ },
+ {
   "build": 1105,
   "date": "2026-11-24",
   "items": [
