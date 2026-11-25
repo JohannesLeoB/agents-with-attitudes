@@ -5,7 +5,6 @@ import Draws
 import Shell
 import SwiftUI
 
-/// Right lane, first: the tools that work on the piece, then how it is shown.
 struct ToolBlock: View {
     @Environment(\.appearance) private var appearance
     enum Part { case tools, view }
@@ -72,7 +71,6 @@ struct ToolBlock: View {
         }
     }
 
-    /// Tools whose points catch on ends, angles and lengths; their catch settings stand right under the tools.
     static let snapping: Set<CanvasMode> = [.line, .measure, .calibrate]
 
     @ViewBuilder
@@ -101,7 +99,6 @@ struct ToolBlock: View {
     private func step(_ value: Double, unit: String) -> Text {
         value == 0 ? appearance.text("draws.sketch.off") : Text(verbatim: appearance.format(unit, Format.number(Int(value))))
     }
-
 
     private var hasTools: Bool {
         switch draws.editor {
@@ -167,7 +164,6 @@ struct ToolBlock: View {
         }
     }
 
-    /// How large the surface shows, and the menu behind it.
     private var zoom: (value: String, help: String, entries: () -> [MenuEntry])? {
         guard let desk = surfaces.desk(draws) else { return nil }
         let entries = { SurfaceView.entries(desk, appearance, pages: draws.editor == .board, turns: draws.editor != .plan) }

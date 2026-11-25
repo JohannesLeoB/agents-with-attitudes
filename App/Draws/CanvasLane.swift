@@ -75,7 +75,6 @@ struct CanvasLane: View {
         }
     }
 
-    /// Where the piece belongs: the work or project; the variant stands in the right lane's card.
     private var foot: some View {
         let place = draws.project?.title ?? (draws.draftName.isEmpty ? appearance.string("draws.project.without") : draws.draftName)
         return Text(verbatim: place)

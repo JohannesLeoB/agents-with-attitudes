@@ -25,7 +25,6 @@ extension MailboxStore {
         "older\n" + folder
     }
 
-    /// The range the folder was last mirrored for; a wider one lists the folder again.
     nonisolated static func spanKey(_ folder: String) -> String {
         "span\n" + folder
     }

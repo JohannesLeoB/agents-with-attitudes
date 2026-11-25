@@ -1,6 +1,5 @@
 import Foundation
 
-/// A piece of Draws work kept in the app's own store, outside any project.
 public struct DraftWork: Identifiable, Hashable, Sendable {
     public let id: String
     public let modified: Date?

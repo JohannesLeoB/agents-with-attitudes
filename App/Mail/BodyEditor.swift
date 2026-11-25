@@ -52,7 +52,6 @@ struct BodyEditor: NSViewRepresentable {
         return scroll
     }
 
-    /// As tall as its text at the offered width, so the card scrolls the whole letter and nothing scrolls inside it.
     func sizeThatFits(_ proposal: ProposedViewSize, nsView scroll: NSScrollView, context: Context) -> CGSize? {
         guard let width = proposal.width, width > 0, let view = scroll.documentView as? NSTextView,
               let container = view.textContainer, let layout = view.layoutManager else { return nil }
@@ -121,7 +120,6 @@ struct BodyEditor: NSViewRepresentable {
             reveal(view)
         }
 
-        /// The letter grows instead of scrolling, so the card around it scrolls to keep the insertion point in sight.
         private func reveal(_ view: NSTextView) {
             DispatchQueue.main.async {
                 guard let layout = view.layoutManager, let container = view.textContainer,

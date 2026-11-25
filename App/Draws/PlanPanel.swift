@@ -36,7 +36,6 @@ struct PlanPanel: View {
 
 }
 
-/// Two variants side by side: which one to compare with and what changed per zone.
 struct ComparePanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

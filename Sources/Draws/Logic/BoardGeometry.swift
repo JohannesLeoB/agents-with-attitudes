@@ -1,10 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// Where things sit on a moodboard page, in points of the printed page.
 public struct BoardGeometry: Sendable {
     public let setup: BoardSetup
-    /// Where pictures may go: the master's area, else the whole page.
     public let content: CGRect
 
     public init(_ setup: BoardSetup, master: Master? = nil) {
@@ -23,7 +21,6 @@ public struct BoardGeometry: Sendable {
         Double(setup.lines) * setup.captionLine + setup.captionGap * 2
     }
 
-    /// Tile of a grid page; one column takes the whole content area above its caption.
     public func tile(columns: Int, index: Int) -> CGRect {
         let area = content
         let count = max(1, columns)
@@ -45,7 +42,6 @@ public struct BoardGeometry: Sendable {
         return (content.width - Double(count - 1) * spacing) / Double(count) + spacing
     }
 
-    /// Frame of a collage piece; without its own height it keeps the picture's proportion.
     public func frame(_ piece: BoardPiece, aspect: Double) -> CGRect {
         let area = content
         let width = area.width * min(max(piece.width, 0.05), 1)
@@ -54,7 +50,6 @@ public struct BoardGeometry: Sendable {
                       width: width, height: height)
     }
 
-    /// Frame of a piece shown in a grid: the picture fitted inside its tile, centred across it and kept to its bottom.
     public func fitted(_ tile: CGRect, aspect: Double) -> CGRect {
         guard aspect > 0 else { return tile }
         var size = CGSize(width: tile.width, height: tile.width * aspect)
@@ -63,7 +58,6 @@ public struct BoardGeometry: Sendable {
         return CGRect(x: x, y: tile.maxY - size.height, width: size.width, height: size.height)
     }
 
-    /// Start places for new collage pieces, stepping over the page so they do not stack.
     public func cascade(_ index: Int) -> (x: Double, y: Double) {
         let column = index % 3
         let row = (index / 3) % 3
@@ -95,7 +89,6 @@ public struct BoardGeometry: Sendable {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
-    /// The caption corner that covers the fewest other pictures and stays on the page.
     public func bestPlace(for picture: CGRect, lines: Int, others: [CGRect]) -> CaptionPlace {
         let allowed = content.insetBy(dx: -setup.captionGap, dy: -setup.captionGap)
         return CaptionPlace.allCases.min { cost(picture, lines, $0, others, allowed) < cost(picture, lines, $1, others, allowed) } ?? .belowLeft

@@ -3,7 +3,6 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-/// A grey raster, rows from the top, 0 black to 255 white.
 public struct GrayImage: Sendable {
     public var width: Int
     public var height: Int
@@ -25,8 +24,6 @@ public enum PlanCompareError: Error, Equatable {
     case empty(URL)
 }
 
-/// Compares two sets of drawings: rasters every page, pairs the pages, lays each newer page onto its older one
-/// (shift, scale and turn by phase correlation) and gathers the places that differ.
 public enum PlanCompare {
     public static func run(older: URL, newer: URL, setup: CompareSetup = CompareSetup()) throws -> PlanComparison {
         let olderSet = try raster(older, dpi: setup.dpi)
@@ -50,8 +47,6 @@ public enum PlanCompare {
         return PlanComparison(setup: setup, olderPages: olderSet.count, newerPages: newerSet.count, pairs: pages,
                               unmatchedNewer: unmatched.map { $0 + 1 })
     }
-
-    // MARK: Raster
 
     public static func raster(_ url: URL, dpi: Int) throws -> [GrayImage] {
         if url.pathExtension.lowercased() == "pdf" {
@@ -96,9 +91,6 @@ public enum PlanCompare {
         return GrayImage(width: width, height: height, pixels: bytes.map(Float.init))
     }
 
-    // MARK: Pairing
-
-    /// The page averaged down to size × size and normalised, to tell pages apart.
     static func signature(_ image: GrayImage, size: Int = 160) -> [Float] {
         var values = [Float](repeating: 0, count: size * size)
         image.pixels.withUnsafeBufferPointer { pixels in
@@ -125,7 +117,6 @@ public enum PlanCompare {
         let distance: Double?
     }
 
-    /// Each older page takes the closest newer page still free, when it is clearly closer than the next best.
     static func pair(_ olderSet: [GrayImage], _ newerSet: [GrayImage]) -> ([Match], [Int]) {
         let below = olderSet.map { signature($0) }, above = newerSet.map { signature($0) }
         var taken = Set<Int>()
@@ -154,8 +145,6 @@ public enum PlanCompare {
         return (matches, newerSet.indices.filter { !taken.contains($0) })
     }
 
-    // MARK: Alignment
-
     static func powerOfTwo(_ n: Int) -> Int {
         var power = 0
         while (1 << power) < n { power += 1 }
@@ -167,7 +156,6 @@ public enum PlanCompare {
         return (0..<n).map { 0.5 - 0.5 * cos(2 * .pi * Float($0) / Float(n - 1)) }
     }
 
-    /// The top-left height × width of the image, mean-free and windowed, in a field of fieldHeight × fieldWidth.
     static func prepared(_ image: GrayImage, height: Int, width: Int, fieldHeight: Int, fieldWidth: Int) -> [Float] {
         var sum: Float = 0
         for y in 0..<height { for x in 0..<width { sum += image.pixels[y * image.width + x] } }
@@ -180,7 +168,6 @@ public enum PlanCompare {
         return field
     }
 
-    /// Normalised cross power spectrum of two fields of the same power-of-two size, back in space.
     static func correlation(_ first: [Float], _ second: [Float], height: Int, width: Int) -> [Float] {
         let count = height * width
         let logWidth = powerOfTwo(width), logHeight = powerOfTwo(height)
@@ -220,7 +207,6 @@ public enum PlanCompare {
         return (row <= height / 2 ? row : row - height, column <= width / 2 ? column : column - width, Double(field[best] / (mean + 1e-9)))
     }
 
-    /// Whole-pixel shift that lays the second image onto the first.
     static func offset(_ first: GrayImage, _ second: GrayImage) -> (dy: Int, dx: Int, quality: Double) {
         let height = min(first.height, second.height), width = min(first.width, second.width)
         let fieldHeight = 1 << powerOfTwo(height), fieldWidth = 1 << powerOfTwo(width)
@@ -231,7 +217,6 @@ public enum PlanCompare {
         return (-found.dy, -found.dx, found.quality)
     }
 
-    /// log(1 + |FFT|), centred.
     static func spectrum(_ image: GrayImage, height: Int, width: Int, fieldHeight: Int, fieldWidth: Int) -> [Float] {
         let count = fieldHeight * fieldWidth
         let logWidth = powerOfTwo(fieldWidth), logHeight = powerOfTwo(fieldHeight)
@@ -254,7 +239,6 @@ public enum PlanCompare {
         return centred
     }
 
-    /// Log-polar sampling over half a turn, since the magnitude spectrum is symmetric.
     static func logPolar(_ field: [Float], height: Int, width: Int, radii: Int = 256, angles: Int = 360) -> (samples: [Float], base: Double) {
         let middleY = Double(height) / 2, middleX = Double(width) / 2
         let base = log(min(middleY, middleX)) / Double(radii)
@@ -291,7 +275,6 @@ public enum PlanCompare {
         return (exp(Double(found.dy) * base), Double(found.dx) * 180 / Double(angles), found.quality)
     }
 
-    /// Scales and turns about the middle, then shifts; each target pixel samples its source bilinearly.
     static func transformed(_ image: GrayImage, scale: Double, degrees: Double, dy: Double = 0, dx: Double = 0) -> GrayImage {
         let width = image.width, height = image.height
         let middleX = Double(width) / 2, middleY = Double(height) / 2
@@ -347,8 +330,6 @@ public enum PlanCompare {
         return (laid, alignment)
     }
 
-    // MARK: Findings
-
     static func change(olderOnly: Int, newerOnly: Int) -> PlanChange {
         newerOnly < Int(Double(olderOnly) * 0.25) ? .removed : olderOnly < Int(Double(newerOnly) * 0.25) ? .added : .changed
     }
@@ -361,7 +342,6 @@ public enum PlanCompare {
         let height: Int
     }
 
-    /// Changed pixels counted in cells; neighbouring busy cells make one finding, findings too large are split at their thinnest place.
     static func findings(_ older: GrayImage, _ newer: GrayImage, setup: CompareSetup) -> Found {
         let height = min(older.height, newer.height), width = min(older.width, newer.width)
         let threshold = Float(setup.threshold)
@@ -473,9 +453,6 @@ public enum PlanCompare {
         return Found(findings: done, olderOnly: olderOnly, newerOnly: newerOnly, width: width, height: height)
     }
 
-    // MARK: Groups
-
-    /// Findings whose changed pixels look alike and are about the same size share a group.
     static func group(_ findings: inout [PlanFinding], olderOnly: [Bool], newerOnly: [Bool], width: Int, edge: Int = 28,
                       likeness: Float = 0.62) -> [PlanGroup] {
         func stamp(_ finding: PlanFinding) -> [Float]? {

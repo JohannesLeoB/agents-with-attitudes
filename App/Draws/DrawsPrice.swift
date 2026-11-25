@@ -5,7 +5,6 @@ import Draws
 import Estimate
 import SwiftUI
 
-/// The live price range of the configured kitchen: written out like the joiner request, estimated without recording.
 @MainActor
 enum DrawsPrice {
     static func wire(_ draws: DrawsState, engine: EstimateEngine) {
@@ -18,7 +17,6 @@ enum DrawsPrice {
     }
 }
 
-/// Price band in the configurator's inspector; it follows the drawing after a short pause.
 struct PriceBlock: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

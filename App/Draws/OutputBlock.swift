@@ -7,13 +7,11 @@ import Project
 import Shell
 import SwiftUI
 
-/// Right lane, last: what goes out of the editor, as a preview, a PDF or a mail.
 struct OutputBlock: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
-    /// The block ends the lane, so its last control sits in the corner.
     var corner = false
     @State private var anchor = AnchorBox()
     @State private var preview: (url: URL, output: () -> Void)?
@@ -36,7 +34,6 @@ struct OutputBlock: View {
         }
     }
 
-    /// The stage printed in the plan head, set where the plan goes out.
     private var stage: some View {
         @Bindable var draws = draws
         return FieldRow(label: appearance.text("draws.stage")) {
@@ -45,7 +42,6 @@ struct OutputBlock: View {
         }
     }
 
-    /// What the menu really holds, named in the row: a PDF only where the editor makes one, a project only where projects are linked.
     private var offered: String {
         var parts: [String] = []
         switch draws.editor {
@@ -71,7 +67,6 @@ struct OutputBlock: View {
         }
     }
 
-    /// Copy as a new variant, and add the variant to a project.
     private var workEntries: [MenuEntry] {
         var entries: [MenuEntry] = []
         if let current = draws.current {
@@ -103,7 +98,6 @@ struct OutputBlock: View {
         draws.addCurrent(toProject: project.id)
     }
 
-    /// The output answers with a word for a moment after something went out.
     private func answer() {
         withAnimation(appearance.ease(Tokens.Duration.bloom, Tokens.Easing.bloom)) { answered = true }
     }

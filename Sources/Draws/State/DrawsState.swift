@@ -15,7 +15,6 @@ public final class DrawsState {
     public private(set) var currentID: String?
     public var editor: EditorKind = .configurator
     public var tool: CanvasMode = .select
-    /// The pen's width on screen in points when drawn; kept in world units with the line.
     public var penWidth: Double
     public var sketchSnap = SketchSnapping()
     public var selection: String?
@@ -24,12 +23,9 @@ public final class DrawsState {
     public var editingMaster: String?
     public internal(set) var ownMasters: [Master]?
     public var underlay = true
-    /// Variants side by side, when the comparison editor shows no drawings laid on each other.
     public var comparing: Bool { editor == .compare && overlay == nil }
-    /// Two drawings laid on each other on the plan desk; nil while the plan itself is shown.
     public var overlay: SheetOverlay?
     public private(set) var compareID: String?
-    /// The user's inks for the two states laid on each other.
     public var compareInks = CompareInks() {
         didSet { if compareInks != oldValue { keepCompareInks(compareInks) } }
     }
@@ -49,40 +45,32 @@ public final class DrawsState {
     public private(set) var underlayData: Data?
     public internal(set) var filed: FiledPlan?
     public var searchingProjects = false
-    /// The last folder the user chose is not a known project.
     public var unknownFolder = false
     public var projectQuery = ""
     @ObservationIgnored public var linksProjects: @MainActor () -> Bool = { false }
     @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }
     @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
-    /// Opens the folder scheme in the settings, where the filing roles are set.
     @ObservationIgnored public var openFolderScheme: @MainActor () -> Void = {}
     @ObservationIgnored public var keepCompareInks: @MainActor (CompareInks) -> Void = { _ in }
     @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
     @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
     @ObservationIgnored public var company: @MainActor () -> String = { "" }
     @ObservationIgnored public var findPictures: @MainActor (String) -> [BoardFind] = { _ in [] }
-    /// Asks the estimator for a price of a written-out kitchen and its cabinet count, without recording anything.
     @ObservationIgnored public var guessPrice: @MainActor (String, Int) async -> PriceGuess? = { _, _ in nil }
-    /// Folder in the app's own store that keeps work without a project, one file per work.
     @ObservationIgnored public var draftFolder: URL?
-    /// Where edited masters stay when no company templates folder is chosen.
     @ObservationIgnored public var mastersFallback: URL?
     public internal(set) var draftName = ""
     public internal(set) var works: [DraftWork] = []
-    /// Which shelf the files tab shows; empty shows all.
     public var filesShelf = ""
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored var lastEdit: String?
     @ObservationIgnored var wantedVariant: String?
     @ObservationIgnored var wantedProject: String?
-    /// Cabinets and materials the user added, and the file they are kept in.
     public internal(set) var own = OwnLibrary()
     @ObservationIgnored public var ownFile: URL? {
         didSet { own = readKept(OwnLibrary.self, at: ownFile) ?? OwnLibrary() }
     }
-    /// Kept files that could not be read nor set aside; they are never written over.
     @ObservationIgnored var blockedFiles: Set<URL> = []
     @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
@@ -131,7 +119,6 @@ public final class DrawsState {
 
     public var compartments: [Compartment] { zone?.compartments(at: selectedSegment) ?? [] }
 
-    /// The open row written out as text, as the assistant reads and writes it.
     public var shorthand: String { zone?.segments ?? "" }
 
     public var zoneName: String {
@@ -192,7 +179,6 @@ public final class DrawsState {
         return ProjectListEngine.filter(projects.projects, query: query, category: .active)
     }
 
-    /// The variant to show after loading: the one the user left open, else the newest.
     private func startVariant() -> String? {
         defer { wantedVariant = nil }
         if let wantedVariant, variants.contains(where: { $0.id == wantedVariant }) { return wantedVariant }
@@ -221,7 +207,6 @@ public final class DrawsState {
         choose(project: project.id)
         return true
     }
-
 
     public func load() {
         loading?.cancel()
@@ -333,7 +318,6 @@ public final class DrawsState {
         }
     }
 
-    /// Adds the open variant to a project as its next variant and opens it there; the work it came from stays as it is.
     public func addCurrent(toProject id: String) {
         guard let carried = current, id != projectID else { return }
         choose(project: id)
@@ -502,7 +486,6 @@ public final class DrawsState {
         }
     }
 
-    /// Writes all variants of the work without a project to the app's own store.
     private func keepDraft() {
         if draftName.isEmpty { draftName = freshWorkName() }
         guard let draftFile, let data = try? JSONEncoder().encode(variants) else { return }

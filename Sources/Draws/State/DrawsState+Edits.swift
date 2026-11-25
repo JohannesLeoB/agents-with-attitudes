@@ -272,7 +272,6 @@ extension DrawsState {
         change { $0.room.kind = kind }
     }
 
-    /// Hands a measure from the survey to the configurator's room, which then counts with it.
     public func takeRoom(_ measure: RoomMeasure, _ value: Double) {
         change { variant in
             variant.room.kind = .free

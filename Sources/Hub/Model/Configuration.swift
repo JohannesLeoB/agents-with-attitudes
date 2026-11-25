@@ -13,7 +13,6 @@ public struct Configuration {
     var deadlines: Deadlines
     var reportLimit: Int
     var cadences: [Capability: Cadence]
-    /// A connector write that failed, with what was written and why.
     var writeFailed: @MainActor @Sendable (String, any Error) -> Void
 
     public init(person: Person, company: CompanySetup, providers: [any ConnectorProviderPort], keychain: any KeychainPort,

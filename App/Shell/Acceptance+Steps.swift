@@ -102,7 +102,6 @@ extension Acceptance {
     }
 }
 
-/// A dialog opened by a tour step, themed like the window it sits on.
 private struct AcceptanceSheet<Content: View>: View {
     @Environment(\.colorScheme) private var scheme
     let session: AppSession

@@ -210,7 +210,6 @@ struct ToolShelf {
         return [catalog, stock].compactMap { $0 }
     }
 
-    /// The estimator Draws asks for its live price range, fed from the same catalog as the assistant's estimates.
     func priceEngine(articles: ArticleStore?) -> EstimateEngine {
         estimateEngine(connector("airtable", .catalog), articles: articles)
     }
@@ -237,7 +236,6 @@ struct ToolShelf {
             pack: Self.estimatePack)
     }
 
-    /// The estimator's trade knowledge, shipped with the app as the company's pack.
     static let estimatePack = EstimatePack.load(Bundle.main.url(forResource: "estimate_pack", withExtension: "json"))
 }
 

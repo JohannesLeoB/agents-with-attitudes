@@ -3,7 +3,6 @@ import Foundation
 public enum Initials {
     public static let codeLength = 3
 
-    /// Measures give no initial: a word starting with a digit (19mm), or a short word right after a number (26 mm, 4 Stk).
     private static let unitLength = 3
 
     private static let particles: Set<String> = [

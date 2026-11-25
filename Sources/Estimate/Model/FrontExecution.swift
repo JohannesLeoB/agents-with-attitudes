@@ -1,6 +1,5 @@
 import Foundation
 
-/// How the fronts are made, as the pack names it; it scales the variable cost per cabinet.
 struct FrontExecution: Hashable, Sendable {
     let id: String
     let label: String
@@ -27,12 +26,10 @@ struct FrontExecution: Hashable, Sendable {
     static func == (lhs: FrontExecution, rhs: FrontExecution) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
-    /// The pack's front with this id.
     static func named(_ id: String, in pack: EstimatePack) -> FrontExecution? {
         pack.fronts.first { $0.id == id.lowercased() }.map(FrontExecution.init)
     }
 
-    /// The first front whose words the materials contain, else the pack's fallback front.
     static func infer(from materials: Set<String>, in pack: EstimatePack) -> FrontExecution {
         let lowered = materials.map { $0.lowercased() }
         let hit = pack.fronts.first { front in front.signals.contains { signal in lowered.contains { $0.contains(signal) } } }

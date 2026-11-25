@@ -149,7 +149,6 @@ public struct SketchMark: Codable, Hashable, Identifiable, Sendable {
     public var isPin: Bool { symbol.isEmpty }
 }
 
-/// A freehand line drawn with the pen: points in world units, each with the line's width there.
 public struct SketchInk: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     public var layer: String
@@ -199,7 +198,6 @@ public struct Sketch: Codable, Hashable, Sendable {
 
     public var ends: [SketchPoint] { strokes.flatMap { [$0.from, $0.to] } }
 
-    /// Every drawn point, for fitting the view: line ends and the pen's points.
     public var drawnPoints: [SketchPoint] { ends + inks.flatMap(\.points) }
 
     public func stroke(near point: SketchPoint, within reach: Double, layers: Set<String>) -> SketchStroke? {

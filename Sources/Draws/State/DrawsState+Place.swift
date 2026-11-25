@@ -10,7 +10,6 @@ extension DrawsState {
                    })
     }
 
-    /// Opens Draws where the user left it; a project not yet known opens once the folders have been read.
     public func resume(_ place: DrawsPlace) {
         wantedVariant = place.variant
         if let id = place.project {

@@ -31,7 +31,6 @@ enum EquipmentDensity: String, Equatable, Sendable, CaseIterable {
         }
     }
 
-    /// The density of drawers per running metre against the pack's band ends; without bands it is unknown.
     static func classify(drawersPerLfm value: Double?, bands: [Double]) -> EquipmentDensity {
         guard let value, value >= 0, !bands.isEmpty else { return .unknown }
         if value == 0 { return .none }

@@ -262,7 +262,6 @@ struct SketchCanvas: View {
                                  layers: draws.shownSketchLayers)
     }
 
-    /// Every command of the object under the pointer; the inspector keeps only its properties.
     private func menu(at point: CGPoint, screen: NSPoint, frame: SurfaceFrame) {
         let world = frame.world(point)
         var entries: [MenuEntry] = []
@@ -495,7 +494,6 @@ struct SketchCanvas: View {
         context.draw(label, at: CGPoint(x: point.x + toward.x * reach, y: point.y + toward.y * reach))
     }
 
-    /// The pen's width here: on a tablet the pressure narrows it, with a mouse it stays as set; kept in world units.
     private func penWidth(_ frame: SurfaceFrame) -> Double {
         let event = NSApp.currentEvent
         let pressure = event?.subtype == .tabletPoint ? Double(event?.pressure ?? 1) : 1
@@ -503,7 +501,6 @@ struct SketchCanvas: View {
         return draws.penWidth * (floor + (1 - floor) * pressure) / frame.scale
     }
 
-    /// A freehand line as short round-capped pieces, each as wide as the pen was there.
     private func draw(ink points: [SketchPoint], widths: [Double], in context: inout GraphicsContext, frame: SurfaceFrame) {
         let tone = DrawsIcon.tone(EditorLayer.sketchNew.tone, appearance)
         let shown = points.map { frame.view(CGPoint(x: $0.x, y: $0.y)) }

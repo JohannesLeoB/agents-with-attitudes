@@ -269,7 +269,6 @@ struct PlanZone: View {
     }
 }
 
-/// The company logo of the plan head, read from disk once per path instead of on every drawing.
 @MainActor
 enum SheetLogo {
     private static var images: [String: NSImage] = [:]

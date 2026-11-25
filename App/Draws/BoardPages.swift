@@ -5,7 +5,6 @@ import Draws
 import Shell
 import SwiftUI
 
-/// Left lane of the moodboard: title page, content pages, adding pages and pictures.
 struct BoardPages: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -52,7 +51,6 @@ enum BoardPictures {
     }
 }
 
-/// First caption guess from a file name: words without separators and trailing numbers.
 enum BoardCaption {
     static func lines(_ url: URL) -> [String] {
         [url.deletingLastPathComponent().lastPathComponent, title(url.lastPathComponent)]

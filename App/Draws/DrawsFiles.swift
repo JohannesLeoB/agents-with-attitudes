@@ -6,7 +6,6 @@ import Draws
 import Shell
 import SwiftUI
 
-/// The files tab of Draws: kept works, projects, and the company templates, each opened by a click.
 struct DrawsFiles: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -79,7 +78,6 @@ struct DrawsFiles: View {
         return masters + layouts + folderFiles
     }
 
-    /// Files in the company templates folder and its first level of subfolders, read once per folder.
     static func files(in root: URL?) -> [URL] {
         guard let root else { return [] }
         let manager = FileManager.default
@@ -92,7 +90,6 @@ struct DrawsFiles: View {
         return files.filter { !$0.hasDirectoryPath }.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
     }
 
-    /// The template files, each opened in its own program.
     private var folderFiles: [OverviewEntry] {
         templateFiles.map { url in
             OverviewEntry(id: "file." + url.path, mark: .icon(.doc), headline: Text(verbatim: url.deletingPathExtension().lastPathComponent),
@@ -104,7 +101,6 @@ struct DrawsFiles: View {
     }
 }
 
-/// Left lane of the files tab: which shelf to show.
 struct FilesShelves: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -118,7 +114,6 @@ struct FilesShelves: View {
     }
 }
 
-/// Right lane of the files tab: the work open now, its name and where it lives.
 struct FilesPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

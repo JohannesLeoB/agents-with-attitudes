@@ -10,14 +10,12 @@ extension DrawsState {
         BoardGeometry(boardSetup, master: master(of: page))
     }
 
-    /// The master a page is laid on with all it builds on; nil page is the title page.
     public func master(of page: BoardPage?) -> Master? {
         let board = boardSetup
         guard let page else { return board.resolved(board.cover) }
         return board.resolved(page.master) ?? board.resolved(board.pageMasters.first?.id)
     }
 
-    /// Values for the {placeholders} of the master fields.
     public func placeholders(for page: BoardPage?, company: String) -> [String: String] {
         let board = self.board
         let date = board.date ?? Date()
@@ -30,7 +28,6 @@ extension DrawsState {
                 "page": page.map { String(pageNumber($0.id)) } ?? "", "heading": page?.heading ?? "", "topic": page?.topic ?? ""]
     }
 
-    /// The page on show; nil is the title page.
     public var shownPage: BoardPage? {
         guard let boardPage else { return nil }
         return board.pages.first { $0.id == boardPage }
@@ -98,7 +95,6 @@ extension DrawsState {
         editPiece(id) { $0.order = top + 1 }
     }
 
-    /// Lays pictures onto the shown page, opening a collage page first when only the title page is shown.
     public func addPictures(_ urls: [URL], lines: (URL) -> [String] = { _ in [] }) {
         guard !urls.isEmpty else { return }
         if shownPage == nil { addPage() }
@@ -125,10 +121,8 @@ extension DrawsState {
 }
 
 extension DrawsState {
-    /// Placeholders a person can write into directly on the page.
     public static let writable = ["room", "client", "footer", "number", "heading", "topic", "date"]
 
-    /// Every value a master field can show, in the order a menu offers them.
     public static let placeholderKeys = ["room", "client", "heading", "topic", "project", "number", "footer", "date", "dateLong", "company", "year", "page"]
 
     public func writableKeys(of field: MasterField) -> [String] {
@@ -175,7 +169,6 @@ extension DrawsState {
 }
 
 extension DrawsState {
-    /// Reads a written date such as 24.02.2026 or 24.2.26; anything else leaves the date as it was.
     static func day(_ text: String) -> Date? {
         let parts = text.split { !$0.isNumber }.compactMap { Int($0) }
         guard parts.count == 3 else { return nil }

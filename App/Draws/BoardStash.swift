@@ -5,7 +5,6 @@ import Design
 import Draws
 import SwiftUI
 
-/// Search the media stash and lay the chosen pictures onto the shown moodboard page.
 struct BoardStash: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

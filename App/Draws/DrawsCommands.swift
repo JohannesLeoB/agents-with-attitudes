@@ -2,7 +2,6 @@ import Design
 import Draws
 import SwiftUI
 
-/// Draws in the menu bar: zoom and turn of the surface on show, where every Mac app keeps them.
 struct DrawsCommands: Commands {
     let session: AppSession?
     @FocusedValue(\.openArea) private var focusedArea

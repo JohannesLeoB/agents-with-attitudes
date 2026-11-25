@@ -39,7 +39,6 @@ public struct CabinetParameters: Equatable, Sendable {
         travelFreeKm: 0, installationHoursPerCabinet: 0, installationHourlyRate: 0, bandLow: 1, bandHigh: 1, bandLowThin: 1, bandHighThin: 1,
         workshopFactors: [:])
 
-    /// The pack's seed values with its front factors, before the estimation table overrides them.
     public static func seed(_ pack: EstimatePack, workshopFactors: WorkshopFactors = WorkshopFactors()) -> CabinetParameters {
         var seed = from(parameters: pack.cabinet, fallback: .zero)
         seed.frontMultipliers = Dictionary(pack.fronts.map { ($0.id, $0.multiplier) }, uniquingKeysWith: { first, _ in first })

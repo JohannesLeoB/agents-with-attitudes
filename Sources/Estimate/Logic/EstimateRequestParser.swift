@@ -1,6 +1,5 @@
 import Foundation
 
-/// Reads a request's text into components and scope by the words of the pack.
 struct EstimateRequestParser: Sendable {
     private let lexicon: MaterialLexicon
     private let cost: CostModel
@@ -16,7 +15,6 @@ struct EstimateRequestParser: Sendable {
         list.contains { text.contains($0) }
     }
 
-    /// The words as one regex alternative, spaces matching any run of whitespace.
     private func either(_ list: [String]) -> String {
         list.map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }.joined(separator: "|")
     }
@@ -102,7 +100,6 @@ struct EstimateRequestParser: Sendable {
         return EstimateInput(rawText: text, components: components, materials: materials, scope: scope)
     }
 
-    /// Whether the request reads as a whole kitchen rather than single pieces.
     func isKitchen(_ text: String) -> Bool {
         mentions(text.lowercased(), words.kitchenWords)
     }

@@ -1,6 +1,5 @@
 import Foundation
 
-/// Labor and material per cabinet as the pack prices them.
 struct CostModel: Sendable {
     let cost: EstimatePack.Cost
 
@@ -16,7 +15,6 @@ struct CostModel: Sendable {
         cost.stages.reduce(Decimal(0)) { $0 + $1.ratePerHour * Decimal(finite: $1.minutesPerCabinet / 60) }
     }
 
-    /// How many cabinets of the pack's width a length holds.
     func cabinets(in widthM: Double) -> Double {
         cabinetWidthM > 0 ? widthM / cabinetWidthM : 0
     }

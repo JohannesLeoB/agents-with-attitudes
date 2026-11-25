@@ -6,7 +6,6 @@ import Draws
 import Observation
 import SwiftUI
 
-/// Pictures of the moodboard, loaded once per path from the project folder or the disk.
 @MainActor
 @Observable
 final class BoardImages {
@@ -23,7 +22,6 @@ final class BoardImages {
         return nil
     }
 
-    /// Loads every picture before a page is printed, since printing cannot wait for late pictures.
     func preload(_ paths: [String], from draws: DrawsState) async {
         for path in Set(paths) where images[path] == nil && !path.isEmpty {
             guard let data = await draws.load(path), let image = NSImage(data: data) else { continue }
@@ -38,7 +36,6 @@ final class BoardImages {
     }
 }
 
-/// One printed moodboard page at its own size in points; nil page is the title page.
 struct BoardSheet: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -66,7 +63,6 @@ struct BoardSheet: View {
         .clipped()
     }
 
-    /// A master while it is edited: its area, its own fields as samples, inherited fields faint.
     @ViewBuilder
     private func masterBody(_ master: Master) -> some View {
         let resolved = setup.resolved(master.id) ?? master
@@ -152,7 +148,6 @@ struct BoardSheet: View {
     }
 }
 
-/// One placed text of a master page, in the house font of its role.
 struct MasterFieldText: View {
     let field: MasterField
     let text: String
@@ -176,7 +171,6 @@ struct MasterFieldText: View {
     }
 }
 
-/// Turns a house font of the board setup into a font of the given size.
 enum BoardType {
     static func font(_ face: BoardFont, size: Double) -> Font {
         let weight: Font.Weight = switch face.weight {
@@ -194,9 +188,7 @@ enum BoardType {
     }
 }
 
-/// Frames of the pieces on a page: grid tiles or the collage as placed.
 enum BoardLayout {
-    /// Height a master field takes on the page, from its size and line count.
     static func height(_ field: MasterField) -> Double {
         field.size * Tokens.LineHeight.title * Double(max(1, field.text.components(separatedBy: "\n").count))
     }

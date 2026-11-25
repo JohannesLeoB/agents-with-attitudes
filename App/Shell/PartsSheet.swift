@@ -212,7 +212,6 @@ struct PartsSheet {
         try data.write(to: url)
     }
 
-    /// PDFKit draws its pages in layers a display cache leaves out, so the visible pages are drawn into the picture where they sit.
     private static func paintPages(_ host: NSView, into picture: NSBitmapImageRep) {
         let views = pdfViews(in: host)
         guard !views.isEmpty, let context = NSGraphicsContext(bitmapImageRep: picture) else { return }

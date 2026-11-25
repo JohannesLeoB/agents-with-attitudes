@@ -312,8 +312,6 @@ public enum DatasetFileEngine {
         }
     }
 
-    /// The row's key as a UUID: as written when it is one, else derived from its text so rows that point at it keep pointing at it.
-    /// Only an empty key gets a new one.
     static func stableUID(_ text: String) -> UUID {
         if let uid = UUID(uuidString: text) { return uid }
         guard !text.isEmpty else { return UUID() }
@@ -324,13 +322,11 @@ public enum DatasetFileEngine {
                            bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
     }
 
-    /// Fields the stores need that a file may leave out: a missing date becomes today, a missing key a new one.
     static let filledIn: [DatasetTable: (dates: [String], keys: [String])] = [
         .stock: (["date"], []), .attachments: (["added"], []), .baskets: (["created"], ["uid"]), .basketLines: ([], ["basket"]),
         .checkouts: (["date"], ["uid"]), .checkoutLines: ([], ["checkout"]), .projects: (["created"], ["uid"]), .projectLines: ([], ["project"]),
     ]
 
-    /// How many values of the file the import has to fill in, so the user hears of it instead of finding today's date in old rows.
     public static func fillIns(_ file: DatasetFile) -> Int {
         guard !file.isLoose else { return 0 }
         var count = 0

@@ -12,7 +12,6 @@ public protocol ArticlePricePort: Sendable {
     func purchaseNet(matching term: String) async -> Double?
 }
 
-/// The estimation table's values by key; the estimator lays them over its pack's seed.
 public protocol CabinetParameterPort: Sendable {
     func parameters() async -> [String: Double]?
 }

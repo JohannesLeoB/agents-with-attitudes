@@ -3,7 +3,6 @@ import Foundation
 extension DrawsState {
     static let ownPrefix = "own/"
 
-    /// The user's own cabinets as library entries, sorted into the groups of the library.
     public var ownCabinets: [LibraryCabinet] {
         own.cabinets.map { saved in
             let segment = SegmentParser.parse(saved.token).first
@@ -21,7 +20,6 @@ extension DrawsState {
         return own.cabinets.first { $0.id == id }
     }
 
-    /// Keeps the chosen cabinet with every setting under a name; with an existing id it replaces that one's settings and keeps its name.
     @discardableResult
     public func keepCabinet(named name: String, replacing id: String? = nil) -> Bool {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -62,7 +60,6 @@ extension DrawsState {
         }
     }
 
-    /// Adds a material by its name; the name is also its id, so plans and sheets show it without a lookup.
     public func addMaterial(named name: String, for part: MaterialPart? = nil) {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
@@ -73,7 +70,6 @@ extension DrawsState {
         if let part { choose(part, material: materials.first { $0.name == clean }?.id ?? clean) }
     }
 
-    /// Materials to choose from: the setup's, then the user's own.
     public var materials: [MaterialOption] { setup.materials + own.materials }
 
     @discardableResult

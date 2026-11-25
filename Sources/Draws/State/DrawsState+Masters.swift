@@ -1,17 +1,14 @@
 import Foundation
 
 extension DrawsState {
-    /// File in the company templates folder that keeps the masters the company edited.
     public static let mastersFile = "Moodboard-Musterseiten.json"
 
-    /// The moodboard setup with the company's own masters, when it has edited any.
     public var boardSetup: BoardSetup {
         var board = setup.board
         if let ownMasters { board.masters = ownMasters }
         return board
     }
 
-    /// Placeholder text shown in a master while it is edited, so the field reads as what it will hold.
     public func sample(_ field: MasterField, name: (String) -> String) -> String {
         var result = ""
         var rest = Substring(field.text)
@@ -27,12 +24,10 @@ extension DrawsState {
         editingMaster.flatMap { id in boardSetup.masters.first { $0.id == id } }
     }
 
-    /// The company templates folder when chosen, else the app's own store.
     var mastersURL: URL? {
         templatesFolder()?.appendingPathComponent(Self.mastersFile) ?? mastersFallback
     }
 
-    /// Reads the company's masters, if any were edited.
     public func loadMasters() {
         guard let masters = readKept([Master].self, at: mastersURL, shared: templatesFolder() != nil), !masters.isEmpty else { return }
         ownMasters = masters
@@ -53,7 +48,6 @@ extension DrawsState {
         }
     }
 
-    /// New text field at the top left of the master's picture area, or of the page.
     public func addField() {
         guard let master = editingMaster else { return }
         let area = boardSetup.resolved(master)?.area

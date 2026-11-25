@@ -2,7 +2,6 @@ import Chrome
 import Design
 import SwiftUI
 
-/// The print output as it will leave the app: every page, zoomable and scrollable, with the output itself one click away.
 struct PrintPreview: View {
     @Environment(\.appearance) private var appearance
     let url: URL

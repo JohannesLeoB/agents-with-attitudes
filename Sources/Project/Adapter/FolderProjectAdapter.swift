@@ -246,7 +246,6 @@ public struct FolderProjectAdapter: FolderBundlePort {
         return (facts, .loaded)
     }
 
-    /// Whether iCloud gave up on fetching the file; the reader then finds it still in the cloud and says it is unreadable.
     static func downloadFailed(_ url: URL) -> Bool {
         var fresh = URL(fileURLWithPath: url.path)
         fresh.removeAllCachedResourceValues()

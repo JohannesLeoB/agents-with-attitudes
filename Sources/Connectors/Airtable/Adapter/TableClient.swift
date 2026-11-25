@@ -75,8 +75,6 @@ public struct TableClient: Sendable {
         return found
     }
 
-    /// The base as it comes, one file per table with its records as the API returns them.
-    /// Without named tables it reads the schema first and copies every table; a key without schema access names its tables.
     public func copy(space: String, tables named: [String] = [], into folder: URL) async throws -> [String: Int] {
         var tables = named.map { (id: $0, name: $0) }
         if named.isEmpty {

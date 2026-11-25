@@ -1,7 +1,6 @@
 import Foundation
 import Shell
 
-/// Icons of item groups, read once from the stash pack; the groups themselves come from the data.
 public enum GroupIcons {
     nonisolated(unsafe) public private(set) static var icons: [String: Icon] = [:]
 

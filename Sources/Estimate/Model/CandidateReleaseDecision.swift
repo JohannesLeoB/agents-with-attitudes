@@ -80,7 +80,6 @@ public struct CandidateReleaseDecision: Equatable, Identifiable, Sendable {
         )
     }
 
-    /// The class the pack's words give an anchor by its texts; without a hit it waits for review.
     static func classify(_ texts: [String], by classes: [EstimatePack.Pricing.AnchorClass]) -> ComponentClass {
         let lower = texts.joined(separator: " ").lowercased()
         let hit = classes.first { entry in entry.words.contains { lower.contains($0) } }

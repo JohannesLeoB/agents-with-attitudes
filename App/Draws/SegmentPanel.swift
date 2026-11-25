@@ -164,7 +164,6 @@ struct SegmentPanel: View {
             .monospacedDigit()
     }
 
-    /// Keeps the dot's place in rows without one, so every control ends on the same edge.
     private var noDot: some View {
         Color.clear.frame(width: CGFloat(Tokens.Size.statusDot), height: CGFloat(Tokens.Size.statusDot))
     }

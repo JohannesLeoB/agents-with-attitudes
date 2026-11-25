@@ -1,6 +1,5 @@
 import Foundation
 
-/// Page design of the moodboard, in points of the printed page; it comes from the drawing pack.
 public struct BoardSetup: Decodable, Equatable, Sendable {
     public var width: Double = 842
     public var height: Double = 595
@@ -16,10 +15,8 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
     public var pieceWidth: Double = 0.3
     public var lines: Int = 3
     public var cover: String = ""
-    /// File name of the printed moodboard, with <JJMMTT>, <Firma>, <Raum>, <Kunde>, <Projekt>.
     public var fileName: String = ""
     public var masters: [Master] = []
-    /// The house fonts of the board's text roles (title, mark, sign, caption), as the company's look sets them.
     public var fonts: [String: BoardFont] = [:]
 
     public init() {}
@@ -55,7 +52,6 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
     public func font(_ role: String) -> BoardFont { fonts[role] ?? BoardFont() }
 }
 
-/// A font by family and weight: "system" is the system face, "monospaced" its monospaced cut, any other name an installed font.
 public struct BoardFont: Codable, Equatable, Sendable {
     public var family: String
     public var weight: Int
@@ -81,7 +77,6 @@ extension BoardSetup {
         id.flatMap { id in masters.first { $0.id == id } }
     }
 
-    /// The master with the fields of every master it builds on, the deepest first; the nearest area wins.
     public func resolved(_ id: String?) -> Master? {
         guard var master = master(id) else { return nil }
         var seen: Set<String> = [master.id]
@@ -94,7 +89,6 @@ extension BoardSetup {
         return master
     }
 
-    /// Masters a new content page can start from: all but the title page and the bare bases other masters build on.
     public var pageMasters: [Master] {
         let bases = Set(masters.compactMap(\.base))
         return masters.filter { $0.id != cover && !bases.contains($0.id) }

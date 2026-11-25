@@ -1,6 +1,5 @@
 import Foundation
 
-/// A cabinet the user set up in the configurator and kept under a name; placing it brings back every setting.
 public struct SavedCabinet: Codable, Hashable, Identifiable, Sendable {
     public var id: String
     public var name: String
@@ -19,7 +18,6 @@ public struct SavedCabinet: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-/// What the user added to Draws: own cabinets and own materials, kept in the app's store.
 public struct OwnLibrary: Codable, Equatable, Sendable {
     public var cabinets: [SavedCabinet] = []
     public var materials: [MaterialOption] = []

@@ -1,7 +1,6 @@
 import Core
 import Foundation
 
-/// Where Draws keeps work without a project in the app's own store.
 enum DrawsWorks {
     static func folder() -> URL {
         let draws = AppFolders.support.appending(path: "Draws", directoryHint: .isDirectory)

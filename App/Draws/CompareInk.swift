@@ -3,7 +3,6 @@ import Design
 import Draws
 import SwiftUI
 
-/// The inks the comparison prints its two states in: the user's pick, else the sheet colours of the tokens.
 @MainActor
 extension CompareInks {
     var olderValue: ColorValue { Self.value(older) ?? SheetDrawing.paper.colors.sheetOlder }
@@ -17,7 +16,6 @@ extension CompareInks {
         }
     }
 
-    /// A binding for a colour well on the layer of this tone; nil for layers that keep a fixed ink.
     static func binding(_ tone: LayerTone, _ draws: DrawsState) -> Binding<Color>? {
         guard tone == .older || tone == .newer else { return nil }
         return Binding(
@@ -28,7 +26,6 @@ extension CompareInks {
             })
     }
 
-    /// Whether the user picked an own ink for the layer of this tone; nil for layers without one.
     static func own(_ tone: LayerTone, _ draws: DrawsState) -> Bool? {
         switch tone {
         case .older: draws.compareInks.older != nil

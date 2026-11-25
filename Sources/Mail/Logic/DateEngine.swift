@@ -6,7 +6,6 @@ enum DateEngine {
         ["EEE,", "d", "MMM", "yyyy", "HH:mm", "Z"], ["d", "MMM", "yyyy", "HH:mm", "Z"]
     ]
     private static let zones = ["GMT", "UTC", "UT", "Z"]
-    /// One formatter per pattern; parsing with a configured DateFormatter is thread safe.
     private static let messageFormatters = messagePatterns.map { formatter($0.joined(separator: " ")) }
     private static let internalFormatter = formatter("d-MMM-yyyy HH:mm:ss Z")
 

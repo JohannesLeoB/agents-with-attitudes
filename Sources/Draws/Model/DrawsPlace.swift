@@ -1,6 +1,5 @@
 import Foundation
 
-/// Where the user left Draws: the open work, variant, editor, board page and a laid plan comparison.
 public struct DrawsPlace: Codable, Equatable, Sendable {
     public struct Laid: Codable, Equatable, Sendable {
         public var older: String

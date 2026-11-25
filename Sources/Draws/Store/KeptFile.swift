@@ -1,7 +1,5 @@
 import Foundation
 
-/// A JSON file that holds the user's own work. A missing file reads as empty; a file that exists but cannot be read is
-/// set aside unchanged next to it instead of being written over.
 enum KeptFile {
     enum Reading<Value> {
         case missing
@@ -22,7 +20,6 @@ enum KeptFile {
         try data.write(to: url, options: .atomic)
     }
 
-    /// Moves the file to `<name>.unreadable` (numbered when taken) so it stays as it was; nil when it could not be moved.
     @discardableResult
     static func setAside(_ url: URL) -> URL? {
         var target = url.appendingPathExtension(asideExtension)
@@ -36,8 +33,6 @@ enum KeptFile {
 }
 
 extension DrawsState {
-    /// Reads a kept file; an unreadable one is set aside and reported, and stays blocked for writing when it cannot be moved.
-    /// A shared file (`shared`) is never moved: it stays where it is and is only blocked for writing.
     func readKept<Value: Decodable>(_ type: Value.Type, at url: URL?, shared: Bool = false) -> Value? {
         guard let url else { return nil }
         switch KeptFile.read(type, at: url) {
@@ -56,7 +51,6 @@ extension DrawsState {
         }
     }
 
-    /// Writes a kept file and reports a failure; false when nothing was written.
     @discardableResult
     func writeKept<Value: Encodable>(_ value: Value, to url: URL?, encoder: JSONEncoder = JSONEncoder(), failing key: String) -> Bool {
         guard let url else { return false }

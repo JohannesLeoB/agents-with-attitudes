@@ -39,7 +39,6 @@ struct PlanCanvas: View {
         }
     }
 
-    /// The plan sheet on the desk in millimetres.
     static func box(_ draws: DrawsState) -> CGRect {
         CGRect(x: 0, y: 0, width: draws.setup.sheet.width, height: draws.setup.sheet.height)
     }

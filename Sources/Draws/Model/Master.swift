@@ -1,7 +1,5 @@
 import Foundation
 
-/// A master page as in a layout program: placed text fields with placeholders, the area pictures go into,
-/// and the start values a new page takes. A master can build on another one and adds its fields.
 public struct Master: Codable, Hashable, Identifiable, Sendable {
     public let id: String
     public var name: String
@@ -60,7 +58,6 @@ public struct MasterField: Codable, Hashable, Identifiable, Sendable {
         case leading, center, trailing
     }
 
-    /// Which of the board's house fonts the field uses; the company's look sets the font for each role.
     public enum Role: String, Codable, CaseIterable, Sendable {
         case title, mark, sign
     }
@@ -107,7 +104,6 @@ public struct MasterField: Codable, Hashable, Identifiable, Sendable {
 }
 
 public enum MasterText {
-    /// Fills {placeholders}; empty lines drop out, and a field whose placeholders all stay empty is left out.
     public static func fill(_ text: String, _ values: [String: String]) -> String? {
         var result = ""
         var named = 0

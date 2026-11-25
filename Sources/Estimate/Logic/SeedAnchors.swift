@@ -1,6 +1,5 @@
 import Foundation
 
-/// The pack's hand-kept anchors as price evidence.
 public struct SeedAnchors: PriceAnchorPort {
     let seed: EstimatePack.Seed
 

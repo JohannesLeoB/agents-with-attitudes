@@ -5,7 +5,6 @@ import Draws
 import Shell
 import SwiftUI
 
-/// Plan symbols as a library in the left lane, grouped like the cabinet library; a click picks the symbol and its tool.
 struct SymbolLibrary: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

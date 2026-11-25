@@ -10,7 +10,6 @@ struct MasterTab: View {
     @Bindable var item: Item
     @State private var opened: Set<String> = []
 
-    /// Sections that only matter now and then start closed.
     private static let folded: Set<String> = ["stash.fact.group.extra", "stash.fact.group.origin"]
 
     private var source: String? { app.link.map { Format.join([$0.kindTitle(appearance), $0.tableName]) } }

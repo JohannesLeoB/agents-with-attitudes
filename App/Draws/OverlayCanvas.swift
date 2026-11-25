@@ -7,7 +7,6 @@ import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// One page of a drawing, rendered once at a resolution that holds up when zoomed in.
 struct OverlaySheet {
     let image: NSImage
     let size: CGSize
@@ -25,7 +24,6 @@ struct OverlaySheet {
 
     static let types: [UTType] = [.pdf, .image]
 
-    /// The date a drawing stands for: from a name that starts with YYYYMMDD, else when the file last changed.
     static func date(_ url: URL) -> Date? {
         let digits = url.lastPathComponent.prefix(8)
         if digits.count == 8, digits.allSatisfy(\.isNumber), let year = Int(digits.prefix(4)), let month = Int(digits.dropFirst(4).prefix(2)),
@@ -35,7 +33,6 @@ struct OverlaySheet {
         return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
     }
 
-    /// Asks for two drawings and lays them on each other.
     @MainActor
     static func choose(_ draws: DrawsState, _ appearance: Appearance) {
         let urls = FilePick.files(types, multiple: true, from: draws.projectFolder ?? draws.templatesFolder(),
@@ -45,7 +42,6 @@ struct OverlaySheet {
     }
 }
 
-/// How the newer drawing lies on the older one, in points of the older page.
 struct OverlayLaying {
     let middle: CGPoint
     let scale: Double
@@ -70,7 +66,6 @@ struct OverlayLaying {
         return CGRect(x: xs.min() ?? 0, y: ys.min() ?? 0, width: (xs.max() ?? 0) - (xs.min() ?? 0), height: (ys.max() ?? 0) - (ys.min() ?? 0))
     }
 
-    /// Adds a turn and scale about a point, then moves that point to its target: the second step of laying by points.
     func composed(_ overlay: inout SheetOverlay, factor: Double, turn: Double, from: CGPoint, to: CGPoint) {
         let base = CGPoint(x: middle.x + shift.x - from.x, y: middle.y + shift.y - from.y)
         let moved = CGPoint(x: to.x + factor * (base.x * cos(turn) - base.y * sin(turn)) - middle.x,
@@ -82,8 +77,6 @@ struct OverlayLaying {
     }
 }
 
-/// The light table: the older drawing in one ink, the newer in another; where both agree the lines print dark.
-/// The comparison lays the drawings roughly on each other; dragging, arrow keys or two clicked points lay them exactly.
 struct OverlayCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -180,8 +173,6 @@ struct OverlayCanvas: View {
         }
     }
 
-    // MARK: Drawing
-
     private func paper(_ older: OverlaySheet, _ newer: OverlaySheet, frame: SurfaceFrame) -> some View {
         let box = self.box
         let scale = frame.scale
@@ -227,7 +218,6 @@ struct OverlayCanvas: View {
         .allowsHitTesting(false)
     }
 
-    /// The grip in the middle of the curtain's edge.
     private func grip(_ frame: SurfaceFrame) -> some View {
         let box = self.box
         let spot = frame.view(CGPoint(x: box.minX + box.width * overlay.curtain, y: box.midY))
@@ -241,7 +231,6 @@ struct OverlayCanvas: View {
             .allowsHitTesting(false)
     }
 
-    /// Name and date of each state under its corner of the sheet: older left, newer right.
     @ViewBuilder
     private func labels(_ frame: SurfaceFrame) -> some View {
         let box = self.box
@@ -272,7 +261,6 @@ struct OverlayCanvas: View {
         }
     }
 
-    /// A black-on-white drawing printed in one ink: white stays paper, black takes the ink.
     private func inked(_ sheet: OverlaySheet, _ ink: ColorValue, scale: Double) -> some View {
         Image(nsImage: sheet.image)
             .resizable()
@@ -292,7 +280,6 @@ struct OverlayCanvas: View {
         return CompareInks.color(value)
     }
 
-    /// Numbered frames around the findings; the chosen one stronger.
     private func marks(_ frame: SurfaceFrame) -> some View {
         ForEach(overlay.shownFindings) { found in
             let rect = found.rect(pointsPerPixel: points)
@@ -315,7 +302,6 @@ struct OverlayCanvas: View {
         }
     }
 
-    /// Crosses on the clicked points: older ink for points in the older drawing, newer ink for the newer.
     private func pickMarks(_ frame: SurfaceFrame) -> some View {
         let reach = CGFloat(Tokens.Spacing.step8)
         return ForEach(Array(picks.enumerated()), id: \.offset) { index, point in
@@ -332,8 +318,6 @@ struct OverlayCanvas: View {
         }
     }
 
-    // MARK: Working
-
     private func compare() async {
         guard overlay.comparison == nil else { return }
         draws.overlay?.comparing = true
@@ -347,7 +331,6 @@ struct OverlayCanvas: View {
         }
     }
 
-    /// Drag moves the newer drawing and snaps to where the comparison laid it; a click picks a point or a finding.
     private func pointer(_ frame: SurfaceFrame) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
@@ -393,7 +376,6 @@ struct OverlayCanvas: View {
             }
     }
 
-    /// One pair of points moves the newer drawing onto the older; a second pair also sets scale and turn about the first.
     private func pick(_ point: CGPoint) {
         picks.append(point)
         guard picks.count % 2 == 0, var next = draws.overlay else { return }
@@ -420,7 +402,6 @@ struct OverlayCanvas: View {
         if done { draws.overlay?.picking = false }
     }
 
-    /// Arrow keys move the newer drawing by a point, with ⇧ by ten.
     private func nudge(_ press: KeyPress, dx: Double, dy: Double, step: Double) -> KeyPress.Result {
         if press.modifiers.contains(.option), overlay.look == .curtain, dx != 0 {
             let stops = [0, 0.5, 1.0]
@@ -436,7 +417,6 @@ struct OverlayCanvas: View {
     }
 }
 
-/// Every command of the light table, the same in the right-click menu and the head.
 @MainActor
 enum OverlayMenu {
     static func entries(_ draws: DrawsState, _ appearance: Appearance) -> [MenuEntry] {
@@ -473,7 +453,6 @@ enum OverlayMenu {
     }
 }
 
-/// Right lane of the light table: which drawing prints in which ink, how they lie, and the findings to walk through.
 struct OverlayPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -556,7 +535,6 @@ struct OverlayPanel: View {
     }
 }
 
-/// Steps through the findings of the light table: back, where one stands, forward.
 struct OverlayPager: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

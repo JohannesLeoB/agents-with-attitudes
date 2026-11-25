@@ -291,7 +291,6 @@ extension AppSession {
         keepDrawsPlace()
     }
 
-    /// Remembers where Draws was left, so the next start opens there.
     func keepDrawsPlace() {
         guard let data = try? JSONEncoder().encode(assembly.draws.place) else { return }
         settings.keepDrawsPlace(data)

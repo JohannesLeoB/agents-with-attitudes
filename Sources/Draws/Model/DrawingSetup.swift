@@ -75,10 +75,8 @@ public struct SketchSetup: Decodable, Equatable, Sendable {
     public var lengthStep: Double
     public var symbolSize: Double
     public var symbols: [SketchSymbol]
-    /// Pen widths on screen in points to choose from, and the one a new drawing starts with.
     public var penWidths: [Double]
     public var penWidth: Double
-    /// Share of the width a pen keeps at the lightest tablet pressure (0…1); 1 ignores pressure.
     public var penPressureFloor: Double
 
     public init(angleSteps: [Double] = [], angleStep: Double = 0, lengthSteps: [Double] = [], lengthStep: Double = 0, symbolSize: Double = 0,

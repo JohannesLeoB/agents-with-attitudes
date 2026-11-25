@@ -6,7 +6,6 @@ import Draws
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The comparison editor: two drawings laid on each other like tracing paper, or two variants side by side.
 struct CompareCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -41,7 +40,6 @@ struct CompareCanvas: View {
         }
     }
 
-    /// Dropped drawings: two lie on each other, one replaces the newer of the two on the table.
     private func lay(_ urls: [URL]) {
         if let pair = SheetOverlay.pair(urls) {
             draws.overlay = pair

@@ -1,6 +1,5 @@
 import Foundation
 
-/// A picture found in the media stash, ready to lay onto a moodboard page.
 public struct BoardFind: Identifiable, Hashable, Sendable {
     public let id: String
     public let url: URL

@@ -1,7 +1,6 @@
 import Foundation
 
 struct ComponentEstimateEngine: Sendable {
-    /// Markers the price corpus writes on anchors priced per component, per running metre or per square metre.
     static let atom = "component_price_atom"
     static let perRunningMetre = "per_lfm"
     static let perSquareMetre = "per_m2"

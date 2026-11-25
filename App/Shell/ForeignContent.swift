@@ -5,7 +5,6 @@ enum ForeignContent {
     static var panel: NSAppearance? { NSAppearance(named: .aqua) }
 }
 
-/// The system open panel, kept in one place so every caller gets the app's light panel appearance.
 @MainActor
 enum FilePick {
     static func files(_ types: [UTType] = [], multiple: Bool = false, folders: Bool = false, from start: URL? = nil,

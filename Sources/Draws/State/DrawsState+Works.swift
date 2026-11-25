@@ -9,7 +9,6 @@ extension DrawsState {
         return draftFolder.appending(path: draftName + "." + Self.workExtension)
     }
 
-    /// Works in the app's store, the most recently changed first.
     @discardableResult
     func listWorks() -> [DraftWork] {
         guard let draftFolder,
@@ -27,7 +26,6 @@ extension DrawsState {
         works = listWorks()
     }
 
-    /// Opens a kept work for editing; work without a project always lives in one of these.
     public func openWork(_ id: String) {
         guard projectID != nil || id != draftName else { return }
         draftName = id
@@ -55,7 +53,6 @@ extension DrawsState {
         refreshWorks()
     }
 
-    /// Moves a work to the trash, from where it can be put back.
     public func trashWork(_ id: String) {
         guard let draftFolder else { return }
         do {

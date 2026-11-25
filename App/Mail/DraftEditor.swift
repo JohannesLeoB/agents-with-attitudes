@@ -17,7 +17,6 @@ struct DraftEditor: View {
     @State private var rich = RichTextController()
     @State private var dropOver = false
     @State private var reveal = 0
-    /// The card's visible height: the letter fills at least this much, so its sheet reaches the foot.
     @State private var visible: CGFloat = 0
     private static let attachmentStrip = "draft.attachments"
 

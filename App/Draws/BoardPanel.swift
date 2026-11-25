@@ -3,7 +3,6 @@ import Design
 import Draws
 import SwiftUI
 
-/// Right lane of the moodboard: the shown page and the chosen picture; text is written on the page itself.
 struct BoardPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

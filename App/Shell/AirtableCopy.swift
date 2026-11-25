@@ -2,7 +2,6 @@ import AppKit
 import Airtable
 import Hub
 
-/// Hidden mode: `--airtable-export <connector> <base> <folder> [table …]` writes an Airtable base as it comes into a folder, read with the connector's stored key.
 @MainActor
 enum AirtableCopy {
     static let flag = "--airtable-export"

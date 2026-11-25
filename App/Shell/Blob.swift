@@ -5,7 +5,6 @@ import Design
 import Shell
 import SwiftUI
 
-/// Where the pointer is and where the blob sits; only the blob watches the pointer, the frame is read when needed.
 @MainActor
 @Observable
 final class BlobTrack {

@@ -6,7 +6,6 @@ import Draws
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The moodboard pages as sheets on the desk: select, move, resize and crop pictures, write on the page, drop files onto it.
 struct BoardCanvas: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -23,8 +22,6 @@ struct BoardCanvas: View {
     @FocusState private var typing: Bool
     @FocusState private var focused: Bool
 
-    /// Text written straight on the page, in the page's own type: placeholders of a master field, the caption of a picture,
-    /// or the raw text of a field while its master is edited.
     private struct Writing: Equatable {
         let id: String
         let frame: CGRect
@@ -153,21 +150,16 @@ struct BoardCanvas: View {
         }
     }
 
-    // MARK: Sheets
-
-    /// The title page and every page; a master while it is edited.
     private var sheets: [Sheet] {
         guard draws.editingMaster == nil else { return [Sheet(index: 0, page: draws.shownPage)] }
         return [Sheet(index: 0, page: nil)] + draws.board.pages.enumerated().map { Sheet(index: $0.offset + 1, page: $0.element) }
     }
 
-    /// Place of the page on show among the sheets.
     static func active(_ draws: DrawsState) -> Int {
         guard draws.editingMaster == nil, let id = draws.boardPage, let index = draws.board.pages.firstIndex(where: { $0.id == id }) else { return 0 }
         return index + 1
     }
 
-    /// A sheet on the desk in page points; the sheets lie one below the other.
     static func box(_ draws: DrawsState, _ index: Int) -> CGRect {
         let setup = draws.boardSetup
         return CGRect(x: 0, y: Double(index) * (setup.height + Tokens.Size.sheetGap), width: setup.width, height: setup.height)
@@ -177,7 +169,6 @@ struct BoardCanvas: View {
         let count = draws.editingMaster == nil ? draws.board.pages.count + 1 : 1
         return box(draws, 0).union(box(draws, count - 1))
     }
-
 
     private func name(_ sheet: Sheet, active: Bool) -> some View {
         let label: Text
@@ -193,14 +184,10 @@ struct BoardCanvas: View {
             .lineLimit(1)
     }
 
-    /// The sheet under a point in desk coordinates.
     private func sheet(at world: CGPoint) -> Int? {
         sheets.first { Self.box(draws, $0.index).contains(world) }?.index
     }
 
-    /// Brings the page under the pointer forward, keeping the view where it is.
-    /// Sheets scrolled past the top stay there like a stack of cards, an edge of each showing; the next sheet slides over them.
-    /// Only while the view is not turned.
     private func stacked(_ frame: SurfaceFrame) -> [Int: CGPoint] {
         guard frame.angle == 0, draws.editingMaster == nil else { return [:] }
         let top = CGFloat(Tokens.Spacing.step12), peek = Tokens.Size.sheetPeek
@@ -215,7 +202,6 @@ struct BoardCanvas: View {
 
     private static let stackDepth = 3
 
-    /// The stacked sheet whose showing edge is under the point.
     private func stackedSheet(at point: CGPoint, frame: SurfaceFrame) -> Int? {
         let pinned = stacked(frame)
         let below = pinned.values.map(\.y).max().map { $0 + Tokens.Size.sheetPeek } ?? 0
@@ -257,7 +243,6 @@ struct BoardCanvas: View {
             .allowsHitTesting(false)
     }
 
-    /// A point on the view in points of the page on show.
     private func page(_ point: CGPoint, frame: SurfaceFrame) -> CGPoint {
         let world = frame.world(point)
         let sheet = Self.box(draws, Self.active(draws)).origin
@@ -268,7 +253,6 @@ struct BoardCanvas: View {
         spots.reversed().first { $0.frame.insetBy(dx: -Tokens.Size.snapDistance / scale, dy: -Tokens.Size.snapDistance / scale).contains(point) }
     }
 
-    /// Drags a picture or field of the page on show; a drag anywhere else moves the view.
     private func pointer(_ frame: SurfaceFrame) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
@@ -389,7 +373,6 @@ struct BoardCanvas: View {
         writing = next
     }
 
-    /// Every command of the picture or master field under the pointer.
     private func menu(at point: CGPoint, screen: NSPoint, scale: Double) {
         var entries: [MenuEntry] = []
         if draws.editingMaster != nil {
@@ -424,7 +407,6 @@ struct BoardCanvas: View {
         _ = MenuPanel.shared.show(entries: entries, anchor: .point(screen), window: NSApp.keyWindow, appearance: appearance)
     }
 
-    /// Hands a picture to the configurator: its caption becomes the material of the chosen part.
     private func materials(_ piece: BoardPiece) -> [MenuEntry] {
         let name = Format.join(piece.lines, separator: " ")
         return MaterialPart.allCases.map { part in
@@ -434,7 +416,6 @@ struct BoardCanvas: View {
         }
     }
 
-    /// Values a master field can carry, each added to the end of its text.
     private func placeholders(_ field: MasterField) -> [MenuEntry] {
         DrawsState.placeholderKeys.map { key in
             .row(MenuItem(id: "placeholder." + key, label: appearance.text("draws.board.field." + key)) {
@@ -443,7 +424,6 @@ struct BoardCanvas: View {
         }
     }
 
-    /// Arrow keys move the chosen field or collage picture by a point, with ⇧ by ten.
     private func nudge(_ press: KeyPress, dx: Double, dy: Double, step: Double) -> KeyPress.Result {
         guard writing == nil, let id = draws.selection else { return .ignored }
         if ownField(id) != nil {
@@ -469,7 +449,6 @@ struct BoardCanvas: View {
               text: lines.reversed().drop { $0.isEmpty }.reversed().joined(separator: "\n"))
     }
 
-    /// Takes what was written: one line per placeholder or caption line, a master field keeps its text as is.
     private func keep() {
         guard let writing else { return }
         self.writing = nil
@@ -489,7 +468,6 @@ struct BoardCanvas: View {
         }
     }
 
-    /// The text field sits exactly on the written text, in the same type and size, so writing happens on the page itself.
     private func writer(_ writing: Writing, frame: SurfaceFrame) -> some View {
         let sheet = Self.box(draws, Self.active(draws)).origin
         let corner = frame.view(CGPoint(x: sheet.x + writing.frame.minX, y: sheet.y + writing.frame.minY))

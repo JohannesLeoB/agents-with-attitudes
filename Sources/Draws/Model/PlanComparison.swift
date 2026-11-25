@@ -1,18 +1,11 @@
 import Foundation
 
-/// How finely and how strictly two drawings are compared.
 public struct CompareSetup: Codable, Equatable, Sendable {
-    /// Raster resolution the drawings are compared at.
     public var dpi = 60
-    /// Grey difference from which a pixel counts as changed (0…255).
     public var threshold = 46.0
-    /// Edge of the square cells changed pixels are counted in.
     public var cell = 4
-    /// Cells a finding needs at least.
     public var minimumCells = 2
-    /// Findings larger than this are split at their thinnest place.
     public var largestFinding = 45.0
-    /// Scale and turn found from the spectrum count only inside these bounds and above this quality.
     public var scaleRange = [0.5, 2.0]
     public var largestTurn = 45.0
     public var turnQuality = 8.0
@@ -41,7 +34,6 @@ public struct CompareSetup: Codable, Equatable, Sendable {
     public var pointsPerPixel: Double { 72 / Double(dpi) }
 }
 
-/// The inks the comparison prints its two states in, as hex; empty keeps the app's own sheet colours.
 public struct CompareInks: Codable, Equatable, Sendable {
     public var older: String?
     public var newer: String?
@@ -58,7 +50,6 @@ public enum PlanChange: String, Codable, CaseIterable, Sendable {
     public var key: String { "draws.compare.change." + rawValue }
 }
 
-/// One place where the newer drawing differs, in raster pixels of the older page.
 public struct PlanFinding: Codable, Equatable, Identifiable, Sendable {
     public var number: Int
     public var x: Int
@@ -79,7 +70,6 @@ public struct PlanFinding: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// How the newer page is laid onto the older one: scaled and turned about its middle, then shifted back by dx, dy pixels.
 public struct PlanAlignment: Codable, Equatable, Sendable {
     public var scale = 1.0
     public var degrees = 0.0
@@ -91,7 +81,6 @@ public struct PlanAlignment: Codable, Equatable, Sendable {
     public init() {}
 }
 
-/// Findings that look alike, for example the same socket moved in several places.
 public struct PlanGroup: Codable, Equatable, Identifiable, Sendable {
     public var number: Int
     public var count: Int
@@ -102,7 +91,6 @@ public struct PlanGroup: Codable, Equatable, Identifiable, Sendable {
 }
 
 public struct PlanPagePair: Codable, Equatable, Identifiable, Sendable {
-    /// Page numbers start at 1.
     public var olderPage: Int
     public var newerPage: Int?
     public var distance: Double?
@@ -122,7 +110,6 @@ public struct PlanComparison: Codable, Equatable, Sendable {
     public var olderPages: Int
     public var newerPages: Int
     public var pairs: [PlanPagePair]
-    /// Newer pages no older page matched, numbered from 1.
     public var unmatchedNewer: [Int]
 
     public var findings: Int { pairs.reduce(0) { $0 + $1.findings.count } }

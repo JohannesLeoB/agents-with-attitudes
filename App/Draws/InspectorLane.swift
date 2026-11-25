@@ -45,7 +45,6 @@ struct InspectorLane: View {
         .onChange(of: draws.editor, initial: true) { _, editor in sections.scope = "draws." + editor.rawValue }
     }
 
-    /// The piece the lane works on, with its sums where the editor has them; with several variants a click chooses another.
     private func title(_ variant: Variant) -> HeaderTitle {
         let meta = draws.editor == .configurator || draws.editor == .plan
             ? Text(verbatim: DrawsText.meta(count: variant.segments.count, total: variant.total, rows: variant.zones.count, appearance))
@@ -59,7 +58,6 @@ struct InspectorLane: View {
         } : nil)
     }
 
-    /// The head's choice of which blocks the lane shows; the output block stays as the lane's foot.
     private var sectionsTool: HeadTool {
         let hidden = listed.filter { sections.isHidden($0.id) }
         return HeadTool(help: appearance.string("draws.sections.help"), glyph: .eye, selected: !hidden.isEmpty,
@@ -77,7 +75,6 @@ struct InspectorLane: View {
         }
     }
 
-    /// What the right lane is about: the variant where the work is per variant, else the piece on the desk.
     private func piece(_ variant: Variant) -> String {
         switch draws.editor {
         case .configurator, .plan, .draw: DrawsText.variant(variant.letter, appearance)
@@ -87,7 +84,6 @@ struct InspectorLane: View {
         }
     }
 
-    /// The blocks of the open editor in code order; the user may drag them into another order.
     private var blocks: [InspectorBlock] {
         var list = [InspectorBlock("tools", ToolBlock(draws: draws, surfaces: surfaces, part: .tools)),
                     InspectorBlock("view", ToolBlock(draws: draws, surfaces: surfaces, part: .view)),
@@ -125,7 +121,6 @@ struct InspectorLane: View {
         return list
     }
 
-    /// The output block as the lane's fixed foot, like the send row in Mail: always in reach, whatever the blocks above show.
     @ViewBuilder
     private var foot: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -160,7 +155,6 @@ struct InspectorLane: View {
     }
 }
 
-/// Keeps the chosen cabinet with all its settings as an own library cabinet under a name.
 struct KeepCabinet: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -185,7 +179,6 @@ struct KeepCabinet: View {
     }
 }
 
-/// One movable block of the right lane.
 private struct InspectorBlock {
     let id: String
     let view: AnyView

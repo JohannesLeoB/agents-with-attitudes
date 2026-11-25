@@ -7,7 +7,6 @@ import SwiftUI
 enum PlanExport {
     static let folder = "alfa_draws"
 
-    /// Files the plan into the project when the work has one, else asks where to save it.
     static func file(_ draws: DrawsState) {
         guard !draws.filing else { return }
         guard let variant = draws.current else { return draws.fail(.plan(PlanGap.noZone.key)) }

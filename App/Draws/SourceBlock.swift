@@ -7,7 +7,6 @@ import Project
 import Shell
 import SwiftUI
 
-/// Left lane, first: what comes onto the work.
 struct SourceBlock: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

@@ -4,7 +4,6 @@ import Design
 import Draws
 import SwiftUI
 
-/// Right lane while a master is edited: its name and start values, the chosen field, and where it is kept.
 struct MasterPanel: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

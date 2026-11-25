@@ -5,7 +5,6 @@ import SwiftUI
 
 @MainActor
 enum ProjectText {
-    /// The customer, else the folder name; empty when it would only repeat the title.
     static func subject(_ project: Project) -> String {
         let subject = !project.customer.isEmpty && project.customer != project.title ? project.customer : project.name
         let same = subject.trimmingCharacters(in: .whitespacesAndNewlines)

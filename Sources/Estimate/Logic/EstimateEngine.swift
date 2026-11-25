@@ -51,7 +51,6 @@ public actor EstimateEngine: EstimatePort {
         try await run(projectID: projectID, text: text, override: override, keep: true)
     }
 
-    /// The same estimate without writing a session to the learning ledger, for a price that follows the drawing as it changes.
     public func preview(projectID: String?, text: String, override: EstimateOverride = EstimateOverride()) async throws -> CostEstimate {
         try await run(projectID: projectID, text: text, override: override, keep: false)
     }

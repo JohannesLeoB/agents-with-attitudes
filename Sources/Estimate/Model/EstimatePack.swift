@@ -1,8 +1,6 @@
 import Core
 import Foundation
 
-/// The trade knowledge the estimator reads: words for materials, the cost model, front executions and the seed parameters.
-/// Without a pack the estimator still runs and knows no words and no prices.
 public struct EstimatePack: Codable, Sendable {
     public struct Rewrite: Codable, Sendable {
         let from: String
@@ -18,7 +16,6 @@ public struct EstimatePack: Codable, Sendable {
 
     public struct Lexicon: Codable, Sendable {
         var rewrites: [Rewrite] = []
-        /// Categories whose words mean a worktop or another surface priced by area.
         var worktopCategories: [String] = []
         var entries: [LexiconEntry] = []
     }
@@ -29,7 +26,6 @@ public struct EstimatePack: Codable, Sendable {
         let minutesPerCabinet: Double
     }
 
-    /// A front material priced by area; the first whose materials the request names applies, one without materials is the fallback.
     public struct FrontMaterial: Codable, Sendable {
         let label: String
         let perM2: Decimal
@@ -55,19 +51,14 @@ public struct EstimatePack: Codable, Sendable {
         let id: String
         let label: String
         let multiplier: Double
-        /// Few calibrated cases, so the price band stays wider.
         let thin: Bool
-        /// Drawers in this execution are priced as solid wood.
         let solidDrawers: Bool
-        /// Words in the request's materials that point to this front; the first front with a hit wins, one without words is the fallback.
         let signals: [String]
     }
 
-    /// What it takes to weigh price evidence: words that tie an anchor to a component, caps, upcharges and score weights.
     public struct Pricing: Codable, Sendable {
         public struct MaterialRule: Codable, Sendable {
             let material: String
-            /// Applied when the request names the material and the anchor does not.
             let missingFactor: Double
             let bonus: Double
             var addonBonus: Double?
@@ -83,7 +74,6 @@ public struct EstimatePack: Codable, Sendable {
             let factor: Double
         }
 
-        /// A rule-based anchor that only prices when the request names its material, per piece or by area.
         public struct RuleAnchor: Codable, Sendable {
             let id: String
             let material: String
@@ -139,17 +129,12 @@ public struct EstimatePack: Codable, Sendable {
         var ruleAnchors: [RuleAnchor] = []
         var weights = Weights()
         var spread = Spread()
-        /// Drawers per running metre where low, medium and high density end; above the last is very high.
         var densityBands: [Double] = []
-        /// Words that sort an anchor without a class into one; the first list with a hit wins.
         var anchorClasses: [AnchorClass] = []
-        /// Words of sum lines in an offer, whose prices are no anchors.
         var sumWords: [String] = []
-        /// Materials that make a component count for a correction aimed at the fronts.
         var frontMaterials: [String] = []
     }
 
-    /// Hand-kept anchors the estimator starts from before any price source answers.
     public struct Seed: Codable, Sendable {
         public struct Anchor: Codable, Sendable {
             let id: String
@@ -168,7 +153,6 @@ public struct EstimatePack: Codable, Sendable {
         var anchors: [Anchor] = []
     }
 
-    /// Words a request is read by: what names a run, an island, a tall block, a worktop, what the scope leaves out, and sizes beyond belief.
     public struct Request: Codable, Sendable {
         public struct SizeCaps: Codable, Sendable {
             var run: Double?
@@ -211,9 +195,7 @@ public struct EstimatePack: Codable, Sendable {
     var lexicon = Lexicon()
     var cost = Cost()
     var fronts: [Front] = []
-    /// Materials whose drawers are priced as solid wood, whatever the front.
     var solidDrawerMaterials: [String] = []
-    /// Seed values for the cabinet model, keyed like the estimation table's rows.
     var cabinet: [String: Double] = [:]
     var pricing = Pricing()
     var request = Request()
@@ -223,7 +205,6 @@ public struct EstimatePack: Codable, Sendable {
 
     public static let empty = EstimatePack()
 
-    /// The pack at this file; a missing or unreadable file is logged and gives the empty pack.
     public static func load(_ url: URL?) -> EstimatePack {
         guard let url else { return .empty }
         do {

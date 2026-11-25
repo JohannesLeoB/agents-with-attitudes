@@ -23,7 +23,6 @@ enum AnswerFileFacts {
         case pages(Int), image(String), lines(Int), size(String)
     }
 
-    /// Reads the file away from the main thread: page count, size or line count.
     static func measure(_ url: URL) async -> Measure {
         if isPDF(url), let pages = PDFDocument(url: url)?.pageCount { return .pages(pages) }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Format.bytes) ?? ""

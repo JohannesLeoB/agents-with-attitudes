@@ -33,7 +33,6 @@ extension InboxState {
         typedRecipients[Self.typedKey(id, field)] = text.isEmpty ? nil : text
     }
 
-    /// Turns typed addresses of every field into recipients, as leaving the field does; sending calls it first.
     public func takeTypedRecipients(_ id: UUID) {
         for field in RecipientField.allCases {
             let value = typedRecipient(id, field).trimmingCharacters(in: .whitespacesAndNewlines)

@@ -3,8 +3,6 @@ import Design
 import Draws
 import SwiftUI
 
-/// Layers of the open editor as the first block of the right lane, as in a layout program's layer panel:
-/// its name, a dot in the layer's ink (or a colour well where the user picks it), and an eye to show or hide it.
 struct LayerBlock: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState

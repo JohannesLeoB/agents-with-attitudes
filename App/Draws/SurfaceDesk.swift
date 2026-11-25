@@ -5,19 +5,16 @@ import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Zoom and position of one drawing surface, kept while the editor is switched.
 @MainActor
 @Observable
 final class SurfaceDesk {
     var surface = SurfaceFrame()
     var size: CGSize = .zero
     var fitted = false
-    /// What the surface shows, in world units: the piece to fit, everything on it, and the scale of its own size.
     var content = CGRect.null
     var overview = CGRect.null
     var unit = 1.0
 
-    /// Takes the measured size; the first real size fits the box.
     func measure(_ size: CGSize, fitting box: () -> CGRect) {
         self.size = size
         guard !fitted, size.width > 0 else { return }
@@ -48,14 +45,12 @@ final class SurfaceDesk {
         turn(by: -surface.angle)
     }
 
-    /// The box at its own size in the middle: by default one world unit to one screen point.
     func actual(_ box: CGRect, scale: Double = 1) {
         let next = surface.zoomed(by: scale / surface.scale, around: middle)
         let shown = next.view(CGPoint(x: box.midX, y: box.midY))
         surface = next.moved(by: CGSize(width: middle.x - shown.x, height: middle.y - shown.y))
     }
 
-    /// Shows the box in the middle at the scale on hand, when it is not fully in sight.
     func reveal(_ box: CGRect) {
         guard size.width > 0 else { return }
         let shown = surface.view(box)
@@ -63,7 +58,6 @@ final class SurfaceDesk {
         surface = surface.moved(by: CGSize(width: middle.x - shown.midX, height: middle.y - shown.midY))
     }
 
-    /// Brings the box to the middle, closer when it shows small.
     func focus(_ box: CGRect) {
         guard size.width > 0 else { return }
         let shown = surface.view(box)
@@ -82,7 +76,6 @@ final class SurfaceDesk {
     private var middle: CGPoint { CGPoint(x: size.width / 2, y: size.height / 2) }
 }
 
-/// The surfaces of the Draws editors.
 @MainActor
 struct DrawsSurfaces {
     let sketch = SurfaceDesk()
@@ -90,7 +83,6 @@ struct DrawsSurfaces {
     let plan = SurfaceDesk()
     let overlay = SurfaceDesk()
 
-    /// The surface the editor shows, if it shows one.
     func desk(_ draws: DrawsState) -> SurfaceDesk? {
         switch draws.editor {
         case .draw: sketch
@@ -109,7 +101,6 @@ extension Sketch {
     }
 }
 
-/// The view commands of a surface, the same in the head menu and the menu bar.
 @MainActor
 enum SurfaceView {
     static func entries(_ desk: SurfaceDesk, _ appearance: Appearance, pages: Bool, turns: Bool) -> [MenuEntry] {
@@ -129,7 +120,6 @@ enum SurfaceView {
     }
 }
 
-/// Whether a file is one of the given kinds, by its name.
 enum FileKind {
     static func of(_ url: URL, _ kinds: [UTType]) -> Bool {
         guard let type = UTType(filenameExtension: url.pathExtension) else { return false }

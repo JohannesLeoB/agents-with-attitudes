@@ -119,7 +119,6 @@ public enum SketchEdit {
 }
 
 public enum SketchMount {
-    /// Foot on the nearest wall within reach, turned so the symbol faces the pointer's side of that wall.
     public static func onWall(_ point: SketchPoint, sketch: Sketch, reach: Double, layers: Set<String>) -> (at: SketchPoint, angle: Double)? {
         guard let wall = sketch.strokes.filter({ $0.kind == .line && layers.contains($0.layer) })
             .map({ (stroke: $0, distance: $0.distance(to: point)) })

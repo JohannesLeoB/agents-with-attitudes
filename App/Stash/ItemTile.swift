@@ -21,7 +21,6 @@ struct ItemTile: View {
     }
 }
 
-/// An item's picture as a small thumbnail made in the background; no picture gives nil.
 struct ItemThumbnail<Content: View>: View {
     let item: Item
     let images: ImageStore

@@ -23,11 +23,8 @@ public final class SettingsState {
     @ObservationIgnored public var lockChanged: @MainActor () -> Void = {}
     public private(set) var drawsProjects = false
     public private(set) var drawsRecent: [String] = []
-    /// Where Draws was left, as the area encodes it.
     public private(set) var drawsPlace: Data?
-    /// The inks of the plan comparison, as the area encodes them.
     public private(set) var drawsInks: Data?
-    /// Which lane sections the user folded or hid, as the shell encodes them.
     public private(set) var laneSections: Data?
     public private(set) var drawsTemplates = ""
     public private(set) var privacy = PrivacyChoices()

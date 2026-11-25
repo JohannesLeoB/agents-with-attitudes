@@ -9,7 +9,6 @@ public struct EstimateParameterStore: CabinetParameterPort {
     private let baseID: String
     private let table: String
 
-    /// The company's table of estimation parameters, as company.json names it; empty when it has none.
     public static var companyTable: String { CompanyValuesStore.valueOrEmpty("airtable.table.estimation_model") }
 
     public init(fetch: any RecordFetchPort,

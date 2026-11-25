@@ -1,7 +1,6 @@
 import Foundation
 
 extension DrawsState {
-    /// How the newer drawing lies on the older one; what ⌘Z takes back on the light table.
     public struct OverlayLaying: Equatable, Sendable {
         public var scale: Double
         public var degrees: Double
@@ -16,7 +15,6 @@ extension DrawsState {
         }
     }
 
-    /// Changes how the drawings lie on each other so it can be undone; changes under one key in a row count as one step.
     public func layOverlay(key: String? = nil, _ change: (inout SheetOverlay) -> Void) {
         guard let current = overlay else { return }
         var next = current
@@ -27,7 +25,6 @@ extension DrawsState {
         remember(key.map { "overlay." + $0 }) { state in state.restore(before) }
     }
 
-    /// Ends a run of changes, so the next one is its own step.
     public func endEdit() {
         lastEdit = nil
     }

@@ -33,7 +33,6 @@ public struct Board: Codable, Hashable, Sendable {
 
     public var isEmpty: Bool { pages.isEmpty && room.isEmpty && client.isEmpty }
 
-    /// Footer code printed on every content page: the own code, else the client line.
     public var footerCode: String {
         let code = footer.trimmingCharacters(in: .whitespaces)
         return (code.isEmpty ? client : code).uppercased()
@@ -45,7 +44,6 @@ public struct BoardPage: Codable, Hashable, Identifiable, Sendable {
     public var master: String
     public var heading: String
     public var topic: String
-    /// 0 lays the pieces out freely as a collage, any other value is the number of grid columns.
     public var columns: Int
     public var pieces: [BoardPiece]
 
@@ -81,12 +79,10 @@ public struct BoardPiece: Codable, Hashable, Identifiable, Sendable {
     public var path: String
     public var lines: [String]
     public var outline: Bool
-    /// Position and size as shares of the page's content area; a nil height follows the picture.
     public var x: Double
     public var y: Double
     public var width: Double
     public var height: Double?
-    /// Which part of an overfilled picture stays visible, 0...1 on each axis.
     public var cropX: Double
     public var cropY: Double
     public var turn: Int

@@ -4,8 +4,6 @@ import Draws
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Left lane of the comparison: the drawings in the folder of the older state, oldest first.
-/// A click lays a drawing on as the newer state; the menu makes it the base instead.
 struct CompareStates: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
@@ -44,7 +42,6 @@ struct CompareStates: View {
         draws.overlay = SheetOverlay(older: url, newer: url == overlay.newer ? overlay.older : overlay.newer)
     }
 
-    /// PDFs and pictures beside the given drawing, ordered by name so dated names run oldest first.
     static func drawings(near url: URL) -> [URL] {
         let folder = url.deletingLastPathComponent()
         let found = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []

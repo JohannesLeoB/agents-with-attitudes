@@ -1,7 +1,6 @@
 import Foundation
 
 struct ComponentResolveEngine: Sendable {
-    /// Materials a drawer named in the text keeps from its run.
     let addonMaterials: [String]
 
     func resolve(_ request: EstimateInput) -> [ComponentRequirement] {
