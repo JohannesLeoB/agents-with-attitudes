@@ -78,6 +78,15 @@ extension Acceptance {
                 throw Failure(description: "stashItem")
             }
             host.app.select(item.position)
+        case "stashBasket":
+            guard let host = session.areas.shelves[desk.currentID]?.current,
+                  let items = try? host.context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)])), !items.isEmpty else {
+                throw Failure(description: "stashBasket")
+            }
+            let basket = BasketStore.create(named: step.text ?? "", context: host.context)
+            for item in items { BasketStore.add(item, to: basket, context: host.context) }
+            host.app.basketTiles = step.lane == "tiles"
+            host.app.workspace = .basket(basket.uid)
         case "typeInField":
             guard let window = stage?.window, let view = Self.letter(in: window.contentView) else { throw Failure(description: "typeInField") }
             window.makeFirstResponder(view)

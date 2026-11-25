@@ -121,6 +121,18 @@
    "text": "Eiche Leimholz 26 mm"
   },
   {
+   "title": "Lager · Korb als Liste",
+   "do": "stashBasket",
+   "text": "Baustelle Huber"
+  },
+  {
+   "title": "Lager · Korb als Kacheln",
+   "do": "stashBasket",
+   "about": "Derselbe Korb mit Vorschaubildern; der Schalter im Spaltenkopf wechselt zwischen Liste und Kacheln.",
+   "text": "Baustelle Huber",
+   "lane": "tiles"
+  },
+  {
    "title": "Einstellungen",
    "do": "openArea",
    "area": "settings"

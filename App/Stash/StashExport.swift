@@ -1,6 +1,7 @@
 import AppKit
 import Chrome
 import Core
+import Shell
 import Stash
 import SwiftUI
 import UniformTypeIdentifiers
@@ -26,6 +27,24 @@ struct StashExport {
             .row(MenuItem(id: "export.csv.picked", label: appearance.text("stash.export.csvPicked")) { csv(picked, name: title) }),
             .row(MenuItem(id: "export.pdf.picked", label: appearance.text("stash.export.pdfPicked")) { pdf(picked, title: title) }),
         ]
+    }
+
+    func checkout(_ items: [Item], targets: [CheckoutTarget], first: [MenuEntry] = []) -> [MenuEntry] {
+        var menu: [MenuEntry] = [.head(id: "checkout.head", label: appearance.text("stash.picked.checkout"))] + first
+        menu += targets.map { target in
+            .row(MenuItem(id: "checkout." + target.id, label: Text(verbatim: target.label())) { send(items, to: target) })
+        }
+        menu.append(.separator(id: "checkout.separator"))
+        return menu + entries(picked: items)
+    }
+
+    private func send(_ items: [Item], to target: CheckoutTarget) {
+        app.trace("checkout")
+        let pieces = items.map { item in
+            CheckoutPiece(picture: item.pictureURL(app.images), roles: ItemRoleEngine.values(of: item), origin: app.datasetName,
+                          reference: app.datasetID + ":" + String(item.position))
+        }
+        app.notify(Phrase("stash.picked.checkoutDone", count: target.run(pieces), target.label()))
     }
 
     func csv(_ items: [Item], name: String) {

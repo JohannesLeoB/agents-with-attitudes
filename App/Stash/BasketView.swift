@@ -16,6 +16,8 @@ struct BasketView: View {
     @Environment(\.desk) private var desk
     @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
+    @Environment(\.session) private var session
+    @State private var checkoutAnchor = AnchorBox()
     @State private var showCheckout = false
     @State private var showAdd = false
     @State private var renaming = false
@@ -29,7 +31,7 @@ struct BasketView: View {
     var body: some View {
         let shown = mine
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
+            LaneHead(scrolled: scrolled, view: shown.isEmpty ? nil : layoutTool, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 if renaming {
                     InputField(text: $basket.name, placeholder: appearance.text("stash.basket.name"), labelKey: "stash.basket.name", focus: $nameFocus)
                         .onSubmit { renaming = false }
@@ -45,23 +47,22 @@ struct BasketView: View {
             } actions: {
                 SymbolButton(help: appearance.string("stash.basket.add"), glyph: .plus) { showAdd = true }
                 TextButton(label: appearance.text("stash.basket.checkout"), kind: .accent, size: .compact, disabled: shown.isEmpty) {
-                    showCheckout = true
+                    checkoutAnchor.showMenu(checkoutEntries)
                 }
+                .background(AnchorMarker(box: checkoutAnchor))
             }
             if shown.isEmpty {
                 ContentPlaceholder(kind: .empty, text: appearance.text("stash.basket.empty"),
                                    glyph: { Glyph(.basket) })
             } else {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        ForEach(shown) { line in row(line) }
-                    }
-                    .padding(.horizontal, Raster.listInset)
-                    .padding(.vertical, Raster.contentTop)
+                RowsOrTiles(items: shown, layout: app.basketTiles ? .tiles : .rows, size: .small) { line in
+                    row(line)
+                } tile: { line in
+                    tile(line)
                 }
-                .scrollEdge($scrolled)
             }
         }
+        .readsScrollEdge($scrolled)
         .itemDropTarget { positions in
             ItemDropAction(items: items, baskets: [basket], basketLines: lines, projects: [], projectLines: [], context: context, app: app)
                 .drop(positions, on: .basket(basket.uid))
@@ -73,6 +74,30 @@ struct BasketView: View {
         }
         .sheet(isPresented: $showAdd) {
             AddToBasketSheet(basket: basket, items: items)
+        }
+    }
+
+    private var checkoutEntries: [MenuEntry] {
+        let picked = mine.compactMap { line in items.first { $0.position == line.position } }
+        let receipt = MenuEntry.row(MenuItem(id: "basket.receipt", label: appearance.text("stash.basket.receipt")) { showCheckout = true })
+        return StashExport(app: app, appearance: appearance).checkout(picked, targets: session?.assembly.checkout.targets ?? [], first: [receipt])
+    }
+
+    private var layoutTool: HeadTool {
+        HeadTool.layout(app.basketTiles ? .tiles : .rows, appearance: appearance) { app.basketTiles.toggle() }
+    }
+
+    @ViewBuilder
+    private func tile(_ line: BasketLine) -> some View {
+        if let item = items.first(where: { $0.position == line.position }) {
+            ItemThumbnail(item: item, images: app.images, side: Tokens.Size.fileThumbWidth) { picture in
+                PictureTile(image: picture, path: item.glyph, title: Text(verbatim: item.title(appearance)),
+                            meta: Text(verbatim: appearance.item(item.position, "")),
+                            badge: Text(verbatim: appearance.format("stash.basket.tileCount", Format.number(line.qty), Format.number(item.quantity))),
+                            selected: app.selectedPosition == line.position)
+            }
+            .help(Text(verbatim: item.title(appearance)))
+            .onTapGesture { app.select(line.position) }
         }
     }
 

@@ -33,6 +33,9 @@ public final class StashState {
     public var viewMode: ViewMode = .table {
         didSet { persistLayout() }
     }
+    public var basketTiles = false {
+        didSet { persistLayout() }
+    }
     public var isEditing = false
     public var detailTab: DetailTab = .master
     public var selectedCheckoutUID: UUID?
@@ -57,6 +60,7 @@ public final class StashState {
         sortOption = StashSettings.choice(.sortOption, as: SortOption.self, fallback: .position, defaults: defaults)
         groupBy = StashSettings.choice(.groupBy, as: GroupBy.self, fallback: .category, defaults: defaults)
         viewMode = StashSettings.choice(.viewMode, as: ViewMode.self, fallback: .table, defaults: defaults)
+        basketTiles = defaults.bool(forKey: StashSettings.Key.basketTiles.name)
     }
 
     public var datasetSignal: DatasetSignal { DatasetSignal(review: review, failure: failure) }
@@ -65,6 +69,7 @@ public final class StashState {
         defaults.set(viewMode.rawValue, forKey: StashSettings.Key.viewMode.name)
         defaults.set(sortOption.rawValue, forKey: StashSettings.Key.sortOption.name)
         defaults.set(groupBy.rawValue, forKey: StashSettings.Key.groupBy.name)
+        defaults.set(basketTiles, forKey: StashSettings.Key.basketTiles.name)
     }
 
     public func show(picked positions: [Int]) {

@@ -4,7 +4,7 @@ public enum StashSettings {
     public static let prefix = "stash."
 
     public enum Key: String, CaseIterable {
-        case viewMode, sortOption, groupBy
+        case viewMode, sortOption, groupBy, basketTiles
 
         public var name: String { StashSettings.prefix + rawValue }
     }

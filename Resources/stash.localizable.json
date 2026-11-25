@@ -196,8 +196,8 @@
    "en": "Items into “{1}”"
   },
   "stash.basket.checkout": {
-   "de": "Ausgeben …",
-   "en": "Check out …"
+   "de": "Checkout …",
+   "en": "Checkout …"
   },
   "stash.basket.delete": {
    "de": "Korb löschen",
@@ -226,6 +226,14 @@
   "stash.basket.put": {
    "de": "In den Korb",
    "en": "Into basket"
+  },
+  "stash.basket.tileCount": {
+   "de": "{1} im Korb · {2} da",
+   "en": "{1} in basket · {2} in stock"
+  },
+  "stash.basket.receipt": {
+   "de": "Ausgabeschein …",
+   "en": "Stock checkout …"
   },
   "stash.basket.remove": {
    "de": "Aus dem Korb nehmen",

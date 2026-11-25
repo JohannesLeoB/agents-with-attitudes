@@ -130,28 +130,10 @@ struct MiddleLane: View {
             SelectionBarAction(id: "more", label: appearance.text("stash.picked.more")) { _ in book(1) },
             SelectionBarAction(id: "basket", label: appearance.text("stash.picked.basket")) { $0.showMenu(basketEntries) },
             SelectionBarAction(id: "status", label: appearance.text("stash.picked.status")) { $0.showMenu(statusEntries) },
-            SelectionBarAction(id: "checkout", label: appearance.text("stash.picked.checkout")) { $0.showMenu(checkoutEntries) },
+            SelectionBarAction(id: "checkout", label: appearance.text("stash.picked.checkout")) { $0.showMenu(export.checkout(picked, targets: session?.assembly.checkout.targets ?? [])) },
         ]) { app.clearPicked() }
         .padding(.horizontal, Raster.listInset)
         .padding(.bottom, Raster.listInset)
-    }
-
-    private var checkoutEntries: [MenuEntry] {
-        var entries: [MenuEntry] = [.head(id: "picked.checkout.head", label: appearance.text("stash.picked.checkout"))]
-        entries += (session?.assembly.checkout.targets ?? []).map { target in
-            .row(MenuItem(id: "picked.checkout." + target.id, label: Text(verbatim: target.label())) { checkout(to: target) })
-        }
-        entries.append(.separator(id: "picked.checkout.separator"))
-        return entries + export.entries(picked: picked)
-    }
-
-    private func checkout(to target: CheckoutTarget) {
-        app.trace("picked.checkout")
-        let pieces = picked.map { item in
-            CheckoutPiece(picture: item.pictureURL(app.images), roles: ItemRoleEngine.values(of: item), origin: app.datasetName,
-                          reference: app.datasetID + ":" + String(item.position))
-        }
-        app.notify(Phrase("stash.picked.checkoutDone", count: target.run(pieces), target.label()))
     }
 
     private var basketEntries: [MenuEntry] {
