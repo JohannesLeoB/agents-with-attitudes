@@ -149,7 +149,8 @@ final class Acceptance {
         let size = CGSize(width: scenario.window.width, height: scenario.window.height)
         let host = NSHostingView(rootView: WindowContent(session: session).frame(width: size.width, height: size.height))
         host.frame = CGRect(origin: .zero, size: size)
-        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        let window = AsideWindow(contentRect: CGRect(origin: AsideWindow.spot(size), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.ignoresMouseEvents = true
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.contentView = host
@@ -276,6 +277,23 @@ final class Acceptance {
         let plain = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "de")).lowercased()
         let parts = plain.split { !($0.isASCII && ($0.isLetter || $0.isNumber)) }
         return parts.joined(separator: "-")
+    }
+}
+
+private final class AsideWindow: NSWindow {
+    static func spot(_ size: CGSize) -> CGPoint {
+        let screens = NSScreen.screens.map(\.frame).reduce(CGRect.null) { $0.union($1) }
+        return CGPoint(x: screens.minX - screens.width - size.width, y: screens.minY - screens.height - size.height)
+    }
+
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+
+    override func setFrame(_ frameRect: NSRect, display flag: Bool) {
+        super.setFrame(NSRect(origin: Self.spot(frameRect.size), size: frameRect.size), display: flag)
+    }
+
+    override func setFrameOrigin(_ point: NSPoint) {
+        super.setFrameOrigin(Self.spot(frame.size))
     }
 }
 
