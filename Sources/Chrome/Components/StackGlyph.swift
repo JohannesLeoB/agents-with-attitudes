@@ -6,20 +6,20 @@ public struct StackGlyph: View {
     let open: Bool
     let flap: Bool
 
-    private static let box = 20.0
-    private static let width = 14.0
-    private static let height = 10.0
+    private static let box = Tokens.Glyph.stackBox
+    private static let width = Tokens.Glyph.stackWidth
+    private static let height = Tokens.Glyph.stackHeight
     private static let radius = 2.0
-    private static let openX = [3.0, 3.0, 3.0]
-    private static let openY = [4.0, 6.2, 8.4]
-    private static let shutX = [2.0, 3.6, 5.2]
-    private static let shutY = [7.0, 5.2, 3.4]
+    private static let openX = Tokens.Glyph.stackOpenX
+    private static let openY = Tokens.Glyph.stackOpenY
+    private static let shutX = Tokens.Glyph.stackShutX
+    private static let shutY = Tokens.Glyph.stackShutY
     private static let times = [Tokens.Duration.stackGlyphFirst, Tokens.Duration.stackGlyphSecond, Tokens.Duration.stackGlyphThird]
     private static let openDelays = [0, Tokens.Duration.stackGlyphSecondDelayOpen, Tokens.Duration.stackGlyphThirdDelayOpen]
     private static let shutDelays = [0, Tokens.Duration.stackGlyphSecondDelayClose, 0]
     private static let flapInset = 1.0
-    private static let flapTop = 1.4
-    private static let flapDepth = 4.2
+    private static let flapTop = Tokens.Glyph.stackFlapTop
+    private static let flapDepth = Tokens.Glyph.stackFlapDepth
 
     public init(open: Bool, flap: Bool) {
         self.open = open

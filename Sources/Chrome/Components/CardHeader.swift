@@ -14,7 +14,6 @@ public struct CardHeader<Face: View, Title: View, Meta: View, Trailing: View>: V
     let meta: Meta
     let trailing: Trailing
 
-    /// The mark sits in the card's corner, concentric with it; the title keeps the text edge of the rows below.
     public init(front: Bool, ink: Color, inset: CGFloat = Raster.cornerInset, textEdge: CGFloat = Raster.textEdge, dot: AlertDot? = nil, depth: Int? = nil, @ViewBuilder mark: () -> Face,
                 @ViewBuilder title: () -> Title, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
         self.front = front

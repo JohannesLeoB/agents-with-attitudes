@@ -3,7 +3,6 @@ import Design
 import Shell
 import SwiftUI
 
-/// A count between − and +; the buttons stop at the ends of the range, VoiceOver steps it like a slider.
 public struct CountStepper: View {
     @Environment(\.appearance) private var appearance
     @Binding var value: Int

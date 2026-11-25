@@ -2,7 +2,6 @@ import Design
 import Shell
 import SwiftUI
 
-/// A small floating bar to step through a list: back, where one stands, forward.
 public struct PagerBar: View {
     @Environment(\.appearance) private var appearance
     let label: Text

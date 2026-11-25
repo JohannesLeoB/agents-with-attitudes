@@ -94,6 +94,8 @@ def number(value):
         return num(dimension(value))
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return num(value)
+    if isinstance(value, list) and value and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value):
+        return "[%s]" % ", ".join(num(v) for v in value)
     return None
 
 
@@ -179,6 +181,7 @@ def tokens_file(source):
     out += numeric_block("Tracking", source["typography"]["tracking"])
     out += numeric_block("Scale", source["scale"])
     out += numeric_block("Ratio", source["ratio"])
+    out += numeric_block("Glyph", source["glyph"], nested=True)
     out += scalar_block("TextStyle", source["typography"]["textStyle"], lambda l: text_style(source, l["$value"]))
     out += scalar_block("Transition", source["motion"]["transition"], lambda l: transition(source, l["$value"]))
     out += scalar_block("Spring", source["motion"]["spring"], lambda l: spring(l["$value"]))

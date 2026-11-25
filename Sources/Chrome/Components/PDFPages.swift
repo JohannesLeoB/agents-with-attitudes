@@ -3,7 +3,6 @@ import Design
 import PDFKit
 import SwiftUI
 
-/// A PDF as its pages on a well, each fitted to the width that is there, scrolling down through them.
 public struct PDFPages: NSViewRepresentable {
     @Environment(\.appearance) private var appearance
     let url: URL

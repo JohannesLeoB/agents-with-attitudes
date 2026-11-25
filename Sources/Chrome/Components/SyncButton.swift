@@ -9,9 +9,9 @@ public struct SyncButton: View {
     let action: () -> Void
     @State private var turn = 0.0
 
-    private static let arcStart = -90.0
-    private static let sweep = 720.0
-    private static let errorArc = 0.25
+    private static let arcStart = Tokens.Glyph.syncArcStart
+    private static let sweep = Tokens.Glyph.syncSweep
+    private static let errorArc = Tokens.Glyph.syncErrorArc
 
     public init(face: String, syncing: Bool, failed: Bool, action: @escaping () -> Void) {
         self.face = face

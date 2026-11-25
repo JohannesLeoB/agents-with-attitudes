@@ -1,14 +1,12 @@
 import CoreGraphics
 import Design
 
-/// How the world lies on a drawing surface: its scale, where its origin sits and how far the view is turned.
 public struct SurfaceFrame: Equatable, Sendable {
     public var scale: Double
     public var origin: CGPoint
-    /// Turn of the view in radians, clockwise on screen.
     public var angle: Double
 
-    public init(scale: Double = 0.1, origin: CGPoint = .zero, angle: Double = 0) {
+    public init(scale: Double = Tokens.Ratio.surfaceScale, origin: CGPoint = .zero, angle: Double = 0) {
         self.scale = scale
         self.origin = origin
         self.angle = angle
@@ -23,12 +21,10 @@ public struct SurfaceFrame: Equatable, Sendable {
         Self.rotate(CGPoint(x: (view.x - origin.x) / scale, y: (view.y - origin.y) / scale), by: -angle)
     }
 
-    /// A direction of the world as it shows on screen.
     public func turn(_ direction: CGPoint) -> CGPoint {
         Self.rotate(direction, by: angle)
     }
 
-    /// The upright box on screen that holds a world box.
     public func view(_ box: CGRect) -> CGRect {
         let corners = [CGPoint(x: box.minX, y: box.minY), CGPoint(x: box.maxX, y: box.minY), CGPoint(x: box.minX, y: box.maxY),
                        CGPoint(x: box.maxX, y: box.maxY)].map(view)
@@ -49,7 +45,6 @@ public struct SurfaceFrame: Equatable, Sendable {
         held(world(anchor), at: anchor, scale: scale, angle: angle + delta)
     }
 
-    /// The turn caught on the nearest quarter when it lies within reach.
     public func squared(within reach: Double, around anchor: CGPoint) -> SurfaceFrame {
         let quarter = Double.pi / 2
         let nearest = (angle / quarter).rounded() * quarter
@@ -70,12 +65,11 @@ public struct SurfaceFrame: Equatable, Sendable {
     public func gridStep(minimum spacing: Double) -> Double {
         var step = 1.0
         while step * scale < spacing {
-            for factor in [2.0, 2.5, 2.0] where step * scale < spacing { step *= factor }
+            for factor in Tokens.Ratio.gridSteps where step * scale < spacing { step *= factor }
         }
         return step
     }
 
-    /// The frame that shows the world point at the view point.
     private func held(_ world: CGPoint, at view: CGPoint, scale: Double, angle: Double) -> SurfaceFrame {
         let turned = Self.rotate(world, by: angle)
         return SurfaceFrame(scale: scale, origin: CGPoint(x: view.x - turned.x * scale, y: view.y - turned.y * scale), angle: angle)

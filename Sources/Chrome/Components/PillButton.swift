@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// A hover pill around any label; the label stands on the column edge and the pill hangs out beyond it.
 public struct PillButton<Label: View>: View {
     @Environment(\.appearance) private var appearance
     let press: Double

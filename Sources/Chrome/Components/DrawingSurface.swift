@@ -52,7 +52,6 @@ public struct DrawingSurface<Content: View>: View {
     }
 }
 
-/// The well a drawing lies on: dots every step of the world, as the frame shows it.
 struct DotWell<Content: View>: View {
     @Environment(\.appearance) private var appearance
     let frame: SurfaceFrame

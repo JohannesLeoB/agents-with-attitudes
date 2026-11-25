@@ -82,7 +82,6 @@ private struct Anchored<Content: View>: View {
 }
 
 extension Raster {
-    /// What a lane of this width leaves for its command head or foot; both open with a button, which sits in the corner.
     public static func commandRoom(_ width: Double) -> Double {
         width - Double(cornerInset) - Tokens.Size.headPadRight
     }

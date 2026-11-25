@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// The frame a surface shows while files hover over it; when they land it swallows them once and fades.
 public struct DropOutline: View {
     @Environment(\.appearance) private var appearance
     let targeted: Bool
@@ -23,9 +22,9 @@ public struct DropOutline: View {
                 if appearance.still {
                     LinearKeyframe(1.0, duration: 0)
                 } else {
-                    CubicKeyframe(Tokens.Scale.dropTarget, duration: Tokens.Duration.swallow * 0.1)
-                    CubicKeyframe(Tokens.Scale.swallow, duration: Tokens.Duration.swallow * 0.3)
-                    SpringKeyframe(1.0, duration: Tokens.Duration.swallow * 0.6, spring: .bouncy)
+                    CubicKeyframe(Tokens.Scale.dropTarget, duration: Tokens.Duration.swallow * Tokens.Ratio.swallowPhases[0])
+                    CubicKeyframe(Tokens.Scale.swallow, duration: Tokens.Duration.swallow * Tokens.Ratio.swallowPhases[1])
+                    SpringKeyframe(1.0, duration: Tokens.Duration.swallow * Tokens.Ratio.swallowPhases[2], spring: .bouncy)
                 }
             }
             .scaleEffect(targeted ? Tokens.Scale.dropTarget : 1)

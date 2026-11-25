@@ -544,6 +544,46 @@ public enum Tokens {
         public static let fieldTrailingMax = 0.5
         public static let overviewTileLine = 1.5
         public static let tapeFade = 0.4
+        public static let arrowShiftStep = 10.0
+        public static let swallowPhases = [0.1, 0.3, 0.6]
+        public static let gridSteps = [2.0, 2.5, 2.0]
+        public static let surfaceScale = 0.1
+    }
+    public enum Glyph {
+        public static let stackBox = 20.0
+        public static let stackWidth = 14.0
+        public static let stackHeight = 10.0
+        public static let stackOpenX = [3.0, 3.0, 3.0]
+        public static let stackOpenY = [4.0, 6.2, 8.4]
+        public static let stackShutX = [2.0, 3.6, 5.2]
+        public static let stackShutY = [7.0, 5.2, 3.4]
+        public static let stackFlapTop = 1.4
+        public static let stackFlapDepth = 4.2
+        public static let orbSpotShare = 0.58
+        public static let orbOrbitShare = 0.24
+        public static let orbGlossX = 0.35
+        public static let orbGlossY = 0.28
+        public static let orbGlossStop = 0.45
+        public static let orbEyeBox = 28.0
+        public static let orbEyeGap = 8.0
+        public static let orbLookFile = [2.0, -1.2]
+        public static let orbLookTyping = [0.6, 0.2]
+        public static let orbLookWork = [0.4, 1.5]
+        public static let orbLookThink = [-1.4, -1.5]
+        public static let orbLookNotice = [1.6, -1.4]
+        public static let orbEyeOpen = [10.0, 12.0, 10.0, 14.0, 10.0, 16.0, 3.6]
+        public static let orbEyeCurious = [10.0, 11.2, 10.0, 14.0, 10.0, 16.8, 3.6]
+        public static let orbEyeSleep = [8.0, 16.2, 10.0, 16.2, 12.0, 16.2, 1.5]
+        public static let orbEyeClosed = [8.0, 14.5, 10.0, 14.5, 12.0, 14.5, 1.5]
+        public static let orbEyeListen = [8.0, 12.8, 10.0, 16.6, 12.0, 12.8, 1.5]
+        public static let orbEyeJoy = [8.0, 15.6, 10.0, 11.6, 12.0, 15.6, 1.5]
+        public static let orbEyeLow = [10.0, 15.0, 10.0, 16.1, 10.0, 17.2, 3.6]
+        public static let spinnerThinShare = 0.22
+        public static let spinnerQuarterShare = 0.25
+        public static let spinnerStatusShare = 0.3
+        public static let syncArcStart = -90.0
+        public static let syncSweep = 720.0
+        public static let syncErrorArc = 0.25
     }
     public enum TextStyle {
         public static let body = TypeStyle(size: TextSize.body, weight: Weight.regular, tracking: 0.0, lineHeight: LineHeight.body * TextSize.body, monospaced: false)

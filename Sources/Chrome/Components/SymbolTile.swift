@@ -2,7 +2,6 @@ import Design
 import Shell
 import SwiftUI
 
-/// A library entry drawn from a vector path, as in a symbol palette: figure on top, name below.
 public struct SymbolTile: View {
     @Environment(\.appearance) private var appearance
     let path: IconPath

@@ -7,7 +7,6 @@ public struct AnchoredMenu: View {
     @Environment(\.appearance) private var appearance
     let width: Double?
     let entries: [MenuEntry]
-    /// Taller menus than this scroll; nil lets the menu take its natural height.
     let maxHeight: Double?
     let dismiss: () -> Void
 

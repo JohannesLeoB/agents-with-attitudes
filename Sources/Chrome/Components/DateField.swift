@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// Date and time typed into a field, in the app's language; earlier than `from` cannot be chosen.
 public struct DateField: View {
     @Environment(\.appearance) private var appearance
     @Binding var date: Date
@@ -29,7 +28,6 @@ public struct DateField: View {
     }
 }
 
-/// A colour chosen in the system colour panel, without opacity.
 public struct ColorWell: View {
     @Binding var color: Color
     let label: Text

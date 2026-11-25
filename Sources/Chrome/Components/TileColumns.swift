@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// Tiles in as many columns as the width holds, each at least `minimum` wide, a list inset apart.
 public struct TileColumns<Tiles: View>: View {
     let minimum: Double
     let alignment: HorizontalAlignment

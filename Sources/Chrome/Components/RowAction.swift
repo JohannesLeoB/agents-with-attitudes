@@ -22,7 +22,6 @@ public struct RowAction: View {
     }
 }
 
-/// The actions a row shows on hover, gathered so a right click offers the same ones as a menu.
 struct RowActionsOffered: PreferenceKey {
     struct Offer {
         let help: String

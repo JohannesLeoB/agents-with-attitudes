@@ -6,7 +6,6 @@ public struct BlockNote: View {
     let text: Text
     let inList: Bool
 
-    /// `inList` lines the note up with rows and section heads when it stands inside a list that has its own inset.
     public init(text: Text, inList: Bool = false) {
         self.text = text
         self.inList = inList

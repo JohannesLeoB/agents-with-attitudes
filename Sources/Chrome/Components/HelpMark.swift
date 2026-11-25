@@ -2,7 +2,6 @@ import Design
 import Shell
 import SwiftUI
 
-/// A small question mark that shows a longer explanation in a popover, instead of the text standing in the lane.
 public struct HelpMark: View {
     @Environment(\.appearance) private var appearance
     let text: Text

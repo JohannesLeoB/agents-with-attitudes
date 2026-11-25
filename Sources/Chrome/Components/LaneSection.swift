@@ -2,14 +2,12 @@ import Design
 import Observation
 import SwiftUI
 
-/// Which sections of a lane the user folded or hid, per scope (an editor, a card); the lane head lists them to show or hide.
 @MainActor
 @Observable
 public final class LaneSections {
     public struct Choice: Codable, Equatable, Sendable {
         public var folded: [String]
         public var hidden: [String]
-        /// Block order per scope, as the user dragged it.
         public var orders: [String: [String]]?
 
         public init(folded: [String] = [], hidden: [String] = [], orders: [String: [String]]? = nil) {
@@ -19,12 +17,10 @@ public final class LaneSections {
         }
     }
 
-    /// The part of the app the sections belong to; the same section id folds separately in each scope.
     public var scope = ""
     public private(set) var folded: Set<String>
     public private(set) var hidden: Set<String>
     public private(set) var orders: [String: [String]]
-    /// The blocks the lane offers right now, in the order its code lists them.
     @ObservationIgnored private var present: [String] = []
     @ObservationIgnored public var changed: (Choice) -> Void = { _ in }
 
@@ -36,7 +32,6 @@ public final class LaneSections {
 
     public var choice: Choice { Choice(folded: folded.sorted(), hidden: hidden.sorted(), orders: orders.isEmpty ? nil : orders) }
 
-    /// The blocks in the user's order; blocks the user never moved keep their place after the block that precedes them in code.
     public func ordered(_ ids: [String]) -> [String] {
         present = ids
         var result = (orders[scope] ?? []).filter(ids.contains)
@@ -47,7 +42,6 @@ public final class LaneSections {
         return result
     }
 
-    /// Moves a block onto another one's place: below it when dragged downwards, above it when dragged upwards.
     public func move(_ id: String, onto target: String) {
         var order = ordered(present)
         guard id != target, let from = order.firstIndex(of: id), let to = order.firstIndex(of: target) else { return }
@@ -79,7 +73,6 @@ public final class LaneSections {
     private func key(_ id: String) -> String { scope + "|" + id }
 }
 
-/// A section the lane head offers to show or hide.
 public struct LaneSectionEntry: Equatable, Sendable {
     public let id: String
     public let title: String
@@ -94,11 +87,9 @@ public struct LaneSectionList: PreferenceKey {
 
 extension EnvironmentValues {
     @Entry public var laneSections: LaneSections?
-    /// The movable block a section belongs to; sections of one block move together.
     @Entry public var laneBlock: String?
 }
 
-/// What a dragged section head carries: the block it moves.
 public struct LaneBlockDrag: Codable, Transferable, Sendable {
     static let marker = "alfa-lane-block"
 
@@ -110,8 +101,6 @@ public struct LaneBlockDrag: Codable, Transferable, Sendable {
     }
 }
 
-/// A section head with what follows it; without lane sections in the environment it stays open like a plain block head.
-/// The head folds the section, the lane head's menu hides it.
 public struct LaneSection<Content: View>: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.laneSections) private var sections
@@ -157,7 +146,6 @@ public struct LaneSection<Content: View>: View {
     }
 }
 
-/// Lets a section head be dragged onto another head to move its block there.
 private struct BlockMove: ViewModifier {
     @Environment(\.appearance) private var appearance
     let sections: LaneSections

@@ -13,7 +13,6 @@ public struct ColorValue: Sendable, Equatable {
 }
 
 extension ColorValue {
-    /// A solid colour from `#rrggbb`; black when the text is not one.
     public static func hex(_ text: String) -> ColorValue {
         let digits = text.hasPrefix("#") ? String(text.dropFirst()) : text
         let value = digits.count == 6 ? UInt32(digits, radix: 16) ?? 0 : 0

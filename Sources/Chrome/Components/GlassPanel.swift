@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// The glass panel over a dimmed window that GlassSheet and GlassSearch share: content on the mark edge, glass, shadow.
 struct GlassPanel<Content: View>: View {
     @Environment(\.appearance) private var appearance
     let width: Double

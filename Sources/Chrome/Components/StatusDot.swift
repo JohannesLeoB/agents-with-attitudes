@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// The small round mark of a state: filled, ringed, or both.
 public struct StatusDot: View {
     let fill: Color?
     let ring: Color?

@@ -16,7 +16,6 @@ public struct FieldRow<Trailing: View>: View {
     let labelGap: Double
     let labelFit: TextFit
     let subFit: TextFit
-    /// The row lies in the lane's bottom corner: its trailing control sits concentric with the corner.
     let corner: Bool
     let trailing: Trailing
     @State private var width: CGFloat?
@@ -34,7 +33,6 @@ public struct FieldRow<Trailing: View>: View {
         self.trailing = trailing()
     }
 
-    /// A row without a label: its controls stand where values stand, as in a form's closing row.
     public init(sub: Text? = nil, line: Bool = true, @ViewBuilder trailing: () -> Trailing) {
         self.init(label: Text(verbatim: ""), sub: sub, line: line, trailing: trailing)
         self.label = nil
@@ -153,6 +151,5 @@ struct FieldRowLayout: Layout {
 }
 
 extension Text {
-    /// A leading soft hyphen lets the line breaker split long words at syllables instead of between any two letters.
     var hyphenating: Text { Text("\u{00AD}\(self)") }
 }

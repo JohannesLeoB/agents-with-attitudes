@@ -24,10 +24,8 @@ public enum Raster {
 
     public static var rowInset: CGFloat { markEdge - listInset }
 
-    /// Where a mark or control sits in a lane corner: half the head around it, so it shares the corner's centre.
     public static var cornerInset: CGFloat { (head - mark) / 2 }
 
-    /// The radius of a shape whose edge stands this far inside a lane or card, so its corners share the lane corner's centre.
     public static func radius(at inset: CGFloat) -> CGFloat { max(0, CGFloat(Tokens.Radius.lane) - inset) }
 
     public static var gap: CGFloat { CGFloat(Tokens.Size.headGap) }

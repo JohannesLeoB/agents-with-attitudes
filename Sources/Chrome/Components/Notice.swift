@@ -11,7 +11,6 @@ public enum NoticePlacement {
     case free
     case lane
     case sheet
-    /// A notice among the blocks of a lane or card: on the list inset with a little air above and below.
     case block
 }
 
@@ -101,7 +100,6 @@ public struct Notice<Glyph: View, Actions: View>: View {
 }
 
 extension Notice where Glyph == Chrome.Glyph {
-    /// A notice with the glyph its kind calls for, placed among the blocks of a lane or card unless told otherwise.
     public init(kind: NoticeKind, title: Text, text: Text? = nil, inverted: Bool = false, placement: NoticePlacement = .block,
                 @ViewBuilder actions: () -> Actions) {
         self.init(kind: kind, title: title, text: text, inverted: inverted, placement: placement,

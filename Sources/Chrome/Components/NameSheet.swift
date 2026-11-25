@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// A small dialog that asks for one name; Return takes it, an empty name is not offered.
 public struct NameSheet: View {
     @Environment(\.appearance) private var appearance
     let title: Text

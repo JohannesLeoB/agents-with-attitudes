@@ -2,7 +2,6 @@ import Design
 import Observation
 import SwiftUI
 
-/// The timing of a face that has moods: a mood shown for a moment after something happened, and sleep after a quiet while.
 @MainActor
 @Observable
 public final class MoodClock<Mood: Equatable> {
@@ -12,7 +11,6 @@ public final class MoodClock<Mood: Equatable> {
 
     public init() {}
 
-    /// Shows the mood for a moment; `first` runs before the hold starts, e.g. a hop or a shake.
     public func show(_ mood: Mood, first: (@MainActor () async -> Void)? = nil) {
         flashing?.cancel()
         flash = mood
@@ -24,7 +22,6 @@ public final class MoodClock<Mood: Equatable> {
         }
     }
 
-    /// Falls asleep after a quiet while if the face is resting; any change wakes it.
     public func doze(_ resting: Bool) async {
         sleeping = false
         guard resting else { return }

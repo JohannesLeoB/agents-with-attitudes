@@ -9,14 +9,12 @@ public struct LaneHead<Content: View>: View {
     let markFirst: Bool
     let content: Content
 
-    /// `markFirst`: the head opens with a mark, which then sits in the lane's corner, concentric with it.
     public init(scrolled: Bool = false, markFirst: Bool = false, @ViewBuilder content: () -> Content) {
         self.scrolled = scrolled
         self.markFirst = markFirst
         self.content = content()
     }
 
-    /// The gap after a leading mark that keeps the title on the text edge.
     public static var markTitleGap: CGFloat { Raster.textEdge - Raster.cornerInset - Raster.mark }
 
     public var body: some View {
@@ -43,7 +41,6 @@ extension LaneHead {
         }
     }
 
-    /// Head with a trailing part after the search, filter and view tools: values and commands that belong to what is shown.
     public init<Title: View, Actions: View, Trailing: View>(scrolled: Bool = false, search: HeadSearch? = nil, filter: HeadTool? = nil,
                                                             view: HeadTool? = nil, fold: LaneFold? = nil, @ViewBuilder title: () -> Title,
                                                             @ViewBuilder actions: () -> Actions,
@@ -141,7 +138,7 @@ public struct HeadSlots<Title: View, Actions: View>: View {
         }
         let gap = Double(Raster.gap)
         let need = ((search?.active ?? false) ? nil : titleWidth) ?? Tokens.Size.headTitleMinWidth
-        let width = room.map { $0 - need - actionsWidth - trailingWidth - (foldWidth > 0 ? foldWidth + gap : 0) - Double(HeadSlot.partGaps) * gap } ?? .infinity
+        let width = room.map { $0 - need - actionsWidth - trailingWidth - (foldWidth > 0 ? foldWidth + gap : 0) - Double(HeadSlot.allCases.count) * gap } ?? .infinity
         return CommandBarEngine.plan(main: slots, tail: [], fan: [], fold: [], staticMore: false, width: width)
     }
 
@@ -161,12 +158,10 @@ public struct HeadSlots<Title: View, Actions: View>: View {
     }
 }
 
-enum HeadSlot: String, Equatable, Sendable {
+enum HeadSlot: String, Equatable, Sendable, CaseIterable {
     case search
     case filter
     case view
-
-    fileprivate static let partGaps = 3
 
     var priority: Int {
         switch self {

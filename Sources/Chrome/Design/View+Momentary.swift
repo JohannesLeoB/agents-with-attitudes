@@ -2,7 +2,6 @@ import Design
 import SwiftUI
 
 extension View {
-    /// Turns the flag back off a moment after it was set, so a label can answer briefly ("kept", "sent") and return.
     public func momentary(_ flag: Binding<Bool>, for seconds: Double = Tokens.Duration.answer) -> some View {
         modifier(Momentary(flag: flag, seconds: seconds))
     }

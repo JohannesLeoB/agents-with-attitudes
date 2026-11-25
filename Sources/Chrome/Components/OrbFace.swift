@@ -55,11 +55,15 @@ public enum OrbLook: Sendable, Equatable {
     case think
     case notice
 
-    private static let fileOffset = CGSize(width: 2, height: -1.2)
-    private static let typingOffset = CGSize(width: 0.6, height: 0.2)
-    private static let workOffset = CGSize(width: 0.4, height: 1.5)
-    private static let thinkOffset = CGSize(width: -1.4, height: -1.5)
-    private static let noticeOffset = CGSize(width: 1.6, height: -1.4)
+    private static let fileOffset = offset(Tokens.Glyph.orbLookFile)
+    private static let typingOffset = offset(Tokens.Glyph.orbLookTyping)
+    private static let workOffset = offset(Tokens.Glyph.orbLookWork)
+    private static let thinkOffset = offset(Tokens.Glyph.orbLookThink)
+    private static let noticeOffset = offset(Tokens.Glyph.orbLookNotice)
+
+    private static func offset(_ point: [Double]) -> CGSize {
+        CGSize(width: point[0], height: point[1])
+    }
 
     var offset: CGSize {
         switch self {
@@ -83,10 +87,10 @@ public struct OrbFace: View {
     @State private var since = Date()
     @State private var blinking = false
 
-    private static let spotShare = 0.58
-    private static let orbitShare = 0.24
-    private static let glossCenter = UnitPoint(x: 0.35, y: 0.28)
-    private static let glossStop = 0.45
+    private static let spotShare = Tokens.Glyph.orbSpotShare
+    private static let orbitShare = Tokens.Glyph.orbOrbitShare
+    private static let glossCenter = UnitPoint(x: Tokens.Glyph.orbGlossX, y: Tokens.Glyph.orbGlossY)
+    private static let glossStop = Tokens.Glyph.orbGlossStop
 
     public init(size: Double = Tokens.Size.symbolSize, mood: OrbMood? = .open, look: OrbLook = .ahead, busy: Bool = false) {
         self.size = size
@@ -180,8 +184,8 @@ struct OrbEyes: Shape {
     var curve: OrbEyeCurve
     var look: CGSize
 
-    private static let box = 28.0
-    private static let gap = 8.0
+    private static let box = Tokens.Glyph.orbEyeBox
+    private static let gap = Tokens.Glyph.orbEyeGap
 
     var animatableData: AnimatablePair<OrbEyeCurve, AnimatablePair<CGFloat, CGFloat>> {
         get { AnimatablePair(curve, AnimatablePair(look.width, look.height)) }
@@ -216,21 +220,21 @@ struct OrbEyeCurve: VectorArithmetic, Sendable {
 
     private var parts: [Double] { [startX, startY, controlX, controlY, endX, endY, width] }
 
-    private init(_ parts: [Double]) {
-        startX = parts[0]
-        startY = parts[1]
-        controlX = parts[Part.controlX]
-        controlY = parts[Part.controlY]
-        endX = parts[Part.endX]
-        endY = parts[Part.endY]
-        width = parts[Part.width]
+    fileprivate init(_ parts: [Double]) {
+        startX = parts[Part.startX.rawValue]
+        startY = parts[Part.startY.rawValue]
+        controlX = parts[Part.controlX.rawValue]
+        controlY = parts[Part.controlY.rawValue]
+        endX = parts[Part.endX.rawValue]
+        endY = parts[Part.endY.rawValue]
+        width = parts[Part.width.rawValue]
     }
 
     init(start: (Double, Double), control: (Double, Double), end: (Double, Double), width: Double) {
         self.init([start.0, start.1, control.0, control.1, end.0, end.1, width])
     }
 
-    static var zero: OrbEyeCurve { OrbEyeCurve(Array(repeating: 0, count: Part.count)) }
+    static var zero: OrbEyeCurve { OrbEyeCurve(Array(repeating: 0, count: Part.allCases.count)) }
 
     static func + (lhs: OrbEyeCurve, rhs: OrbEyeCurve) -> OrbEyeCurve {
         OrbEyeCurve(zip(lhs.parts, rhs.parts).map(+))
@@ -248,22 +252,17 @@ struct OrbEyeCurve: VectorArithmetic, Sendable {
         parts.reduce(0) { $0 + $1 * $1 }
     }
 
-    private enum Part {
-        fileprivate static let controlX = 2
-        fileprivate static let controlY = 3
-        fileprivate static let endX = 4
-        fileprivate static let endY = 5
-        fileprivate static let width = 6
-        fileprivate static let count = 7
+    private enum Part: Int, CaseIterable {
+        case startX, startY, controlX, controlY, endX, endY, width
     }
 }
 
 extension OrbEyeCurve {
-    fileprivate static let open = OrbEyeCurve(start: (10, 12), control: (10, 14), end: (10, 16), width: 3.6)
-    fileprivate static let curious = OrbEyeCurve(start: (10, 11.2), control: (10, 14), end: (10, 16.8), width: 3.6)
-    fileprivate static let sleep = OrbEyeCurve(start: (8, 16.2), control: (10, 16.2), end: (12, 16.2), width: 1.5)
-    fileprivate static let closed = OrbEyeCurve(start: (8, 14.5), control: (10, 14.5), end: (12, 14.5), width: 1.5)
-    fileprivate static let listen = OrbEyeCurve(start: (8, 12.8), control: (10, 16.6), end: (12, 12.8), width: 1.5)
-    fileprivate static let joy = OrbEyeCurve(start: (8, 15.6), control: (10, 11.6), end: (12, 15.6), width: 1.5)
-    fileprivate static let low = OrbEyeCurve(start: (10, 15), control: (10, 16.1), end: (10, 17.2), width: 3.6)
+    fileprivate static let open = OrbEyeCurve(Tokens.Glyph.orbEyeOpen)
+    fileprivate static let curious = OrbEyeCurve(Tokens.Glyph.orbEyeCurious)
+    fileprivate static let sleep = OrbEyeCurve(Tokens.Glyph.orbEyeSleep)
+    fileprivate static let closed = OrbEyeCurve(Tokens.Glyph.orbEyeClosed)
+    fileprivate static let listen = OrbEyeCurve(Tokens.Glyph.orbEyeListen)
+    fileprivate static let joy = OrbEyeCurve(Tokens.Glyph.orbEyeJoy)
+    fileprivate static let low = OrbEyeCurve(Tokens.Glyph.orbEyeLow)
 }

@@ -2,7 +2,6 @@ import Core
 import Design
 import SwiftUI
 
-/// One group of a tile library: a fold head with the group's count, and its tiles in a grid that fills the lane's width.
 public struct TileGroup<Tiles: View>: View {
     @Environment(\.appearance) private var appearance
     let title: Text

@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// A dotted well that stands still, for content that brings its own placing.
 public struct DotCanvas<Content: View>: View {
     let content: Content
 

@@ -46,7 +46,6 @@ public struct RightClickOverlay: NSViewRepresentable {
 }
 
 extension View {
-    /// Right click or control click opens these entries at the pointer; `before` runs first, e.g. to select the row. No entries, no menu.
     public func rightClickMenu(before: @escaping () -> Void = {}, _ entries: @escaping () -> [MenuEntry]) -> some View {
         modifier(RightClickMenu(before: before, entries: entries))
     }

@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// A field laid on a drawing surface, on the lane's ground so it reads above the drawing; digits keep their width.
 public struct CanvasField: View {
     @Environment(\.appearance) private var appearance
     @Binding var text: String

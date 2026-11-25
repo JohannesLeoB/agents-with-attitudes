@@ -2,16 +2,12 @@ import AppKit
 import Design
 import SwiftUI
 
-/// A dialog with title, lead, content and a button row: a status on the left, extra buttons, then cancel or done and the action.
-/// It is laid out like a lane: title and button row stand on the mark edge, the content brings its own edges (field rows,
-/// notes and heads on the mark edge, lists, tiles and fields on the list inset).
 public struct DialogSheet<Content: View, Status: View, Extras: View>: View {
     public enum Close: Sendable {
         case cancel
         case done
     }
 
-    /// One of three fixed dialog sizes, or a page as large as the window allows; a tall dialog takes the size's height, else it fits its content.
     public enum Size: Sendable {
         case small, medium, large, page
 
@@ -33,7 +29,6 @@ public struct DialogSheet<Content: View, Status: View, Extras: View>: View {
             }
         }
 
-        /// The window's content less a margin all round, for a sheet that shows a whole page.
         @MainActor private static var room: CGSize {
             let margin = 2 * Tokens.Spacing.step40
             guard let window = NSApp.mainWindow?.contentLayoutRect.size else {

@@ -73,7 +73,6 @@ extension View {
         clickAway(active: active, inside: { inside }, perform: away)
     }
 
-    /// Asks for the spared area only when a click comes, so a moving area needs no redraw of the view.
     public func clickAway(active: Bool, inside: @escaping () -> CGRect, perform away: @escaping () -> Void) -> some View {
         eventMonitor(.leftMouseDown, active: active) { sample in
             if let local = sample.local, !inside().contains(local) { away() }

@@ -1,7 +1,6 @@
 import Design
 import SwiftUI
 
-/// The row's name: emphasised, one line; faint for things not at hand.
 public struct RowTitle: View {
     @Environment(\.rowSelected) private var selected
     let text: Text
@@ -26,7 +25,6 @@ public struct RowTitle: View {
     }
 }
 
-/// The short fact at the row's right end, a date or a count; `alert` marks it in the signal ink while the row is not selected.
 public struct RowMeta: View {
     @Environment(\.rowSelected) private var selected
     let text: Text
@@ -46,7 +44,6 @@ public struct RowMeta: View {
     }
 }
 
-/// The line under the title: a preview or where the thing belongs; faint when it only says that something is missing.
 public struct RowLine: View {
     @Environment(\.rowSelected) private var selected
     let text: Text

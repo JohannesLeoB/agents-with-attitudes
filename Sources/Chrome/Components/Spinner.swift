@@ -6,9 +6,9 @@ public enum SpinnerArc: Sendable {
     case quarter
     case status
 
-    private static let thinShare = 0.22
-    private static let quarterShare = 0.25
-    private static let statusShare = 0.3
+    private static let thinShare = Tokens.Glyph.spinnerThinShare
+    private static let quarterShare = Tokens.Glyph.spinnerQuarterShare
+    private static let statusShare = Tokens.Glyph.spinnerStatusShare
 
     var share: Double {
         switch self {

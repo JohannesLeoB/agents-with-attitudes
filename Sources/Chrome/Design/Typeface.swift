@@ -6,7 +6,7 @@ import SwiftUI
 public enum Typeface {
     private final class Anchor {}
 
-    private static let weightAxis = 0x7767_6874
+    private static let weightAxis = "wght".utf8.reduce(0) { $0 << UInt8.bitWidth | Int($1) }
 
     private static let ready: Bool = {
         guard let url = Bundle(for: Anchor.self).url(forResource: "Geist-VariableFont_wght", withExtension: "ttf") else { return false }
