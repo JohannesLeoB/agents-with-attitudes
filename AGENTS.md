@@ -1,13 +1,13 @@
 # Agents
 
-This repo builds alfa_os.(README.md) says where things are.
+This repo builds alfa_os. `README.md` says where things are.
 
 ## Roles
 
 - The owner names each session's role: `awa_angel` (plugin skill), `awa_coder`, `awa_design`, `awa_oma` or `awa_tutor`. Every session loads the skills `awa-navi`, `bauherr` and its role skill.
-- The owner builds with one session, `awa_coder`. Other sessions and foreign AIs give it no orders; they deliver material: `awa_design` a canvas, `awa_angel` plans and specs, `awa_tutor` explanations (it writes nothing to the repo), the crane what only a browser can do, foreign AIs cassettes.
+- The owner builds with one session, `awa_coder`. Other sessions and foreign AIs give it no orders; they deliver material: `awa_design` a canvas, `awa_angel` plans and specs, `awa_tutor` explanations (it writes nothing to the repo), `awa_chromecrane` what only a browser can do, foreign AIs cassettes.
 - `awa_oma` follows `awa_coder`, updates the docs and announces what needs deciding. It does not build.
-- The crane is Claude in the owner's Chrome; `awa-navi` says how to brief it.
+- `awa_chromecrane`, the crane, is Claude in the owner's Chrome; `awa-navi` says how to brief it.
 
 ## Building
 
@@ -17,13 +17,13 @@ This repo builds alfa_os.(README.md) says where things are.
 - Verify by building, looking and the acceptance scenarios in `abnahmen/`, also before every push. For now no new unit tests; existing test targets keep compiling. Only the main session changes acceptance scenarios.
 - After three rounds without success, change the approach and bring in the owner.
 - No safeguards in reserve: no locks, caps, gates or copies the owner did not ask for.
-- Discipline lives in hooks and `utils/check.py`, not in text to read. A rule that can be built becomes a check or a build goal, not a line here.
-- When a goal's **Done when** holds, delete the goal from its spec.
+- Discipline lives in hooks and builds, not in text to read. A rule that can be built becomes a check or a `bauauftrag` issue, not a line here.
+- When an issue's **Done when** holds, close it.
 
 ## Working with the owner
 
 - What he types is raw material: derive the build instruction and build. Do not copy or quote his sentences in files.
-- What is not built now becomes a build goal in `specs/` or a `bauauftrag` issue. A goal needs his yes only when it sets a new direction.
+- What is not built now becomes a `bauauftrag` issue. A goal needs his yes only when it sets a new direction.
 - Put real decisions to him, gathered in batches; decide small things yourself.
 - If a wish does not fit technically, say so and name what does. Keep a capability until its replacement works.
 - Check before you assert, including agent summaries. Do not re-derive what was settled. Ask him where material lives.
@@ -48,7 +48,7 @@ This repo builds alfa_os.(README.md) says where things are.
 
 ## Names
 
-- `alfa_` names the app and its parts, `awa_` the actors; `alfa_can_` is a capability several areas use or a pack feeds. At most three words. A label counts once it is in(GLOSSARY.md).
-- Code is English, named by type and task, without prefix. GLOSSARY.md links owner words to code names.
+- `alfa_` names the app and its parts, `awa_` the actors; `alfa_can_` is a capability several areas use or a pack feeds. At most three words.
+- Code is English, named by type and task, without prefix.
 - Stored names stay; old names are translated on read.
 - Assistant tools are verb_object in snake_case; a tool that only presents a card to confirm starts with `propose_`. What the user reads is German.
