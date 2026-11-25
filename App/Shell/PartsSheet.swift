@@ -1,4 +1,5 @@
 import AppKit
+import PDFKit
 import Chrome
 import Design
 import Shell
@@ -206,8 +207,48 @@ struct PartsSheet {
                                              bytesPerRow: 0, bitsPerPixel: 0) else { throw CocoaError(.fileWriteUnknown) }
         picture.size = size
         host.cacheDisplay(in: host.bounds, to: picture)
+        paintPages(host, into: picture)
         guard let data = picture.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
         try data.write(to: url)
+    }
+
+    /// PDFKit draws its pages in layers a display cache leaves out, so the visible pages are drawn into the picture where they sit.
+    private static func paintPages(_ host: NSView, into picture: NSBitmapImageRep) {
+        let views = pdfViews(in: host)
+        guard !views.isEmpty, let context = NSGraphicsContext(bitmapImageRep: picture) else { return }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        let cg = context.cgContext
+        func place(_ rect: NSRect, from view: NSView) -> NSRect {
+            let inHost = view.convert(rect, to: host)
+            guard host.isFlipped else { return inHost }
+            return NSRect(x: inHost.minX, y: host.bounds.height - inHost.maxY, width: inHost.width, height: inHost.height)
+        }
+        for view in views {
+            guard let document = view.document else { continue }
+            let visible = place(view.visibleRect, from: view)
+            cg.saveGState()
+            cg.clip(to: visible)
+            for index in 0..<document.pageCount {
+                guard let page = document.page(at: index) else { continue }
+                let box = page.bounds(for: view.displayBox)
+                let frame = place(view.convert(box, from: page), from: view)
+                guard frame.intersects(visible), box.width > 0 else { continue }
+                cg.setFillColor(NSColor.white.cgColor)
+                cg.fill(frame)
+                cg.saveGState()
+                cg.translateBy(x: frame.minX, y: frame.minY)
+                cg.scaleBy(x: frame.width / box.width, y: frame.height / box.height)
+                page.draw(with: view.displayBox, to: cg)
+                cg.restoreGState()
+            }
+            cg.restoreGState()
+        }
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
+    private static func pdfViews(in view: NSView) -> [PDFView] {
+        (view as? PDFView).map { [$0] } ?? view.subviews.flatMap(pdfViews)
     }
 
     private static func round(_ layer: CALayer) {
