@@ -20,16 +20,8 @@ struct BasketFoot: View {
     private var mine: [BasketLine] { lines.filter { $0.basketUID == basket.uid }.sorted { $0.position < $1.position } }
 
     var body: some View {
-        @Bindable var app = app
         VStack(alignment: .leading, spacing: 0) {
             Hairline()
-            BlockHead(key: "stash.basket.view")
-            FieldRow(label: appearance.text("stash.basket.layout")) {
-                SegmentedControl(options: [SegmentOption(id: false, label: appearance.text("stash.basket.list")),
-                                           SegmentOption(id: true, label: appearance.text("stash.basket.tiles"))],
-                                 selection: $app.basketTiles)
-                    .fixedSize()
-            }
             BlockHead(key: "stash.picked.checkout")
             FieldRow(label: appearance.text("stash.basket.offer"), line: false, corner: true) {
                 ChoiceButton(label: appearance.text("stash.basket.checkout"), entries: { entries }, anchor: anchor)

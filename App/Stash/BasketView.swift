@@ -27,7 +27,7 @@ struct BasketView: View {
     var body: some View {
         let shown = mine
         VStack(spacing: 0) {
-            LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
+            LaneHead(scrolled: scrolled, view: shown.isEmpty ? nil : layoutTool, fold: desk.map { LaneFold(desk: $0, lane: .center, name: title) }) {
                 if renaming {
                     InputField(text: $basket.name, placeholder: appearance.text("stash.basket.name"), labelKey: "stash.basket.name", focus: $nameFocus)
                         .onSubmit { renaming = false }
@@ -76,6 +76,10 @@ struct BasketView: View {
             .help(Text(verbatim: item.title(appearance)))
             .onTapGesture { app.select(line.position) }
         }
+    }
+
+    private var layoutTool: HeadTool {
+        HeadTool.layout(app.basketTiles ? .tiles : .rows, appearance: appearance) { app.basketTiles.toggle() }
     }
 
     private var menu: [MenuEntry] {
