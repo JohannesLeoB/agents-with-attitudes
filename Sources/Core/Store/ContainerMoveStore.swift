@@ -54,7 +54,7 @@ public enum ContainerMoveStore {
         let values = try? source.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey])
         if values?.isSymbolicLink == true { return }
         guard files.fileExists(atPath: target.path) else {
-            if (try? files.copyItem(at: source, to: target)) != nil { report.copied.append(path) }
+            if (try? files.copyItem(at: source, to: target)) != nil { report.copied.append(path) } else { report.failed.append(path) }
             return
         }
         let targetIsFolder = (try? target.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true

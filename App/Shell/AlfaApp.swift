@@ -14,7 +14,8 @@ struct AlfaApp: App {
     init() {
         PartsSheet.runIfAsked()
         Acceptance.runIfAsked()
-        ContainerMoveStore.run()
+        let moved = ContainerMoveStore.run()
+        if !moved.failed.isEmpty { Log.failure("ContainerMoveFailed", detail: moved.failed.joined(separator: ", ")) }
         EarthFolderStore.prepare(EarthFolderStore.folder())
         _start = State(initialValue: Result { try AppSession.live() }.mapError { StartProblem($0) })
     }
