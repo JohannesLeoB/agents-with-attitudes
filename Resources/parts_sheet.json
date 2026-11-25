@@ -1,5 +1,5 @@
 {
-  "_rule": "Neutral sample content for the hidden --bauteilbogen mode (App/Shell/PartsSheet*.swift). Invented names only, no real people or companies.",
+  "_rule": "Neutral sample content for the hidden --parts-sheet mode (App/Shell/PartsSheet*.swift). Invented names only, no real people or companies.",
   "window": {"width": 1512, "height": 982},
   "area": "Beispielbereich",
   "count": "12",

@@ -1,7 +1,7 @@
 {
  "title": "Rundgang",
  "about": "Jeder Bereich der App wird nacheinander geöffnet und hell und dunkel fotografiert. Die Liste der Bereiche kommt aus der App selbst.",
- "world": "welt/werkstatt.json",
+ "world": "world/workshop.json",
  "window": {
   "width": 1512,
   "height": 982
@@ -10,8 +10,8 @@
  "settle": 0.6,
  "timeout": 20,
  "themes": [
-  "hell",
-  "dunkel"
+  "light",
+  "dark"
  ],
  "steps": [
   {

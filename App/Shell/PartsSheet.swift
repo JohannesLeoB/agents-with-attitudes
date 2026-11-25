@@ -58,8 +58,8 @@ struct PartsSheet {
         let parts: [Listing]
     }
 
-    static let flag = "--bauteilbogen"
-    static let worldFlag = "--bauteilbogen-welt"
+    static let flag = "--parts-sheet"
+    static let worldFlag = "--parts-sheet-world"
     static let worldFolder = "worst"
     static let scale = 2.0
 
@@ -139,9 +139,9 @@ struct PartsSheet {
                                 parts: listings)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        try encoder.encode(manifest).write(to: folder.appendingPathComponent("bauteilbogen.json"))
+        try encoder.encode(manifest).write(to: folder.appendingPathComponent("manifest.json"))
         let count = listings.reduce(0) { $0 + $1.states.count }
-        print("bauteilbogen: " + String(listings.count) + " parts, " + String(count) + " states, " + folder.path)
+        print("parts sheet: " + String(listings.count) + " parts, " + String(count) + " states, " + folder.path)
     }
 
     private func groundName(_ ground: KeyPath<Colors, ColorValue>) -> String {

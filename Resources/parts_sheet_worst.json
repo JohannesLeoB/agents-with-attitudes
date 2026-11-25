@@ -1,5 +1,5 @@
 {
- "_regel": "Schlimmster Fall, Leer, Eins und Viele für die echten Ansichten von Mail und Einstellungen im versteckten Bogen (--bauteilbogen, App/Shell/PartsSheet+Worst.swift). Demo steht unter 'world' in parts_sheet.json. Die Daten gehen durch dieselbe Grenze wie im Betrieb: Mail über MailboxPort und OutboxPort in InboxState, Einstellungen über SetupPort, RulesPort, KeychainPort, SettingsState, AreaStore und FolderConnectorState. Erfundene Namen, keine echten Personen oder Firmen.",
+ "_rule": "Worst case, empty, one and many for the real Mail and Settings views in the hidden sheet (--parts-sheet-world, App/Shell/PartsSheet+Worst.swift). The demo lives under 'world' in parts_sheet.json. Data passes the same boundary as in use: Mail through MailboxPort and OutboxPort into InboxState, Settings through SetupPort, RulesPort, KeychainPort, SettingsState, AreaStore and FolderConnectorState. Invented names, no real people or companies.",
  "settle": 0.25,
  "height": 760,
  "scrollSteps": 40,

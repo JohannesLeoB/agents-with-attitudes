@@ -17,14 +17,14 @@ Du baust alfa_os (SwiftUI, macOS) in `~/Developer/awa`, Scheibe für Scheibe. De
 ## Bauen und prüfen
 - `xcodegen -q`, dann `xcodebuild -project alfa_os.xcodeproj -scheme alfa_os -configuration Debug -derivedDataPath .build/vor-push build > .build/xb.log`. Paket: `swift build --build-tests`.
 - Tokens: `python3 -I utils/generate_tokens.py`. Texte: `Resources/*.localizable.json`, dann `python3 -I utils/merge_strings.py`.
-- Rundgänge: Binary mit `HOME=$S/zh CFFIXED_USER_HOME=$S/zh … --abnahme <json> --abnahme-out <dir>`; Szenarien `abnahmen/rundgang.json`, `abnahmen/zustaende.json` (Welt-Pfad relativ zur Szenario-Datei). Jedes Foto selbst ansehen.
-- Bauteilbogen: `bash utils/bauteilbogen.sh`. Airtable lesen ohne Chat-Connector: `--airtable-abzug <connector> <base> <ordner> [tabellen]`.
+- Rundgänge: Binary mit `HOME=$S/zh CFFIXED_USER_HOME=$S/zh … --acceptance <json> --acceptance-out <dir>`; Szenarien `acceptance/tour.json`, `acceptance/states.json` (Welt-Pfad relativ zur Szenario-Datei). Jedes Foto selbst ansehen.
+- Bauteilbogen: `bash utils/parts_sheet.sh`. Airtable lesen ohne Chat-Connector: `--airtable-export <connector> <base> <ordner> [tabellen]`.
 - App-Bau: Eintrag in `Resources/release_notes.json` (indent 1), dann `bash utils/build_app.sh`. Starten tut der Bauherr.
 
 ## Einchecken
 - Commit-Nachricht englisch: eine kurze Zeile, was sich ändert; höchstens zwei Zeilen Warum. Kein Prüfvermerk, keine Liste. Schluss `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Danach pushen.
 - README.md, AGENTS.md und die Skills hältst du wahr und kurz: Was eine Scheibe unwahr macht, ziehst du im selben Commit nach. Neues md nur, wenn ein Agent es braucht.
-- Nicht deine: Hooks, Einstellungen, die erste Zeile von `utils/bauteilbogen.sh`. Löschen, Zusammenführen nach `main`, alfa_earth schreiben, INTENSO: nur auf sein Wort.
+- Nicht deine: Hooks, Einstellungen, die erste Zeile von `utils/parts_sheet.sh`. Löschen, Zusammenführen nach `main`, alfa_earth schreiben, INTENSO: nur auf sein Wort.
 
 ## Berichten
 - Kurz, deutsch, getrennt in „Was du siehst“ und „Was nur im Code zählt“. Entscheidungen gebündelt, mit Empfehlung.

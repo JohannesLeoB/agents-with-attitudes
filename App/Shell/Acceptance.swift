@@ -8,12 +8,12 @@ import SwiftUI
 
 @MainActor
 final class Acceptance {
-    static let flag = "--abnahme"
-    static let outFlag = "--abnahme-out"
+    static let flag = "--acceptance"
+    static let outFlag = "--acceptance-out"
     static let report = "results.json"
     nonisolated static let yes = "true"
     nonisolated static let no = "false"
-    static let darkTheme = "dunkel"
+    static let darkTheme = "dark"
     static let tour = "everyArea"
 
     struct Failure: Error, CustomStringConvertible {
@@ -98,7 +98,7 @@ final class Acceptance {
     func play(in home: URL) async throws -> Bool {
         let files = FileManager.default
         try files.createDirectory(at: out, withIntermediateDirectories: true)
-        let scratch = home.appendingPathComponent("abnahme-" + UUID().uuidString, isDirectory: true)
+        let scratch = home.appendingPathComponent("acceptance-" + UUID().uuidString, isDirectory: true)
         defer { try? files.removeItem(at: scratch) }
         let world = try await PartsWorld.build(try scenario.sample(beside: source), in: scratch, provider: replay, http: OfflineNetwork.session(),
                                                attention: QuietAttention(), stash: true)

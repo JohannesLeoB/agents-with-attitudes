@@ -10,7 +10,7 @@ Eine macOS-App (SwiftUI) für Firmen, die planen, anbieten und bauen: Mail, Proj
 | `Sources/` | Paket-Module: Chrome (Bauteile und Tokens), Core, Storage, Connectors, Estimate und die Logik der Bereiche |
 | `Resources/` | Tokens, Texte (`*.localizable.json`), Packs (`estimate_pack.json`, `stash_groups.json`), Versionshinweise |
 | `Tests/` | Test-Ziele des Pakets |
-| `abnahmen/` | Rundgänge durch die App mit Beispielwelt |
+| `acceptance/` | Rundgänge durch die App mit Beispielwelt |
 | `utils/` | Bauen (`build_app.sh`), Tokens und Texte erzeugen, Bauteilbogen |
 | `.claude/skills/` | Die Rollen: awa-coder, awa-design, awa-oma, awa-tutor, awa-navi, bauherr, awa-papercuts |
 | `dist/` | Gebaute Apps (nicht im Repo) |

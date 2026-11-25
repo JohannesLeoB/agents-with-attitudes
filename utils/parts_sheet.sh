@@ -12,24 +12,24 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NAME="$(sed -n 's/^name: *//p' "$ROOT/project.yml" | head -n 1)"
-OUT="$ROOT/.build/bauteilbogen"
+OUT="$ROOT/.build/parts_sheet"
 
 if [ $# -gt 0 ]; then
   APP="${1%/}"
 else
   LAST="$( (ls -1 "$ROOT/dist" 2>/dev/null || true) | sed -En "s/^$NAME ([0-9]+)\.app$/\1/p" | sort -n | tail -n 1)"
-  [ -n "$LAST" ] || { echo "Kein Bau in dist/. Aufruf: utils/bauteilbogen.sh <Pfad zur .app>" >&2; exit 1; }
+  [ -n "$LAST" ] || { echo "Kein Bau in dist/. Aufruf: utils/parts_sheet.sh <Pfad zur .app>" >&2; exit 1; }
   APP="$ROOT/dist/$NAME $LAST.app"
 fi
 
 BINARY="$APP/Contents/MacOS/$NAME"
 [ -x "$BINARY" ] || { echo "$BINARY fehlt" >&2; exit 1; }
-[ -f "$APP/Contents/Resources/parts_sheet.json" ] || { echo "$APP kennt --bauteilbogen noch nicht (älterer Bau)" >&2; exit 1; }
+[ -f "$APP/Contents/Resources/parts_sheet.json" ] || { echo "$APP kennt --parts-sheet noch nicht (älterer Bau)" >&2; exit 1; }
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
-"$BINARY" --bauteilbogen "$OUT"
-"$BINARY" -AppleLanguages "(en)" -AppleLocale en_US --bauteilbogen-welt "$OUT/worst/en"
+"$BINARY" --parts-sheet "$OUT"
+"$BINARY" -AppleLanguages "(en)" -AppleLocale en_US --parts-sheet-world "$OUT/worst/en"
 cp "$ROOT/Resources/tokens.css" "$OUT/tokens.css"
 
 python3 -I - "$OUT" "$ROOT/Sources/Chrome" "$APP" <<'PYTHON'
@@ -41,7 +41,7 @@ import re
 import sys
 
 out, chrome, app = sys.argv[1], sys.argv[2], sys.argv[3]
-manifest = json.load(open(os.path.join(out, "bauteilbogen.json"), encoding="utf-8"))
+manifest = json.load(open(os.path.join(out, "manifest.json"), encoding="utf-8"))
 
 GROUPS = [
     ("lane", "Spalte"), ("rows", "Zeilen"), ("cards", "Karten"), ("deck", "Stapel"), ("menus", "Menüs und Befehle"),
@@ -76,7 +76,7 @@ for part in manifest["parts"]:
     entry = inits.get(part["name"], {})
     part["source"] = entry.get("file")
     part["inits"] = entry.get("inits", [])
-json.dump(manifest, open(os.path.join(out, "bauteilbogen.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2, sort_keys=True)
+json.dump(manifest, open(os.path.join(out, "manifest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2, sort_keys=True)
 
 e = html.escape
 

@@ -174,7 +174,7 @@ extension PartsSheet {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try encoder.encode(manifest).write(to: target.appendingPathComponent(Self.worldManifest))
-        print("bauteilbogen welt: " + String(states.count) + " states, " + String(shots.count) + " shots, " + target.path)
+        print("parts sheet world: " + String(states.count) + " states, " + String(shots.count) + " shots, " + target.path)
     }
 
     static let worldManifest = "worst.json"

@@ -1,7 +1,7 @@
 {
  "title": "Zustände",
  "about": "Die Bereiche in den Zuständen, die der Rundgang nicht zeigt: Entwurf, Draws-Editoren mit Schränken, Druckvorschau, jede Einstellungsgruppe. Hell und dunkel.",
- "world": "welt/werkstatt.json",
+ "world": "world/workshop.json",
  "window": {
   "width": 1512,
   "height": 982
@@ -10,8 +10,8 @@
  "settle": 0.8,
  "timeout": 20,
  "themes": [
-  "hell",
-  "dunkel"
+  "light",
+  "dark"
  ],
  "steps": [
   {

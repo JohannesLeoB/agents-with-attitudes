@@ -1,7 +1,7 @@
 {
  "title": "Auftrag abspielen",
  "about": "Du fragst den Assistenten im Blob nach der Mail von gestern und dem Angebot dazu. Er sucht die Mail, sucht das Angebot, legt eine Tabelle als Anhang ab und antwortet mit zwei Quellen und zwei Vorschlägen. Das Modell ist aufgezeichnet, die Werkzeuge laufen echt.",
- "world": "welt/werkstatt.json",
+ "world": "world/workshop.json",
  "window": {
   "width": 1512,
   "height": 982
@@ -10,8 +10,8 @@
  "settle": 0.5,
  "timeout": 30,
  "themes": [
-  "hell",
-  "dunkel"
+  "light",
+  "dark"
  ],
  "files": {
   "Eingang/2026-11-18 Mail Huber.txt": "Von: Thomas Huber <thomas.huber@example.org>\nBetreff: Küche Huber: neuer Termin und Angebot 4711\nDatum: 18.11.2026 16:42\n\nHallo Frau Muster,\n\nwir müssen den Einbau leider um zwei Wochen verschieben. Gilt Ihr Angebot 4711 mit der Eichenplatte noch? Die Skizze zur Fensterzeile hängt an.\n\nViele Grüße\nThomas Huber\n",

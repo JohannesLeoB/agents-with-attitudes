@@ -14,7 +14,7 @@ This repo builds alfa_os. `README.md` says where things are.
 - Build on `main`, commit by commit; push after each finished slice. Branches are for experiments and for agents in their own worktree.
 - `awa_coder` builds itself, one thing after another, and reads every result at the code before reporting it. Agents and workflows only when the owner asks for them.
 - Make new things visible early, in a build or a throwaway prototype. The owner judges the whole, not each detail.
-- Verify by building, looking and the acceptance scenarios in `abnahmen/`, also before every push. For now no new unit tests; existing test targets keep compiling. Only the main session changes acceptance scenarios.
+- Verify by building, looking and the acceptance scenarios in `acceptance/`, also before every push. For now no new unit tests; existing test targets keep compiling. Only the main session changes acceptance scenarios.
 - After three rounds without success, change the approach and bring in the owner.
 - No safeguards in reserve: no locks, caps, gates or copies the owner did not ask for.
 - Discipline lives in hooks and builds, not in text to read. A rule that can be built becomes a check or a `bauauftrag` issue, not a line here.

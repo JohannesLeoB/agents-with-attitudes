@@ -10,7 +10,7 @@ Wo was liegt. Zeiger, kein Stand.
 - `Sources/Stash`: Stash.
 - `Sources/Shell/Model/AreaDirectory.swift`: die Symbole (`Icon`) als Pfade.
 - `App/Shell/WindowSnapshot.swift`: „Abzug sichern …“, Bild und Maßblatt.
-- `utils/bauteilbogen.sh`: zieht den Bauteilbogen aus einem Bau.
+- `utils/parts_sheet.sh`: zieht den Bauteilbogen aus einem Bau.
 - Zweig `alfa_anything`, Ordner `fundus`: siehe README; Vorrang hat, was der Bauherr zeigt.
 
 ## Issues

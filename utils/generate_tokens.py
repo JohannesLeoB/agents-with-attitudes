@@ -9,7 +9,7 @@ INDENT = "    "
 KEYWORDS = {"default", "in", "is", "as", "if", "else", "for", "func", "let", "var", "class", "enum", "struct", "self",
             "super", "true", "false", "nil", "return", "where", "while", "case", "switch", "init", "internal", "private",
             "public", "static", "extension", "protocol", "operator", "subscript", "import", "repeat", "guard", "do"}
-MODES = {"light": "light", "dark": "dark", "hell": "light", "dunkel": "dark"}
+MODES = {"light": "light", "dark": "dark"}
 INK_ROLES = ("primary", "secondary", "tertiary", "line")
 
 
