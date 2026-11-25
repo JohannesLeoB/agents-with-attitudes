@@ -6,6 +6,8 @@ import Hub
 import Draws
 import Assistant
 import Shell
+import Stash
+import SwiftData
 
 extension Acceptance {
     var answer: ConversationTurn? {
@@ -69,6 +71,13 @@ extension Acceptance {
                 PrintPreview(url: url, close: {}, output: {})
             }))
             window.beginSheet(sheet) { _ in }
+        case "stashItem":
+            guard let host = session.areas.shelves[desk.currentID]?.current else { throw Failure(description: "stashItem") }
+            if let name = step.text { host.addItem(named: name) }
+            guard let item = try? host.context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)])).first else {
+                throw Failure(description: "stashItem")
+            }
+            host.app.select(item.position)
         case "typeInField":
             guard let window = stage?.window, let view = Self.letter(in: window.contentView) else { throw Failure(description: "typeInField") }
             window.makeFirstResponder(view)

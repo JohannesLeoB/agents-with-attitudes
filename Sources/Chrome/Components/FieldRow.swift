@@ -48,14 +48,14 @@ public struct FieldRow<Trailing: View>: View {
         Group {
             if let labelWidth {
                 HStack(spacing: CGFloat(labelGap)) {
-                    (label ?? Text(verbatim: "")).designText(\.inkTertiary, Tokens.TextStyle.caption).frame(width: CGFloat(labelWidth), alignment: .leading)
+                    (label ?? Text(verbatim: "")).hyphenating.designText(\.inkTertiary, Tokens.TextStyle.caption).frame(width: CGFloat(labelWidth), alignment: .leading)
                     trailing
                 }
             } else {
                 FieldRowLayout(gap: CGFloat(Tokens.Spacing.step12), rise: CGFloat(Tokens.Spacing.step4), minimum: CGFloat(Tokens.Size.fieldLabelMinWidth)) {
                     VStack(alignment: .leading, spacing: 0) {
                         if let label {
-                            label
+                            label.hyphenating
                                 .lineLimit(labelFit == .wrap ? 2 : 1)
                                 .truncationMode(labelFit == .middle ? .middle : .tail)
                                 .fixedSize(horizontal: labelFit == .whole, vertical: true)
@@ -150,4 +150,9 @@ struct FieldRowLayout: Layout {
         subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing,
                           proposal: ProposedViewSize(width: plan.trailing, height: trailing.height))
     }
+}
+
+extension Text {
+    /// A leading soft hyphen lets the line breaker split long words at syllables instead of between any two letters.
+    var hyphenating: Text { Text("\u{00AD}\(self)") }
 }

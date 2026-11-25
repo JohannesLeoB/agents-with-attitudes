@@ -108,6 +108,12 @@
    "area": "stash-0"
   },
   {
+   "title": "Lager · Artikel",
+   "do": "stashItem",
+   "about": "Ein neuer Artikel, angelegt wie mit „Neuer Artikel“, steht offen in der rechten Bahn.",
+   "text": "Eiche Leimholz 26 mm"
+  },
+  {
    "title": "Einstellungen",
    "do": "openArea",
    "area": "settings"
