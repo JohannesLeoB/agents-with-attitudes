@@ -1485,6 +1485,22 @@
    "de": "Druckvorschau",
    "en": "Print preview"
   },
+  "draws.board.collection": {
+   "de": "Sammelmappe",
+   "en": "Collection"
+  },
+  "draws.board.collection.place": {
+   "de": "Auf Seite legen",
+   "en": "Place on page"
+  },
+  "draws.board.collection.remove": {
+   "de": "Aus Sammelmappe entfernen",
+   "en": "Remove from collection"
+  },
+  "draws.checkout.board": {
+   "de": "Moodboard · {1}",
+   "en": "Moodboard · {1}"
+  },
   "draws.board.cover": {
    "de": "Titelblatt",
    "en": "Title page"

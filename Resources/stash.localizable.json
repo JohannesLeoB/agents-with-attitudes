@@ -1581,9 +1581,19 @@
    "de": "Neuer Korb",
    "en": "New basket"
   },
-  "stash.picked.export": {
-   "de": "Export",
-   "en": "Export"
+  "stash.picked.checkout": {
+   "de": "Checkout",
+   "en": "Checkout"
+  },
+  "stash.picked.checkoutDone": {
+   "de": {
+    "one": "%lld Eintrag an „{1}“",
+    "other": "%lld Einträge an „{1}“"
+   },
+   "en": {
+    "one": "%lld entry to “{1}”",
+    "other": "%lld entries to “{1}”"
+   }
   },
   "stash.picked.less": {
    "de": "−1",

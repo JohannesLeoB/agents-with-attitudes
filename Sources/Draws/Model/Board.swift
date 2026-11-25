@@ -7,18 +7,21 @@ public struct Board: Codable, Hashable, Sendable {
     public var number: String
     public var date: Date?
     public var pages: [BoardPage]
+    public var collection: [BoardCollected]
 
-    public init(room: String = "", client: String = "", footer: String = "", number: String = "", date: Date? = nil, pages: [BoardPage] = []) {
+    public init(room: String = "", client: String = "", footer: String = "", number: String = "", date: Date? = nil, pages: [BoardPage] = [],
+                collection: [BoardCollected] = []) {
         self.room = room
         self.client = client
         self.footer = footer
         self.number = number
         self.date = date
         self.pages = pages
+        self.collection = collection
     }
 
     enum CodingKeys: String, CodingKey {
-        case room, client, footer, number, date, pages
+        case room, client, footer, number, date, pages, collection
     }
 
     public init(from decoder: any Decoder) throws {
@@ -29,9 +32,10 @@ public struct Board: Codable, Hashable, Sendable {
         number = try values.decodeIfPresent(String.self, forKey: .number) ?? ""
         date = try values.decodeIfPresent(Date.self, forKey: .date)
         pages = try values.decodeIfPresent([BoardPage].self, forKey: .pages) ?? []
+        collection = try values.decodeIfPresent([BoardCollected].self, forKey: .collection) ?? []
     }
 
-    public var isEmpty: Bool { pages.isEmpty && room.isEmpty && client.isEmpty }
+    public var isEmpty: Bool { pages.isEmpty && collection.isEmpty && room.isEmpty && client.isEmpty }
 
     public var footerCode: String {
         let code = footer.trimmingCharacters(in: .whitespaces)
@@ -137,4 +141,30 @@ public struct BoardPiece: Codable, Hashable, Identifiable, Sendable {
     }
 
     public var quarterTurned: Bool { QuarterTurn.isSideways(turn) }
+}
+
+public struct BoardCollected: Codable, Hashable, Identifiable, Sendable {
+    public let id: String
+    public var path: String
+    public var lines: [String]
+    public var origin: String
+
+    public init(id: String = UUID().uuidString, path: String, lines: [String] = [], origin: String = "") {
+        self.id = id
+        self.path = path
+        self.lines = lines
+        self.origin = origin
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, path, lines, origin
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        path = try values.decodeIfPresent(String.self, forKey: .path) ?? ""
+        lines = try values.decodeIfPresent([String].self, forKey: .lines) ?? []
+        origin = try values.decodeIfPresent(String.self, forKey: .origin) ?? ""
+    }
 }

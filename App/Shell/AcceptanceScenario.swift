@@ -24,9 +24,10 @@ struct AcceptanceScenario: Decodable {
         let feedback: String?
         let seconds: Double?
         let expect: [Expectation]?
+        let roles: [String: String]?
 
         enum CodingKeys: String, CodingKey {
-            case title, about, action = "do", text, area, lane, feedback, seconds, expect
+            case title, about, action = "do", text, area, lane, feedback, seconds, expect, roles
         }
     }
 

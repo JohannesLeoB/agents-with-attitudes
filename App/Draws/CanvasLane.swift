@@ -76,7 +76,7 @@ struct CanvasLane: View {
     }
 
     private var foot: some View {
-        let place = draws.project?.title ?? (draws.draftName.isEmpty ? appearance.string("draws.project.without") : draws.draftName)
+        let place = draws.workName.isEmpty ? appearance.string("draws.project.without") : draws.workName
         return Text(verbatim: place)
             .designText(\.inkTertiary, Tokens.TextStyle.caption)
             .lineLimit(1)

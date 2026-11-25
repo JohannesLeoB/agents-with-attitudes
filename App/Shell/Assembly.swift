@@ -14,6 +14,7 @@ import Microsoft
 import Observation
 import Project
 import Sevdesk
+import Shell
 import Shipping
 import Stash
 import Storage
@@ -56,6 +57,7 @@ final class Assembly {
     let projects: ProjectsState
     let form: ProjectFormState
     let draws: DrawsState
+    let checkout: CheckoutState
     let laneSections: LaneSections
     let attachments: ChatUploadStore
 
@@ -227,6 +229,17 @@ final class Assembly {
         let packLibrary = PlanEngine.packLibrary(draws.packs.kitchen)
         draws.library = { [stash, weak draws] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) + (draws?.ownCabinets ?? []) }
         self.draws = draws
+        let checkout = CheckoutState()
+        checkout.register(CheckoutTarget(id: "draws.board", label: { [weak draws] in
+            let name = draws?.workName ?? ""
+            return Texts().format("draws.checkout.board", name.isEmpty ? Texts().string("draws.project.without") : name)
+        }) { [weak draws] pieces in
+            guard let draws else { return 0 }
+            let pictures = pieces.compactMap { piece in piece.picture.map { (piece, $0) } }
+            for (piece, url) in pictures { draws.collect(url, roles: piece.roles, origin: piece.origin) }
+            return pictures.count
+        })
+        self.checkout = checkout
         let sections = LaneSections(settings.laneSections.flatMap { try? JSONDecoder().decode(LaneSections.Choice.self, from: $0) } ?? LaneSections.Choice())
         sections.changed = { [settings] choice in
             if let data = try? JSONEncoder().encode(choice) { settings.keepLaneSections(data) }

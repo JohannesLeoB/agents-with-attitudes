@@ -95,22 +95,23 @@ extension DrawsState {
         editPiece(id) { $0.order = top + 1 }
     }
 
-    public func addPictures(_ urls: [URL], lines: (URL) -> [String] = { _ in [] }) {
+    public func addPictures(_ urls: [URL]) {
         guard !urls.isEmpty else { return }
         if shownPage == nil { addPage() }
         guard let pageID = boardPage else { return }
         for url in urls {
-            let caption = lines(url)
             keep(url) { [weak self] stored in
                 guard let self else { return }
                 let geometry = self.geometry(of: self.board.pages.first { $0.id == pageID })
-                self.editPage(pageID) { page in
-                    let start = geometry.cascade(page.pieces.count)
-                    page.pieces.append(BoardPiece(path: stored, lines: caption, x: start.x, y: start.y, width: geometry.setup.pieceWidth,
-                                                  order: (page.pieces.map(\.order).max() ?? 0) + 1))
-                }
+                self.editPage(pageID) { Self.lay(stored, lines: [], on: &$0, geometry: geometry) }
             }
         }
+    }
+
+    static func lay(_ path: String, lines: [String], on page: inout BoardPage, geometry: BoardGeometry) {
+        let start = geometry.cascade(page.pieces.count)
+        page.pieces.append(BoardPiece(path: path, lines: lines, x: start.x, y: start.y, width: geometry.setup.pieceWidth,
+                                      order: (page.pieces.map(\.order).max() ?? 0) + 1))
     }
 
     public func load(_ path: String) async -> Data? {

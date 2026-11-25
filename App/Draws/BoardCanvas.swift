@@ -120,7 +120,7 @@ struct BoardCanvas: View {
             guard !pictures.isEmpty else { return false }
             pick(location, frame: desk.surface)
             landed += 1
-            draws.addPictures(pictures)
+            draws.dropPictures(pictures)
             return true
         } isTargeted: { dropping = $0 }
         .focusable()

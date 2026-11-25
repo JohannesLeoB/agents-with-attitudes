@@ -24,6 +24,12 @@ struct BoardPages: View {
                 draws.selection = nil
             }
         }
+        if !draws.board.collection.isEmpty {
+            SectionHead(text: appearance.text("draws.board.collection"))
+            ForEach(draws.board.collection) { picked in
+                collected(picked)
+            }
+        }
         SectionHead(text: appearance.text("draws.board.masters"))
         ForEach(draws.boardSetup.masters) { master in
             LaneRow(glyph: .docText, label: Text(verbatim: master.name), selected: draws.editingMaster == master.id) {
@@ -32,6 +38,20 @@ struct BoardPages: View {
             }
         }
         .onAppear { draws.loadMasters() }
+    }
+
+    @ViewBuilder
+    private func collected(_ picked: BoardCollected) -> some View {
+        let name = picked.lines.first { !$0.isEmpty } ?? URL(fileURLWithPath: picked.path).lastPathComponent
+        let row = LaneRow(glyph: .attach, label: Text(verbatim: name), selected: false, menu: {
+            [.row(MenuItem(id: "collection.place", label: appearance.text("draws.board.collection.place")) { draws.placeCollected(picked.id) }),
+             .row(MenuItem(id: "collection.remove", label: appearance.text("draws.board.collection.remove")) { draws.removeCollected(picked.id) })]
+        }) { draws.placeCollected(picked.id) }
+        if let url = draws.collectedURL(picked) {
+            row.draggable(url)
+        } else {
+            row
+        }
     }
 
     private func entries(_ page: BoardPage) -> [MenuEntry] {

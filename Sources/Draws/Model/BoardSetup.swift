@@ -15,6 +15,7 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
     public var snapSteps: Double = 40
     public var pieceWidth: Double = 0.3
     public var lines: Int = 3
+    public var captionLines: [String] = []
     public var cover: String = ""
     public var fileName: String = ""
     public var masters: [Master] = []
@@ -24,7 +25,7 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case width, height, captionSize, captionLine, captionGap, captionMinWidth, gridGap, gridGapDense, gridDenseFrom, gridShare, gridRise, snapSteps, pieceWidth,
-             lines, cover, fileName, masters, fonts
+             lines, captionLines, cover, fileName, masters, fonts
     }
 
     public init(from decoder: any Decoder) throws {
@@ -45,6 +46,7 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
         snapSteps = try number(.snapSteps, base.snapSteps)
         pieceWidth = try number(.pieceWidth, base.pieceWidth)
         lines = try values.decodeIfPresent(Int.self, forKey: .lines) ?? base.lines
+        captionLines = try values.decodeIfPresent([String].self, forKey: .captionLines) ?? []
         cover = try values.decodeIfPresent(String.self, forKey: .cover) ?? ""
         fileName = try values.decodeIfPresent(String.self, forKey: .fileName) ?? ""
         masters = try values.decodeIfPresent([Master].self, forKey: .masters) ?? []

@@ -83,11 +83,31 @@ extension Acceptance {
             window.makeFirstResponder(view)
             view.moveToEndOfDocument(nil)
             view.insertText(step.text ?? "", replacementRange: view.selectedRange())
+        case "checkout":
+            guard let target = session.assembly.checkout.targets.first(where: { $0.id == step.text }) else { throw Failure(description: "checkout") }
+            let picture = out.appendingPathComponent("checkout.png")
+            try Self.sample(picture)
+            guard target.run([CheckoutPiece(picture: picture, roles: step.roles ?? [:], origin: step.title, reference: "")]) == 1 else {
+                throw Failure(description: "checkout")
+            }
         case "closeSheet":
             if let window = stage?.window, let sheet = window.attachedSheet { window.endSheet(sheet) }
         default:
             throw Failure(description: "do " + step.action)
         }
+    }
+
+    private static func sample(_ url: URL) throws {
+        let side = CGFloat(Tokens.Size.mediaTileThumbnail)
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            NSColor.gray.setFill()
+            rect.fill()
+            return true
+        }
+        guard let tiff = image.tiffRepresentation, let data = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else {
+            throw Failure(description: "checkout")
+        }
+        try data.write(to: url)
     }
 
     private static func letter(in view: NSView?) -> SignatureTextView? {

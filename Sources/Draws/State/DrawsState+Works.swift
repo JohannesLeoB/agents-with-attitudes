@@ -22,6 +22,8 @@ extension DrawsState {
         return found.sorted { ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast) }
     }
 
+    public var workName: String { project?.title ?? draftName }
+
     public func refreshWorks() {
         works = listWorks()
     }
