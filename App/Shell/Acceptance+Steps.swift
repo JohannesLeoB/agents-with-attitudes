@@ -69,11 +69,22 @@ extension Acceptance {
                 PrintPreview(url: url, close: {}, output: {})
             }))
             window.beginSheet(sheet) { _ in }
+        case "typeInField":
+            guard let window = stage?.window, let view = Self.letter(in: window.contentView) else { throw Failure(description: "typeInField") }
+            window.makeFirstResponder(view)
+            view.moveToEndOfDocument(nil)
+            view.insertText(step.text ?? "", replacementRange: view.selectedRange())
         case "closeSheet":
             if let window = stage?.window, let sheet = window.attachedSheet { window.endSheet(sheet) }
         default:
             throw Failure(description: "do " + step.action)
         }
+    }
+
+    private static func letter(in view: NSView?) -> SignatureTextView? {
+        guard let view else { return nil }
+        if let letter = view as? SignatureTextView { return letter }
+        return view.subviews.lazy.compactMap { letter(in: $0) }.first
     }
 
     private func lane(_ step: AcceptanceScenario.Step) throws -> LaneKind {

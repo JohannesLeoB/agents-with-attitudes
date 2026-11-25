@@ -113,6 +113,30 @@ struct BodyEditor: NSViewRepresentable {
             guard let view = notification.object as? NSTextView, let storage = view.textStorage else { return }
             (view as? SignatureTextView)?.refresh()
             change(view.string, RichTextEngine.html(RichTextController.paragraphs(storage)))
+            reveal(view)
+        }
+
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let view = notification.object as? NSTextView, view.window?.firstResponder === view else { return }
+            reveal(view)
+        }
+
+        /// The letter grows instead of scrolling, so the card around it scrolls to keep the insertion point in sight.
+        private func reveal(_ view: NSTextView) {
+            DispatchQueue.main.async {
+                guard let layout = view.layoutManager, let container = view.textContainer,
+                      let scroll = view.enclosingScrollView else { return }
+                let selected = view.selectedRange()
+                let rect: NSRect
+                if selected.location >= (view.string as NSString).length, layout.extraLineFragmentTextContainer != nil {
+                    rect = layout.extraLineFragmentRect
+                } else {
+                    let glyphs = layout.glyphRange(forCharacterRange: NSRange(location: selected.location + selected.length, length: 0), actualCharacterRange: nil)
+                    rect = layout.boundingRect(forGlyphRange: glyphs, in: container)
+                }
+                let line = rect.insetBy(dx: 0, dy: -Tokens.Spacing.step24)
+                scroll.scrollToVisible(view.convert(line, to: scroll))
+            }
         }
 
         func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
