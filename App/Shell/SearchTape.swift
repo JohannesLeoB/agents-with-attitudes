@@ -5,11 +5,11 @@ struct SearchTape: Shape {
     var progress: Double
     let lens: Double
 
-    private static let lensCenter = 7.0
-    private static let lensRadius = 5.5
-    private static let handleStart = 11.0
-    private static let handleEnd = 14.5
-    private static let handleShare = 0.25
+    private static let lensCenter = Tokens.Glyph.searchTapeLensCenter
+    private static let lensRadius = Tokens.Glyph.searchTapeLensRadius
+    private static let handleStart = Tokens.Glyph.searchTapeHandleStart
+    private static let handleEnd = Tokens.Glyph.searchTapeHandleEnd
+    private static let handleShare = Tokens.Glyph.searchTapeHandleShare
 
     var animatableData: Double {
         get { progress }

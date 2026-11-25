@@ -629,9 +629,9 @@ struct BlobSearch: View {
 }
 
 private struct LidEffect: ViewModifier, Animatable {
-    private static let middle = 0.5
-    private static let winkClose = 0.44
-    private static let winkOpen = 0.68
+    private static let middle = Tokens.Glyph.lidBlinkTurn
+    private static let winkClose = Tokens.Glyph.lidWinkShut
+    private static let winkOpen = Tokens.Glyph.lidWinkOpen
 
     var progress: Double
     let kind: LidKind?
@@ -707,7 +707,7 @@ extension View {
 }
 
 private struct PulseEffect: ViewModifier, Animatable {
-    private static let middle = 0.5
+    private static let middle = Tokens.Glyph.pulsePeakAt
 
     var progress: Double
 

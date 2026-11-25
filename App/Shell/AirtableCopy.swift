@@ -7,11 +7,10 @@ enum AirtableCopy {
     static let flag = "--airtable-export"
 
     static func runIfAsked() {
-        let arguments = CommandLine.arguments
-        guard let index = arguments.firstIndex(of: flag), arguments.count > index + 3 else { return }
-        let connector = arguments[index + 1], base = arguments[index + 2]
-        let folder = URL(fileURLWithPath: arguments[index + 3], isDirectory: true)
-        let tables = Array(arguments.dropFirst(index + 4))
+        var given = CommandLine.arguments.drop { $0 != flag }.dropFirst()
+        guard let connector = given.popFirst(), let base = given.popFirst(), let path = given.popFirst() else { return }
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        let tables = Array(given)
         NSApplication.shared.setActivationPolicy(.prohibited)
         let run = PartsSheet.Run()
         Task { @MainActor in

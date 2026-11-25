@@ -14,8 +14,9 @@ struct AssistantPanel: View {
     var body: some View {
         let turns = session.chat.turns
         let gap = CGFloat(Tokens.Spacing.step8)
-        let room = CGFloat(desk.blob.panelRoom(window: desk.window, measure: desk.measure)) - composer - CGFloat(Tokens.Size.hairline) - gap * 3
-        VStack(spacing: CGFloat(Tokens.Spacing.step8)) {
+        let bottom = CGFloat(Tokens.Spacing.step8)
+        let room = CGFloat(desk.blob.panelRoom(window: desk.window, measure: desk.measure)) - composer - CGFloat(Tokens.Size.hairline) - gap * 2 - bottom
+        VStack(spacing: gap) {
             Hairline(tone: \.inverseLine)
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
             if !turns.isEmpty {
@@ -34,7 +35,7 @@ struct AssistantPanel: View {
         }
         .typeStyle(Tokens.TextStyle.body)
         .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+        .padding(.bottom, bottom)
         .assistantDrop(session)
         .onAppear { session.seeAssistant() }
     }
