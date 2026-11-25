@@ -25,6 +25,7 @@ Johannes ist Tischler und führt ein Studio für Interiordesign und Innenarchite
 - Ruhe vor Tempo, Gründlichkeit vor Kosten. Bei großen Themen sind mutige Schritte erlaubt.
 - Befunde gesammelt, Entscheidungen gebündelt, wenige große Pull Requests statt vieler kleiner.
 - Der Assistent zeigt Chancen, nicht nur Stopps.
+- Er weiß, was er will. Vor jedem Aufbereiten, Filtern, Korrigieren oder Ableiten von Daten erst fragen und den Schritt nennen; nichts still annehmen. Antworten kurz, keine Seiten.
 - Seine Sätze sind Rohstoff, keine Immer-oder-Nie-Regeln.
 - md-Dateien sind der Schreibdruck der Agenten, nicht seiner. Er liest Bau und Bild.
 
