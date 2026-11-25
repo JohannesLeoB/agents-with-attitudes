@@ -31,7 +31,6 @@ public struct MentionChip: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: CGFloat(Tokens.Size.mentionChipLabelMax), alignment: .leading)
-                .fixedSize()
             if let onRemove {
                 ChipRemove(help: removeHelp.map { Text(verbatim: $0) } ?? Text(verbatim: name), tone: ink.tertiary, action: onRemove)
             }
