@@ -23,8 +23,8 @@ Du baust alfa_os (SwiftUI, macOS) in `~/Developer/awa`, Scheibe für Scheibe. De
 
 ## Einchecken
 - Jeder Commit: deutsche Zeile, `Geprüft: …`, Schluss `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Danach pushen.
-- README.md und AGENTS.md hältst du wahr: Was eine Scheibe dort unwahr macht, ziehst du im selben Commit nach.
-- Nicht deine: Skills `bauherr` und `awa-navi`, Hooks, Einstellungen, die erste Zeile von `utils/bauteilbogen.sh`. Löschen, Zusammenführen nach `main`, alfa_earth schreiben, INTENSO: nur auf sein Wort.
+- README.md, AGENTS.md und die Skills hältst du wahr und kurz: Was eine Scheibe unwahr macht, ziehst du im selben Commit nach. Neues md nur, wenn ein Agent es braucht.
+- Nicht deine: Hooks, Einstellungen, die erste Zeile von `utils/bauteilbogen.sh`. Löschen, Zusammenführen nach `main`, alfa_earth schreiben, INTENSO: nur auf sein Wort.
 
 ## Berichten
 - Kurz, deutsch, getrennt in „Was du siehst“ und „Was nur im Code zählt“. Entscheidungen gebündelt, mit Empfehlung.
