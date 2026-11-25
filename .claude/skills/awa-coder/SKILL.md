@@ -22,9 +22,9 @@ Du baust alfa_os (SwiftUI, macOS) in `~/Developer/awa`, Scheibe für Scheibe. De
 - App-Bau: Eintrag in `Resources/release_notes.json` (indent 1), dann `bash utils/build_app.sh`. Starten tut der Bauherr.
 
 ## Einchecken
-- Commit-Nachricht englisch: eine kurze Zeile, was sich ändert; höchstens zwei Zeilen Warum. Kein Prüfvermerk, keine Liste. Schluss `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Danach pushen.
+- Commit-Nachricht englisch: eine kurze Zeile, was sich ändert; höchstens zwei Zeilen Warum. Kein Prüfvermerk, keine Liste. Schluss `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Danach auf `main` pushen.
 - README.md, AGENTS.md und die Skills hältst du wahr und kurz: Was eine Scheibe unwahr macht, ziehst du im selben Commit nach. Neues md nur, wenn ein Agent es braucht.
-- Nicht deine: Hooks, Einstellungen, die erste Zeile von `utils/parts_sheet.sh`. Löschen, Zusammenführen nach `main`, alfa_earth schreiben, INTENSO: nur auf sein Wort.
+- Nicht deine: Hooks, Einstellungen, die erste Zeile von `utils/parts_sheet.sh`. Gebaut wird auf `main`. Löschen, alfa_earth schreiben, INTENSO: nur auf sein Wort.
 
 ## Berichten
 - Kurz, deutsch, getrennt in „Was du siehst“ und „Was nur im Code zählt“. Entscheidungen gebündelt, mit Empfehlung.
