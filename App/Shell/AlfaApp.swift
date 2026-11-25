@@ -14,7 +14,9 @@ struct AlfaApp: App {
     init() {
         PartsSheet.runIfAsked()
         Acceptance.runIfAsked()
-        ContainerMoveStore.run()
+        AirtableCopy.runIfAsked()
+        let moved = ContainerMoveStore.run()
+        if !moved.failed.isEmpty { Log.failure("ContainerMoveFailed", detail: moved.failed.joined(separator: ", ")) }
         EarthFolderStore.prepare(EarthFolderStore.folder())
         _start = State(initialValue: Result { try AppSession.live() }.mapError { StartProblem($0) })
     }
@@ -37,9 +39,17 @@ struct AlfaApp: App {
         }
         .handlesExternalEvents(matching: [])
         .windowResizability(.contentMinSize)
+        .defaultWindowPlacement { _, context in
+            let visible = context.defaultDisplay.visibleRect
+            let share = CGFloat(Tokens.Ratio.windowOpen)
+            let size = CGSize(width: visible.width * share, height: visible.height * share)
+            return WindowPlacement(CGPoint(x: visible.minX + (visible.width - size.width) / 2, y: visible.minY + (visible.height - size.height) / 2),
+                                   size: size)
+        }
         .commands {
             ShellCommands(session: session)
             MailCommands(session: session)
+            DrawsCommands(session: session)
         }
     }
 }

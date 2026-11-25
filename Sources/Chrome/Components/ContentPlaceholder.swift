@@ -1,5 +1,4 @@
 import Design
-import Shell
 import SwiftUI
 
 public struct ContentPlaceholder<Glyph: View, Action: View>: View {
@@ -27,14 +26,10 @@ public struct ContentPlaceholder<Glyph: View, Action: View>: View {
     }
 
     public var body: some View {
-        let symbol = CGFloat(Tokens.Size.symbolSize)
         VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-            ZStack {
+            Mark(tone: \.inkTertiary) {
                 if kind == .loading { Spinner() } else { glyph }
             }
-            .foregroundStyle(appearance.color(\.inkTertiary))
-            .frame(width: symbol, height: symbol)
-            .ring(Circle(), appearance.color(\.lineStrong))
             if let title {
                 title
                     .typeStyle(Tokens.TextStyle.bodyEmphasis, line: Tokens.TextStyle.bodyEmphasis.lineHeight)
@@ -56,5 +51,23 @@ public struct ContentPlaceholder<Glyph: View, Action: View>: View {
 extension ContentPlaceholder where Glyph == EmptyView, Action == EmptyView {
     public init(loading text: Text) {
         self.init(kind: .loading, text: text, glyph: { EmptyView() }, action: { EmptyView() })
+    }
+}
+
+extension ContentPlaceholder where Glyph == EmptyView, Action == EmptyView {
+    public init(kind: Kind, title: Text? = nil, text: Text) {
+        self.init(kind: kind, title: title, text: text, glyph: { EmptyView() }, action: { EmptyView() })
+    }
+}
+
+extension ContentPlaceholder where Action == EmptyView {
+    public init(kind: Kind, title: Text? = nil, text: Text, @ViewBuilder glyph: () -> Glyph) {
+        self.init(kind: kind, title: title, text: text, glyph: glyph, action: { EmptyView() })
+    }
+}
+
+extension ContentPlaceholder where Glyph == EmptyView {
+    public init(kind: Kind, title: Text? = nil, text: Text, @ViewBuilder action: () -> Action) {
+        self.init(kind: kind, title: title, text: text, glyph: { EmptyView() }, action: action)
     }
 }

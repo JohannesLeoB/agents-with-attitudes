@@ -29,7 +29,7 @@ enum SignInStyle {
             ("radius-blob", Tokens.Radius.blob), ("radius-stroke", Tokens.Radius.stroke),
             ("spacing-step8", Tokens.Spacing.step8), ("spacing-step24", Tokens.Spacing.step24),
             ("spacing-step28", Tokens.Spacing.step28), ("spacing-step40", Tokens.Spacing.step40),
-            ("spacing-blobInset", Tokens.Spacing.blobInset),
+            ("spacing-blobInset", Tokens.Size.capsuleMarkInset),
             ("typography-size-small", Tokens.TextSize.small), ("typography-size-body", Tokens.TextSize.body),
             ("typography-size-title", Tokens.TextSize.title),
         ]

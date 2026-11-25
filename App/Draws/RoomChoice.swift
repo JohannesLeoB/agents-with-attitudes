@@ -3,45 +3,51 @@ import Chrome
 import Core
 import Design
 import Draws
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct RoomChoice: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    @State private var open = false
+    @State private var sourceAnchor = AnchorBox()
 
     var body: some View {
         let room = draws.room
-        BlockHead(text: appearance.text("draws.room"))
-        FieldRow(label: appearance.text("draws.room.source")) {
-            SegmentedControl(options: RoomKind.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
-                             selection: Binding(get: { draws.room.kind }, set: { draws.setRoom($0) }))
-                .fixedSize()
-        }
-        switch room.kind {
-        case .photo:
-            let name = room.photo.isEmpty ? appearance.string("draws.room.choose") : (room.photo as NSString).lastPathComponent
-            FieldRow(label: appearance.text("draws.room.photo"), line: false) {
-                TextButton(label: Text(verbatim: name), truncates: true, action: choose)
-                    .help(Text(verbatim: room.photo.isEmpty ? name : room.photo))
-                    .opacity(!room.photo.isEmpty && draws.photo == nil ? Tokens.Opacity.settled : 1)
+        FoldSection(text: appearance.text("draws.room"), detail: appearance.text(room.kind.key), open: open, inset: Raster.listInset,
+                    toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { open.toggle() } }) {
+            FieldRow(label: appearance.text("draws.room.source")) {
+                ChoiceButton(label: appearance.text(room.kind.key), entries: {
+                    RoomKind.allCases.map { kind in
+                        .row(MenuItem(id: kind.id, label: appearance.text(kind.key), checked: kind == room.kind) { draws.setRoom(kind) })
+                    }
+                }, anchor: sourceAnchor)
             }
-        case .free:
-            ForEach(RoomMeasure.allCases) { measure in
-                FieldRow(label: appearance.text(measure.key), line: measure != RoomMeasure.allCases.last) {
-                    InputField(text: binding(measure), placeholder: appearance.text("draws.room.open"), labelKey: measure.key)
-                        .monospacedDigit()
-                        .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth))
-                    appearance.text("draws.unit.mm")
-                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    if room.measured {
-                        CertaintyDot(level: .sure, label: appearance.text(DrawsText.certaintyKey(.sure)))
+            switch room.kind {
+            case .photo:
+                let name = room.photo.isEmpty ? appearance.string("draws.room.choose") : (room.photo as NSString).lastPathComponent
+                FieldRow(label: appearance.text("draws.room.photo"), line: false) {
+                    TextButton(label: Text(verbatim: name), size: .compact, truncates: true, action: choose)
+                        .help(Text(verbatim: room.photo.isEmpty ? name : room.photo))
+                        .opacity(!room.photo.isEmpty && draws.photo == nil ? Tokens.Opacity.settled : 1)
+                }
+            case .free:
+                ForEach(RoomMeasure.allCases) { measure in
+                    FieldRow(label: appearance.text(measure.key), line: measure != RoomMeasure.allCases.last) {
+                        InputField(text: binding(measure), placeholder: appearance.text("draws.room.open"), labelKey: measure.key)
+                            .monospacedDigit()
+                            .frame(maxWidth: CGFloat(Tokens.Size.numberFieldWidth))
+                        appearance.text("draws.unit.mm")
+                            .designText(\.inkTertiary, Tokens.TextStyle.caption)
+                            .fixedSize()
+                        if room.measured {
+                            CertaintyDot(level: .sure, label: appearance.text(DrawsText.certaintyKey(.sure)))
+                        }
                     }
                 }
+            case .none:
+                EmptyView()
             }
-        case .none:
-            EmptyView()
         }
     }
 
@@ -53,14 +59,7 @@ struct RoomChoice: View {
     }
 
     private func choose() {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = [.image]
-        panel.directoryURL = draws.projectFolder
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.file([.image], from: draws.projectFolder) else { return }
         draws.usePhoto(url)
     }
 }

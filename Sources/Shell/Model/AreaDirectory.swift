@@ -1,4 +1,3 @@
-import Design
 import Foundation
 
 struct AreaGroup: Sendable, Decodable, Equatable {

@@ -1,0 +1,157 @@
+{
+ "title": "Zustände",
+ "about": "Die Bereiche in den Zuständen, die der Rundgang nicht zeigt: Entwurf, Draws-Editoren mit Schränken, Druckvorschau, jede Einstellungsgruppe. Hell und dunkel.",
+ "world": "welt/werkstatt.json",
+ "window": {
+  "width": 1512,
+  "height": 982
+ },
+ "scale": 2,
+ "settle": 0.8,
+ "timeout": 20,
+ "themes": [
+  "hell",
+  "dunkel"
+ ],
+ "steps": [
+  {
+   "title": "Mail",
+   "do": "openArea",
+   "area": "mail"
+  },
+  {
+   "title": "Mail · neuer Entwurf",
+   "do": "compose",
+   "about": "Ein leerer Entwurf neben dem Eingang."
+  },
+  {
+   "title": "Mail · langer Entwurf",
+   "do": "compose",
+   "about": "Ein Entwurf, dessen Text länger ist als die Karte: das Blatt wächst mit, die Karte rollt.",
+   "area": "Fensterzeile Huber",
+   "text": "Guten Tag Herr Huber,\n\nwie besprochen schicke ich Ihnen die überarbeitete Planung der Fensterzeile. Die Arbeitsplatte bleibt in Eiche geölt, die Fronten bekommen Linoleum in Mushroom.\n\nGuten Tag Herr Huber,\n\nwie besprochen schicke ich Ihnen die überarbeitete Planung der Fensterzeile. Die Arbeitsplatte bleibt in Eiche geölt, die Fronten bekommen Linoleum in Mushroom.\n\nGuten Tag Herr Huber,\n\nwie besprochen schicke ich Ihnen die überarbeitete Planung der Fensterzeile. Die Arbeitsplatte bleibt in Eiche geölt, die Fronten bekommen Linoleum in Mushroom.\n\nGuten Tag Herr Huber,\n\nwie besprochen schicke ich Ihnen die überarbeitete Planung der Fensterzeile. Die Arbeitsplatte bleibt in Eiche geölt, die Fronten bekommen Linoleum in Mushroom.\n\nGuten Tag Herr Huber,\n\nwie besprochen schicke ich Ihnen die überarbeitete Planung der Fensterzeile. Die Arbeitsplatte bleibt in Eiche geölt, die Fronten bekommen Linoleum in Mushroom.\n\nGuten Tag Herr Huber,\n\nwie besprochen schicke ich Ihnen die überarbeitete Planung der Fensterzeile. Die Arbeitsplatte bleibt in Eiche geölt, die Fronten bekommen Linoleum in Mushroom.\n\nViele Grüße\nErika Muster"
+  },
+  {
+   "title": "Mail · weitertippen",
+   "do": "typeInField",
+   "about": "Am Ende des langen Entwurfs weitergetippt: die Karte rollt mit, die Einfügemarke bleibt sichtbar.",
+   "text": "\n\nNoch ein Nachsatz zum Termin am Donnerstag, damit die Zeile am Ende sichtbar bleibt.\n\nViele Grüße\nErika"
+  },
+  {
+   "title": "Assistent",
+   "do": "openArea",
+   "area": "assistant"
+  },
+  {
+   "title": "Projekte",
+   "do": "openArea",
+   "area": "projects"
+  },
+  {
+   "title": "Draws",
+   "do": "openArea",
+   "area": "draws"
+  },
+  {
+   "title": "Draws · Schränke gesetzt",
+   "do": "drawsPlace",
+   "about": "Fünf Schränke aus der Bibliothek in der ersten Zeile.",
+   "text": "5"
+  },
+  {
+   "title": "Draws · Plan",
+   "do": "drawsEditor",
+   "text": "plan"
+  },
+  {
+   "title": "Draws · Zeichnen",
+   "do": "drawsEditor",
+   "text": "draw"
+  },
+  {
+   "title": "Draws · Planvergleich",
+   "do": "drawsEditor",
+   "text": "compare"
+  },
+  {
+   "title": "Draws · Moodboard",
+   "do": "drawsEditor",
+   "text": "board"
+  },
+  {
+   "title": "Draws · Dateien",
+   "do": "drawsEditor",
+   "text": "files"
+  },
+  {
+   "title": "Draws · Konfigurator",
+   "do": "drawsEditor",
+   "text": "configurator"
+  },
+  {
+   "title": "Draws · Druckvorschau",
+   "do": "planPreview",
+   "about": "Der Plan als Druckvorschau, wie er die App verlässt."
+  },
+  {
+   "title": "Draws · Druckvorschau zu",
+   "do": "closeSheet"
+  },
+  {
+   "title": "DIY Stash",
+   "do": "openArea",
+   "area": "stash"
+  },
+  {
+   "title": "Lager",
+   "do": "openArea",
+   "area": "stash-0"
+  },
+  {
+   "title": "Lager · Artikel",
+   "do": "stashItem",
+   "about": "Ein neuer Artikel, angelegt wie mit „Neuer Artikel“, steht offen in der rechten Bahn.",
+   "text": "Eiche Leimholz 26 mm"
+  },
+  {
+   "title": "Einstellungen",
+   "do": "openArea",
+   "area": "settings"
+  },
+  {
+   "title": "Einstellungen · Ich",
+   "do": "settingsGroup",
+   "text": "me"
+  },
+  {
+   "title": "Einstellungen · Firma",
+   "do": "settingsGroup",
+   "text": "company"
+  },
+  {
+   "title": "Einstellungen · Integrationen",
+   "do": "settingsGroup",
+   "text": "connections"
+  },
+  {
+   "title": "Einstellungen · Mail",
+   "do": "settingsGroup",
+   "text": "mail"
+  },
+  {
+   "title": "Einstellungen · Projekte",
+   "do": "settingsGroup",
+   "text": "projects"
+  },
+  {
+   "title": "Einstellungen · Bereiche",
+   "do": "settingsGroup",
+   "text": "areas"
+  },
+  {
+   "title": "Einstellungen · System",
+   "do": "settingsGroup",
+   "text": "system"
+  }
+ ]
+}

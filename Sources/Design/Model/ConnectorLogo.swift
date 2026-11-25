@@ -7,15 +7,12 @@ public struct ConnectorLogo: Equatable, Sendable {
 
     public let resource: String
     public let kind: Kind
-    public let ground: KeyPath<Colors, ColorValue> & Sendable
+    /// The brand's own ground behind the logo, as the connector brings it; nil lays the logo on paper.
+    public let ground: ColorValue?
 
-    public init(resource: String, kind: Kind, ground: KeyPath<Colors, ColorValue> & Sendable = \.sheet) {
+    public init(resource: String, kind: Kind, ground: ColorValue? = nil) {
         self.resource = resource
         self.kind = kind
         self.ground = ground
-    }
-
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.resource == rhs.resource && lhs.kind == rhs.kind && lhs.ground == rhs.ground
     }
 }

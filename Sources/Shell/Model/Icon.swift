@@ -1,4 +1,3 @@
-import Design
 import Foundation
 
 public enum Icon: String, CaseIterable, Sendable {
@@ -9,9 +8,10 @@ public enum Icon: String, CaseIterable, Sendable {
     case lock, envelope, doc, alert, tick, building, plug, system, contrast, key
     case tag, plus, gridS, gridL, clock
     case survey, sketch, configurator, board, plan, compare, render, eye, eyeOff
-    case select, line, measure, symbol, text
+    case select, line, measure, calibrate, symbol, text, pen, eraser
     case copy, retry, thumbUp, thumbDown, previous, next
     case cpu, bolt, lightbulb, tools, drop, box, checkCircle, plusMinus, question, belowLine, hammer, cart, sync, openLink, basket, swap
+    case up, down, turn, mirror
 
     var data: String {
         switch self {
@@ -86,8 +86,11 @@ public enum Icon: String, CaseIterable, Sendable {
         case .select: "M3 2l9 5-4 1.5L6.5 13Z"
         case .line: "M3 13L13 3"
         case .measure: "M2 8h12M2 5v6M14 5v6"
+        case .calibrate: "M2.5 4.5v7M13.5 4.5v7M2.5 8h11M5 6l-2.5 2 2.5 2M11 6l2.5 2-2.5 2"
         case .symbol: "M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3ZM8 6v4M6 8h4"
         case .text: "M3 3h10M8 3v10"
+        case .pen: "M10.5 2.5l3 3-7.5 7.5-3.5.5.5-3.5ZM9 4l3 3"
+        case .eraser: "M6 13.5h7.5M2.5 10l6-6.5 5 5-5 5H6ZM5.5 7l5 5"
         case .copy: "M5.5 5.5h8v8h-8ZM10.5 5.5v-3h-8v8h3"
         case .retry: "M13 8a5 5 0 1 1-1.46-3.54M13.5 2.5v3h-3"
         case .thumbUp: "M5 7v6.5H2.5V7ZM5 7l2.5-4.5c1.1 0 1.8.8 1.6 1.9L8.75 6.5h3.6a1.3 1.3 0 0 1 1.25 1.6l-1.2 4.4a1.4 1.4 0 0 1-1.35 1H5"
@@ -108,6 +111,10 @@ public enum Icon: String, CaseIterable, Sendable {
         case .openLink: "M9.5 2.5h4v4M13.5 2.5L8 8M12 9.5v3h-9v-9h3"
         case .basket: "M2.5 6.5h11l-1.2 6.5H3.7ZM5.5 6.5L8 2.5l2.5 4M6.5 9v2.5M9.5 9v2.5"
         case .swap: "M3 5.5h10M10.5 3L13 5.5 10.5 8M13 10.5H3M5.5 8L3 10.5 5.5 13"
+        case .up: "M4 10l4-4 4 4"
+        case .down: "M4 6l4 4 4-4"
+        case .turn: "M12.5 8a4.5 4.5 0 1 1-1.3-3.2M12.5 2.5V5H10"
+        case .mirror: "M8 2v12M6 4.5L2.5 11.5H6ZM10 4.5l3.5 7H10Z"
         }
     }
 

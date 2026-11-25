@@ -1,6 +1,5 @@
 import AppKit
 import Chrome
-import Core
 import Design
 import Mail
 import Shell
@@ -37,7 +36,7 @@ private struct MessagePaper: ViewModifier {
     func body(content: Content) -> some View {
         let radius = CGFloat(Tokens.Radius.row)
         content
-            .padding(.horizontal, inset ? CGFloat(Tokens.Spacing.step8) : 0)
+            .padding(.horizontal, inset ? Raster.rowInset : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
             .foregroundStyle(appearance.color(\.sheetInk))
             .background(UnevenRoundedRectangle(topLeadingRadius: top ? radius : 0, bottomLeadingRadius: top ? 0 : radius,
@@ -45,7 +44,7 @@ private struct MessagePaper: ViewModifier {
                 .fill(appearance.color(\.sheet)))
             .environment(\.colorScheme, .light)
             .textSelection(.enabled)
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
     }
 }
 
@@ -79,7 +78,7 @@ struct SheetDetail: View {
                     ThreadItemRow(session: session, card: card, item: item, first: index == 0, last: index == items.count - 1)
                 }
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
         }
         .padding(.bottom, CGFloat(Tokens.Spacing.step24))
         .modifier(MessagePaper(top: false, inset: false))

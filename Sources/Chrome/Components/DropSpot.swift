@@ -1,6 +1,5 @@
 import CoreTransferable
 import Design
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -109,7 +108,6 @@ public struct DropMark: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
-        let line = CGFloat(Tokens.Size.dropLineWidth)
         content
             .overlay {
                 if place == .onto {
@@ -122,11 +120,7 @@ public struct DropMark: ViewModifier {
             }
             .overlay(alignment: edge) {
                 if place == .before || place == .after {
-                    Capsule()
-                        .fill(appearance.color(\.ink))
-                        .frame(width: axis == .horizontal ? line : nil, height: axis == .horizontal ? nil : line)
-                        .allowsHitTesting(false)
-                        .transition(.opacity)
+                    DropLine(upright: axis == .horizontal)
                 }
             }
             .scaleEffect(place == .onto ? CGFloat(Tokens.Scale.dropTarget) : 1)

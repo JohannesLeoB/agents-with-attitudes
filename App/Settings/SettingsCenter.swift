@@ -45,8 +45,8 @@ struct SettingsCenter: View {
                     .readsScrollEdge($scrolled)
             }
         }
-        .sheet(isPresented: Binding(get: { cassetteURLs != nil }, set: { if !$0 { cassetteURLs = nil } })) {
-            SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: cassetteURLs ?? [],
+        .sheet(unwrapping: $cassetteURLs) { urls in
+            SourceSetupView(title: appearance.string("stash.area.fromKassette.title"), urls: urls,
                             commit: { try context.areas.create(from: $0, table: $1, mapping: $2, name: $3)?.result }) { cassetteURLs = nil }
         }
     }
@@ -150,30 +150,17 @@ struct SettingsEntryRow: View {
     let action: () -> Void
 
     var body: some View {
-        let ink = InkSet.of(selected)
         RichRow(selected: selected, separated: separated) {
             Mark(face.mark, inverted: selected)
                 .overlay(alignment: .topTrailing) {
                     if face.bad { AlertDot(backdrop: selected ? \.inverse : \.lane) }
                 }
         } title: {
-            Text(verbatim: face.title)
-                .lineLimit(1)
-                .truncationMode(face.titleTruncation)
-                .typeStyle(Tokens.TextStyle.bodyEmphasis)
-                .foregroundStyle(appearance.color(ink.primary))
+            RowTitle(Text(verbatim: face.title), truncation: face.titleTruncation)
         } meta: {
-            Text(verbatim: face.meta)
-                .lineLimit(1)
-                .typeStyle(Tokens.TextStyle.caption)
-                .monospacedDigit()
-                .foregroundStyle(appearance.color(face.bad && !selected ? \.signal : ink.tertiary))
+            RowMeta(Text(verbatim: face.meta), alert: face.bad)
         } lines: {
-            Text(verbatim: face.line)
-                .lineLimit(1)
-                .typeStyle(Tokens.TextStyle.body)
-                .foregroundStyle(appearance.color(ink.tertiary))
-                .frame(height: Raster.line, alignment: .leading)
+            RowLine(Text(verbatim: face.line))
         }
         .onTapGesture(perform: action)
         .accessibilityElement(children: .combine)

@@ -1,5 +1,4 @@
 import Chrome
-import Core
 import Assistant
 import Stash
 

@@ -1,6 +1,5 @@
 import AppKit
 import Chrome
-import Core
 import Design
 import Mail
 import Shell
@@ -29,7 +28,7 @@ struct StackLane: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let commands = inbox.commands(confirmDiscard: confirming, canFold: desk.canFold,
-                                          sendLabelled: width - Tokens.Size.edge >= Tokens.Size.breakpointSendLabel)
+                                          sendLabelled: width - Double(Raster.markEdge) >= Tokens.Size.breakpointSendLabel)
             VStack(spacing: 0) {
                 head(commands, width: width)
                 StackDetail(session: session, commands: commands, perform: perform)
@@ -49,7 +48,7 @@ struct StackLane: View {
 
     private func head(_ commands: CommandSet, width: Double) -> some View {
         let plan = CommandBarEngine.plan(main: commands.main, tail: commands.tail, fan: commands.fan, fold: commands.fold,
-                                         staticMore: false, width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
+                                         staticMore: false, width: Raster.commandRoom(width))
         return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: { $0.glyph },
                            help: { session.help($0, appearance: appearance) }, shortcut: { $0.shortcut }, perform: perform,
                            more: { actions in

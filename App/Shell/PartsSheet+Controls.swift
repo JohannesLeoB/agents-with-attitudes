@@ -7,8 +7,8 @@ import SwiftUI
 
 extension PartsSheet {
     var controlParts: [Part] {
-        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, pillButton, foldingActions, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
-         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, agentPill, textShimmer, toastView,
+        [mark, alertDot, certaintyDot, glyph, symbolButton, textButton, pillButton, choiceButton, inputField, valueField, toggleSwitch, sliderField, swatches, segmentedControl,
+         fieldRow, confirmPill, chip, statTile, attachmentChip, mentionChip, disclosure, stageChip, connectionStatus, spinner, textShimmer, toastView, statusDot,
          selectionBar, blockNotice, notice, contentPlaceholder]
     }
 
@@ -241,20 +241,6 @@ extension PartsSheet {
         ])
     }
 
-    private var foldingActions: Part {
-        let actions = sample.menu.enumerated().map { index, label in
-            FoldingAction(id: label, label: text(label), kind: index == 0 ? .accent : .neutral, disabled: index == 2, action: {})
-        }
-        return Part(name: "FoldingActions", group: "buttons", variants: [
-            variant("wide", ["actions": String(actions.count), "disabled": "third"], width: lane * 2) {
-                FoldingActions(actions: actions, moreHelp: sample.action)
-            },
-            variant("folded", ["actions": String(actions.count), "fits": "partly, rest in more"], width: lane) {
-                FoldingActions(actions: actions, moreHelp: sample.action)
-            }
-        ])
-    }
-
     private var statTile: Part {
         Part(name: "StatTile", group: "fields", variants: [
             variant("rest", ["value": sample.count, "symbol": "Glyph inbox"], width: lane / 2) {
@@ -336,19 +322,6 @@ extension PartsSheet {
         ])
     }
 
-    private var agentPill: Part {
-        Part(name: "AgentPill", group: "notices", variants: [
-            variant("running", ["label": sample.working]) { AgentPill(label: text(sample.working)) },
-            variant("paused", ["paused": "true"]) { AgentPill(label: text(sample.working), paused: true) },
-            variant("withShimmer", ["text": "TextShimmer"]) {
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    AgentPill(label: text(sample.working))
-                    TextShimmer(text: text(sample.working))
-                }
-            }
-        ])
-    }
-
     private var textShimmer: Part {
         Part(name: "TextShimmer", group: "notices", variants: [
             variant("lane", ["ink": "lane"]) { TextShimmer(text: text(sample.working)) },
@@ -361,6 +334,14 @@ extension PartsSheet {
             variant("rest", ["message": sample.toast]) { ToastView(message: text(sample.toast), onDismiss: {}) },
             variant("undo", ["undo": sample.undo]) { ToastView(message: text(sample.toast), undoLabel: text(sample.undo), onUndo: {}, onDismiss: {}) },
             variant("failed", ["failed": "true"]) { ToastView(message: text(sample.noticeTitle), failed: true, onDismiss: {}) }
+        ])
+    }
+
+    private var statusDot: Part {
+        Part(name: "StatusDot", group: "marks", variants: [
+            variant("fill", ["fill": "ink"]) { Themed { appearance in StatusDot(fill: appearance.color(\.ink)) } },
+            variant("ring", ["ring": "inkTertiary"]) { Themed { appearance in StatusDot(fill: nil, ring: appearance.color(\.inkTertiary)) } },
+            variant("both", ["fill": "signal", "ring": "signal"]) { Themed { appearance in StatusDot(fill: appearance.color(\.signal), ring: appearance.color(\.signal)) } }
         ])
     }
 
@@ -391,19 +372,19 @@ extension PartsSheet {
         let kinds: [NoticeKind] = [.failure, .success, .warning]
         let titles = [sample.noticeTitle, sample.successTitle, sample.warningTitle]
         let plain = kinds.enumerated().map { index, kind in
-            variant(String(describing: kind), ["kind": String(describing: kind)], width: lane) { BlockNotice(kind: kind, title: text(titles[index])) }
+            variant(String(describing: kind), ["kind": String(describing: kind)], width: lane) { Notice(kind: kind, title: text(titles[index])) }
         }
-        return Part(name: "BlockNotice", group: "notices", variants: plain + [
+        return Part(name: "Notice block", group: "notices", variants: plain + [
             variant("text", ["kind": "failure", "text": "yes"], width: lane) {
-                BlockNotice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText))
+                Notice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText))
             },
             variant("actions", ["kind": "failure", "actions": "TextButton"], width: lane) {
-                BlockNotice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText)) {
+                Notice(kind: .failure, title: text(sample.noticeTitle), text: text(sample.noticeText)) {
                     TextButton(label: text(sample.button), size: .compact, action: {})
                 }
             },
             variant("inverted", ["kind": "warning", "inverted": "true", "actions": "TextButton"], width: lane, ground: \.inverse) {
-                BlockNotice(kind: .warning, title: text(sample.warningTitle), inverted: true) {
+                Notice(kind: .warning, title: text(sample.warningTitle), inverted: true) {
                     TextButton(label: text(sample.button), kind: .inverse, size: .compact, action: {})
                 }
             }

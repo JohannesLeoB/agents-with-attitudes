@@ -6,6 +6,9 @@ enum DateEngine {
         ["EEE,", "d", "MMM", "yyyy", "HH:mm", "Z"], ["d", "MMM", "yyyy", "HH:mm", "Z"]
     ]
     private static let zones = ["GMT", "UTC", "UT", "Z"]
+    /// One formatter per pattern; parsing with a configured DateFormatter is thread safe.
+    private static let messageFormatters = messagePatterns.map { formatter($0.joined(separator: " ")) }
+    private static let internalFormatter = formatter("d-MMM-yyyy HH:mm:ss Z")
 
     private static func formatter(_ pattern: String) -> DateFormatter {
         let formatter = DateFormatter()
@@ -24,14 +27,14 @@ enum DateEngine {
         for zone in zones where value.hasSuffix(" " + zone) {
             value = String(value.dropLast(zone.count)) + "+0000"
         }
-        for pattern in messagePatterns {
-            if let date = formatter(pattern.joined(separator: " ")).date(from: value) { return date }
+        for formatter in messageFormatters {
+            if let date = formatter.date(from: value) { return date }
         }
         return nil
     }
 
     static func parseInternalDate(_ text: String) -> Date? {
-        formatter("d-MMM-yyyy HH:mm:ss Z").date(from: text.trimmingCharacters(in: .whitespaces))
+        internalFormatter.date(from: text.trimmingCharacters(in: .whitespaces))
     }
 
     static func formatSearchDate(_ date: Date) -> String {

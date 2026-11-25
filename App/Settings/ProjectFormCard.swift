@@ -53,9 +53,9 @@ struct ProjectFormCard: View {
                 }
             }
             if form.unreadable {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsState.unreadableKey))
+                Notice(kind: .failure, title: appearance.text(SettingsState.unreadableKey))
             } else if form.failed {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsState.notDoneKey))
+                Notice(kind: .failure, title: appearance.text(SettingsState.notDoneKey))
             }
         }
     }
@@ -101,7 +101,7 @@ private struct ProjectFormAddRow: View {
                 text = ""
             }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-        .padding(.vertical, CGFloat(Tokens.Spacing.step8))
+        .padding(.horizontal, Raster.markEdge)
+        .padding(.vertical, Raster.contentTop)
     }
 }

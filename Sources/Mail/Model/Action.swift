@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 import Shell
 
 public enum Action: String, Sendable, CaseIterable {

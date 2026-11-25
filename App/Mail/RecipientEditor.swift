@@ -1,6 +1,5 @@
 import AppKit
 import Chrome
-import Core
 import Design
 import Mail
 import SwiftUI
@@ -12,13 +11,13 @@ struct RecipientEditor: View {
     let field: RecipientField
     @Binding var showCopy: Bool
     @Binding var expanded: Bool
-    @State private var input = ""
     @State private var rejected = false
     @FocusState private var focused: Bool
 
     private var people: [Participant] { card.people(field) }
     private var inline: Bool { people.count <= Tokens.Count.namedInline }
-    private var label: Text { appearance.text("mail.compose." + field.rawValue) }
+    private var labelKey: String { "mail.compose." + field.rawValue }
+    private var label: Text { appearance.text(labelKey) }
 
     private var placeholder: Text {
         switch field {
@@ -49,13 +48,12 @@ struct RecipientEditor: View {
                 }
             }
             .padding(.vertical, inline && !people.isEmpty ? CGFloat(Tokens.Spacing.step8) : 0)
-            .padding(.leading, CGFloat(Tokens.Size.edge))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.markEdge)
             .frame(minHeight: CGFloat(Tokens.Size.formRowHeight))
             if !found.isEmpty { suggestions(found) }
             if !inline && expanded { list }
         }
-        .overlay(alignment: .bottom) { Hairline().padding(.horizontal, CGFloat(Tokens.Size.edge)) }
+        .overlay(alignment: .bottom) { Hairline().padding(.horizontal, Raster.markEdge) }
         .animation(appearance.ease(Tokens.Duration.expand), value: expanded)
     }
 
@@ -83,15 +81,16 @@ struct RecipientEditor: View {
         }
     }
 
+    private var input: String { inbox.typedRecipient(card.id, field) }
+
+    private var typing: Binding<String> {
+        Binding(get: { inbox.typedRecipient(card.id, field) }, set: { inbox.setTypedRecipient(card.id, field, $0) })
+    }
+
     private var inputField: some View {
-        TextField(text: $input, prompt: placeholder) { label }
-            .textFieldStyle(.plain)
-            .designText(rejected ? \.signal : \.ink)
+        EntryField(text: typing, prompt: placeholder, labelKey: labelKey, tone: rejected ? \.signal : \.ink, focus: $focused, onSubmit: commit)
             .frame(minWidth: CGFloat(Tokens.Size.recipientInputMinWidth), minHeight: CGFloat(Tokens.Size.chipHeight))
             .padding(.leading, CGFloat(Tokens.Spacing.step4))
-            .autocorrectionDisabled()
-            .focused($focused)
-            .onSubmit { commit() }
             .onAppear { if field == .to, people.isEmpty { focused = true } }
             .onChange(of: focused) { _, now in
                 if !now { commitTyped() }
@@ -99,7 +98,7 @@ struct RecipientEditor: View {
             .onChange(of: input) { _, value in
                 rejected = false
                 if let last = value.last, last == "," || last == ";" || (last == " " && value.contains("@")) {
-                    input = String(value.dropLast())
+                    inbox.setTypedRecipient(card.id, field, String(value.dropLast()))
                     commit()
                 }
             }
@@ -121,7 +120,7 @@ struct RecipientEditor: View {
             rejected = true
             return
         }
-        input = ""
+        inbox.setTypedRecipient(card.id, field, "")
     }
 
     private func commitTyped() {
@@ -137,12 +136,12 @@ struct RecipientEditor: View {
                                       meta: item.name.isEmpty ? appearance.text(item.tag.key) : Text(verbatim: item.address),
                                       glyph: .person) {
                     inbox.addRecipient(card.id, field, entry: item.entry)
-                    input = ""
+                    inbox.setTypedRecipient(card.id, field, "")
                 }, highlighted: item.id == found.first?.id)
             }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-        .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+        .padding(.horizontal, Raster.listInset)
+        .padding(.bottom, Raster.listInset)
     }
 
     private var list: some View {
@@ -165,18 +164,14 @@ struct RecipientEditor: View {
                         .overlay(Circle().strokeBorder(appearance.color(\.lineStrong),
                                                        style: StrokeStyle(lineWidth: CGFloat(Tokens.Size.hairline),
                                                                           dash: [Tokens.Size.dash, Tokens.Size.dash].map { CGFloat($0) })))
-                    TextField(text: $input, prompt: appearance.text("mail.compose.add")) { appearance.text("mail.compose.add") }
-                        .textFieldStyle(.plain)
-                        .designText(\.ink)
-                        .autocorrectionDisabled()
-                        .onSubmit { commit() }
+                    EntryField(text: typing, prompt: appearance.text("mail.compose.add"), labelKey: "mail.compose.add", onSubmit: commit)
                 }
-                .padding(.leading, CGFloat(Tokens.Spacing.step8))
+                .padding(.leading, Raster.rowInset)
                 .padding(.trailing, CGFloat(Tokens.Spacing.step4))
-                .frame(height: CGFloat(Tokens.Size.rowHeight))
+                .frame(height: Raster.row)
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
+            .padding(.bottom, Raster.listInset)
         }
         .frame(maxHeight: CGFloat(Tokens.Size.recipientListMaxHeight))
         .fixedSize(horizontal: false, vertical: true)
@@ -212,10 +207,10 @@ struct RecipientRow<Trailing: View>: View {
             Spacer(minLength: 0)
             trailing
         }
-        .padding(.leading, CGFloat(Tokens.Spacing.step8))
+        .padding(.leading, Raster.rowInset)
         .padding(.trailing, CGFloat(Tokens.Spacing.step4))
         .frame(height: CGFloat(Tokens.Size.personRowHeight))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.field)).fill(hovering ? appearance.color(\.hover) : Color.clear))
+        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(hovering ? appearance.color(\.hover) : Color.clear))
         .contentShape(Rectangle())
         .help(Text(verbatim: help))
         .onHover { hovering = $0 }
@@ -264,9 +259,8 @@ struct RecipientDetail: View {
                 } action: { session.inbox.toggleRecipients(card.id) }
                 Spacer(minLength: 0)
             }
-            .padding(.leading, CGFloat(Tokens.Size.edge))
-            .padding(.trailing, CGFloat(Tokens.Spacing.step8))
-            .frame(height: CGFloat(Tokens.Size.rowHeight))
+            .padding(.horizontal, Raster.markEdge)
+            .frame(height: Raster.row)
             if open {
                 ScrollView {
                     VStack(spacing: 0) {
@@ -274,8 +268,8 @@ struct RecipientDetail: View {
                             PersonRow(session: session, card: card, person: person, group: people.group(at: index))
                         }
                     }
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
-                    .padding(.bottom, CGFloat(Tokens.Spacing.step8))
+                    .padding(.horizontal, Raster.listInset)
+                    .padding(.bottom, Raster.listInset)
                 }
                 .frame(maxHeight: CGFloat(Tokens.Size.recipientListMaxHeight))
                 .fixedSize(horizontal: false, vertical: true)

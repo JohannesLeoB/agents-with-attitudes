@@ -66,41 +66,31 @@ struct AirtablePickSheet: View {
             SourceSetupView(title: appearance.format("stash.source.title.named", appearance.string(chosen.port.titleKey)),
                             shelf: shelf, port: chosen.port, link: chosen.link, close: close)
         } else if ports.isEmpty {
-            page {
-                BlockNotice(kind: .warning, title: appearance.text("stash.airtable.noConnection.title"),
+            page(action: appearance.text("stash.airtable.toConnections"), onAction: openConnections) {
+                Notice(kind: .warning, title: appearance.text("stash.airtable.noConnection.title"),
                             text: appearance.text("stash.airtable.noConnection.text"))
-            } actions: {
-                TextButton(label: appearance.text("common.cancel"), kind: .plain, action: close)
-                TextButton(label: appearance.text("stash.airtable.toConnections"), kind: .accent, action: openConnections)
+            } extras: {
+                EmptyView()
             }
         } else {
             form
         }
     }
 
-    private func page<Content: View, Actions: View>(@ViewBuilder _ content: () -> Content,
-                                                    @ViewBuilder actions: () -> Actions) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            appearance.text("stash.airtable.title")
-                .typeStyle(Tokens.TextStyle.title)
-                .foregroundStyle(appearance.color(\.ink))
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .padding(.bottom, CGFloat(Tokens.Spacing.step12))
-            content()
-            HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-                Spacer(minLength: 0)
-                actions()
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.top, CGFloat(Tokens.Spacing.step12))
+    private func page<Content: View, Extras: View>(action: Text, enabled: Bool = true, onAction: @escaping () -> Void,
+                                                   @ViewBuilder _ content: () -> Content, @ViewBuilder extras: () -> Extras) -> some View {
+        DialogSheet(title: appearance.text("stash.airtable.title"), action: action, enabled: enabled, size: .medium, onClose: close,
+                    onAction: onAction) {
+            VStack(alignment: .leading, spacing: 0) { content() }
+        } status: {
+            EmptyView()
+        } extras: {
+            extras()
         }
-        .padding(.vertical, CGFloat(Tokens.Spacing.step20))
-        .frame(minWidth: CGFloat(Tokens.Size.dialogWidthMedium), alignment: .topLeading)
-        .background(appearance.color(\.lane))
     }
 
     private var form: some View {
-        page {
+        page(action: appearance.text("stash.airtable.next"), enabled: sheet != nil && space == loadedSpace, onAction: proceed) {
             if ports.count > 1, let port {
                 FieldRow(label: appearance.text("stash.airtable.connector")) {
                     ChoiceButton(label: appearance.text(port.titleKey)) {
@@ -166,12 +156,10 @@ struct AirtablePickSheet: View {
                 }
             }
             notice
-        } actions: {
+        } extras: {
             if showsWayToConnections {
                 TextButton(label: appearance.text("stash.airtable.toConnections"), kind: .neutral, action: openConnections)
             }
-            TextButton(label: appearance.text("common.cancel"), kind: .plain, action: close)
-            TextButton(label: appearance.text("stash.airtable.next"), kind: .accent, disabled: sheet == nil || space != loadedSpace) { proceed() }
         }
         .task(id: connectorID) { await loadSpaces() }
     }
@@ -186,9 +174,9 @@ struct AirtablePickSheet: View {
         if loading {
             BlockNote(text: appearance.text("stash.airtable.loading"))
         } else if let failure {
-            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format(failure.key, arguments: failure.arguments)))
+            Notice(kind: .failure, title: Text(verbatim: appearance.format(failure.key, arguments: failure.arguments)))
         } else if baseMissing {
-            BlockNotice(kind: .warning, title: appearance.text("stash.airtable.noBase.title"), text: appearance.text("stash.airtable.noBase.text"))
+            Notice(kind: .warning, title: appearance.text("stash.airtable.noBase.title"), text: appearance.text("stash.airtable.noBase.text"))
         } else {
             BlockNote(text: appearance.text("stash.airtable.readOnly"))
         }

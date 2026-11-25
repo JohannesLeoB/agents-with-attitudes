@@ -1,6 +1,5 @@
 import AppKit
 import Assistant
-import Chrome
 import Core
 import Foundation
 import Project
@@ -40,14 +39,7 @@ extension AppSession {
 
     func saveAnswer(_ file: AnswerFile) -> FileHandover {
         guard let source = answerURL(file) else { return .failed(key: "shell.answerFile.missing", detail: nil) }
-        let panel = NSSavePanel()
-        panel.appearance = ForeignContent.panel
-        if let type = UTType(filenameExtension: source.pathExtension) { panel.allowedContentTypes = [type] }
-        panel.allowsOtherFileTypes = true
-        panel.isExtensionHidden = false
-        panel.canSelectHiddenExtension = true
-        panel.nameFieldStringValue = file.name
-        guard panel.runModal() == .OK, let target = panel.url else { return .idle }
+        guard let target = SaveFlow.target(name: file.name, types: SaveFlow.types(of: source.lastPathComponent), others: true) else { return .idle }
         if let held = Self.identity(source), let chosen = Self.identity(target), held.isEqual(chosen) { return .done }
         do {
             if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }

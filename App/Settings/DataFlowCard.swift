@@ -30,7 +30,7 @@ struct DataFlowCard: View {
                 }
             }
             if feed.lost > 0 {
-                BlockNotice(kind: .failure, title: Text(verbatim: appearance.count("settings.flows.lost", feed.lost)))
+                Notice(kind: .failure, title: Text(verbatim: appearance.count("settings.flows.lost", feed.lost)))
             }
             if entries.isEmpty {
                 BlockNote(text: appearance.text("settings.flows.none"))

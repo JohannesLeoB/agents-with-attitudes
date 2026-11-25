@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 public protocol DiscoveryPort: Sendable {
     func document(_ url: URL) async -> Data?

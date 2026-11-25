@@ -1,19 +1,12 @@
 import Airtable
 import Assistant
-import Chrome
 import ClickUp
 import Clockodo
 import Core
-import Design
-import Draws
 import Estimate
 import Foundation
-import Google
 import Hub
-import Mail
-import Microsoft
 import Observation
-import Project
 import Sevdesk
 import Shipping
 import Stash
@@ -48,7 +41,7 @@ struct ToolShelf {
     let steps: any StepPort
     let skills: SkillStore
     let memory: MemoryStore
-    let toolFailed: @MainActor () -> Void
+    let toolFailed: @MainActor (String, any Error) -> Void
 
     func articles() -> ArticleStore? {
         airtableClient(connector("airtable", .catalog)).map { ArticleStore(fetch: $0) }
@@ -160,8 +153,7 @@ struct ToolShelf {
         do {
             return try access.port(type, for: found.id)
         } catch {
-            Log.failure("ToolPortUnbuilt", detail: "google." + capability.rawValue + ": " + String(describing: error))
-            toolFailed()
+            toolFailed("google." + capability.rawValue, error)
             return nil
         }
     }
@@ -218,15 +210,20 @@ struct ToolShelf {
         return [catalog, stock].compactMap { $0 }
     }
 
+    /// The estimator Draws asks for its live price range, fed from the same catalog as the assistant's estimates.
+    func priceEngine(articles: ArticleStore?) -> EstimateEngine {
+        estimateEngine(connector("airtable", .catalog), articles: articles)
+    }
+
     private func estimateEngine(_ airtable: Connector?, articles: ArticleStore?) -> EstimateEngine {
         let client = airtableClient(airtable)
         let learned = LearnedAnchorStore(store: learning)
         let pdf = PdfAnchorStore(store: learning)
-        var primary: any PriceAnchorPort = SeedAnchors()
-        if let client {
-            let anchors = AnchorStore(source: AnchorRowStore(fetch: client), fallback: SeedAnchors())
+        var primary: any PriceAnchorPort = SeedAnchors(Self.estimatePack)
+        if let client, !AnchorRowStore.companyTable.isEmpty {
+            let anchors = AnchorStore(source: AnchorRowStore(fetch: client), fallback: SeedAnchors(Self.estimatePack), pack: Self.estimatePack)
             Task {
-                do { _ = try await anchors.warmUp() } catch { toolFailed() }
+                do { _ = try await anchors.warmUp() } catch { toolFailed("airtable.priceAnchors", error) }
             }
             primary = anchors
         }
@@ -234,10 +231,14 @@ struct ToolShelf {
             anchors: CompositeAnchorStore(primary: primary, learned: learned, pdfLearned: pdf),
             articlePrices: articles,
             auditStore: audit,
-            parameterPort: client.map { EstimateParameterStore(fetch: $0) },
+            parameterPort: EstimateParameterStore.companyTable.isEmpty ? nil : client.map { EstimateParameterStore(fetch: $0) },
             workshopFactors: workshop,
-            actorUserID: personID)
+            actorUserID: personID,
+            pack: Self.estimatePack)
     }
+
+    /// The estimator's trade knowledge, shipped with the app as the company's pack.
+    static let estimatePack = EstimatePack.load(Bundle.main.url(forResource: "estimate_pack", withExtension: "json"))
 }
 
 extension ToolShelf {

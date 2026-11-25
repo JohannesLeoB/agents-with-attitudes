@@ -1,7 +1,6 @@
 import AppKit
 import Assistant
 import Chrome
-import Core
 import Design
 import Shell
 import SwiftUI
@@ -12,7 +11,7 @@ struct AssistantSuggestions: View {
     let ask: (String) -> Void
 
     var body: some View {
-        ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step6)) {
+        ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step8)) {
             ForEach(Array(suggestions.enumerated()), id: \.offset) { _, suggestion in
                 SuggestionChip(label: suggestion, ink: surface.ink) { ask(suggestion) }
             }

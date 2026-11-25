@@ -50,11 +50,17 @@ struct StashLeading: View {
                 SyncSheet(shelf: shelf, id: app.datasetID) { syncing = false }
             }
         }
-        .confirmationDialog(appearance.string("stash.import.check"), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
-                            presenting: pending) { shown in
-            Button(appearance.string("stash.import.run")) { applyImport(shown) }
-        } message: { shown in
-            Text(verbatim: appearance.say(shown.summary.phrase))
+        .sheet(item: $pending) { shown in
+            DialogSheet(title: appearance.text("stash.import.check"), action: appearance.text("stash.import.run"), onClose: { pending = nil },
+                        onAction: {
+                pending = nil
+                applyImport(shown)
+            }) {
+                Text(verbatim: appearance.say(shown.summary.phrase))
+                    .designText(\.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Raster.markEdge)
+            }
         }
     }
 
@@ -94,17 +100,14 @@ struct StashLeading: View {
     }
 
     private func runImport(directory: URL? = nil) {
-        let panel = NSOpenPanel()
-        if let directory { panel.directoryURL = directory }
-        panel.title = appearance.string("stash.import.title")
-        panel.allowedContentTypes = [.commaSeparatedText, .json, .plainText, .png, .jpeg, .zip]
-        panel.message = appearance.string(directory == nil ? "stash.import.message" : "stash.import.proposals")
-        panel.allowsMultipleSelection = true
-        guard panel.runModal() == .OK else { return }
+        let urls = FilePick.files([.commaSeparatedText, .json, .plainText, .png, .jpeg, .zip], multiple: true, from: directory,
+                                  title: appearance.string("stash.import.title"),
+                                  message: appearance.string(directory == nil ? "stash.import.message" : "stash.import.proposals"))
+        guard urls.isEmpty == false else { return }
         do {
             let keys = Set(relations.map { "\($0.positionA)|\($0.kindRaw)|\($0.positionB)" })
-            let summary = try InventoryStore.preview(panel.urls, existingPositions: Set(items.map(\.position)), existingRelations: keys)
-            pending = PendingImport(urls: panel.urls, summary: summary)
+            let summary = try InventoryStore.preview(urls, existingPositions: Set(items.map(\.position)), existingRelations: keys)
+            pending = PendingImport(urls: urls, summary: summary)
         } catch {
             app.fail(error, title: Phrase("stash.import.failed"))
         }
@@ -122,13 +125,7 @@ struct StashLeading: View {
 
     private func runExport() {
         app.trace("export.run")
-        let panel = NSOpenPanel()
-        panel.title = appearance.string("stash.dataset.export")
-        panel.prompt = appearance.string("stash.export.here")
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let folder = panel.url else { return }
+        guard let folder = FilePick.folder(title: appearance.string("stash.dataset.export"), prompt: appearance.string("stash.export.here")) else { return }
         do {
             let images = try InventoryStore.export(to: folder, items: items, relations: relations, projects: projects, projectLines: projectLines,
                                                    images: app.images)

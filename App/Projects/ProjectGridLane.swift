@@ -176,34 +176,16 @@ struct ProjectRow: View {
         RichRow(selected: selected, separated: separated && !selected) {
             Mark(.text(Initials.from(project.title)), inverted: selected)
         } title: {
-            Text(verbatim: project.title)
-                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(Text(verbatim: project.name))
+            RowTitle(Text(verbatim: project.title), help: Text(verbatim: project.name))
         } meta: {
             if project.facts.favorite {
                 Glyph.small(.flag).foregroundStyle(appearance.color(tone.secondary))
             }
-            Text(verbatim: ProjectText.day(project.modified, locale: appearance.locale))
-                .designText(tone.tertiary, Tokens.TextStyle.caption)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+            RowMeta(Text(verbatim: ProjectText.day(project.modified, locale: appearance.locale)))
         } lines: {
-            Text(verbatim: ProjectText.subject(project))
-                .designText(tone.secondary)
-                .lineLimit(1)
-                .frame(height: Raster.line, alignment: .leading)
-            Group {
-                if details.isEmpty {
-                    appearance.text("projects.card.noDetails").designText(tone.tertiary, Tokens.TextStyle.bodyLight)
-                } else {
-                    Text(verbatim: details).designText(tone.secondary, Tokens.TextStyle.bodyLight)
-                }
-            }
-            .lineLimit(1)
-            .frame(height: Raster.line, alignment: .leading)
+            let subject = ProjectText.subject(project)
+            if !subject.isEmpty { RowLine(Text(verbatim: subject)) }
+            RowLine(details.isEmpty ? appearance.text("projects.card.noDetails") : Text(verbatim: details), faint: details.isEmpty)
         } actions: {
             RowActions {
                 ForEach(ProjectActions.commands(project, projects: projects, appearance: appearance)) { command in

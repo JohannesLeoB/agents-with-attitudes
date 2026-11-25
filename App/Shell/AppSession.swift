@@ -69,9 +69,11 @@ final class AppSession {
                                          reveal: { [desk] in desk.reveal(.trailing) },
                                          openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) },
                                          cartLine: { [weak self] item, appearance in self?.cartLine(item, appearance: appearance) })
-        panes["draws"] = DrawsPane(draws: assembly.draws, folders: assembly.folders, desk: desk,
+        panes["draws"] = DrawsPane(draws: assembly.draws, sections: assembly.laneSections, folders: assembly.folders, desk: desk,
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? .noAccount },
-                                   canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag())
+                                   canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag(),
+                                   surfaces: DrawsSurfaces())
+        assembly.draws.openFolderScheme = { [weak self] in self?.openSettingsCard(.section(.projectFolder)) }
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         let drawsPack = assembly.draws.setup.words.pack
         assembly.packAdapter.drawsPacks = { [weak self] in
@@ -277,12 +279,22 @@ extension AppSession {
         assembly.shelf.skills.prepare()
         assembly.shelf.memory.prepare()
         chat.load()
+        _ = NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.keepDrawsPlace() }
+        }
     }
 
     func flushOnQuit() async {
         for shelf in areas.shelves.values { shelf.flushWrites() }
         await inbox.flushDrafts()
         await assembly.draws.flush()
+        keepDrawsPlace()
+    }
+
+    /// Remembers where Draws was left, so the next start opens there.
+    func keepDrawsPlace() {
+        guard let data = try? JSONEncoder().encode(assembly.draws.place) else { return }
+        settings.keepDrawsPlace(data)
     }
 
     func seeAssistant() {
@@ -426,13 +438,9 @@ extension AppSession {
 
     func attachToAssistant() {
         guard assistantFiles else { return }
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = false
-        guard panel.runModal() == .OK else { return }
+        let urls = FilePick.files(multiple: true)
+        guard urls.isEmpty == false else { return }
         let chat = chat
-        let urls = panel.urls
         Task { await chat.attach(urls) }
     }
 

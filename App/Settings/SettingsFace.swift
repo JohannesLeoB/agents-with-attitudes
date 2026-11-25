@@ -108,6 +108,7 @@ struct SettingsFace: Identifiable {
         case .lock: return appearance.string(state.lockOn ? state.lockDelay.key : "settings.lock.off")
         case .account: return AccountCard.connected(context, appearance: appearance)
         case .companyData: return state.company[CompanyEntry.name.rawValue] ?? ""
+        case .drawsTemplates: return (state.drawsTemplates as NSString).lastPathComponent
         case .templates: return state.currentTemplate?.name ?? ""
         case .projectFolder: return appearance.string(context.folders.statusKey)
         case .places: return appearance.string(context.earth.state.key)

@@ -1,4 +1,3 @@
-import Assistant
 import Foundation
 
 enum ClockodoFailure: Error, Equatable, Sendable {

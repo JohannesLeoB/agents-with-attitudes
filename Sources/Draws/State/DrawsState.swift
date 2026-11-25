@@ -15,9 +15,24 @@ public final class DrawsState {
     public private(set) var currentID: String?
     public var editor: EditorKind = .configurator
     public var tool: CanvasMode = .select
+    /// The pen's width on screen in points when drawn; kept in world units with the line.
+    public var penWidth: Double
+    public var sketchSnap = SketchSnapping()
+    public var selection: String?
+    public var symbol: String?
+    public var boardPage: String?
+    public var editingMaster: String?
+    public internal(set) var ownMasters: [Master]?
     public var underlay = true
-    public var comparing = false
+    /// Variants side by side, when the comparison editor shows no drawings laid on each other.
+    public var comparing: Bool { editor == .compare && overlay == nil }
+    /// Two drawings laid on each other on the plan desk; nil while the plan itself is shown.
+    public var overlay: SheetOverlay?
     public private(set) var compareID: String?
+    /// The user's inks for the two states laid on each other.
+    public var compareInks = CompareInks() {
+        didSet { if compareInks != oldValue { keepCompareInks(compareInks) } }
+    }
     public internal(set) var selectedZone = 0
     public internal(set) var selectedSegment = 0
     public private(set) var hidden: Set<String> = []
@@ -31,31 +46,62 @@ public final class DrawsState {
     public private(set) var projectFolder: URL?
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
+    public private(set) var underlayData: Data?
     public internal(set) var filed: FiledPlan?
     public var searchingProjects = false
+    /// The last folder the user chose is not a known project.
+    public var unknownFolder = false
     public var projectQuery = ""
     @ObservationIgnored public var linksProjects: @MainActor () -> Bool = { false }
     @ObservationIgnored public var recentProjectIDs: @MainActor () -> [String] = { [] }
     @ObservationIgnored public var notedProject: @MainActor (String) -> Void = { _ in }
+    /// Opens the folder scheme in the settings, where the filing roles are set.
+    @ObservationIgnored public var openFolderScheme: @MainActor () -> Void = {}
+    @ObservationIgnored public var keepCompareInks: @MainActor (CompareInks) -> Void = { _ in }
     @ObservationIgnored public var library: @MainActor () -> [LibraryCabinet] = { [] }
+    @ObservationIgnored public var templatesFolder: @MainActor () -> URL? = { nil }
+    @ObservationIgnored public var company: @MainActor () -> String = { "" }
+    @ObservationIgnored public var findPictures: @MainActor (String) -> [BoardFind] = { _ in [] }
+    /// Asks the estimator for a price of a written-out kitchen and its cabinet count, without recording anything.
+    @ObservationIgnored public var guessPrice: @MainActor (String, Int) async -> PriceGuess? = { _, _ in nil }
+    /// Folder in the app's own store that keeps work without a project, one file per work.
+    @ObservationIgnored public var draftFolder: URL?
+    /// Where edited masters stay when no company templates folder is chosen.
+    @ObservationIgnored public var mastersFallback: URL?
+    public internal(set) var draftName = ""
+    public internal(set) var works: [DraftWork] = []
+    /// Which shelf the files tab shows; empty shows all.
+    public var filesShelf = ""
     @ObservationIgnored public weak var undoManager: UndoManager?
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
-    @ObservationIgnored private var lastEdit: String?
+    @ObservationIgnored var lastEdit: String?
+    @ObservationIgnored var wantedVariant: String?
+    @ObservationIgnored var wantedProject: String?
+    /// Cabinets and materials the user added, and the file they are kept in.
+    public internal(set) var own = OwnLibrary()
+    @ObservationIgnored public var ownFile: URL? {
+        didSet { own = readKept(OwnLibrary.self, at: ownFile) ?? OwnLibrary() }
+    }
+    /// Kept files that could not be read nor set aside; they are never written over.
+    @ObservationIgnored var blockedFiles: Set<URL> = []
     @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var fetching: Task<Void, Never>?
     @ObservationIgnored private var picturing: Task<Void, Never>?
     @ObservationIgnored private var pictured: String?
+    @ObservationIgnored private var underlaying: Task<Void, Never>?
+    @ObservationIgnored private var underlaid: String?
     @ObservationIgnored private var taken: Set<String> = []
     @ObservationIgnored private var listed = true
-    @ObservationIgnored private var typing: (variant: String, base: Zone, written: Zone)?
     @ObservationIgnored private var writing: [String: Task<Void, Never>] = [:]
 
     public init(projects: ProjectsState, setup: DrawingSetup, port: @escaping @MainActor () -> (any FolderBundlePort)?) {
         self.projects = projects
         self.setup = setup
         self.port = port
+        sketchSnap = SketchSnapping(endpoints: true, angleStep: setup.sketch.angleStep, lengthStep: setup.sketch.lengthStep)
+        penWidth = setup.sketch.penWidth
         let first = Variant(letter: VariantEngine.nextLetter(taken: []))
         variants = [first]
         currentID = first.id
@@ -85,17 +131,8 @@ public final class DrawsState {
 
     public var compartments: [Compartment] { zone?.compartments(at: selectedSegment) ?? [] }
 
-    public var shorthand: String {
-        get { zone?.segments ?? "" }
-        set {
-            guard let zone, let currentID else { return }
-            let base = typing.flatMap { $0.variant == currentID && $0.written == zone ? $0.base : nil } ?? zone
-            var next = base
-            next.retype(newValue)
-            changeZone(key: "segments") { $0 = next }
-            typing = self.zone.map { (variant: currentID, base: base, written: $0) }
-        }
-    }
+    /// The open row written out as text, as the assistant reads and writes it.
+    public var shorthand: String { zone?.segments ?? "" }
 
     public var zoneName: String {
         get { zone?.name ?? "" }
@@ -155,7 +192,18 @@ public final class DrawsState {
         return ProjectListEngine.filter(projects.projects, query: query, category: .active)
     }
 
+    /// The variant to show after loading: the one the user left open, else the newest.
+    private func startVariant() -> String? {
+        defer { wantedVariant = nil }
+        if let wantedVariant, variants.contains(where: { $0.id == wantedVariant }) { return wantedVariant }
+        return variants.last?.id
+    }
+
     public func followFolders() {
+        if let wanted = wantedProject, projects.project(wanted) != nil {
+            wantedProject = nil
+            return choose(project: wanted)
+        }
         guard let projectID else { return load() }
         if projects.project(projectID) == nil {
             choose(project: nil)
@@ -184,7 +232,6 @@ public final class DrawsState {
         selectedZone = 0
         selectedSegment = 0
         compareID = nil
-        comparing = false
         failure = nil
         unreadable = 0
         taken = []
@@ -193,10 +240,12 @@ public final class DrawsState {
         projectFolder = nil
         rolePath = nil
         pictured = nil
+        underlaid = nil
         guard let project, let port = port() else {
-            let first = Variant(letter: VariantEngine.nextLetter(taken: []))
-            variants = [first]
-            currentID = first.id
+            if draftName.isEmpty { draftName = listWorks().first?.id ?? "" }
+            let kept = readKept([Variant].self, at: draftFile) ?? []
+            variants = kept.isEmpty ? [Variant(letter: VariantEngine.nextLetter(taken: []))] : VariantEngine.sorted(kept)
+            currentID = startVariant()
             picture()
             return
         }
@@ -240,7 +289,7 @@ public final class DrawsState {
             if skipped > 0 { self.failure = .folder(.unreadable) }
             if found.isEmpty && cloud.isEmpty { found = [Variant(letter: VariantEngine.nextLetter(taken: letters))] }
             self.variants = VariantEngine.sorted(found)
-            self.currentID = self.variants.last?.id
+            self.currentID = self.startVariant()
             self.picture()
             guard !cloud.isEmpty else { return }
             self.fetching = Task { [weak self] in
@@ -282,6 +331,13 @@ public final class DrawsState {
         afterLoading { state in
             Variant(letter: state.nextLetter, stage: .planning)
         }
+    }
+
+    /// Adds the open variant to a project as its next variant and opens it there; the work it came from stays as it is.
+    public func addCurrent(toProject id: String) {
+        guard let carried = current, id != projectID else { return }
+        choose(project: id)
+        afterLoading { state in carried.copy(as: state.nextLetter) }
     }
 
     public func clone(_ id: String) {
@@ -345,7 +401,6 @@ public final class DrawsState {
     }
 
     public func choose(layout id: String) {
-        comparing = false
         relayout(id)
     }
 
@@ -421,7 +476,7 @@ public final class DrawsState {
         if selectedZone >= variant.zones.count { selectedZone = max(0, variant.zones.count - 1) }
         if selectedSegment >= zone.map(\.parsed.count) ?? 0 { selectedSegment = 0 }
         store(variant)
-        if variant.room.photo != photo { picture() }
+        if variant.room.photo != photo || variant.sketch.underlay?.path != underlaid { picture() }
     }
 
     private func restore(_ variant: Variant, zone: Int, segment: Int) {
@@ -437,7 +492,7 @@ public final class DrawsState {
         remember(nil) { state in state.restore(now, zone: spot.zone, segment: spot.segment) }
     }
 
-    private func remember(_ key: String?, _ back: @escaping @MainActor (DrawsState) -> Void) {
+    func remember(_ key: String?, _ back: @escaping @MainActor (DrawsState) -> Void) {
         guard let undoManager else { return }
         let replaying = undoManager.isUndoing || undoManager.isRedoing
         if let key, !replaying, key == lastEdit, undoManager.canUndo { return }
@@ -447,16 +502,58 @@ public final class DrawsState {
         }
     }
 
+    /// Writes all variants of the work without a project to the app's own store.
+    private func keepDraft() {
+        if draftName.isEmpty { draftName = freshWorkName() }
+        guard let draftFile, let data = try? JSONEncoder().encode(variants) else { return }
+        guard !blockedFiles.contains(draftFile.standardizedFileURL) else { return failure = .plan(Self.unkeptKey) }
+        let previous = writing[""]
+        writing[""] = Task { [weak self] in
+            await previous?.value
+            let written = await Task.detached {
+                do {
+                    try FileManager.default.createDirectory(at: draftFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try data.write(to: draftFile, options: .atomic)
+                    return true
+                } catch {
+                    return false
+                }
+            }.value
+            if written { self?.works = self?.listWorks() ?? [] } else { self?.failure = .plan(DrawsState.unkeptKey) }
+        }
+    }
+
     func picture() {
         let path = current?.room.photo ?? ""
-        guard path != pictured else { return }
-        pictured = path
-        picturing?.cancel()
-        photo = nil
-        guard !path.isEmpty else { return }
+        if path != pictured {
+            pictured = path
+            picturing?.cancel()
+            photo = nil
+            if !path.isEmpty {
+                picturing = fetch(path) { [weak self] data in
+                    guard let self, self.pictured == path else { return }
+                    self.photo = data
+                }
+            }
+        }
+        let under = current?.sketch.underlay?.path ?? ""
+        if under != underlaid {
+            underlaid = under
+            underlaying?.cancel()
+            underlayData = nil
+            if !under.isEmpty {
+                underlaying = fetch(under) { [weak self] data in
+                    guard let self, self.underlaid == under else { return }
+                    self.underlayData = data
+                }
+            }
+        }
+    }
+
+    func fetch(_ path: String, _ done: @escaping @MainActor (Data?) -> Void) -> Task<Void, Never> {
         let project = project
         let port = port()
-        picturing = Task { [weak self] in
+        return Task {
             let data: Data?
             if path.hasPrefix("/") {
                 data = await Task.detached { try? Data(contentsOf: URL(fileURLWithPath: path)) }.value
@@ -465,8 +562,8 @@ public final class DrawsState {
             } else {
                 data = nil
             }
-            guard let self, !Task.isCancelled, self.pictured == path else { return }
-            self.photo = data
+            guard !Task.isCancelled else { return }
+            done(data)
         }
     }
 
@@ -475,7 +572,7 @@ public final class DrawsState {
     }
 
     private func store(_ variant: Variant) {
-        guard projectID != nil else { return }
+        guard projectID != nil else { return keepDraft() }
         guard let project, let port = port() else {
             failure = .folder(.noRoot)
             return

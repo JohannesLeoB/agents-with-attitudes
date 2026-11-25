@@ -28,7 +28,7 @@ struct ItemEditorView: View {
                 text("stash.editor.container", $item.container)
                 FieldRow(label: appearance.text("stash.editor.category")) {
                     ValueField(text: $item.mainCategory, labelKey: "stash.editor.category", prompt: appearance.text("stash.editor.categoryPrompt"))
-                    let choices = app.datasetID == Dataset.first.id ? MainCategory.allCases.map(\.rawValue) : groups
+                    let choices = groups
                     if !choices.isEmpty {
                         ChoiceButton(label: appearance.text("stash.editor.pick")) { entries(choices) { item.mainCategory = $0 } }
                     }
@@ -42,7 +42,7 @@ struct ItemEditorView: View {
                     Text(verbatim: item.quantityText).designText(\.inkSecondary)
                 }
                 FieldRow(label: appearance.text("stash.editor.minimum")) {
-                    QuantityStepper(value: $item.minQuantity, range: StockSteps.range)
+                    CountStepper(value: $item.minQuantity, in: StockSteps.range, label: appearance.text("stash.editor.minimum"))
                 }
                 choice("stash.editor.unit", item.unit, Self.units, prefix: "stash.unit.") { item.unit = $0 }
                 FieldRow(label: appearance.text("stash.editor.counted")) {
@@ -129,11 +129,7 @@ struct ItemEditorView: View {
     }
 
     private func chooseImage() {
-        let panel = NSOpenPanel()
-        panel.title = appearance.string("stash.media.pick")
-        panel.allowedContentTypes = [.image]
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.file([.image], title: appearance.string("stash.media.pick")) else { return }
         _ = ItemPicture.choose(url, for: item, app: app)
     }
 }

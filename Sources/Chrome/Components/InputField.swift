@@ -2,7 +2,6 @@ import Design
 import SwiftUI
 
 public struct InputField<Trailing: View>: View {
-    @Environment(\.appearance) private var appearance
     @Binding var text: String
     let placeholder: Text?
     let labelKey: String
@@ -26,11 +25,7 @@ public struct InputField<Trailing: View>: View {
             trailing
         }
         .frame(height: CGFloat(Tokens.Size.controlHeight))
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(appearance.color(\.ink))
-                .frame(height: CGFloat(Tokens.Size.hairline))
-        }
+        .overlay(alignment: .bottom) { Hairline(tone: \.ink) }
     }
 
     private var field: some View {

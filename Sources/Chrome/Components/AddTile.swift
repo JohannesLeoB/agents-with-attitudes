@@ -74,7 +74,7 @@ public struct AddTile: View {
                     .designText(\.ink)
                     .lineLimit(Tokens.Count.overviewTitleLines, reservesSpace: true)
                     .padding(.top, CGFloat(Tokens.Spacing.step4))
-                    .padding(.bottom, CGFloat(Tokens.Size.edge))
+                    .padding(.bottom, Raster.markEdge)
                     .accessibilityHidden(true)
             } else {
                 Spacer(minLength: 0)
@@ -82,6 +82,7 @@ public struct AddTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: size.fitsContent ? nil : CGFloat(size.tileHeight), alignment: .top)
+        .frame(maxHeight: size.fitsContent ? .infinity : nil, alignment: .top)
         .background(shape.fill(lit ? appearance.color(\.hover) : Color.clear))
         .ring(shape, appearance.color(lit ? \.lineStrong : \.line))
     }

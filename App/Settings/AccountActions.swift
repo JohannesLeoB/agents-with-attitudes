@@ -1,10 +1,7 @@
 import AppKit
-import Chrome
-import Core
 import Design
 import Hub
 import Observation
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -33,11 +30,7 @@ final class AccountActions {
     }
 
     func export(state: SettingsState) {
-        let panel = NSSavePanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowedContentTypes = [.zip]
-        panel.nameFieldStringValue = exporter.fileName
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = SaveFlow.target(name: exporter.fileName, types: [.zip]) else { return }
         Task {
             if await exporter.run(to: url) {
                 state.notify("settings.toast.exportSaved")

@@ -1,10 +1,7 @@
 import AppKit
 import Chrome
-import Core
 import Design
-import Hub
 import Mail
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -23,7 +20,8 @@ struct BodyEditor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSScrollView()
         scroll.drawsBackground = false
-        scroll.hasVerticalScroller = true
+        scroll.hasVerticalScroller = false
+        scroll.verticalScrollElasticity = .none
         let view = SignatureTextView(frame: .zero)
         view.isVerticallyResizable = true
         view.isHorizontallyResizable = false
@@ -52,6 +50,17 @@ struct BodyEditor: NSViewRepresentable {
             }
         }
         return scroll
+    }
+
+    /// As tall as its text at the offered width, so the card scrolls the whole letter and nothing scrolls inside it.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView scroll: NSScrollView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width > 0, let view = scroll.documentView as? NSTextView,
+              let container = view.textContainer, let layout = view.layoutManager else { return nil }
+        container.containerSize = NSSize(width: width, height: .greatestFiniteMagnitude)
+        layout.ensureLayout(for: container)
+        let height = ceil(layout.usedRect(for: container).height)
+        let offered = proposal.height.flatMap { $0.isFinite ? $0 : nil } ?? 0
+        return CGSize(width: width, height: max(height, offered))
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
@@ -104,6 +113,30 @@ struct BodyEditor: NSViewRepresentable {
             guard let view = notification.object as? NSTextView, let storage = view.textStorage else { return }
             (view as? SignatureTextView)?.refresh()
             change(view.string, RichTextEngine.html(RichTextController.paragraphs(storage)))
+            reveal(view)
+        }
+
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let view = notification.object as? NSTextView, view.window?.firstResponder === view else { return }
+            reveal(view)
+        }
+
+        /// The letter grows instead of scrolling, so the card around it scrolls to keep the insertion point in sight.
+        private func reveal(_ view: NSTextView) {
+            DispatchQueue.main.async {
+                guard let layout = view.layoutManager, let container = view.textContainer,
+                      let scroll = view.enclosingScrollView else { return }
+                let selected = view.selectedRange()
+                let rect: NSRect
+                if selected.location >= (view.string as NSString).length, layout.extraLineFragmentTextContainer != nil {
+                    rect = layout.extraLineFragmentRect
+                } else {
+                    let glyphs = layout.glyphRange(forCharacterRange: NSRange(location: selected.location + selected.length, length: 0), actualCharacterRange: nil)
+                    rect = layout.boundingRect(forGlyphRange: glyphs, in: container)
+                }
+                let line = rect.insetBy(dx: 0, dy: -Tokens.Spacing.step24)
+                scroll.scrollToVisible(view.convert(line, to: scroll))
+            }
         }
 
         func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {

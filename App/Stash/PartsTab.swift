@@ -1,4 +1,5 @@
 import Chrome
+import Core
 import Design
 import Shell
 import Stash
@@ -60,42 +61,43 @@ struct PartsTab: View {
     private var bomSection: some View {
         let buildable = AssemblyEngine.buildable(lines: lines, items: allItems)
         head("stash.part.bom")
-        VStack(alignment: .leading, spacing: Raster.listInset) {
-            if lines.isEmpty {
-                Text(verbatim: appearance.string("stash.part.bom.empty")).designText(\.inkTertiary)
-            }
+        if lines.isEmpty {
+            BlockNote(text: appearance.text("stash.part.bom.empty"))
+        }
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(lines) { line in
                 let child = find(line.childPosition)
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    link(line.childPosition, child?.name)
-                    Spacer(minLength: CGFloat(Tokens.Spacing.step4))
-                    if let child {
-                        Text(verbatim: appearance.format("stash.part.has", String(child.quantity)))
-                            .designText(child.quantity >= line.qty ? \.inkTertiary : \.signal, Tokens.TextStyle.caption)
-                    }
-                    QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
-                    SymbolButton(help: appearance.string("stash.part.remove"), glyph: .minus, tone: \.signal) {
-                        context.delete(line)
-                        context.saveLogged()
+                LaneRow(path: GroupIcons.icon(for: child?.mainCategory ?? "").path,
+                        label: Text(verbatim: appearance.item(line.childPosition, child?.name ?? appearance.string("stash.part.missing"))),
+                        selected: app.selectedPosition == line.childPosition,
+                        count: child.map { Format.number($0.quantity) },
+                        attention: (child?.quantity ?? 0) < line.qty,
+                        action: { app.select(line.childPosition) }) {
+                    CountStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }), in: StockSteps.lineRange,
+                                 label: appearance.text("stash.field.quantity"))
+                    RowActions {
+                        RowAction(help: appearance.string("stash.part.remove"), glyph: .minus) {
+                            context.delete(line)
+                            context.saveLogged()
+                        }
                     }
                 }
             }
+        }
+        .padding(.horizontal, Raster.listInset)
+        VStack(alignment: .leading, spacing: Raster.listInset) {
             TextButton(label: appearance.text("stash.part.add"), kind: .neutral) { showAddLine = true }
-            if !lines.isEmpty {
-                Hairline()
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Text(verbatim: appearance.format("stash.part.buildable", String(buildable)))
-                        .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
-                    Spacer(minLength: 0)
-                    QuantityStepper(value: $buildCount)
-                    TextButton(label: appearance.text("stash.part.build"), kind: .accent) { fabricate() }
-                        .disabled(buildable < buildCount || item.status.blocksStock)
-                }
-            }
         }
         .padding(.horizontal, Raster.markEdge)
         .sheet(isPresented: $showAddLine) {
             AddBomLineSheet(parent: item, items: allItems, existing: Set(lines.map(\.childPosition)))
+        }
+        if !lines.isEmpty {
+            FieldRow(label: Text(verbatim: appearance.format("stash.part.buildable", String(buildable))), line: false) {
+                CountStepper(value: $buildCount, in: StockSteps.lineRange, label: appearance.text("stash.field.count"))
+                TextButton(label: appearance.text("stash.part.build"), kind: .accent) { fabricate() }
+                    .disabled(buildable < buildCount || item.status.blocksStock)
+            }
         }
     }
 
@@ -139,25 +141,26 @@ struct PartsTab: View {
     @ViewBuilder
     private var relationsSection: some View {
         head("stash.part.relations")
-        VStack(alignment: .leading, spacing: Raster.listInset) {
-            if entries.isEmpty {
-                Text(verbatim: appearance.string("stash.part.relations.empty")).designText(\.inkTertiary)
-            }
+        if entries.isEmpty {
+            BlockNote(text: appearance.text("stash.part.relations.empty"))
+        }
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(entries) { entry in
-                HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Glyph(entry.icon, size: Tokens.Size.iconSmall, stroke: Tokens.Size.iconSmallStroke)
-                        .foregroundStyle(appearance.color(\.inkTertiary))
-                    Text(verbatim: entry.label)
-                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                        .frame(width: CGFloat(Tokens.Size.fieldLabelMinWidth), alignment: .leading)
-                    link(entry.otherPosition, entry.other?.name)
-                    Spacer(minLength: 0)
-                    SymbolButton(help: appearance.string("stash.relation.remove"), glyph: .minus, tone: \.signal) {
-                        context.delete(entry.relation)
-                        context.saveLogged()
+                LaneRow(path: entry.icon.path,
+                        label: Text(verbatim: appearance.item(entry.otherPosition, entry.other?.name ?? appearance.string("stash.part.missing"))),
+                        selected: app.selectedPosition == entry.otherPosition, count: entry.label,
+                        action: { app.select(entry.otherPosition) }) {
+                    RowActions {
+                        RowAction(help: appearance.string("stash.relation.remove"), glyph: .minus) {
+                            context.delete(entry.relation)
+                            context.saveLogged()
+                        }
                     }
                 }
             }
+        }
+        .padding(.horizontal, Raster.listInset)
+        VStack(alignment: .leading, spacing: Raster.listInset) {
             TextButton(label: appearance.text("stash.relation.add"), kind: .neutral) { showAddRelation = true }
         }
         .padding(.horizontal, Raster.markEdge)

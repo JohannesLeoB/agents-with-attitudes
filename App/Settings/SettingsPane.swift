@@ -1,7 +1,6 @@
 import Assistant
 import Chrome
 import Core
-import Design
 import Google
 import Hub
 import Mail

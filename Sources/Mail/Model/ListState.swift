@@ -1,6 +1,5 @@
 import Foundation
 import Hub
-import Shell
 
 public enum ListState: Equatable, Sendable {
     case empty(folder: String)

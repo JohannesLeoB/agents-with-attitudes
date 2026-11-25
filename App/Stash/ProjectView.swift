@@ -169,14 +169,14 @@ struct ProjectView: View {
         let entry = availability.first { $0.position == line.position && $0.assemblyPosition == line.assemblyPosition && $0.state == line.state }
         let short = entry?.shortage ?? 0
         let selected = app.selectedPosition == line.position
-        return LaneRow(path: MainCategory.icon(for: item?.mainCategory ?? "").path,
+        return LaneRow(path: GroupIcons.icon(for: item?.mainCategory ?? "").path,
                        label: Text(verbatim: appearance.item(line.position, item?.name ?? "")), selected: selected,
                        count: line.state == .consumed ? Format.join([Format.number(line.qty), item?.unit ?? ""], separator: " ")
                            : short > 0 ? "\u{2212}" + Format.number(short) : nil,
                        attention: short > 0,
                        action: { app.select(line.position) }) {
             if line.state != .consumed {
-                QuantityStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }))
+                CountStepper(value: Binding(get: { line.qty }, set: { line.qty = $0; context.saveLogged() }), in: StockSteps.lineRange, label: appearance.text("stash.field.quantity"))
                 RowActions {
                     RowAction(help: appearance.string("stash.project.remove"), glyph: .minus) {
                         run("project.remove") { try ProjectEngine.removeLine(line, context: context); try context.save() }

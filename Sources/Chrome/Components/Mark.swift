@@ -137,7 +137,7 @@ struct LogoFace: View {
         switch logo.kind {
         case .full: 0
         case .wide: CGFloat(Tokens.Spacing.step4)
-        case .mark: CGFloat(Tokens.Spacing.step6)
+        case .mark: (Raster.mark - CGFloat(Tokens.Size.icon)) / 2
         }
     }
 
@@ -149,7 +149,7 @@ struct LogoFace: View {
         }
         .padding(inset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(appearance.color(logo.ground))
+        .background(logo.ground.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? appearance.color(\.sheet))
         .accessibilityHidden(true)
     }
 }

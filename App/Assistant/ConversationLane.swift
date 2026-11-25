@@ -1,6 +1,5 @@
 import Assistant
 import Chrome
-import Core
 import Design
 import Shell
 import SwiftUI
@@ -9,9 +8,7 @@ struct ConversationLane: View {
     @Environment(\.appearance) private var appearance
     let session: AppSession
     @State private var scrolled = false
-    @State private var flash: OrbMood?
-    @State private var flashing: Task<Void, Never>?
-    @State private var sleeping = false
+    @State private var clock = MoodClock<OrbMood>()
     @State private var peeking = false
     @State private var peekTask: Task<Void, Never>?
     @State private var critiquing = false
@@ -46,10 +43,10 @@ struct ConversationLane: View {
     }
 
     private var orbMood: OrbMood {
-        if let flash { return flash }
+        if let flash = clock.flash { return flash }
         if critiquing { return .listen }
         switch phase {
-        case .ready: return sleeping ? .sleep : .open
+        case .ready: return clock.sleeping ? .sleep : .open
         case .listening: return .curious
         case .thinking: return .open
         case .answering: return .listen
@@ -91,13 +88,7 @@ struct ConversationLane: View {
     }
 
     private func show(_ mood: OrbMood) {
-        flashing?.cancel()
-        flash = mood
-        flashing = Task {
-            try? await Task.sleep(for: .seconds(Tokens.Duration.moodHold))
-            guard !Task.isCancelled else { return }
-            flash = nil
-        }
+        clock.show(mood)
     }
 
     private func peek() {
@@ -111,17 +102,13 @@ struct ConversationLane: View {
     }
 
     private func doze() async {
-        sleeping = false
-        guard phase == .ready else { return }
-        try? await Task.sleep(for: .seconds(Tokens.Duration.orbSleep))
-        guard !Task.isCancelled else { return }
-        sleeping = true
+        await clock.doze(phase == .ready)
     }
 
     private var head: some View {
-        LaneHead(scrolled: scrolled, fold: LaneFold(desk: desk, lane: .center, name: title)) {
-            HStack(spacing: Raster.gap) {
-                OrbFace(mood: orbMood, look: orbLook, busy: flash == nil && orbMood == .open && chat.busy)
+        LaneHead(scrolled: scrolled, markFirst: true, fold: LaneFold(desk: desk, lane: .center, name: title)) {
+            HStack(spacing: LaneHead<EmptyView>.markTitleGap) {
+                OrbFace(mood: orbMood, look: orbLook, busy: clock.flash == nil && orbMood == .open && chat.busy)
                 HeaderTitle(text: Text(verbatim: title), detail: Text(verbatim: stateLine),
                             detailTone: phase == .failed ? \.signal : \.inkTertiary, help: Text(verbatim: chat.current?.title ?? title))
                     .accessibilityAddTraits(.updatesFrequently)
@@ -139,11 +126,7 @@ struct ConversationLane: View {
     private var content: some View {
         let turns = chat.turns
         if turns.isEmpty {
-            ContentPlaceholder(kind: .empty, title: appearance.text("assistant.area.new"), text: appearance.text("assistant.area.start")) {
-                Glyph(.compose)
-            } action: {
-                EmptyView()
-            }
+            ContentPlaceholder(kind: .empty, title: appearance.text("assistant.area.new"), text: appearance.text("assistant.area.start"), glyph: { Glyph(.compose) })
         } else {
             ScrollView(.vertical) {
                 VStack(spacing: CGFloat(Tokens.Spacing.step16)) {
@@ -169,9 +152,9 @@ struct ConversationLane: View {
     private var composer: some View {
         AssistantComposer(session: session)
             .frame(maxWidth: CGFloat(Tokens.Size.conversationColumn))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step16))
-            .padding(.top, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
+            .padding(.bottom, Raster.markEdge)
+            .padding(.top, Raster.contentTop)
             .frame(maxWidth: .infinity)
     }
 }

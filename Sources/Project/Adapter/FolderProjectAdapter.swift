@@ -170,8 +170,9 @@ public struct FolderProjectAdapter: FolderBundlePort {
     public func download(_ path: String, in project: Project) async {
         guard let folder = try? await folder(of: project) else { return }
         let url = folder.appendingPathComponent(path)
-        try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+        do { try FileManager.default.startDownloadingUbiquitousItem(at: url) } catch { return }
         while !Task.isCancelled, Self.content(of: URL(fileURLWithPath: url.path)).status == .cloud {
+            if Self.downloadFailed(url) { return }
             try? await Task.sleep(for: Self.downloadPause)
         }
     }
@@ -243,6 +244,13 @@ public struct FolderProjectAdapter: FolderBundlePort {
         guard let data = read.data else { return (.empty, read.status) }
         guard let facts = try? JSONDecoder().decode(ProjectFacts.self, from: data) else { return (.empty, .unreadable) }
         return (facts, .loaded)
+    }
+
+    /// Whether iCloud gave up on fetching the file; the reader then finds it still in the cloud and says it is unreadable.
+    static func downloadFailed(_ url: URL) -> Bool {
+        var fresh = URL(fileURLWithPath: url.path)
+        fresh.removeAllCachedResourceValues()
+        return (try? fresh.resourceValues(forKeys: [.ubiquitousItemDownloadingErrorKey]))?.ubiquitousItemDownloadingError != nil
     }
 
     static func content(of url: URL) -> (data: Data?, status: FileReadStatus) {

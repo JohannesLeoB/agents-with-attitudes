@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 import Observation
 
 public protocol ModelPort: Sendable {

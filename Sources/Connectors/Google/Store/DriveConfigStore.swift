@@ -1,6 +1,5 @@
 import Core
 import Foundation
-import Hub
 
 public enum DriveConfigStore {
     public static let fileName = "google-drive.json"

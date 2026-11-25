@@ -1,4 +1,3 @@
-import Design
 import SwiftUI
 
 public struct DeckLine<Mark: View, Label: View>: View {
@@ -13,7 +12,7 @@ public struct DeckLine<Mark: View, Label: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: Raster.markGap) {
+        HStack(spacing: Deck.labelGap) {
             mark
             label
         }

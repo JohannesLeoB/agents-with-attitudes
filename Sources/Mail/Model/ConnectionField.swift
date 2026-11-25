@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 enum ConnectionField {
     static let address = "address"

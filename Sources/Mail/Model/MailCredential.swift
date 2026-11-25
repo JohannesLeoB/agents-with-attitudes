@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 enum MailCredential: Equatable, Sendable {
     case password(String)

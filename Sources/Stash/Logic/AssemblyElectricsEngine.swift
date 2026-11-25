@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public enum AssemblyElectricsEngine {
@@ -19,7 +20,7 @@ public enum AssemblyElectricsEngine {
 
     public static func lines(_ summary: AssemblyElectrics) -> [(label: Phrase, value: Phrase)] {
         var rows: [(label: Phrase, value: Phrase)] = []
-        let volt = summary.voltages.map { NumberText.format($0) + " V" }.joined(separator: ", ")
+        let volt = summary.voltages.map { Format.measure($0, UnitElectricPotentialDifference.volts) }.joined(separator: ", ")
         let voltages = Phrase("stash.electrics.voltages")
         let currents = Phrase("stash.electrics.currents")
         if !volt.isEmpty {
@@ -29,7 +30,7 @@ public enum AssemblyElectricsEngine {
             rows.append((voltages, Phrase("stash.electrics.unknownAll", String(summary.parts))))
         }
         if let total = summary.currentTotal {
-            let amps = NumberText.format(total) + " A"
+            let amps = Format.measure(total, UnitElectricCurrent.amperes)
             rows.append((currents, summary.currentUnknown > 0 ? Phrase("stash.electrics.currentsSome", count: summary.currentUnknown, amps) : .plain(amps)))
         } else if summary.parts > 0 {
             rows.append((currents, Phrase("stash.electrics.unknownAll", String(summary.parts))))

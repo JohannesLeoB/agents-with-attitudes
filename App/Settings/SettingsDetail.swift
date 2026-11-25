@@ -3,7 +3,6 @@ import Assistant
 import Chrome
 import Core
 import Design
-import Google
 import Hub
 import Mail
 import Observation
@@ -51,6 +50,7 @@ struct SettingsDetail: View {
         case .account: AccountCard(context: context)
         case .companyData:
             CompanyCard(state: context.state)
+        case .drawsTemplates: DrawsTemplatesCard(state: context.state)
         case .contacts: ContactCard(context: context)
         case .newMailAccount: MailAccountSetupCard(context: context)
         case .allMailboxes: AllMailboxesCard(context: context)
@@ -94,11 +94,7 @@ struct TemplatesCard: View {
     }
 
     static func add(state: SettingsState) {
-        let panel = NSOpenPanel()
-        panel.appearance = ForeignContent.panel
-        panel.allowedContentTypes = TemplateStore.extensions.compactMap { UTType(filenameExtension: $0) }
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = FilePick.file(TemplateStore.extensions.compactMap { UTType(filenameExtension: $0) }) else { return }
         if !state.addTemplate(from: url) { state.failed() }
     }
 }
@@ -156,7 +152,7 @@ struct AssistantSettingsCard: View {
                 }
             }
             if !privacy.readable {
-                BlockNotice(kind: .failure, title: appearance.text(SettingsState.unreadableKey), text: nil)
+                Notice(kind: .failure, title: appearance.text(SettingsState.unreadableKey), text: nil)
             }
         }
     }
@@ -304,7 +300,7 @@ struct ContactCard: View {
                         ValueField(text: Binding(get: { contact.address }, set: { contacts.edit(contact.id, address: $0).map(notify) }),
                                    labelKey: "settings.contacts.address", fit: .middle)
                     }
-                    FieldRow(label: Text(verbatim: "")) {
+                    FieldRow() {
                         TextButton(label: appearance.text("settings.contacts.done"), kind: .accent) { contacts.editing = nil }
                         TextButton(label: appearance.text("shell.action.remove"), kind: .signal) { notify(contacts.remove(contact.id)) }
                     }

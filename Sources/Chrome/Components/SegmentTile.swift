@@ -66,6 +66,8 @@ public struct SegmentTile: View {
                     .designText(\.inkTertiary, Tokens.TextStyle.caption)
                     .lineLimit(1)
                     .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+                    .background(Rectangle().fill(selected ? appearance.color(\.selection) : appearance.color(\.lane)))
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
                     .padding(.bottom, CGFloat(Tokens.Spacing.step8))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

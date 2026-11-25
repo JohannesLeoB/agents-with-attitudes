@@ -1,7 +1,6 @@
 import Chrome
 import Core
 import Design
-import Shell
 import Stash
 import SwiftData
 import SwiftUI
@@ -27,7 +26,9 @@ struct CheckoutSheet: View {
                     onClose: { dismiss() }, onAction: run) {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step12)) {
                 InputField(text: $recipient, placeholder: appearance.text("stash.field.recipient"), labelKey: "stash.field.recipient")
+                    .padding(.horizontal, Raster.listInset)
                 InputField(text: $note, placeholder: appearance.text("stash.field.note"), labelKey: "stash.field.note")
+                    .padding(.horizontal, Raster.listInset)
                 VStack(spacing: 0) {
                     ForEach(lines) { line in
                         let item = items.first { $0.position == line.position }

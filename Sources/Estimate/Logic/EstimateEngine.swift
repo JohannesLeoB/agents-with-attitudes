@@ -15,8 +15,9 @@ public actor EstimateEngine: EstimatePort {
     private let parameterPort: (any CabinetParameterPort)?
     private let workshopFactors: WorkshopFactors
     private let actorUserID: String
-    private let parser = EstimateRequestParser()
-    private let priceEvidence = PriceEvidenceEngine()
+    private let pack: EstimatePack
+    private let parser: EstimateRequestParser
+    private let priceEvidence: PriceEvidenceEngine
 
     private var parametersCache: CabinetParameters?
     private var projectIDBySession: [String: String] = [:]
@@ -30,8 +31,12 @@ public actor EstimateEngine: EstimatePort {
         auditStore: (any AuditPort)? = nil,
         parameterPort: (any CabinetParameterPort)? = nil,
         workshopFactors: WorkshopFactors = WorkshopFactors(),
-        actorUserID: String = "local-user"
+        actorUserID: String = "local-user",
+        pack: EstimatePack = .empty
     ) {
+        self.pack = pack
+        parser = EstimateRequestParser(pack)
+        priceEvidence = PriceEvidenceEngine(pack)
         self.anchors = anchors
         self.learningStore = learningStore
         self.articlePrices = articlePrices
@@ -43,35 +48,45 @@ public actor EstimateEngine: EstimatePort {
     }
 
     public func estimate(projectID: String?, text: String, override: EstimateOverride = EstimateOverride()) async throws -> CostEstimate {
+        try await run(projectID: projectID, text: text, override: override, keep: true)
+    }
+
+    /// The same estimate without writing a session to the learning ledger, for a price that follows the drawing as it changes.
+    public func preview(projectID: String?, text: String, override: EstimateOverride = EstimateOverride()) async throws -> CostEstimate {
+        try await run(projectID: projectID, text: text, override: override, keep: false)
+    }
+
+    static let previewID = "preview"
+
+    private func run(projectID: String?, text: String, override: EstimateOverride, keep: Bool) async throws -> CostEstimate {
         let request = parser.parse(text)
-        if Self.isKitchen(request) || override.cabinetCount != nil {
-            return try await estimateKitchen(request, projectID: projectID, override: override)
+        if isKitchen(request) || override.cabinetCount != nil {
+            return try await estimateKitchen(request, projectID: projectID, override: override, keep: keep)
         }
         let activeAnchors = try anchors.activeAnchors()
         let result = priceEvidence.estimate(request, anchors: activeAnchors, factors: try learningStore.activeFactors())
+        guard keep else { return Self.map(result, estimateID: Self.previewID, projectID: projectID ?? Self.noProjectID) }
         let session = try learningStore.saveSession(from: result)
         if let projectID { projectIDBySession[session.id] = projectID }
         shownBySession[session.id] = (result.totalRange.expected, result.baseTotalRange.expected)
         return Self.map(result, estimateID: session.id, projectID: projectID ?? Self.noProjectID)
     }
 
-    static func isKitchen(_ request: EstimateInput) -> Bool {
-        let text = request.rawText.lowercased()
-        if text.contains("küche") || text.contains("kueche") || text.contains("kitchen") { return true }
+    private func isKitchen(_ request: EstimateInput) -> Bool {
+        if parser.isKitchen(request.rawText) { return true }
         if request.components.contains(where: { [.kitchenRun, .island, .aggregateKitchen].contains($0.componentClass) }) { return true }
         let singleCabinets = request.components.filter { [.baseUnit, .tallCabinetBlock].contains($0.componentClass) }.count
         return singleCabinets >= 2
     }
 
-    private func estimateKitchen(_ request: EstimateInput, projectID: String?, override: EstimateOverride) async throws -> CostEstimate {
-        let engine = CabinetEngine(params: await cabinetParameters())
+    private func estimateKitchen(_ request: EstimateInput, projectID: String?, override: EstimateOverride, keep: Bool) async throws -> CostEstimate {
+        let engine = CabinetEngine(params: await cabinetParameters(), pack: pack)
         var spec = engine.spec(components: request.components, scope: request.scope, distanceKm: override.distanceKm)
         var sizeHint: EstimateNote?
 
         if let count = override.cabinetCount, count > 0 { spec.cabinetCount = count }
         if let frontExecution = override.frontExecution {
-            spec.frontExecution = FrontExecution(rawValue: frontExecution.lowercased())
-                ?? FrontExecution.infer(from: [frontExecution])
+            spec.frontExecution = FrontExecution.named(frontExecution, in: pack) ?? FrontExecution.infer(from: [frontExecution], in: pack)
         }
         if let legrabox = override.drawersLegrabox, legrabox >= 0 { spec.drawersLegrabox = legrabox }
         if let solid = override.drawersSolid, solid >= 0 { spec.drawersSolid = solid }
@@ -87,6 +102,10 @@ public actor EstimateEngine: EstimatePort {
             request: request, lines: [], totalRange: cabinet.range, laborValue: cabinet.installationShare,
             confidence: Self.cabinetConfidence, evidence: [], dataGaps: [],
             excludedRisks: cabinet.excludes.map(\.detail), scopeNotes: cabinet.assumptions)
+        guard keep else {
+            return Self.mapCabinet(cabinet, estimateID: Self.previewID, projectID: projectID ?? Self.noProjectID,
+                                   sizeHint: sizeHint, openFields: override.openFields)
+        }
         let session = try learningStore.saveSession(from: result)
 
         try learningStore.saveCabinetSnapshot(sessionID: session.id, snapshot: cabinet.parameterSnapshot)
@@ -97,10 +116,9 @@ public actor EstimateEngine: EstimatePort {
 
     private func cabinetParameters() async -> CabinetParameters {
         if let cached = parametersCache { return cached }
-        guard var fetched = await parameterPort?.parameters() else { return CabinetParameters.seed(workshopFactors: workshopFactors) }
-        for (key, value) in workshopFactors.values where fetched.workshopFactors[key] == nil {
-            fetched.workshopFactors[key] = value
-        }
+        let seed = CabinetParameters.seed(pack, workshopFactors: workshopFactors)
+        guard let values = await parameterPort?.parameters() else { return seed }
+        let fetched = CabinetParameters.from(parameters: values, fallback: seed)
         parametersCache = fetched
         return fetched
     }

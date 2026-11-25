@@ -3,9 +3,7 @@ import Chrome
 import Core
 import Design
 import Foundation
-import Google
 import Hub
-import Mail
 import SwiftUI
 
 struct ConnectorCard: View {
@@ -128,16 +126,16 @@ struct ConnectorProgress: View {
 
     var body: some View {
         if let work = flow.work {
-            BlockNotice(kind: .warning, title: appearance.text(work.key)) {
+            Notice(kind: .warning, title: appearance.text(work.key)) {
                 if flow.canCancel {
                     TextButton(label: appearance.text("common.cancel"), kind: .plain) { flow.cancel() }
                 }
             }
         } else if let failure = flow.failure {
-            BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", failure.line(appearance))))
+            Notice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", failure.line(appearance))))
                 .help(failure.detail ?? "")
         } else if checked {
-            BlockNotice(kind: .success, title: appearance.text("settings.check.ok.title"))
+            Notice(kind: .success, title: appearance.text("settings.check.ok.title"))
         }
     }
 }

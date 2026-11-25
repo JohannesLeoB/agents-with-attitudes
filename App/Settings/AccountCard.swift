@@ -1,10 +1,8 @@
 import AppKit
 import Chrome
-import Core
 import Design
 import Hub
 import Observation
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -18,7 +16,7 @@ struct AccountCard: View {
                 ValueText(text: Text(verbatim: Self.connected(context, appearance: appearance)))
             }
             if let refused = context.account.refused {
-                BlockNotice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", refused.line(appearance))))
+                Notice(kind: .failure, title: Text(verbatim: appearance.format("settings.failed.title", refused.line(appearance))))
                     .help(refused.detail ?? "")
             }
         }

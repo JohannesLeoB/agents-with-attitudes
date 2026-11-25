@@ -27,8 +27,9 @@ enum DrawsText {
         return appearance.count(segment.kind.key, segment.count)
     }
 
-    static func meta(count: Int, total: Int, _ appearance: Appearance) -> String {
-        appearance.count("draws.variant.meta", count, Format.number(total))
+    static func meta(count: Int, total: Int, rows: Int = 1, _ appearance: Appearance) -> String {
+        let meta = appearance.count("draws.variant.meta", count, Format.number(total))
+        return rows > 1 ? meta + " · " + appearance.count("draws.variant.rows", rows) : meta
     }
 
     static func certaintyKey(_ level: CertaintyDot.Level) -> String {

@@ -1,4 +1,3 @@
-import Core
 import Shell
 import SwiftUI
 import Observation

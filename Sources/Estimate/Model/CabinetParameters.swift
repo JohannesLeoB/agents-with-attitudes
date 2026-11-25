@@ -17,7 +17,7 @@ public struct CabinetParameters: Equatable, Sendable {
     var workshopFactors: [String: Double]
 
     func frontMultiplier(for front: FrontExecution) -> Double {
-        frontMultipliers[front.rawValue] ?? front.variableMultiplier
+        frontMultipliers[front.id] ?? front.multiplier
     }
 
     func workshopFactor(for name: String?) -> Double {
@@ -34,30 +34,25 @@ public struct CabinetParameters: Equatable, Sendable {
         return joined.isEmpty ? nil : joined
     }
 
-    public static func seed(workshopFactors: WorkshopFactors = WorkshopFactors()) -> CabinetParameters {
-        CabinetParameters(
-            fixedBase: 6500,
-            variablePerCabinet: 685,
-            frontMultipliers: Dictionary(uniqueKeysWithValues: FrontExecution.allCases.map { ($0.rawValue, $0.variableMultiplier) }),
-            drawerLegraboxPrice: 70,
-            drawerSolidPrice: 132,
-            travelPerKm: 8,
-            travelFreeKm: 30,
-            installationHoursPerCabinet: 3.3,
-            installationHourlyRate: 81,
-            bandLow: 0.72,
-            bandHigh: 1.40,
-            bandLowThin: 0.62,
-            bandHighThin: 1.58,
-            workshopFactors: workshopFactors.values)
+    static let zero = CabinetParameters(
+        fixedBase: 0, variablePerCabinet: 0, frontMultipliers: [:], drawerLegraboxPrice: 0, drawerSolidPrice: 0, travelPerKm: 0,
+        travelFreeKm: 0, installationHoursPerCabinet: 0, installationHourlyRate: 0, bandLow: 1, bandHigh: 1, bandLowThin: 1, bandHighThin: 1,
+        workshopFactors: [:])
+
+    /// The pack's seed values with its front factors, before the estimation table overrides them.
+    public static func seed(_ pack: EstimatePack, workshopFactors: WorkshopFactors = WorkshopFactors()) -> CabinetParameters {
+        var seed = from(parameters: pack.cabinet, fallback: .zero)
+        seed.frontMultipliers = Dictionary(pack.fronts.map { ($0.id, $0.multiplier) }, uniquingKeysWith: { first, _ in first })
+        seed.workshopFactors = workshopFactors.values
+        return seed
     }
 
     public static func from(parameters p: [String: Double], fallback: CabinetParameters) -> CabinetParameters {
         func money(_ key: String, _ fallbackValue: Decimal) -> Decimal { p[key].map { Decimal($0) } ?? fallbackValue }
         func number(_ key: String, _ fallbackValue: Double) -> Double { p[key] ?? fallbackValue }
         var fronts = fallback.frontMultipliers
-        for front in FrontExecution.allCases {
-            if let value = p["front_faktor_\(front.rawValue)"] { fronts[front.rawValue] = value }
+        for (key, value) in p where key.hasPrefix(CabinetCalibrationTarget.frontPrefix) {
+            fronts[String(key.dropFirst(CabinetCalibrationTarget.frontPrefix.count))] = value
         }
         var workshops = fallback.workshopFactors
         for (key, value) in p where key.hasPrefix("werkstatt_faktor_") {

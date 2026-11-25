@@ -1,4 +1,3 @@
-import Design
 import Foundation
 
 public struct AreaLanes: Sendable, Decodable, Equatable {

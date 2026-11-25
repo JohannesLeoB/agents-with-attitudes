@@ -37,10 +37,10 @@ struct MiddleLane: View {
             Group {
                 if allItems.isEmpty {
                     ContentPlaceholder(kind: .empty, title: appearance.text("stash.empty.title"), text: appearance.text("stash.empty.text"),
-                                       glyph: { Glyph(.box) }, action: { EmptyView() })
+                                       glyph: { Glyph(.box) })
                 } else if shown.isEmpty {
                     ContentPlaceholder(kind: .noResults, title: appearance.text("stash.noMatch.title"), text: appearance.text("stash.noMatch.text"),
-                                       glyph: { Glyph(.search) }, action: { EmptyView() })
+                                       glyph: { Glyph(.search) })
                 } else {
                     switch app.viewMode {
                     case .table: ItemList(items: shown)

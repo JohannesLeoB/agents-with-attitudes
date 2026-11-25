@@ -1,5 +1,4 @@
 import Chrome
-import Core
 import Design
 import Draws
 import Shell
@@ -8,13 +7,21 @@ import SwiftUI
 struct MaterialList: View {
     @Environment(\.appearance) private var appearance
     let draws: DrawsState
+    @State private var adding: MaterialPart?
 
     var body: some View {
-        BlockHead(text: appearance.text("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name))
-        ForEach(MaterialPart.allCases) { part in
-            FieldRow(label: appearance.text(part.key)) {
-                ChoiceButton(label: Text(verbatim: label(part)), truncation: .middle, entries: { entries(part) })
-                    .opacity(draws.material(part) == nil ? Tokens.Opacity.settled : 1)
+        LaneSection(id: "draws.materials", title: appearance.string("draws.materials"), detail: draws.setup.name.isEmpty ? nil : Text(verbatim: draws.setup.name)) {
+            ForEach(MaterialPart.allCases) { part in
+                FieldRow(label: appearance.text(part.key)) {
+                    ChoiceButton(label: Text(verbatim: label(part)), truncation: .middle, entries: { entries(part) })
+                }
+            }
+        }
+        .sheet(item: $adding) { part in
+            NameSheet(title: appearance.text("draws.material.add"), labelKey: "draws.own.name", action: appearance.text("draws.material.add.done"),
+                      onClose: { adding = nil }) { name in
+                draws.addMaterial(named: name, for: part)
+                adding = nil
             }
         }
     }
@@ -38,13 +45,17 @@ struct MaterialList: View {
                                      checked: chosen == nil && !(part == .plinth && draws.plinthLikeFront)) {
             draws.choose(part, material: nil)
         }))
-        if !draws.setup.materials.isEmpty { entries.append(.separator(id: "materials")) }
-        entries += draws.setup.materials.map { option in
+        if !draws.materials.isEmpty { entries.append(.separator(id: "materials")) }
+        entries += draws.materials.map { option in
             .row(MenuItem(id: option.id, label: Text(verbatim: option.name), meta: option.note.isEmpty ? nil : Text(verbatim: option.note),
                           checked: chosen == option.id) {
                 draws.choose(part, material: option.id)
             })
         }
+        entries.append(.separator(id: "material.new"))
+        entries.append(.row(MenuItem(id: "material.add", label: appearance.text("draws.material.add")) {
+            adding = part
+        }))
         return entries
     }
 }

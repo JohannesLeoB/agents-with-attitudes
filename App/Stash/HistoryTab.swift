@@ -18,29 +18,20 @@ struct HistoryTab: View {
 
     var body: some View {
         BlockHead(text: appearance.text("stash.history.title"))
-        VStack(alignment: .leading, spacing: Raster.listInset) {
-            if entries.isEmpty {
-                BlockNote(text: appearance.text("stash.history.empty"))
-            }
-            ForEach(entries) { entry in
-                HStack(alignment: .firstTextBaseline, spacing: CGFloat(Tokens.Spacing.step8)) {
-                    Text(verbatim: StockSteps.signed(entry.delta))
-                        .designText(entry.delta < 0 ? \.signal : \.ink, Tokens.TextStyle.bodyEmphasis)
-                        .monospacedDigit()
-                        .frame(width: CGFloat(Tokens.Size.historyDeltaWidth), alignment: .trailing)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: entry.reason.map { appearance.string($0.key) } ?? entry.text).designText(\.ink)
-                            .strikethrough(entry.reverted)
-                        Text(verbatim: Format.join([Format.day(entry.date, locale: appearance.locale, time: true), entry.who,
-                                                       entry.reason == nil ? "" : entry.text,
-                                                       appearance.format("stash.history.after", Format.number(entry.after))]))
-                            .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .opacity(entry.reverted ? Tokens.Opacity.settled : 1)
-            }
+        if entries.isEmpty {
+            BlockNote(text: appearance.text("stash.history.empty"))
         }
-        .padding(.horizontal, Raster.markEdge)
+        ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+            FieldRow(label: Text(verbatim: entry.reason.map { appearance.string($0.key) } ?? entry.text).strikethrough(entry.reverted),
+                     sub: Text(verbatim: Format.join([Format.day(entry.date, locale: appearance.locale, time: true), entry.who,
+                                                      entry.reason == nil ? "" : entry.text,
+                                                      appearance.format("stash.history.after", Format.number(entry.after))])),
+                     line: index < entries.count - 1) {
+                Text(verbatim: StockSteps.signed(entry.delta))
+                    .designText(entry.delta < 0 ? \.signal : \.ink, Tokens.TextStyle.bodyEmphasis)
+                    .monospacedDigit()
+            }
+            .opacity(entry.reverted ? Tokens.Opacity.past : 1)
+        }
     }
 }

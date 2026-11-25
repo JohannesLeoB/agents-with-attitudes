@@ -1,6 +1,5 @@
 import Assistant
 import Chrome
-import Core
 import Design
 import Shell
 import SwiftUI
@@ -22,7 +21,7 @@ struct AssistantMentions: View {
                     }
                 }
                 .padding(CGFloat(Tokens.Spacing.step4))
-                .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(surface.field)))
+                .plate(surface.field)
             }
             if !chat.mentions.isEmpty {
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {

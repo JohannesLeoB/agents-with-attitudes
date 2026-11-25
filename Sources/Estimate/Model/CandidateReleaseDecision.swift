@@ -62,7 +62,7 @@ public struct CandidateReleaseDecision: Equatable, Identifiable, Sendable {
         self.carryforwardRuleStatus = carryforwardRuleStatus
         self.ruleSafePriceNet = ruleSafePriceNet
         self.ruleNotes = ruleNotes
-        self.componentClass = componentClass ?? CandidateReleaseDecision.classify(component: component, trade: trade, title: title, evidenceQuote: evidenceQuote, proposedStatus: proposedStatus)
+        self.componentClass = componentClass ?? .unknownReview
         self.sourceKind = sourceKind
         self.equipmentDensity = equipmentDensity
     }
@@ -80,18 +80,11 @@ public struct CandidateReleaseDecision: Equatable, Identifiable, Sendable {
         )
     }
 
-    static func classify(component: String, trade: String, title: String, evidenceQuote: String, proposedStatus: String) -> ComponentClass {
-        let lower = [component, trade, title, evidenceQuote, proposedStatus].joined(separator: " ").lowercased()
-        if lower.contains("alternative") || lower.contains("mehrpreis") || lower.contains("eventual") { return .alternative }
-        if lower.contains("gerät") || lower.contains("geraet") { return .applianceHandling }
-        if lower.contains("montage") || lower.contains("lieferung") || lower.contains("transport") || lower.contains("handling") { return .logistics }
-        if lower.contains("arbeitsplatte") || lower.contains("steinmetz") || lower.contains("dekton") || lower.contains("quarzit") { return .worktopSurface }
-        if lower.contains("pantry") { return .unknownReview }
-        if lower.contains("hochschrank") { return .tallCabinetBlock }
-        if lower.contains("insel") || lower.contains("block") { return .island }
-        if lower.contains("küchenzeile") || lower.contains("kuechenzeile") || lower.contains("zeile") || lower.contains("unterschrank") { return .kitchenRun }
-        if lower.contains("gesamt") || lower.contains("küche") || lower.contains("kueche") { return .aggregateKitchen }
-        return .unknownReview
+    /// The class the pack's words give an anchor by its texts; without a hit it waits for review.
+    static func classify(_ texts: [String], by classes: [EstimatePack.Pricing.AnchorClass]) -> ComponentClass {
+        let lower = texts.joined(separator: " ").lowercased()
+        let hit = classes.first { entry in entry.words.contains { lower.contains($0) } }
+        return hit.flatMap { ComponentClass(rawValue: $0.componentClass) } ?? .unknownReview
     }
 }
 

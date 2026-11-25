@@ -88,7 +88,7 @@ enum ProjectFolderList {
                 anchor.showMenu([head, note("mail.projectFiles.empty", appearance: appearance)])
                 return
             }
-            let shown = Array(files.prefix(Tokens.Count.projectFilesMax))
+            let shown = files
             let counts = await session.inbox.projectCounts(connector, folders: shown)
             guard MenuPanel.shared.isCurrent(ticket) else { return }
             let rows = shown.map { file in
@@ -102,11 +102,7 @@ enum ProjectFolderList {
                     }
                 })
             }
-            let hidden = files.count - shown.count
-            let more = hidden > 0
-                ? [MenuEntry.head(id: "more", label: Text(verbatim: appearance.format("mail.projectFiles.more", Format.number(hidden))))]
-                : []
-            anchor.showMenu([head] + rows + more)
+            anchor.showMenu([head] + rows)
         }
     }
 

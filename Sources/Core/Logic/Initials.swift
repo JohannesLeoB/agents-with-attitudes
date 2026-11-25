@@ -3,6 +3,9 @@ import Foundation
 public enum Initials {
     public static let codeLength = 3
 
+    /// Measures give no initial: a word starting with a digit (19mm), or a short word right after a number (26 mm, 4 Stk).
+    private static let unitLength = 3
+
     private static let particles: Set<String> = [
         "ii", "iii", "iv", "jr", "jr.", "sr", "sr.", "de", "la", "del", "y", "von", "van", "der", "den", "da", "di", "du"
     ]
@@ -47,7 +50,9 @@ public enum Initials {
         if let range = text.range(of: #"^An\s+(?=\S+\s+\S)"#, options: .regularExpression) {
             text.removeSubrange(range)
         }
-        let words = text.split(whereSeparator: \.isWhitespace).filter { word in
+        let all = text.split(whereSeparator: \.isWhitespace)
+        let units = Set(all.indices.dropFirst().filter { all[$0].count <= unitLength && all[$0 - 1].first?.isNumber == true })
+        let words = all.indices.filter { !units.contains($0) && all[$0].first?.isNumber != true }.map { all[$0] }.filter { word in
             let lower = word.lowercased()
             return word.unicodeScalars.contains(where: isLetter) && !particles.contains(lower) && !titles.contains(lower)
                 && !companyForms.contains(lower) && !companyForms.contains(lower.trimmingCharacters(in: CharacterSet(charactersIn: ",.")))

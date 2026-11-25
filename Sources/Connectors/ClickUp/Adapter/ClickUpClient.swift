@@ -1,7 +1,5 @@
-import Assistant
 import Core
 import Foundation
-import Hub
 
 public struct ClickUpClient: ReadPort, WritePort {
     static let endpoint = "https://api.clickup.com/api/v2"

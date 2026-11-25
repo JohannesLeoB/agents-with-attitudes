@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 enum MessageTextKey: String, Sendable {
     case offline = "mail.hint.offline"

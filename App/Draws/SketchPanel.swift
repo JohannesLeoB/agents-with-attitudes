@@ -1,0 +1,89 @@
+import Chrome
+import Core
+import Design
+import Draws
+import SwiftUI
+
+struct SketchPanel: View {
+    @Environment(\.appearance) private var appearance
+    let draws: DrawsState
+    @State private var lengthText = ""
+    @State private var headingText = ""
+    @State private var countText = ""
+    @State private var heightText = ""
+    @State private var labelText = ""
+
+    var body: some View {
+        @Bindable var draws = draws
+        let sketch = draws.sketch
+        let setup = draws.setup.sketch
+        VStack(alignment: .leading, spacing: 0) {
+            if let id = draws.selection, let stroke = sketch.strokes.first(where: { $0.id == id }) {
+                selection(stroke)
+            } else if let id = draws.selection, let mark = sketch.marks.first(where: { $0.id == id }) {
+                selection(mark, symbol: setup.symbol(mark.symbol))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func selection(_ mark: SketchMark, symbol: SketchSymbol?) -> some View {
+        LaneSection(id: "draws.selection", title: symbol?.name ?? appearance.string("draws.sketch.pin")) {
+        if symbol != nil {
+            FieldRow(label: appearance.text("draws.sketch.mark.amount")) {
+                ValueField(text: $countText, labelKey: "draws.sketch.mark.amount") {
+                    if let count = Int(countText.filter(\.isNumber)), count > 0 { draws.editMark(mark.id) { $0.count = count } }
+                }
+                .monospacedDigit()
+            }
+            FieldRow(label: appearance.text("draws.sketch.mark.mounting")) {
+                ValueField(text: $heightText, labelKey: "draws.sketch.mark.mounting") {
+                    let digits = heightText.filter(\.isNumber)
+                    draws.editMark(mark.id) { $0.height = Int(digits).map(Double.init) }
+                }
+                .monospacedDigit()
+            }
+        }
+        FieldRow(label: appearance.text("draws.sketch.mark.label"), line: false) {
+            ValueField(text: $labelText, labelKey: "draws.sketch.mark.label") {
+                let text = labelText.trimmingCharacters(in: .whitespacesAndNewlines)
+                draws.editMark(mark.id) { $0.label = text }
+            }
+        }
+        }
+        .onChange(of: mark, initial: true) { _, now in
+            countText = Format.number(now.count)
+            heightText = now.height.map { String(Int($0.rounded())) } ?? ""
+            labelText = now.label
+        }
+    }
+
+    @ViewBuilder
+    private func selection(_ stroke: SketchStroke) -> some View {
+        LaneSection(id: "draws.selection", title: appearance.string(stroke.kind == .line ? "draws.sketch.wall" : "draws.sketch.dimension")) {
+        FieldRow(label: appearance.text("draws.field.length")) {
+            ValueField(text: $lengthText, labelKey: "draws.field.length") {
+                if let length = Int(lengthText.filter(\.isNumber)), length > 0 { draws.setLength(Double(length), of: stroke.id) }
+            }
+            .monospacedDigit()
+        }
+        FieldRow(label: appearance.text("draws.sketch.direction")) {
+            ValueField(text: $headingText, labelKey: "draws.sketch.direction") {
+                if let degrees = Double(headingText.filter { $0.isNumber || $0 == "." || $0 == "," }.replacingOccurrences(of: ",", with: ".")) {
+                    draws.setAngle(degrees, of: stroke.id)
+                }
+            }
+            .monospacedDigit()
+        }
+        FieldRow(label: appearance.text("draws.sketch.origin"), line: false) {
+            SegmentedControl(options: SketchCertainty.allCases.map { SegmentOption(id: $0, label: appearance.text($0.key)) },
+                             selection: Binding(get: { stroke.certainty }, set: { draws.setCertainty($0, of: stroke.id) }))
+                .fixedSize()
+        }
+        }
+        .onChange(of: stroke, initial: true) { _, now in
+            lengthText = String(Int(now.length.rounded()))
+            headingText = Format.number(Int(now.heading.rounded()))
+        }
+    }
+}

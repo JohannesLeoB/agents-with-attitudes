@@ -22,8 +22,7 @@ struct SidebarView: View {
 
     private var places: StashPlaces {
         StashPlaces(items: items, baskets: baskets, basketLines: basketLines, projects: projects, projectLines: projectLines,
-                    checkoutCount: checkoutCount, references: app.shelf?.projectReferences() ?? [],
-                    firstDataset: app.datasetID == Dataset.first.id, appearance: appearance)
+                    checkoutCount: checkoutCount, references: app.shelf?.projectReferences() ?? [], appearance: appearance)
     }
 
     private var containers: [String] {
@@ -122,10 +121,9 @@ struct SidebarView: View {
 
                 group(.baskets, add: ("stash.basket.new", addBasket)) {
                     ForEach(places.basketPlaces) { place in
-                        row(place)
-                            .contextMenu {
-                                Button(appearance.string("stash.basket.delete"), role: .destructive) { delete(place.target) }
-                            }
+                        row(place) {
+                            [.row(MenuItem(id: "basket.delete", label: appearance.text("stash.basket.delete"), danger: true) { delete(place.target) })]
+                        }
                     }
                 }
 
@@ -157,14 +155,11 @@ struct SidebarView: View {
         let title = appearance.string(section.key)
         let toggle = { withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = open ? nil : section } }
         return VStack(alignment: .leading, spacing: 0) {
-            SectionHead(text: Text(verbatim: title)) {
+            FoldHead(text: Text(verbatim: title), open: open, help: title, toggle: toggle) {
                 if let add {
                     SymbolButton(help: appearance.string(add.0), glyph: .plus, side: Tokens.Size.chipHeight, action: add.1)
                 }
-                Disclosure(open: open, help: title, content: { EmptyView() }, action: toggle)
             }
-            .contentShape(Rectangle())
-            .onTapGesture(perform: toggle)
             .itemDropTarget(accepts: false, springLoaded: { withAnimation(appearance.ease(Tokens.Duration.expand)) { openGroup = section } }) { _ in false }
             .dragSpot(.group(section.rawValue))
             if open { content() }
@@ -181,10 +176,11 @@ struct SidebarView: View {
                      context: context, app: app)
     }
 
-    private func row(_ place: StashPlace, level: Int = 0, attention: Bool = false) -> some View {
+    private func row(_ place: StashPlace, level: Int = 0, attention: Bool = false, menu: (() -> [MenuEntry])? = nil) -> some View {
         let target = place.target
         let drop = place.drop
-        return SidebarRow(icon: place.icon, title: place.title, count: place.count, selected: isSelected(target), attention: attention, level: level) {
+        return SidebarRow(icon: place.icon, title: place.title, count: place.count, selected: isSelected(target), attention: attention, level: level,
+                          menu: menu) {
             if case .items(.category(let name)) = target {
                 if isSelected(target), app.openCategories.contains(name) {
                     app.openCategories.remove(name)

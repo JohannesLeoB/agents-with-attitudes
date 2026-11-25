@@ -2,7 +2,6 @@ import Core
 import Estimate
 
 public struct EstimateParameterStore: CabinetParameterPort {
-    static let tableName = "Sch\u{00E4}tzmodell"
     static let keyField = "Schl\u{00FC}ssel"
     static let valueField = "Wert"
 
@@ -10,15 +9,18 @@ public struct EstimateParameterStore: CabinetParameterPort {
     private let baseID: String
     private let table: String
 
+    /// The company's table of estimation parameters, as company.json names it; empty when it has none.
+    public static var companyTable: String { CompanyValuesStore.valueOrEmpty("airtable.table.estimation_model") }
+
     public init(fetch: any RecordFetchPort,
                 baseID: String = CompanyValuesStore.valueOrEmpty("airtable.base.estimation_model"),
-                table: String? = nil) {
+                table: String = EstimateParameterStore.companyTable) {
         self.fetch = fetch
         self.baseID = baseID
-        self.table = table ?? Self.tableName
+        self.table = table
     }
 
-    public func load() async throws -> CabinetParameters? {
+    public func load() async throws -> [String: Double]? {
         let records = try await fetch.fetchRecords(baseID: baseID, table: table)
         var values: [String: Double] = [:]
         for record in records {
@@ -26,11 +28,10 @@ public struct EstimateParameterStore: CabinetParameterPort {
                   let value = Self.number(record.fields[Self.valueField]) else { continue }
             values[key] = value
         }
-        guard values.isEmpty == false else { return nil }
-        return CabinetParameters.from(parameters: values, fallback: .seed())
+        return values.isEmpty ? nil : values
     }
 
-    public func parameters() async -> CabinetParameters? {
+    public func parameters() async -> [String: Double]? {
         (try? await load()) ?? nil
     }
 

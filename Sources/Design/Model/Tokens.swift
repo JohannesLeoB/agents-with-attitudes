@@ -60,7 +60,6 @@ public enum Tokens {
         public static let toggleKnobOffsetOff = 2.0
         public static let selectionRingWidth = 2.0
         public static let dropLineWidth = 2.0
-        public static let overviewPopLift = 3.0
         public static let overviewHoverLift = 2.0
         public static let menuReelPerspective = 600.0
         public static let orbGlowBlur = 2.4
@@ -102,7 +101,6 @@ public enum Tokens {
         public static let listMinHeight = 200.0
         public static let previewMaxHeight = 300.0
         public static let columnNumber = 70.0
-        public static let columnWide = 180.0
         public static let railReserveTop = 24.0
         public static let railReserveBottom = 96.0
         public static let overviewActionsOffset = 6.0
@@ -139,8 +137,8 @@ public enum Tokens {
         public static let previewMinHeight = 480.0
         public static let stackGlyphStroke = 1.15
         public static let listLaneMinimum = 224.0
-        public static let hintMaxWidth = 240.0
         public static let dragStart = 4.0
+        public static let inkStep = 1.0
         public static let dropEnter = 6.0
         public static let dropExit = 26.0
         public static let reorderReachEnter = 140.0
@@ -169,12 +167,14 @@ public enum Tokens {
         public static let numberFieldWidth = 96.0
         public static let resizeHandleWidth = 8.0
         public static let snapDistance = 8.0
-        public static let dropLineHeight = 260.0
+        public static let previewSheetWidth = 720.0
+        public static let previewSheetHeight = 560.0
+        public static let helpWidth = 280.0
+        public static let sheetPeek = 24.0
+        public static let sheetGap = 40.0
+        public static let symbolTileGlyph = 32.0
+        public static let symbolTileMinWidth = 100.0
         public static let priceBandHeight = 8.0
-        public static let agentPillHeight = 24.0
-        public static let agentPillWidth = 56.0
-        public static let agentPillDot = 12.0
-        public static let agentPillBlur = 3.0
         public static let selectionBarHeight = 40.0
         public static let exportPageWidth = 595.0
         public static let exportPageHeight = 842.0
@@ -218,12 +218,12 @@ public enum Tokens {
         public static let iconTinyStroke = 1.8
         public static let controlHeight = 28.0
         public static let feedbackSide = 24.0
-        public static let historyDeltaWidth = 44.0
         public static let overviewBarHeight = 12.0
         public static let switchWidth = 32.0
         public static let controlHeightSmall = 20.0
         public static let markLarge = 56.0
         public static let sliderTrack = 2.0
+        public static let rangeTrack = 6.0
         public static let caret = 2.0
         public static let dash = 2.0
         public static let tilesBreakpoint = 320.0
@@ -235,9 +235,7 @@ public enum Tokens {
     public enum Spacing {
         public static let step2 = 2.0
         public static let step4 = 4.0
-        public static let step6 = 6.0
         public static let step8 = 8.0
-        public static let step10 = 10.0
         public static let step12 = 12.0
         public static let step16 = 16.0
         public static let step20 = 20.0
@@ -245,20 +243,17 @@ public enum Tokens {
         public static let step28 = 28.0
         public static let step32 = 32.0
         public static let step40 = 40.0
-        public static let blobInset = 6.0
     }
     public enum Radius {
-        public static let lane = 20.0
+        public static let lane = 22.0
         public static let blob = 20.0
         public static let contextMenu = 16.0
-        public static let card = 20.0
-        public static let glassSheet = 24.0
-        public static let row = 12.0
+        public static let card = 22.0
+        public static let row = 14.0
         public static let notice = 8.0
-        public static let tile = 8.0
         public static let field = 4.0
         public static let stroke = 2.0
-        public static let cardBottom = 0.0
+        public static let cardBottom = 22.0
         public static let mark = 16.0
     }
     public enum Duration {
@@ -307,6 +302,12 @@ public enum Tokens {
         public static let menuHoverDelay = 0.16
         public static let toast = 1.8
         public static let searchFocusDelay = 0.04
+        public static let bloom = 0.3
+        public static let orbFrame = 0.05
+        public static let streamFrame = 0.033
+        public static let answer = 3.0
+        public static let swallow = 0.46
+        public static let priceSettle = 0.6
         public static let confirmDoneDelay = 0.9
         public static let toastUndo = 4.0
         public static let scrollLineIn = 0.32
@@ -336,7 +337,6 @@ public enum Tokens {
         public static let glassDelay = 0.04
         public static let springLoad = 0.7
         public static let edgeScrollTick = 0.016
-        public static let agentPillLoop = 3.2
         public static let textShimmer = 2.0
         public static let orbSleep = 60.0
         public static let orbPeek = 1.8
@@ -347,6 +347,7 @@ public enum Tokens {
         public static let blobReleaseSpan = 0.016
     }
     public enum Easing {
+        public static let bloom = CubicBezier(x1: 0.3, y1: 1.42, x2: 0.4, y2: 1.0)
         public static let standard = CubicBezier(x1: 0.2, y1: 0.8, x2: 0.2, y2: 1.0)
         public static let blobFlight = CubicBezier(x1: 0.2, y1: 1.15, x2: 0.3, y2: 1.0)
         public static let stack = CubicBezier(x1: 0.22, y1: 1.08, x2: 0.36, y2: 1.0)
@@ -390,7 +391,6 @@ public enum Tokens {
         public static let code = ["SF Mono", "ui-monospace", "monospace"]
     }
     public enum Count {
-        public static let stackMaxCards = 6
         public static let overviewLinesSmall = 3
         public static let overviewLinesMedium = 4
         public static let overviewLinesLarge = 8
@@ -405,7 +405,6 @@ public enum Tokens {
         public static let namedInline = 2
         public static let blobShakes = 3
         public static let feedbackExcerpt = 160
-        public static let projectFilesMax = 8
         public static let acceptanceShades = 6
         public static let acceptanceLevels = 16
         public static let sliderFineLimit = 200
@@ -414,11 +413,11 @@ public enum Tokens {
         public static let sliderScaleMinimum = 20
         public static let overviewStaggerCap = 8
         public static let overviewTitleLines = 2
+        public static let valueLines = 2
         public static let statLabelLines = 2
         public static let previewLines = 2
         public static let listWindow = 60
         public static let listWindowStep = 120
-        public static let agentPillDots = 3
         public static let orbDots = 3
         public static let blobReleaseSamples = 6
     }
@@ -430,6 +429,7 @@ public enum Tokens {
         public static let switchGlass = 0.72
         public static let disabled = 0.4
         public static let settled = 0.4
+        public static let past = 0.6
         public static let overviewOther = 0.55
         public static let dragSource = 0.3
         public static let faint = 0.45
@@ -487,8 +487,14 @@ public enum Tokens {
         public static let overviewHot = 1.012
         public static let overviewOther = 0.988
         public static let dragLift = 1.02
+        public static let drawingMin = 0.02
+        public static let drawingMax = 8.0
+        public static let drawingButton = 1.25
+        public static let overlayRender = 3.0
         public static let dragOverTarget = 0.42
         public static let dropTarget = 1.02
+        public static let bloomFrom = 0.72
+        public static let swallow = 0.985
         public static let blobBreath = 1.015
         public static let blobEyeShut = 0.15
         public static let blobEyeLow = 0.55
@@ -504,6 +510,11 @@ public enum Tokens {
         public static let imageTile = 1.3333
         public static let fieldValueMax = 0.6
         public static let dragTether = 0.3
+        public static let drawingZoomStep = 0.01
+        public static let angleCatch = 0.34
+        public static let turnCatch = 0.05
+        public static let windowOpen = 0.9
+        public static let pictureAspect = 0.75
         public static let tempoBrisk = 0.75
         public static let segmentSinkWidth = 0.6
         public static let segmentDrawerHandle = 0.36
@@ -517,8 +528,6 @@ public enum Tokens {
         public static let planChainLine = 0.62
         public static let planTick = 0.22
         public static let planStampTracking = 0.08
-        public static let agentPillTravel = 0.35
-        public static let agentPillSwell = 1.2
         public static let textShimmerBand = 0.3
         public static let spreadLane = 0.5
         public static let caretOn = 0.5

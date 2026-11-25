@@ -1,6 +1,13 @@
 import AppKit
+import Chrome
+import Design
+import SwiftUI
+import Hub
+import Draws
 import Assistant
 import Shell
+import Stash
+import SwiftData
 
 extension Acceptance {
     var answer: ConversationTurn? {
@@ -40,13 +47,68 @@ extension Acceptance {
             desk.unfold(try lane(step))
         case "wait":
             try await rest(step.seconds)
+        case "drawsEditor":
+            guard let editor = EditorKind(rawValue: step.text ?? "") else { throw Failure(description: "drawsEditor " + (step.text ?? "")) }
+            session.assembly.draws.editor = editor
+        case "drawsPlace":
+            let draws = session.assembly.draws
+            let cabinets = draws.library()
+            guard !cabinets.isEmpty else { throw Failure(description: "drawsPlace") }
+            for index in 0..<(Int(step.text ?? "") ?? 1) {
+                draws.place(cabinets[index % cabinets.count], zone: 0, at: draws.segments.count)
+            }
+        case "settingsGroup":
+            guard let group = SettingsGroup.listed.first(where: { $0.id == step.text }) else {
+                throw Failure(description: "settingsGroup " + (step.text ?? ""))
+            }
+            session.settings.select(group, showing: nil)
+        case "compose":
+            if let body = step.text { _ = session.inbox.compose(subject: step.area ?? "", body: body) } else { _ = session.inbox.compose() }
+        case "planPreview":
+            guard let window = stage?.window, let url = PlanExport.render(session.assembly.draws) else { throw Failure(description: "planPreview") }
+            try? FileManager.default.copyItem(at: url, to: out.appendingPathComponent(String(format: "%02d", shots + 1) + "-" + Self.slug(step.title) + ".pdf"))
+            let sheet = NSWindow(contentViewController: NSHostingController(rootView: AcceptanceSheet(session: session) {
+                PrintPreview(url: url, close: {}, output: {})
+            }))
+            window.beginSheet(sheet) { _ in }
+        case "stashItem":
+            guard let host = session.areas.shelves[desk.currentID]?.current else { throw Failure(description: "stashItem") }
+            if let name = step.text { host.addItem(named: name) }
+            guard let item = try? host.context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)])).first else {
+                throw Failure(description: "stashItem")
+            }
+            host.app.select(item.position)
+        case "typeInField":
+            guard let window = stage?.window, let view = Self.letter(in: window.contentView) else { throw Failure(description: "typeInField") }
+            window.makeFirstResponder(view)
+            view.moveToEndOfDocument(nil)
+            view.insertText(step.text ?? "", replacementRange: view.selectedRange())
+        case "closeSheet":
+            if let window = stage?.window, let sheet = window.attachedSheet { window.endSheet(sheet) }
         default:
             throw Failure(description: "do " + step.action)
         }
     }
 
+    private static func letter(in view: NSView?) -> SignatureTextView? {
+        guard let view else { return nil }
+        if let letter = view as? SignatureTextView { return letter }
+        return view.subviews.lazy.compactMap { letter(in: $0) }.first
+    }
+
     private func lane(_ step: AcceptanceScenario.Step) throws -> LaneKind {
         guard let lane = LaneKind(rawValue: step.lane ?? "") else { throw Failure(description: "lane " + (step.lane ?? "")) }
         return lane
+    }
+}
+
+/// A dialog opened by a tour step, themed like the window it sits on.
+private struct AcceptanceSheet<Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    let session: AppSession
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content.environment(\.appearance, Appearance(dark: scheme == .dark, still: true, tempo: Appearance.tempo(session.settings.gait)))
     }
 }

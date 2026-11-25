@@ -1,9 +1,7 @@
 import AppKit
 import Assistant
 import Chrome
-import Core
 import Design
-import Project
 import QuickLookThumbnailing
 import Shell
 import SwiftUI
@@ -48,18 +46,14 @@ struct AnswerFileCard: View {
             if let url = session.answerURL(file) {
                 AnswerFileBody(url: url, lines: file.lines)
             } else {
-                ContentPlaceholder(kind: .failed, text: appearance.text("shell.answerFile.missing")) {
-                    Glyph(.alert)
-                } action: {
-                    EmptyView()
-                }
+                ContentPlaceholder(kind: .failed, text: appearance.text("shell.answerFile.missing"), glyph: { Glyph(.alert) })
             }
         }
         .readsScrollEdge($scrolled)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .task(id: file.id) {
             guard let url = session.answerURL(file) else { return }
-            facts = AnswerFileFacts.detail(url, appearance: appearance)
+            facts = await AnswerFileFacts.detail(url, appearance: appearance)
         }
     }
 }
@@ -84,7 +78,7 @@ private struct AnswerFileBody: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: url) {
             guard AnswerFileFacts.isText(url), !AnswerFileFacts.isPDF(url) else { return }
-            text = AnswerFileFacts.lines(url)
+            text = await AnswerFileFacts.lines(url)
             loaded = true
         }
     }
@@ -98,7 +92,7 @@ private struct AnswerFileBody: View {
                         Text(verbatim: row.isEmpty ? " " : row)
                             .designText(marked ? \.ink : \.inkSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+                            .padding(.horizontal, Raster.markEdge)
                             .background(marked ? appearance.color(\.selection) : Color.clear)
                             .id(index + 1)
                     }

@@ -5,10 +5,12 @@ public final class AnchorStore: PriceAnchorPort {
     private let source: any AnchorRowsPort
     private let fallback: any PriceAnchorPort
     private let scopeDensity: ScopeDensityEngine
+    private let classes: [EstimatePack.Pricing.AnchorClass]
     private let cache = Mutex<[CandidateReleaseDecision]>([])
 
-    public init(source: any AnchorRowsPort, scopeSignaturesURL: URL? = nil, fallback: any PriceAnchorPort) {
+    public init(source: any AnchorRowsPort, scopeSignaturesURL: URL? = nil, fallback: any PriceAnchorPort, pack: EstimatePack = .empty) {
         self.source = source
+        classes = pack.pricing.anchorClasses
         self.fallback = fallback
         self.scopeDensity = Self.loadScopeDensity(from: scopeSignaturesURL)
     }
@@ -16,7 +18,7 @@ public final class AnchorStore: PriceAnchorPort {
     @discardableResult
     public func warmUp() async throws -> Int {
         let rows = try await source.fetchAnchorRows()
-        let anchors = rows.compactMap(Self.anchor(from:))
+        let anchors = rows.compactMap { Self.anchor(from: $0, classes: classes) }
         guard anchors.isEmpty == false else { return 0 }
         cache.withLock { $0 = anchors }
         return anchors.count
@@ -39,7 +41,7 @@ public final class AnchorStore: PriceAnchorPort {
         return ScopeDensityEngine(csv: raw)
     }
 
-    private static func anchor(from row: [String: String]) -> CandidateReleaseDecision? {
+    private static func anchor(from row: [String: String], classes: [EstimatePack.Pricing.AnchorClass]) -> CandidateReleaseDecision? {
         let id = row.string("candidate_id")
         guard id.isEmpty == false else { return nil }
         let price = row.decimal("price_net")
@@ -50,18 +52,22 @@ public final class AnchorStore: PriceAnchorPort {
         let dimension = row.string("dimension_raw")
         let original = row.string("original_text")
         let classRaw = row.string("component_class")
-        let componentClass = ComponentClass(rawValue: classRaw)
+        let component = [materials, dimension].filter { !$0.isEmpty }.joined(separator: " ")
 
         let label = [classRaw, materials, dimension]
             .filter { $0.isEmpty == false }.joined(separator: " ")
         let status = row.string("status").isEmpty ? "release_candidate" : row.string("status")
+        let title = label.isEmpty ? id : label
+        let quote = original.isEmpty ? label : original
+        let componentClass = ComponentClass(rawValue: classRaw)
+            ?? CandidateReleaseDecision.classify([component, row.string("doc_type"), title, quote, status], by: classes)
 
         return CandidateReleaseDecision(
             candidateID: id,
             sourceFile: row.string("document"),
             page: row.int("page_start"),
             project: row.string("project"),
-            component: [materials, dimension].filter { !$0.isEmpty }.joined(separator: " "),
+            component: component,
             trade: row.string("doc_type"),
             priceNetGuess: price,
             confidence: row.double("confidence"),
@@ -72,8 +78,8 @@ public final class AnchorStore: PriceAnchorPort {
             decisionScore: row.double("confidence"),
             decisionReason: row.string("risk_flags"),
             helpNeeded: "",
-            title: label.isEmpty ? id : label,
-            evidenceQuote: original.isEmpty ? label : original,
+            title: title,
+            evidenceQuote: quote,
             carryforwardRuleStatus: "",
             ruleSafePriceNet: nil,
             ruleNotes: row.string("scope_json"),

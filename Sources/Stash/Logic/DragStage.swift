@@ -1,74 +1,50 @@
 import Chrome
 import Design
-import Observation
 import SwiftUI
 
 @MainActor
-@Observable
 public final class DragStage {
-    public enum Phase { case idle, floating, settling }
+    public let flight = DragFlight<Item, DragTarget>()
 
-    public private(set) var phase: Phase = .idle
-    public private(set) var item: Item?
-    public private(set) var size: CGSize = .zero
-    public private(set) var choice: DragChoice<DragTarget> = .far
-    public private(set) var place: CGPoint = .zero
-    public private(set) var scale: CGFloat = 1
-    public private(set) var fading = false
+    public var grid = TileGrid() { didSet { refollowSoon() } }
+    public var gridOrigin: CGPoint = .zero { didSet { refollowSoon() } }
+    public var gridBounds: CGRect = .null
+    public var scrollSpan = ScrollSpan()
+    public var targets: [DragTarget: CGRect] = [:] { didSet { refollowSoon() } }
+    public var leadingFrame: CGRect = .null { didSet { refollowSoon() } }
+    public var leadingVisibleWidth = CGFloat.infinity { didSet { refollowSoon() } }
+    private var refollowPending = false
+    private var home = 0
 
-    @ObservationIgnored public var appearance = Appearance(dark: false, still: false)
-    @ObservationIgnored public var grid = TileGrid() { didSet { refollowSoon() } }
-    @ObservationIgnored public var gridOrigin: CGPoint = .zero { didSet { refollowSoon() } }
-    @ObservationIgnored public var gridBounds: CGRect = .null
-    @ObservationIgnored public var scrollSpan = ScrollSpan()
-    @ObservationIgnored public var targets: [DragTarget: CGRect] = [:] { didSet { refollowSoon() } }
-    @ObservationIgnored public var leadingFrame: CGRect = .null { didSet { refollowSoon() } }
-    @ObservationIgnored public var leadingVisibleWidth = CGFloat.infinity { didSet { refollowSoon() } }
-    @ObservationIgnored public private(set) var heldUntilRelease = false
-    @ObservationIgnored public private(set) var pointer: CGPoint = .zero
-    @ObservationIgnored private var refollowPending = false
-    @ObservationIgnored private var grab: CGSize = .zero
-    @ObservationIgnored private var home = 0
-    @ObservationIgnored private var serial = 0
+    public var phase: DragPhase { flight.phase }
+    public var choice: DragChoice<DragTarget> { flight.choice }
+    public var lifted: Int? { flight.load?.position }
 
-    public var lifted: Int? { item?.position }
+    public var appearance: Appearance {
+        get { flight.appearance }
+        set { flight.appearance = newValue }
+    }
 
     public func opacity(of position: Int) -> Double {
         guard position == lifted else { return 1 }
         return phase == .floating && choice.slot != nil ? Tokens.Opacity.dragSource : 0
     }
 
-    public func animation(_ spring: SpringMotion, paced: Bool = true) -> Animation? {
-        paced ? appearance.spring(spring) : appearance.motion(.spring(spring))
-    }
-
     public func lift(_ item: Item, at index: Int, pointer: CGPoint) -> Bool {
-        guard phase == .idle, !heldUntilRelease, let frame = landing(index) else { return false }
-        let origin = frame.origin
-        self.item = item
-        self.pointer = pointer
-        size = frame.size
-        grab = CGSize(width: pointer.x - origin.x, height: pointer.y - origin.y)
+        guard let frame = landing(index), flight.lift(item, from: frame, pointer: pointer, choice: .slot(index)) else { return false }
         home = index
-        place = origin
-        scale = 1
-        fading = false
-        choice = .slot(index)
-        phase = .floating
-        serial += 1
-        withAnimation(animation(Tokens.Spring.lift)) { scale = CGFloat(Tokens.Scale.dragLift) }
         return true
     }
 
     public func follow(_ pointer: CGPoint) {
-        guard phase == .floating, !heldUntilRelease else { return }
-        self.pointer = pointer
-        let origin = CGPoint(x: pointer.x - grab.width, y: pointer.y - grab.height)
+        guard phase == .floating, !flight.heldUntilRelease else { return }
+        let origin = flight.track(pointer)
+        let size = flight.size
         let center = CGPoint(x: origin.x + size.width / 2 - gridOrigin.x, y: origin.y + size.height / 2 - gridOrigin.y)
         let reach = DragReach.standard
         let anchors = grid.slots(near: center, within: max(reach.slotEnter, reach.slotExit))
         let next = DragModel.choose(pointer: pointer, center: center, slots: anchors, targets: reachableTargets(from: pointer), previous: choice)
-        if next != choice { withAnimation(animation(Tokens.Spring.near)) { choice = next } }
+        flight.choose(next)
         var aim = origin
         var lift = CGFloat(Tokens.Scale.dragLift)
         if let target = next.target, target.drop != nil, let frame = targets[target] {
@@ -77,8 +53,7 @@ public final class DragStage {
             aim.y += (frame.midY - origin.y - size.height / 2) * tether
             lift = CGFloat(Tokens.Scale.dragOverTarget)
         }
-        withAnimation(animation(Tokens.Spring.follow, paced: false)) { place = aim }
-        if lift != scale { withAnimation(animation(Tokens.Spring.lift)) { scale = lift } }
+        flight.move(to: aim, scale: lift)
     }
 
     public func landing(_ slot: Int) -> CGRect? {
@@ -86,20 +61,16 @@ public final class DragStage {
     }
 
     public var edgeScrollSpeed: CGFloat {
-        guard phase == .floating, !heldUntilRelease else { return 0 }
-        return DragModel.edgeScrollSpeed(at: pointer, in: gridBounds, band: CGFloat(Tokens.Size.edgeScrollBand),
+        guard phase == .floating, !flight.heldUntilRelease else { return 0 }
+        return DragModel.edgeScrollSpeed(at: flight.pointer, in: gridBounds, band: CGFloat(Tokens.Size.edgeScrollBand),
                                          top: CGFloat(Tokens.Size.edgeScrollSpeed))
     }
 
     public func settle(at slot: Int) {
         guard phase == .floating else { return }
-        if choice != .slot(slot) { withAnimation(animation(Tokens.Spring.near)) { choice = .slot(slot) } }
+        flight.choose(.slot(slot))
         guard let frame = landing(slot) else { return end() }
-        phase = .settling
-        finish(Tokens.Spring.drop) {
-            place = frame.origin
-            scale = 1
-        }
+        flight.settle(at: frame.origin)
     }
 
     public func returnHome() {
@@ -107,24 +78,18 @@ public final class DragStage {
     }
 
     public func cancel() {
-        guard phase == .floating else { return }
-        heldUntilRelease = true
+        guard flight.hold() else { return }
         returnHome()
     }
 
     public func vanish(into target: DragTarget) {
         guard phase == .floating, let frame = targets[target] else { return returnHome() }
-        phase = .settling
-        withAnimation(animation(Tokens.Spring.near)) { choice = .slot(home) }
-        finish(Tokens.Spring.drop, fadeIn: true) {
-            place = CGPoint(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2)
-            scale = CGFloat(Tokens.Scale.dragOverTarget)
-            fading = true
-        }
+        flight.choose(.slot(home))
+        flight.vanish(into: frame)
     }
 
     public func release() {
-        heldUntilRelease = false
+        flight.release()
     }
 
     public func lost(_ position: Int) {
@@ -134,28 +99,7 @@ public final class DragStage {
     }
 
     public func end() {
-        item = nil
-        phase = .idle
-        choice = .far
-        fading = false
-        scale = 1
-    }
-
-    private func finish(_ spring: SpringMotion, fadeIn: Bool = false, _ change: () -> Void) {
-        let ticket = serial
-        guard let motion = animation(spring) else {
-            change()
-            return end()
-        }
-        let landed = { [weak self] in
-            guard let self, self.serial == ticket, self.phase == .settling else { return }
-            if fadeIn {
-                withAnimation(self.animation(Tokens.Spring.near)) { self.end() }
-            } else {
-                self.end()
-            }
-        }
-        withAnimation(motion, completionCriteria: .logicallyComplete, change) { landed() }
+        flight.end()
     }
 
     private var leadingShown: CGRect {
@@ -174,12 +118,12 @@ public final class DragStage {
     }
 
     private func refollowSoon() {
-        guard phase == .floating, !heldUntilRelease, !refollowPending else { return }
+        guard phase == .floating, !flight.heldUntilRelease, !refollowPending else { return }
         refollowPending = true
         Task { @MainActor [weak self] in
             guard let self else { return }
             self.refollowPending = false
-            self.follow(self.pointer)
+            self.follow(self.flight.pointer)
         }
     }
 }

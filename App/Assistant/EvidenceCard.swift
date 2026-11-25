@@ -34,8 +34,7 @@ struct EvidenceCard: View {
                 VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
                     content
                 }
-                .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-                .padding(.vertical, CGFloat(Tokens.Spacing.step12))
+                .padding(.vertical, Raster.contentTop)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollIndicators(.never)
@@ -57,20 +56,22 @@ struct EvidenceCard: View {
     @ViewBuilder
     private var sources: some View {
         if !evidence.links.isEmpty {
-            SectionHead(text: appearance.text("assistant.evidence.links"), detail: Text(verbatim: Format.number(evidence.links.count)))
+            BlockHead(text: appearance.text("assistant.evidence.links"), detail: Text(verbatim: Format.number(evidence.links.count)))
             ForEach(evidence.links, id: \.url) { source in
                 if let url = URL(string: source.url) {
                     LinkLine(glyph: .link, title: source.title.isEmpty ? source.host : source.title, meta: source.host) {
                         NSWorkspace.shared.open(url)
                     }
                     .help(source.url)
+                    .padding(.horizontal, Raster.markEdge)
                 }
             }
         }
         if !evidence.reads.isEmpty {
-            SectionHead(text: appearance.text("assistant.evidence.reads"), detail: Text(verbatim: Format.number(evidence.reads.count)))
+            BlockHead(text: appearance.text("assistant.evidence.reads"), detail: Text(verbatim: Format.number(evidence.reads.count)))
             ForEach(Array(evidence.reads.enumerated()), id: \.offset) { _, read in
                 LinkLine(glyph: .eye, title: read)
+                    .padding(.horizontal, Raster.markEdge)
             }
         }
     }
@@ -80,6 +81,7 @@ struct EvidenceCard: View {
         ForEach(evidence.changes) { change in
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 StockChangeCard(change: change, decide: session.decideStock)
+                    .padding(.horizontal, Raster.listInset)
                 let keys = change.fields.keys.sorted()
                 ForEach(keys, id: \.self) { key in
                     FieldRow(label: Text(verbatim: key), line: key != keys.last) {
@@ -92,14 +94,17 @@ struct EvidenceCard: View {
                     LinkLine(glyph: .link, title: appearance.format("shell.assistantCard.stockSource", host)) {
                         NSWorkspace.shared.open(url)
                     }
+                    .padding(.horizontal, Raster.markEdge)
                 }
             }
         }
         ForEach(evidence.proposals) { proposal in
             ProposalCard(proposal: proposal, settle: session.settleProposal)
+                .padding(.horizontal, Raster.listInset)
         }
         ForEach(Array(evidence.drafts.enumerated()), id: \.offset) { _, draft in
             AssistantCard(draft: draft)
+                .padding(.horizontal, Raster.listInset)
         }
     }
 
@@ -107,13 +112,20 @@ struct EvidenceCard: View {
     private var files: some View {
         ForEach(evidence.answers) { file in
             LinkLine(glyph: .doc, title: file.name, meta: appearance.string("shell.answerFile.open")) { session.preview(file) }
+                .padding(.horizontal, Raster.markEdge)
         }
         ForEach(evidence.files, id: \.self) { name in
             LinkLine(glyph: .doc, title: name)
+                .padding(.horizontal, Raster.markEdge)
         }
         ForEach(Array(evidence.handouts.enumerated()), id: \.offset) { _, handout in
             HandoutCard(handout: handout)
+                .padding(.horizontal, Raster.listInset)
         }
+    }
+
+    private func euros(_ value: Double) -> String {
+        appearance.format("assistant.evidence.euros", Format.amount(value, digits: 0, locale: appearance.locale))
     }
 
     @ViewBuilder
@@ -122,15 +134,16 @@ struct EvidenceCard: View {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
                 appearance.text("assistant.evidence.range")
                     .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                Text(verbatim: appearance.format("shell.assistantCard.estimateRange", Format.amount(range.low, digits: 0, locale: appearance.locale), Format.amount(range.high, digits: 0, locale: appearance.locale)))
-                    .typeStyle(Tokens.TextStyle.title)
-                    .foregroundStyle(appearance.color(\.ink))
+                PriceBand(from: Text(verbatim: euros(range.low)), note: appearance.text("assistant.evidence.net"), to: Text(verbatim: euros(range.high)),
+                          start: 0, share: 1)
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
+            .padding(.horizontal, Raster.markEdge)
         }
         if evidence.lines > 0 {
             Text(verbatim: appearance.count("shell.assistantCard.breakdownLines", evidence.lines))
                 .designText(\.inkSecondary)
+                .padding(.horizontal, Raster.markEdge)
         }
     }
 
@@ -138,6 +151,7 @@ struct EvidenceCard: View {
     private var mail: some View {
         ForEach(Array(evidence.drafts.enumerated()), id: \.offset) { _, draft in
             AssistantCard(draft: draft)
+                .padding(.horizontal, Raster.listInset)
         }
     }
 
@@ -145,8 +159,9 @@ struct EvidenceCard: View {
     private var steps: some View {
         ForEach(Array(evidence.steps.enumerated()), id: \.offset) { _, step in
             LinkLine(glyph: Self.glyph(step.state), title: step.text)
-                .opacity(step.state == .done ? Tokens.Opacity.settled : 1)
+                .opacity(step.state == .done ? Tokens.Opacity.past : 1)
                 .help(Text(verbatim: step.text))
+                .padding(.horizontal, Raster.markEdge)
         }
     }
 

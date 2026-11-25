@@ -1,6 +1,4 @@
 import Foundation
-import Hub
-import Shell
 
 public enum InboxFilter: Equatable, Sendable, CaseIterable {
     case all

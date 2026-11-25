@@ -1,8 +1,8 @@
+import AppKit
 import Chrome
 import Core
 import Design
 import Draws
-import Shell
 import SwiftUI
 
 enum CabinetFigure {
@@ -24,6 +24,8 @@ struct CabinetLibrary: View {
     let drag: DrawsDrag
     let query: String
     @State private var frames = Frames()
+    @State private var renaming: LibraryCabinet?
+    @State private var openGroup: CabinetGroup??
 
     @MainActor
     final class Frames {
@@ -33,17 +35,22 @@ struct CabinetLibrary: View {
     var body: some View {
         let cabinets = found
         if cabinets.isEmpty {
-            Text(verbatim: appearance.string(query.isEmpty ? "draws.library.empty" : "draws.library.none"))
-                .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Raster.rowInset)
+            BlockNote(text: appearance.text(query.isEmpty ? "draws.library.empty" : "draws.library.none"), inList: true)
         }
+        Color.clear.frame(height: 0)
+            .sheet(item: $renaming) { cabinet in
+                NameSheet(title: appearance.text("draws.own.rename"), name: cabinet.name, labelKey: "draws.own.name",
+                          action: appearance.text("draws.own.rename.done"), onClose: { renaming = nil }) { name in
+                    draws.renameOwn(cabinet, to: name)
+                    renaming = nil
+                }
+            }
         ForEach(CabinetGroup.allCases) { group in
             let members = cabinets.filter { $0.group == group }
             if !members.isEmpty {
-                SectionHead(text: appearance.text(group.key), detail: Text(verbatim: Format.number(members.count)))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(Tokens.Size.pictureGridMinimum)), spacing: Raster.listInset)],
-                          spacing: Raster.listInset) {
+                let open = !query.isEmpty || (openGroup ?? CabinetGroup.allCases.first) == group
+                TileGroup(title: appearance.text(group.key), count: members.count, open: open, minimum: Tokens.Size.pictureGridMinimum,
+                          toggle: { openGroup = open ? .some(nil) : group }) {
                     ForEach(members) { cabinet in
                         tile(cabinet)
                     }
@@ -63,7 +70,8 @@ struct CabinetLibrary: View {
 
     private func tile(_ cabinet: LibraryCabinet) -> some View {
         let width = draws.width(of: cabinet)
-        let help = Format.join([cabinet.groupName, cabinet.code, cabinet.library])
+        let own = draws.isOwn(cabinet)
+        let help = own ? appearance.string("draws.own.cabinet") : Format.join([cabinet.groupName, cabinet.code, cabinet.library])
         return PictureTile(figure: IsoFigure(faces: CabinetFigure.faces(draws.figure(cabinet))), title: Text(verbatim: cabinet.name),
                            meta: Text(verbatim: appearance.format("draws.value.mm", Format.number(width))))
             .opacity(drag.lifted(.cabinet(cabinet)) ? Tokens.Opacity.dragSource : 1)
@@ -86,8 +94,21 @@ struct CabinetLibrary: View {
                     guard drag.load == .cabinet(cabinet) else { return }
                     drag.drop(into: draws)
                 })
+            .rightClickMenu { own ? ownEntries(cabinet) : [] }
             .help(Text(verbatim: help))
             .accessibilityLabel(Text(verbatim: cabinet.name))
             .accessibilityHint(appearance.text("draws.library.add"))
+    }
+
+    private func ownEntries(_ cabinet: LibraryCabinet) -> [MenuEntry] {
+        var entries: [MenuEntry] = [.row(MenuItem(id: "own.rename", label: appearance.text("draws.own.rename")) {
+            renaming = cabinet
+        })]
+        if draws.selected != nil {
+            entries.append(.row(MenuItem(id: "own.replace", label: appearance.text("draws.own.replace")) { draws.replaceOwn(cabinet) }))
+        }
+        entries.append(.separator(id: "own.line"))
+        entries.append(.row(MenuItem(id: "own.remove", label: appearance.text("draws.own.remove"), danger: true) { draws.removeOwn(cabinet) }))
+        return entries
     }
 }

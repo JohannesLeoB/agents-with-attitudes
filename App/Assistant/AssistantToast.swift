@@ -1,9 +1,6 @@
 import AppKit
 import Assistant
 import Chrome
-import Core
-import Design
-import Shell
 import SwiftUI
 
 struct AssistantToast: View {

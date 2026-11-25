@@ -1,12 +1,9 @@
 import AppKit
 import Assistant
 import Chrome
-import Core
 import Design
 import PDFKit
-import Project
 import QuickLookThumbnailing
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -66,10 +63,10 @@ private struct AnswerFileTile: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(framed ? CGFloat(Tokens.Spacing.step8) : 0)
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(framed ? appearance.color(surface.field) : Color.clear))
+        .plate(surface.field, shown: framed)
         .task(id: file.id) {
             guard let url = session?.answerURL(file) else { return }
-            detail = AnswerFileFacts.detail(url, appearance: appearance)
+            detail = await AnswerFileFacts.detail(url, appearance: appearance)
             picture = await AnswerFileFacts.picture(url, scale: scale)
         }
     }

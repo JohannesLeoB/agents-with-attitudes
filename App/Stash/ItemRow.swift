@@ -16,34 +16,24 @@ struct ItemRow: View {
     var body: some View {
         let picked = app.picked.contains(item.position)
         let selected = app.selectedPosition == item.position && !picked
-        let tone = InkSet.of(selected)
         RichRow(selected: selected, marked: picked, separated: !selected && !picked) {
             Group {
                 if picked {
                     Mark(fill: .filled) { Glyph(.tick) }
                         .frame(width: CGFloat(Tokens.Size.pictureRow), height: CGFloat(Tokens.Size.pictureRow))
                 } else {
-                    PictureMark(image: item.picture(app.images), path: item.glyph, side: Tokens.Size.pictureRow, inverted: selected)
+                    ItemThumbnail(item: item, images: app.images, side: Tokens.Size.pictureRow) {
+                        PictureMark(image: $0, path: item.glyph, side: Tokens.Size.pictureRow, inverted: selected)
+                    }
                 }
             }
             .padding(.vertical, CGFloat(Tokens.Spacing.step4))
         } title: {
-            Text(verbatim: item.title(appearance))
-                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            RowTitle(Text(verbatim: item.title(appearance)))
         } meta: {
-            Text(verbatim: item.countText(appearance))
-                .designText(item.isBelowMinimum && !selected ? \.signal : tone.tertiary, Tokens.TextStyle.caption)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+            RowMeta(Text(verbatim: item.countText(appearance)), alert: item.isBelowMinimum)
         } lines: {
-            Text(verbatim: item.placeLine(appearance))
-                .designText(tone.secondary, Tokens.TextStyle.caption)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(height: Raster.line, alignment: .leading)
+            RowLine(Text(verbatim: item.placeLine(appearance)))
         } actions: {
             RowActions {
                 RowAction(help: appearance.string("stash.item.less"), glyph: .minus) { nudge(-1) }

@@ -1,6 +1,5 @@
 import Chrome
 import Core
-import Design
 import Shell
 import Stash
 import SwiftData
@@ -35,7 +34,7 @@ struct StashRail: View {
 
     private var places: [RailMark] {
         let places = StashPlaces(items: items, baskets: baskets, basketLines: [], projects: projects, projectLines: [], checkoutCount: 0,
-                                 references: app.shelf?.projectReferences() ?? [], firstDataset: false, appearance: appearance)
+                                 references: app.shelf?.projectReferences() ?? [], appearance: appearance)
         let shown = [places.all] + places.groups.filter { !$0.id.hasSuffix(".") } + places.basketPlaces + places.projectPlaces
             + [places.reorder, places.checkouts]
         return shown.prefix(room - 1).map { place in

@@ -406,7 +406,7 @@ public final class MailboxStore: MailboxPort {
             if let inbox = inboxID(connector) {
                 try await refresh(connector, folder: inbox)
             }
-            for role in [FolderRole.drafts, .sent] {
+            for role in [FolderRole.drafts, .sent, .all] {
                 if let folder = folderID(connector, role: role) { try await refresh(connector, folder: folder) }
             }
         } catch {

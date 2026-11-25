@@ -3065,6 +3065,22 @@
         }
       }
     },
+    "assistant.evidence.euros" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} €"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "€{1}"
+          }
+        }
+      }
+    },
     "assistant.evidence.files" : {
       "localizations" : {
         "de" : {
@@ -3109,6 +3125,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail"
+          }
+        }
+      }
+    },
+    "assistant.evidence.net" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "netto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "net"
           }
         }
       }
@@ -3438,7 +3470,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Draws offen: Projekt {1}, Variante {2}, Stufe {3}, Editor {4}, Zone {5} von {6}, gewählter Korpus {7} (Position, Breite, Typ, Kürzel)."
+            "value" : "In Draws offen: Projekt {1}, Variante {2}, Stufe {3}, Editor {4}, Zeile {5} von {6}, gewählter Korpus {7} (Position, Breite, Typ, Kürzel)."
           }
         },
         "en" : {
@@ -5524,7 +5556,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Answer in German like an experienced, warm colleague: direct and to the point, but curious and with an opinion of your own. When the user chats, chat along; not every answer has to lead back to work. When asked about your preferences or impressions, answer with real judgement instead of \"I am a tool\". No emojis. No exclamation marks as an opener. No filler phrases (never: 'Gladly!', 'Of course!', 'I am ready', 'Let us get started', 'Great!'). No AI self-reference (never: 'As an AI', 'As an assistant', 'I can help you with'). When information is missing: briefly name what is missing — do not apologise. Form: comparisons and listings with several columns as a Markdown table, enumerations as a list. If next steps are obvious, append one short line per step at the very end, each starting with \">> \" and phrased the way the user would say them to you; they appear to the user as buttons and are sent as their next message when clicked. Otherwise no such lines."
+            "value" : "Answer in English like an experienced, warm colleague: direct and to the point, but curious and with an opinion of your own. When the user chats, chat along; not every answer has to lead back to work. When asked about your preferences or impressions, answer with real judgement instead of \"I am a tool\". No emojis. No exclamation marks as an opener. No filler phrases (never: 'Gladly!', 'Of course!', 'I am ready', 'Let us get started', 'Great!'). No AI self-reference (never: 'As an AI', 'As an assistant', 'I can help you with'). When information is missing: briefly name what is missing — do not apologise. Form: comparisons and listings with several columns as a Markdown table, enumerations as a list. If next steps are obvious, append one short line per step at the very end, each starting with \">> \" and phrased the way the user would say them to you; they appear to the user as buttons and are sent as their next message when clicked. Otherwise no such lines."
           }
         }
       }
@@ -5934,7 +5966,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Nutzer arbeitet gerade im Bereich Draws: Entwürfe aus Korpussen in Zonen und Varianten, gesetzt im Konfigurator und gezeichnet auf dem Planblatt. Du liest und änderst Konfigurator und Plan mit den Werkzeugen von Draws; jede Änderung nimmt der Nutzer mit ⌘Z zurück. Hängt er ein Foto, ein PDF oder eine Skizze an und sagt nichts anderes, baust du daraus die Korpusse im Konfigurator. "
+            "value" : "Der Nutzer arbeitet gerade im Bereich Draws: Entwürfe aus Korpussen in Zeilen und Varianten (im Werkzeug heißt eine Zeile zone; eine Zeile steht an einer Wand oder frei als Insel; zum Nutzer sagst du Zeile und Schrank), gesetzt im Konfigurator und gezeichnet auf dem Planblatt. Du liest und änderst Konfigurator und Plan mit den Werkzeugen von Draws; jede Änderung nimmt der Nutzer mit ⌘Z zurück. Hängt er ein Foto, ein PDF oder eine Skizze an und sagt nichts anderes, baust du daraus die Korpusse im Konfigurator. "
           }
         },
         "en" : {
@@ -13033,6 +13065,54 @@
         }
       }
     },
+    "chrome.count.less" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less"
+          }
+        }
+      }
+    },
+    "chrome.count.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "chrome.help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erklärung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explanation"
+          }
+        }
+      }
+    },
     "chrome.lane.fold" : {
       "localizations" : {
         "de" : {
@@ -13273,6 +13353,934 @@
         }
       }
     },
+    "draws.board.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "draws.board.add.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite oder Bild …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page or picture …"
+          }
+        }
+      }
+    },
+    "draws.board.add.field" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textfeld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text field"
+          }
+        }
+      }
+    },
+    "draws.board.add.file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild von Datei …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture from file …"
+          }
+        }
+      }
+    },
+    "draws.board.add.page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite aus Musterseite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page from master"
+          }
+        }
+      }
+    },
+    "draws.board.arrangement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anordnung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrangement"
+          }
+        }
+      }
+    },
+    "draws.board.collage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collage"
+          }
+        }
+      }
+    },
+    "draws.board.cover" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titelblatt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title page"
+          }
+        }
+      }
+    },
+    "draws.board.export" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moodboard als PDF"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moodboard as PDF"
+          }
+        }
+      }
+    },
+    "draws.board.field.client" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client"
+          }
+        }
+      }
+    },
+    "draws.board.field.company" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firma"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Company"
+          }
+        }
+      }
+    },
+    "draws.board.field.date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
+    "draws.board.field.dateLong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum lang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long date"
+          }
+        }
+      }
+    },
+    "draws.board.field.footer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fußzeilen-Code"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Footer code"
+          }
+        }
+      }
+    },
+    "draws.board.field.heading" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rubrik"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heading"
+          }
+        }
+      }
+    },
+    "draws.board.field.number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektnummer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project number"
+          }
+        }
+      }
+    },
+    "draws.board.field.page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page"
+          }
+        }
+      }
+    },
+    "draws.board.field.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        }
+      }
+    },
+    "draws.board.field.room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Room"
+          }
+        }
+      }
+    },
+    "draws.board.field.topic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterthema"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topic"
+          }
+        }
+      }
+    },
+    "draws.board.field.year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year"
+          }
+        }
+      }
+    },
+    "draws.board.follow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe folgt dem Bild"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height follows picture"
+          }
+        }
+      }
+    },
+    "draws.board.grid" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}"
+          }
+        }
+      }
+    },
+    "draws.board.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder hierher ziehen oder oben „Bild von Datei …“ wählen. Doppelklick auf Text oder Bild schreibt direkt auf der Seite. Ziehen verschiebt, die Ecke unten rechts ändert die Größe, ⌥ und Ziehen verschiebt den Anschnitt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop pictures here or choose “Picture from file …” above. Double-click text or a picture to write on the page. Drag moves, the lower right corner resizes, ⌥ and drag moves the crop."
+          }
+        }
+      }
+    },
+    "draws.board.master" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musterseite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Master"
+          }
+        }
+      }
+    },
+    "draws.board.master.align" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausrichtung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alignment"
+          }
+        }
+      }
+    },
+    "draws.board.master.align.center" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centre"
+          }
+        }
+      }
+    },
+    "draws.board.master.align.leading" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
+          }
+        }
+      }
+    },
+    "draws.board.master.align.trailing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right"
+          }
+        }
+      }
+    },
+    "draws.board.master.field" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textfeld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text field"
+          }
+        }
+      }
+    },
+    "draws.board.master.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelklick schreibt den Text, Rechtsklick setzt Platzhalter ein, Pfeiltasten schieben (⇧ in Zehnern)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-click writes the text, right-click inserts placeholders, arrow keys move (⇧ by ten)."
+          }
+        }
+      }
+    },
+    "draws.board.master.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "draws.board.master.role" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrift"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
+    "draws.board.master.role.mark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mono"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mono"
+          }
+        }
+      }
+    },
+    "draws.board.master.role.sign" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signet"
+          }
+        }
+      }
+    },
+    "draws.board.master.role.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        }
+      }
+    },
+    "draws.board.master.size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe (pt)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size (pt)"
+          }
+        }
+      }
+    },
+    "draws.board.master.upper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großbuchstaben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitals"
+          }
+        }
+      }
+    },
+    "draws.board.master.width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite (pt)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width (pt)"
+          }
+        }
+      }
+    },
+    "draws.board.masters" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musterseiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masters"
+          }
+        }
+      }
+    },
+    "draws.board.mirror" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiegeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mirror"
+          }
+        }
+      }
+    },
+    "draws.board.outline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feine Rahmenlinie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine outline"
+          }
+        }
+      }
+    },
+    "draws.board.page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page {1}"
+          }
+        }
+      }
+    },
+    "draws.board.page.down" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite nach hinten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move page down"
+          }
+        }
+      }
+    },
+    "draws.board.page.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove page"
+          }
+        }
+      }
+    },
+    "draws.board.page.up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite nach vorn"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move page up"
+          }
+        }
+      }
+    },
+    "draws.board.picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture"
+          }
+        }
+      }
+    },
+    "draws.board.picture.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelklick aufs Bild schreibt die Beschriftung, ⌥ und Ziehen verschiebt den Anschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-click the picture to write its caption, ⌥ and drag moves the crop"
+          }
+        }
+      }
+    },
+    "draws.board.signature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} {2}"
+          }
+        }
+      }
+    },
+    "draws.board.stash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild aus Stash"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture from stash"
+          }
+        }
+      }
+    },
+    "draws.board.stash.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf die Seite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onto the page"
+          }
+        }
+      }
+    },
+    "draws.board.stash.lead" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder aus den Medienordnern suchen und auf die Seite legen; Ordner und Dateiname werden die Beschriftung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the media folders and lay pictures on the page; folder and file name become the caption."
+          }
+        }
+      }
+    },
+    "draws.board.stash.search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, Ordner, Schlagwort …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, folder, tag …"
+          }
+        }
+      }
+    },
+    "draws.board.turn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn"
+          }
+        }
+      }
+    },
+    "draws.board.zoom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht · {1} % · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern, Ziehen auf freier Fläche verschiebt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View · {1} % · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers, drag on empty space moves"
+          }
+        }
+      }
+    },
+    "draws.board.zoom.actual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originalgröße"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual size"
+          }
+        }
+      }
+    },
+    "draws.board.zoom.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Seiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All pages"
+          }
+        }
+      }
+    },
+    "draws.board.zoom.page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite einpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit page"
+          }
+        }
+      }
+    },
     "draws.canvas.empty" : {
       "localizations" : {
         "de" : {
@@ -13369,6 +14377,102 @@
         }
       }
     },
+    "draws.compare.change.added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New {1}"
+          }
+        }
+      }
+    },
+    "draws.compare.change.added.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "new"
+          }
+        }
+      }
+    },
+    "draws.compare.change.changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geändert {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed {1}"
+          }
+        }
+      }
+    },
+    "draws.compare.change.changed.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "changed"
+          }
+        }
+      }
+    },
+    "draws.compare.change.removed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weg {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gone {1}"
+          }
+        }
+      }
+    },
+    "draws.compare.change.removed.one" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gone"
+          }
+        }
+      }
+    },
     "draws.compare.dropped" : {
       "localizations" : {
         "de" : {
@@ -13381,22 +14485,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} removed"
-          }
-        }
-      }
-    },
-    "draws.compare.mode" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planvergleich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan comparison"
           }
         }
       }
@@ -13441,13 +14529,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Segment entfernt"
+                  "value" : "%lld Schrank entfernt"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Segmente entfernt"
+                  "value" : "%lld Schränke entfernt"
                 }
               }
             }
@@ -13494,7 +14582,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segment {1}"
+            "value" : "Schrank {1}"
           }
         },
         "en" : {
@@ -13526,13 +14614,45 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kompilieren"
+            "value" : "Ausgeben"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compile"
+            "value" : "Output"
+          }
+        }
+      }
+    },
+    "draws.compile.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeben …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send out …"
+          }
+        }
+      }
+    },
+    "draws.compile.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent out"
           }
         }
       }
@@ -13585,18 +14705,50 @@
         }
       }
     },
-    "draws.compile.noProject" : {
+    "draws.compile.offer.pdf" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erst ein Projekt wählen"
+            "value" : "PDF"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a project first"
+            "value" : "PDF"
+          }
+        }
+      }
+    },
+    "draws.compile.offer.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        }
+      }
+    },
+    "draws.compile.offer.variant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variant"
           }
         }
       }
@@ -13793,6 +14945,22 @@
         }
       }
     },
+    "draws.editor.compare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planvergleich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan comparison"
+          }
+        }
+      }
+    },
     "draws.editor.configurator" : {
       "localizations" : {
         "de" : {
@@ -13821,6 +14989,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Draw"
+          }
+        }
+      }
+    },
+    "draws.editor.files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
           }
         }
       }
@@ -13862,13 +15046,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Material-Slots, Vergleich"
+            "value" : "Seiten, Musterseiten, Bilder"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Material slots, comparison"
+            "value" : "Pages, masters, pictures"
+          }
+        }
+      }
+    },
+    "draws.editor.sub.compare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Stände übereinander"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two states on each other"
           }
         }
       }
@@ -13878,7 +15078,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zonen, Segmente, Fächer, Material"
+            "value" : "Zeilen, Schränke, Fächer, Material"
           }
         },
         "en" : {
@@ -13905,18 +15105,34 @@
         }
       }
     },
-    "draws.editor.sub.plan" : {
+    "draws.editor.sub.files" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blatt mit Plankopf, Planvergleich"
+            "value" : "Arbeiten, Projekte und Firmenvorlagen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sheet with title block, plan comparison"
+            "value" : "Works, projects and company templates"
+          }
+        }
+      }
+    },
+    "draws.editor.sub.plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blatt mit Plankopf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sheet with title block"
           }
         }
       }
@@ -13949,6 +15165,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editors"
+          }
+        }
+      }
+    },
+    "draws.failure.blocked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Datei war nicht lesbar. Sie bleibt unverändert, Änderungen daran werden nicht gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file could not be read. It stays unchanged; changes to it are not saved."
+          }
+        }
+      }
+    },
+    "draws.failure.boardUnrendered" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moodboard konnte nicht als PDF geschrieben werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moodboard could not be written as PDF"
+          }
+        }
+      }
+    },
+    "draws.failure.masters" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musterseiten konnten nicht im Vorlagen-Ordner gespeichert werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masters could not be saved in the templates folder"
+          }
+        }
+      }
+    },
+    "draws.failure.own" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Schränke und Materialien konnten nicht gespeichert werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own cabinets and materials could not be saved"
+          }
+        }
+      }
+    },
+    "draws.failure.renamed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeit konnte nicht umbenannt werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work could not be renamed"
+          }
+        }
+      }
+    },
+    "draws.failure.setAside" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Datei war nicht lesbar. Sie liegt unverändert daneben (Endung .unreadable), hier geht es leer weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file could not be read. It stays unchanged next to it (ending .unreadable); work continues empty here."
+          }
+        }
+      }
+    },
+    "draws.failure.trashed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeit konnte nicht in den Papierkorb gelegt werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work could not be moved to the trash"
+          }
+        }
+      }
+    },
+    "draws.failure.unkept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeit konnte nicht gespeichert werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work could not be saved"
           }
         }
       }
@@ -14017,22 +15361,6 @@
         }
       }
     },
-    "draws.field.front" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Front"
-          }
-        }
-      }
-    },
     "draws.field.height" : {
       "localizations" : {
         "de" : {
@@ -14061,6 +15389,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hinge"
+          }
+        }
+      }
+    },
+    "draws.field.length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length"
           }
         }
       }
@@ -14113,6 +15457,214 @@
         }
       }
     },
+    "draws.files.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything"
+          }
+        }
+      }
+    },
+    "draws.files.finder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Finder zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "draws.files.kept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeiten ohne Projekt liegen im Speicher der App und bleiben über das Beenden erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work without a project is kept in the app's store and survives quitting."
+          }
+        }
+      }
+    },
+    "draws.files.layout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planvorlage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan template"
+          }
+        }
+      }
+    },
+    "draws.files.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "draws.files.new" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Arbeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New work"
+          }
+        }
+      }
+    },
+    "draws.files.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "draws.files.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        }
+      }
+    },
+    "draws.files.projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        }
+      }
+    },
+    "draws.files.templates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Templates"
+          }
+        }
+      }
+    },
+    "draws.files.trash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Papierkorb"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to trash"
+          }
+        }
+      }
+    },
+    "draws.files.variants" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varianten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variants"
+          }
+        }
+      }
+    },
+    "draws.files.works" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works"
+          }
+        }
+      }
+    },
     "draws.fit.add" : {
       "localizations" : {
         "de" : {
@@ -14157,6 +15709,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appliance slot"
+          }
+        }
+      }
+    },
+    "draws.fit.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fach …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartment …"
           }
         }
       }
@@ -14213,38 +15781,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drawers"
-          }
-        }
-      }
-    },
-    "draws.fit.less" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eins weniger"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One fewer"
-          }
-        }
-      }
-    },
-    "draws.fit.more" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eins mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One more"
           }
         }
       }
@@ -14406,13 +15942,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geräte"
+            "value" : "Geräteschränke"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appliances"
+            "value" : "Appliance cabinets"
           }
         }
       }
@@ -14513,12 +16049,28 @@
         }
       }
     },
+    "draws.inspector.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr zum Schrank"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More about the cabinet"
+          }
+        }
+      }
+    },
     "draws.inspector.segment" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segment {1}"
+            "value" : "Schrank {1}"
           }
         },
         "en" : {
@@ -14905,34 +16457,162 @@
         }
       }
     },
-    "draws.layer.board.material" : {
+    "draws.lane.board" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Material"
+            "value" : "Seiten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Material"
+            "value" : "Pages"
           }
         }
       }
     },
-    "draws.layer.board.references" : {
+    "draws.lane.compare" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Referenzen"
+            "value" : "Stände"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "References"
+            "value" : "States"
+          }
+        }
+      }
+    },
+    "draws.lane.configurator" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinets"
+          }
+        }
+      }
+    },
+    "draws.lane.draw" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbole"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbols"
+          }
+        }
+      }
+    },
+    "draws.lane.files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        }
+      }
+    },
+    "draws.lane.plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinets"
+          }
+        }
+      }
+    },
+    "draws.lane.render" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufträge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jobs"
+          }
+        }
+      }
+    },
+    "draws.layer.compare.findings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Findings"
+          }
+        }
+      }
+    },
+    "draws.layer.compare.newer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuerer Stand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newer state"
+          }
+        }
+      }
+    },
+    "draws.layer.compare.older" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älterer Stand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older state"
           }
         }
       }
@@ -15065,6 +16745,22 @@
         }
       }
     },
+    "draws.layer.hidden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ausgeblendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hidden"
+          }
+        }
+      }
+    },
     "draws.layer.hide" : {
       "localizations" : {
         "de" : {
@@ -15077,6 +16773,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide: {1}"
+          }
+        }
+      }
+    },
+    "draws.layer.ink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe dieses Stands"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colour of this state"
+          }
+        }
+      }
+    },
+    "draws.layer.ink.reset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
           }
         }
       }
@@ -15161,38 +16889,6 @@
         }
       }
     },
-    "draws.layer.render.geometry" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geometrie"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geometry"
-          }
-        }
-      }
-    },
-    "draws.layer.render.slots" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Material-Slots"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Material slots"
-          }
-        }
-      }
-    },
     "draws.layer.show" : {
       "localizations" : {
         "de" : {
@@ -15205,6 +16901,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show: {1}"
+          }
+        }
+      }
+    },
+    "draws.layer.shown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sichtbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shown"
           }
         }
       }
@@ -15342,7 +17054,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default"
+            "value" : "Standard"
           }
         },
         "en" : {
@@ -15566,7 +17278,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "  Segment {1}: {2} mm, {3}"
+            "value" : "  Schrank {1}: {2} mm, {3}"
           }
         },
         "en" : {
@@ -15649,13 +17361,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "- {1}: %lld Segment, {2} mm"
+                  "value" : "- {1}: %lld Schrank, {2} mm"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "- {1}: %lld Segmente, {2} mm"
+                  "value" : "- {1}: %lld Schränke, {2} mm"
                 }
               }
             }
@@ -15686,13 +17398,45 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zonen:"
+            "value" : "Zeilen:"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zones:"
+          }
+        }
+      }
+    },
+    "draws.material.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Material …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New material …"
+          }
+        }
+      }
+    },
+    "draws.material.add.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
           }
         }
       }
@@ -15777,6 +17521,38 @@
         }
       }
     },
+    "draws.menu.fit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit"
+          }
+        }
+      }
+    },
+    "draws.menu.front" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach vorn"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring to front"
+          }
+        }
+      }
+    },
     "draws.menu.hinge" : {
       "localizations" : {
         "de" : {
@@ -15825,6 +17601,70 @@
         }
       }
     },
+    "draws.menu.label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschriftung …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label …"
+          }
+        }
+      }
+    },
+    "draws.menu.length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length …"
+          }
+        }
+      }
+    },
+    "draws.menu.material" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Material für …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use as material for …"
+          }
+        }
+      }
+    },
+    "draws.menu.placeholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platzhalter einsetzen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert placeholder …"
+          }
+        }
+      }
+    },
     "draws.menu.remove" : {
       "localizations" : {
         "de" : {
@@ -15857,6 +17697,70 @@
         }
       }
     },
+    "draws.menu.roomHeight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Raumhöhe für den Konfigurator"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use as room height in the configurator"
+          }
+        }
+      }
+    },
+    "draws.menu.roomWidth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Raumbreite für den Konfigurator"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use as room width in the configurator"
+          }
+        }
+      }
+    },
+    "draws.menu.text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text …"
+          }
+        }
+      }
+    },
+    "draws.menu.turn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um 90° drehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn 90°"
+          }
+        }
+      }
+    },
     "draws.menu.width" : {
       "localizations" : {
         "de" : {
@@ -15869,6 +17773,822 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change width"
+          }
+        }
+      }
+    },
+    "draws.menu.zoomIn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergrößern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom In"
+          }
+        }
+      }
+    },
+    "draws.menu.zoomOut" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verkleinern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom Out"
+          }
+        }
+      }
+    },
+    "draws.overlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übereinanderlegen · zwei Zeichnungen wie durchgepaust vergleichen, auch per Ablegen von zwei Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlay · compare two drawings as if traced, also by dropping two files"
+          }
+        }
+      }
+    },
+    "draws.overlay.against" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Against"
+          }
+        }
+      }
+    },
+    "draws.overlay.align" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausrichtung zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset alignment"
+          }
+        }
+      }
+    },
+    "draws.overlay.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All {1}"
+          }
+        }
+      }
+    },
+    "draws.overlay.as.against" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Gegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As against"
+          }
+        }
+      }
+    },
+    "draws.overlay.as.base" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As base"
+          }
+        }
+      }
+    },
+    "draws.overlay.base" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        }
+      }
+    },
+    "draws.overlay.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Zeichnungen wählen: den älteren und den neueren Stand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose two drawings: the older and the newer state."
+          }
+        }
+      }
+    },
+    "draws.overlay.choose.finding" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundstelle wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a finding"
+          }
+        }
+      }
+    },
+    "draws.overlay.choose.short" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Pläne wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose two plans …"
+          }
+        }
+      }
+    },
+    "draws.overlay.close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übereinanderlegen beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End overlay"
+          }
+        }
+      }
+    },
+    "draws.overlay.comparing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleicht …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparing …"
+          }
+        }
+      }
+    },
+    "draws.overlay.current" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nr. {1} · {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No. {1} · {2}"
+          }
+        }
+      }
+    },
+    "draws.overlay.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Pläne übereinanderlegen: PDFs oder Bilder hierher ziehen oder wählen. Zwei Fassungen nebeneinander: rechts die zweite Fassung wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lay two plans on each other: drop PDFs or images here or choose them. Two variants side by side: choose the second variant on the right."
+          }
+        }
+      }
+    },
+    "draws.overlay.filter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "draws.overlay.findings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Findings"
+          }
+        }
+      }
+    },
+    "draws.overlay.group" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "G{1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "G{1}"
+          }
+        }
+      }
+    },
+    "draws.overlay.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand und rastet dort ein, wo der Vergleich ihn hingelegt hat; Pfeiltasten um einen Punkt, mit ⇧ um zehn. Passpunkte (P): denselben Punkt erst im orangen, dann im petrolfarbenen Stand klicken; ein zweites Paar stellt Maßstab und Drehung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where both states agree, it prints dark. Dragging moves the newer state and snaps where the comparison laid it; arrow keys by one point, with ⇧ by ten. Fit points (P): click the same point first in the orange, then in the petrol state; a second pair sets scale and turn."
+          }
+        }
+      }
+    },
+    "draws.overlay.laid" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maßstab × {1} · Drehung {2}°"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scale × {1} · turn {2}°"
+          }
+        }
+      }
+    },
+    "draws.overlay.list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Fundstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All findings"
+          }
+        }
+      }
+    },
+    "draws.overlay.look.curtain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curtain"
+          }
+        }
+      }
+    },
+    "draws.overlay.look.tracing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchpausen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracing"
+          }
+        }
+      }
+    },
+    "draws.overlay.more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht und Ausrichtung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View and alignment"
+          }
+        }
+      }
+    },
+    "draws.overlay.next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Fundstelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next finding"
+          }
+        }
+      }
+    },
+    "draws.overlay.other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Zeichnungen wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose other drawings …"
+          }
+        }
+      }
+    },
+    "draws.overlay.pages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenpaare"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page pairs"
+          }
+        }
+      }
+    },
+    "draws.overlay.pair" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite {1} ↔ {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page {1} ↔ {2}"
+          }
+        }
+      }
+    },
+    "draws.overlay.pick" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passpunkte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit points"
+          }
+        }
+      }
+    },
+    "draws.overlay.pick.help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passpunkte · denselben Punkt in beiden Ständen klicken, ein zweites Paar stellt Maßstab und Drehung (P)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit points · click the same point in both states, a second pair sets scale and turn (P)"
+          }
+        }
+      }
+    },
+    "draws.overlay.pick.newer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denselben Punkt im petrolfarbenen Stand klicken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the same point in the petrol state."
+          }
+        }
+      }
+    },
+    "draws.overlay.pick.older" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Punkt im orangen Stand klicken, etwa eine Wandecke. ⎋ beendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a point in the orange state, a wall corner for example. ⎋ ends."
+          }
+        }
+      }
+    },
+    "draws.overlay.pick.second" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Maßstab und Drehung einen zweiten Punkt weit weg im orangen Stand klicken, oder ⎋."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For scale and turn click a second point far away in the orange state, or ⎋."
+          }
+        }
+      }
+    },
+    "draws.overlay.place" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}/{2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}/{2}"
+          }
+        }
+      }
+    },
+    "draws.overlay.plans" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pläne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans"
+          }
+        }
+      }
+    },
+    "draws.overlay.previous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige Fundstelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous finding"
+          }
+        }
+      }
+    },
+    "draws.overlay.states" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im selben Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the same folder"
+          }
+        }
+      }
+    },
+    "draws.overlay.states.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sind zwei Pläne aufgelegt, stehen hier alle Zeichnungen aus ihrem Ordner. Ein Klick legt eine als neueren Stand auf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once two plans are laid on, all drawings from their folder stand here. A click lays one on as the newer state."
+          }
+        }
+      }
+    },
+    "draws.overlay.swap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älter und neuer tauschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap older and newer"
+          }
+        }
+      }
+    },
+    "draws.overlay.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übereinander"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlay"
+          }
+        }
+      }
+    },
+    "draws.overlay.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeichnungen lassen sich nicht lesen. PDF oder Bild wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The drawings cannot be read. Choose a PDF or an image."
+          }
+        }
+      }
+    },
+    "draws.own.cabinet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigener Korpus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own cabinet"
+          }
+        }
+      }
+    },
+    "draws.own.keep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Korpus sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep as cabinet"
+          }
+        }
+      }
+    },
+    "draws.own.keep.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        }
+      }
+    },
+    "draws.own.kept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept"
+          }
+        }
+      }
+    },
+    "draws.own.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "draws.own.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "draws.own.rename" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbenennen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename …"
+          }
+        }
+      }
+    },
+    "draws.own.rename.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbenennen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "draws.own.replace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durch gewählten Schrank ersetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with chosen cabinet"
           }
         }
       }
@@ -16193,6 +18913,38 @@
         }
       }
     },
+    "draws.pen.points" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} pt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} pt"
+          }
+        }
+      }
+    },
+    "draws.pen.width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stroke"
+          }
+        }
+      }
+    },
     "draws.plan.accessories" : {
       "localizations" : {
         "de" : {
@@ -16366,7 +19118,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Zone lässt sich nicht zeichnen: {1}"
+            "value" : "Diese Zeile lässt sich nicht zeichnen: {1}"
           }
         },
         "en" : {
@@ -16457,6 +19209,22 @@
         }
       }
     },
+    "draws.plan.noRole.fix" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnerschema öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open folder scheme"
+          }
+        }
+      }
+    },
     "draws.plan.noSheet" : {
       "localizations" : {
         "de" : {
@@ -16478,7 +19246,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch keine Zone mit Korpussen"
+            "value" : "Noch keine Zeile mit Korpussen"
           }
         },
         "en" : {
@@ -16517,6 +19285,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Master page"
+          }
+        }
+      }
+    },
+    "draws.plan.zoom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht · {1} % der Druckgröße · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View · {1} % of print size · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
+          }
+        }
+      }
+    },
+    "draws.preview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckvorschau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print preview"
+          }
+        }
+      }
+    },
+    "draws.price" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzpreis netto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated net price"
+          }
+        }
+      }
+    },
+    "draws.price.guess" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geschätzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimated"
+          }
+        }
+      }
+    },
+    "draws.price.value" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} €"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "€{1}"
+          }
+        }
+      }
+    },
+    "draws.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        }
+      }
+    },
+    "draws.project.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Projekt hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to project"
           }
         }
       }
@@ -16777,6 +19657,22 @@
         }
       }
     },
+    "draws.room.over" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm zu breit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm too wide"
+          }
+        }
+      }
+    },
     "draws.room.photo" : {
       "localizations" : {
         "de" : {
@@ -16789,6 +19685,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Customer photo"
+          }
+        }
+      }
+    },
+    "draws.room.rest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest {1} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm left"
           }
         }
       }
@@ -16809,12 +19721,60 @@
         }
       }
     },
+    "draws.sections" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blöcke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks"
+          }
+        }
+      }
+    },
+    "draws.sections.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all"
+          }
+        }
+      }
+    },
+    "draws.sections.help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blöcke der rechten Bahn zeigen oder ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or hide blocks of the right lane"
+          }
+        }
+      }
+    },
     "draws.segment.label" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segment {1}: {2} mm, {3}"
+            "value" : "Schrank {1}: {2} mm, {3}"
           }
         },
         "en" : {
@@ -16825,34 +19785,482 @@
         }
       }
     },
-    "draws.segments" : {
+    "draws.sketch.angle" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segmente"
+            "value" : "{1}°"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segments"
+            "value" : "{1}°"
           }
         }
       }
     },
-    "draws.segments.prompt" : {
+    "draws.sketch.calibrate" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "600t 600sp 600gs 800 3s"
+            "value" : "Echte Länge dieser Strecke"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "600t 600sp 600gs 800 3s"
+            "value" : "Real length of this line"
+          }
+        }
+      }
+    },
+    "draws.sketch.certainty.adopted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "übernommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adopted"
+          }
+        }
+      }
+    },
+    "draws.sketch.certainty.estimated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geschätzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimated"
+          }
+        }
+      }
+    },
+    "draws.sketch.certainty.measured" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gemessen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "measured"
+          }
+        }
+      }
+    },
+    "draws.sketch.dimension" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimension"
+          }
+        }
+      }
+    },
+    "draws.sketch.direction" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direction"
+          }
+        }
+      }
+    },
+    "draws.sketch.fit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht · Maßstab ≈ 1:{1} · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, Drehen mit zwei Fingern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View · scale ≈ 1:{1} · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll, turn with two fingers"
+          }
+        }
+      }
+    },
+    "draws.sketch.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klick setzt den Anfang, jeder weitere Klick eine Linie; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click sets the start, each further click a line; type a length and Return places it exactly. Esc ends the run. V select, L line, M dimension, K scale."
+          }
+        }
+      }
+    },
+    "draws.sketch.length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm"
+          }
+        }
+      }
+    },
+    "draws.sketch.mark.amount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count"
+          }
+        }
+      }
+    },
+    "draws.sketch.mark.count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}×"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}×"
+          }
+        }
+      }
+    },
+    "draws.sketch.mark.height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} m"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} m"
+          }
+        }
+      }
+    },
+    "draws.sketch.mark.label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschriftung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        }
+      }
+    },
+    "draws.sketch.mark.mounting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe ab OKFF (mm)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height above floor (mm)"
+          }
+        }
+      }
+    },
+    "draws.sketch.number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}"
+          }
+        }
+      }
+    },
+    "draws.sketch.off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "off"
+          }
+        }
+      }
+    },
+    "draws.sketch.origin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkunft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Origin"
+          }
+        }
+      }
+    },
+    "draws.sketch.pin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "draws.sketch.snap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snap"
+          }
+        }
+      }
+    },
+    "draws.sketch.snap.angle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winkel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angle"
+          }
+        }
+      }
+    },
+    "draws.sketch.snap.ends" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpunkte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpoints"
+          }
+        }
+      }
+    },
+    "draws.sketch.snap.length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underlay"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose underlay …"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove underlay"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show underlay"
+          }
+        }
+      }
+    },
+    "draws.sketch.underlay.uncalibrated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage nicht kalibriert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underlay not calibrated"
+          }
+        }
+      }
+    },
+    "draws.sketch.wall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line"
+          }
+        }
+      }
+    },
+    "draws.sketch.zoom.fit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit"
           }
         }
       }
@@ -17457,6 +20865,38 @@
         }
       }
     },
+    "draws.symbols.search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbole suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search symbols"
+          }
+        }
+      }
+    },
+    "draws.symbols.search.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name oder Gruppe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name or group"
+          }
+        }
+      }
+    },
     "draws.tone.apricot" : {
       "localizations" : {
         "de" : {
@@ -17601,6 +21041,38 @@
         }
       }
     },
+    "draws.tool.calibrate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maßstab setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set scale"
+          }
+        }
+      }
+    },
+    "draws.tool.eraser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radierer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eraser"
+          }
+        }
+      }
+    },
     "draws.tool.line" : {
       "localizations" : {
         "de" : {
@@ -17629,6 +21101,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dimension"
+          }
+        }
+      }
+    },
+    "draws.tool.pen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stift"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pen"
           }
         }
       }
@@ -17670,13 +21158,29 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text"
+            "value" : "Notiz"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text"
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "draws.tools" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkzeuge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
           }
         }
       }
@@ -17809,22 +21313,6 @@
         }
       }
     },
-    "draws.value.empty" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "leer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "empty"
-          }
-        }
-      }
-    },
     "draws.value.mm" : {
       "localizations" : {
         "de" : {
@@ -17865,13 +21353,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Segment · {1} mm"
+                  "value" : "%lld Schrank · {1} mm"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Segmente · {1} mm"
+                  "value" : "%lld Schränke · {1} mm"
                 }
               }
             }
@@ -17929,6 +21417,46 @@
         }
       }
     },
+    "draws.variant.rows" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeile"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeilen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "draws.variants" : {
       "localizations" : {
         "de" : {
@@ -17941,6 +21469,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variants"
+          }
+        }
+      }
+    },
+    "draws.view" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "draws.view.look" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darstellung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look"
+          }
+        }
+      }
+    },
+    "draws.view.size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "draws.view.straighten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehung zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset turn"
+          }
+        }
+      }
+    },
+    "draws.view.turn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht um 90° drehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn view by 90°"
           }
         }
       }
@@ -17966,7 +21574,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone"
+            "value" : "Zeile"
           }
         },
         "en" : {
@@ -17982,7 +21590,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone ergänzen"
+            "value" : "Zeile ergänzen"
           }
         },
         "en" : {
@@ -17998,7 +21606,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone {1}"
+            "value" : "Zeile {1}"
           }
         },
         "en" : {
@@ -18014,13 +21622,45 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone entfernen"
+            "value" : "Zeile entfernen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove zone"
+          }
+        }
+      }
+    },
+    "draws.zoom.ratio" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 1:{1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 1:{1}"
+          }
+        }
+      }
+    },
+    "draws.zoom.share" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} %"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} %"
           }
         }
       }
@@ -24381,22 +28021,6 @@
         }
       }
     },
-    "mail.projectFiles.more" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} weitere im Projektordner"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} more in project folder"
-          }
-        }
-      }
-    },
     "mail.projectFiles.noRoot" : {
       "localizations" : {
         "de" : {
@@ -26574,6 +30198,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reading …"
+          }
+        }
+      }
+    },
+    "projects.detail.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Projekt links wählen, dann öffnet es sich hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a project on the left and it opens here."
           }
         }
       }
@@ -30981,6 +34621,22 @@
         }
       }
     },
+    "settings.detail.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Eintrag in der Mitte wählen, dann öffnet er sich hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an entry in the middle and it opens here."
+          }
+        }
+      }
+    },
     "settings.disconnect.ask" : {
       "localizations" : {
         "de" : {
@@ -31098,6 +34754,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off: Draws works without a project. On: search a project in Draws or choose its folder."
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner wählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose folder …"
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} files"
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Ordner gewählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folder chosen yet"
+          }
+        }
+      }
+    },
+    "settings.drawsTemplates.note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws liest Blätter, Planlayouts, Moodboard-Vorlagen und Planzeichen aus diesem Ordner. Die Dateien bleiben, wo sie sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws reads sheets, plan layouts, moodboard templates and plan symbols from this folder. The files stay where they are."
           }
         }
       }
@@ -34136,6 +37872,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What the datasets exchange with their sources"
+          }
+        }
+      }
+    },
+    "settings.section.drawsTemplates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws-Vorlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws templates"
+          }
+        }
+      }
+    },
+    "settings.section.drawsTemplates.detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmenvorlagen für Aufmaß, Pläne und Moodboards"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Company templates for surveys, plans and moodboards"
           }
         }
       }
@@ -37409,22 +41177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Middle {1} €"
-          }
-        }
-      }
-    },
-    "shell.assistantCard.estimateRange" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} – {2} € netto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{1} – {2} € net"
           }
         }
       }
@@ -43517,6 +47269,46 @@
         }
       }
     },
+    "stash.folder.filledIn" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Im Ordner fehlte %lld Datum oder Kennung; ergänzt mit heute oder einer neuen Kennung."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Im Ordner fehlten %lld Daten oder Kennungen; ergänzt mit heute oder neuen Kennungen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld date or key was missing in the folder; filled in with today or a new key."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dates or keys were missing in the folder; filled in with today or new keys."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "stash.folder.pulled" : {
       "localizations" : {
         "de" : {
@@ -44537,6 +48329,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "#{1} {2}"
+          }
+        }
+      }
+    },
+    "stash.item.lane" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Article"
           }
         }
       }
@@ -46553,22 +50361,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assembly electrics"
-          }
-        }
-      }
-    },
-    "stash.part.has" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hat {1}"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "has {1}"
           }
         }
       }
@@ -50589,18 +54381,18 @@
         }
       }
     },
-    "stash.stock.minimumStep" : {
+    "stash.stock.minimumLabel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindest {1}"
+            "value" : "Mindest"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minimum {1}"
+            "value" : "Minimum"
           }
         }
       }
@@ -50717,18 +54509,18 @@
         }
       }
     },
-    "stash.stock.targetStep" : {
+    "stash.stock.targetLabel" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soll {1}"
+            "value" : "Soll"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Target {1}"
+            "value" : "Target"
           }
         }
       }

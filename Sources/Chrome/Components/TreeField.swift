@@ -32,7 +32,7 @@ public struct TreeField<Field: View, Trailing: View>: View {
                 .opacity(shown ? 1 : 0)
                 .allowsHitTesting(shown)
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+        .padding(.horizontal, Raster.rowInset)
         .frame(height: Raster.row)
         .onHover { hovering = $0 }
         .animation(appearance.ease(Tokens.Duration.hover), value: shown)

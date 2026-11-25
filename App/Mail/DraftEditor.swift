@@ -17,6 +17,8 @@ struct DraftEditor: View {
     @State private var rich = RichTextController()
     @State private var dropOver = false
     @State private var reveal = 0
+    /// The card's visible height: the letter fills at least this much, so its sheet reaches the foot.
+    @State private var visible: CGFloat = 0
     private static let attachmentStrip = "draft.attachments"
 
     private var inbox: InboxState { session.inbox }
@@ -29,7 +31,9 @@ struct DraftEditor: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     fields
+                        .frame(minHeight: visible, alignment: .top)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visible = $0 }
                 .scrollIndicators(.automatic)
                 .onChange(of: reveal) { proxy.scrollTo(Self.attachmentStrip, anchor: .bottom) }
             }
@@ -97,11 +101,8 @@ struct DraftEditor: View {
     private var subjectRow: some View {
         let binding = Binding(get: { card.draft.subject }, set: { value in inbox.edit(card.id) { $0.subject = value } })
         return FieldRow(label: appearance.text("mail.compose.subject"), labelWidth: Tokens.Size.shortLabelWidth) {
-            TextField(text: binding, prompt: appearance.text("mail.compose.subject")) { appearance.text("mail.compose.subject") }
-                .textFieldStyle(.plain)
-                .designText(\.ink, Tokens.TextStyle.bodyEmphasis)
+            EntryField(text: binding, prompt: appearance.text("mail.compose.subject"), labelKey: "mail.compose.subject", style: Tokens.TextStyle.bodyEmphasis)
                 .padding(.leading, CGFloat(Tokens.Spacing.step4))
-                .autocorrectionDisabled()
         }
     }
 
@@ -109,14 +110,14 @@ struct DraftEditor: View {
         BodyEditor(text: card.draft.body, html: card.draft.bodyHTML, signature: card.draft.signed, rich: rich) { text, html in
             inbox.setBody(card.id, text: text, html: html)
         }
-            .frame(minHeight: CGFloat(Tokens.Size.composeTextMinHeight))
+            .frame(minHeight: CGFloat(Tokens.Size.composeTextMinHeight), maxHeight: .infinity)
             .padding(.top, CGFloat(Tokens.Spacing.step16))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.rowInset)
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
-            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Size.composeSheetMinHeight), alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(\.sheet)))
+            .frame(maxWidth: .infinity, minHeight: CGFloat(Tokens.Size.composeSheetMinHeight), maxHeight: .infinity, alignment: .topLeading)
+            .plate(\.sheet)
             .environment(\.colorScheme, .light)
-            .padding(CGFloat(Tokens.Spacing.step8))
+            .padding(Raster.listInset)
     }
 
     private var attachments: some View {
@@ -128,7 +129,7 @@ struct DraftEditor: View {
                                    onRemove: { inbox.removeAttachment(card.id, at: index) }, glyph: { Glyph.small(.doc) })
                 }
             }
-            .padding(.horizontal, CGFloat(Tokens.Size.edge))
+            .padding(.horizontal, Raster.listInset)
             .padding(.bottom, CGFloat(Tokens.Spacing.step8))
         }
         .scrollIndicators(.hidden)
@@ -169,7 +170,6 @@ struct FromButton: View {
                 Glyph.small(.chevron).foregroundStyle(appearance.color(\.inkTertiary))
             }
         }
-        .padding(.leading, -CGFloat(Tokens.Spacing.step8))
         .background(AnchorMarker(box: anchor))
     }
 
@@ -216,13 +216,7 @@ private struct PlanNotice: View {
     var body: some View {
         Notice(kind: .warning, title: appearance.text("mail.later.folder"), text: nil, placement: .lane, glyph: { Glyph(.clock) }, actions: {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
-                DatePicker(selection: $date, in: inbox.now..., displayedComponents: [.date, .hourAndMinute]) {
-                    appearance.text("mail.later.dateTime")
-                }
-                .labelsHidden()
-                .datePickerStyle(.field)
-                .environment(\.locale, appearance.locale)
-                .help(appearance.text("mail.later.dateTime"))
+                DateField(date: $date, from: inbox.now, label: appearance.text("mail.later.dateTime"))
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
                     TextButton(label: appearance.text("mail.later.plan"), kind: .accent, disabled: date <= inbox.now) {
                         Task { await inbox.plan(card, at: date) }
@@ -256,7 +250,7 @@ struct FormatRow: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+            .padding(.horizontal, Raster.listInset)
             .frame(height: CGFloat(Tokens.Size.formRowHeight))
             .overlay(alignment: .top) { Hairline() }
         }

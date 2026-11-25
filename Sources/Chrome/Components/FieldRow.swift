@@ -9,18 +9,20 @@ public enum TextFit: Sendable {
 
 public struct FieldRow<Trailing: View>: View {
     @Environment(\.appearance) private var appearance
-    let label: Text
+    private(set) var label: Text?
     let sub: Text?
     let line: Bool
     let labelWidth: Double?
     let labelGap: Double
     let labelFit: TextFit
     let subFit: TextFit
+    /// The row lies in the lane's bottom corner: its trailing control sits concentric with the corner.
+    let corner: Bool
     let trailing: Trailing
     @State private var width: CGFloat?
 
     public init(label: Text, sub: Text? = nil, line: Bool = true, labelWidth: Double? = nil, labelGap: Double = Tokens.Spacing.step8,
-                labelFit: TextFit = .wrap, subFit: TextFit = .wrap, @ViewBuilder trailing: () -> Trailing) {
+                labelFit: TextFit = .wrap, subFit: TextFit = .wrap, corner: Bool = false, @ViewBuilder trailing: () -> Trailing) {
         self.label = label
         self.sub = sub
         self.line = line
@@ -28,7 +30,14 @@ public struct FieldRow<Trailing: View>: View {
         self.labelGap = labelGap
         self.labelFit = labelFit
         self.subFit = subFit
+        self.corner = corner
         self.trailing = trailing()
+    }
+
+    /// A row without a label: its controls stand where values stand, as in a form's closing row.
+    public init(sub: Text? = nil, line: Bool = true, @ViewBuilder trailing: () -> Trailing) {
+        self.init(label: Text(verbatim: ""), sub: sub, line: line, trailing: trailing)
+        self.label = nil
     }
 
     private var room: CGFloat? {
@@ -39,19 +48,21 @@ public struct FieldRow<Trailing: View>: View {
         Group {
             if let labelWidth {
                 HStack(spacing: CGFloat(labelGap)) {
-                    label.designText(\.inkTertiary, Tokens.TextStyle.caption).frame(width: CGFloat(labelWidth), alignment: .leading)
+                    (label ?? Text(verbatim: "")).hyphenating.designText(\.inkTertiary, Tokens.TextStyle.caption).frame(width: CGFloat(labelWidth), alignment: .leading)
                     trailing
                 }
             } else {
                 FieldRowLayout(gap: CGFloat(Tokens.Spacing.step12), rise: CGFloat(Tokens.Spacing.step4), minimum: CGFloat(Tokens.Size.fieldLabelMinWidth)) {
                     VStack(alignment: .leading, spacing: 0) {
-                        label
-                            .lineLimit(labelFit == .wrap ? 2 : 1)
-                            .truncationMode(labelFit == .middle ? .middle : .tail)
-                            .fixedSize(horizontal: labelFit == .whole, vertical: true)
-                            .help(label)
-                            .typeStyle(Tokens.TextStyle.body)
-                            .foregroundStyle(appearance.color(\.ink))
+                        if let label {
+                            label.hyphenating
+                                .lineLimit(labelFit == .wrap ? 2 : 1)
+                                .truncationMode(labelFit == .middle ? .middle : .tail)
+                                .fixedSize(horizontal: labelFit == .whole, vertical: true)
+                                .help(label)
+                                .typeStyle(Tokens.TextStyle.body)
+                                .foregroundStyle(appearance.color(\.ink))
+                        }
                         if let sub {
                             sub
                                 .lineLimit(subFit == .middle ? 2 : nil)
@@ -70,7 +81,8 @@ public struct FieldRow<Trailing: View>: View {
                 .padding(.vertical, Raster.contentTop)
             }
         }
-        .padding(.horizontal, Raster.markEdge)
+        .padding(.leading, Raster.markEdge)
+        .padding(.trailing, corner ? Raster.cornerInset : Raster.markEdge)
         .frame(minHeight: CGFloat(Tokens.Size.formRowHeight))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .overlay(alignment: .bottom) {
@@ -138,4 +150,9 @@ struct FieldRowLayout: Layout {
         subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing,
                           proposal: ProposedViewSize(width: plan.trailing, height: trailing.height))
     }
+}
+
+extension Text {
+    /// A leading soft hyphen lets the line breaker split long words at syllables instead of between any two letters.
+    var hyphenating: Text { Text("\u{00AD}\(self)") }
 }

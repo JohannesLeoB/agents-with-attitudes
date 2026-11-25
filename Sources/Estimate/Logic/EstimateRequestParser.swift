@@ -1,9 +1,31 @@
 import Foundation
 
+/// Reads a request's text into components and scope by the words of the pack.
 struct EstimateRequestParser: Sendable {
+    private let lexicon: MaterialLexicon
+    private let cost: CostModel
+    private let words: EstimatePack.Request
+
+    init(_ pack: EstimatePack) {
+        lexicon = MaterialLexicon(pack.lexicon)
+        cost = CostModel(pack.cost)
+        words = pack.request
+    }
+
+    private func mentions(_ text: String, _ list: [String]) -> Bool {
+        list.contains { text.contains($0) }
+    }
+
+    /// The words as one regex alternative, spaces matching any run of whitespace.
+    private func either(_ list: [String]) -> String {
+        list.map { NSRegularExpression.escapedPattern(for: $0).replacingOccurrences(of: " ", with: #"\s+"#) }.joined(separator: "|")
+    }
+
+    private static let number = #"([0-9]+(?:[,.][0-9]+)?)"#
+
     func parse(_ text: String) -> EstimateInput {
         let lower = text.lowercased()
-        let materials = MaterialLexicon.shared.materialCanonicals(in: lower)
+        let materials = lexicon.materialCanonicals(in: lower)
         var scope = parseScope(lower)
         var components: [EstimateComponent] = []
         let drawerCount = parseDrawerCount(lower)
@@ -12,27 +34,24 @@ struct EstimateRequestParser: Sendable {
             components.append(EstimateComponent(type: .baseCabinetRun, quantity: run, unit: .runningMetre, drawerCount: drawerCount, materials: materials, componentClass: .kitchenRun))
         } else if let width = parseBaseUnitWidth(lower) {
             components.append(EstimateComponent(type: .baseCabinetRun, quantity: 1, unit: .piece, widthM: width, drawerCount: drawerCount, materials: materials, componentClass: .baseUnit))
-        } else if lower.contains("zeile") || lower.contains("rückzeile") || lower.contains("rueckzeile") || lower.contains("unterschränke") || lower.contains("unterschraenke") {
-            components.append(EstimateComponent(type: .baseCabinetRun, quantity: 4.0, unit: .runningMetre, drawerCount: drawerCount, materials: materials, scopeNotes: [EstimateNote("estimate.note.runMissing")], sizeQuality: .estimated, componentClass: .kitchenRun))
+        } else if mentions(lower, words.runGuessWords) {
+            components.append(EstimateComponent(type: .baseCabinetRun, quantity: words.runGuessM, unit: .runningMetre, drawerCount: drawerCount, materials: materials, scopeNotes: [EstimateNote("estimate.note.runMissing")], sizeQuality: .estimated, componentClass: .kitchenRun))
         }
 
-        if lower.contains("gesamtküche") || lower.contains("gesamtkuche") || lower.contains("gesamtkueche") || lower.contains("einbauküche") || lower.contains("einbaukueche") {
+        if mentions(lower, words.aggregateWords) {
             components.append(EstimateComponent(type: .aggregateKitchen, quantity: 1, unit: .scope, materials: materials, componentClass: .aggregateKitchen))
         }
 
-        if lower.contains("insel") || lower.contains("küchenblock") || lower.contains("kuechenblock") {
-            let dimensions = parseDimension(after: "insel", in: lower) ?? parseDimension(after: "", in: lower)
+        if mentions(lower, words.islandWords) {
+            let marker = words.islandWords.first { lower.contains($0) } ?? ""
+            let dimensions = parseDimension(after: marker, in: lower) ?? parseDimension(after: "", in: lower)
             let quantity = dimensions?.width ?? 1
             let footprint = (dimensions?.width ?? 0) * (dimensions?.height ?? 0)
             components.append(EstimateComponent(type: .island, quantity: footprint > 0 ? footprint : quantity, unit: footprint > 0 ? .squareMetre : .runningMetre, widthM: dimensions?.width, heightM: dimensions?.height, depthM: dimensions?.depth, materials: materials, componentClass: .island))
         }
 
-        let standaloneTall = lower.contains("treppenschrank")
-            || lower.contains("geräteschrank") || lower.contains("geraeteschrank")
-            || lower.contains("schrankblock") || lower.contains("schrank block")
-            || lower.contains("einbauschrank")
-            || lower.contains("nischen-hochschrank") || lower.contains("nischenhochschrank")
-        let genericTall = lower.contains("hochschrank") || lower.contains("hochschr") || lower.contains("hochschränke")
+        let standaloneTall = mentions(lower, words.tallStandaloneWords)
+        let genericTall = mentions(lower, words.tallWords)
         let hasRun = components.contains { $0.componentClass == .kitchenRun }
         let hasIsland = components.contains { $0.componentClass == .island }
 
@@ -55,22 +74,22 @@ struct EstimateRequestParser: Sendable {
                 componentClass: .tallCabinetBlock))
         }
 
-        if lower.contains("hängeschrank") || lower.contains("haengeschrank") {
+        if mentions(lower, words.wallWords) {
             components.append(EstimateComponent(type: .wallCabinets, quantity: parseRun(lower) ?? 1, unit: .runningMetre, materials: materials))
         }
 
-        if lower.contains("arbeitsplatte") || lower.contains("waschtischplatte") || lower.contains("fensterbank") || lower.contains("ap ") || lower.contains("stein") || lower.contains("marmor") || lower.contains("granit") || lower.contains("dekton") || MaterialLexicon.shared.mentionsWorktopSurface(in: lower) {
+        if mentions(lower, words.worktopWords) || lexicon.mentionsWorktopSurface(in: lower) {
             if !scope.excludesWorktop && !scope.excludesStone {
                 let area = parseArea(lower) ?? 1
                 components.append(EstimateComponent(type: .stoneCountertop, quantity: area, unit: area == 1 ? .scope : .squareMetre, materials: materials, componentClass: .worktopSurface))
             }
         }
 
-        if lower.contains("lieferung") && !components.contains(where: { $0.type == .delivery }) {
+        if mentions(lower, words.deliveryWords) && !components.contains(where: { $0.type == .delivery }) {
             components.append(EstimateComponent(type: .delivery, quantity: 1, unit: .scope, materials: []))
         }
 
-        if lower.contains("montage") && !components.contains(where: { $0.type == .installation }) {
+        if mentions(lower, words.installationWords) && !components.contains(where: { $0.type == .installation }) {
             components.append(EstimateComponent(type: .installation, quantity: 1, unit: .scope, materials: []))
         }
 
@@ -83,15 +102,23 @@ struct EstimateRequestParser: Sendable {
         return EstimateInput(rawText: text, components: components, materials: materials, scope: scope)
     }
 
+    /// Whether the request reads as a whole kitchen rather than single pieces.
+    func isKitchen(_ text: String) -> Bool {
+        mentions(text.lowercased(), words.kitchenWords)
+    }
+
     private func normalizeImplausibleSize(_ component: EstimateComponent) -> EstimateComponent {
-        let cap: Double
+        let caps = words.sizeCaps
+        let found: Double?
         switch component.componentClass {
-        case .kitchenRun, .tallCabinetBlock: cap = 20
-        case .island: cap = component.unit == .squareMetre ? 12 : 8
-        case .worktopSurface: cap = 30
-        case .baseUnit where component.unit == .piece && component.widthM != nil: cap = 1.5
-        default: return component
+        case .kitchenRun: found = caps.run
+        case .tallCabinetBlock: found = caps.tall
+        case .island: found = component.unit == .squareMetre ? caps.islandArea : caps.island
+        case .worktopSurface: found = caps.worktop
+        case .baseUnit where component.unit == .piece && component.widthM != nil: found = caps.singleUnit
+        default: found = nil
         }
+        guard let cap = found else { return component }
         let measured = (component.componentClass == .baseUnit ? (component.widthM ?? 0) : component.quantity)
         guard measured > cap, measured > 0 else { return component }
         var capped = component
@@ -105,11 +132,11 @@ struct EstimateRequestParser: Sendable {
 
     private func parseScope(_ lower: String) -> ScopeFlags {
         var scope = ScopeFlags()
-        scope.includesDelivery = lower.contains("lieferung") && !lower.contains("ohne lieferung")
-        scope.includesInstallation = lower.contains("montage") && !lower.contains("ohne montage")
-        scope.excludesAppliances = lower.contains("ohne geräte") || lower.contains("ohne geraete") || lower.contains("geräte bauseits") || lower.contains("geraete bauseits") || lower.contains("ohne elektro") || lower.contains("ohne anschlüsse") || lower.contains("ohne anschluesse") || lower.contains("/geräte") || lower.contains("/geraete")
-        scope.excludesWorktop = lower.contains("ohne arbeitsplatte") || lower.contains("ohne ap") || lower.contains("ohne ap/")
-        scope.excludesStone = lower.contains("ohne stein") || lower.contains("ohne dekton")
+        scope.includesDelivery = mentions(lower, words.deliveryWords) && !mentions(lower, words.withoutDelivery)
+        scope.includesInstallation = mentions(lower, words.installationWords) && !mentions(lower, words.withoutInstallation)
+        scope.excludesAppliances = mentions(lower, words.withoutAppliances)
+        scope.excludesWorktop = mentions(lower, words.withoutWorktop)
+        scope.excludesStone = mentions(lower, words.withoutStone)
         if scope.excludesAppliances { scope.notes.append(EstimateNote("estimate.scope.appliancesExcluded")) }
         if scope.excludesWorktop { scope.notes.append(EstimateNote("estimate.scope.worktopExcluded")) }
         if scope.excludesStone { scope.notes.append(EstimateNote("estimate.scope.stoneExcluded")) }
@@ -119,38 +146,43 @@ struct EstimateRequestParser: Sendable {
     }
 
     private func parseRun(_ lower: String) -> Double? {
-        let patterns = [
-            #"([0-9]+(?:[,.][0-9]+)?)\s*(?:laufmeter|lfm)\b"#,
-            #"([0-9]+(?:[,.][0-9]+)?)\s*(?:laufende\s+meter|meter|m)\s+(?:küchenzeile|kuechenzeile|unterschränke|unterschraenke|us|unterbau|zeile|rückzeile|rueckzeile|wandzeile|spülenzeile|spuelenzeile|us-zeile)"#,
-            #"([0-9]+(?:[,.][0-9]+)?)\s*(?:laufende\s+meter|meter|m)\s+(?:\w+)?küche\b"#,
-        ]
+        var patterns: [String] = []
+        if !words.runUnits.isEmpty { patterns.append(Self.number + #"\s*(?:"# + either(words.runUnits) + #")\b"#) }
+        if !words.lengthUnits.isEmpty {
+            let length = Self.number + #"\s*(?:"# + either(words.lengthUnits) + ")"
+            if !words.runWords.isEmpty { patterns.append(length + #"\s+(?:"# + either(words.runWords) + ")") }
+            if !words.runSuffixes.isEmpty { patterns.append(length + #"\s+(?:\w+)?(?:"# + either(words.runSuffixes) + #")\b"#) }
+        }
         return firstDouble(patterns: patterns, in: lower)
     }
 
     private func parseBaseUnitWidth(_ lower: String) -> Double? {
-        let mentionsUS = lower.hasPrefix("us ") || lower.contains(" us ")
-        guard lower.contains("unterschrank") || lower.contains("unterschränk") || lower.contains("unterschraenk") || mentionsUS || lower.contains("unterbau") || lower.contains("korpus unten") else { return nil }
-        let patterns = [
-            #"([0-9]+(?:[,.][0-9]+)?)\s*cm\s+(?:[a-zäöüß-]+\s+){0,2}unterschrank"#,
-            #"([0-9]+(?:[,.][0-9]+)?)\s*cm"#,
-        ]
-        guard let centimeters = firstDouble(patterns: patterns, in: lower) else { return CostModel.cabinetWidthM }
+        let short = words.singleUnitShort
+        let mentionsShort = !short.isEmpty && (lower.hasPrefix(short + " ") || lower.contains(" " + short + " "))
+        guard mentions(lower, words.singleUnitWords) || mentionsShort else { return nil }
+        var patterns: [String] = []
+        if let noun = words.singleUnitWords.first {
+            patterns.append(Self.number + #"\s*cm\s+(?:[\p{L}-]+\s+){0,2}"# + either([noun]))
+        }
+        patterns.append(Self.number + #"\s*cm"#)
+        guard let centimeters = firstDouble(patterns: patterns, in: lower) else { return cost.cabinetWidthM }
         return centimeters / 100
     }
 
     private func parseArea(_ lower: String) -> Double? {
-        firstDouble(patterns: [#"([0-9]+(?:[,.][0-9]+)?)\s*(?:m2|m²|qm)\b"#], in: lower)
+        guard !words.areaUnits.isEmpty else { return nil }
+        return firstDouble(patterns: [Self.number + #"\s*(?:"# + either(words.areaUnits) + #")\b"#], in: lower)
     }
 
     private func parseDrawerCount(_ lower: String) -> Int {
-        let drawerWords = ["schubkästen", "schubkaesten", "schubladen", "legraboxen", "legrabox"]
+        let counts = either(words.numberWords.keys.sorted { $0.count > $1.count })
         var total = 0
         var counted = Set<String.Index>()
-        for word in drawerWords {
-            let pattern = #"([0-9]+|ein|eine|einen|zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwoelf|dreizehn|vierzehn|fünfzehn|fuenfzehn)\s+(?:[a-zäöüß-]+\s+){0,2}[a-zäöüß-]*\#(word)\b"#
+        for word in words.drawerWords {
+            let pattern = #"([0-9]+"# + (counts.isEmpty ? "" : "|" + counts) + #")\s+(?:[\p{L}-]+\s+){0,2}[\p{L}-]*"# + either([word]) + #"\b"#
             for match in matches(pattern: pattern, in: lower) where counted.insert(match.1.startIndex).inserted {
                 let token = String(match.1)
-                total += Int(token) ?? NumberParser.integerWord(token) ?? 0
+                total += Int(token) ?? words.numberWords[token] ?? 0
             }
         }
         return total

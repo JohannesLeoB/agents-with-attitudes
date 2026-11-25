@@ -1,4 +1,3 @@
-import Estimate
 
 public struct SearchCatalogTool: ToolPort {
     public static let toolName = "search_catalog"

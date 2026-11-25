@@ -49,7 +49,7 @@ public final class Item {
     public init(position: Int) {
         self.position = position
         container = ""
-        mainCategory = MainCategory.electrical.rawValue
+        mainCategory = ""
         subcategory = ""
         name = ""
         quantity = 1
@@ -87,7 +87,6 @@ extension Item {
 }
 
 extension Item {
-    public var category: MainCategory? { MainCategory(rawValue: mainCategory) }
 
     public var isQuantityConfirmed: Bool { quantityConfirmed.hasPrefix("Ja") }
 

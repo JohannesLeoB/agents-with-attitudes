@@ -14,7 +14,6 @@ public struct DetailGridItem: Identifiable {
 }
 
 public struct DetailGrid: View {
-    @Environment(\.appearance) private var appearance
     let items: [DetailGridItem]
 
     public init(items: [DetailGridItem]) {
@@ -40,7 +39,7 @@ public struct DetailGrid: View {
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             }
         }
-        .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
+        .padding(.horizontal, Raster.markEdge)
         .padding(.vertical, CGFloat(Tokens.Spacing.step8))
     }
 }

@@ -4,7 +4,6 @@ import Chrome
 import Core
 import Design
 import PDFKit
-import Project
 import QuickLookThumbnailing
 import Shell
 import SwiftUI
@@ -43,7 +42,7 @@ struct ConversationFileStrip: View {
                     }
                 }
             }
-            .padding(.leading, CGFloat(Tokens.Spacing.step8))
+            .padding(.leading, Raster.rowInset)
             .frame(height: Raster.row)
             ScrollViewReader { reader in
                 ScrollView(.horizontal) {
@@ -62,7 +61,7 @@ struct ConversationFileStrip: View {
                 }
             }
         }
-        .padding([.horizontal, .bottom], CGFloat(Tokens.Spacing.step8))
+        .padding([.horizontal, .bottom], Raster.listInset)
         .overlay(alignment: .top) { Hairline() }
     }
 }

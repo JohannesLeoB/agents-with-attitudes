@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 struct ServerSettings: Codable, Equatable, Sendable {
     var host: String

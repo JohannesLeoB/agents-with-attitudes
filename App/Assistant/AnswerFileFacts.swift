@@ -1,12 +1,9 @@
 import AppKit
-import Assistant
 import Chrome
 import Core
 import Design
 import PDFKit
-import Project
 import QuickLookThumbnailing
-import Shell
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -22,16 +19,27 @@ enum AnswerFileFacts {
         return type.conforms(to: .text) || type.conforms(to: .sourceCode) || type.conforms(to: .json)
     }
 
-    static func detail(_ url: URL, appearance: Appearance) -> String {
-        if isPDF(url), let pages = PDFDocument(url: url)?.pageCount {
-            return appearance.count("shell.answerFile.pdf", pages)
-        }
+    enum Measure: Sendable {
+        case pages(Int), image(String), lines(Int), size(String)
+    }
+
+    /// Reads the file away from the main thread: page count, size or line count.
+    static func measure(_ url: URL) async -> Measure {
+        if isPDF(url), let pages = PDFDocument(url: url)?.pageCount { return .pages(pages) }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Format.bytes) ?? ""
-        if type(url)?.conforms(to: .image) == true { return appearance.format("shell.answerFile.image", size) }
-        if isText(url), let lines = lines(url) {
-            return appearance.count("shell.answerFile.text", lines.count)
+        if type(url)?.conforms(to: .image) == true { return .image(size) }
+        if isText(url), let lines = await lines(url) { return .lines(lines.count) }
+        return .size(size)
+    }
+
+    @MainActor
+    static func detail(_ url: URL, appearance: Appearance) async -> String {
+        switch await measure(url) {
+        case .pages(let pages): appearance.count("shell.answerFile.pdf", pages)
+        case .image(let size): appearance.format("shell.answerFile.image", size)
+        case .lines(let count): appearance.count("shell.answerFile.text", count)
+        case .size(let size): size
         }
-        return size
     }
 
     static func tag(_ name: String) -> String {
@@ -44,7 +52,7 @@ enum AnswerFileFacts {
         return try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).nsImage
     }
 
-    static func lines(_ url: URL) -> [String]? {
+    static func lines(_ url: URL) async -> [String]? {
         if let text = try? String(contentsOf: url, encoding: .utf8) { return text.components(separatedBy: "\n") }
         guard type(url)?.conforms(to: .text) == true, let text = try? String(contentsOf: url, encoding: .windowsCP1252) else { return nil }
         return text.components(separatedBy: "\n")

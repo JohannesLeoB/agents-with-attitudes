@@ -1,6 +1,6 @@
 # Agents
 
-This repo builds alfa_os.(README.md) says where things are.
+This repo builds alfa_os. `README.md` says where things are.
 
 ## Roles
 
@@ -17,13 +17,13 @@ This repo builds alfa_os.(README.md) says where things are.
 - Verify by building, looking and the acceptance scenarios in `abnahmen/`, also before every push. For now no new unit tests; existing test targets keep compiling. Only the main session changes acceptance scenarios.
 - After three rounds without success, change the approach and bring in the owner.
 - No safeguards in reserve: no locks, caps, gates or copies the owner did not ask for.
-- Discipline lives in hooks and `utils/check.py`, not in text to read. A rule that can be built becomes a check or a build goal, not a line here.
-- When a goal's **Done when** holds, delete the goal from its spec.
+- Discipline lives in hooks and builds, not in text to read. A rule that can be built becomes a check or a `bauauftrag` issue, not a line here.
+- When an issue's **Done when** holds, close it.
 
 ## Working with the owner
 
 - What he types is raw material: derive the build instruction and build. Do not copy or quote his sentences in files.
-- What is not built now becomes a build goal in `specs/` or a `bauauftrag` issue. A goal needs his yes only when it sets a new direction.
+- What is not built now becomes a `bauauftrag` issue. A goal needs his yes only when it sets a new direction.
 - Put real decisions to him, gathered in batches; decide small things yourself.
 - If a wish does not fit technically, say so and name what does. Keep a capability until its replacement works.
 - Check before you assert, including agent summaries. Do not re-derive what was settled. Ask him where material lives.
@@ -48,7 +48,7 @@ This repo builds alfa_os.(README.md) says where things are.
 
 ## Names
 
-- `alfa_` names the app and its parts, `awa_` the actors; `alfa_can_` is a capability several areas use or a pack feeds. At most three words. A label counts once it is in(GLOSSARY.md).
-- Code is English, named by type and task, without prefix. GLOSSARY.md links owner words to code names.
+- `alfa_` names the app and its parts, `awa_` the actors; `alfa_can_` is a capability several areas use or a pack feeds. At most three words.
+- Code is English, named by type and task, without prefix.
 - Stored names stay; old names are translated on read.
 - Assistant tools are verb_object in snake_case; a tool that only presents a card to confirm starts with `propose_`. What the user reads is German.

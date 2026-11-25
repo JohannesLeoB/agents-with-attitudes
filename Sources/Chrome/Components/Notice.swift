@@ -1,5 +1,4 @@
 import Design
-import Shell
 import SwiftUI
 
 public enum NoticeKind {
@@ -12,6 +11,8 @@ public enum NoticePlacement {
     case free
     case lane
     case sheet
+    /// A notice among the blocks of a lane or card: on the list inset with a little air above and below.
+    case block
 }
 
 public struct Notice<Glyph: View, Actions: View>: View {
@@ -57,19 +58,19 @@ public struct Notice<Glyph: View, Actions: View>: View {
     }
 
     public var body: some View {
-        let symbol = CGFloat(Tokens.Size.symbolSize)
-        HStack(alignment: .top, spacing: CGFloat(Tokens.Spacing.step20)) {
+        let symbol = Raster.mark
+        HStack(alignment: .top, spacing: Raster.markGap) {
             glyph
                 .foregroundStyle(appearance.color(symbolTone))
                 .frame(width: symbol, height: symbol)
                 .ring(Circle(), appearance.color(onSheet ? \.sheetLineStrong : symbolTone))
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
                 title
-                    .typeStyle(Tokens.TextStyle.bodyEmphasis, line: Tokens.Size.textLine)
+                    .typeStyle(Tokens.TextStyle.bodyEmphasis, line: Double(Raster.line))
                     .foregroundStyle(appearance.color(titleTone))
                 if let text {
                     text
-                        .typeStyle(Tokens.TextStyle.body, line: Tokens.Size.textLine)
+                        .typeStyle(Tokens.TextStyle.body, line: Double(Raster.line))
                         .foregroundStyle(appearance.color(textTone))
                 }
                 HStack(spacing: CGFloat(Tokens.Spacing.step8)) { actions }
@@ -81,11 +82,12 @@ public struct Notice<Glyph: View, Actions: View>: View {
         }
         .padding(CGFloat(Tokens.Spacing.step8))
         .background(
-            RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.notice))
+            RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
                 .fill(appearance.color(ground))
         )
-        .padding(.horizontal, placement == .lane ? CGFloat(Tokens.Spacing.step8) : 0)
+        .padding(.horizontal, placement == .lane || placement == .block ? Raster.listInset : 0)
         .padding(.top, top)
+        .padding(.bottom, placement == .block ? CGFloat(Tokens.Spacing.step4) : 0)
     }
 
     private var top: CGFloat {
@@ -93,6 +95,22 @@ public struct Notice<Glyph: View, Actions: View>: View {
         case .free: 0
         case .lane: CGFloat(Tokens.Spacing.step8)
         case .sheet: CGFloat(Tokens.Spacing.step16)
+        case .block: CGFloat(Tokens.Spacing.step4)
         }
+    }
+}
+
+extension Notice where Glyph == Chrome.Glyph {
+    /// A notice with the glyph its kind calls for, placed among the blocks of a lane or card unless told otherwise.
+    public init(kind: NoticeKind, title: Text, text: Text? = nil, inverted: Bool = false, placement: NoticePlacement = .block,
+                @ViewBuilder actions: () -> Actions) {
+        self.init(kind: kind, title: title, text: text, inverted: inverted, placement: placement,
+                  glyph: { Chrome.Glyph(kind == .success ? .check : .alert) }, actions: actions)
+    }
+}
+
+extension Notice where Glyph == Chrome.Glyph, Actions == EmptyView {
+    public init(kind: NoticeKind, title: Text, text: Text? = nil, inverted: Bool = false, placement: NoticePlacement = .block) {
+        self.init(kind: kind, title: title, text: text, inverted: inverted, placement: placement) { EmptyView() }
     }
 }

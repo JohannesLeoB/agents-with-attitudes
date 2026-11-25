@@ -29,29 +29,29 @@ public struct SyncSheet: View {
     private var sourceName: String { link?.kindTitle(appearance) ?? appearance.string("stash.syncSheet.source") }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step16)) {
-            head
+        let title = appearance.format("stash.syncSheet.title", link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName)
+        DialogSheet(title: Text(verbatim: title),
+                    lead: Text(verbatim: Format.join([link?.title(appearance) ?? "", appearance.string("stash.syncSheet.lead")])),
+                    action: appearance.text("stash.syncSheet.apply"), enabled: !(plan?.isEmpty ?? true), size: .large, tall: true,
+                    onClose: close,
+                    onAction: { if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone, revive: revive)) { close() } }) {
             content
-            Spacer(minLength: 0)
-            footer
+                .typeStyle(Tokens.TextStyle.body)
+                .foregroundStyle(appearance.color(\.ink))
+        } status: {
+            if let failure {
+                Text(verbatim: failure).designText(\.signal, Tokens.TextStyle.caption).lineLimit(2)
+            } else {
+                Text(verbatim: standText).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
+            }
+        } extras: {
+            if shelf.canUndo(id) {
+                TextButton(label: appearance.text("stash.syncSheet.undo"), kind: .quiet) { shelf.undo(id) }
+            }
+            TextButton(label: appearance.text("stash.syncSheet.again"), kind: .neutral) { Task { await shelf.pull(id) } }
         }
-        .typeStyle(Tokens.TextStyle.body)
-        .foregroundStyle(appearance.color(\.ink))
-        .padding(CGFloat(Tokens.Spacing.step20))
-        .background(appearance.color(\.lane))
-        .frame(minWidth: CGFloat(Tokens.Size.dialogWidthLarge), minHeight: CGFloat(Tokens.Size.dialogHeightLarge))
         .onAppear { start() }
         .onDisappear { shelf.dismiss(id) }
-    }
-
-    private var head: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.step4) {
-            Text(verbatim: appearance.format("stash.syncSheet.title", link?.tableName.isEmpty == false ? link?.tableName ?? "" : sourceName))
-                .typeStyle(Tokens.TextStyle.title)
-            Text(verbatim: Format.join([link?.title(appearance) ?? "", appearance.string("stash.syncSheet.lead")]))
-                .typeStyle(Tokens.TextStyle.caption)
-                .foregroundStyle(appearance.color(\.inkTertiary))
-        }
     }
 
     @ViewBuilder
@@ -61,12 +61,13 @@ public struct SyncSheet: View {
                 Spinner()
                 Text(verbatim: status.hint(appearance) ?? "").foregroundStyle(appearance.color(\.inkSecondary))
             }
+            .padding(.horizontal, Raster.markEdge)
         } else if let plan, !plan.isEmpty {
             ScrollView { sections(plan) }
         } else if let hint = status?.hint(appearance) {
-            Text(verbatim: hint).foregroundStyle(appearance.color(\.inkSecondary))
+            BlockNote(text: Text(verbatim: hint))
         } else {
-            appearance.text("stash.syncSheet.current").foregroundStyle(appearance.color(\.inkSecondary))
+            BlockNote(text: appearance.text("stash.syncSheet.current"))
         }
     }
 
@@ -90,9 +91,8 @@ public struct SyncSheet: View {
             if !conflicts.isEmpty {
                 block("conflicts", count: conflicts.count, folds: false) {
                     ForEach(conflicts) { change in
-                        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
-                            line(position(change.position, change.name),
-                                 detail: appearance.format("stash.syncSheet.conflict", change.column, shown(change.local), sourceName, shown(change.incoming)))
+                        line(position(change.position, change.name),
+                             detail: appearance.format("stash.syncSheet.conflict", change.column, shown(change.local), sourceName, shown(change.incoming))) {
                             appearance.text("stash.syncSheet.keepLocal").designText(\.inkSecondary, Tokens.TextStyle.caption).fixedSize()
                             ToggleSwitch(isOn: kept(change.id), labelKey: "stash.syncSheet.keepLocal")
                         }
@@ -144,18 +144,23 @@ public struct SyncSheet: View {
     private func block<Choices: View, Rows: View>(_ id: String, count: Int, folds: Bool = true, @ViewBuilder choices: () -> Choices,
                                                   @ViewBuilder rows: () -> Rows) -> some View {
         let open = !folds || unfolded.contains(id)
-        let label = Text(verbatim: "\(title(id)) \u{00B7} \(Format.number(count))")
-            .typeStyle(Tokens.TextStyle.captionEmphasis).foregroundStyle(appearance.color(\.inkTertiary))
-        return VStack(alignment: .leading, spacing: Tokens.Spacing.step8) {
-            if folds {
-                Disclosure(open: open, help: appearance.string(open ? "stash.syncSheet.fold" : "stash.syncSheet.unfold")) { label } action: {
-                    if unfolded.contains(id) { unfolded.remove(id) } else { unfolded.insert(id) }
+        let label = Text(verbatim: title(id))
+        let detail = Text(verbatim: Format.number(count))
+        return VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if folds {
+                    FoldHead(text: label, detail: detail, open: open, help: appearance.string(open ? "stash.syncSheet.fold" : "stash.syncSheet.unfold")) {
+                        if unfolded.contains(id) { unfolded.remove(id) } else { unfolded.insert(id) }
+                    }
+                } else {
+                    SectionHead(text: label, detail: detail)
                 }
-            } else {
-                label
             }
+            .padding(.horizontal, Raster.listInset)
             choices()
-            if open { VStack(alignment: .leading, spacing: Tokens.Spacing.step4) { rows() } }
+            if open {
+                rows()
+            }
         }
     }
 
@@ -171,10 +176,11 @@ public struct SyncSheet: View {
     }
 
     private func line(_ title: String, detail: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.step12) {
-            Text(title).lineLimit(1).frame(minWidth: CGFloat(Tokens.Size.columnWide), alignment: .leading)
-            Text(detail).foregroundStyle(appearance.color(\.inkTertiary)).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-        }
+        line(title, detail: detail) { EmptyView() }
+    }
+
+    private func line<Trailing: View>(_ title: String, detail: String, @ViewBuilder trailing: () -> Trailing) -> some View {
+        FieldRow(label: Text(verbatim: title), sub: Text(verbatim: detail), trailing: trailing)
     }
 
     private func shown(_ value: String) -> String {
@@ -185,28 +191,6 @@ public struct SyncSheet: View {
         Binding(get: { keepLocal.contains(key) }, set: { on in
             if on { keepLocal.insert(key) } else { keepLocal.remove(key) }
         })
-    }
-
-    private var footer: some View {
-        HStack(spacing: CGFloat(Tokens.Spacing.step8)) {
-            if let failure {
-                Text(verbatim: failure).designText(\.signal, Tokens.TextStyle.caption).lineLimit(2)
-            } else {
-                Text(verbatim: standText).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            if shelf.canUndo(id) {
-                TextButton(label: appearance.text("stash.syncSheet.undo"), kind: .quiet) { shelf.undo(id) }
-            }
-            TextButton(label: appearance.text("stash.syncSheet.again"), kind: .neutral) { Task { await shelf.pull(id) } }
-            TextButton(label: appearance.text("common.cancel"), kind: .quiet) { close() }
-                .keyboardShortcut(.cancelAction)
-            TextButton(label: appearance.text("stash.syncSheet.apply"), kind: .accent) {
-                if shelf.apply(id, choices: SyncChoices(keepLocal: keepLocal, archiveGone: archiveGone, revive: revive)) { close() }
-            }
-            .keyboardShortcut(.defaultAction)
-            .disabled(plan?.isEmpty ?? true)
-        }
     }
 
     private var failure: String? {

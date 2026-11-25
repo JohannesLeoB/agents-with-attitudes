@@ -34,7 +34,8 @@ public struct LinkLine: View {
     }
 
     public var body: some View {
-        let row = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row))
+        let reach = CGFloat(Tokens.Spacing.step4)
+        let row = RoundedRectangle(cornerRadius: Raster.radius(at: Raster.markEdge - reach))
         HStack(spacing: Raster.markGap) {
             Mark(face, inverted: ink == .inverse)
             Text(verbatim: title)
@@ -51,7 +52,7 @@ public struct LinkLine: View {
             }
         }
         .frame(height: Raster.row)
-        .background(row.fill(lit.map { appearance.color($0) } ?? Color.clear).padding(.horizontal, -CGFloat(Tokens.Spacing.step4)))
+        .background(row.fill(lit.map { appearance.color($0) } ?? Color.clear).padding(.horizontal, -reach))
         .contentShape(Rectangle())
         .onHover { inside in
             hovering = inside

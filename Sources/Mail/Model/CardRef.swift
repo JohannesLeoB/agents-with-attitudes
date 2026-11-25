@@ -1,6 +1,4 @@
 import Foundation
-import Hub
-import Shell
 
 public enum CardRef: Hashable, Sendable {
     case message(String)

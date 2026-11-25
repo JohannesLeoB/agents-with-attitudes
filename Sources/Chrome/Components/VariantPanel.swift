@@ -2,7 +2,6 @@ import Design
 import SwiftUI
 
 public struct VariantPanel<Content: View>: View {
-    @Environment(\.appearance) private var appearance
     let title: Text
     let stage: Text
     let meta: Text
@@ -32,6 +31,6 @@ public struct VariantPanel<Content: View>: View {
         }
         .padding(CGFloat(Tokens.Spacing.step16))
         .frame(width: CGFloat(width), alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(\.sheet)))
+        .plate(\.sheet)
     }
 }

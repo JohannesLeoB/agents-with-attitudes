@@ -7,6 +7,8 @@ public enum LayerTone: Sendable, Hashable {
     case coral
     case apricot
     case rose
+    case older
+    case newer
 }
 
 public struct EditorLayer: Identifiable, Hashable, Sendable {
@@ -28,16 +30,35 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
     public static let legend = EditorLayer(.plan, "legend", .inkTertiary)
     public static let titleBlock = EditorLayer(.plan, "titleBlock", .inkTertiary)
     public static let differences = EditorLayer(.plan, "differences", .coral)
+    public static let compareOlder = EditorLayer(.compare, "older", .older)
+    public static let compareNewer = EditorLayer(.compare, "newer", .newer)
+    public static let compareFindings = EditorLayer(.compare, "findings", .ink)
+
+    public static let sketchWalls = EditorLayer(.draw, "existing", .inkTertiary)
+    public static let sketchTotals = EditorLayer(.draw, "total", .ink)
+    public static let sketchInstallation = EditorLayer(.draw, "water", .coral)
+    public static let sketchNew = EditorLayer(.draw, "new", .ink)
+    public static let sketchNotes = EditorLayer(.draw, "note", .apricot)
+
+    public static func sketchLayer(named name: String) -> EditorLayer {
+        layers(of: .draw).first { $0.id == EditorKind.draw.rawValue + "." + name } ?? sketchNotes
+    }
+
+    public static func sketchLayer(for kind: SketchKind) -> EditorLayer {
+        switch kind {
+        case .line: sketchWalls
+        case .measure: sketchTotals
+        }
+    }
 
     static func layers(of editor: EditorKind) -> [EditorLayer] {
         switch editor {
         case .draw:
-            [EditorLayer(editor, "total", .ink), EditorLayer(editor, "water", .coral), EditorLayer(editor, "existing", .inkTertiary),
-             EditorLayer(editor, "new", .ink), EditorLayer(editor, "note", .apricot)]
+            [sketchTotals, sketchInstallation, sketchWalls, sketchNew, sketchNotes]
         case .configurator: [base, top, plinth]
         case .plan: [view, dimensions, legend, titleBlock, differences]
-        case .board: [EditorLayer(editor, "material", .apricot), EditorLayer(editor, "references", .rose)]
-        case .render: [EditorLayer(editor, "geometry", .ink), EditorLayer(editor, "slots", .apricot)]
+        case .compare: [compareOlder, compareNewer, compareFindings]
+        case .board, .render, .files: []
         }
     }
 }

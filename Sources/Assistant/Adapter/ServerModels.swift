@@ -1,6 +1,5 @@
 import Core
 import Foundation
-import Hub
 import Observation
 
 public struct ClaudeModel: Equatable, Sendable, Identifiable {

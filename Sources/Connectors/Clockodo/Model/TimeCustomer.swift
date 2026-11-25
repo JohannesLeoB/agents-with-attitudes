@@ -1,4 +1,3 @@
-import Assistant
 import Foundation
 
 public struct TimeCustomer: Hashable, Sendable, Identifiable {

@@ -1,5 +1,672 @@
 [
  {
+  "build": 1106,
+  "date": "2026-11-25",
+  "items": [
+   {
+    "title": "Entwurf rollt beim Tippen mit",
+    "text": "Wer am Ende eines langen Briefes weiterschreibt, sieht die Einfügemarke: die Karte rollt mit.",
+    "where": "Mail › Entwurf"
+   },
+   {
+    "title": "Hinweis statt leerem Rahmen",
+    "text": "Ist rechts noch nichts geöffnet, steht dort ein kurzer Hinweis statt eines leeren Kartenrahmens.",
+    "where": "Einstellungen"
+   },
+   {
+    "title": "Lange Wörter an Silben getrennt",
+    "text": "Beschriftungen in schmalen Bahnen trennen lange Wörter mit Bindestrich an einer Silbe, etwa Artikelbezeich-nung, statt mitten im Wort umzubrechen.",
+    "where": "Formulare in allen Bereichen"
+   },
+   {
+    "title": "Kürzel ohne Maße",
+    "text": "Kürzel überspringen Maße und Einheiten: Eiche Leimholz 26 mm wird EL.",
+    "where": "Stash, Kontakte, Karten"
+   },
+   {
+    "title": "Stash-Import ergänzt ehrlich",
+    "text": "Beim Einlesen eines Ordners erfindet der Stash keine Werte mehr; fehlende Kennungen und Daten ergänzt er beständig und sagt, wie viele es waren.",
+    "where": "Stash › Ordner einlesen"
+   },
+   {
+    "title": "Fehler werden gemeldet",
+    "text": "Ein fehlgeschlagener Umzug alter Daten und ein Ladefehler aus iCloud werden gemeldet, statt still zu warten.",
+    "where": "Start, Projekte"
+   }
+  ]
+ },
+ {
+  "build": 1105,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Entwurf über die ganze Karte",
+    "text": "Der Text eines Entwurfs wächst mit, das Blatt reicht bis zum Fuß, und es rollt nur noch die Karte. Vorher war der Text in einem kleinen Feld eingesperrt.",
+    "where": "Mail › Entwurf"
+   },
+   {
+    "title": "Befehlsleiste in der Ecke",
+    "text": "Der erste Knopf oben in den rechten Karten sitzt jetzt konzentrisch in der Ecke, wie die Knöpfe rechts.",
+    "where": "Mail, Einstellungen, Projekte"
+   },
+   {
+    "title": "Druckvorschau mit PDFKit",
+    "text": "Die Druckvorschau zeigt das Blatt Seite für Seite, auf die Breite eingepasst.",
+    "where": "Draws › Ausgeben › Vorschau"
+   }
+  ]
+ },
+ {
+  "build": 1104,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Rundungen nach einem Gesetz",
+    "text": "Was in einer Rundung eingerückt sitzt, rundet um genau den Einzug weniger: Zeilen, Kacheln, Flächen und Hinweise passen jetzt zur Ecke der Bahn, Menüzeilen zum Menü. Karten runden unten mit der Bahn. Absender und Anbieter im Kartenkopf und der Orb im Gespräch sitzen konzentrisch in ihrer Ecke. Ein einzelner Trennstrich im Kopf ohne etwas davor ist weg.",
+    "where": "Überall"
+   }
+  ]
+ },
+ {
+  "build": 1103,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Größere Druckvorschau",
+    "text": "Die Druckvorschau füllt jetzt fast das ganze Fenster, das Blatt steht im richtigen Format darin.",
+    "where": "Draws › Ausgeben › Vorschau"
+   }
+  ]
+ },
+ {
+  "build": 1102,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Fläche auf der Kopflinie",
+    "text": "Die Zeichenfläche in der Mitte von Draws beginnt jetzt genau unter dem Kopf, auf derselben Linie wie die Inhalte der Seitenbahnen.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1101,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Ecken konzentrisch",
+    "text": "Bahnen runden etwas weiter, und alles, was in einer Ecke sitzt, hat denselben Mittelpunkt wie die Rundung: Neue Mail und der Stapel-Knopf unten in Mail, Plan unten in Draws, die Knöpfe links in der Fußleiste eines Entwurfs, Ausgeben rechts unten in Draws.",
+    "where": "Überall"
+   }
+  ]
+ },
+ {
+  "build": 1100,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Variante im Bahnkopf",
+    "text": "Rechts in Draws steht die Variante jetzt im Kopf der Bahn, mit Korpuszahl und Breite darunter; ein Klick wählt eine andere. Die Karte darunter mit eigenem Kopf ist weg, beim Scrollen scheint nichts mehr durch.",
+    "where": "Draws › rechte Bahn"
+   }
+  ]
+ },
+ {
+  "build": 1099,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Alle Nachrichten immer abgeglichen",
+    "text": "Bei Gmail gleicht alfa_os jetzt auch „Alle Nachrichten“ regelmäßig ab. Archivierte Mails sind vorgehalten und beim Tippen in der Suche zu finden.",
+    "where": "Mail › Google › Alle"
+   }
+  ]
+ },
+ {
+  "build": 1098,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Ältere Mails kommen sofort",
+    "text": "Wird der Zeitraum eines Kontos weiter, holt der nächste Abgleich die älteren Mails gleich nach, nicht erst mit der nächsten neuen Mail.",
+    "where": "Mail"
+   }
+  ]
+ },
+ {
+  "build": 1097,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Alle Mails vorgehalten",
+    "text": "Mailkonten ohne gewählten Zeitraum halten jetzt alle Mails vor statt der letzten 30 Tage. Die Suche beim Tippen findet damit auch ältere Mails. Einschränken kannst du es je Konto unter Zeitraum.",
+    "where": "Einstellungen › Mail › Konto › Zeitraum"
+   }
+  ]
+ },
+ {
+  "build": 1096,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Schätzer liest sein Fachwissen aus dem Pack",
+    "text": "Materialwörter, Kostenmodell, Frontausführungen, Preisregeln, Anfrage-Wörter und Startanker liegen in einer Pack-Datei statt im Programm. Die Schätzungen rechnen dieselben Zahlen wie vorher.",
+    "where": "Assistent › Schätzen, Draws › Schätzpreis"
+   }
+  ]
+ },
+ {
+  "build": 1095,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Projekte ohne doppelte Zeile",
+    "text": "Unter dem Projekttitel steht Kunde oder Ordnername nur noch, wenn sie etwas anderes sagen als der Titel.",
+    "where": "Projekte, Suche"
+   }
+  ]
+ },
+ {
+  "build": 1094,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Maße mit Komma",
+    "text": "Spannung, Strom und Maße in Stash stehen in deiner Sprache: „2,5 mm“ statt „2.5 mm“, auch in den Zahlenfeldern.",
+    "where": "Stash › Teil"
+   },
+   {
+    "title": "Verlauf und Abgleich als Zeilen",
+    "text": "Der Lagerverlauf eines Teils und die Änderungen im Abgleich-Dialog sind gewöhnliche Zeilen wie in den Einstellungen: Was geschah links, darunter wann und wer, die Menge rechts.",
+    "where": "Stash › Teil › Verlauf, Stash › Abgleichen"
+   },
+   {
+    "title": "Kacheln überall gleich",
+    "text": "Alle Kachelraster haben denselben Abstand; die Bildsuche im Moodboard nimmt die Kachelbreite der Teilebilder.",
+    "where": "Überall"
+   }
+  ]
+ },
+ {
+  "build": 1093,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Abstände und Ecken nach Leiter",
+    "text": "Abstände und Rundungen kommen nur noch aus einer festen Reihe; Zwischenwerte sind auf die nächste Stufe gerückt. Gleich aussehende Bauteile sind eins geworden: Hinweise in Feldern, Statuspunkte, die gepunktete Zeichenfläche, die Glasblätter und Suche. Nichts Neues zu bedienen, nur gleichmäßiger.",
+    "where": "Überall"
+   }
+  ]
+ },
+ {
+  "build": 1092,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Eine Kante in Dialogen und Listen",
+    "text": "Dialoge stehen wie eine Bahn: Titel, Feldzeilen und Hinweise auf einer Linie, Listen und Felder auf einer zweiten. In Mail enden die Empfängerzeilen rechts wie Von und Betreff, im Planvergleich stehen Seiten und Fundstellen wie andere Listen, in Stash sind Anhänge, Mindest, Soll und „baubar“ gewöhnliche Zeilen.",
+    "where": "Überall"
+   }
+  ]
+ },
+ {
+  "build": 1091,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Fluchtlinien gerichtet",
+    "text": "Belege im Assistenten, Ebenen und Schrank-Werte in Draws, Kacheln der Einstellungen und die Stash-Übersicht stehen wieder auf den Kanten wie in Mail. Kacheln einer Reihe sind gleich hoch, Mailadressen brechen nicht mehr im Wort um, lange Werte nehmen zwei Zeilen statt abgeschnitten zu werden. Projekte zeigt rechts einen Hinweis, wenn nichts offen ist.",
+    "where": "Einstellungen, Assistent, Draws, Stash, Projekte"
+   }
+  ]
+ },
+ {
+  "build": 1090,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Keine falsche Fehlermeldung mehr",
+    "text": "„Das hat nicht geklappt“ beim Öffnen der Einstellungen kam von einer fest eingetragenen Airtable-Tabelle für Preis-Anker, die es bei dir nicht gibt. Der Schätzer liest seine Tabellen jetzt aus den Firmenwerten und nimmt ohne eigene Tabelle seine eingebauten Anker.",
+    "where": "Einstellungen, Schätzpreis"
+   }
+  ]
+ },
+ {
+  "build": 1089,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Hintergrundfehler mit Grund",
+    "text": "Scheitert das Vorbereiten eines Werkzeugs im Hintergrund (etwa die Preis-Anker aus Airtable für den Schätzpreis), nennt die Meldung, was es war und warum.",
+    "where": "Einstellungen"
+   }
+  ]
+ },
+ {
+  "build": 1088,
+  "date": "2026-11-24",
+  "items": [
+   {
+    "title": "Fehler der Integrationen mit Grund",
+    "text": "Scheitert das Speichern eines Anschlusses, nennt die Meldung, was nicht gespeichert wurde und warum, statt nur „Das hat nicht geklappt“.",
+    "where": "Einstellungen › Integrationen"
+   }
+  ]
+ },
+ {
+  "build": 1087,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Mail nimmt getippte Empfänger mit",
+    "text": "Eine getippte Adresse, die noch kein Empfänger-Chip ist, geht beim Senden mit, ohne dass das Feld vorher verlassen werden muss.",
+    "where": "Mail"
+   },
+   {
+    "title": "Stash-Kategorien aus deinen Daten",
+    "text": "Seitenleiste und Artikel-Editor zeigen die Gruppen, die in deinen Artikeln stehen, statt einer festen Liste. Stückliste und Beziehungen sind Listenzeilen wie in Korb und Projekt.",
+    "where": "DIY Stash"
+   },
+   {
+    "title": "Stift und Moodboard-Schrift aus dem Setup",
+    "text": "Stiftbreiten, Druckempfindlichkeit und die Hausschriften des Moodboards stehen im Draws-Setup statt im Code.",
+    "where": "Draws"
+   },
+   {
+    "title": "Besser lesbar",
+    "text": "Erledigte Schritte, rückgängig gemachte Einträge und Platzhalter sind kräftiger. Die Preisspanne im Assistenten zeigt sich wie der Schätzpreis in Draws.",
+    "where": "Assistent, Stash"
+   }
+  ]
+ },
+ {
+  "build": 1086,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Dateien bleiben heil",
+    "text": "Kann alfa_os eine eigene Datei nicht lesen (Arbeit ohne Projekt, eigene Schränke und Materialien), legt es sie unverändert daneben (.unreadable) und meldet das, statt sie leer zu überschreiben. Die Musterseiten im Firmenordner bleiben liegen und werden nicht überschrieben.",
+    "where": "Draws"
+   },
+   {
+    "title": "Mail ohne Grenzen",
+    "text": "Alle Projektdateien lassen sich anhängen, offene Briefe werden nicht mehr ab dem siebten geschlossen. Lange Menüs scrollen.",
+    "where": "Mail"
+   },
+   {
+    "title": "Gleiche Bausteine überall",
+    "text": "Zähler mit − und +, Dialoge, Namensabfrage, Datums- und Farbfeld sowie die Texte in Listenzeilen kommen jetzt aus gemeinsamen Bausteinen und sehen überall gleich aus.",
+    "where": "Stash, Einstellungen, Draws, Mail, Assistent, Projekte"
+   }
+  ]
+ },
+ {
+  "build": 1085,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Blöcke rechts verschieben",
+    "text": "Fass einen Block an seiner Überschrift und zieh ihn auf die Überschrift eines anderen: nach unten gezogen landet er darunter, nach oben darüber. Die Reihenfolge merkt sich die App je Editor. Werkzeuge und Ansicht sind dafür zwei eigene Blöcke.",
+    "where": "Draws › rechte Bahn"
+   },
+   {
+    "title": "Mehr zum Schrank, Stufe bei Ausgeben",
+    "text": "Teile, Einheiten und Küchen-Setup stehen zugeklappt unter „Mehr zum Schrank“. Die Stufe steht unten bei Ausgeben, wo sie den Plankopf bestimmt.",
+    "where": "Draws › Konfigurator, Plan"
+   }
+  ]
+ },
+ {
+  "build": 1084,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Weniger doppelt in Draws",
+    "text": "Die Variante steht nur noch oben in der rechten Karte, nicht zusätzlich als Buchstabe und im Fuß. Die Front wählst du unter Material, sie steht nicht noch einmal beim Schrank. Basis und Gegen wählst du links in der Liste, rechts stehen sie nicht mehr. Das Symbol-Werkzeug wählst du über die Bibliothek links.",
+    "where": "Draws"
+   },
+   {
+    "title": "Fang beim Werkzeug",
+    "text": "Endpunkte, Winkel und Länge stehen jetzt direkt unter den Werkzeugen, sobald Linie, Maß oder Maßstab aktiv ist.",
+    "where": "Draws › Zeichnen"
+   }
+  ]
+ },
+ {
+  "build": 1083,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Rechte Bahn nach deinem Wunsch",
+    "text": "Jeder Block rechts klappt mit einem Klick auf seine Überschrift zu und auf; „Blöcke“ oben im Kopf blendet Blöcke aus und wieder ein. Beides merkt sich die App je Editor. Ausgeben steht fest unten wie Senden in Mail.",
+    "where": "Draws › rechte Bahn"
+   },
+   {
+    "title": "Fach ergänzen bei den Fächern",
+    "text": "„Fach ergänzen“ steht jetzt im Block Fächer, direkt unter der Liste; „Als Korpus sichern“ am Ende des Schrank-Blocks.",
+    "where": "Draws › Konfigurator"
+   },
+   {
+    "title": "Plan als PDF ohne Projekt",
+    "text": "Ohne Projekt fragt Plan als PDF, wo die Datei hin soll, statt „Erst ein Projekt wählen“ zu melden. Mit Projekt landet sie wie bisher im Projektordner.",
+    "where": "Draws › Plan › Ausgeben"
+   }
+  ]
+ },
+ {
+  "build": 1082,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Konfigurator ohne Textzeile",
+    "text": "Die Schrankzeile als Text (600sink 600hob …) steht nicht mehr über der Zeichnung. Schränke ziehst du von links hinein und stellst sie rechts ein; der Assistent liest und ändert die Küche weiter im Hintergrund. In der Bibliothek heißt „Geräte“ jetzt „Geräteschränke“.",
+    "where": "Draws › Konfigurator"
+   }
+  ]
+ },
+ {
+  "build": 1081,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Standardfarbe im Planvergleich",
+    "text": "Hat ein Stand eine eigene Farbe, steht daneben „Standard“; ein Klick holt Orange oder Petrol zurück.",
+    "where": "Draws › Planvergleich › Ebenen"
+   }
+  ]
+ },
+ {
+  "build": 1080,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Linke Bahn sagt, was drin ist",
+    "text": "Der Kopf links heißt jetzt Symbole, Schränke, Seiten, Stände oder Dateien statt noch einmal den Editornamen. Doppelte Überschriften darunter sind weg.",
+    "where": "Draws › linke Bahn"
+   },
+   {
+    "title": "Linie statt Zeile im Zeichnen",
+    "text": "Was im Zeichnen entsteht, heißt Linie, im Werkzeug wie in der Auswahl und im Hinweis. „Zeile“ bleibt dem Konfigurator.",
+    "where": "Draws › Zeichnen"
+   },
+   {
+    "title": "Push ohne Prüf-Hook",
+    "text": "Der Hook, der vor dem Hochladen gelöschte Prüfungen aufrief, ist entfernt.",
+    "where": "Repo"
+   }
+  ]
+ },
+ {
+  "build": 1079,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Farben im Planvergleich frei wählbar",
+    "text": "Älterer und neuerer Stand haben in der Ebenenliste ein Farbfeld. Ein Klick öffnet den Farbwähler; die Wahl färbt Zeichnung, Fundstellen und Passpunkte und bleibt gespeichert.",
+    "where": "Draws › Planvergleich › Ebenen"
+   }
+  ]
+ },
+ {
+  "build": 1078,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Aufräumen, erster Teil",
+    "text": "Stufe und Editorname stehen nicht mehr doppelt; Ausgeben nennt nur, was es gibt; im Planvergleich steht „Fundstelle wählen“ statt „0/29“; fehlt im Plan die Ablage-Rolle, führt ein Knopf ins Ordnerschema; Regler, Hinweise und Leertexte stehen auf den Bezugslinien; Stiftstriche bleiben beim Kalibrieren an ihrem Platz.",
+    "where": "Draws, Assistent, Stash"
+   }
+  ]
+ },
+ {
+  "build": 1077,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Gleiche Linien in allen Bahnen",
+    "text": "Aufklappbare Abschnitte stehen auf derselben Linie wie die übrigen Köpfe. Symbole links in zwei Spalten mit gleich großen Namen. Schranknamen in der Zeichnung liegen auf einer Fläche und werden nicht mehr von Linien durchkreuzt.",
+    "where": "Draws, Stash"
+   }
+  ]
+ },
+ {
+  "build": 1076,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Werkzeuge mit Namen, Bahnen auf einer Linie",
+    "text": "Die Werkzeuge rechts zeigen Symbol und Namen und brechen um. Links stehen Unterlage, Raum und Hinzufügen auf derselben Linie wie die Gruppen darunter. Symbolnamen brechen nicht mehr mitten im Wort um, die Karte oben rechts steht linksbündig.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1075,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Stift und Radierer in Zeichnen",
+    "text": "Rechts unter Werkzeuge zeichnest du mit dem Stift frei auf Foto oder Blatt, fein, mittel oder kräftig; mit einem Grafiktablett steuert der Druck die Breite. Der Radierer nimmt ganze Striche weg, jeder Schritt lässt sich mit ⌘Z zurücknehmen.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1074,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Eigene Korpusse",
+    "text": "Rechts bei den Schrankwerten sicherst du den gewählten Schrank mit allem Eingestellten unter einem Namen. Er steht danach links in der Bibliothek; Rechtsklick benennt um, ersetzt ihn durch den gewählten Schrank oder löscht ihn.",
+    "where": "Draws"
+   },
+   {
+    "title": "Eigene Materialien",
+    "text": "In jeder Materialauswahl legst du mit „Neues Material …“ ein eigenes an; es steht danach in allen Auswahlen.",
+    "where": "Draws"
+   },
+   {
+    "title": "Projekt und Varianten als Ausgang",
+    "text": "Oben links musst du nichts mehr wählen. Unter „Ausgeben …“ kopierst du die Variante als neue oder fügst sie einem Projekt hinzu. Bei mehreren Varianten wechselst du über die Karte oben rechts.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1073,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Editor-Stapel klappt zu",
+    "text": "Nach der Wahl eines Editors klappt der Stapel unten links wieder zu und gibt die Bibliothek frei.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1072,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Stash: Artikel rechts geordnet",
+    "text": "Der Name steht nicht mehr dreimal. Ansicht, Status, Korb, Bearbeiten und Löschen stehen in einer Zeile oben in der Karte. Herkunft und weitere Felder sind zugeklappt; Konfidenz und Quellfoto stehen bei der Herkunft.",
+    "where": "Stash"
+   }
+  ]
+ },
+ {
+  "build": 1071,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Raum und Schrankwerte aufgeräumt",
+    "text": "Der Raum im Konfigurator ist links ein Abschnitt zum Aufklappen mit einer Auswahl für die Quelle. Fach ergänzen steht bei den Schrankwerten statt oben im Kopf. Im Plan liegen die Schrankwerte zugeklappt unter „Schränke“.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1070,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Aufklappen statt lange Listen",
+    "text": "Symbole und Schränke links sind nach Gruppen zum Aufklappen sortiert. Im Planvergleich blätterst du die Fundstellen rechts unter dem Filter; die ganze Liste liegt zugeklappt darunter. Die Karte oben rechts zeigt die Variante statt des Editornamens.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1069,
+  "date": "2026-11-23",
+  "items": [
+   {
+    "title": "Draws: Werkzeuge in die Seitenbahnen",
+    "text": "Der Kopf der Mittelbahn zeigt nur noch den Editor. Links stehen Projekt, Varianten und was hereinkommt (Unterlage, Seiten, Pläne, Raum), rechts Werkzeuge, Ansicht mit Größe und unten Ausgeben.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1068,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Draws merkt sich, wo du warst",
+    "text": "Nach einem Neustart öffnet Draws wieder dein Projekt oder deine Arbeit mit derselben Variante, demselben Editor und derselben Moodboard-Seite. Ein ausgerichteter Planvergleich liegt wieder so, wie du ihn verlassen hast.",
+    "where": "Draws"
+   },
+   {
+    "title": "Rechtsklick in Listen",
+    "text": "Wo eine Zeile beim Darüberfahren Knöpfe zeigt, bietet der Rechtsklick dieselben Handgriffe als Menü, etwa in der Gesprächsliste.",
+    "where": "überall"
+   }
+  ]
+ },
+ {
+  "build": 1067,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Zeilen und Schränke",
+    "text": "Der Konfigurator spricht von Zeilen und Schränken statt von Zonen und Segmenten. Eine Zeile steht an einer Wand oder frei als Insel. Bei nur einer Zeile siehst du davon nichts; ab zwei steht die Zahl der Zeilen neben der Summe.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
+  "build": 1066,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Schneller beim Antworten",
+    "text": "Der Assistent schreibt seine Antwort im Bildtakt statt Stück für Stück; Gesprächsliste und Leiste zeichnen sich dabei nicht mehr dauernd neu. Antwortdateien werden im Hintergrund gelesen.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Bilder im Stash leichter",
+    "text": "Liste und Kacheln zeigen kleine Vorschaubilder, die im Hintergrund entstehen, statt jedes Bild in voller Größe zu laden.",
+    "where": "Stash"
+   },
+   {
+    "title": "Dialoge einheitlich",
+    "text": "Öffnen und Speichern laufen überall über denselben Systemdialog. Wo du einen Ordner wählst, kannst du jetzt auch einen neuen anlegen.",
+    "where": "überall"
+   }
+  ]
+ },
+ {
+  "build": 1065,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Ruhiger im Leerlauf",
+    "text": "Der Blob zeichnet seinen Farbwirbel nur noch 20-mal pro Sekunde und hält still, solange die App im Hintergrund liegt. Der Assistent setzt Material jetzt auch beim Namen, etwa „Melamin weiß“.",
+    "where": "überall"
+   }
+  ]
+ },
+ {
+  "build": 1064,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Assistent hängt nicht mehr",
+    "text": "War der Assistent am Rand angedockt geöffnet, rechnete die App ohne Ende seine Höhe neu und reagierte nicht mehr. Jetzt richtet sich der Verlauf nur nach dem Platz über dem Eingabefeld.",
+    "where": "Assistent"
+   }
+  ]
+ },
+ {
+  "build": 1063,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Bedienelemente antworten",
+    "text": "Ein gewählter runder Knopf blüht aus der Mitte auf, in Umschaltern gleitet die Pille zum gewählten Feld. Abgelegte Dateien schluckt die Fläche sichtbar. Nach dem Ausgeben zeigt der Knopf kurz ein Häkchen.",
+    "where": "überall, Draws"
+   },
+   {
+    "title": "Planvergleich: Stände links",
+    "text": "Links stehen alle Zeichnungen aus dem Ordner des älteren Plans; ein Klick legt eine als neueren Stand auf, das Menü macht sie zur Basis.",
+    "where": "Draws › Planvergleich"
+   }
+  ]
+ },
+ {
+  "build": 1062,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Draws: ein Kopf für alle Editoren",
+    "text": "Links Editor und Untertitel, Ordner, Stand und Werkzeuge; rechts Ansicht, der Zoom als sichtbarer Wert und Ausgeben. Unten der Pfad Projekt › Stand › Editor und die Stufe. Rechts oben steht das Werkstück, nicht mehr überall „Variante A“.",
+    "where": "Draws"
+   },
+   {
+    "title": "Planvergleich: Blättern",
+    "text": "Die Leiste ‹ 3/7 › bleibt beim Zoomen stehen, in der Fundliste blättern ↑ und ↓.",
+    "where": "Draws › Planvergleich"
+   }
+  ]
+ },
+ {
+  "build": 1061,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Planvergleich: Rückgängig fürs Ausrichten",
+    "text": "Ziehen, Pfeiltasten und Passpunkte am Leuchttisch nimmt ⌘Z zurück, ⇧⌘Z holt sie wieder. Rechts stehen Maßstab und Drehung mit „Ausrichtung zurücksetzen“. Gruppenmarken (G1 …) nur noch, wo mehrere Fundstellen gleich aussehen.",
+    "where": "Draws › Planvergleich"
+   },
+   {
+    "title": "Moodboard: Blätter stapeln sich",
+    "text": "Beim Scrollen bleibt ein Blatt oben mit einer Kante stehen, das nächste schiebt sich darüber. Ein Klick auf die Kante holt es zurück.",
+    "where": "Draws › Moodboard"
+   }
+  ]
+ },
+ {
+  "build": 1060,
+  "date": "2026-11-22",
+  "items": [
+   {
+    "title": "Draws: Blätter auf der Arbeitsfläche",
+    "text": "Grundriss, Moodboard und Plan liegen als Blätter auf einer Fläche: Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen, ⌘0 passt ein, ⌘1 zeigt die Originalgröße. Das Moodboard zeigt alle Seiten untereinander, ein Klick holt eine Seite nach vorn. Grundriss und Moodboard drehen sich mit zwei Fingern.",
+    "where": "Draws › Zeichnen, Moodboard, Plan"
+   },
+   {
+    "title": "Planvergleich",
+    "text": "Eigener Editor: zwei PDFs oder Bilder übereinander, der ältere Stand orange, der neuere petrol, Gleiches wird dunkel. Vorhang mit Griff, Passpunkte zum Ausrichten, Fundstellen mit Liste und Blättern. Ohne Pläne stehen die Fassungen nebeneinander.",
+    "where": "Draws › Planvergleich"
+   },
+   {
+    "title": "Druckvorschau",
+    "text": "Moodboard und Plan zeigen vor dem Ausgeben das PDF so, wie es herauskommt.",
+    "where": "Draws › Moodboard, Plan › Ausgeben"
+   }
+  ]
+ },
+ {
   "build": 1059,
   "date": "2026-11-20",
   "items": [

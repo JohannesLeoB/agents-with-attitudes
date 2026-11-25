@@ -47,9 +47,9 @@ public struct CitedSources: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step6)) {
+        VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
             Disclosure(open: open, help: open ? hideHelp : showHelp) {
-                HStack(spacing: CGFloat(Tokens.Spacing.step6)) {
+                HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                     Glyph.small(.link)
                     Text(verbatim: title)
                 }

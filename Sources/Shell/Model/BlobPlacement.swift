@@ -65,7 +65,7 @@ public struct BlobPlacement: Sendable, Codable, Equatable {
     }
 
     static func awakeWidth(label: Double) -> Double {
-        let need = (Tokens.Spacing.blobInset + Tokens.Size.symbolSize + Tokens.Size.menuRowGap + label + Tokens.Size.blobLabelPadding).rounded(.up)
+        let need = (Tokens.Size.capsuleMarkInset + Tokens.Size.symbolSize + Tokens.Size.menuRowGap + label + Tokens.Size.blobLabelPadding).rounded(.up)
         return need <= Tokens.Size.blobAwakeWidth ? Tokens.Size.blobAwakeWidth : Tokens.Size.blobPanelWidth
     }
 }

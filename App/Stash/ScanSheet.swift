@@ -1,7 +1,6 @@
 import AppKit
 import Chrome
 import Design
-import Shell
 import Stash
 import SwiftData
 import SwiftUI
@@ -31,6 +30,7 @@ struct ScanSheet: View {
                 }
                 result
             }
+            .padding(.horizontal, Raster.listInset)
         }
         .task { await model.begin() }
         .onDisappear { model.end() }
@@ -63,7 +63,7 @@ struct ScanSheet: View {
             }
         }
         .aspectRatio(CGFloat(Tokens.Ratio.video), contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.card)))
+        .clipShape(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)))
     }
 
     @ViewBuilder
@@ -138,10 +138,7 @@ struct ScanSheet: View {
     }
 
     private func openImage() {
-        let panel = NSOpenPanel()
-        panel.title = appearance.string("stash.scan.imageTitle")
-        panel.allowedContentTypes = [.png, .jpeg, .heic, .tiff]
-        guard panel.runModal() == .OK, let url = panel.url,
+        guard let url = FilePick.file([.png, .jpeg, .heic, .tiff], title: appearance.string("stash.scan.imageTitle")),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return }
         do {

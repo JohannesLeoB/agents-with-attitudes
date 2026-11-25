@@ -216,7 +216,7 @@ extension MessageCard {
         var body: some View {
             GeometryReader { proxy in
                 let plan = CommandBarEngine.foot(start: commands.footLeft, end: commands.footRight,
-                                                 width: Double(proxy.size.width) - Tokens.Size.markEdge - Tokens.Size.headPadRight)
+                                                 width: Raster.commandRoom(Double(proxy.size.width)))
                 CommandFoot(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: { $0.glyph },
                             help: { session.help($0, appearance: appearance) },
                             label: { $0 == .send ? appearance.text("mail.action.send") : nil },
@@ -237,12 +237,9 @@ extension MessageCard {
         }
 
         private func submit() {
-            NSApp.keyWindow?.makeFirstResponder(nil)
-            Task { @MainActor in
-                await withCheckedContinuation { continuation in DispatchQueue.main.async { continuation.resume() } }
-                guard case .draft(let id) = inbox.frontRef else { return }
-                if inbox.draft(id)?.canSend == true { perform(.send) } else { inbox.refuseSend(id) }
-            }
+            guard case .draft(let id) = inbox.frontRef else { return }
+            inbox.takeTypedRecipients(id)
+            if inbox.draft(id)?.canSend == true { perform(.send) } else { inbox.refuseSend(id) }
         }
 
         private func openProjects(_ anchor: AnchorBox) {

@@ -1,5 +1,3 @@
-import Design
-import Shell
 import SwiftUI
 
 public struct ChipWrapLayout: Layout {

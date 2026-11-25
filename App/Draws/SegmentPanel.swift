@@ -11,16 +11,17 @@ struct SegmentPanel: View {
     @State private var partsOpen = false
     @State private var unitsOpen = false
     @State private var packOpen = false
+    @State private var fitAnchor = AnchorBox()
+    @State private var moreOpen = false
 
     var body: some View {
         if let segment = draws.selected {
             let index = draws.selectedSegment
             let override = draws.override
-            let front = draws.material(.front)
             let kind = draws.cabinet(at: index)?.kind ?? .base
             let box = draws.box(at: index)
             let stock = override.kind == nil ? draws.cabinet(segment) : nil
-            BlockHead(text: Text(verbatim: appearance.format("draws.inspector.segment", String(index + 1))))
+            LaneSection(id: "draws.inspector.segment", title: appearance.format("draws.inspector.segment", String(index + 1))) {
             FieldRow(label: appearance.text("draws.field.width")) {
                 ChoiceButton(label: Text(verbatim: appearance.format("draws.value.mm", Format.number(segment.width))), entries: { widths(segment) })
                 dot(.sure)
@@ -38,26 +39,24 @@ struct SegmentPanel: View {
             FieldRow(label: appearance.text("draws.field.split")) {
                 ChoiceButton(label: Text(verbatim: DrawsText.split(draws, at: index, appearance)),
                              entries: { CabinetMenu.splits(draws, at: index, appearance: appearance) })
+                noDot
             }
             if let hinge = draws.hinge(at: index) {
                 FieldRow(label: appearance.text("draws.field.hinge")) {
                     SegmentedControl(options: [HingeSide.left, HingeSide.right].map { SegmentOption(id: $0, label: Text(verbatim: DrawsText.hinge($0, appearance))) },
                                      selection: Binding(get: { hinge }, set: { draws.setHinge($0, at: index) }))
                         .fixedSize()
+                    noDot
                 }
             }
-            FieldRow(label: appearance.text("draws.field.front")) {
-                if let front {
-                    value(Text(verbatim: front.name))
-                    dot(.likely)
-                } else {
-                    appearance.text("draws.value.empty")
-                        .designText(\.inkTertiary)
-                }
+            FoldSection(text: appearance.text("draws.inspector.more"), open: moreOpen, inset: Raster.listInset,
+                        toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { moreOpen.toggle() } }) {
+                pieces
+                packValues(kind: kind, box: box)
+            }
+            if draws.editor == .configurator { KeepCabinet(draws: draws) }
             }
             compartments
-            pieces
-            packValues(kind: kind, box: box)
         }
     }
 
@@ -86,14 +85,12 @@ struct SegmentPanel: View {
         let rows = DrawsText.packRows(kind: kind, box: box)
         let values = draws.packs.values
         let open = rows.contains { values[$0.path]?.decided != true }
-        FieldRow(label: appearance.text("draws.pack.values")) {
+        FoldHead(text: appearance.text("draws.pack.values"), detail: Text(verbatim: Format.number(rows.count)), open: packOpen,
+                 help: appearance.string(packOpen ? "draws.fold.hide" : "draws.fold.show"),
+                 toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { packOpen.toggle() } }) {
             if open { mark(nil) }
-            Disclosure(open: packOpen, help: appearance.string(packOpen ? "draws.fold.hide" : "draws.fold.show"), content: {
-                Text(verbatim: Format.number(rows.count))
-                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    .monospacedDigit()
-            }, action: { packOpen.toggle() })
         }
+        .padding(.horizontal, Raster.listInset)
         if packOpen {
             ForEach(rows, id: \.path) { row in
                 let value = values[row.path]
@@ -111,6 +108,8 @@ struct SegmentPanel: View {
             if let value = draws.packs.values[path] {
                 if !value.decided {
                     CertaintyDot(level: value.status == .open ? .guess : .likely, label: Text(verbatim: DrawsText.source(value, appearance)))
+                } else {
+                    noDot
                 }
             } else {
                 CertaintyDot(level: .guess, label: appearance.text("draws.status.none"))
@@ -135,6 +134,7 @@ struct SegmentPanel: View {
                         SymbolButton(help: appearance.format(off ? "draws.layer.show" : "draws.layer.hide", part.name), glyph: off ? .eyeOff : .eye) {
                             draws.toggle(part: part.id)
                         }
+                        noDot
                     }
                     .opacity(off ? Tokens.Opacity.faint : 1)
                     .animation(appearance.ease(Tokens.Duration.toggle), value: off)
@@ -153,21 +153,20 @@ struct SegmentPanel: View {
     }
 
     private func fold(_ key: String, count: Int, open: Bool, toggle: @escaping () -> Void) -> some View {
-        FieldRow(label: appearance.text(key)) {
-            Disclosure(open: open, help: appearance.string(open ? "draws.fold.hide" : "draws.fold.show"), content: {
-                Text(verbatim: Format.number(count))
-                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    .monospacedDigit()
-            }, action: toggle)
-        }
+        FoldHead(text: appearance.text(key), detail: Text(verbatim: Format.number(count)), open: open,
+                 help: appearance.string(open ? "draws.fold.hide" : "draws.fold.show"),
+                 toggle: { withAnimation(appearance.ease(Tokens.Duration.expand)) { toggle() } })
+            .padding(.horizontal, Raster.listInset)
     }
 
     private func value(_ text: Text) -> some View {
-        text
-            .designText(\.ink)
+        ValueText(text: text, tone: \.ink)
             .monospacedDigit()
-            .lineLimit(1)
-            .truncationMode(.tail)
+    }
+
+    /// Keeps the dot's place in rows without one, so every control ends on the same edge.
+    private var noDot: some View {
+        Color.clear.frame(width: CGFloat(Tokens.Size.statusDot), height: CGFloat(Tokens.Size.statusDot))
     }
 
     private func dot(_ level: CertaintyDot.Level) -> some View {
@@ -186,22 +185,24 @@ struct SegmentPanel: View {
     @ViewBuilder
     private var compartments: some View {
         let fits = draws.compartments
-        if !fits.isEmpty {
-            BlockHead(text: appearance.text("draws.fits"))
+        LaneSection(id: "draws.fits", title: appearance.string("draws.fits")) {
             ForEach(Array(fits.enumerated()), id: \.offset) { position, fit in
-                FieldRow(label: Text(verbatim: DrawsText.fit(fit, appearance))) {
+                FieldRow(label: fit.kind.counted ? appearance.text(fit.kind.key + ".name") : Text(verbatim: DrawsText.fit(fit, appearance))) {
                     if fit.kind.counted {
-                        SymbolButton(help: appearance.string("draws.fit.less"), glyph: .minus, disabled: fit.count <= 1) {
-                            draws.step(compartment: position, by: -1)
-                        }
-                        SymbolButton(help: appearance.string("draws.fit.more"), glyph: .plus) {
-                            draws.step(compartment: position, by: 1)
-                        }
+                        CountStepper(value: Binding(get: { fit.count }, set: { draws.step(compartment: position, by: $0 - fit.count) }), in: 1...Int.max,
+                                     label: appearance.text(fit.kind.key + ".name"))
                     }
                     SymbolButton(help: appearance.string("draws.fit.remove"), glyph: .close) {
                         draws.removeCompartment(at: position)
                     }
                 }
+            }
+            FieldRow(label: appearance.text("draws.fit.add")) {
+                ChoiceButton(label: appearance.text("draws.fit.choose"), entries: {
+                    CompartmentKind.allCases.map { kind in
+                        .row(MenuItem(id: kind.id, label: appearance.text(kind.key + ".name")) { draws.addCompartment(kind) })
+                    }
+                }, anchor: fitAnchor)
             }
         }
     }

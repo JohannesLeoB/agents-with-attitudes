@@ -886,5 +886,38 @@
     ]
    }
   ]
- }
+ },
+ "sketch": {"angleSteps": [0, 5, 15, 45], "angleStep": 15, "lengthSteps": [0, 1, 5, 10, 50], "lengthStep": 10,
+  "penWidths": [1, 2.5, 5], "penWidth": 2.5, "penPressureFloor": 0.35,
+  "symbolSize": 300,
+  "symbols": [
+   {"id": "socket", "name": "Steckdose", "group": "Steckdosen", "layer": "water", "mount": "wall", "path": "M8 16V12M3 12A5 5 0 0 1 13 12M4 5H12", "height": 300},
+   {"id": "cooker", "name": "Herdanschluss", "group": "Steckdosen", "layer": "water", "mount": "wall", "path": "M8 16V13M3 3H13V13H3ZM7.4 6a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0M4.9 10a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0M9.9 10a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0"},
+   {"id": "outlet", "name": "Geräteanschluss", "group": "Steckdosen", "layer": "water", "mount": "wall", "path": "M8 16V11M4 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M8 3V11"},
+   {"id": "switch", "name": "Schalter", "group": "Schalter", "layer": "water", "mount": "wall", "path": "M8 16V14.5M5.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M9.8 10.2L13 7M13 7L14.4 8.4", "height": 1050},
+   {"id": "button", "name": "Taster", "group": "Schalter", "layer": "water", "mount": "wall", "path": "M8 16V14.5M5.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M7.1 12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0", "height": 1050},
+   {"id": "thermostat", "name": "Thermostat", "group": "Schalter", "layer": "water", "mount": "wall", "path": "M8 16V13.5M5 10.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M11 9H14V12H11"},
+   {"id": "light", "name": "Leuchte", "group": "Leuchten & Auslässe", "layer": "water", "mount": "free", "path": "M4 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M5.2 5.2L10.8 10.8M10.8 5.2L5.2 10.8"},
+   {"id": "walllight", "name": "Wandleuchte", "group": "Leuchten & Auslässe", "layer": "water", "mount": "wall", "path": "M8 16V12M4 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M5.2 5.2L10.8 10.8M10.8 5.2L5.2 10.8"},
+   {"id": "cold", "name": "Kaltwasser", "group": "Sanitär", "layer": "water", "mount": "wall", "path": "M8 16V11.5M8 4.5L11.5 8L8 11.5L4.5 8ZM8 4.5V11.5M4.5 8H11.5", "color": "#2f6fd0"},
+   {"id": "hot", "name": "Warmwasser", "group": "Sanitär", "layer": "water", "mount": "wall", "path": "M8 16V11.5M8 4.5L11.5 8L8 11.5L4.5 8ZM8 4.5V11.5M4.5 8H11.5", "color": "#d0342c"},
+   {"id": "drain", "name": "Abfluss", "group": "Sanitär", "layer": "water", "mount": "wall", "path": "M5 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M8 3V16M3 8H13"},
+   {"id": "radiator", "name": "Heizkörper", "group": "Heizung", "layer": "water", "mount": "wall", "path": "M2 11H14V15H2ZM5 11V15M8 11V15M11 11V15"},
+   {"id": "vent", "name": "Abluft", "group": "Lüftung", "layer": "water", "mount": "wall", "path": "M8 16V12M3 4H13V12H3ZM8 10V6M6 8L8 6L10 8"},
+   {"id": "gas", "name": "Gasanschluss", "group": "Gas", "layer": "water", "mount": "wall", "path": "M8 16V11.5M4.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M10 6.6A2.2 2.2 0 1 0 10.2 9H8.4"},
+   {"id": "roomheight", "name": "Lichte Raumhöhe", "group": "Höhen", "layer": "total", "mount": "free", "path": "M3 10H13M5 5H11L8 10Z"},
+   {"id": "floor", "name": "OKFF", "group": "Höhen", "layer": "total", "mount": "free", "path": "M3 6H13M5 11H11L8 6Z"},
+   {"id": "sill", "name": "Brüstungshöhe", "group": "Höhen", "layer": "total", "mount": "wall", "path": "M8 16V10M3 10H13M5 5H11L8 10Z"}
+  ]},
+ "board": {"width": 842, "height": 595, "captionSize": 6.8, "captionLine": 9.5, "captionGap": 6, "captionMinWidth": 140, "gridGap": 48,
+  "gridGapDense": 14, "gridShare": 0.62, "gridRise": 0.42, "snapSteps": 40, "pieceWidth": 0.3, "lines": 3, "cover": "cover",
+  "fonts": {"title": {"family": "system", "weight": 500}, "mark": {"family": "monospaced", "weight": 400}, "sign": {"family": "monospaced", "weight": 700}, "caption": {"family": "monospaced", "weight": 400}}, "fileName": "<JJMMTT>_<Firma>_Moodboard_<Raum>_<Kunde>.pdf",
+  "masters": [
+   {"id": "cover", "name": "Deckblatt", "fields": [{"id": "title", "text": "{room}\n{client}", "x": 14, "y": 14, "width": 560, "role": "title", "size": 24}, {"id": "date", "text": "{date}", "x": 14, "y": 14, "width": 814, "align": "trailing", "role": "mark", "size": 7}, {"id": "sign", "text": "{company}", "x": 14, "y": 528, "width": 814, "align": "trailing", "role": "sign", "size": 44, "upper": true}]},
+   {"id": "page", "name": "Seite", "area": {"x": 14, "y": 80, "width": 814, "height": 481}, "fields": [{"id": "head", "text": "{heading}\n{topic}", "x": 14, "y": 14, "width": 560, "role": "title", "size": 24}, {"id": "number", "text": "{page}", "x": 14, "y": 14, "width": 814, "align": "trailing", "role": "mark", "size": 7}, {"id": "footer", "text": "{footer}", "x": 14, "y": 574, "width": 150, "role": "mark", "size": 7, "upper": true}, {"id": "date", "text": "{date}", "x": 165, "y": 574, "width": 200, "role": "mark", "size": 7}, {"id": "sign", "text": "{company} {year}", "x": 14, "y": 574, "width": 814, "align": "trailing", "role": "mark", "size": 7, "upper": true}]},
+   {"id": "materials", "name": "Materialien", "base": "page", "heading": "Moodboard", "topic": "Materialien", "columns": 0},
+   {"id": "appliances", "name": "Geräte", "base": "page", "heading": "Moodboard", "topic": "Geräte", "columns": 0},
+   {"id": "pictures", "name": "Moodbilder", "base": "page", "heading": "Moodbilder", "topic": "", "columns": 0},
+   {"id": "visual", "name": "Visualisierung", "base": "page", "heading": "Visualisierung", "topic": "Perspektive", "columns": 1}
+  ]}
 }

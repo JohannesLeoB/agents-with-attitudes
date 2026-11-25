@@ -7,23 +7,20 @@ import SwiftUI
 enum PlanExport {
     static let folder = "alfa_draws"
 
+    /// Files the plan into the project when the work has one, else asks where to save it.
     static func file(_ draws: DrawsState) {
         guard !draws.filing else { return }
-        if let failure = blocked(draws) { return draws.fail(failure) }
         guard let variant = draws.current else { return draws.fail(.plan(PlanGap.noZone.key)) }
         if let gap = draws.planGap { return draws.fail(.plan(gap.key)) }
         guard let url = render(draws) else { return draws.fail(.plan(unrendered)) }
-        draws.startFiling(url, of: variant)
-    }
-
-    static func blocked(_ draws: DrawsState) -> DrawsFailure? {
-        if draws.project == nil { return .plan(noProject) }
-        if !draws.hasFolder { return .folder(.noRoot) }
-        return nil
+        if draws.canFile { return draws.startFiling(url, of: variant) }
+        guard let target = SaveFlow.target(name: url.lastPathComponent, types: [.pdf]) else { return }
+        try? FileManager.default.removeItem(at: target)
+        guard (try? FileManager.default.moveItem(at: url, to: target)) != nil else { return draws.fail(.plan(unrendered)) }
+        NSWorkspace.shared.activateFileViewerSelecting([target])
     }
 
     static let unrendered = "draws.failure.unrendered"
-    static let noProject = "draws.compile.noProject"
 
     static func render(_ draws: DrawsState, date: Date = Date()) -> URL? {
         guard let variant = draws.current, draws.planReady else { return nil }

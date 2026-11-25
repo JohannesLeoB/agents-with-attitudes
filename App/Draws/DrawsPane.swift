@@ -1,7 +1,5 @@
 import Assistant
 import Chrome
-import Core
-import Design
 import Draws
 import Project
 import Shell
@@ -10,11 +8,13 @@ import SwiftUI
 @MainActor
 struct DrawsPane: Pane {
     let draws: DrawsState
+    let sections: LaneSections
     let folders: FolderConnectorState
     let desk: DeskState
     let mail: (String, String, URL?) -> MailDraftResult
     let canMail: () -> Bool
     let drag: DrawsDrag
+    let surfaces: DrawsSurfaces
 
     var toast: AnyView? { AnyView(DrawsToast(draws: draws, drag: drag)) }
 
@@ -58,8 +58,8 @@ struct DrawsPane: Pane {
     func content(_ lane: LaneKind) -> AnyView {
         switch lane {
         case .leading: AnyView(EditorLane(draws: draws, folders: folders, desk: desk, drag: drag))
-        case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, mail: mail, canMail: canMail))
-        case .trailing: AnyView(InspectorLane(draws: draws, desk: desk))
+        case .center: AnyView(CanvasLane(draws: draws, desk: desk, drag: drag, surfaces: surfaces))
+        case .trailing: AnyView(InspectorLane(draws: draws, sections: sections, desk: desk, surfaces: surfaces, mail: mail, canMail: canMail))
         }
     }
 }
@@ -89,13 +89,8 @@ struct DrawsRail: View {
                              help: Text(verbatim: DrawsText.zone(draws.zones[index], at: index, appearance)),
                              selected: index == draws.selectedZone) { draws.selectZone(index) }
                 }
-            case .plan, .draw, .board, .render:
-                return draws.editor.layers.map { layer in
-                    let visible = !draws.isHidden(layer)
-                    return RailMark(id: layer.id, face: .icon(visible ? .eye : .eyeOff), help: appearance.text(layer.key), selected: false) {
-                        draws.toggle(layer)
-                    }
-                }
+            case .plan, .compare, .draw, .board, .render, .files:
+                return []
             }
         case .center:
             return draws.variants.map { variant in
@@ -110,7 +105,12 @@ struct DrawsRail: View {
             let name = DrawsText.variant(variant.letter, appearance)
             return [RailMark(id: "card." + variant.id, face: .text(variant.letter), help: Text(verbatim: name), selected: false) {
                 desk.unfold(.trailing)
-            }]
+            }] + draws.editor.layers.map { layer in
+                let visible = !draws.isHidden(layer)
+                return RailMark(id: layer.id, face: .icon(visible ? .eye : .eyeOff), help: appearance.text(layer.key), selected: false) {
+                    draws.toggle(layer)
+                }
+            }
         }
     }
 

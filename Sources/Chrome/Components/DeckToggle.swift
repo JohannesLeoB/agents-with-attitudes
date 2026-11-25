@@ -1,5 +1,3 @@
-import Design
-import Shell
 import SwiftUI
 
 public struct DeckToggle<Glyph: View>: View {

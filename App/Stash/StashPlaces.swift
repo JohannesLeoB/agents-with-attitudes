@@ -11,7 +11,6 @@ struct StashPlaces {
     let projectLines: [ProjectLine]
     let checkoutCount: Int
     let references: [ProjectReference]
-    let firstDataset: Bool
     let appearance: Appearance
 
     var all: StashPlace {
@@ -20,8 +19,7 @@ struct StashPlaces {
 
     var groupNames: [String] {
         let found = DatasetShape.groups(of: items)
-        let base = firstDataset ? MainCategory.allCases.map(\.rawValue) + found.filter { MainCategory(rawValue: $0) == nil } : found
-        return base + (DatasetShape.hasUngrouped(items) ? [""] : [])
+        return found + (DatasetShape.hasUngrouped(items) ? [""] : [])
     }
 
     var groups: [StashPlace] {
@@ -29,7 +27,7 @@ struct StashPlaces {
             let filter = SidebarFilter.category(name)
             return StashPlace(id: "group." + name, icon: filter.icon, title: name.isEmpty ? appearance.string(ItemGroup.noneKey) : name,
                               target: .items(filter), count: items.filter(filter.matches).count, drop: .category(name),
-                              named: MainCategory(rawValue: name) == nil)
+                              named: GroupIcons.known(name) == nil)
         }
     }
 

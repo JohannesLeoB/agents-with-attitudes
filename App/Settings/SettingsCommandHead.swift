@@ -237,7 +237,7 @@ struct SettingsCommandHead: View {
         let tail = asking.map { [CommandSlot<SettingsCommand>(id: "pill", action: $0, kind: .pill, cost: Tokens.Size.commandConfirmWidth)] } ?? []
         let fold = context.desk.canFold && asking == nil ? [CommandSlot<SettingsCommand>(id: "fold", action: .fold)] : []
         let plan = CommandBarEngine.plan(main: main, tail: tail, fan: [], fold: fold, staticMore: !moreOnly.isEmpty,
-                                         width: width - Tokens.Size.markEdge - Tokens.Size.headPadRight)
+                                         width: Raster.commandRoom(width))
         return CommandHead(plan: plan, moreHelp: appearance.string("chrome.lane.more"), glyph: \.glyph, help: help, perform: perform,
                            more: more) {
             pill
@@ -459,12 +459,16 @@ struct SettingsStack: View {
             VStack(spacing: 0) {
                 SettingsCommandHead(context: context, readings: readings, width: proxy.size.width,
                                     asking: Binding(get: { ask.command }, set: { ask.command = $0 }), sheet: $sheet)
-                CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
-                    SettingsCard(context: context, id: id, depth: depth, disconnecting: asking?.disconnects == true && state.front == id)
-                } overview: {
-                    EmptyView()
+                if state.front == nil {
+                    ContentPlaceholder(kind: .empty, text: appearance.text("settings.detail.none"))
+                } else {
+                    CardStack(order: state.front.map { [$0] } ?? [], overviewOpen: false) { id, depth in
+                        SettingsCard(context: context, id: id, depth: depth, disconnecting: asking?.disconnects == true && state.front == id)
+                    } overview: {
+                        EmptyView()
+                    }
+                    .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
                 }
-                .environment(\.narrowCard, proxy.size.width < Tokens.Size.breakpointNarrowCard)
             }
         }
         .onChange(of: state.front) { context.ask.command = nil }

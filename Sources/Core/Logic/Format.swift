@@ -41,6 +41,17 @@ public enum Format {
         return formatter.string(from: date)
     }
 
+    /// A plain decimal in the user's language, without grouping, so it reads back as typed.
+    public static func decimal(_ value: Double?) -> String {
+        value.map { $0.formatted(.number.grouping(.never).locale(locale(of: .main))) } ?? ""
+    }
+
+    /// A measured value with its unit symbol in the user's language.
+    public static func measure(_ value: Double, _ unit: Dimension) -> String {
+        Measurement(value: value, unit: unit)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.grouping(.never)).locale(locale(of: .main)))
+    }
+
     public static func bytes(_ count: Int) -> String {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file

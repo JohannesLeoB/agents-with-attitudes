@@ -20,6 +20,7 @@ struct ItemDetailView: View {
     @State private var scrolled = false
     @State private var basketAnchor = AnchorBox()
     @State private var tabAnchor = AnchorBox()
+    @State private var statusAnchor = AnchorBox()
 
     private var name: String { item.title(appearance) }
 
@@ -31,7 +32,10 @@ struct ItemDetailView: View {
                     CardFace(depth: depth, lacquered: true, last: depth == stack.count - 1, bring: { app.bring(position) }) { ink in
                         cardHead(card, depth: depth, ink: ink)
                     } content: {
-                        content
+                        VStack(spacing: 0) {
+                            actions
+                            content
+                        }
                     }
                 }
             } overview: {
@@ -85,14 +89,30 @@ struct ItemDetailView: View {
     }
 
     private var head: some View {
-        LaneHead(scrolled: scrolled, view: tabTool, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
-            HeaderTitle(text: Text(verbatim: name), help: Text(verbatim: Format.join([name, appearance.string(item.status.key)])),
-                        menuTitle: appearance.text("stash.item.status"), menu: { statusEntries })
-        } actions: {
-            SymbolButton(help: appearance.string("stash.item.basket"), glyph: .basket) {
-                basketAnchor.showMenu(basketEntries)
+        LaneHead(scrolled: scrolled, fold: desk.map { LaneFold(desk: $0, lane: .trailing, name: name) }) {
+            HeaderTitle(text: appearance.text("stash.item.lane"))
+        }
+    }
+
+    private var actions: some View {
+        HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+            if !app.isEditing {
+                ChoiceButton(label: appearance.text(app.detailTab.key), entries: {
+                    DetailTab.allCases.map { option in
+                        .row(MenuItem(id: "tab." + option.rawValue, label: appearance.text(option.key), checked: app.detailTab == option) {
+                            app.detailTab = option
+                        })
+                    }
+                }, anchor: tabAnchor)
+                ChoiceButton(label: Text(verbatim: appearance.string(item.status.key)), entries: { statusEntries }, anchor: statusAnchor)
             }
-            .background(AnchorMarker(box: basketAnchor))
+            Spacer(minLength: 0)
+            if !app.isEditing {
+                SymbolButton(help: appearance.string("stash.item.basket"), glyph: .basket) {
+                    basketAnchor.showMenu(basketEntries)
+                }
+                .background(AnchorMarker(box: basketAnchor))
+            }
             SymbolButton(help: appearance.string(app.isEditing ? "stash.item.done" : "stash.item.edit"), glyph: app.isEditing ? .check : .compose,
                          selected: app.isEditing) { toggleEdit() }
                 .keyboardShortcut("e")
@@ -103,18 +123,8 @@ struct ItemDetailView: View {
             .disabled(!item.status.allowsDelete)
             .help(Text(verbatim: appearance.string(item.status.allowsDelete ? "stash.item.delete" : "stash.item.deleteLocked")))
         }
-    }
-
-    private var tabTool: HeadTool? {
-        guard !app.isEditing else { return nil }
-        let tab = app.detailTab
-        return HeadTool(help: appearance.format("stash.view.named", appearance.string(tab.key)), glyph: .docText, selected: tab != .master,
-                        label: appearance.text(tab.key), anchor: tabAnchor) {
-            tabAnchor.showMenu(DetailTab.allCases.map { option in
-                .row(MenuItem(id: "tab." + option.rawValue, label: appearance.text(option.key),
-                              checked: app.detailTab == option) { app.detailTab = option })
-            })
-        }
+        .padding(.horizontal, Raster.markEdge)
+        .padding(.vertical, CGFloat(Tokens.Spacing.step8))
     }
 
     private var statusEntries: [MenuEntry] {
@@ -150,9 +160,8 @@ struct ItemDetailView: View {
                     Text(verbatim: line).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(2).textSelection(.enabled)
                 }
                 ChipWrapLayout(gap: CGFloat(Tokens.Spacing.step4)) {
-                    StageChip(label: Text(verbatim: appearance.string(item.status.key)), inverted: item.status != .active)
                     if let volts = item.voltageV {
-                        StageChip(label: Text(verbatim: NumberText.format(volts) + " V"), inverted: true)
+                        StageChip(label: Text(verbatim: Format.measure(volts, UnitElectricPotentialDifference.volts)), inverted: true)
                     }
                     if item.isBroken {
                         StageChip(label: appearance.text("stash.item.broken"), signal: true)

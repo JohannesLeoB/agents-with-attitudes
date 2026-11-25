@@ -22,7 +22,7 @@ struct AddBomLineSheet: View {
                     onClose: { dismiss() }, onAction: add) {
             VStack(spacing: CGFloat(Tokens.Spacing.step12)) {
                 ItemPickList(items: items, excluded: existing.union([parent.position]), selected: $selected)
-                FieldRow(label: appearance.text("stash.bom.quantity"), line: false) { QuantityStepper(value: $qty) }
+                FieldRow(label: appearance.text("stash.bom.quantity"), line: false) { CountStepper(value: $qty, in: StockSteps.lineRange, label: appearance.text("stash.bom.quantity")) }
             }
         }
     }

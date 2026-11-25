@@ -1,4 +1,3 @@
-import Design
 import Foundation
 
 public enum AreaMenuLine: Sendable, Equatable, Identifiable {

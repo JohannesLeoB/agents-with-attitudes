@@ -25,12 +25,7 @@ public struct GlassSearch<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.glassSheet))
-        ZStack(alignment: .top) {
-            Rectangle()
-                .fill(appearance.color(\.hover))
-                .contentShape(Rectangle())
-                .onTapGesture(perform: close)
+        GlassPanel(width: Tokens.Size.dialogWidthMedium, alignment: .top, top: CGFloat(Tokens.Size.glassSearchTop), scrimTap: close) {
             VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
                 InputField(text: $query, placeholder: placeholder, labelKey: labelKey, focus: $focused) {
                     Glyph.small(.search).foregroundStyle(appearance.color(\.inkTertiary))
@@ -51,15 +46,7 @@ public struct GlassSearch<Content: View>: View {
                 }
                 content
             }
-            .padding(CGFloat(Tokens.Spacing.step16))
-            .frame(width: CGFloat(Tokens.Size.dialogWidthMedium))
-            .frame(maxHeight: CGFloat(Tokens.Size.glassSheetMaxHeight))
-            .glassEffect(.regular, in: shape)
-            .shadowLayers(shape)
-            .padding(.top, CGFloat(Tokens.Size.glassSearchTop))
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step24))
         }
-        .transition(.opacity)
         .task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.searchFocusDelay))
             focused = true

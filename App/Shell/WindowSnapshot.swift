@@ -29,11 +29,7 @@ enum WindowSnapshot {
         collect(window, frame: window.frame, into: &elements)
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         let sheet = SnapshotSheet(build: build, width: Double(window.frame.width), height: Double(window.frame.height), elements: elements)
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let folder = panel.url else { return }
+        guard let folder = FilePick.folder() else { return }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyyMMdd_HHmmss"

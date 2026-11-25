@@ -24,7 +24,7 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
             group(plan.end)
         }
         .environment(\.headTool, !foot)
-        .padding(.leading, CGFloat(Tokens.Size.markEdge))
+        .padding(.leading, Raster.cornerInset)
         .padding(.trailing, CGFloat(Tokens.Size.headPadRight))
         .frame(height: Raster.head)
         .frame(maxWidth: .infinity)
@@ -44,7 +44,7 @@ struct CommandStrip<Action: Equatable & Sendable, Slot: View>: View {
     private func view(_ slot: CommandSlot<Action>) -> some View {
         switch slot.kind {
         case .separator:
-            Rectangle().fill(appearance.color(\.line)).frame(width: CGFloat(Tokens.Size.hairline), height: CGFloat(Tokens.Size.controlHeightSmall))
+            Hairline(upright: true).frame(height: CGFloat(Tokens.Size.controlHeightSmall))
         case .pill:
             pill()
         case .more:
@@ -78,5 +78,12 @@ private struct Anchored<Content: View>: View {
 
     var body: some View {
         content(anchor).background(AnchorMarker(box: anchor))
+    }
+}
+
+extension Raster {
+    /// What a lane of this width leaves for its command head or foot; both open with a button, which sits in the corner.
+    public static func commandRoom(_ width: Double) -> Double {
+        width - Double(cornerInset) - Tokens.Size.headPadRight
     }
 }

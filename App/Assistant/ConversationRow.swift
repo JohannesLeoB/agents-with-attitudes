@@ -24,25 +24,14 @@ struct ConversationRow: View {
                 return initials.isEmpty ? MarkFace.icon(MentionGlyph.of(mention.kind)) : .text(initials)
             } ?? .icon(.people), inverted: selected)
         } title: {
-            Text(verbatim: conversation.title)
-                .designText(tone.primary, Tokens.TextStyle.bodyEmphasis)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(Text(verbatim: conversation.title))
+            RowTitle(Text(verbatim: conversation.title), help: Text(verbatim: conversation.title))
         } meta: {
             if conversation.pinned {
                 Glyph.small(.pin).foregroundStyle(appearance.color(tone.secondary))
             }
-            Text(verbatim: Format.day(conversation.updated, locale: appearance.locale, time: Calendar.current.isDateInToday(conversation.updated)))
-                .designText(tone.tertiary, Tokens.TextStyle.caption)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+            RowMeta(Text(verbatim: Format.day(conversation.updated, locale: appearance.locale, time: Calendar.current.isDateInToday(conversation.updated))))
         } lines: {
-            Text(verbatim: preview)
-                .designText(tone.secondary, Tokens.TextStyle.bodyLight)
-                .lineLimit(1)
-                .frame(height: Raster.line, alignment: .leading)
+            RowLine(Text(verbatim: preview))
             if !conversation.mentions.isEmpty {
                 HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
                     ForEach(conversation.mentions.prefix(Tokens.Count.namedInline)) { mention in

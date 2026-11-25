@@ -58,7 +58,6 @@ public struct CardFace<Head: View, Content: View>: View {
 }
 
 private struct CardFinish: ViewModifier {
-    @Environment(\.appearance) private var appearance
     let lacquered: Bool
     let last: Bool
     let front: Bool
@@ -72,7 +71,7 @@ private struct CardFinish: ViewModifier {
         } else {
             content
                 .overlay(alignment: .top) {
-                    Rectangle().fill(appearance.color(\.glaze)).frame(height: CGFloat(Tokens.Size.hairline))
+                    Hairline(tone: \.glaze)
                 }
                 .clipShape(shape)
                 .background { CardCast(front: front, shape: shape) }

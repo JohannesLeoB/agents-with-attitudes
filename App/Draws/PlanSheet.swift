@@ -1,6 +1,5 @@
 import AppKit
 import Chrome
-import Core
 import Design
 import Draws
 import SwiftUI
@@ -151,7 +150,7 @@ struct PlanSheet: View {
 
     @ViewBuilder
     private var logo: some View {
-        if !sheet.logo.isEmpty, let image = NSImage(contentsOfFile: sheet.logo) {
+        if let image = SheetLogo.image(sheet.logo) {
             Image(nsImage: image).resizable().scaledToFit()
         } else {
             Color.clear
@@ -177,6 +176,8 @@ struct PlanZone: View {
         var cells: [CGRect] = []
         var unit = 0.0
         var zone = 0
+        var hole: Int?
+        var source: Int?
 
         func local(_ pointer: CGPoint) -> CGPoint? {
             guard !frame.isNull, unit > 0 else { return nil }
@@ -191,9 +192,20 @@ struct PlanZone: View {
             picks.last { $0.contains(point) }.flatMap { Kitchen.slot($0.id, prefix: PlanEngine.prefix(zone))?.item }
         }
 
-        func aim(_ pointer: CGPoint) -> DrawsAim? {
+        func aim(_ pointer: CGPoint) -> DrawsSpot? {
             guard let point = local(pointer) else { return nil }
-            let cell = cells.first { $0.contains(point) }
+            let others = bands(around: point).filter { $0.key != hole }
+            guard let near = others.min(by: { abs($0.value.midX - point.x) < abs($1.value.midX - point.x) }) else { return spot(0) }
+            return spot(kept(near.key) + (point.x > near.value.midX ? 1 : 0))
+        }
+
+        func holeFrame() -> CGRect? {
+            guard let hole, !frame.isNull, let band = bands(around: nil)[hole] else { return nil }
+            return CGRect(x: frame.minX + band.minX * unit, y: frame.minY + band.minY * unit, width: band.width * unit, height: band.height * unit)
+        }
+
+        private func bands(around point: CGPoint?) -> [Int: CGRect] {
+            let cell = point.flatMap { point in cells.first { $0.contains(point) } }
             var bands: [Int: CGRect] = [:]
             for pick in picks {
                 guard let item = Kitchen.slot(pick.id, prefix: PlanEngine.prefix(zone))?.item else { continue }
@@ -201,13 +213,15 @@ struct PlanZone: View {
                 if let cell, !cell.contains(CGPoint(x: box.midX, y: box.midY)) { continue }
                 bands[item] = (bands[item] ?? .null).union(box)
             }
-            guard let near = bands.min(by: { abs($0.value.midX - point.x) < abs($1.value.midX - point.x) }) else {
-                return DrawsAim(spot: DrawsSpot(zone: zone, gap: 0), line: CGRect(x: frame.minX, y: frame.minY, width: 0, height: frame.height))
-            }
-            let after = point.x > near.value.midX
-            let x = after ? near.value.maxX : near.value.minX
-            return DrawsAim(spot: DrawsSpot(zone: zone, gap: near.key + (after ? 1 : 0)),
-                            line: CGRect(x: frame.minX + x * unit, y: frame.minY + near.value.minY * unit, width: 0, height: near.value.height * unit))
+            return bands
+        }
+
+        private func kept(_ index: Int) -> Int {
+            hole.map { index > $0 ? index - 1 : index } ?? index
+        }
+
+        private func spot(_ gap: Int) -> DrawsSpot {
+            DrawsSpot(zone: zone, gap: source.map { gap >= $0 ? gap + 1 : gap } ?? gap)
         }
     }
 
@@ -224,12 +238,16 @@ struct PlanZone: View {
             }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 spot.frame = frame
-                drag.landings[key] = DrawsLanding(frame: frame) { [spot] pointer in spot.aim(pointer) }
+                drag.landings[key] = DrawsLanding(frame: frame, aim: { [spot] pointer in spot.aim(pointer) }, hole: { [spot] in spot.holeFrame() })
             }
             .onChange(of: sheet.picks, initial: true) { _, picks in spot.picks = picks }
             .onChange(of: cells, initial: true) { _, cells in spot.cells = cells }
             .onChange(of: unit, initial: true) { _, unit in spot.unit = unit }
             .onChange(of: zone, initial: true) { _, zone in spot.zone = zone }
+            .onChange(of: drag.shown(zone: zone, in: draws)?.hole, initial: true) { _, hole in
+                spot.hole = hole
+                spot.source = drag.load?.source(in: zone)
+            }
             .onDisappear { drag.landings[key] = nil }
             .simultaneousGesture(DragGesture(minimumDistance: CGFloat(Tokens.Size.dragStart), coordinateSpace: .global)
                 .onChanged { value in
@@ -248,5 +266,19 @@ struct PlanZone: View {
                     guard case .placed(let from, _, _, _)? = drag.load, from == zone else { return }
                     drag.drop(into: draws)
                 })
+    }
+}
+
+/// The company logo of the plan head, read from disk once per path instead of on every drawing.
+@MainActor
+enum SheetLogo {
+    private static var images: [String: NSImage] = [:]
+
+    static func image(_ path: String) -> NSImage? {
+        guard !path.isEmpty else { return nil }
+        if let image = images[path] { return image }
+        let image = NSImage(contentsOfFile: path)
+        images[path] = image
+        return image
     }
 }

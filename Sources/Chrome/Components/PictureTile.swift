@@ -82,7 +82,7 @@ public struct PictureTile: View {
 
     private var regular: some View {
         let tile = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row), style: .continuous)
-        let well = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.mark), style: .continuous)
+        let well = RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.tileWell), style: .continuous)
         return VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step8)) {
             Color.clear
                 .aspectRatio(CGFloat(Tokens.Ratio.imageTile), contentMode: .fit)

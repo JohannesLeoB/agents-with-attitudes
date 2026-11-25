@@ -118,8 +118,7 @@ public struct RowsOrTiles<Item: Identifiable, Row: View, Tile: View>: View {
                 .padding(.horizontal, Raster.listInset)
                 .padding(.vertical, Raster.contentTop)
             case .tiles:
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: CGFloat(size.tileMinWidth)), spacing: Raster.listInset, alignment: .top)],
-                          spacing: Raster.listInset) {
+                TileColumns(minimum: size.tileMinWidth) {
                     ForEach(shown) { group in
                         Section {
                             ForEach(group.items) { tile($0) }

@@ -37,7 +37,7 @@ struct AssistantMessage: View {
             }
             if turn.kind == .assistant {
                 AssistantFeedback(turn: turn, last: last)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step12 - (Tokens.Size.feedbackSide - Tokens.Size.iconSmall) / 2))
             }
             if turn.kind == .failed {
                 ViewThatFits(in: .horizontal) {
@@ -56,7 +56,7 @@ struct AssistantMessage: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: user ? .trailing : .leading)
-        .padding(.leading, user ? CGFloat(Tokens.Spacing.step28) : 0)
+        .padding(.leading, user ? Raster.mark : 0)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(appearance.text(user ? "shell.assistantMessage.user" : "shell.assistantMessage.assistant"))
     }
@@ -94,7 +94,7 @@ struct AssistantMessage: View {
         }
         .padding(.vertical, user ? CGFloat(Tokens.Spacing.step8) : 0)
         .padding(.horizontal, CGFloat(Tokens.Spacing.step12))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(user ? appearance.color(surface.field) : Color.clear))
+        .plate(surface.field, shown: user)
     }
 
     @ViewBuilder

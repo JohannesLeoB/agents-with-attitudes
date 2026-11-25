@@ -24,47 +24,32 @@ struct SourceProfileEditor: View {
     private var name: String { shelf.datasets.first { $0.id == id }?.name ?? "" }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step2)) {
-                Text(verbatim: appearance.format("settings.profile.title", name))
-                    .typeStyle(Tokens.TextStyle.title)
-                    .foregroundStyle(appearance.color(\.ink))
-                if let mapping {
-                    Text(verbatim: Format.join([mapping.source, mapping.table]))
-                        .typeStyle(Tokens.TextStyle.caption)
-                        .foregroundStyle(appearance.color(\.inkTertiary))
-                }
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.bottom, CGFloat(Tokens.Spacing.step12))
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(Array((mapping?.columns ?? []).enumerated()), id: \.element.id) { index, column in
-                        SourceColumnRow(column: column) { assign($0, at: index) }
+        DialogSheet(title: Text(verbatim: appearance.format("settings.profile.title", name)),
+                    lead: mapping.map { Text(verbatim: Format.join([$0.source, $0.table])) },
+                    action: appearance.text("settings.profile.save"), enabled: mapping != original, size: .medium, tall: true,
+                    onClose: close, onAction: save) {
+            VStack(alignment: .leading, spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(Array((mapping?.columns ?? []).enumerated()), id: \.element.id) { index, column in
+                            SourceColumnRow(column: column) { assign($0, at: index) }
+                        }
                     }
                 }
+                .frame(maxHeight: .infinity)
+                BlockNote(text: appearance.text("settings.profile.note"))
+                if let failure { BlockNote(text: Text(verbatim: failure)) }
             }
-            .frame(maxHeight: .infinity)
-            BlockNote(text: appearance.text("settings.profile.note"))
-            if let failure { BlockNote(text: Text(verbatim: failure)) }
-            HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-                Spacer(minLength: 0)
-                TextButton(label: appearance.text("common.cancel"), kind: .plain, action: close)
-                TextButton(label: appearance.text("settings.profile.save"), kind: .accent, disabled: mapping == original) {
-                    do {
-                        if let mapping { try shelf.saveProfile(mapping, for: id) }
-                        close()
-                    } catch {
-                        failure = Format.join([appearance.string("stash.profile.unsaved"), appearance.say(Phrase(error))])
-                    }
-                }
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step16))
-            .padding(.top, CGFloat(Tokens.Spacing.step12))
         }
-        .padding(.vertical, CGFloat(Tokens.Spacing.step20))
-        .frame(minWidth: CGFloat(Tokens.Size.dialogWidthMedium), minHeight: CGFloat(Tokens.Size.dialogHeightMedium), alignment: .topLeading)
-        .background(appearance.color(\.lane))
+    }
+
+    private func save() {
+        do {
+            if let mapping { try shelf.saveProfile(mapping, for: id) }
+            close()
+        } catch {
+            failure = Format.join([appearance.string("stash.profile.unsaved"), appearance.say(Phrase(error))])
+        }
     }
 
     private func assign(_ role: SourceRole, at index: Int) {

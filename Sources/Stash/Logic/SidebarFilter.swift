@@ -36,7 +36,7 @@ public enum SidebarFilter: Hashable {
     public var icon: Icon {
         switch self {
         case .all: .grid
-        case .category(let name), .subcategory(let name, _): MainCategory.icon(for: name)
+        case .category(let name), .subcategory(let name, _): GroupIcons.icon(for: name)
         case .container: .box
         case .status(let status): status.icon
         case .withVoltage: .bolt

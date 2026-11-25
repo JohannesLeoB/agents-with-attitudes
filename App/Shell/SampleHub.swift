@@ -1,7 +1,6 @@
 import Core
 import Foundation
 import Hub
-import Mail
 import Observation
 
 @MainActor

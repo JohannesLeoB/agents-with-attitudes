@@ -83,17 +83,16 @@ struct StockTab: View {
             }
             .designText(\.inkTertiary, Tokens.TextStyle.caption)
             .monospacedDigit()
-            HStack(spacing: CGFloat(Tokens.Spacing.step12)) {
-                Stepper(appearance.format("stash.stock.minimumStep", String(item.minQuantity)),
-                        value: Binding(get: { item.minQuantity }, set: { setMinimum($0) }), in: StockSteps.range)
-                    .typeStyle(Tokens.TextStyle.caption).fixedSize()
-                Stepper(appearance.format("stash.stock.targetStep", String(item.targetQuantity)),
-                        value: Binding(get: { item.targetQuantity }, set: { setTarget($0) }), in: StockSteps.range)
-                    .typeStyle(Tokens.TextStyle.caption).fixedSize()
-                Spacer(minLength: 0)
-            }
         }
         .padding(.horizontal, Raster.markEdge)
+        FieldRow(label: appearance.text("stash.stock.minimumLabel")) {
+            CountStepper(value: Binding(get: { item.minQuantity }, set: { setMinimum($0) }), in: StockSteps.range,
+                         label: appearance.text("stash.stock.minimumLabel"))
+        }
+        FieldRow(label: appearance.text("stash.stock.targetLabel"), line: false) {
+            CountStepper(value: Binding(get: { item.targetQuantity }, set: { setTarget($0) }), in: StockSteps.range,
+                         label: appearance.text("stash.stock.targetLabel"))
+        }
     }
 
     private func amount(_ value: Int) -> String { Format.join([Format.number(value), item.unit], separator: " ") }

@@ -1,7 +1,4 @@
 import AppKit
-import Chrome
-import Design
-import Shell
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers

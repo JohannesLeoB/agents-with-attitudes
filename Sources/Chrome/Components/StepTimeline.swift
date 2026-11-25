@@ -97,9 +97,7 @@ public struct StepTimeline: View {
             }
         }
         .background(alignment: .leading) {
-            Rectangle()
-                .fill(appearance.color(ink.line))
-                .frame(width: CGFloat(Tokens.Size.hairline))
+            Hairline(tone: ink.line, upright: true)
                 .padding(.vertical, CGFloat(Tokens.Size.stepRow) / 2)
                 .padding(.leading, (column - CGFloat(Tokens.Size.hairline)) / 2)
         }
@@ -144,7 +142,7 @@ public struct StepTimeline: View {
                     .foregroundStyle(appearance.color(ink.secondary))
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .padding(.horizontal, CGFloat(Tokens.Spacing.step6))
+                    .padding(.horizontal, CGFloat(Tokens.Spacing.step8))
                     .frame(height: CGFloat(Tokens.Size.stepDetail))
                     .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.field)).fill(appearance.color(field)))
                     .help(Text(verbatim: detail))

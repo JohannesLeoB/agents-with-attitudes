@@ -3,18 +3,20 @@ import Foundation
 enum CabinetCalibrationTarget: Equatable, Hashable, Sendable {
     case fixedBase
     case variablePerCabinet
-    case frontFactor(FrontExecution)
+    case frontFactor(String)
     case workshopFactor(String)
     case installationHourlyRate
     case drawerSolid
     case drawerLegrabox
     case travelPerKm
 
+    static let frontPrefix = "front_faktor_"
+
     var key: String {
         switch self {
         case .fixedBase: "fixkosten_sockel"
         case .variablePerCabinet: "variabel_pro_korpus"
-        case .frontFactor(let front): "front_faktor_\(front.rawValue)"
+        case .frontFactor(let front): Self.frontPrefix + front
         case .workshopFactor(let workshop): "werkstatt_faktor_\(workshop)"
         case .installationHourlyRate: "montage_stundensatz_default"
         case .drawerSolid: "schub_holz_eur"
@@ -44,8 +46,8 @@ enum CabinetCalibrationTarget: Equatable, Hashable, Sendable {
         case "schub_legrabox_eur": self = .drawerLegrabox
         case "anfahrt_pro_km": self = .travelPerKm
         default:
-            if key.hasPrefix("front_faktor_"), let front = FrontExecution(rawValue: String(key.dropFirst("front_faktor_".count))) {
-                self = .frontFactor(front)
+            if key.hasPrefix(Self.frontPrefix) {
+                self = .frontFactor(String(key.dropFirst(Self.frontPrefix.count)))
             } else if key.hasPrefix("werkstatt_faktor_") {
                 self = .workshopFactor(String(key.dropFirst("werkstatt_faktor_".count)))
             } else {

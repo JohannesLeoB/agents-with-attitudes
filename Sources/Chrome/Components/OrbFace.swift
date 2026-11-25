@@ -99,8 +99,10 @@ public struct OrbFace: View {
 
     private var pace: Double { busy ? Tokens.Ratio.orbPaceBusy : mood?.pace ?? 1 }
 
+    @Environment(\.controlActiveState) private var activity
+
     public var body: some View {
-        TimelineView(.animation(paused: appearance.still)) { context in
+        TimelineView(.animation(minimumInterval: Tokens.Duration.orbFrame, paused: appearance.still || activity == .inactive)) { context in
             orb(elapsed: appearance.still ? 0 : travelled + context.date.timeIntervalSince(since) * pace)
         }
         .onChange(of: pace) { old, _ in
@@ -163,7 +165,7 @@ public struct OrbFace: View {
         .compositingGroup()
         .frame(width: side, height: side)
         .clipShape(Circle())
-        .overlay(Circle().strokeBorder(appearance.color(\.orbRim), lineWidth: CGFloat(Tokens.Size.hairline)))
+        .ring(Circle(), appearance.color(\.orbRim))
         .animation(appearance.ease(Tokens.Duration.blobEyes), value: glow)
     }
 

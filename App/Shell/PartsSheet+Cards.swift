@@ -14,7 +14,7 @@ extension PartsSheet {
 
     var cardParts: [Part] {
         [overviewTile, overviewGrid, cardHeader, cardHeadButton, cardFace, cardStack, cardDeck, deckHead, deckLeaf, deckToggle, deckFlight,
-         cardHero, glassSheet, glassSearch, anchoredMenu, menuRow, commandHead, commandFoot, pictureTile, pictureMark]
+         glassSheet, glassSearch, anchoredMenu, menuRow, commandHead, commandFoot, pictureTile, pictureMark, dragImage]
     }
 
     private var pictureTile: Part {
@@ -47,6 +47,23 @@ extension PartsSheet {
             variant("faint", ["faint": "true"]) { PictureMark(image: picture, glyph: .render, faint: true) },
             variant("inverted", ["inverted": "true"], ground: \.inverse) { PictureMark(image: nil, glyph: .docText, inverted: true) },
             variant("row", ["side": "pictureRow"]) { PictureMark(image: picture, glyph: .render, side: Tokens.Size.pictureRow) }
+        ])
+    }
+
+    private var dragImage: Part {
+        let picture = NSApp.applicationIconImage
+        return Part(name: "DragImage", group: "cards", variants: [
+            variant("rest", ["content": "PictureMark + title + meta"], ground: \.ground) {
+                DragImage {
+                    HStack(spacing: Raster.markGap) {
+                        PictureMark(image: picture, glyph: .render)
+                        VStack(alignment: .leading, spacing: 0) {
+                            text(sample.file).designText(\.ink, Tokens.TextStyle.bodyEmphasis).lineLimit(1)
+                            text(sample.fileSize).designText(\.inkTertiary, Tokens.TextStyle.caption).lineLimit(1)
+                        }
+                    }
+                }
+            }
         ])
     }
 
@@ -235,18 +252,6 @@ extension PartsSheet {
         return Part(name: "DeckFlight", group: "deck", variants: [
             variant("resting", ["lifted": "false", "level": "0"], width: lane, height: Deck.row) { DeckFlight(entry: entry, level: 0, lifted: false) },
             variant("lifted", ["lifted": "true"], width: lane, height: Deck.row) { DeckFlight(entry: entry, level: 0, lifted: true) }
-        ])
-    }
-
-    private var cardHero: Part {
-        let logo = NSImage(systemSymbolName: "shippingbox", accessibilityDescription: nil).map {
-            CardLogo(image: $0, ground: \.well, side: CGFloat(Tokens.Spacing.step32))
-        }
-        return Part(name: "CardHero", group: "cards", variants: [
-            variant("mark", ["mark": sample.heroMark], width: lane) { CardHero(title: sample.hero, sub: text(sample.heroSub), mark: sample.heroMark) },
-            variant("logo", ["logo": "CardLogo"], width: lane) {
-                CardHero(title: sample.hero, sub: text(sample.heroSub), mark: sample.heroMark, logo: logo)
-            }
         ])
     }
 

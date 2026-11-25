@@ -97,7 +97,7 @@ struct ProjectCreateCard: View {
                 }
                 BlockNote(text: appearance.text(note))
             case .failure(let failure):
-                BlockNotice(kind: .warning, title: appearance.text(failure.key))
+                Notice(kind: .warning, title: appearance.text(failure.key))
             }
         }
     }

@@ -13,13 +13,14 @@ public struct Configuration {
     var deadlines: Deadlines
     var reportLimit: Int
     var cadences: [Capability: Cadence]
-    var writeFailed: @MainActor @Sendable () -> Void
+    /// A connector write that failed, with what was written and why.
+    var writeFailed: @MainActor @Sendable (String, any Error) -> Void
 
     public init(person: Person, company: CompanySetup, providers: [any ConnectorProviderPort], keychain: any KeychainPort,
                 cadence: any CadencePort, cost: any CostPort, catalog: PortRegistry = PortRegistry(),
                 clock: @escaping @Sendable () -> Date = { Date() }, deadlines: Deadlines = .standard,
                 reportLimit: Int = 100, cadences: [Capability: Cadence] = [:],
-                writeFailed: @escaping @MainActor @Sendable () -> Void = {}) {
+                writeFailed: @escaping @MainActor @Sendable (String, any Error) -> Void = { _, _ in }) {
         self.person = person
         self.company = company
         self.providers = providers

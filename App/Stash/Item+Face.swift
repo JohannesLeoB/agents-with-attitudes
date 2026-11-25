@@ -1,7 +1,6 @@
 import AppKit
 import Chrome
 import Core
-import Design
 import Shell
 import Stash
 
@@ -15,11 +14,16 @@ extension Item {
         isQuantityConfirmed ? quantityText : appearance.format("stash.quantity.estimated", quantityText)
     }
 
-    var glyph: IconPath { MainCategory.icon(for: mainCategory).path }
+    var glyph: IconPath { GroupIcons.icon(for: mainCategory).path }
 
     func picture(_ images: ImageStore) -> NSImage? { images.image(named: imageFile) }
 
     func pictureURL(_ images: ImageStore) -> URL? { imageFile.isEmpty ? nil : images.url(of: imageFile) }
+
+    /// The picture as a media file, for small thumbnails made in the background.
+    func pictureFile(_ images: ImageStore) -> MediaFile? {
+        imageFile.isEmpty ? nil : MediaFile(id: imageFile, url: images.url(of: imageFile), name: imageFile, folder: "", kind: .image)
+    }
 
     func placeLine(_ appearance: Appearance) -> String { Format.join([appearance.item(position, ""), container, mainCategory]) }
 }

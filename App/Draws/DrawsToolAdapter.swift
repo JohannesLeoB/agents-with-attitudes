@@ -103,7 +103,7 @@ final class DrawsToolAdapter: DrawsPort {
                              return DrawsMaterialInfo(part: part.name,
                                                       option: follows ? DrawsMaterialInfo.followFront : draws.current?.materials[part.rawValue] ?? "")
                          },
-                         options: draws.setup.materials.map { DrawsOptionInfo(id: $0.id, name: $0.name) },
+                         options: draws.materials.map { DrawsOptionInfo(id: $0.id, name: $0.name) },
                          heights: pack.map { Self.heights($0) } ?? "",
                          unsettled: draws.packs.values.values.filter { !$0.decided }.sorted { $0.path < $1.path }.map { value in
                              DrawsSettingInfo(path: value.path, value: value.value, status: value.status.rawValue,

@@ -4,7 +4,6 @@ import Chrome
 import ClickUp
 import Clockodo
 import Core
-import Design
 import Draws
 import Estimate
 import Foundation
@@ -57,6 +56,7 @@ final class Assembly {
     let projects: ProjectsState
     let form: ProjectFormState
     let draws: DrawsState
+    let laneSections: LaneSections
     let attachments: ChatUploadStore
 
     struct Seed {
@@ -106,7 +106,10 @@ final class Assembly {
                                       openBrowser: openBrowser),
             keychain: keychain, cadence: TimerCadence(), cost: CostStore(database: database), catalog: Self.ports(),
             cadences: Self.cadences,
-            writeFailed: { [settings] in settings.failed() })
+            writeFailed: { [settings] what, error in
+                Log.failure("ConnectorWrite", detail: what + ": " + String(describing: error))
+                settings.fail(what + ": " + error.localizedDescription)
+            })
         let connections = try Connections.make(configuration, database: database)
 
         let events = Broadcast<MailboxEvent>()
@@ -132,6 +135,7 @@ final class Assembly {
         let receipts = ReceiptStore(database: database)
         do { try receipts.adopt(legacy: defaults) } catch { Log.failure("ReceiptsUnadopted", detail: String(describing: error)) }
         do { try PackStore.moveRenamed(root: AppPaths.packsDir) } catch { Log.failure("PacksUnmoved", detail: String(describing: error)) }
+        GroupIcons.load(Bundle.main.url(forResource: "stash_groups", withExtension: "json"))
         var stash: DatasetShelf?
         do { stash = try DatasetShelf() } catch { Log.failure("StashUnopened", detail: String(describing: error)) }
         try self.init(Seed(directory: directory, database: database, settingStore: settingStore, settings: settings, keychain: keychain,
@@ -188,7 +192,10 @@ final class Assembly {
             }),
             files: files, chatFiles: ConversationFileStore(attachments: attachments, files: files, cards: conversationStore), cards: conversationStore,
             steps: conversationStore, skills: skills, memory: memory,
-            toolFailed: { [settings] in settings.failed() })
+            toolFailed: { [settings] what, error in
+                Log.failure("ToolFailed", detail: what + ": " + String(describing: error))
+                settings.fail(what + ": " + error.localizedDescription)
+            })
 
         self.folders = folders
         self.projects = projects
@@ -197,12 +204,34 @@ final class Assembly {
         let draws = DrawsState(projects: projects, setup: drawingSetup, port: { [folders] in folders.port })
         draws.packs = DrawingSetupStore.packs(setupFile, layers: DrawsLibrary.layers(drawingSetup.words.pack))
         draws.linksProjects = { [settings] in settings.drawsProjects }
+        draws.templatesFolder = { [settings] in settings.drawsTemplates.isEmpty ? nil : URL(fileURLWithPath: settings.drawsTemplates, isDirectory: true) }
         draws.recentProjectIDs = { [settings] in settings.drawsRecent }
         draws.notedProject = { [settings] id in settings.noteDrawsProject(id) }
+        draws.company = { [settings] in settings.company[CompanyEntry.name.rawValue] ?? "" }
+        draws.draftFolder = DrawsWorks.folder()
+        draws.mastersFallback = DrawsWorks.masters()
+        draws.ownFile = DrawsWorks.own()
+        draws.load()
+        draws.refreshWorks()
+        if let place = settings.drawsPlace.flatMap({ try? JSONDecoder().decode(DrawsPlace.self, from: $0) }) { draws.resume(place) }
+        if let inks = settings.drawsInks.flatMap({ try? JSONDecoder().decode(CompareInks.self, from: $0) }) { draws.compareInks = inks }
+        draws.keepCompareInks = { [settings] inks in
+            if let data = try? JSONEncoder().encode(inks) { settings.keepDrawsInks(data) }
+        }
+        draws.findPictures = { text in
+            guard let shelf = DatasetShelf.active else { return [] }
+            let found = shelf.datasets.filter { $0.folder != nil }.flatMap { shelf.media(of: $0.id)?.find(text, limit: .max) ?? [] }
+            return found.filter { $0.kind == .image }.map { BoardFind(id: $0.id, url: $0.url, name: $0.name, place: $0.folder) }
+        }
         let words = draws.setup.words
         let packLibrary = PlanEngine.packLibrary(draws.packs.kitchen)
-        draws.library = { [stash] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) }
+        draws.library = { [stash, weak draws] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) + (draws?.ownCabinets ?? []) }
         self.draws = draws
+        let sections = LaneSections(settings.laneSections.flatMap { try? JSONDecoder().decode(LaneSections.Choice.self, from: $0) } ?? LaneSections.Choice())
+        sections.changed = { [settings] choice in
+            if let data = try? JSONEncoder().encode(choice) { settings.keepLaneSections(data) }
+        }
+        laneSections = sections
         folders.changed = { [projects, draws] in
             Task { @MainActor in
                 await projects.reload()
@@ -230,6 +259,7 @@ final class Assembly {
         self.articles = articles
         let groups = shelf.groups(articles: articles)
         toolCounts.count(groups)
+        DrawsPrice.wire(draws, engine: shelf.priceEngine(articles: articles))
         let conversationEngine = ConversationEngine(
             messages: conversationStore, provider: seed.provider ?? claude, registry: shelf.registry(groups), text: text,
             summaries: SummaryStore(database: database, userID: person.id), log: ConnectorLogStore(database: database),
@@ -252,6 +282,7 @@ final class Assembly {
 
     func reshelve() {
         articles = shelf.articles()
+        DrawsPrice.wire(draws, engine: shelf.priceEngine(articles: articles))
         let groups = shelf.groups(articles: articles)
         toolCounts.count(groups)
         conversationEngine.update(registry: shelf.registry(groups))

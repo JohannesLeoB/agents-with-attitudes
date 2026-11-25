@@ -28,10 +28,10 @@ struct AddRelationSheet: View {
                         }
                     }
                 }
-                Text(verbatim: appearance.format("stash.relation.preview", item.name, appearance.string(type.key)))
-                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
+                BlockNote(text: Text(verbatim: appearance.format("stash.relation.preview", item.name, appearance.string(type.key))))
                 ItemPickList(items: allItems, excluded: [item.position], selected: $otherPosition)
                 InputField(text: $note, placeholder: appearance.text("stash.field.remark"), labelKey: "stash.field.remark")
+                    .padding(.horizontal, Raster.listInset)
             }
         }
     }

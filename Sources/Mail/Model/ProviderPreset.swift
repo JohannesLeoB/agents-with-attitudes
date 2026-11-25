@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 struct ProviderPreset: Identifiable, Equatable, Sendable {
     let id: String

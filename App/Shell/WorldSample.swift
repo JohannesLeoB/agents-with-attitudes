@@ -2,7 +2,6 @@ import Foundation
 import Hub
 import Mail
 import Project
-import Stash
 
 struct WorldSample: Decodable {
     struct Book: Decodable {

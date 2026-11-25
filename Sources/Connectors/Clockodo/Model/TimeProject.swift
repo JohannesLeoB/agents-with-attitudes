@@ -1,4 +1,3 @@
-import Assistant
 import Foundation
 
 public struct TimeProject: Hashable, Sendable, Identifiable {

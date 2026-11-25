@@ -1175,10 +1175,6 @@
    "de": "Ordner nicht geladen",
    "en": "Couldn’t load folder"
   },
-  "mail.projectFiles.more": {
-   "de": "{1} weitere im Projektordner",
-   "en": "{1} more in project folder"
-  },
   "mail.saveMail.menu": {
    "de": "Mail in Projektordner sichern",
    "en": "Save Message to Project Folder"

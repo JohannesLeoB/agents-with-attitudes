@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 enum ConnectionFailure: Error, Equatable, Sendable {
     case missing(String)

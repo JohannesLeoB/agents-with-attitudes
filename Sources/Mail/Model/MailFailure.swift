@@ -1,5 +1,4 @@
 import Foundation
-import Hub
 
 public enum MailFailure: Error, Equatable, Sendable {
     case folderNotFound(String)

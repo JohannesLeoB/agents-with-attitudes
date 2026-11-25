@@ -18,11 +18,18 @@ public final class SettingsState {
     public private(set) var toastUndo: (@MainActor () -> Void)?
     public private(set) var appearance: AppearanceChoice = .system
     public private(set) var destination: StartDestination = .mail
-    public private(set) var lockOn = true
+    public private(set) var lockOn = false
     public private(set) var lockDelay: LockDelay = .minutes5
     @ObservationIgnored public var lockChanged: @MainActor () -> Void = {}
     public private(set) var drawsProjects = false
     public private(set) var drawsRecent: [String] = []
+    /// Where Draws was left, as the area encodes it.
+    public private(set) var drawsPlace: Data?
+    /// The inks of the plan comparison, as the area encodes them.
+    public private(set) var drawsInks: Data?
+    /// Which lane sections the user folded or hid, as the shell encodes them.
+    public private(set) var laneSections: Data?
+    public private(set) var drawsTemplates = ""
     public private(set) var privacy = PrivacyChoices()
     public private(set) var templates: [TemplateFile] = []
     public private(set) var profile = UserProfile()
@@ -76,10 +83,14 @@ public final class SettingsState {
         func flag(_ key: String) -> Bool? { SettingEngine.decoded(stored[key], as: Bool.self) }
         appearance = text(SettingsKey.appearance).flatMap(AppearanceChoice.init(rawValue:)) ?? .system
         destination = StartDestination.stored(text(SettingsKey.startDestination))
-        lockOn = flag(SettingsKey.lockOn) ?? true
+        lockOn = flag(SettingsKey.lockOn) ?? false
         lockDelay = text(SettingsKey.lockDelay).flatMap(LockDelay.init(rawValue:)) ?? .minutes5
         drawsProjects = flag(SettingsKey.drawsProjects) ?? false
         drawsRecent = SettingEngine.decoded(stored[SettingsKey.drawsRecent], as: [String].self) ?? []
+        drawsPlace = SettingEngine.decoded(stored[SettingsKey.drawsPlace], as: Data.self)
+        drawsInks = SettingEngine.decoded(stored[SettingsKey.drawsInks], as: Data.self)
+        laneSections = SettingEngine.decoded(stored[SettingsKey.laneSections], as: Data.self)
+        drawsTemplates = text(SettingsKey.drawsTemplates) ?? ""
         privacy = PrivacyChoices(
             loadImages: flag(SettingsKey.loadImages) ?? false,
             assistantOff: flag(SettingsKey.assistantOff) ?? false,
@@ -162,6 +173,29 @@ public final class SettingsState {
     public func setDrawsProjects(_ value: Bool) {
         guard save(SettingsKey.drawsProjects, value) else { return }
         drawsProjects = value
+    }
+
+    public func setDrawsTemplates(_ path: String) {
+        guard save(SettingsKey.drawsTemplates, path) else { return }
+        drawsTemplates = path
+    }
+
+    public func keepDrawsPlace(_ data: Data) {
+        guard data != drawsPlace else { return }
+        drawsPlace = data
+        save(SettingsKey.drawsPlace, data)
+    }
+
+    public func keepDrawsInks(_ data: Data) {
+        guard data != drawsInks else { return }
+        drawsInks = data
+        save(SettingsKey.drawsInks, data)
+    }
+
+    public func keepLaneSections(_ data: Data) {
+        guard data != laneSections else { return }
+        laneSections = data
+        save(SettingsKey.laneSections, data)
     }
 
     public func noteDrawsProject(_ id: String) {

@@ -10,13 +10,24 @@ enum SaveFlow {
         case failed(any Error)
     }
 
-    static func run(title: String? = nil, name: String, types: [UTType], write: (URL) throws -> Void) -> Outcome {
+    static func target(name: String, types: [UTType], others: Bool = false, title: String? = nil) -> URL? {
         let panel = NSSavePanel()
         panel.appearance = ForeignContent.panel
         if let title { panel.title = title }
         panel.allowedContentTypes = types
+        panel.allowsOtherFileTypes = others
+        panel.isExtensionHidden = false
+        panel.canSelectHiddenExtension = true
         panel.nameFieldStringValue = name
-        guard panel.runModal() == .OK, let url = panel.url else { return .cancelled }
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
+    static func types(of name: String) -> [UTType] {
+        UTType(filenameExtension: (name as NSString).pathExtension).map { [$0] } ?? []
+    }
+
+    static func run(title: String? = nil, name: String, types: [UTType], write: (URL) throws -> Void) -> Outcome {
+        guard let url = target(name: name, types: types, title: title) else { return .cancelled }
         do {
             try write(url)
             return .saved(url.lastPathComponent)

@@ -20,6 +20,8 @@ public final class InboxState {
     public var formatting = false
     var query = ""
     public var typed = ""
+    /// Addresses typed into a recipient field that are not a chip yet, per draft and field.
+    var typedRecipients: [String: String] = [:]
     var crossHits: [MessageSummary] = []
     var crossConnector: Connector.ID?
     var crossQuery = ""

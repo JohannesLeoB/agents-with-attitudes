@@ -1,6 +1,5 @@
 import Core
 import CoreGraphics
-import Design
 import Foundation
 
 enum AttachmentFileEngine {

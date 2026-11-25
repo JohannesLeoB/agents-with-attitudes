@@ -35,10 +35,6 @@
     "other": "%lld items"
    }
   },
-  "shell.assistantCard.estimateRange": {
-   "de": "{1} – {2} € netto",
-   "en": "{1} – {2} € net"
-  },
   "shell.assistantCard.kind.appointment": {
    "de": "Termin",
    "en": "Appointment"
@@ -643,6 +639,14 @@
    "de": "Schätzung",
    "en": "Estimate"
   },
+  "assistant.evidence.euros": {
+   "de": "{1} €",
+   "en": "€{1}"
+  },
+  "assistant.evidence.net": {
+   "de": "netto",
+   "en": "net"
+  },
   "assistant.evidence.range": {
    "de": "Spanne",
    "en": "Range"
@@ -674,6 +678,14 @@
   "card.pin": {
    "de": "Anheften · bleibt im Stapel",
    "en": "Pin · stays in the stack"
+  },
+  "chrome.count.less": {
+   "de": "Weniger",
+   "en": "Less"
+  },
+  "chrome.count.more": {
+   "de": "Mehr",
+   "en": "More"
   },
   "chrome.confirm.no": {
    "de": "Nein",
@@ -710,6 +722,10 @@
   "chrome.lane.fold.named": {
    "de": "{1} falten",
    "en": "Fold {1}"
+  },
+  "chrome.help": {
+   "de": "Erklärung",
+   "en": "Explanation"
   },
   "chrome.lane.more": {
    "de": "Mehr",

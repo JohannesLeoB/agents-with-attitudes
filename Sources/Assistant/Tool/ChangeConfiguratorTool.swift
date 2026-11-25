@@ -82,7 +82,8 @@ public struct ChangeConfiguratorTool: ToolPort {
             }
             guard let option = input.optionalText("option") else { return .failure("assistant.draws.missing", "option") }
             let allowed = before.options.map(\.id) + [DrawsMaterialInfo.none] + (part == DrawsMaterialInfo.plinth ? [DrawsMaterialInfo.followFront] : [])
-            guard let known = allowed.first(where: { $0.lowercased() == option.lowercased() }) else {
+            let named = before.options.first { $0.name.lowercased() == option.lowercased() }?.id
+            guard let known = named ?? allowed.first(where: { $0.lowercased() == option.lowercased() }) else {
                 return .failure("assistant.draws.unknownValue", option, allowed.joined(separator: ", "))
             }
             edit = .material(part: part, option: known)

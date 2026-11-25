@@ -25,6 +25,11 @@ extension MailboxStore {
         "older\n" + folder
     }
 
+    /// The range the folder was last mirrored for; a wider one lists the folder again.
+    nonisolated static func spanKey(_ folder: String) -> String {
+        "span\n" + folder
+    }
+
     nonisolated static func refusedKey(_ folder: String) -> String {
         "refused\n" + folder
     }
@@ -150,7 +155,8 @@ extension MailboxStore {
         let since = older ? nil : MirrorEngine.cutoff(wanted, reach: reach(connector, folder), now: now())
         let limit = older ? storedIDs(connector, folder).count + MirrorEngine.olderStep : nil
         let storedHistory = cursor(connector, Self.historyKey(folder))
-        let revisit = storedHistory != nil && hadSync && !older && !narrowed && cursor(connector, Self.refusedKey(folder)) == nil
+        let spanned = cursor(connector, Self.spanKey(folder)) == wanted.rawValue
+        let revisit = storedHistory != nil && hadSync && !older && !narrowed && spanned && cursor(connector, Self.refusedKey(folder)) == nil
         var history = storedHistory
         if storedHistory == nil || revisit {
             let current = try await remote(connector) { try await mirror.startCursor() }
@@ -215,6 +221,7 @@ extension MailboxStore {
             if let next = refreshed.cursor { try self.setCursor(connector, Self.historyKey(folder), next) }
             try self.upsert(connector, folder, [])
             try self.setCursor(connector, Self.olderKey(folder), listing.hasOlder ? "1" : "0")
+            if !older { try self.setCursor(connector, Self.spanKey(folder), wanted.rawValue) }
         }
         olderOffered[Self.key(connector, folder)] = listing.hasOlder
         if older, wanted != .all, let oldest = oldestDate(connector, folder) {

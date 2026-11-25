@@ -448,11 +448,12 @@ extension LearningStore {
         auditStore: (any AuditPort)? = nil,
         parameterPort: (any CabinetParameterPort)? = nil,
         workshopFactors: WorkshopFactors = WorkshopFactors(),
-        actorUserID: String = "local-user"
+        actorUserID: String = "local-user",
+        pack: EstimatePack = .empty
     ) -> EstimateEngine {
         EstimateEngine(
             anchors: anchors, learningStore: self, articlePrices: articlePrices, devicePrices: devicePrices,
             auditStore: auditStore, parameterPort: parameterPort, workshopFactors: workshopFactors,
-            actorUserID: actorUserID)
+            actorUserID: actorUserID, pack: pack)
     }
 }

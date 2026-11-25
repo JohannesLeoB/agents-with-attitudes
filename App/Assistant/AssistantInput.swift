@@ -1,7 +1,6 @@
 import AppKit
 import Assistant
 import Chrome
-import Core
 import Design
 import Shell
 import SwiftUI
@@ -19,37 +18,22 @@ struct AssistantInput: View {
 
     private var ready: Bool { !off && chat.canSend }
 
+    private var faint: Color { appearance.color(surface.ink.tertiary) }
+
     var body: some View {
         HStack(spacing: CGFloat(Tokens.Spacing.step4)) {
             SymbolButton(help: appearance.string(files ? "shell.action.attach" : "shell.symbolButton.assistantAttachOff.tooltip"),
                          glyph: .attach, disabled: !files, tone: nil, hoverTone: nil, ringed: false, hover: .fill, hoverFill: surface.hot, pressed: false,
                          action: attach)
-            ZStack(alignment: .leading) {
-                if chat.draft.isEmpty {
-                    appearance.text("shell.assistantInput.field")
-                        .lineLimit(1)
-                        .opacity(Tokens.Opacity.faint)
-                        .allowsHitTesting(false)
+            EntryField(text: $chat.draft, prompt: appearance.text("shell.assistantInput.field").foregroundStyle(faint), labelKey: "shell.assistantInput.field",
+                       tone: surface.ink.primary, corrects: true, focus: $focused, onSubmit: submit)
+                .disabled(off)
+                .onKeyPress(.escape) {
+                    close()
+                    return .handled
                 }
-                TextField("", text: $chat.draft)
-                    .textFieldStyle(.plain)
-                    .focused($focused)
-                    .disabled(off)
-                    .onSubmit {
-                        if chat.mentioning != nil, let first = chat.suggestions.first {
-                            chat.mention(first)
-                        } else {
-                            send()
-                        }
-                    }
-                    .onKeyPress(.escape) {
-                        close()
-                        return .handled
-                    }
-                    .accessibilityLabel(appearance.text("shell.assistantInput.field"))
-            }
-            .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
-            .frame(maxWidth: .infinity)
+                .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
+                .frame(maxWidth: .infinity)
             if chat.busy {
                 SymbolButton(help: appearance.string("shell.assistantInput.stop"), glyph: .stop, disabled: false, dimmed: false,
                              tone: surface.sendTone, hoverTone: nil, ringed: false, plate: surface.ink.primary, hover: .none,
@@ -64,7 +48,7 @@ struct AssistantInput: View {
         .padding(.leading, CGFloat(Tokens.Spacing.step4))
         .padding(.trailing, CGFloat(Tokens.Spacing.step8))
         .frame(height: CGFloat(Tokens.Size.assistantFieldHeight))
-        .background(RoundedRectangle(cornerRadius: CGFloat(Tokens.Radius.row)).fill(appearance.color(surface.field)))
+        .plate(surface.field)
         .opacity(off ? Tokens.Opacity.disabled : 1)
         .eventMonitor(.keyDown, active: focused && files) { sample in
             guard sample.event.modifierFlags.contains(.command), sample.event.charactersIgnoringModifiers == "v",
@@ -73,5 +57,13 @@ struct AssistantInput: View {
             return true
         }
         .onAppear { focused = true }
+    }
+
+    private func submit() {
+        if chat.mentioning != nil, let first = chat.suggestions.first {
+            chat.mention(first)
+        } else {
+            send()
+        }
     }
 }
