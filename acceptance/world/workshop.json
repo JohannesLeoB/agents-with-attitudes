@@ -181,12 +181,17 @@
        "children": []
       }
      ]
+    },
+    {
+     "name": "03_Gewerke",
+     "children": []
     }
    ],
    "roles": {
     "inbox": "00_Eingang",
     "offersOut": "01_Angebote",
-    "cad": "02_Planung/Pläne"
+    "cad": "02_Planung/Pläne",
+    "trades": "03_Gewerke"
    },
    "root": [
     "Projekte"

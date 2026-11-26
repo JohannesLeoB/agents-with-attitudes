@@ -240,6 +240,7 @@ final class Assembly {
             }
             return CheckoutResult(taken: ids.count) { [weak draws] in draws?.removeCollected(Set(ids)) }
         })
+        checkout.register(ApplianceList.target(projects: projects, draws: draws) { [settings] in settings.company[CompanyEntry.name.rawValue] ?? "" })
         self.checkout = checkout
         let sections = LaneSections(settings.laneSections.flatMap { try? JSONDecoder().decode(LaneSections.Choice.self, from: $0) } ?? LaneSections.Choice())
         sections.changed = { [settings] choice in

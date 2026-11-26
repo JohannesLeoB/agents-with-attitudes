@@ -36,6 +36,7 @@ struct BasketFoot: View {
         let picked = mine.compactMap { line in items.first { $0.position == line.position } }
         guard !picked.isEmpty else { return [] }
         let first = MenuEntry.row(MenuItem(id: "basket.receipt", label: appearance.text("stash.basket.receipt")) { receipt = true })
-        return StashExport(app: app, appearance: appearance).checkout(picked, targets: session?.assembly.checkout.targets ?? [], first: [first])
+        let quantities = Dictionary(mine.map { ($0.position, $0.qty) }, uniquingKeysWith: +)
+        return StashExport(app: app, appearance: appearance).checkout(picked, quantities: quantities, targets: session?.assembly.checkout.targets ?? [], first: [first])
     }
 }

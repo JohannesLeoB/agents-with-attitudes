@@ -688,6 +688,36 @@
   "projects.cart.line": {
    "de": "{1}× #{2} {3}",
    "en": "{1}× #{2} {3}"
+  },
+  "projects.checkout.appliances": {
+   "de": "Geräteliste · {1}",
+   "en": "Appliance list · {1}"
+  },
+  "projects.checkout.saveAs": {
+   "de": "Speichern unter …",
+   "en": "Save as …"
+  },
+  "projects.appliances.title": {
+   "de": "Geräteliste",
+   "en": "Appliance list"
+  },
+  "projects.appliances.position": {
+   "de": "Pos.",
+   "en": "No."
+  },
+  "projects.appliances.quantity": {
+   "de": "Menge",
+   "en": "Qty"
+  },
+  "projects.appliances.lines": {
+   "de": {
+    "one": "%lld Position",
+    "other": "%lld Positionen"
+   },
+   "en": {
+    "one": "%lld line",
+    "other": "%lld lines"
+   }
   }
  }
 }

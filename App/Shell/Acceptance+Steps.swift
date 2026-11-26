@@ -94,13 +94,24 @@ extension Acceptance {
             view.insertText(step.text ?? "", replacementRange: view.selectedRange())
         case "checkout":
             guard let target = session.assembly.checkout.targets.first(where: { $0.id == step.text }) else { throw Failure(description: "checkout") }
+            if step.area == "projects" {
+                let projects = session.assembly.projects
+                await projects.reload()
+                guard let first = projects.projects.first else { throw Failure(description: "checkout project") }
+                projects.select(first.id)
+            }
             let picture = out.appendingPathComponent("checkout.png")
             try Self.sample(picture)
-            let pieces = [CheckoutPiece(picture: picture, roles: step.roles ?? [:], origin: step.title, reference: ""),
+            let pieces = [CheckoutPiece(picture: picture, roles: step.roles ?? [:], origin: step.title, reference: "", quantity: 2),
                           CheckoutPiece(picture: nil, roles: [:], origin: step.title, reference: "")]
-            let (result, refused) = target.take(pieces)
-            guard result.taken == 1, refused[.picture] == 1 else {
+            let fitting = pieces.count { target.refusal(of: $0) == nil }
+            let (result, refused) = await target.take(pieces)
+            let present = result.made.allSatisfy { FileManager.default.fileExists(atPath: $0.path) }
+            guard result.failure == nil, result.taken == fitting, refused.values.reduce(0, +) == pieces.count - fitting, present else {
                 throw Failure(description: "checkout")
+            }
+            for file in result.made {
+                try? FileManager.default.copyItem(at: file, to: out.appendingPathComponent(file.lastPathComponent))
             }
         case "closeSheet":
             if let window = stage?.window, let sheet = window.attachedSheet { window.endSheet(sheet) }

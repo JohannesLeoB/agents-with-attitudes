@@ -48,6 +48,67 @@ public enum ItemExportEngine {
         }
     }
 
+    public static func table(_ rows: [[String]], columns: [SheetColumn], heading: [String], footer: (Int, Int) -> String) -> Data? {
+        let row = CGFloat(Tokens.Size.exportRowHeight)
+        let plain = CTFontCreateUIFontForLanguage(.system, Tokens.TextSize.small, nil)
+        let strong = CTFontCreateUIFontForLanguage(.emphasizedSystem, Tokens.TextSize.small, nil)
+        let large = CTFontCreateUIFontForLanguage(.emphasizedSystem, Tokens.TextSize.title, nil)
+        guard let plain, let strong, let large else { return nil }
+        let fonts = [strong, large] + Array(repeating: plain, count: max(0, heading.count - 2))
+        let lines = Array(zip(heading, fonts)).filter { !$0.0.isEmpty }
+        let perPage = max(1, Int((page.height - 2 * margin - CGFloat(lines.count + 1) * row) / row))
+        let pages = max(1, (rows.count + perPage - 1) / perPage)
+        let widths = widths(rows, columns: columns, plain: plain, strong: strong)
+        return PagedPDF.render(page: page) { context, index in
+            var top = page.height - margin
+            for (text, font) in lines {
+                line(text, font: font, in: band(top, row), right: false, context: context)
+                top -= row
+            }
+            cells(columns.map(\.title), columns: columns, widths: widths, font: strong, top: top, context: context)
+            top -= row
+            context.setLineWidth(CGFloat(Tokens.Size.hairline))
+            context.move(to: CGPoint(x: margin, y: top))
+            context.addLine(to: CGPoint(x: page.width - margin, y: top))
+            context.strokePath()
+            for entry in rows.dropFirst(index * perPage).prefix(perPage) {
+                cells(entry, columns: columns, widths: widths, font: plain, top: top, context: context)
+                top -= row
+            }
+            line(footer(index + 1, pages), font: plain, in: CGRect(x: margin, y: 0, width: page.width - 2 * margin, height: margin), right: true,
+                 context: context)
+            return index + 1 < pages
+        }
+    }
+
+    private static func widths(_ rows: [[String]], columns: [SheetColumn], plain: CTFont, strong: CTFont) -> [CGFloat] {
+        let gap = CGFloat(Tokens.Size.exportColumnGap)
+        let room = page.width - 2 * margin - gap * CGFloat(max(0, columns.count - 1))
+        var widths = columns.indices.map { index in
+            rows.map { index < $0.count ? width($0[index], font: plain) : 0 }.reduce(width(columns[index].title, font: strong), max)
+        }
+        let flexible = columns.indices.filter { columns[$0].flexible }
+        let rest = room - columns.indices.filter { !columns[$0].flexible }.map { widths[$0] }.reduce(0, +)
+        if rest > 0 { flexible.forEach { widths[$0] = rest / CGFloat(flexible.count) } }
+        let total = widths.reduce(0, +)
+        return total > room ? widths.map { $0 * room / total } : widths
+    }
+
+    private static func cells(_ texts: [String], columns: [SheetColumn], widths: [CGFloat], font: CTFont, top: CGFloat, context: CGContext) {
+        let row = CGFloat(Tokens.Size.exportRowHeight)
+        var left = margin
+        for (index, column) in columns.enumerated() {
+            let text = index < texts.count ? texts[index] : ""
+            line(text, font: font, in: CGRect(x: left, y: top - row, width: widths[index], height: row), right: column.right, context: context)
+            left += widths[index] + CGFloat(Tokens.Size.exportColumnGap)
+        }
+    }
+
+    private static func width(_ text: String, font: CTFont) -> CGFloat {
+        let key = NSAttributedString.Key(rawValue: kCTFontAttributeName as String)
+        return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [key: font])), nil, nil, nil))
+    }
+
     private static func band(_ top: CGFloat, _ height: CGFloat) -> CGRect {
         CGRect(x: margin, y: top - height, width: page.width - 2 * margin, height: height)
     }

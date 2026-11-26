@@ -83,7 +83,26 @@
    "do": "checkout",
    "about": "Ein Bild kommt per Checkout in die Sammelmappe, beschriftet nach der Vorlage aus den Rollen; ein Stück ohne Bild wird abgewiesen.",
    "text": "draws.board",
-   "roles": {"group": "Arbeitsplatte", "maker": "Werkstatt", "title": "Platte 12", "material": "Linoleum", "color": "Mushroom"}
+   "roles": {
+    "group": "Arbeitsplatte",
+    "maker": "Werkstatt",
+    "title": "Platte 12",
+    "material": "Linoleum",
+    "color": "Mushroom"
+   }
+  },
+  {
+   "title": "Projekte · Geräteliste",
+   "do": "checkout",
+   "area": "projects",
+   "about": "Zwei Stücke aus dem Stash werden als Geräteliste (PDF und CSV, ohne Preise) in den Gewerke-Ordner des Projekts geschrieben.",
+   "text": "projects.appliances",
+   "roles": {
+    "title": "Kochfeld",
+    "maker": "Werkstatt",
+    "makerNumber": "KF-80",
+    "group": "Geräte"
+   }
   },
   {
    "title": "Draws · Dateien",
@@ -172,5 +191,8 @@
    "do": "settingsGroup",
    "text": "system"
   }
- ]
+ ],
+ "files": {
+  "Projekte/2026_001_Musterkueche/00_Eingang/notiz.txt": "Musterprojekt für den Rundgang"
+ }
 }

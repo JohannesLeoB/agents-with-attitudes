@@ -29,33 +29,41 @@ struct StashExport {
         ]
     }
 
-    func checkout(_ items: [Item], targets: [CheckoutTarget], first: [MenuEntry] = []) -> [MenuEntry] {
+    func checkout(_ items: [Item], quantities: [Int: Int] = [:], targets: [CheckoutTarget], first: [MenuEntry] = []) -> [MenuEntry] {
         var menu: [MenuEntry] = [.head(id: "checkout.head", label: appearance.text("stash.picked.checkout"))] + first
-        let pieces = items.map(piece)
+        let pieces = items.map { piece($0, quantity: quantities[$0.position]) }
         menu += targets.map { target in
             let fitting = pieces.count { target.refusal(of: $0) == nil }
             let meta = fitting == pieces.count ? nil
                 : Text(verbatim: appearance.format("stash.checkout.fits", Format.number(fitting), Format.number(pieces.count)))
-            return .row(MenuItem(id: "checkout." + target.id, label: Text(verbatim: target.label()), meta: meta) { send(items, to: target) })
+            return .row(MenuItem(id: "checkout." + target.id, label: Text(verbatim: target.label()), meta: meta) {
+                send(items, quantities: quantities, to: target)
+            })
         }
         menu.append(.separator(id: "checkout.separator"))
         return menu + entries(picked: items)
     }
 
-    func send(_ items: [Item], to target: CheckoutTarget) {
+    func send(_ items: [Item], quantities: [Int: Int] = [:], to target: CheckoutTarget) {
         app.trace("checkout")
-        let (result, refused) = target.take(items.map(piece))
-        var parts: [Phrase] = []
-        if result.taken > 0 { parts.append(Phrase("stash.picked.checkoutDone", count: result.taken, target.label())) }
-        parts += CheckoutNeed.allCases.compactMap { need in
-            refused[need].map { Phrase("stash.checkout.refused." + need.rawValue, count: $0) }
+        let pieces = items.map { piece($0, quantity: quantities[$0.position]) }
+        let app = app
+        Task { @MainActor in
+            let (result, refused) = await target.take(pieces)
+            if let failure = result.failure { return app.fail(failure, title: Phrase("stash.checkout.failed")) }
+            var parts: [Phrase] = []
+            if result.taken > 0 { parts.append(Phrase("stash.picked.checkoutDone", count: result.taken, target.label())) }
+            parts += CheckoutNeed.allCases.compactMap { need in
+                refused[need].map { Phrase("stash.checkout.refused." + need.rawValue, count: $0) }
+            }
+            guard !parts.isEmpty else { return }
+            app.notify(.joined(parts, separator: " · "), undo: result.undo, failed: result.taken == 0)
         }
-        app.notify(.joined(parts, separator: " · "), undo: result.undo, failed: result.taken == 0)
     }
 
-    private func piece(_ item: Item) -> CheckoutPiece {
+    private func piece(_ item: Item, quantity: Int?) -> CheckoutPiece {
         CheckoutPiece(picture: item.pictureURL(app.images), roles: ItemRoleEngine.values(of: item), origin: app.datasetName,
-                      reference: app.datasetID + ":" + String(item.position))
+                      reference: app.datasetID + ":" + String(item.position), quantity: quantity)
     }
 
     func csv(_ items: [Item], name: String) {
