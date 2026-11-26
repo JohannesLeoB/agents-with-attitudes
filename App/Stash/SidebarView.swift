@@ -1,6 +1,7 @@
 import Chrome
 import Core
 import Design
+import Shell
 import Stash
 import SwiftData
 import SwiftUI
@@ -16,6 +17,7 @@ struct SidebarView: View {
 
     @Environment(StashState.self) private var app
     @Environment(\.modelContext) private var context
+    @Environment(\.session) private var session
     @Environment(\.laneVisibleWidth) private var visibleWidth
     @State private var openGroup: SidebarSection? = .categories
     @State private var springLoad: Task<Void, Never>?
@@ -131,6 +133,13 @@ struct SidebarView: View {
                     ForEach(places.projectPlaces) { row($0) }
                 }
 
+                let targets = session?.assembly.checkout.targets ?? []
+                if !targets.isEmpty {
+                    group(.checkout) {
+                        ForEach(targets) { target in checkout(target) }
+                    }
+                }
+
                 row(places.reorder)
                 row(places.checkouts)
             }
@@ -197,6 +206,21 @@ struct SidebarView: View {
             return dropper.drop(positions, on: drop)
         }
         .dragSpot(drop.map { .drop($0) })
+    }
+
+    private func checkout(_ target: CheckoutTarget) -> some View {
+        let export = StashExport(app: app, appearance: appearance)
+        let picked = items.filter { app.picked.contains($0.position) }
+        return SidebarRow(icon: .export, title: target.label(), count: 0, selected: false, attention: false, level: 0, menu: nil) {
+            if !picked.isEmpty { export.send(picked, to: target) }
+        }
+        .itemDropTarget { positions in
+            let dropped = items.filter { positions.contains($0.position) }
+            guard !dropped.isEmpty else { return false }
+            export.send(dropped, to: target)
+            return true
+        }
+        .dragSpot(.checkout(target.id))
     }
 
     private func addBasket() {

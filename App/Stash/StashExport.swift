@@ -38,7 +38,7 @@ struct StashExport {
         return menu + entries(picked: items)
     }
 
-    private func send(_ items: [Item], to target: CheckoutTarget) {
+    func send(_ items: [Item], to target: CheckoutTarget) {
         app.trace("checkout")
         let pieces = items.map { item in
             CheckoutPiece(picture: item.pictureURL(app.images), roles: ItemRoleEngine.values(of: item), origin: app.datasetName,

@@ -53389,6 +53389,22 @@
         }
       }
     },
+    "stash.sidebar.checkout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout"
+          }
+        }
+      }
+    },
     "stash.sidebar.checks" : {
       "localizations" : {
         "de" : {

@@ -1,6 +1,7 @@
 import AppKit
 import Chrome
 import Design
+import Shell
 import Stash
 import SwiftData
 import SwiftUI
@@ -11,6 +12,7 @@ struct ItemTilesView: View {
     @Environment(StashState.self) private var app
     @Environment(\.appearance) private var appearance
     @Environment(\.modelContext) private var context
+    @Environment(\.session) private var session
     @Query(sort: \Basket.created) private var baskets: [Basket]
     @Query private var basketLines: [BasketLine]
     @Query(sort: \Project.created) private var projects: [Project]
@@ -143,6 +145,10 @@ struct ItemTilesView: View {
         case .slot(let slot):
             arrange(item.position, at: slot)
             stage.settle(at: slot)
+        case .target(.checkout(let id)):
+            guard let checkout = session?.assembly.checkout.targets.first(where: { $0.id == id }) else { return stage.returnHome() }
+            StashExport(app: app, appearance: appearance).send([item], to: checkout)
+            stage.vanish(into: .checkout(id))
         case .target(let target):
             guard let drop = target.drop else { return stage.returnHome() }
             if dropper.drop([item.position], on: drop) { stage.vanish(into: target) } else { stage.returnHome() }

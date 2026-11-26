@@ -47,7 +47,7 @@ public final class DragStage {
         flight.choose(next)
         var aim = origin
         var lift = CGFloat(Tokens.Scale.dragLift)
-        if let target = next.target, target.drop != nil, let frame = targets[target] {
+        if let target = next.target, target.takes, let frame = targets[target] {
             let tether = CGFloat(Tokens.Ratio.dragTether)
             aim.x += (frame.midX - origin.x - size.width / 2) * tether
             aim.y += (frame.midY - origin.y - size.height / 2) * tether

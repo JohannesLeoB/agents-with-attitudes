@@ -5,6 +5,7 @@ enum SidebarSection: String, CaseIterable {
     case containers
     case baskets
     case projects
+    case checkout
 
     var key: String { "stash.sidebar." + rawValue }
 }
