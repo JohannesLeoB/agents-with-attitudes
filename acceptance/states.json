@@ -81,7 +81,7 @@
   {
    "title": "Draws · Moodboard mit Sammelmappe",
    "do": "checkout",
-   "about": "Ein Bild kommt per Checkout in die Sammelmappe, beschriftet nach der Vorlage aus den Rollen.",
+   "about": "Ein Bild kommt per Checkout in die Sammelmappe, beschriftet nach der Vorlage aus den Rollen; ein Stück ohne Bild wird abgewiesen.",
    "text": "draws.board",
    "roles": {"group": "Arbeitsplatte", "maker": "Werkstatt", "title": "Platte 12", "material": "Linoleum", "color": "Mushroom"}
   },

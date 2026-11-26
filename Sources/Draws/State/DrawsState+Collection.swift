@@ -1,9 +1,12 @@
 import Foundation
 
 extension DrawsState {
-    public func collect(_ url: URL, roles: [String: String], origin: String, source: String) {
+    @discardableResult
+    public func collect(_ url: URL, roles: [String: String], origin: String, source: String) -> String {
         let lines = boardSetup.captionLines.map { MasterText.fill($0, roles) ?? "" }
-        editBoard { $0.collection.append(BoardCollected(path: url.standardizedFileURL.path, lines: lines, origin: origin, source: source)) }
+        let collected = BoardCollected(path: url.standardizedFileURL.path, lines: lines, origin: origin, source: source)
+        editBoard { $0.collection.append(collected) }
+        return collected.id
     }
 
     public func placeCollected(_ id: String) {
@@ -19,7 +22,11 @@ extension DrawsState {
     }
 
     public func removeCollected(_ id: String) {
-        editBoard { $0.collection.removeAll { $0.id == id } }
+        removeCollected([id])
+    }
+
+    public func removeCollected(_ ids: Set<String>) {
+        editBoard { $0.collection.removeAll { ids.contains($0.id) } }
     }
 
     public func collectedURL(_ picked: BoardCollected) -> URL? {

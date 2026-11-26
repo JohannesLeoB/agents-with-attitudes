@@ -230,14 +230,15 @@ final class Assembly {
         draws.library = { [stash, weak draws] in packLibrary + DrawsLibrary.cabinets(DatasetShelf.active ?? stash, words: words) + (draws?.ownCabinets ?? []) }
         self.draws = draws
         let checkout = CheckoutState()
-        checkout.register(CheckoutTarget(id: "draws.board", label: { [weak draws] in
+        checkout.register(CheckoutTarget(id: "draws.board", needs: [.picture], label: { [weak draws] in
             let name = draws?.workName ?? ""
             return Texts().format("draws.checkout.board", name.isEmpty ? Texts().string("draws.project.without") : name)
         }) { [weak draws] pieces in
-            guard let draws else { return 0 }
-            let pictures = pieces.compactMap { piece in piece.picture.map { (piece, $0) } }
-            for (piece, url) in pictures { draws.collect(url, roles: piece.roles, origin: piece.origin, source: piece.reference) }
-            return pictures.count
+            guard let draws else { return CheckoutResult(taken: 0) }
+            let ids = pieces.compactMap { piece in
+                piece.picture.map { draws.collect($0, roles: piece.roles, origin: piece.origin, source: piece.reference) }
+            }
+            return CheckoutResult(taken: ids.count) { [weak draws] in draws?.removeCollected(Set(ids)) }
         })
         self.checkout = checkout
         let sections = LaneSections(settings.laneSections.flatMap { try? JSONDecoder().decode(LaneSections.Choice.self, from: $0) } ?? LaneSections.Choice())

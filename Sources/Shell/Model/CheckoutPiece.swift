@@ -12,4 +12,10 @@ public struct CheckoutPiece: Hashable, Sendable {
         self.origin = origin
         self.reference = reference
     }
+
+    public func meets(_ need: CheckoutNeed) -> Bool {
+        switch need {
+        case .picture: picture != nil
+        }
+    }
 }

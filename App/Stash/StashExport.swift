@@ -31,8 +31,12 @@ struct StashExport {
 
     func checkout(_ items: [Item], targets: [CheckoutTarget], first: [MenuEntry] = []) -> [MenuEntry] {
         var menu: [MenuEntry] = [.head(id: "checkout.head", label: appearance.text("stash.picked.checkout"))] + first
+        let pieces = items.map(piece)
         menu += targets.map { target in
-            .row(MenuItem(id: "checkout." + target.id, label: Text(verbatim: target.label())) { send(items, to: target) })
+            let fitting = pieces.count { target.refusal(of: $0) == nil }
+            let meta = fitting == pieces.count ? nil
+                : Text(verbatim: appearance.format("stash.checkout.fits", Format.number(fitting), Format.number(pieces.count)))
+            return .row(MenuItem(id: "checkout." + target.id, label: Text(verbatim: target.label()), meta: meta) { send(items, to: target) })
         }
         menu.append(.separator(id: "checkout.separator"))
         return menu + entries(picked: items)
@@ -40,11 +44,18 @@ struct StashExport {
 
     func send(_ items: [Item], to target: CheckoutTarget) {
         app.trace("checkout")
-        let pieces = items.map { item in
-            CheckoutPiece(picture: item.pictureURL(app.images), roles: ItemRoleEngine.values(of: item), origin: app.datasetName,
-                          reference: app.datasetID + ":" + String(item.position))
+        let (result, refused) = target.take(items.map(piece))
+        var parts: [Phrase] = []
+        if result.taken > 0 { parts.append(Phrase("stash.picked.checkoutDone", count: result.taken, target.label())) }
+        parts += CheckoutNeed.allCases.compactMap { need in
+            refused[need].map { Phrase("stash.checkout.refused." + need.rawValue, count: $0) }
         }
-        app.notify(Phrase("stash.picked.checkoutDone", count: target.run(pieces), target.label()))
+        app.notify(.joined(parts, separator: " · "), undo: result.undo, failed: result.taken == 0)
+    }
+
+    private func piece(_ item: Item) -> CheckoutPiece {
+        CheckoutPiece(picture: item.pictureURL(app.images), roles: ItemRoleEngine.values(of: item), origin: app.datasetName,
+                      reference: app.datasetID + ":" + String(item.position))
     }
 
     func csv(_ items: [Item], name: String) {

@@ -44189,6 +44189,22 @@
         }
       }
     },
+    "stash.checkout.fits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nimmt {1} von {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "takes {1} of {2}"
+          }
+        }
+      }
+    },
     "stash.checkout.lead" : {
       "localizations" : {
         "de" : {
@@ -44273,6 +44289,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recipient: {1}"
+          }
+        }
+      }
+    },
+    "stash.checkout.refused.picture" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ohne Bild nicht übernommen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ohne Bild nicht übernommen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld without picture not taken"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld without picture not taken"
+                }
+              }
+            }
           }
         }
       }

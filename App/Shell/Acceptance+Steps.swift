@@ -96,7 +96,10 @@ extension Acceptance {
             guard let target = session.assembly.checkout.targets.first(where: { $0.id == step.text }) else { throw Failure(description: "checkout") }
             let picture = out.appendingPathComponent("checkout.png")
             try Self.sample(picture)
-            guard target.run([CheckoutPiece(picture: picture, roles: step.roles ?? [:], origin: step.title, reference: "")]) == 1 else {
+            let pieces = [CheckoutPiece(picture: picture, roles: step.roles ?? [:], origin: step.title, reference: ""),
+                          CheckoutPiece(picture: nil, roles: [:], origin: step.title, reference: "")]
+            let (result, refused) = target.take(pieces)
+            guard result.taken == 1, refused[.picture] == 1 else {
                 throw Failure(description: "checkout")
             }
         case "closeSheet":

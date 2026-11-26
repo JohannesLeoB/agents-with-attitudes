@@ -2968,6 +2968,20 @@
   "stash.fact.color": {
    "de": "Farbe",
    "en": "Colour"
+  },
+  "stash.checkout.fits": {
+   "de": "nimmt {1} von {2}",
+   "en": "takes {1} of {2}"
+  },
+  "stash.checkout.refused.picture": {
+   "de": {
+    "one": "%lld ohne Bild nicht übernommen",
+    "other": "%lld ohne Bild nicht übernommen"
+   },
+   "en": {
+    "one": "%lld without picture not taken",
+    "other": "%lld without picture not taken"
+   }
   }
  }
 }
