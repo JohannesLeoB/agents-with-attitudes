@@ -92,10 +92,11 @@ public struct BoardPiece: Codable, Hashable, Identifiable, Sendable {
     public var turn: Int
     public var mirrored: Bool
     public var order: Int
+    public var source: String
 
     public init(id: String = UUID().uuidString, path: String, lines: [String] = [], outline: Bool = false, x: Double = 0, y: Double = 0,
                 width: Double = 0.3, height: Double? = nil, cropX: Double = 0.5, cropY: Double = 0.5, turn: Int = 0, mirrored: Bool = false,
-                order: Int = 0) {
+                order: Int = 0, source: String = "") {
         self.id = id
         self.path = path
         self.lines = lines
@@ -109,10 +110,11 @@ public struct BoardPiece: Codable, Hashable, Identifiable, Sendable {
         self.turn = turn
         self.mirrored = mirrored
         self.order = order
+        self.source = source
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, path, lines, outline, x, y, width, height, cropX, cropY, turn, mirrored, order
+        case id, path, lines, outline, x, y, width, height, cropX, cropY, turn, mirrored, order, source
     }
 
     public init(from decoder: any Decoder) throws {
@@ -130,6 +132,7 @@ public struct BoardPiece: Codable, Hashable, Identifiable, Sendable {
         turn = try values.decodeIfPresent(Int.self, forKey: .turn) ?? 0
         mirrored = try values.decodeIfPresent(Bool.self, forKey: .mirrored) ?? false
         order = try values.decodeIfPresent(Int.self, forKey: .order) ?? 0
+        source = try values.decodeIfPresent(String.self, forKey: .source) ?? ""
     }
 
     public func line(_ index: Int) -> String {
@@ -148,16 +151,18 @@ public struct BoardCollected: Codable, Hashable, Identifiable, Sendable {
     public var path: String
     public var lines: [String]
     public var origin: String
+    public var source: String
 
-    public init(id: String = UUID().uuidString, path: String, lines: [String] = [], origin: String = "") {
+    public init(id: String = UUID().uuidString, path: String, lines: [String] = [], origin: String = "", source: String = "") {
         self.id = id
         self.path = path
         self.lines = lines
         self.origin = origin
+        self.source = source
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, path, lines, origin
+        case id, path, lines, origin, source
     }
 
     public init(from decoder: any Decoder) throws {
@@ -166,5 +171,6 @@ public struct BoardCollected: Codable, Hashable, Identifiable, Sendable {
         path = try values.decodeIfPresent(String.self, forKey: .path) ?? ""
         lines = try values.decodeIfPresent([String].self, forKey: .lines) ?? []
         origin = try values.decodeIfPresent(String.self, forKey: .origin) ?? ""
+        source = try values.decodeIfPresent(String.self, forKey: .source) ?? ""
     }
 }

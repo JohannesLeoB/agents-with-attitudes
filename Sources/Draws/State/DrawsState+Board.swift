@@ -108,10 +108,10 @@ extension DrawsState {
         }
     }
 
-    static func lay(_ path: String, lines: [String], on page: inout BoardPage, geometry: BoardGeometry) {
+    static func lay(_ path: String, lines: [String], source: String = "", on page: inout BoardPage, geometry: BoardGeometry) {
         let start = geometry.cascade(page.pieces.count)
         page.pieces.append(BoardPiece(path: path, lines: lines, x: start.x, y: start.y, width: geometry.setup.pieceWidth,
-                                      order: (page.pieces.map(\.order).max() ?? 0) + 1))
+                                      order: (page.pieces.map(\.order).max() ?? 0) + 1, source: source))
     }
 
     public func load(_ path: String) async -> Data? {

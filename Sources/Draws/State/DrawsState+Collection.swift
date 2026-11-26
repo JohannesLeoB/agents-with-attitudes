@@ -1,11 +1,9 @@
 import Foundation
 
 extension DrawsState {
-    public func collect(_ url: URL, roles: [String: String], origin: String) {
+    public func collect(_ url: URL, roles: [String: String], origin: String, source: String) {
         let lines = boardSetup.captionLines.map { MasterText.fill($0, roles) ?? "" }
-        keep(url) { [weak self] stored in
-            self?.editBoard { $0.collection.append(BoardCollected(path: stored, lines: lines, origin: origin)) }
-        }
+        editBoard { $0.collection.append(BoardCollected(path: url.standardizedFileURL.path, lines: lines, origin: origin, source: source)) }
     }
 
     public func placeCollected(_ id: String) {
@@ -16,7 +14,7 @@ extension DrawsState {
         editBoard { board in
             guard let index = board.pages.firstIndex(where: { $0.id == pageID }) else { return }
             board.collection.removeAll { $0.id == id }
-            Self.lay(picked.path, lines: picked.lines, on: &board.pages[index], geometry: geometry)
+            Self.lay(picked.path, lines: picked.lines, source: picked.source, on: &board.pages[index], geometry: geometry)
         }
     }
 

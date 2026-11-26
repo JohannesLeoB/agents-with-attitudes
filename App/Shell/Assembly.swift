@@ -236,7 +236,7 @@ final class Assembly {
         }) { [weak draws] pieces in
             guard let draws else { return 0 }
             let pictures = pieces.compactMap { piece in piece.picture.map { (piece, $0) } }
-            for (piece, url) in pictures { draws.collect(url, roles: piece.roles, origin: piece.origin) }
+            for (piece, url) in pictures { draws.collect(url, roles: piece.roles, origin: piece.origin, source: piece.reference) }
             return pictures.count
         })
         self.checkout = checkout
