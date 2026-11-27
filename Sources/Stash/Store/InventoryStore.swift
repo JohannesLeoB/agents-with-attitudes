@@ -142,8 +142,9 @@ public enum InventoryStore {
         }
     }
 
-    public static func importExtras(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
-        let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+    @discardableResult
+    public static func importExtras(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) -> Bool {
+        guard let existing = context.fetchLogged(FetchDescriptor<Item>(), "import.extras") else { return false }
         let byPosition = Dictionary(uniqueKeysWithValues: existing.map { ($0.position, $0) })
         for row in rows {
             guard let position = Int((row["Pos"] ?? "").trimmingCharacters(in: .whitespaces)), let item = byPosition[position] else {
@@ -156,10 +157,12 @@ public enum InventoryStore {
             item.extraImages = (row["Weitere_Bilder"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             summary.extrasUpdated += 1
         }
+        return true
     }
 
-    public static func importItems(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
-        let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+    @discardableResult
+    public static func importItems(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) -> Bool {
+        guard let existing = context.fetchLogged(FetchDescriptor<Item>(), "import.items") else { return false }
         var byPosition = Dictionary(uniqueKeysWithValues: existing.map { ($0.position, $0) })
         for row in rows {
             guard let position = Int((row["Pos"] ?? "").trimmingCharacters(in: .whitespaces)) else {
@@ -183,10 +186,12 @@ public enum InventoryStore {
                 summary.itemsAdded += 1
             }
         }
+        return true
     }
 
-    public static func importRelations(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) {
-        let existing = (try? context.fetch(FetchDescriptor<Relation>())) ?? []
+    @discardableResult
+    public static func importRelations(_ rows: [[String: String]], into context: ModelContext, summary: inout ImportSummary) -> Bool {
+        guard let existing = context.fetchLogged(FetchDescriptor<Relation>(), "import.relations") else { return false }
         var keys = Set(existing.map { "\($0.positionA)|\($0.kindRaw)|\($0.positionB)" })
         for row in rows {
             guard let a = Int((row["Pos_A"] ?? "").trimmingCharacters(in: .whitespaces)),
@@ -198,6 +203,7 @@ public enum InventoryStore {
             context.insert(Relation(positionA: a, kind: type, positionB: b, note: (row["Anmerkung"] ?? "").trimmingCharacters(in: .whitespaces)))
             summary.relationsAdded += 1
         }
+        return true
     }
 
     public static func export(to folder: URL, items: [Item], relations: [Relation], projects: [Project], projectLines: [ProjectLine],

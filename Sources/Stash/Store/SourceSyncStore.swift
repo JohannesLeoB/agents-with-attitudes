@@ -30,8 +30,7 @@ public enum SourceSyncStore {
 
     public static func apply(_ plan: SyncPlan, choices: SyncChoices, link: DatasetLink, images: URL, attachments: URL,
                       folder: URL, files: [String: URL], context: ModelContext, at: Date = Date()) -> SyncApplied? {
-        guard context.savePending("sync.apply") else { return nil }
-        let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+        guard context.savePending("sync.apply"), let items = context.fetchLogged(FetchDescriptor<Item>(), "sync.apply") else { return nil }
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         let grouped = Dictionary(grouping: plan.changes, by: \.position)
         let gone = choices.archiveGone ? plan.gone.compactMap { byPosition[$0.position] } : []
@@ -132,8 +131,7 @@ public enum SourceSyncStore {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: file), let snapshot = try? decoder.decode(SyncSnapshot.self, from: data),
-              context.savePending("sync.undo") else { return nil }
-        let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+              context.savePending("sync.undo"), let items = context.fetchLogged(FetchDescriptor<Item>(), "sync.undo") else { return nil }
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         let after = Dictionary(snapshot.after.map { ($0.pos, $0) }, uniquingKeysWith: { first, _ in first })
         let attached = snapshot.attached

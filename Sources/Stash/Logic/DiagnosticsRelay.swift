@@ -7,13 +7,13 @@ public final class DiagnosticsRelay: @unchecked Sendable {
     private struct Route {
         weak var context: ModelContext?
         let port: any DiagnosticsPort
-        let failed: @Sendable (any Error) -> Void
+        let failed: @Sendable (any Error, String) -> Void
     }
 
     private let lock = NSLock()
     private var routes: [ObjectIdentifier: Route] = [:]
 
-    public func register(_ context: ModelContext, port: any DiagnosticsPort, onSaveFailure failed: @escaping @Sendable (any Error) -> Void) {
+    public func register(_ context: ModelContext, port: any DiagnosticsPort, onFailure failed: @escaping @Sendable (any Error, String) -> Void) {
         lock.withLock {
             routes = routes.filter { $0.value.context != nil }
             routes[ObjectIdentifier(context)] = Route(context: context, port: port, failed: failed)
@@ -24,10 +24,10 @@ public final class DiagnosticsRelay: @unchecked Sendable {
         _ = lock.withLock { routes.removeValue(forKey: ObjectIdentifier(context)) }
     }
 
-    func saveFailed(_ error: any Error, id: String, in context: ModelContext) {
+    func failed(_ error: any Error, id: String, key: String, in context: ModelContext) {
         guard let route = route(for: context) else { return }
         route.port.record(.error, id, code: Self.code(for: error))
-        route.failed(error)
+        route.failed(error, key)
     }
 
     private func route(for context: ModelContext) -> Route? {
@@ -51,10 +51,22 @@ extension ModelContext {
             try save()
             return true
         } catch {
-            DiagnosticsRelay.shared.saveFailed(error, id: id, in: self)
+            DiagnosticsRelay.shared.failed(error, id: id, key: Self.saveFailedKey, in: self)
             return false
         }
     }
+
+    public func fetchLogged<Model: PersistentModel>(_ descriptor: FetchDescriptor<Model>, _ id: String = "read") -> [Model]? {
+        do {
+            return try fetch(descriptor)
+        } catch {
+            DiagnosticsRelay.shared.failed(error, id: id, key: Self.readStoppedKey, in: self)
+            return nil
+        }
+    }
+
+    public static let saveFailedKey = "stash.save.failed"
+    public static let readStoppedKey = "stash.read.stopped"
 
     public func savePending(_ id: String = "save") -> Bool {
         !hasChanges || saveLogged(id)

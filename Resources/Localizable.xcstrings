@@ -53317,6 +53317,22 @@
         }
       }
     },
+    "stash.read.stopped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Lager ließ sich nicht lesen; es wurde nichts geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The stash could not be read; nothing was changed."
+          }
+        }
+      }
+    },
     "stash.relation.add" : {
       "localizations" : {
         "de" : {

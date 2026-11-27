@@ -2986,6 +2986,10 @@
   "stash.read.failed": {
    "de": "Das Lager ließ sich nicht lesen; es wurde nichts angelegt.",
    "en": "The stash could not be read; nothing was added."
+  },
+  "stash.read.stopped": {
+   "de": "Das Lager ließ sich nicht lesen; es wurde nichts geändert.",
+   "en": "The stash could not be read; nothing was changed."
   }
  }
 }

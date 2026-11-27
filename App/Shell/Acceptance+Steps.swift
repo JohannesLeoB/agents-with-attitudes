@@ -123,7 +123,7 @@ extension Acceptance {
             }
             let schema = DatasetFileEngine.schema
             let context = ModelContext(try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]))
-            DatasetFileEngine.apply(back, to: context)
+            try DatasetFileEngine.apply(back, to: context)
             let position = item.position
             let fresh = try? context.fetch(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position })).first
             guard let fresh, fresh.material == item.material, fresh.color == item.color, !fresh.material.isEmpty else {

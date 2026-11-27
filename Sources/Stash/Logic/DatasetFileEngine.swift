@@ -16,41 +16,41 @@ public enum DatasetFileEngine {
     private static let sourceKey = "_source_key"
     private static let origin = "_origin"
 
-    public static func tables(of context: ModelContext) -> DatasetRows {
-        func all<T: PersistentModel>(_ type: T.Type) -> [T] { (try? context.fetch(FetchDescriptor<T>())) ?? [] }
+    public static func tables(of context: ModelContext) throws -> DatasetRows {
+        func all<T: PersistentModel>(_ type: T.Type) throws -> [T] { try context.fetch(FetchDescriptor<T>()) }
         var tables: DatasetRows = [:]
-        tables[DatasetTable.items.rawValue] = all(Item.self).map(row)
-        tables[DatasetTable.relations.rawValue] = all(Relation.self).map {
+        tables[DatasetTable.items.rawValue] = try all(Item.self).map(row)
+        tables[DatasetTable.relations.rawValue] = try all(Relation.self).map {
             ["pos_a": String($0.positionA), "kind": $0.kindRaw, "pos_b": String($0.positionB), "note": $0.note]
         }
-        tables[DatasetTable.stock.rawValue] = all(StockEntry.self).map {
+        tables[DatasetTable.stock.rawValue] = try all(StockEntry.self).map {
             ["pos": String($0.itemPosition), "date": day($0.date), "who": $0.who, "reason": $0.reasonRaw, "text": $0.text, "delta": String($0.delta),
              "after": String($0.after), "reverted": flag($0.reverted), "undo": flag($0.isUndo)]
         }
-        tables[DatasetTable.attachments.rawValue] = all(Attachment.self).map {
+        tables[DatasetTable.attachments.rawValue] = try all(Attachment.self).map {
             ["pos": String($0.itemPosition), "file": $0.filename, "title": $0.title, "added": day($0.added)]
         }
-        tables[DatasetTable.parts.rawValue] = all(BomLine.self).map {
+        tables[DatasetTable.parts.rawValue] = try all(BomLine.self).map {
             ["parent": String($0.parentPosition), "child": String($0.childPosition), "qty": String($0.qty)]
         }
-        tables[DatasetTable.baskets.rawValue] = all(Basket.self).map {
+        tables[DatasetTable.baskets.rawValue] = try all(Basket.self).map {
             ["uid": $0.uid.uuidString, "name": $0.name, "created": day($0.created)]
         }
-        tables[DatasetTable.basketLines.rawValue] = all(BasketLine.self).map {
+        tables[DatasetTable.basketLines.rawValue] = try all(BasketLine.self).map {
             ["basket": $0.basketUID.uuidString, "pos": String($0.position), "qty": String($0.qty)]
         }
-        tables[DatasetTable.checkouts.rawValue] = all(Checkout.self).map {
+        tables[DatasetTable.checkouts.rawValue] = try all(Checkout.self).map {
             ["uid": $0.uid.uuidString, "receipt": String($0.receiptNumber), "date": day($0.date), "recipient": $0.recipient, "note": $0.note,
              "basket": $0.basketName, "reverted": flag($0.reverted), "reverted_date": $0.revertedDate.map(day) ?? ""]
         }
-        tables[DatasetTable.checkoutLines.rawValue] = all(CheckoutLine.self).map {
+        tables[DatasetTable.checkoutLines.rawValue] = try all(CheckoutLine.self).map {
             ["checkout": $0.checkoutUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "name": $0.name]
         }
-        tables[DatasetTable.projects.rawValue] = all(Project.self).map {
+        tables[DatasetTable.projects.rawValue] = try all(Project.self).map {
             ["uid": $0.uid.uuidString, "name": $0.name, "number": $0.number, "note": $0.note, "status": $0.status.rawValue, "created": day($0.created),
              "reference": $0.reference]
         }
-        tables[DatasetTable.projectLines.rawValue] = all(ProjectLine.self).map {
+        tables[DatasetTable.projectLines.rawValue] = try all(ProjectLine.self).map {
             ["project": $0.projectUID.uuidString, "pos": String($0.position), "qty": String($0.qty), "assembly": String($0.assemblyPosition),
              "state": $0.state.rawValue, "consumed": $0.consumedDate.map(day) ?? ""]
         }
@@ -89,16 +89,16 @@ public enum DatasetFileEngine {
     }
 
     @discardableResult
-    public static func apply(_ file: DatasetFile, to context: ModelContext) -> Int {
-        var changed = file.isLoose ? applyLoose(file.rows(of: .items), to: context) : applyItems(file.rows(of: .items), to: context)
+    public static func apply(_ file: DatasetFile, to context: ModelContext) throws -> Int {
+        var changed = file.isLoose ? try applyLoose(file.rows(of: .items), to: context) : try applyItems(file.rows(of: .items), to: context)
         guard !file.isLoose else { return changed }
-        let present = tables(of: context)
+        let present = try tables(of: context)
         for table in DatasetTable.allCases where table != .items {
             let incoming = keyed(file.rows(of: table), table: table)
             let current = keyed(present[table.rawValue] ?? [], table: table)
             guard incoming != current else { continue }
             changed += Set(incoming.keys).union(current.keys).filter { incoming[$0] != current[$0] }.count
-            replace(table, with: file.rows(of: table), in: context)
+            try replace(table, with: file.rows(of: table), in: context)
         }
         return changed
     }
@@ -156,9 +156,8 @@ public enum DatasetFileEngine {
             return false
         }
         let context = ModelContext(memory)
-        apply(file, to: context)
-        guard (try? context.save()) != nil else { return false }
-        return tables(of: context) == file.tables
+        guard (try? apply(file, to: context)) != nil, (try? context.save()) != nil else { return false }
+        return (try? tables(of: context)) == file.tables
     }
 
     public static func pictures(in rows: [[String: String]]) -> [String] {
@@ -194,8 +193,8 @@ public enum DatasetFileEngine {
         row.keys.sorted().map { $0 + "=" + (row[$0] ?? "") }.joined(separator: "\u{1F}")
     }
 
-    private static func applyItems(_ rows: [[String: String]], to context: ModelContext) -> Int {
-        let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+    private static func applyItems(_ rows: [[String: String]], to context: ModelContext) throws -> Int {
+        let existing = try context.fetch(FetchDescriptor<Item>())
         var byPosition = Dictionary(existing.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         var seen = Set<Int>()
         var changed = 0
@@ -219,15 +218,15 @@ public enum DatasetFileEngine {
         return changed
     }
 
-    private static func applyLoose(_ rows: [[String: String]], to context: ModelContext) -> Int {
+    private static func applyLoose(_ rows: [[String: String]], to context: ModelContext) throws -> Int {
         var summary = InventoryStore.ImportSummary()
-        InventoryStore.importItems(rows, into: context, summary: &summary)
+        guard InventoryStore.importItems(rows, into: context, summary: &summary) else { throw SourceFailure.unapplied }
         return summary.itemsAdded + summary.itemsUpdated
     }
 
-    private static func replace(_ table: DatasetTable, with rows: [[String: String]], in context: ModelContext) {
-        func clear<T: PersistentModel>(_ type: T.Type) {
-            for model in (try? context.fetch(FetchDescriptor<T>())) ?? [] { context.delete(model) }
+    private static func replace(_ table: DatasetTable, with rows: [[String: String]], in context: ModelContext) throws {
+        func clear<T: PersistentModel>(_ type: T.Type) throws {
+            for model in try context.fetch(FetchDescriptor<T>()) { context.delete(model) }
         }
         func int(_ row: [String: String], _ key: String) -> Int { Int(row[key] ?? "") ?? 0 }
         func uid(_ row: [String: String], _ key: String) -> UUID { stableUID(row[key] ?? "") }
@@ -237,14 +236,14 @@ public enum DatasetFileEngine {
         switch table {
         case .items: return
         case .relations:
-            clear(Relation.self)
+            try clear(Relation.self)
             for row in rows {
                 let relation = Relation(positionA: int(row, "pos_a"), kind: .belongsTo, positionB: int(row, "pos_b"), note: row["note"] ?? "")
                 relation.kindRaw = row["kind"] ?? ""
                 context.insert(relation)
             }
         case .stock:
-            clear(StockEntry.self)
+            try clear(StockEntry.self)
             for row in rows {
                 let entry = StockEntry(itemPosition: int(row, "pos"), who: row["who"] ?? "", reason: .correction, text: row["text"] ?? "",
                                        delta: int(row, "delta"), after: int(row, "after"), isUndo: bool(row, "undo"))
@@ -254,17 +253,17 @@ public enum DatasetFileEngine {
                 context.insert(entry)
             }
         case .attachments:
-            clear(Attachment.self)
+            try clear(Attachment.self)
             for row in rows {
                 let attachment = Attachment(itemPosition: int(row, "pos"), filename: row["file"] ?? "", title: row["title"] ?? "")
                 attachment.added = date(row, "added")
                 context.insert(attachment)
             }
         case .parts:
-            clear(BomLine.self)
+            try clear(BomLine.self)
             for row in rows { context.insert(BomLine(parentPosition: int(row, "parent"), childPosition: int(row, "child"), qty: int(row, "qty"))) }
         case .baskets:
-            clear(Basket.self)
+            try clear(Basket.self)
             for row in rows {
                 let basket = Basket(name: row["name"] ?? "")
                 basket.uid = uid(row, "uid")
@@ -272,10 +271,10 @@ public enum DatasetFileEngine {
                 context.insert(basket)
             }
         case .basketLines:
-            clear(BasketLine.self)
+            try clear(BasketLine.self)
             for row in rows { context.insert(BasketLine(basketUID: uid(row, "basket"), position: int(row, "pos"), qty: int(row, "qty"))) }
         case .checkouts:
-            clear(Checkout.self)
+            try clear(Checkout.self)
             for row in rows {
                 let checkout = Checkout(receiptNumber: int(row, "receipt"), recipient: row["recipient"] ?? "", note: row["note"] ?? "",
                                         basketName: row["basket"] ?? "")
@@ -286,12 +285,12 @@ public enum DatasetFileEngine {
                 context.insert(checkout)
             }
         case .checkoutLines:
-            clear(CheckoutLine.self)
+            try clear(CheckoutLine.self)
             for row in rows {
                 context.insert(CheckoutLine(checkoutUID: uid(row, "checkout"), position: int(row, "pos"), qty: int(row, "qty"), name: row["name"] ?? ""))
             }
         case .projects:
-            clear(Project.self)
+            try clear(Project.self)
             for row in rows {
                 let project = Project(name: row["name"] ?? "", number: row["number"] ?? "", note: row["note"] ?? "")
                 project.uid = uid(row, "uid")
@@ -301,7 +300,7 @@ public enum DatasetFileEngine {
                 context.insert(project)
             }
         case .projectLines:
-            clear(ProjectLine.self)
+            try clear(ProjectLine.self)
             for row in rows {
                 let line = ProjectLine(projectUID: uid(row, "project"), position: int(row, "pos"), qty: int(row, "qty"),
                                        assemblyPosition: int(row, "assembly"))

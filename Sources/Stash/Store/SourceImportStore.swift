@@ -7,7 +7,7 @@ public enum SourceImportStore {
     public static func write(_ inventory: SourceInventory, table: SourceTable, mapping: SourceMapping, into context: ModelContext,
                       images folder: URL, attachments: URL, origin: OriginStamp? = nil) -> SourceResult? {
         var result = SourceResult()
-        let existing = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+        guard let existing = context.fetchLogged(FetchDescriptor<Item>(), "import.write") else { return nil }
         var used = Set(existing.map(\.position))
         var next = (used.max() ?? 0) + 1
         let images = Dictionary(inventory.images.map { ($0.lastPathComponent.lowercased(), $0) }, uniquingKeysWith: { first, _ in first })
@@ -55,7 +55,10 @@ public enum SourceImportStore {
         if mapping.column(for: .number) != nil {
             for relations in inventory.tables where relations.isRelations {
                 var summary = InventoryStore.ImportSummary()
-                InventoryStore.importRelations(translated(relations.rows, assigned), into: context, summary: &summary)
+                guard InventoryStore.importRelations(translated(relations.rows, assigned), into: context, summary: &summary) else {
+                    context.rollback()
+                    return nil
+                }
                 result.relations += summary.relationsAdded
             }
         }
@@ -93,7 +96,10 @@ public enum SourceImportStore {
         guard !documents.isEmpty else { return [] }
         let names = row.values.flatMap(fileNames).filter { documents[$0.lowercased()] != nil }
         guard !names.isEmpty else { return [] }
-        let known = Set(((try? context.fetch(FetchDescriptor<Attachment>(predicate: #Predicate { $0.itemPosition == position }))) ?? []).map(\.title))
+        guard let attached = context.fetchLogged(FetchDescriptor<Attachment>(predicate: #Predicate { $0.itemPosition == position }), "import.attach") else {
+            return names
+        }
+        let known = Set(attached.map(\.title))
         var unstored: [String] = []
         for name in names where !known.contains(title(of: name)) {
             guard let source = documents[name.lowercased()], let stored = try? store(document: source, into: folder) else {

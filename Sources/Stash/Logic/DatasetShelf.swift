@@ -238,8 +238,8 @@ public final class DatasetShelf {
         host.app.link = datasets.first { $0.id == id }?.link ?? host.dataset.link
         host.app.profile = try? SourceImportStore.loadProfile(host.dataset, root: space.root)
         host.app.diagnostics = diagnostics
-        DiagnosticsRelay.shared.register(host.context, port: diagnostics) { [weak host] error in
-            Task { @MainActor in host?.failSave(error) }
+        DiagnosticsRelay.shared.register(host.context, port: diagnostics) { [weak host] error, key in
+            Task { @MainActor in host?.failSave(error, key: key) }
         }
         host.restoreRescued()
         hosts[id] = host

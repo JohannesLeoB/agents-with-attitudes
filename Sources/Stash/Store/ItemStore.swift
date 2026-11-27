@@ -55,16 +55,19 @@ public enum ItemStore {
             return
         }
         let position = item.position
-        func purge<T: PersistentModel>(_ type: T.Type, _ predicate: Predicate<T>) {
-            let found = (try? context.fetch(FetchDescriptor<T>(predicate: predicate))) ?? []
-            for entry in found { context.delete(entry) }
+        func found<T: PersistentModel>(_ predicate: Predicate<T>) -> [T]? {
+            context.fetchLogged(FetchDescriptor<T>(predicate: predicate), "item.delete")
         }
-        purge(Relation.self, #Predicate<Relation> { $0.positionA == position || $0.positionB == position })
-        purge(BomLine.self, #Predicate<BomLine> { $0.parentPosition == position || $0.childPosition == position })
-        purge(BasketLine.self, #Predicate<BasketLine> { $0.position == position })
-        purge(StockEntry.self, #Predicate<StockEntry> { $0.itemPosition == position })
-        let attachments = (try? context.fetch(FetchDescriptor<Attachment>(predicate: #Predicate<Attachment> { $0.itemPosition == position }))) ?? []
+        guard let relations = found(#Predicate<Relation> { $0.positionA == position || $0.positionB == position }),
+              let parts = found(#Predicate<BomLine> { $0.parentPosition == position || $0.childPosition == position }),
+              let lines = found(#Predicate<BasketLine> { $0.position == position }),
+              let history = found(#Predicate<StockEntry> { $0.itemPosition == position }),
+              let attachments = found(#Predicate<Attachment> { $0.itemPosition == position }) else { return }
         let files = attachments.map(\.filename)
+        for entry in relations { context.delete(entry) }
+        for entry in parts { context.delete(entry) }
+        for entry in lines { context.delete(entry) }
+        for entry in history { context.delete(entry) }
         for attachment in attachments { context.delete(attachment) }
         app.close(position)
         context.delete(item)

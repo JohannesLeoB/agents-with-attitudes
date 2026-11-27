@@ -27,11 +27,16 @@ extension DatasetShelf {
 
     public func file(of id: String) -> DatasetFile? {
         guard let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id) else { return nil }
-        return file(of: dataset, host: host)
+        do {
+            return try file(of: dataset, host: host)
+        } catch {
+            host.failSave(error, key: ModelContext.readStoppedKey)
+            return nil
+        }
     }
 
-    private func file(of dataset: Dataset, host: StashHost) -> DatasetFile {
-        DatasetFile(id: address(of: dataset.id), area: space.id, title: dataset.name, tables: DatasetFileEngine.tables(of: host.context))
+    private func file(of dataset: Dataset, host: StashHost) throws -> DatasetFile {
+        DatasetFile(id: address(of: dataset.id), area: space.id, title: dataset.name, tables: try DatasetFileEngine.tables(of: host.context))
     }
 
     public func remirror() {
@@ -48,7 +53,11 @@ extension DatasetShelf {
     public func migrate(_ id: String) -> Bool {
         guard needsFolder(id), let dataset = datasets.first(where: { $0.id == id }), let host = try? host(for: id) else { return false }
         let start = ContinuousClock.now
-        let file = self.file(of: dataset, host: host)
+        let file: DatasetFile
+        do { file = try self.file(of: dataset, host: host) } catch {
+            fail(id, .migrate, error, start: start)
+            return false
+        }
         let link = FolderSourceStore.link(named: FolderSourceStore.freeName(dataset.name, id: address(of: id)))
         let folder = FolderSourceStore.folder(of: link)
         do {
@@ -66,8 +75,8 @@ extension DatasetShelf {
             fail(id, .migrate, error, start: start, read: file.rows)
             return false
         }
-        let changed = host.context.savePending("folder.migrate") ? DatasetFileEngine.apply(file, to: host.context) : 0
-        if changed > 0, !host.context.saveLogged("folder.migrate") { host.context.rollback() }
+        let changed = host.context.savePending("folder.migrate") ? (try? DatasetFileEngine.apply(file, to: host.context)) : 0
+        if changed == nil || changed ?? 0 > 0, !host.context.saveLogged("folder.migrate") { host.context.rollback() }
         synced[id] = file.tables
         stamp(id, folder: folder, rows: file.rows(of: .items).count)
         record(id, .migrate, start: start, read: file.rows, written: file.rows)
@@ -100,21 +109,25 @@ extension DatasetShelf {
             let read = file.tables
             var kept = 0
             if !file.isLoose {
-                let app = DatasetFileEngine.tables(of: host.context)
+                let app = try DatasetFileEngine.tables(of: host.context)
                 (file.tables, kept) = DatasetFileEngine.merge(base: synced[id] ?? app, folder: read, app: app)
             }
-            let changed = DatasetFileEngine.apply(file, to: host.context)
+            let changed: Int
+            do { changed = try DatasetFileEngine.apply(file, to: host.context) } catch {
+                host.context.rollback()
+                throw error
+            }
             if changed > 0, !host.context.saveLogged("folder.pull") {
                 host.context.rollback()
                 throw SourceFailure.unapplied
             }
             if kept > 0 {
-                let written = self.file(of: dataset, host: host)
+                let written = try self.file(of: dataset, host: host)
                 try copy(written, of: dataset, into: folder)
                 let shadow = DatasetFileEngine.shadow(from: read, to: written.tables)
                 record(id, .write, start: start, written: shadow.count, shadow: shadow)
             }
-            synced[id] = DatasetFileEngine.tables(of: host.context)
+            synced[id] = try DatasetFileEngine.tables(of: host.context)
             stamp(id, folder: folder, rows: file.rows(of: .items).count, fingerprint: kept > 0 ? nil : fingerprint)
             record(id, .pull, start: start, read: file.rows, written: changed)
             if changed > 0 { host.app.notify(Phrase("stash.folder.pulled", count: changed)) }
@@ -138,7 +151,11 @@ extension DatasetShelf {
             pullFolder(id, manual: true)
             return
         }
-        let file = self.file(of: dataset, host: host)
+        let file: DatasetFile
+        do { file = try self.file(of: dataset, host: host) } catch {
+            fail(id, .write, error, start: start)
+            return
+        }
         if let previous, !previous.isLoose, previous.tables == file.tables {
             synced[id] = file.tables
             if copyFiles(file, of: dataset, into: folder) > 0 { stamp(id, folder: folder, rows: file.rows(of: .items).count) }
@@ -216,7 +233,7 @@ extension DatasetShelf {
                 self?.scheduleWriteBack(id)
             }
         }
-        if isMirrored(id) { synced[id] = DatasetFileEngine.tables(of: host.context) }
+        if isMirrored(id) { synced[id] = try? DatasetFileEngine.tables(of: host.context) }
         guard isMirrored(id), checkpoint(of: id).rows > 0, (try? host.context.fetchCount(FetchDescriptor<Item>())) == 0 else { return }
         Task { @MainActor [weak self] in self?.pullFolder(id, manual: true) }
     }

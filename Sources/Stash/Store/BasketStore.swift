@@ -13,7 +13,7 @@ public enum BasketStore {
 
     public static func delete(_ basket: Basket, context: ModelContext) {
         let uid = basket.uid
-        let lines = (try? context.fetch(FetchDescriptor<BasketLine>(predicate: #Predicate<BasketLine> { $0.basketUID == uid }))) ?? []
+        guard let lines = context.fetchLogged(FetchDescriptor<BasketLine>(predicate: #Predicate<BasketLine> { $0.basketUID == uid }), "basket.delete") else { return }
         for line in lines { context.delete(line) }
         context.delete(basket)
         context.saveLogged()
@@ -22,8 +22,8 @@ public enum BasketStore {
     public static func add(_ item: Item, to basket: Basket, qty: Int = 1, context: ModelContext) {
         let uid = basket.uid
         let position = item.position
-        let existing = (try? context.fetch(FetchDescriptor<BasketLine>(
-            predicate: #Predicate<BasketLine> { $0.basketUID == uid && $0.position == position }))) ?? []
+        guard let existing = context.fetchLogged(FetchDescriptor<BasketLine>(
+            predicate: #Predicate<BasketLine> { $0.basketUID == uid && $0.position == position }), "basket.add") else { return }
         if let line = existing.first {
             line.qty += qty
         } else {

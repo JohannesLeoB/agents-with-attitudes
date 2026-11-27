@@ -49,8 +49,8 @@ public final class StashHost {
         app.notify(.joined(parts))
     }
 
-    public func failSave(_ error: any Error) {
-        let title = Phrase("stash.save.failed")
+    public func failSave(_ error: any Error, key: String = ModelContext.saveFailedKey) {
+        let title = Phrase(key)
         app.failure = title.key
         app.fail(error, title: title)
     }
