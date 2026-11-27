@@ -33,10 +33,6 @@
    "de": "Plan",
    "en": "Plan"
   },
-  "draws.editor.render": {
-   "de": "Rendern",
-   "en": "Render"
-  },
   "draws.editor.sub.draw": {
    "de": "Aufmaß und Skizze",
    "en": "Survey and sketch"
@@ -52,10 +48,6 @@
   "draws.editor.sub.plan": {
    "de": "Blatt mit Plankopf",
    "en": "Sheet with title block"
-  },
-  "draws.editor.sub.render": {
-   "de": "Geometrie als Auftrag",
-   "en": "Geometry as an order"
   },
   "draws.canvas.empty": {
    "de": "{1} · noch leer",
@@ -1652,10 +1644,6 @@
   "draws.lane.board": {
    "de": "Seiten",
    "en": "Pages"
-  },
-  "draws.lane.render": {
-   "de": "Aufträge",
-   "en": "Jobs"
   },
   "draws.lane.files": {
    "de": "Dateien",

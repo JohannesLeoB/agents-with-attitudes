@@ -15569,22 +15569,6 @@
         }
       }
     },
-    "draws.editor.render" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rendern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Render"
-          }
-        }
-      }
-    },
     "draws.editor.sub.board" : {
       "localizations" : {
         "de" : {
@@ -15677,22 +15661,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sheet with title block"
-          }
-        }
-      }
-    },
-    "draws.editor.sub.render" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geometrie als Auftrag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geometry as an order"
           }
         }
       }
@@ -17093,22 +17061,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cabinets"
-          }
-        }
-      }
-    },
-    "draws.lane.render" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufträge"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jobs"
           }
         }
       }

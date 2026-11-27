@@ -96,7 +96,7 @@ struct DrawsRail: View {
                              help: Text(verbatim: DrawsText.zone(draws.zones[index], at: index, appearance)),
                              selected: index == draws.selectedZone) { draws.selectZone(index) }
                 }
-            case .plan, .compare, .draw, .board, .render, .files:
+            case .plan, .compare, .draw, .board, .files:
                 return []
             }
         case .center:

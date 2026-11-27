@@ -80,7 +80,7 @@ struct InspectorLane: View {
         case .configurator, .plan, .draw: DrawsText.variant(variant.letter, appearance)
         case .board: draws.editingMaster != nil ? appearance.string("draws.board.masters") : DrawsText.variant(variant.letter, appearance)
         case .compare: draws.overlay?.newer.deletingPathExtension().lastPathComponent ?? appearance.string("draws.editor.compare")
-        case .render, .files: appearance.string(draws.editor.key)
+        case .files: appearance.string(draws.editor.key)
         }
     }
 
@@ -119,8 +119,6 @@ struct InspectorLane: View {
                 list.append(InspectorBlock("check", BoardCheckBlock(draws: draws)))
                 list.append(InspectorBlock("board", BoardPanel(draws: draws)))
             }
-        case .render:
-            break
         case .files:
             list.append(InspectorBlock("files", FilesPanel(draws: draws)))
         }

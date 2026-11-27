@@ -127,7 +127,7 @@ struct DrawsSurfaces {
         case .board: board
         case .plan: plan
         case .compare: draws.overlay == nil ? nil : overlay
-        case .configurator, .render, .files: nil
+        case .configurator, .files: nil
         }
     }
 }

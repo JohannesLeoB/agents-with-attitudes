@@ -55,7 +55,7 @@ struct CanvasLane: View {
                     DotCanvas {
                         switch draws.editor {
                         case .configurator: ConfiguratorCanvas(draws: draws, drag: drag)
-                        case .draw, .board, .plan, .compare, .render, .files:
+                        case .draw, .board, .plan, .compare, .files:
                             ContentPlaceholder(kind: .empty,
                                                text: Text(verbatim: appearance.format("draws.canvas.empty", appearance.string(draws.editor.key))))
                         }

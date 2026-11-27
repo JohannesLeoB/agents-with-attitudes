@@ -105,7 +105,7 @@ struct ToolBlock: View {
         case .draw: true
         case .board: draws.editingMaster != nil
         case .compare: draws.overlay != nil
-        case .configurator, .plan, .render, .files: false
+        case .configurator, .plan, .files: false
         }
     }
 
@@ -117,7 +117,7 @@ struct ToolBlock: View {
         switch draws.editor {
         case .configurator: draws.room.kind == .photo && draws.photo != nil
         case .draw: draws.sketch.underlay != nil
-        case .plan, .compare, .board, .render, .files: false
+        case .plan, .compare, .board, .files: false
         }
     }
 
@@ -146,7 +146,7 @@ struct ToolBlock: View {
                 .fixedSize()
                 .help(appearance.text("draws.overlay.pick.help"))
             }
-        case .configurator, .plan, .render, .files:
+        case .configurator, .plan, .files:
             EmptyView()
         }
     }

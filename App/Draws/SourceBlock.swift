@@ -39,7 +39,7 @@ struct SourceBlock: View {
                 }
             case .configurator:
                 RoomChoice(draws: draws)
-            case .board, .plan, .render, .files:
+            case .board, .plan, .files:
                 EmptyView()
             }
         }

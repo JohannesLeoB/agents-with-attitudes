@@ -57,7 +57,7 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
         case .configurator: [base, top, plinth]
         case .plan: [view, dimensions, legend, titleBlock]
         case .compare: [compareOlder, compareNewer, compareFindings]
-        case .board, .render, .files: []
+        case .board, .files: []
         }
     }
 }

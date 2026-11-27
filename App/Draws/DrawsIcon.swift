@@ -12,7 +12,6 @@ enum DrawsIcon {
         case .plan: .plan
         case .compare: .compare
         case .board: .board
-        case .render: .render
         case .files: .folder
         }
     }
