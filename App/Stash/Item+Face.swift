@@ -11,7 +11,9 @@ extension Item {
     }
 
     func countText(_ appearance: Appearance) -> String {
-        isQuantityConfirmed ? quantityText : appearance.format("stash.quantity.estimated", quantityText)
+        if isQuantityConfirmed { return quantityText }
+        if quantity == 0 { return appearance.string("stash.quantity.uncounted") }
+        return appearance.format("stash.quantity.estimated", quantityText)
     }
 
     var glyph: IconPath { GroupIcons.icon(for: mainCategory).path }

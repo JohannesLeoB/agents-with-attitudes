@@ -194,8 +194,8 @@ enum BoardType {
     static func font(_ face: BoardFont, size: Double) -> Font {
         let weight = Typeface.weight(face.weight)
         return switch face.family {
-        case "system": .system(size: size, weight: weight)
-        case "monospaced": .system(size: size, weight: weight, design: .monospaced)
+        case BoardFont.system: .system(size: size, weight: weight)
+        case BoardFont.monospaced: .system(size: size, weight: weight, design: .monospaced)
         default: .custom(face.family, size: size).weight(weight)
         }
     }

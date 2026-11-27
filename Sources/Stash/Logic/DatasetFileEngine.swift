@@ -224,8 +224,33 @@ public enum DatasetFileEngine {
         return summary.itemsAdded + summary.itemsUpdated
     }
 
-    private static func replace(_ table: DatasetTable, with rows: [[String: String]], in context: ModelContext) throws {
+    public static func rows(touching position: Int, in tables: DatasetRows) -> DatasetRows {
+        let pos = String(position)
+        let keys: [DatasetTable: [String]] = [.items: ["Pos"], .relations: ["pos_a", "pos_b"], .stock: ["pos"], .attachments: ["pos"],
+                                              .parts: ["parent", "child"], .basketLines: ["pos"], .projectLines: ["pos"]]
+        var out: DatasetRows = [:]
+        for (table, columns) in keys {
+            let found = (tables[table.rawValue] ?? []).filter { row in columns.contains { row[$0] == pos } }
+            if !found.isEmpty { out[table.rawValue] = found }
+        }
+        return out
+    }
+
+    public static func restore(_ rows: DatasetRows, into context: ModelContext) throws {
+        for row in rows[DatasetTable.items.rawValue] ?? [] {
+            guard let position = Int(row["Pos"] ?? "") else { continue }
+            let item = Item(position: position)
+            fill(item, from: row)
+            context.insert(item)
+        }
+        for table in DatasetTable.allCases where table != .items {
+            if let found = rows[table.rawValue] { try replace(table, with: found, in: context, clearing: false) }
+        }
+    }
+
+    private static func replace(_ table: DatasetTable, with rows: [[String: String]], in context: ModelContext, clearing: Bool = true) throws {
         func clear<T: PersistentModel>(_ type: T.Type) throws {
+            guard clearing else { return }
             for model in try context.fetch(FetchDescriptor<T>()) { context.delete(model) }
         }
         func int(_ row: [String: String], _ key: String) -> Int { Int(row[key] ?? "") ?? 0 }

@@ -61,20 +61,22 @@ public struct BoardFont: Codable, Equatable, Sendable {
     public var family: String
     public var weight: Int
 
-    public static let generic: Set<String> = ["system", "monospaced"]
+    public static let system = "system"
+    public static let monospaced = "monospaced"
+    public static let generic: Set<String> = [system, monospaced]
 
     public var installed: Bool {
         Self.generic.contains(family) || NSFontManager.shared.availableMembers(ofFontFamily: family) != nil
     }
 
-    public init(family: String = "system", weight: Int = 400) {
+    public init(family: String = BoardFont.system, weight: Int = 400) {
         self.family = family
         self.weight = weight
     }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        family = try values.decodeIfPresent(String.self, forKey: .family) ?? "system"
+        family = try values.decodeIfPresent(String.self, forKey: .family) ?? Self.system
         weight = try values.decodeIfPresent(Int.self, forKey: .weight) ?? 400
     }
 

@@ -121,7 +121,7 @@ struct ScanSheet: View {
     }
 
     private func create(_ code: String) {
-        ItemStore.addScanned(code: code, items: items, name: appearance.string("stash.item.new"), context: context, app: app)
+        ItemStore.addScanned(code: code, items: items, name: "", context: context, app: app)
         onClose()
     }
 

@@ -184,8 +184,8 @@ public enum SourceImportStore {
         case .number, .extra, .skip, .image: break
         case .quantity:
             let count = number.flatMap(NumberText.count)
-            item.quantity = count ?? 1
-            if count != nil, estimate { item.quantityConfirmed = "Nein (\(value))" }
+            item.quantity = count ?? 0
+            if count != nil, estimate { item.quantityConfirmed = Item.estimatedMark + " (\(value))" }
             return count == nil
         case .minimum:
             let count = number.flatMap(NumberText.count)

@@ -2222,6 +2222,10 @@
   "draws.setup.problem.spot": {
    "de": ", Zeile {1}, Spalte {2}",
    "en": ", line {1}, column {2}"
+  },
+  "draws.board.broken": {
+   "de": "Bild beschädigt: {1}",
+   "en": "Picture damaged: {1}"
   }
  }
 }

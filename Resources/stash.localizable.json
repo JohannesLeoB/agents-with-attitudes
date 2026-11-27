@@ -2990,6 +2990,18 @@
   "stash.read.stopped": {
    "de": "Das Lager ließ sich nicht lesen; es wurde nichts geändert.",
    "en": "The stash could not be read; nothing was changed."
+  },
+  "stash.quantity.uncounted": {
+   "de": "–",
+   "en": "–"
+  },
+  "stash.item.deleted": {
+   "de": "„{1}“ gelöscht",
+   "en": "“{1}” deleted"
+  },
+  "stash.item.unrestored": {
+   "de": "Der Artikel ließ sich nicht zurückholen.",
+   "en": "The item could not be brought back."
   }
  }
 }

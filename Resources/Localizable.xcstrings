@@ -13497,6 +13497,22 @@
         }
       }
     },
+    "draws.board.broken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild beschädigt: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture damaged: {1}"
+          }
+        }
+      }
+    },
     "draws.board.check" : {
       "localizations" : {
         "de" : {
@@ -50229,6 +50245,22 @@
         }
       }
     },
+    "stash.item.deleted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ gelöscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” deleted"
+          }
+        }
+      }
+    },
     "stash.item.done" : {
       "localizations" : {
         "de" : {
@@ -50497,6 +50529,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Possible duplicate"
+          }
+        }
+      }
+    },
+    "stash.item.unrestored" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Artikel ließ sich nicht zurückholen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The item could not be brought back."
           }
         }
       }
@@ -53393,6 +53441,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "≈ {1}"
+          }
+        }
+      }
+    },
+    "stash.quantity.uncounted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
           }
         }
       }

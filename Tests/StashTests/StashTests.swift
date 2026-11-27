@@ -276,7 +276,7 @@ final class StashTests: XCTestCase {
         XCTAssertNil(NumberText.count(1e30))
         let item = Item(position: 1)
         XCTAssertTrue(SourceImportStore.apply(.quantity, "viele", to: item))
-        XCTAssertEqual(item.quantity, 1)
+        XCTAssertEqual(item.quantity, 0)
         XCTAssertFalse(SourceImportStore.apply(.quantity, "ca. 16", to: item))
         XCTAssertEqual(item.quantity, 16)
         XCTAssertFalse(item.isQuantityConfirmed)

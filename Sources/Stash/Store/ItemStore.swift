@@ -6,7 +6,6 @@ public enum ItemStore {
     public static func fresh(after items: [Item], status: ItemStatus) -> Item {
         let item = Item(position: (items.map(\.position).max() ?? 0) + 1)
         item.status = status
-        item.container = items.last?.container ?? ""
         return item
     }
 
@@ -55,26 +54,60 @@ public enum ItemStore {
             return
         }
         let position = item.position
+        let title = item.name
         func found<T: PersistentModel>(_ predicate: Predicate<T>) -> [T]? {
             context.fetchLogged(FetchDescriptor<T>(predicate: predicate), "item.delete")
+        }
+        let kept: DatasetRows
+        do { kept = DatasetFileEngine.rows(touching: position, in: try DatasetFileEngine.tables(of: context)) } catch {
+            return app.fail(error, title: Phrase(ModelContext.readStoppedKey))
         }
         guard let relations = found(#Predicate<Relation> { $0.positionA == position || $0.positionB == position }),
               let parts = found(#Predicate<BomLine> { $0.parentPosition == position || $0.childPosition == position }),
               let lines = found(#Predicate<BasketLine> { $0.position == position }),
               let history = found(#Predicate<StockEntry> { $0.itemPosition == position }),
+              let planned = found(#Predicate<ProjectLine> { $0.position == position }),
               let attachments = found(#Predicate<Attachment> { $0.itemPosition == position }) else { return }
         let files = attachments.map(\.filename)
         for entry in relations { context.delete(entry) }
         for entry in parts { context.delete(entry) }
         for entry in lines { context.delete(entry) }
         for entry in history { context.delete(entry) }
+        for entry in planned { context.delete(entry) }
         for attachment in attachments { context.delete(attachment) }
         app.close(position)
         context.delete(item)
         guard context.saveLogged() else { return }
+        let aside = AsideStore(beside: app.attachments.folder)
+        let note = aside.keep(kept, position: position)
+        var moved: [String] = []
         for file in files {
-            do { try app.attachments.remove(file) } catch { app.fail(error, title: Phrase("stash.media.attach.unremoved")) }
+            do {
+                try aside.move(file, from: app.attachments.folder)
+                moved.append(file)
+            } catch {
+                app.fail(error, title: Phrase("stash.media.attach.unremoved"))
+            }
         }
+        app.notify(Phrase("stash.item.deleted", title.isEmpty ? String(position) : title)) {
+            restore(kept, files: moved, note: note, aside: aside, context: context, app: app)
+        }
+    }
+
+    static func restore(_ rows: DatasetRows, files: [String], note: URL?, aside: AsideStore, context: ModelContext, app: StashState) {
+        app.trace("item.restore")
+        do {
+            try DatasetFileEngine.restore(rows, into: context)
+        } catch {
+            context.rollback()
+            return app.fail(error, title: Phrase("stash.item.unrestored"))
+        }
+        guard context.saveLogged() else { return }
+        for file in files {
+            do { try aside.move(file, to: app.attachments.folder) } catch { app.fail(error, title: Phrase("stash.item.unrestored")) }
+        }
+        aside.drop(note)
+        if let position = rows[DatasetTable.items.rawValue]?.first.flatMap({ Int($0["Pos"] ?? "") }) { app.select(position) }
     }
 
     public static func setStatus(_ item: Item, to status: ItemStatus, context: ModelContext, app: StashState) {

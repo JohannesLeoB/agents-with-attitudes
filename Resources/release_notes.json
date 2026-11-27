@@ -5,7 +5,7 @@
   "items": [
    {
     "title": "Aufgaben aus ClickUp im Projekt",
-    "text": "Im Projekt steht der Block „Aufgaben“. „Liste wählen …“ ordnet einmal eine ClickUp-Liste zu. Der Status jeder Aufgabe lässt sich per Klick ändern, Rückgängig und ⌘Z nehmen es zurück. „In ClickUp öffnen“ steht an jeder Zeile. Ohne Verbindung steht dort „Nicht verbunden · Verbinden …“.",
+    "text": "Im Projekt steht der Block „Aufgaben“. „Liste wählen …“ ordnet einmal eine ClickUp-Liste zu. Der Status jeder Aufgabe lässt sich per Klick ändern, Rückgängig und ⌘Z nehmen es zurück. „In ClickUp öffnen“ steht an jeder Zeile. Ohne Verbindung steht dort „Nicht verbunden · Verbinden …“. Mit einer echten Verbindung noch nicht gesehen.",
     "where": "Projekte › Projekt"
    },
    {
@@ -15,12 +15,12 @@
    },
    {
     "title": "Gebuchte Zeit aus Clockodo",
-    "text": "„Projekt wählen …“ ordnet einmal ein Clockodo-Projekt zu. Darunter stehen die gebuchte Summe und „Buchen“ mit Dauer, Leistung, Notiz und Abrechenbar. Rückgängig löscht die Buchung wieder.",
+    "text": "„Projekt wählen …“ ordnet einmal ein Clockodo-Projekt zu. Darunter stehen die gebuchte Summe und „Buchen“ mit Dauer, Leistung, Notiz und Abrechenbar. Rückgängig löscht die Buchung wieder. Mit einer echten Verbindung noch nicht gesehen.",
     "where": "Projekte › Projekt"
    },
    {
     "title": "Mail und Termine im Projekt",
-    "text": "Mails mit Projektnummer oder Kunde aus allen Postfächern; ein Klick öffnet sie in Mail. Kommende Termine aus dem Google-Kalender; ein Klick öffnet den Termin.",
+    "text": "Mails mit Projektnummer oder Kunde aus allen Postfächern; ein Klick öffnet sie in Mail. Kommende Termine aus dem Google-Kalender; ein Klick öffnet den Termin. Mit einer echten Verbindung noch nicht gesehen.",
     "where": "Projekte › Projekt"
    },
    {
@@ -40,7 +40,7 @@
    },
    {
     "title": "Vor dem Checkout",
-    "text": "Rechts im Plan steht oben eine Liste der Mängel: Überlappungen, was nicht aufs Blatt passt und offene Pack-Werte. Ein Klick wählt die betroffene Zeile. Selbst eingegebene Breiten heißen jetzt „eingegeben“, nicht „gemessen“. Die Ebene „Unterschiede“ ist weg.",
+    "text": "Rechts im Plan steht oben eine Liste der Mängel: Überlappungen, was nicht aufs Blatt passt und fehlende oder unvollständige Packs. Ein Klick wählt die betroffene Zeile. Selbst eingegebene Breiten heißen jetzt „eingegeben“, nicht „gemessen“. Die Ebene „Unterschiede“ ist weg.",
     "where": "Draws › Plan"
    }
   ]

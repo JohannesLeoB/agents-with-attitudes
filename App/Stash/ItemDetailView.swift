@@ -116,12 +116,10 @@ struct ItemDetailView: View {
             SymbolButton(help: appearance.string(app.isEditing ? "stash.item.done" : "stash.item.edit"), glyph: app.isEditing ? .check : .compose,
                          selected: app.isEditing) { toggleEdit() }
                 .keyboardShortcut("e")
-            ConfirmPill(question: "stash.item.delete.question", yes: "stash.item.delete", appearance: appearance,
-                        onYes: { ItemStore.delete(item, context: context, app: app) }) {
-                Glyph(.trash).foregroundStyle(appearance.color(\.signal))
+            SymbolButton(help: appearance.string(item.status.allowsDelete ? "stash.item.delete" : "stash.item.deleteLocked"), glyph: .trash) {
+                ItemStore.delete(item, context: context, app: app)
             }
             .disabled(!item.status.allowsDelete)
-            .help(Text(verbatim: appearance.string(item.status.allowsDelete ? "stash.item.delete" : "stash.item.deleteLocked")))
         }
         .padding(.horizontal, Raster.markEdge)
         .padding(.vertical, CGFloat(Tokens.Spacing.step8))

@@ -79,6 +79,10 @@ extension Item {
 
     public var isQuantityConfirmed: Bool { quantityConfirmed.hasPrefix("Ja") }
 
+    public var isQuantityEstimated: Bool { quantityConfirmed.hasPrefix(Self.estimatedMark) }
+
+    public static let estimatedMark = "Nein"
+
     public var quantityNote: String? {
         guard let open = quantityConfirmed.firstIndex(of: "("),
               let close = quantityConfirmed.lastIndex(of: ")"), open < close else { return nil }
@@ -127,7 +131,7 @@ extension Item {
             let value = text(field.column)
             switch field.kind {
             case .position: break
-            case .quantity: quantity = NumberText.parse(value).flatMap(NumberText.count) ?? 1
+            case .quantity: quantity = NumberText.parse(value).flatMap(NumberText.count) ?? 0
             case .text(let path): self[keyPath: path] = value
             case .number(let path): self[keyPath: path] = NumberText.parse(value)
             }
