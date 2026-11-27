@@ -30,10 +30,7 @@ public struct LaneSearch: View {
             }
         }
         .onSubmit(search.submit)
-        .onKeyPress(.escape) {
-            search.toggle()
-            return .handled
-        }
+        .onExitCommand(perform: search.toggle)
         .task {
             try? await Task.sleep(for: .seconds(Tokens.Duration.searchFocusDelay))
             focused = true

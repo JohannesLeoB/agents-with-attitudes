@@ -31,10 +31,7 @@ struct BasketView: View {
                 if renaming {
                     InputField(text: $basket.name, placeholder: appearance.text("stash.basket.name"), labelKey: "stash.basket.name", focus: $nameFocus)
                         .onSubmit { renaming = false }
-                        .onKeyPress(.escape) {
-                            renaming = false
-                            return .handled
-                        }
+                        .onExitCommand { renaming = false }
                         .onAppear { nameFocus = true }
                 } else {
                     HeaderTitle(text: Text(verbatim: title), count: Format.number(shown.count), menuTitle: appearance.text("stash.basket.menu"),

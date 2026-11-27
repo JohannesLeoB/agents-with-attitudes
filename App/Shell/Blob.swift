@@ -232,11 +232,6 @@ struct Blob: View {
             desk.moveHot(down: press.key == .downArrow, count: entries.count)
             return .handled
         }
-        .onKeyPress(.escape) {
-            guard desk.mode != nil else { return .ignored }
-            desk.close()
-            return .handled
-        }
         .onChange(of: desk.menuOpen) { _, now in if now { faceFocused = true } }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
@@ -568,10 +563,6 @@ struct BlobSearch: View {
                         .onAppear { focused = true }
                         .onKeyPress(.downArrow) { step(down: true) }
                         .onKeyPress(.upArrow) { step(down: false) }
-                        .onKeyPress(.escape) {
-                            desk.close()
-                            return .handled
-                        }
                 }
             }
             .typeStyle(Tokens.TextStyle.body)

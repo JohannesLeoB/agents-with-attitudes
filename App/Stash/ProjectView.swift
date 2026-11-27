@@ -48,10 +48,7 @@ struct ProjectView: View {
                                placeholder: appearance.text(editing == .name ? "stash.project.name" : "stash.project.numberLabel"),
                                labelKey: editing == .name ? "stash.project.name" : "stash.project.numberLabel", focus: $fieldFocus)
                         .onSubmit { self.editing = nil }
-                        .onKeyPress(.escape) {
-                            self.editing = nil
-                            return .handled
-                        }
+                        .onExitCommand { self.editing = nil }
                         .onAppear { fieldFocus = true }
                 } else {
                     HeaderTitle(text: Text(verbatim: title), count: Format.number(shown.count),

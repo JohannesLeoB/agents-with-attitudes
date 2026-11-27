@@ -28,10 +28,7 @@ struct AssistantInput: View {
             EntryField(text: $chat.draft, prompt: appearance.text("shell.assistantInput.field").foregroundStyle(faint), labelKey: "shell.assistantInput.field",
                        tone: surface.ink.primary, corrects: true, focus: $focused, onSubmit: submit)
                 .disabled(off)
-                .onKeyPress(.escape) {
-                    close()
-                    return .handled
-                }
+                .onExitCommand { close() }
                 .padding(.horizontal, CGFloat(Tokens.Spacing.step4))
                 .frame(maxWidth: .infinity)
             if chat.busy {

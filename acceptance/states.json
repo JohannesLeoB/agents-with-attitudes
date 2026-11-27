@@ -240,6 +240,16 @@
    "title": "Einstellungen · System",
    "do": "settingsGroup",
    "text": "system"
+  },
+  {
+   "title": "Assistent offen",
+   "do": "openBlob",
+   "about": "Der Assistent ist über den Einstellungen aufgeklappt, das Eingabefeld hat den Fokus."
+  },
+  {
+   "title": "Assistent · Esc",
+   "do": "escape",
+   "about": "Esc schließt den Assistenten wieder."
   }
  ],
  "files": {

@@ -22,6 +22,10 @@ extension Acceptance {
             if !desk.assistantOpen { desk.toggleAssistant() }
         case "closeBlob":
             desk.close()
+        case "escape":
+            guard let window = stage?.window else { throw Failure(description: "escape") }
+            (window.firstResponder ?? window).doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+            try await rest(step.seconds)
         case "type":
             chat.draft = step.text ?? ""
         case "send":

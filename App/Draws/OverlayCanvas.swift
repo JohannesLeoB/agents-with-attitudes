@@ -169,13 +169,12 @@ struct OverlayCanvas: View {
             return .handled
         }
         .onArrows { dx, dy, step, press in nudge(press, dx: dx, dy: dy, step: step) }
-        .onKeyPress(.escape) {
+        .onExitCommand {
             if overlay.picking {
                 draws.overlay?.picking = false
             } else {
                 draws.overlay = nil
             }
-            return .handled
         }
     }
 
