@@ -10,13 +10,17 @@ import SwiftUI
 @Observable
 final class BoardImages {
     private(set) var images: [String: NSImage] = [:]
+    private(set) var missing: Set<String> = []
     @ObservationIgnored private var asked: Set<String> = []
 
     func image(_ path: String, from draws: DrawsState) -> NSImage? {
         if let image = images[path] { return image }
         guard !path.isEmpty, asked.insert(path).inserted else { return nil }
         Task {
-            guard let data = await draws.load(path), let image = NSImage(data: data) else { return }
+            guard let data = await draws.load(path), let image = NSImage(data: data) else {
+                missing.insert(path)
+                return
+            }
             images[path] = image
         }
         return nil
@@ -24,7 +28,10 @@ final class BoardImages {
 
     func preload(_ paths: [String], from draws: DrawsState) async {
         for path in Set(paths) where images[path] == nil && !path.isEmpty {
-            guard let data = await draws.load(path), let image = NSImage(data: data) else { continue }
+            guard let data = await draws.load(path), let image = NSImage(data: data) else {
+                missing.insert(path)
+                continue
+            }
             images[path] = image
         }
     }
@@ -120,6 +127,18 @@ struct BoardSheet: View {
                     .offset(x: (UnitPoint.center.x - piece.cropX) * (filled.width - frame.width), y: (UnitPoint.center.y - piece.cropY) * (filled.height - frame.height))
             } else {
                 Rectangle().fill(SheetDrawing.paper.color(\.sheetWell))
+                    .overlay {
+                        if images.missing.contains(piece.path) {
+                            VStack(spacing: CGFloat(Tokens.Spacing.step4)) {
+                                Glyph(.alert)
+                                Text(verbatim: appearance.format("draws.board.missing", (piece.path as NSString).lastPathComponent))
+                                    .designText(\.sheetInkSecondary, Tokens.TextStyle.caption)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .foregroundStyle(SheetDrawing.paper.color(\.sheetInkSecondary))
+                            .padding(CGFloat(Tokens.Spacing.step8))
+                        }
+                    }
             }
         }
         .frame(width: frame.width, height: frame.height)

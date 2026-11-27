@@ -2146,6 +2146,26 @@
   "draws.room.findPhoto": {
    "de": "Foto suchen …",
    "en": "Find Photo …"
+  },
+  "draws.board.check": {
+   "de": "Vor der Ausgabe",
+   "en": "Before output"
+  },
+  "draws.board.checking": {
+   "de": "Prüft Bilder und Schriften …",
+   "en": "Checking pictures and fonts …"
+  },
+  "draws.board.checked": {
+   "de": "Alle Bilder und Schriften da.",
+   "en": "All pictures and fonts present."
+  },
+  "draws.board.missing": {
+   "de": "Bild fehlt: {1}",
+   "en": "Picture missing: {1}"
+  },
+  "draws.board.fontMissing": {
+   "de": "Schrift fehlt: {1}",
+   "en": "Font missing: {1}"
   }
  }
 }

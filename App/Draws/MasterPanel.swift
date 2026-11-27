@@ -54,8 +54,8 @@ struct MasterPanel: View {
             }
         }
         .onChange(of: field, initial: true) { _, now in
-            size = Format.number(Int(now.size.rounded()))
-            width = Format.number(Int(now.width.rounded()))
+            size = Self.plain(now.size)
+            width = Self.plain(now.width)
         }
     }
 
@@ -68,9 +68,17 @@ struct MasterPanel: View {
     private func number(_ key: String, _ text: Binding<String>, keep: @escaping (Double) -> Void) -> some View {
         FieldRow(label: appearance.text(key)) {
             ValueField(text: text, labelKey: key) {
-                if let value = Double(text.wrappedValue.filter { $0.isNumber || $0 == "," || $0 == "." }.replacingOccurrences(of: ",", with: ".")) { keep(value) }
+                if let value = Self.parse(text.wrappedValue) { keep(value) }
             }
             .monospacedDigit()
         }
+    }
+
+    static func plain(_ value: Double) -> String {
+        value.rounded() == value ? String(Int(value)) : String(value).replacingOccurrences(of: ".", with: ",")
+    }
+
+    static func parse(_ text: String) -> Double? {
+        Double(text.filter { $0.isNumber || $0 == "," }.replacingOccurrences(of: ",", with: "."))
     }
 }

@@ -116,6 +116,7 @@ struct InspectorLane: View {
             if let master = draws.editedMaster {
                 list.append(InspectorBlock("master", MasterPanel(draws: draws, master: master)))
             } else {
+                list.append(InspectorBlock("check", BoardCheckBlock(draws: draws)))
                 list.append(InspectorBlock("board", BoardPanel(draws: draws)))
             }
         case .render:

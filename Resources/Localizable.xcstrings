@@ -13497,6 +13497,54 @@
         }
       }
     },
+    "draws.board.check" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor der Ausgabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before output"
+          }
+        }
+      }
+    },
+    "draws.board.checked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Bilder und Schriften da."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All pictures and fonts present."
+          }
+        }
+      }
+    },
+    "draws.board.checking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüft Bilder und Schriften …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking pictures and fonts …"
+          }
+        }
+      }
+    },
     "draws.board.collage" : {
       "localizations" : {
         "de" : {
@@ -13817,6 +13865,22 @@
         }
       }
     },
+    "draws.board.fontMissing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrift fehlt: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font missing: {1}"
+          }
+        }
+      }
+    },
     "draws.board.hint" : {
       "localizations" : {
         "de" : {
@@ -14101,6 +14165,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mirror"
+          }
+        }
+      }
+    },
+    "draws.board.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild fehlt: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture missing: {1}"
           }
         }
       }

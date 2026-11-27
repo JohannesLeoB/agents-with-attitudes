@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 public struct BoardSetup: Decodable, Equatable, Sendable {
@@ -59,6 +60,12 @@ public struct BoardSetup: Decodable, Equatable, Sendable {
 public struct BoardFont: Codable, Equatable, Sendable {
     public var family: String
     public var weight: Int
+
+    public static let generic: Set<String> = ["system", "monospaced"]
+
+    public var installed: Bool {
+        Self.generic.contains(family) || NSFontManager.shared.availableMembers(ofFontFamily: family) != nil
+    }
 
     public init(family: String = "system", weight: Int = 400) {
         self.family = family
