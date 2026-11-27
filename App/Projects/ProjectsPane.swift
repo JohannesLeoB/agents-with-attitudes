@@ -30,6 +30,10 @@ struct ProjectsPane: Pane {
 
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 
+    var toastKey: String? { ProjectsToast.key(projects: projects, tasks: links.tasks, time: links.time) }
+
+    var undoable: Bool { ProjectUndo.latest(projects: projects, tasks: links.tasks, time: links.time) != nil }
+
     func undo() -> Bool {
         guard let latest = ProjectUndo.latest(projects: projects, tasks: links.tasks, time: links.time) else { return false }
         Task {
@@ -174,6 +178,19 @@ struct ProjectsToast: View {
             case nil:
                 EmptyView()
             }
+        }
+    }
+
+    static func key(projects: ProjectsState, tasks: ProjectTasksState, time: ProjectTimeState) -> String? {
+        if time.bookFailed { return "time.failed" }
+        if tasks.changeFailed { return "task.failed" }
+        if let failure = projects.failure { return failure.key }
+        switch ProjectUndo.latest(projects: projects, tasks: tasks, time: time) {
+        case .time: return time.booked.map { "time." + $0.entry }
+        case .task: return tasks.changed.map { "task." + $0.task + $0.after }
+        case .phase: return projects.phased.map { "phase." + $0.project + $0.after }
+        case .archive: return projects.archivedID.map { "archive." + $0 }
+        case nil: return nil
         }
     }
 

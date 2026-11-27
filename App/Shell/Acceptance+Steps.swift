@@ -3,6 +3,7 @@ import Chrome
 import Design
 import SwiftUI
 import Hub
+import Mail
 import Draws
 import Project
 import Assistant
@@ -80,6 +81,12 @@ extension Acceptance {
                   let document = last.documentView else { throw Failure(description: "scroll") }
             let travel = document.frame.height - last.contentView.bounds.height
             document.scroll(NSPoint(x: 0, y: travel * (document.isFlipped ? share : 1 - share)))
+        case "archiveMail":
+            guard let first = session.inbox.rows.first else { throw Failure(description: "archiveMail") }
+            session.inbox.perform(.archive, message: first.id, undoable: true)
+            try await until(step.seconds) { session.inbox.toast != nil }
+        case "settingsFailure":
+            session.settings.notify(SettingsState.noResponseKey, failed: true)
         case "compose":
             if let body = step.text { _ = session.inbox.compose(subject: step.area ?? "", body: body) } else { _ = session.inbox.compose() }
         case "planPreview":

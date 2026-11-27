@@ -17,6 +17,8 @@ struct SettingsPane: Pane {
 
     func ownsHead(_ lane: LaneKind) -> Bool { lane != .leading }
 
+    var undoable: Bool { context.state.toastUndo != nil }
+
     func undo() -> Bool {
         guard let undo = context.state.toastUndo else { return false }
         context.state.dismissToast()
@@ -41,8 +43,6 @@ struct SettingsPane: Pane {
     }
 
     var opened: Int { context.state.opened }
-
-    var toast: AnyView? { AnyView(SettingsToast(state: context.state)) }
 }
 
 extension SettingsPane {

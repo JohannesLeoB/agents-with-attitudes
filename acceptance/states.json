@@ -20,6 +20,16 @@
    "area": "mail"
   },
   {
+   "title": "Mail · Meldung der Einstellungen",
+   "do": "settingsFailure",
+   "about": "Ein Fehler der Anbindungen kommt, während Mail offen ist: er steht unten in der Bahn."
+  },
+  {
+   "title": "Mail · zwei Meldungen",
+   "do": "archiveMail",
+   "about": "Danach die erste Mail archiviert: die Meldung der Einstellungen bleibt, „Archiviert“ steht darunter."
+  },
+  {
    "title": "Mail · neuer Entwurf",
    "do": "compose",
    "about": "Ein leerer Entwurf neben dem Eingang."

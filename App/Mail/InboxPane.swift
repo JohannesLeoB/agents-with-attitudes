@@ -23,6 +23,10 @@ struct InboxPane: Pane {
 
     var toast: AnyView? { AnyView(MailToast(inbox: inbox)) }
 
+    var toastKey: String? { inbox.toast.map { String($0.serial) } }
+
+    var undoable: Bool { inbox.toast?.undoable == true }
+
     var brief: AreaBrief? { AreaBrief(role: "assistant.role.mail", kits: [.notes, .mail, .calendar, .contacts, .files, .projects, .workbench]) }
 
     var mention: Mention? {

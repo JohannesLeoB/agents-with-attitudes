@@ -25,14 +25,14 @@ final class AppSession {
     var assistantUnseen = false
     private(set) var assistantGrowth = 0
     var mailboxSwitching = false
-    private(set) var toastLane = LaneKind.trailing
+    let toasts = ToastRail()
     @ObservationIgnored private var actionLane = LaneKind.trailing
     @ObservationIgnored private var watcher: Task<Void, Never>?
     @ObservationIgnored private var arrivals: Task<Void, Never>?
     let attention: any AttentionPort
     let lock: LockState
     let shield: WindowShield
-    let redo = RedoWatch()
+    let history = UndoWatch()
     let releaseNotes: ReleaseNoteState
     let search = GlobalSearch()
     @ObservationIgnored private var shelved: Set<String> = []
@@ -78,6 +78,7 @@ final class AppSession {
                                    surfaces: DrawsSurfaces())
         assembly.draws.openFolderScheme = { [weak self] in self?.openSettingsCard(.section(.projectFolder)) }
         for (id, pane) in panes { desk.limit(id, pane.limits) }
+        history.pane = { [weak self] in self?.undoable == true }
         let drawsPack = assembly.draws.setup.words.pack
         assembly.packAdapter.drawsPacks = { [weak self] in
             guard let self, self.panes[self.desk.currentID] is DrawsPane, !drawsPack.isEmpty else { return [] }
@@ -119,10 +120,15 @@ final class AppSession {
 
     var stackReport: Bool? { booted ? stackEmpty : nil }
 
-    var toast: AnyView? {
-        if chat.note != nil { return AnyView(AssistantToast(chat: chat)) }
-        return panes[desk.currentID]?.toast
+    func toast(_ source: ToastSource) -> AnyView? {
+        switch source {
+        case .area: panes[desk.currentID]?.toast
+        case .assistant: chat.note == nil ? nil : AnyView(AssistantToast(chat: chat))
+        case .settings: settings.toast == nil ? nil : AnyView(SettingsToast(state: settings))
+        }
     }
+
+    var undoable: Bool { panes[desk.currentID]?.undoable == true }
 
     func act(at x: Double) {
         actionLane = desk.measure.lane(at: x, desk.widths)
@@ -167,10 +173,7 @@ final class AppSession {
     }
 
     func toastArrived(_ source: ToastSource) {
-        toastLane = actionLane
-        if source != .assistant, chat.note != nil { chat.dismiss() }
-        if source != .mail, let toast = inbox.toast { inbox.dismissToast(toast.serial) }
-        if source != .settings, settings.toast != nil { settings.dismissToast() }
+        toasts.arrive(source, in: actionLane)
     }
 
     private var connectedConnectors: Set<String> {

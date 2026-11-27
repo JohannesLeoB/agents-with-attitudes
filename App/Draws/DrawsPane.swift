@@ -37,6 +37,13 @@ struct DrawsPane: Pane {
         AnyView(DrawsDragLayer(draws: draws, drag: drag))
     }
 
+    var toastKey: String? {
+        if draws.failure != nil { return "failure." + String(draws.failureSerial) }
+        return drag.removed.map { "removed." + $0 }
+    }
+
+    var undoable: Bool { draws.canUndo }
+
     func undo() -> Bool {
         draws.undo()
     }

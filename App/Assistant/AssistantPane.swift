@@ -19,6 +19,11 @@ struct AssistantPane: Pane {
 
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 
+    var undoable: Bool {
+        guard case .deleted = chat.note else { return false }
+        return true
+    }
+
     func undo() -> Bool {
         guard case .deleted = chat.note else { return false }
         chat.undo()

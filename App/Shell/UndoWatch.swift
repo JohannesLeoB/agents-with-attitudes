@@ -3,8 +3,10 @@ import SwiftUI
 
 @MainActor
 @Observable
-final class RedoWatch {
-    private(set) var possible = false
+final class UndoWatch {
+    private(set) var undo = false
+    private(set) var redo = false
+    @ObservationIgnored var pane: @MainActor () -> Bool = { false }
     @ObservationIgnored private let center: NotificationCenter
     @ObservationIgnored private var observer: (any NSObjectProtocol)?
 
@@ -20,7 +22,10 @@ final class RedoWatch {
     }
 
     private func look() {
-        let next = NSApp.keyWindow?.firstResponder?.undoManager?.canRedo == true
-        if next != possible { possible = next }
+        let manager = NSApp.keyWindow?.firstResponder?.undoManager
+        let nextUndo = pane() || manager?.canUndo == true
+        let nextRedo = manager?.canRedo == true
+        if nextUndo != undo { undo = nextUndo }
+        if nextRedo != redo { redo = nextRedo }
     }
 }

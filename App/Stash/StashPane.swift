@@ -23,6 +23,13 @@ struct StashPane: Pane {
         return AnyView(MediaToast(media: media))
     }
 
+    var toastKey: String? {
+        if let media = shelf.currentMedia { return media.failure == nil ? nil : "media." + String(media.failureSerial) }
+        return shelf.current.app.toast == nil ? nil : String(shelf.current.app.toastSerial)
+    }
+
+    var undoable: Bool { shelf.currentMedia == nil && shelf.current.app.toastUndo != nil }
+
     func undo() -> Bool { shelf.currentMedia == nil ? shelf.current.undo() : false }
 
     func ownsHead(_ lane: LaneKind) -> Bool { true }

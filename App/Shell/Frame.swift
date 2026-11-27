@@ -26,6 +26,7 @@ struct Frame: View {
         let appearance = appearance
         let measure = desk.measure
         let shut = session.lock.phase.shut
+        let menu = desk.mode == .menu
         ZStack {
             GeometryReader { proxy in
                 ZStack(alignment: .topLeading) {
@@ -41,14 +42,18 @@ struct Frame: View {
                                 Rectangle()
                             }
                         }
+                        .underMenu(menu)
                         .zIndex(Double(Tokens.Layer.lane))
                     handles(appearance)
+                        .underMenu(menu)
                         .zIndex(Double(Tokens.Layer.handle))
                     SyncButton(face: Initials.avatar(code: session.settings.profile.code, name: session.settings.profile.name),
                                syncing: session.syncing, failed: session.syncFailed) { Task { await session.sync() } }
                         .offset(x: proxy.size.width - CGFloat(measure.edge + measure.blobWidth), y: CGFloat(measure.edge))
+                        .underMenu(menu)
                         .zIndex(Double(Tokens.Layer.syncButton))
                     toasts(appearance)
+                        .underMenu(menu)
                         .zIndex(Double(Tokens.Layer.toast))
                     if let floating = session.panes[desk.currentID]?.floating() {
                         floating
@@ -128,7 +133,7 @@ struct Frame: View {
         }
         .onChange(of: session.chat.noteSerial) { session.toastArrived(.assistant) }
         .onChange(of: desk.assistantOpen) { _, open in if !open { session.assistantClosed() } }
-        .onChange(of: session.inbox.toast?.serial) { _, serial in if serial != nil { session.toastArrived(.mail) } }
+        .onChange(of: session.panes[desk.currentID]?.toastKey) { _, key in if key != nil { session.toastArrived(.area) } }
         .onChange(of: session.settings.toastSerial) { session.toastArrived(.settings) }
         .ignoresSafeArea(edges: [.horizontal, .bottom])
         .environment(\.appearance, appearance)
@@ -180,14 +185,20 @@ struct Frame: View {
     private func toasts(_ appearance: Appearance) -> some View {
         let widths = desk.widths
         let measure = desk.measure
-        let lane = session.toastLane
-        let width = CGFloat(widths.width(lane))
+        let x = measure.lefts(widths)
         return ZStack(alignment: .topLeading) {
-            session.toast
+            ForEach(LaneKind.allCases, id: \.self) { lane in
+                let width = CGFloat(widths.width(lane))
+                VStack(spacing: Raster.listInset) {
+                    ForEach(session.toasts.order(in: lane), id: \.self) { source in
+                        session.toast(source)
+                    }
+                }
                 .frame(maxWidth: max(0, width - 2 * Raster.listInset))
                 .padding(.bottom, Raster.head + Raster.listInset)
                 .frame(width: width, height: CGFloat(measure.laneHeight(desk.window)), alignment: .bottom)
-                .offset(x: CGFloat(measure.lefts(widths)[lane.index]), y: CGFloat(measure.strip))
+                .offset(x: CGFloat(x[lane.index]), y: CGFloat(measure.strip))
+            }
         }
         .animation(laneAnimation(appearance), value: widths)
     }
@@ -204,5 +215,12 @@ struct Frame: View {
                 .offset(x: CGFloat(x[1] + widths.center), y: CGFloat(measure.strip))
         }
         .animation(laneAnimation(appearance), value: widths)
+    }
+}
+
+private extension View {
+    func underMenu(_ open: Bool) -> some View {
+        allowsHitTesting(!open)
+            .accessibilityHidden(open)
     }
 }

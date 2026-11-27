@@ -13,8 +13,8 @@ struct ShellCommands: Commands {
             item(titleKey: "shell.menu.settings", shortcut: KeyboardShortcut(",", modifiers: .command), enabled: session != nil) { session?.desk.select("settings") }
         }
         CommandGroup(replacing: .undoRedo) {
-            item(titleKey: "shell.action.undo", shortcut: KeyboardShortcut("z", modifiers: .command), enabled: session != nil) { undo() }
-            item(titleKey: "shell.menu.redo", shortcut: KeyboardShortcut("z", modifiers: [.command, .shift]), enabled: session?.redo.possible == true) { redo() }
+            item(titleKey: "shell.action.undo", shortcut: KeyboardShortcut("z", modifiers: .command), enabled: session?.history.undo == true) { undo() }
+            item(titleKey: "shell.menu.redo", shortcut: KeyboardShortcut("z", modifiers: [.command, .shift]), enabled: session?.history.redo == true) { redo() }
         }
         CommandGroup(replacing: .printItem) {
             item(titleKey: "shell.menu.snapshot", shortcut: KeyboardShortcut("p", modifiers: [.command, .option, .shift]), enabled: session != nil) { WindowSnapshot.save() }

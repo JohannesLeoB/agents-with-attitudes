@@ -10,6 +10,8 @@ protocol Pane {
     var opened: Int { get }
     var limits: AreaLimits { get }
     var toast: AnyView? { get }
+    var toastKey: String? { get }
+    var undoable: Bool { get }
     var brief: AreaBrief? { get }
     var mention: Mention? { get }
     func ownsHead(_ lane: LaneKind) -> Bool
@@ -32,6 +34,10 @@ extension Pane {
     var limits: AreaLimits { AreaLimits() }
 
     var toast: AnyView? { nil }
+
+    var toastKey: String? { nil }
+
+    var undoable: Bool { false }
 
     var brief: AreaBrief? { nil }
 

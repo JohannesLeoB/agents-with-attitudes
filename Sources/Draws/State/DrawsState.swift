@@ -398,6 +398,8 @@ public final class DrawsState {
         remember(nil) { state in state.relayout(before) }
     }
 
+    public var canUndo: Bool { undoManager?.canUndo == true }
+
     @discardableResult
     public func undo() -> Bool {
         guard let undoManager, undoManager.canUndo else { return false }
