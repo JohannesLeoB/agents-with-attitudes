@@ -59,6 +59,10 @@ extension Acceptance {
             for index in 0..<(Int(step.text ?? "") ?? 1) {
                 draws.place(cabinets[index % cabinets.count], zone: 0, at: draws.segments.count)
             }
+        case "drawsUnderlay":
+            session.assembly.draws.underlay = true
+            session.assembly.draws.useUnderlay(URL(fileURLWithPath: step.text ?? ""))
+            try await rest(step.seconds)
         case "settingsGroup":
             guard let group = SettingsGroup.listed.first(where: { $0.id == step.text }) else {
                 throw Failure(description: "settingsGroup " + (step.text ?? ""))

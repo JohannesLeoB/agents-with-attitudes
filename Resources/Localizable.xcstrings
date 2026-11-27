@@ -20857,6 +20857,22 @@
         }
       }
     },
+    "draws.sketch.underlay.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage nicht gefunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underlay not found"
+          }
+        }
+      }
+    },
     "draws.sketch.underlay.remove" : {
       "localizations" : {
         "de" : {

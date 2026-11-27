@@ -21,6 +21,11 @@ struct SourceBlock: View {
                 FieldRow(label: appearance.text("draws.sketch.underlay")) {
                     ChoiceButton(label: underlayName, truncation: .middle, entries: { underlayEntries }, anchor: underlayAnchor)
                 }
+                if draws.underlayMissing, let underlay = draws.sketch.underlay {
+                    Notice(kind: .warning, title: appearance.text("draws.sketch.underlay.missing"), text: Text(verbatim: underlay.path)) {
+                        TextButton(label: appearance.text("draws.room.findPhoto"), kind: .neutral, action: findUnderlay)
+                    }
+                }
             case .board where draws.editingMaster == nil:
                 FieldRow(label: appearance.text("draws.board.add")) {
                     ChoiceButton(label: appearance.text("draws.board.add.choose"), entries: { addEntries }, anchor: addAnchor)
@@ -61,6 +66,12 @@ struct SourceBlock: View {
         guard let url = FilePick.file([.image, .pdf], from: draws.projectFolder ?? draws.templatesFolder()) else { return }
         draws.underlay = true
         draws.useUnderlay(url)
+    }
+
+    private func findUnderlay() {
+        guard let url = FilePick.file([.image, .pdf], from: draws.projectFolder ?? draws.templatesFolder()) else { return }
+        draws.underlay = true
+        draws.findUnderlay(url)
     }
 
     private var addEntries: [MenuEntry] {

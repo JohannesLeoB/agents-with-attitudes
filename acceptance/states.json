@@ -79,6 +79,13 @@
    "text": "draw"
   },
   {
+   "title": "Draws · Unterlage fehlt",
+   "do": "drawsUnderlay",
+   "about": "Die Unterlage zeigt auf eine Datei, die es nicht gibt.",
+   "text": "/Volumes/fehlt/aufmass.jpg",
+   "seconds": 1
+  },
+  {
    "title": "Draws · Planvergleich",
    "do": "drawsEditor",
    "text": "compare"

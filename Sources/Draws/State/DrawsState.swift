@@ -47,6 +47,7 @@ public final class DrawsState {
     public private(set) var photo: Data?
     public private(set) var photoMissing = false
     public private(set) var underlayData: Data?
+    public private(set) var underlayMissing = false
     public internal(set) var filed: FiledPlan?
     public var searchingProjects = false
     public var unknownFolder = false
@@ -538,10 +539,12 @@ public final class DrawsState {
             underlaid = under
             underlaying?.cancel()
             underlayData = nil
+            underlayMissing = false
             if !under.isEmpty {
                 underlaying = fetch(under) { [weak self] data in
                     guard let self, self.underlaid == under else { return }
                     self.underlayData = data
+                    self.underlayMissing = data == nil
                 }
             }
         }

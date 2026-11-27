@@ -328,6 +328,15 @@ extension DrawsState {
         keep(url) { [weak self] stored in self?.change { $0.sketch.underlay = SketchUnderlay(path: stored) } }
     }
 
+    public func findUnderlay(_ url: URL) {
+        keep(url) { [weak self] stored in
+            self?.change { variant in
+                if variant.sketch.underlay == nil { variant.sketch.underlay = SketchUnderlay(path: stored) }
+                variant.sketch.underlay?.path = stored
+            }
+        }
+    }
+
     func keep(_ url: URL, then use: @escaping @MainActor (String) -> Void) {
         if let inside = relative(url) { return use(inside) }
         guard let project, let port = port() else { return use(url.standardizedFileURL.path) }

@@ -1233,6 +1233,10 @@
    "de": "Unterlage entfernen",
    "en": "Remove underlay"
   },
+  "draws.sketch.underlay.missing": {
+   "de": "Unterlage nicht gefunden",
+   "en": "Underlay not found"
+  },
   "draws.sketch.underlay.uncalibrated": {
    "de": "Unterlage nicht kalibriert",
    "en": "Underlay not calibrated"
