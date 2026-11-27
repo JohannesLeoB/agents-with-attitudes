@@ -430,14 +430,24 @@ public final class ConversationEngine {
     static func isGatedDraft(_ card: ContentBlock) -> Bool {
         switch card {
         case .contactDraft: true
-        case .proposal(let proposal): if case .mailDraft = proposal.action { true } else { false }
+        case .proposal(let proposal):
+            switch proposal.action {
+            case .mailDraft, .contact, .event: true
+            default: false
+            }
         default: false
         }
     }
 
     static func subject(of card: ContentBlock) -> ProvenanceEngine.Subject? {
         switch card {
-        case .proposal(let proposal): if case .mailDraft(let draft) = proposal.action { ProvenanceEngine.subject(draft) } else { nil }
+        case .proposal(let proposal):
+            switch proposal.action {
+            case .mailDraft(let draft): ProvenanceEngine.subject(draft)
+            case .contact(let draft): ProvenanceEngine.subject(draft)
+            case .event(let draft): ProvenanceEngine.subject(draft)
+            default: nil
+            }
         case .contactDraft(let draft): ProvenanceEngine.subject(draft)
         default: nil
         }

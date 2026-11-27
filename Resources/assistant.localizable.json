@@ -777,6 +777,10 @@
    "de": "E-Mail",
    "en": "Email"
   },
+  "assistant.field.guest": {
+   "de": "Gast",
+   "en": "Guest"
+  },
   "assistant.field.phone": {
    "de": "Telefon",
    "en": "Phone"

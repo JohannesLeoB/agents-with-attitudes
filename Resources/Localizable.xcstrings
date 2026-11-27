@@ -3353,6 +3353,22 @@
         }
       }
     },
+    "assistant.field.guest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gast"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guest"
+          }
+        }
+      }
+    },
     "assistant.field.phone" : {
       "localizations" : {
         "de" : {

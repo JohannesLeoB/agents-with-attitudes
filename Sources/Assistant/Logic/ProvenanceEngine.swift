@@ -2,7 +2,7 @@ import Foundation
 
 enum ProvenanceEngine {
     enum Field: String, Sendable, Equatable {
-        case to, email, phone
+        case to, email, phone, guest
 
         var textKey: String { "assistant.field." + rawValue }
     }
@@ -58,6 +58,10 @@ enum ProvenanceEngine {
 
     static func subject(_ draft: ContactDraft) -> Subject {
         Subject(emails: [(.email, draft.email)], phone: draft.phone)
+    }
+
+    static func subject(_ draft: AppointmentDraft) -> Subject {
+        Subject(emails: draft.guests.map { (.guest, $0) }, phone: nil)
     }
 
     static func check(_ subject: Subject, proof: ProofText) -> Verdict {
