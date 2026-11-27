@@ -105,6 +105,11 @@
    }
   },
   {
+   "title": "Projekte · Musterprojekt",
+   "do": "projectOpen",
+   "about": "Das Musterprojekt rechts offen; fehlende Ordner stehen gebündelt als „N Ordner fehlen laut Schema“ mit „Alle anlegen“."
+  },
+  {
    "title": "Draws · Dateien",
    "do": "drawsEditor",
    "text": "files"
@@ -189,6 +194,13 @@
    "title": "Einstellungen · Projekte",
    "do": "settingsGroup",
    "text": "projects"
+  },
+  {
+   "title": "Einstellungen · Projekte · Vollständig",
+   "do": "settingsGroup",
+   "text": "projects",
+   "lane": "formComplete",
+   "about": "Hier wählt man, welche Angaben ein Projekt vollständig machen."
   },
   {
    "title": "Einstellungen · Bereiche",

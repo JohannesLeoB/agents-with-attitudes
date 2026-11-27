@@ -107,9 +107,10 @@ public enum ProjectListEngine {
         return listed + found.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
-    public static func filter(_ projects: [Project], query: String, category: ProjectCategory) -> [Project] {
+    public static func filter(_ projects: [Project], query: String, category: ProjectCategory,
+                              needs: [String] = ProjectForm.completeDefault) -> [Project] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return projects.filter { contains($0, category) && matches($0, needle) }
+        return projects.filter { contains($0, category, needs: needs) && matches($0, needle) }
     }
 
     public static func filter(_ projects: [Project], query: String, facet: String, by group: ProjectGrouping) -> [Project] {
@@ -123,7 +124,7 @@ public enum ProjectListEngine {
             .contains { $0.localizedStandardContains(needle) }
     }
 
-    public static func contains(_ project: Project, _ category: ProjectCategory) -> Bool {
+    public static func contains(_ project: Project, _ category: ProjectCategory, needs: [String] = ProjectForm.completeDefault) -> Bool {
         let facts = project.facts
         guard project.factsLoaded else { return category == (facts.lead ? .leads : .active) }
         if category == .archived { return facts.archived }
@@ -132,13 +133,23 @@ public enum ProjectListEngine {
         case .active: return !facts.lead
         case .favorites: return facts.favorite
         case .leads: return facts.lead
-        case .incomplete: return incomplete(project)
+        case .incomplete: return incomplete(project, needs: needs)
         case .archived: return false
         }
     }
 
-    public static func incomplete(_ project: Project) -> Bool {
-        [project.facts.phase, project.facts.kind, project.customer].contains { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    public static func incomplete(_ project: Project, needs: [String]) -> Bool {
+        needs.contains { required($0, of: project).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    static func required(_ id: String, of project: Project) -> String {
+        switch id {
+        case "phase": project.facts.phase
+        case "kind": project.facts.kind
+        case ProjectBuiltinField.customer.rawValue: project.customer
+        case ProjectBuiltinField.title.rawValue: project.facts.title
+        default: project.facts.fields[id] ?? ""
+        }
     }
 
     public static func nextSerial(year: Int, among projects: [Project]) -> Int {

@@ -10,6 +10,7 @@ enum ProjectFormPart: Equatable {
     case starts
     case phases
     case kinds
+    case complete
     case section(String)
 }
 
@@ -36,6 +37,14 @@ struct ProjectFormCard: View {
             case .kinds:
                 values(current.kinds, remove: { form.remove(kind: $0) })
                 ProjectFormAddRow(promptKey: "projects.form.newKind") { form.add(kind: $0) }
+            case .complete:
+                let choices = Self.required(current, appearance: appearance)
+                ForEach(choices, id: \.id) { choice in
+                    FieldRow(label: Text(verbatim: choice.label), line: choice.id != choices.last?.id) {
+                        ToggleSwitch(isOn: Binding(get: { form.form.complete.contains(choice.id) }, set: { form.require(choice.id, on: $0) }),
+                                     labelKey: "projects.form.complete")
+                    }
+                }
             case .section(let id):
                 if let section = current.sections.first(where: { $0.id == id }) {
                     ForEach(section.fields) { field in
@@ -71,6 +80,14 @@ struct ProjectFormCard: View {
 
     private func trash(_ action: @escaping () -> Void) -> some View {
         RowAction(help: appearance.string("shell.action.remove"), glyph: .trash, action: action)
+    }
+
+    static func required(_ form: ProjectForm, appearance: Appearance) -> [(id: String, label: String)] {
+        let fields = form.sections.flatMap(\.fields).filter { field in
+            field.builtin == nil || field.builtin == .customer || field.builtin == .title
+        }
+        return [("phase", appearance.string("projects.phase")), ("kind", appearance.string("projects.kind"))]
+            + fields.map { ($0.id, $0.name ?? appearance.string($0.key)) }
     }
 
     static func title(_ section: ProjectFormSection, appearance: Appearance) -> String {

@@ -17,6 +17,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
     case formStarts
     case formPhases
     case formKinds
+    case formComplete
     case places
     case dataFlows
     case assistant
@@ -30,7 +31,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
         case .companyData, .drawsTemplates: .company
         case .contacts, .newMailAccount: .connections
         case .allMailboxes, .templates: .mail
-        case .projectFolder, .folderScheme, .folderRoles, .formStarts, .formPhases, .formKinds: .projects
+        case .projectFolder, .folderScheme, .folderRoles, .formStarts, .formPhases, .formKinds, .formComplete: .projects
         case .places, .dataFlows, .assistant, .about: .system
         }
     }
@@ -39,7 +40,7 @@ public enum SettingsSection: String, CaseIterable, Sendable, Identifiable {
 
     public var detailKey: String? {
         switch self {
-        case .contacts, .newMailAccount, .projectFolder, .formStarts, .formPhases, .formKinds: nil
+        case .contacts, .newMailAccount, .projectFolder, .formStarts, .formPhases, .formKinds, .formComplete: nil
         default: "settings.section." + rawValue + ".detail"
         }
     }

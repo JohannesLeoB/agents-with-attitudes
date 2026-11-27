@@ -217,7 +217,7 @@ struct SettingsCommandHead: View {
             return usage + cache
         case .mailbox(let id): return context.mailbox(id, readings).flatMap(context.connection) == nil ? [] : [.toConnection]
         case .section(.folderScheme): return context.folders.scheme == .empty ? [] : [.clearFolders]
-        case .section(.formStarts), .section(.formPhases), .section(.formKinds), .form: return context.form.custom ? [.resetForm] : []
+        case .section(.formStarts), .section(.formPhases), .section(.formKinds), .section(.formComplete), .form: return context.form.custom ? [.resetForm] : []
         case .dataset(let area, let id):
             guard let shelf = context.areas.shelves[area] else { return [] }
             return shelf.space.first.id == id ? [] : [.removeDataset]

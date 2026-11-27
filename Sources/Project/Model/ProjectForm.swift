@@ -5,12 +5,17 @@ public struct ProjectForm: Codable, Equatable, Sendable {
     public var kinds: [String]
     public var starts: [ProjectStart]
     public var sections: [ProjectFormSection]
+    public var complete: [String]
 
-    public init(phases: [String], kinds: [String], starts: [ProjectStart], sections: [ProjectFormSection]) {
+    public static let completeDefault = ["phase", "kind", "customer"]
+
+    public init(phases: [String], kinds: [String], starts: [ProjectStart], sections: [ProjectFormSection],
+                complete: [String] = Self.completeDefault) {
         self.phases = phases
         self.kinds = kinds
         self.starts = starts
         self.sections = sections
+        self.complete = complete
     }
 
     public init(from decoder: any Decoder) throws {
@@ -19,6 +24,7 @@ public struct ProjectForm: Codable, Equatable, Sendable {
         kinds = try values.decodeIfPresent([String].self, forKey: .kinds) ?? []
         starts = try values.decodeIfPresent([ProjectStart].self, forKey: .starts) ?? ProjectStart.allCases
         sections = try values.decodeIfPresent([ProjectFormSection].self, forKey: .sections) ?? []
+        complete = try values.decodeIfPresent([String].self, forKey: .complete) ?? Self.completeDefault
     }
 
     public static let empty = ProjectForm(phases: [], kinds: [], starts: ProjectStart.allCases, sections: [])

@@ -25,6 +25,13 @@ public final class ProjectFormState {
         }
     }
 
+    public func require(_ id: String, on: Bool) {
+        change { form in
+            form.complete.removeAll { $0 == id }
+            if on { form.complete.append(id) }
+        }
+    }
+
     public func add(phase: String) {
         let name = Self.clean(phase)
         guard !name.isEmpty, !form.phases.contains(name) else { return }

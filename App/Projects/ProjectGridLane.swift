@@ -106,12 +106,14 @@ struct ProjectGridLane: View {
         return RowsOrTiles(groups: groups.map(rowsGroup), layout: projects.tiles ? .tiles : .rows) { project in
             ProjectRow(projects: projects, project: project, separated: !lasts.contains(project.id), choose: { open(project) },
                        pin: { open(project, pin: true) })
+                .rightClickMenu(before: { open(project) }) { ProjectActions.menu(project, projects: projects, appearance: appearance) }
                 .draggable(ProjectDragPayload(id: project.id))
                 .dropSpot(ProjectDragPayload.self, axis: .vertical) { payload, place in drop(payload, on: project, place) }
         } tile: { project in
             OverviewTile(entry: entry(project), index: order.firstIndex(of: project.id) ?? 0, size: .medium, hot: hot == project.id,
                          dimmed: hot != nil && hot != project.id, aim: { hot = $0 })
                 .task(id: project.modified) { await projects.loadLatest(project.id) }
+                .rightClickMenu(before: { open(project) }) { ProjectActions.menu(project, projects: projects, appearance: appearance) }
                 .draggable(ProjectDragPayload(id: project.id))
                 .dropSpot(ProjectDragPayload.self, axis: .horizontal) { payload, place in drop(payload, on: project, place) }
         }
@@ -219,6 +221,12 @@ enum ProjectActions {
                                           tone: \.inkSecondary) { Task { await projects.archive(id) } })
         }
         return actions
+    }
+
+    static func menu(_ project: Project, projects: ProjectsState, appearance: Appearance) -> [MenuEntry] {
+        commands(project, projects: projects, appearance: appearance).map { command in
+            .row(MenuItem(id: command.id, label: Text(verbatim: command.help), glyph: command.icon, action: command.run))
+        }
     }
 
     static func toggleFavorite(_ id: String, projects: ProjectsState) {

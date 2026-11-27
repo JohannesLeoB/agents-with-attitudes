@@ -180,6 +180,7 @@ final class Assembly {
         skills.prepare()
         memory.prepare()
         let form = ProjectFormState(store: ProjectFormStore(settings: settingStore, preset: Bundle.main.url(forResource: "project_form", withExtension: "json")))
+        projects.needs = { [form] in form.form.complete }
         let projectList = ProjectListAdapter(state: projects, form: form, text: text)
         let files = EarthFileStore(root: seed.earth)
         let shelf = ToolShelf(

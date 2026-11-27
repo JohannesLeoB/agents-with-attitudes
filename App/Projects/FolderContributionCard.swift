@@ -15,6 +15,7 @@ struct FolderContributionCard: View {
     @State private var trade = ""
     @State private var addingTrade = false
     @State private var dropRole: ProjectRole?
+    @State private var showsMissing = false
 
     private var connector: String { contribution.connector }
 
@@ -30,6 +31,7 @@ struct FolderContributionCard: View {
                         fileActions(node)
                     }
                     .help(Text(verbatim: node.path))
+                    .rightClickMenu { fileMenu(node) }
                 }
                 .padding(.horizontal, Raster.listInset)
             }
@@ -47,10 +49,25 @@ struct FolderContributionCard: View {
             }
             if !contribution.missing.isEmpty {
                 BlockHead(key: "projects.missing")
-                ForEach(Array(contribution.missing.enumerated()), id: \.element) { index, path in
-                    FieldRow(label: Text(verbatim: path), line: index < contribution.missing.count - 1) {
-                        TextButton(label: appearance.text("projects.create"), kind: .neutral) {
-                            Task { await projects.add(folder: path, connector: connector) }
+                FieldRow(label: Text(verbatim: appearance.count("projects.missing.count", contribution.missing.count)), line: false) {
+                    TextButton(label: appearance.text("projects.missing.all"), kind: .neutral) {
+                        Task { await projects.add(folders: contribution.missing, connector: connector) }
+                    }
+                }
+                Disclosure(open: showsMissing, help: appearance.string(showsMissing ? "projects.missing.hide" : "projects.missing.show")) {
+                    Text(verbatim: appearance.string(showsMissing ? "projects.missing.hide" : "projects.missing.show"))
+                        .designText(\.inkSecondary, Tokens.TextStyle.caption)
+                } action: {
+                    showsMissing.toggle()
+                }
+                .padding(.horizontal, Raster.markEdge)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if showsMissing {
+                    ForEach(Array(contribution.missing.enumerated()), id: \.element) { index, path in
+                        FieldRow(label: Text(verbatim: path), line: index < contribution.missing.count - 1) {
+                            TextButton(label: appearance.text("projects.create"), kind: .neutral) {
+                                Task { await projects.add(folder: path, connector: connector) }
+                            }
                         }
                     }
                 }
@@ -84,12 +101,29 @@ struct FolderContributionCard: View {
                 }
                 small("projects.file.finder", .folder) { reveal(node.url) }
             }
+            .rightClickMenu { folderMenu(node) }
         } else {
             TreeLine(level: entry.level, glyph: .doc, label: Text(verbatim: node.name), meta: Text(verbatim: meta(node)), faint: node.cloud,
                      action: { preview = node.url }) {
                 fileActions(node)
             }
+            .rightClickMenu { fileMenu(node) }
         }
+    }
+
+    private func fileMenu(_ node: ProjectNode) -> [MenuEntry] {
+        [entry("shell.action.open", .expand) { NSWorkspace.shared.open(node.url) },
+         entry("projects.file.preview", .search) { preview = node.url },
+         entry("projects.file.finder", .folder) { reveal(node.url) }]
+    }
+
+    private func folderMenu(_ node: ProjectNode) -> [MenuEntry] {
+        (node.path == tradesPath ? [entry("projects.trade.add", .plus) { addingTrade = true }] : [])
+            + [entry("projects.file.finder", .folder) { reveal(node.url) }]
+    }
+
+    private func entry(_ key: String, _ glyph: Icon, action: @escaping () -> Void) -> MenuEntry {
+        .row(MenuItem(id: key, label: appearance.text(key), glyph: glyph, action: action))
     }
 
     @ViewBuilder

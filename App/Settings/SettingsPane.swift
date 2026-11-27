@@ -17,6 +17,13 @@ struct SettingsPane: Pane {
 
     func ownsHead(_ lane: LaneKind) -> Bool { lane != .leading }
 
+    func undo() -> Bool {
+        guard let undo = context.state.toastUndo else { return false }
+        context.state.dismissToast()
+        undo()
+        return true
+    }
+
     func title(_ lane: LaneKind) -> PaneTitle? {
         lane == .center ? context.groupTitle : nil
     }
@@ -246,7 +253,7 @@ struct SettingsContext {
             return [SettingsBlock(id: "folders", labelKey: "settings.projects.folders",
                                   ids: [SettingsSection.projectFolder, .folderScheme, .folderRoles].map(\.rawValue)),
                     SettingsBlock(id: "form", labelKey: "projects.form.form", detailKey: "settings.projects.form.detail",
-                                  ids: [SettingsSection.formStarts, .formPhases, .formKinds].map(\.rawValue)
+                                  ids: [SettingsSection.formStarts, .formPhases, .formKinds, .formComplete].map(\.rawValue)
                                       + form.form.sections.map { SettingsEntry.form($0.id).id })]
         case .areas:
             return [SettingsBlock(id: "areas", ids: areas.ids.map { SettingsEntry.area($0).id })]

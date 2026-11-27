@@ -1788,6 +1788,10 @@
   "settings.detail.none": {
    "de": "Einen Eintrag in der Mitte wählen, dann öffnet er sich hier.",
    "en": "Choose an entry in the middle and it opens here."
+  },
+  "settings.section.formComplete": {
+   "de": "Vollständig",
+   "en": "Complete"
   }
  }
 }

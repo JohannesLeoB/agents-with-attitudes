@@ -54,11 +54,14 @@ public final class ProjectsState {
     public private(set) var unreadable = false
     public private(set) var detailFailed = false
     public private(set) var failure: ProjectFailure?
+    public private(set) var stuck: Set<String> = []
+    @ObservationIgnored private var fetched: Set<String> = []
     @ObservationIgnored private let connectors: @MainActor () -> [any ProjectConnectorPort]
     @ObservationIgnored private var detail: Task<Void, Never>?
     @ObservationIgnored private var nodes: [String: ProjectNode] = [:]
     @ObservationIgnored private var asked: [String: Date?] = [:]
     @ObservationIgnored private let orderStore: ProjectOrderStore
+    @ObservationIgnored public var needs: @MainActor () -> [String] = { ProjectForm.completeDefault }
 
     public init(connectors: @escaping @MainActor () -> [any ProjectConnectorPort], orderStore: ProjectOrderStore = ProjectOrderStore()) {
         self.connectors = connectors
@@ -74,11 +77,11 @@ public final class ProjectsState {
 
     public var visible: [Project] {
         if let facet { return ProjectListEngine.filter(projects, query: query, facet: facet, by: order.group) }
-        return ProjectListEngine.filter(projects, query: query, category: category)
+        return ProjectListEngine.filter(projects, query: query, category: category, needs: needs())
     }
 
     public func count(_ category: ProjectCategory) -> Int {
-        ProjectListEngine.filter(projects, query: query, category: category).count
+        ProjectListEngine.filter(projects, query: query, category: category, needs: needs()).count
     }
 
     public func count(facet: String) -> Int {
@@ -383,6 +386,19 @@ public final class ProjectsState {
         return true
     }
 
+    public func add(folders paths: [String], connector: String) async {
+        guard let project = selected, let port = folderPort(connector) else { return }
+        for path in paths {
+            do {
+                try await port.add(folder: path, in: project)
+            } catch {
+                failure = error as? ProjectFailure ?? .unwritable
+                break
+            }
+        }
+        refreshDetail()
+    }
+
     public func place(_ files: [URL], as role: ProjectRole, connector: String) async {
         guard let project = selected, let port = folderPort(connector) else { return }
         var placed = 0
@@ -453,14 +469,27 @@ public final class ProjectsState {
                 guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
                 self.recent[port.connector] = found
             }
-            guard project.factsStatus == .cloud else { return }
+            guard let self, project.factsStatus == .cloud, !self.fetched.contains(project.id) else { return }
+            self.fetched.insert(project.id)
             for port in ports {
                 guard let port = port as? any FolderBundlePort else { continue }
                 await port.downloadFacts(of: project)
             }
-            guard let self, !Task.isCancelled, self.selectedID == project.id else { return }
+            guard !Task.isCancelled, self.selectedID == project.id else { return }
             await self.reload()
+            if self.project(project.id)?.factsStatus == .cloud {
+                self.stuck.insert(project.id)
+            } else {
+                self.stuck.remove(project.id)
+                self.fetched.remove(project.id)
+            }
         }
+    }
+
+    public func retryFacts(_ id: String) {
+        stuck.remove(id)
+        fetched.remove(id)
+        if selectedID == id { refreshDetail() }
     }
 
     private func load(_ node: ProjectNode, from port: any FolderBundlePort) async {

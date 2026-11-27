@@ -30434,6 +30434,22 @@
         }
       }
     },
+    "projects.facts.stuck" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angaben nicht lesbar. Die Datei kommt nicht aus der iCloud; die App versucht es erst wieder auf „Erneut versuchen“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details not readable. The file does not come down from iCloud; the app tries again only on “Try Again”."
+          }
+        }
+      }
+    },
     "projects.failure.exists" : {
       "localizations" : {
         "de" : {
@@ -30946,6 +30962,38 @@
         }
       }
     },
+    "projects.folder.adoptFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ lässt sich nicht lesen; das Schema bleibt, wie es war"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” cannot be read; the scheme stays as it was"
+          }
+        }
+      }
+    },
+    "projects.folder.adopted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schema aus „{1}“ eingelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheme read from “{1}”"
+          }
+        }
+      }
+    },
     "projects.folder.child" : {
       "localizations" : {
         "de" : {
@@ -31426,6 +31474,22 @@
         }
       }
     },
+    "projects.form.complete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muss ausgefüllt sein, damit das Projekt vollständig ist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Must be filled for the project to be complete"
+          }
+        }
+      }
+    },
     "projects.form.field" : {
       "localizations" : {
         "de" : {
@@ -31678,6 +31742,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missing per folder scheme"
+          }
+        }
+      }
+    },
+    "projects.missing.all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create All"
+          }
+        }
+      }
+    },
+    "projects.missing.count" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner fehlt laut Schema"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner fehlen laut Schema"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder missing per scheme"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders missing per scheme"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "projects.missing.hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner verbergen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide folders"
+          }
+        }
+      }
+    },
+    "projects.missing.show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show folders"
           }
         }
       }
@@ -38152,6 +38304,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Root name, facts, leads and folder tree"
+          }
+        }
+      }
+    },
+    "settings.section.formComplete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollständig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete"
           }
         }
       }

@@ -63,8 +63,16 @@ struct FolderSchemeCard: View {
 
     static func adopt(folders: FolderConnectorState, state: SettingsState, appearance: Appearance) {
         guard let url = pickFolder(from: folders.root) else { return }
+        let before = folders.scheme
         Task {
-            do { try await folders.adopt(url) } catch { fail(error, state: state, appearance: appearance) }
+            do {
+                try await folders.adopt(url)
+            } catch {
+                return state.notify("projects.folder.adoptFailed", name: url.lastPathComponent, failed: true)
+            }
+            state.notify("projects.folder.adopted", name: url.lastPathComponent, undo: {
+                run(state: state, appearance: appearance) { try folders.restore(before) }
+            })
         }
     }
 

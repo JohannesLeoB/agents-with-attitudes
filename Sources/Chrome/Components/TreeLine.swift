@@ -47,19 +47,22 @@ public struct TreeLine<Trailing: View>: View {
                 .truncationMode(.middle)
                 .help(label)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if let meta {
-                meta
-                    .designText(\.inkTertiary, Tokens.TextStyle.caption)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .fixedSize()
+            ZStack(alignment: .trailing) {
+                if let meta {
+                    meta
+                        .designText(\.inkTertiary, Tokens.TextStyle.caption)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
+                        .opacity(hovering ? 0 : 1)
+                }
+                HStack(spacing: CGFloat(Tokens.Spacing.step4)) { trailing }
+                    .opacity(hovering ? 1 : 0)
+                    .allowsHitTesting(hovering)
             }
-            HStack(spacing: CGFloat(Tokens.Spacing.step4)) { trailing }
-                .opacity(hovering ? 1 : 0)
-                .allowsHitTesting(hovering)
         }
         .padding(.horizontal, Raster.rowInset)
-        .frame(height: Raster.row)
+        .frame(maxWidth: .infinity, minHeight: Raster.row, maxHeight: Raster.row)
         .background(shape.fill(hovering ? appearance.color(\.hover) : Color.clear))
         .contentShape(shape)
         .onTapGesture { action() }

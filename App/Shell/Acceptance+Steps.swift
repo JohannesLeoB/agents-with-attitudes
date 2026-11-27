@@ -61,7 +61,13 @@ extension Acceptance {
             guard let group = SettingsGroup.listed.first(where: { $0.id == step.text }) else {
                 throw Failure(description: "settingsGroup " + (step.text ?? ""))
             }
-            session.settings.select(group, showing: nil)
+            session.settings.select(group, showing: step.lane)
+        case "projectOpen":
+            let projects = session.assembly.projects
+            await projects.reload()
+            guard let first = projects.projects.first else { throw Failure(description: "projectOpen") }
+            desk.select("projects")
+            projects.select(first.id)
         case "compose":
             if let body = step.text { _ = session.inbox.compose(subject: step.area ?? "", body: body) } else { _ = session.inbox.compose() }
         case "planPreview":

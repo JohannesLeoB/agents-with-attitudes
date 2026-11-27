@@ -346,13 +346,18 @@ public struct FolderProjectAdapter: FolderBundlePort {
         return found.sorted { ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast) }
     }
 
-    public static func folders(below folder: URL) -> [SchemeFolder] {
-        let urls = (try? FileManager.default.contentsOfDirectory(
-            at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles, .skipsPackageDescendants])) ?? []
-        return urls.map { node($0, path: $0.lastPathComponent) }
+    public static func folders(below folder: URL) throws -> [SchemeFolder] {
+        let urls: [URL]
+        do {
+            urls = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys,
+                                                               options: [.skipsHiddenFiles, .skipsPackageDescendants])
+        } catch {
+            throw ProjectFailure.unreadable
+        }
+        return try urls.map { node($0, path: $0.lastPathComponent) }
             .filter(\.folder)
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            .map { SchemeFolder(name: $0.name, children: folders(below: $0.url)) }
+            .map { SchemeFolder(name: $0.name, children: try folders(below: $0.url)) }
     }
 
     static func free(_ name: String, in folder: URL) -> URL {

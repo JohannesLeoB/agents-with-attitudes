@@ -87,7 +87,7 @@ public final class FolderConnectorState {
     }
 
     public func adopt(_ folder: URL) async throws {
-        let folders = await Task.detached { FolderProjectAdapter.folders(below: folder) }.value
+        let folders = try await Task.detached { try FolderProjectAdapter.folders(below: folder) }.value
         try change { $0.folders = folders }
     }
 

@@ -14,13 +14,17 @@ struct ProjectFactsCard: View {
     @State private var drafts: [String: String] = [:]
     @State private var note = ""
 
+    private var factsKey: String {
+        if projects.stuck.contains(project.id) { return "projects.facts.stuck" }
+        return project.factsStatus == .cloud ? "projects.facts.cloud" : ProjectFailure.factsUnreadable.key
+    }
+
     var body: some View {
         let facts = project.facts
         VStack(alignment: .leading, spacing: 0) {
             if !project.factsLoaded {
-                Notice(kind: .warning,
-                            title: appearance.text(project.factsStatus == .cloud ? "projects.facts.cloud" : ProjectFailure.factsUnreadable.key)) {
-                    TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { Task { await projects.reload() } }
+                Notice(kind: .warning, title: appearance.text(factsKey)) {
+                    TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { projects.retryFacts(project.id) }
                 }
             }
             FieldRow(label: appearance.text("projects.phase")) {

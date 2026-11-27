@@ -718,6 +718,44 @@
     "one": "%lld line",
     "other": "%lld lines"
    }
+  },
+  "projects.facts.stuck": {
+   "de": "Angaben nicht lesbar. Die Datei kommt nicht aus der iCloud; die App versucht es erst wieder auf „Erneut versuchen“.",
+   "en": "Details not readable. The file does not come down from iCloud; the app tries again only on “Try Again”."
+  },
+  "projects.folder.adopted": {
+   "de": "Schema aus „{1}“ eingelesen",
+   "en": "Scheme read from “{1}”"
+  },
+  "projects.folder.adoptFailed": {
+   "de": "„{1}“ lässt sich nicht lesen; das Schema bleibt, wie es war",
+   "en": "“{1}” cannot be read; the scheme stays as it was"
+  },
+  "projects.missing.count": {
+   "de": {
+    "one": "%lld Ordner fehlt laut Schema",
+    "other": "%lld Ordner fehlen laut Schema"
+   },
+   "en": {
+    "one": "%lld folder missing per scheme",
+    "other": "%lld folders missing per scheme"
+   }
+  },
+  "projects.missing.all": {
+   "de": "Alle anlegen",
+   "en": "Create All"
+  },
+  "projects.form.complete": {
+   "de": "Muss ausgefüllt sein, damit das Projekt vollständig ist",
+   "en": "Must be filled for the project to be complete"
+  },
+  "projects.missing.show": {
+   "de": "Ordner zeigen",
+   "en": "Show folders"
+  },
+  "projects.missing.hide": {
+   "de": "Ordner verbergen",
+   "en": "Hide folders"
   }
  }
 }

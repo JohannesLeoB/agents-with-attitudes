@@ -120,6 +120,7 @@ struct SettingsFace: Identifiable {
             return ProjectFormCard.on(context.form.form.starts.count, of: ProjectStart.allCases.count, appearance: appearance)
         case .formPhases: return Format.number(context.form.form.phases.count)
         case .formKinds: return Format.number(context.form.form.kinds.count)
+        case .formComplete: return Format.number(context.form.form.complete.count)
         case .dataFlows: return DataFlowCard.summary(context.flows, appearance: appearance)
         default: return ""
         }
@@ -136,6 +137,7 @@ struct SettingsFace: Identifiable {
         case .formStarts: return form.starts.map { appearance.string($0.key) }.joined(separator: ", ")
         case .formPhases: return form.phases.joined(separator: ", ")
         case .formKinds: return form.kinds.joined(separator: ", ")
+        case .formComplete: return ProjectFormCard.required(form, appearance: appearance).filter { form.complete.contains($0.id) }.map(\.label).joined(separator: ", ")
         default: return context.state.detailKey(of: section).map { appearance.string($0) } ?? ""
         }
     }
