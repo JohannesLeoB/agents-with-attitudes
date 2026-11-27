@@ -78,6 +78,32 @@ extension Acceptance {
                 throw Failure(description: "stashItem")
             }
             host.app.select(item.position)
+        case "stashFolder":
+            guard let shelf = session.areas.shelves[desk.currentID],
+                  let item = try? shelf.current.context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)])).first else {
+                throw Failure(description: "stashFolder")
+            }
+            let id = shelf.currentID
+            let roles = step.roles ?? [:]
+            item.material = roles[SourceRole.material.rawValue] ?? ""
+            item.color = roles[SourceRole.color.rawValue] ?? ""
+            try shelf.current.context.save()
+            if shelf.needsFolder(id) {
+                guard shelf.migrate(id) else { throw Failure(description: "stashFolder migrate") }
+            } else {
+                shelf.writeBack(id)
+            }
+            guard let folder = shelf.sourceFolder(of: id), let back = try? FolderSourceStore.read(folder), DatasetFileEngine.agrees(back) else {
+                throw Failure(description: "stashFolder agrees")
+            }
+            let schema = DatasetFileEngine.schema
+            let context = ModelContext(try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]))
+            DatasetFileEngine.apply(back, to: context)
+            let position = item.position
+            let fresh = try? context.fetch(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position })).first
+            guard let fresh, fresh.material == item.material, fresh.color == item.color, !fresh.material.isEmpty else {
+                throw Failure(description: "stashFolder values")
+            }
         case "stashBasket":
             guard let host = session.areas.shelves[desk.currentID]?.current,
                   let items = try? host.context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)])), !items.isEmpty else {

@@ -2,29 +2,20 @@ import Foundation
 
 @MainActor
 public enum StashFieldEngine {
-    public static let texts: [String: ReferenceWritableKeyPath<Item, String>] = [
-        "name": \.name, "container": \.container, "category": \.mainCategory, "subcategory": \.subcategory, "unit": \.unit,
-        "manufacturer": \.manufacturer, "model": \.modelType, "manufacturer_number": \.manufacturerNumber, "ean": \.ean,
-        "material": \.material, "color": \.color,
-        "tags": \.tags, "product_link": \.productLink, "datasheet_link": \.datasheetLink, "reorder_link": \.referenceLink,
-        "condition": \.condition, "dimensions_note": \.dimensionsNote, "electrical_parameters": \.electricalParameters,
-    ]
+    public static let texts: [String: ReferenceWritableKeyPath<Item, String>] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+        if case .text(let path) = field.kind, let key = field.key { (key, path) } else { nil }
+    })
     public static let counts: [String: ReferenceWritableKeyPath<Item, Int>] = [
         "minimum_quantity": \.minQuantity, "target_quantity": \.targetQuantity,
     ]
-    public static let measures: [String: ReferenceWritableKeyPath<Item, Double?>] = [
-        "voltage_v": \.voltageV, "current_a": \.currentA, "pitch_mm": \.pitchMM, "width_mm": \.widthMM, "height_mm": \.heightMM,
-        "depth_mm": \.depthMM, "length_mm": \.lengthMM,
-    ]
+    public static let measures: [String: ReferenceWritableKeyPath<Item, Double?>] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+        if case .number(let path) = field.kind, let key = field.key { (key, path) } else { nil }
+    })
     nonisolated public static let quantity = "quantity"
 
-    public static let roles: [String: SourceRole] = [
-        "name": .title, "container": .place, "category": .group, "subcategory": .subgroup, "unit": .unit, "manufacturer": .maker,
-        "model": .model, "manufacturer_number": .makerNumber, "ean": .barcode, "material": .material, "color": .color, "tags": .tags, "product_link": .link,
-        "datasheet_link": .datasheet, "reorder_link": .referenceLink, "condition": .condition, "dimensions_note": .dimensions,
-        "electrical_parameters": .electrical, "minimum_quantity": .minimum, "voltage_v": .voltage, "current_a": .current,
-        "pitch_mm": .pitch, "width_mm": .width, "height_mm": .height, "depth_mm": .depth, "length_mm": .length,
-    ]
+    public static let roles: [String: SourceRole] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+        field.key.flatMap { key in field.role.map { (key, $0) } }
+    }).merging(["minimum_quantity": .minimum]) { current, _ in current }
 
     public static func read(_ key: String, of item: Item) -> String? {
         if let path = texts[key] { return item[keyPath: path] }

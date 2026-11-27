@@ -236,19 +236,13 @@ public enum SourceSyncStore {
         return result
     }
 
-    static let texts: [String: ReferenceWritableKeyPath<Item, String>] = [
-        "Container": \.container, "Hauptkategorie": \.mainCategory, "Unterkategorie": \.subcategory, "Artikelbezeichnung": \.name,
-        "Menge_gesichert": \.quantityConfirmed, "Bauform_Masse": \.dimensionsNote, "Elektrische_Parameter": \.electricalParameters,
-        "Hersteller": \.manufacturer, "Typ_Modell": \.modelType, "Hersteller_Artikelnr": \.manufacturerNumber, "EAN_Barcode": \.ean,
-        "Einheit": \.unit, "Tags": \.tags, "Produktlink": \.productLink, "Datenblatt_Link": \.datasheetLink, "Zustand": \.condition,
-        "Konfidenz": \.confidence, "Quelle_Foto": \.photoSource, "SF_Symbol": \.sfSymbol, "Referenzlink": \.referenceLink,
-        "Bilddatei": \.imageFile
-    ]
+    static let texts: [String: ReferenceWritableKeyPath<Item, String>] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+        if case .text(let path) = field.kind { (field.column, path) } else { nil }
+    })
 
-    static let numbers: [String: ReferenceWritableKeyPath<Item, Double?>] = [
-        "Breite_mm": \.widthMM, "Hoehe_mm": \.heightMM, "Tiefe_mm": \.depthMM, "Laenge_mm": \.lengthMM,
-        "Spannung_V": \.voltageV, "Strom_A": \.currentA, "Rastermass_mm": \.pitchMM
-    ]
+    static let numbers: [String: ReferenceWritableKeyPath<Item, Double?>] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+        if case .number(let path) = field.kind { (field.column, path) } else { nil }
+    })
 
     private static func restore(_ key: String, _ value: String?, on item: Item) {
         let name = String(key.dropFirst(2))

@@ -128,67 +128,23 @@ extension Item {
 }
 
 extension Item {
-    public static let columns: [String] = [
-        "Pos", "Container", "Hauptkategorie", "Unterkategorie", "Artikelbezeichnung", "Menge",
-        "Menge_gesichert", "Bauform_Masse", "Elektrische_Parameter", "Hersteller", "Typ_Modell",
-        "Hersteller_Artikelnr", "EAN_Barcode", "Einheit", "Breite_mm", "Hoehe_mm", "Tiefe_mm",
-        "Laenge_mm", "Spannung_V", "Strom_A", "Rastermass_mm", "Tags", "Produktlink",
-        "Datenblatt_Link", "Zustand", "Konfidenz", "Quelle_Foto", "SF_Symbol", "Referenzlink",
-        "Bilddatei", "Material", "Farbe"
-    ]
+    public static let columns: [String] = fields.map(\.column)
 
-    public static let numericColumns: Set<String> = [
-        "Pos", "Menge", "Breite_mm", "Hoehe_mm", "Tiefe_mm", "Laenge_mm",
-        "Spannung_V", "Strom_A", "Rastermass_mm"
-    ]
+    public static let numericColumns: Set<String> = Set(fields.filter(\.numeric).map(\.column))
 
-    public var exportValues: [String] {
-        [
-            String(position), container, mainCategory, subcategory, name, String(quantity),
-            quantityConfirmed, dimensionsNote, electricalParameters, manufacturer, modelType,
-            manufacturerNumber, ean, unit, NumberText.format(widthMM), NumberText.format(heightMM),
-            NumberText.format(depthMM), NumberText.format(lengthMM), NumberText.format(voltageV), NumberText.format(currentA),
-            NumberText.format(pitchMM), tags, productLink, datasheetLink, condition, confidence,
-            photoSource, sfSymbol, referenceLink, imageFile, material, color
-        ]
-    }
+    public var exportValues: [String] { Self.fields.map { $0.text(of: self) } }
 
     public func update(from row: [String: String]) {
-        func has(_ key: String) -> Bool { row[key] != nil }
         func text(_ key: String) -> String { (row[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
-        func set(_ key: String, _ target: inout String) { if has(key) { target = text(key) } }
-        func number(_ key: String, _ target: inout Double?) { if has(key) { target = NumberText.parse(text(key)) } }
-        set("Container", &container)
-        set("Hauptkategorie", &mainCategory)
-        set("Unterkategorie", &subcategory)
-        set("Artikelbezeichnung", &name)
-        if has("Menge") { quantity = NumberText.parse(text("Menge")).flatMap(NumberText.count) ?? 1 }
-        set("Menge_gesichert", &quantityConfirmed)
-        set("Bauform_Masse", &dimensionsNote)
-        set("Elektrische_Parameter", &electricalParameters)
-        set("Hersteller", &manufacturer)
-        set("Typ_Modell", &modelType)
-        set("Hersteller_Artikelnr", &manufacturerNumber)
-        set("EAN_Barcode", &ean)
-        set("Einheit", &unit)
-        number("Breite_mm", &widthMM)
-        number("Hoehe_mm", &heightMM)
-        number("Tiefe_mm", &depthMM)
-        number("Laenge_mm", &lengthMM)
-        number("Spannung_V", &voltageV)
-        number("Strom_A", &currentA)
-        number("Rastermass_mm", &pitchMM)
-        set("Tags", &tags)
-        set("Produktlink", &productLink)
-        set("Datenblatt_Link", &datasheetLink)
-        set("Zustand", &condition)
-        set("Konfidenz", &confidence)
-        set("Quelle_Foto", &photoSource)
-        set("SF_Symbol", &sfSymbol)
-        set("Referenzlink", &referenceLink)
-        set("Bilddatei", &imageFile)
-        set("Material", &material)
-        set("Farbe", &color)
+        for field in Self.fields where row[field.column] != nil {
+            let value = text(field.column)
+            switch field.kind {
+            case .position: break
+            case .quantity: quantity = NumberText.parse(value).flatMap(NumberText.count) ?? 1
+            case .text(let path): self[keyPath: path] = value
+            case .number(let path): self[keyPath: path] = NumberText.parse(value)
+            }
+        }
         if let minimum = Int(text("Mindestbestand")) { minQuantity = max(0, minimum) }
         if let target = Int(text("Sollbestand")) { targetQuantity = max(0, target) }
         if let status = ItemStatus(stored: text("Status")) { statusRaw = status.rawValue }

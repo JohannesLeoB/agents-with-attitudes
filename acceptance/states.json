@@ -140,6 +140,15 @@
    "text": "Eiche Leimholz 26 mm"
   },
   {
+   "title": "Lager · Material und Farbe im Ordner",
+   "do": "stashFolder",
+   "about": "Material und Farbe eines Eintrags werden in den Ordner geschrieben und nach dem Neuladen aus dem Ordner unverändert gelesen.",
+   "roles": {
+    "material": "Eiche geölt",
+    "color": "Natur"
+   }
+  },
+  {
    "title": "Lager · Korb als Liste",
    "do": "stashBasket",
    "text": "Baustelle Huber"

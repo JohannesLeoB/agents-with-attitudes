@@ -176,51 +176,25 @@ public enum SourceImportStore {
         let number = measured?.value
         let estimate = measured?.estimate ?? false
         switch role {
-        case .title: item.name = value
-        case .number, .extra, .skip: break
+        case .number, .extra, .skip, .image: break
         case .quantity:
             let count = number.flatMap(NumberText.count)
             item.quantity = count ?? 1
             if count != nil, estimate { item.quantityConfirmed = "Nein (\(value))" }
             return count == nil
-        case .unit: item.unit = value
-        case .group: item.mainCategory = value
-        case .subgroup: item.subcategory = value
-        case .place: item.container = value
-        case .maker: item.manufacturer = value
-        case .model: item.modelType = value
-        case .makerNumber: item.manufacturerNumber = value
-        case .barcode: item.ean = value
-        case .material: item.material = value
-        case .color: item.color = value
-        case .link: item.productLink = value
-        case .datasheet: item.datasheetLink = value
-        case .image: break
-        case .photoSource: item.photoSource = value
-        case .symbol: item.sfSymbol = value
-        case .referenceLink: item.referenceLink = value
         case .minimum:
             let count = number.flatMap(NumberText.count)
             item.minQuantity = count ?? 0
             return count == nil
-        case .tags: item.tags = value
-        case .condition: item.condition = value
-        case .confidence: item.confidence = value
-        case .counted: item.quantityConfirmed = value
-        case .voltage: item.voltageV = number
-        case .current: item.currentA = number
-        case .pitch: item.pitchMM = number
-        case .width: item.widthMM = number
-        case .height: item.heightMM = number
-        case .depth: item.depthMM = number
-        case .length: item.lengthMM = number
-        case .electrical: item.electricalParameters = value
-        case .dimensions: item.dimensionsNote = value
+        default:
+            switch Item.field(role)?.kind {
+            case .text(let path): item[keyPath: path] = value
+            case .number(let path): item[keyPath: path] = number
+            default: break
+            }
         }
-        switch role {
-        case .voltage, .current, .pitch, .width, .height, .depth, .length: return number == nil || estimate
-        default: return false
-        }
+        if case .number = Item.field(role)?.kind { return number == nil || estimate }
+        return false
     }
 
     public static func loadProfile(_ dataset: Dataset, root: URL) throws -> SourceMapping? {

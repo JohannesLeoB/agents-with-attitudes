@@ -55,42 +55,26 @@ public enum PackRuleEngine {
         }
     }
 
+    private static let names: [String: SourceRole] = [
+        "titel": .title, "menge_gesichert": .counted, "konfidenz": .confidence, "einheit": .unit, "gruppe": .group,
+        "untergruppe": .subgroup, "ort": .place, "hersteller": .maker, "modell": .model, "herstellernummer": .makerNumber,
+        "barcode": .barcode, "produktlink": .link, "datenblatt": .datasheet, "referenzlink": .referenceLink,
+        "quelle_foto": .photoSource, "symbol": .symbol, "tags": .tags, "zustand": .condition, "spannung": .voltage,
+        "strom": .current, "rastermass": .pitch, "breite": .width, "hoehe": .height, "tiefe": .depth, "laenge": .length,
+        "elektrische": .electrical, "masse": .dimensions, "material": .material, "farbe": .color,
+    ]
+
     public static func value(_ name: String, of item: Item, image column: String?) -> String {
         switch name.lowercased() {
-        case "titel": return item.name
         case "menge": return String(item.quantity)
-        case "menge_gesichert": return item.quantityConfirmed
-        case "konfidenz": return item.confidence
-        case "einheit": return item.unit
-        case "gruppe": return item.mainCategory
-        case "untergruppe": return item.subcategory
-        case "ort": return item.container
-        case "hersteller": return item.manufacturer
-        case "modell": return item.modelType
-        case "herstellernummer": return item.manufacturerNumber
-        case "barcode": return item.ean
-        case "produktlink": return item.productLink
-        case "datenblatt": return item.datasheetLink
-        case "referenzlink": return item.referenceLink
-        case "quelle_foto": return item.photoSource
-        case "symbol": return item.sfSymbol
         case "mindest": return String(item.minQuantity)
-        case "tags": return item.tags
-        case "zustand": return item.condition
-        case "spannung": return NumberText.format(item.voltageV)
-        case "strom": return NumberText.format(item.currentA)
-        case "rastermass": return NumberText.format(item.pitchMM)
-        case "breite": return NumberText.format(item.widthMM)
-        case "hoehe": return NumberText.format(item.heightMM)
-        case "tiefe": return NumberText.format(item.depthMM)
-        case "laenge": return NumberText.format(item.lengthMM)
-        case "elektrische": return item.electricalParameters
-        case "masse": return item.dimensionsNote
         case "bild":
             if !item.imageFile.isEmpty { return item.imageFile }
             return column.flatMap { extra($0, of: item) } ?? ""
         case "bild_vorhanden": return item.imageFile.isEmpty ? "Nein" : "Ja"
-        default: return extra(name, of: item) ?? ""
+        case let word:
+            if let field = names[word].flatMap(Item.field) { return field.text(of: item) }
+            return extra(name, of: item) ?? ""
         }
     }
 

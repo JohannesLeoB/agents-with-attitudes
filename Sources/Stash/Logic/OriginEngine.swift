@@ -95,22 +95,9 @@ public enum OriginEngine {
         switch role {
         case .number, .skip: return ""
         case .extra: return item.extraFields[column] ?? ""
-        case .title: base = item.name
         case .quantity:
             let marked = mapping.column(for: .counted) == nil && item.quantityConfirmed.hasPrefix("Nein (")
             base = String(item.quantity) + (marked ? " " + item.quantityConfirmed : "")
-        case .unit: base = item.unit
-        case .group: base = item.mainCategory
-        case .subgroup: base = item.subcategory
-        case .place: base = item.container
-        case .maker: base = item.manufacturer
-        case .model: base = item.modelType
-        case .makerNumber: base = item.manufacturerNumber
-        case .barcode: base = item.ean
-        case .material: base = item.material
-        case .color: base = item.color
-        case .link: base = item.productLink
-        case .datasheet: base = item.datasheetLink
         case .image:
             let stored = ([item.imageFile] + item.extraImageList).filter { !$0.isEmpty }
             if let raw = item.extraFields[column] {
@@ -118,23 +105,8 @@ public enum OriginEngine {
                 if Set(stored).isSubset(of: named) { return named.joined(separator: "|") }
             }
             base = stored.joined(separator: "|")
-        case .photoSource: base = item.photoSource
-        case .symbol: base = item.sfSymbol
-        case .referenceLink: base = item.referenceLink
         case .minimum: base = String(item.minQuantity)
-        case .tags: base = item.tags
-        case .condition: base = item.condition
-        case .confidence: base = item.confidence
-        case .counted: base = item.quantityConfirmed
-        case .voltage: base = NumberText.format(item.voltageV)
-        case .current: base = NumberText.format(item.currentA)
-        case .pitch: base = NumberText.format(item.pitchMM)
-        case .width: base = NumberText.format(item.widthMM)
-        case .height: base = NumberText.format(item.heightMM)
-        case .depth: base = NumberText.format(item.depthMM)
-        case .length: base = NumberText.format(item.lengthMM)
-        case .electrical: base = item.electricalParameters
-        case .dimensions: base = item.dimensionsNote
+        default: base = Item.field(role)?.text(of: item) ?? ""
         }
         guard let extra = item.extraFields[column] else { return base }
         return base.isEmpty ? extra : base + " \u{00B7} " + extra
@@ -143,44 +115,16 @@ public enum OriginEngine {
     public static func adopt(_ role: SourceRole, column: String, from probe: Item, into item: Item, mapping: SourceMapping) {
         switch role {
         case .number, .skip, .extra: break
-        case .title: item.name = probe.name
         case .quantity:
             item.quantity = probe.quantity
             if mapping.column(for: .counted) == nil, probe.quantityConfirmed.hasPrefix("Nein (") || item.quantityConfirmed.hasPrefix("Nein (") {
                 item.quantityConfirmed = probe.quantityConfirmed
             }
-        case .unit: item.unit = probe.unit
-        case .group: item.mainCategory = probe.mainCategory
-        case .subgroup: item.subcategory = probe.subcategory
-        case .place: item.container = probe.container
-        case .maker: item.manufacturer = probe.manufacturer
-        case .model: item.modelType = probe.modelType
-        case .makerNumber: item.manufacturerNumber = probe.manufacturerNumber
-        case .barcode: item.ean = probe.ean
-        case .material: item.material = probe.material
-        case .color: item.color = probe.color
-        case .link: item.productLink = probe.productLink
-        case .datasheet: item.datasheetLink = probe.datasheetLink
         case .image:
             item.imageFile = probe.imageFile
             item.extraImages = probe.extraImages
-        case .photoSource: item.photoSource = probe.photoSource
-        case .symbol: item.sfSymbol = probe.sfSymbol
-        case .referenceLink: item.referenceLink = probe.referenceLink
         case .minimum: item.minQuantity = probe.minQuantity
-        case .tags: item.tags = probe.tags
-        case .condition: item.condition = probe.condition
-        case .confidence: item.confidence = probe.confidence
-        case .counted: item.quantityConfirmed = probe.quantityConfirmed
-        case .voltage: item.voltageV = probe.voltageV
-        case .current: item.currentA = probe.currentA
-        case .pitch: item.pitchMM = probe.pitchMM
-        case .width: item.widthMM = probe.widthMM
-        case .height: item.heightMM = probe.heightMM
-        case .depth: item.depthMM = probe.depthMM
-        case .length: item.lengthMM = probe.lengthMM
-        case .electrical: item.electricalParameters = probe.electricalParameters
-        case .dimensions: item.dimensionsNote = probe.dimensionsNote
+        default: Item.field(role)?.copy(from: probe, to: item)
         }
         var fields = item.extraFields
         if let value = probe.extraFields[column] { fields[column] = value } else { fields.removeValue(forKey: column) }
