@@ -142,7 +142,7 @@ extension StashHost {
         case .delete(let position):
             let item = try item(position)
             let name = item.name
-            if !item.status.allowsDelete { item.status = .archived }
+            guard item.status.allowsDelete else { throw StashError("stash.error.deleteBlocked." + item.status.rawValue, String(position)) }
             ItemStore.delete(item, context: context, app: app)
             return Phrase("stash.assistant.deleted", String(position), name)
         }
