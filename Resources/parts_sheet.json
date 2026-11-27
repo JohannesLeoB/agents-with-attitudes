@@ -61,6 +61,7 @@
   "menuMeta": "⌘D",
   "options": ["Zeilen", "Kacheln", "Plan"],
   "tree": ["Projekte", "Küche Altbau", "Pläne", "Grundriss_EG.pdf"],
+  "board": ["Planung", "Bestellung", "Ausführung"],
   "facts": [
     {"label": "Bauherr", "value": "Erika Muster"},
     {"label": "Ort", "value": "Musterstadt"},

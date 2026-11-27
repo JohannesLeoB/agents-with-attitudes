@@ -34,12 +34,13 @@ public final class ProjectsState {
     public private(set) var creating: ProjectStart?
     public private(set) var parentID: String?
     public private(set) var archivedID: String?
+    public private(set) var phased: PhaseChange?
     public private(set) var selectedID: String?
     public private(set) var open: [ProjectCard] = []
     public private(set) var pinned: Set<String> = []
     public var overview = false
     public var overviewHot: String?
-    public var tiles = false
+    public var layout = ProjectArrangement.rows
     public var searching = false
     public var editing = false
     public private(set) var latest: [String: ProjectNode] = [:]
@@ -123,7 +124,7 @@ public final class ProjectsState {
 
     public func assign(_ id: String, _ value: String) async {
         switch order.group {
-        case .phase: await change(id) { $0.phase = value }
+        case .phase: await setPhase(id, value)
         case .kind: await change(id) { $0.kind = value }
         case .none, .customer: break
         }
@@ -304,6 +305,22 @@ public final class ProjectsState {
     public func archive(_ id: String) async {
         guard await change(id, { $0.archived = true }) else { return }
         archivedID = id
+    }
+
+    public func setPhase(_ id: String, _ phase: String) async {
+        guard let before = project(id)?.facts.phase, before != phase else { return }
+        guard await change(id, { $0.phase = phase }) else { return }
+        phased = PhaseChange(project: id, before: before, after: phase)
+    }
+
+    public func undoPhase() async {
+        guard let done = phased else { return }
+        phased = nil
+        await change(done.project) { $0.phase = done.before }
+    }
+
+    public func dismissPhase() {
+        phased = nil
     }
 
     public func undoArchive() async {

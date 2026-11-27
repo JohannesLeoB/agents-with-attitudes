@@ -130,6 +130,7 @@ struct PartsSample: Decodable {
     let menuMeta: String
     let options: [String]
     let tree: [String]
+    let board: [String]
     let facts: [Fact]
     let variant: String
     let variantMeta: String

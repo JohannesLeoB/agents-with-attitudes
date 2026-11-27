@@ -20,6 +20,7 @@ public final class ProjectTasksState {
     public private(set) var listsFailed = false
     public private(set) var changed: TaskStatusChange?
     public private(set) var changeFailed = false
+    public var board = false
     @ObservationIgnored private let projects: ProjectsState
     @ObservationIgnored private let port: @MainActor () -> (any ProjectTaskPort)?
 

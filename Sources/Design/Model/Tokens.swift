@@ -231,6 +231,7 @@ public enum Tokens {
         public static let recipientLine = 16.0
         public static let laneShiftStep = 8.0
         public static let statusDot = 8.0
+        public static let boardColumn = 248.0
     }
     public enum Spacing {
         public static let step2 = 2.0

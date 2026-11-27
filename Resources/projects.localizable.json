@@ -940,6 +940,46 @@
   "projects.dates.loading": {
    "de": "Lädt aus dem Kalender …",
    "en": "Loading from the calendar …"
+  },
+  "projects.layout": {
+   "de": "Ansicht",
+   "en": "View"
+  },
+  "projects.layout.rows": {
+   "de": "Zeilen",
+   "en": "Rows"
+  },
+  "projects.layout.tiles": {
+   "de": "Kacheln",
+   "en": "Tiles"
+  },
+  "projects.layout.board": {
+   "de": "Board nach Phase",
+   "en": "Board by Phase"
+  },
+  "projects.phased": {
+   "de": "Phase auf „{1}“ gesetzt",
+   "en": "Phase set to “{1}”"
+  },
+  "projects.phased.none": {
+   "de": "Phase entfernt",
+   "en": "Phase removed"
+  },
+  "projects.tasks.asList": {
+   "de": "Liste",
+   "en": "List"
+  },
+  "projects.tasks.asBoard": {
+   "de": "Board nach Status",
+   "en": "Board by Status"
+  },
+  "projects.milestones": {
+   "de": "Meilensteine",
+   "en": "Milestones"
+  },
+  "projects.milestones.open": {
+   "de": "ohne Datum",
+   "en": "no date"
   }
  }
 }

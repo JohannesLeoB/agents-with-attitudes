@@ -35,6 +35,10 @@ struct ProjectsPane: Pane {
             Task { await links.time.undo() }
             return true
         }
+        if projects.phased != nil {
+            Task { await projects.undoPhase() }
+            return true
+        }
         if links.tasks.changed != nil {
             Task { await links.tasks.undo() }
             return true
@@ -60,7 +64,7 @@ struct ProjectsPane: Pane {
         switch lane {
         case .leading: AnyView(ProjectFilterLane(projects: projects, folders: folders, form: form, desk: desk, reveal: reveal,
                                                  openSettings: openSettings))
-        case .center: AnyView(ProjectGridLane(projects: projects, folders: folders, desk: desk, reveal: reveal,
+        case .center: AnyView(ProjectGridLane(projects: projects, folders: folders, form: form, desk: desk, reveal: reveal,
                                               openSettings: openSettings))
         case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk, cartLine: cartLine, links: links))
         }
@@ -157,6 +161,12 @@ struct ProjectsToast: View {
             ToastView(message: Text(verbatim: appearance.format("projects.tasks.changed", change.after)), undoLabel: appearance.text("shell.action.undo"),
                       onUndo: { Task { await tasks.undo() } }, onDismiss: { tasks.dismissChange() })
                 .id(change.task + change.after)
+        } else if let change = projects.phased {
+            ToastView(message: change.after.isEmpty ? appearance.text("projects.phased.none")
+                          : Text(verbatim: appearance.format("projects.phased", change.after)),
+                      undoLabel: appearance.text("shell.action.undo"), onUndo: { Task { await projects.undoPhase() } },
+                      onDismiss: { projects.dismissPhase() })
+                .id(change.project + change.after)
         } else if let failure = projects.failure {
             ToastView(message: appearance.text(failure.key), failed: true, onDismiss: { projects.dismissFailure() })
         } else if let id = projects.archivedID {

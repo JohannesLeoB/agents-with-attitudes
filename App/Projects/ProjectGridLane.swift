@@ -10,12 +10,14 @@ struct ProjectGridLane: View {
     @Environment(\.appearance) private var appearance
     let projects: ProjectsState
     let folders: FolderConnectorState
+    let form: ProjectFormState
     let desk: DeskState
     let reveal: () -> Void
     let openSettings: () -> Void
     @State private var hot: String?
     @State private var scrolled = false
     @State private var arrange = AnchorBox()
+    @State private var layoutAnchor = AnchorBox()
 
     var body: some View {
         GeometryReader { proxy in
@@ -35,7 +37,7 @@ struct ProjectGridLane: View {
         let count = projects.visible.count
         return LaneHead(scrolled: scrolled, search: folders.connected ? search : nil,
                         filter: folders.connected ? arrangeTool : nil,
-                        view: RowsLayout.offered(width: width) || projects.tiles ? layoutTool : nil,
+                        view: folders.connected ? layoutTool : nil,
                         fold: LaneFold(desk: desk, lane: .center, name: name)) {
             HeaderTitle(text: Text(verbatim: name), count: count > 0 ? Format.number(count) : nil)
         }
@@ -58,9 +60,16 @@ struct ProjectGridLane: View {
     }
 
     private var layoutTool: HeadTool {
-        HeadTool.layout(projects.tiles ? .tiles : .rows, appearance: appearance) {
-            projects.tiles.toggle()
-        }
+        HeadTool(help: appearance.string("projects.layout"), glyph: projects.layout == .rows ? .list : .grid,
+                 selected: projects.layout != .rows, anchor: layoutAnchor, action: layoutMenu)
+    }
+
+    private func layoutMenu() {
+        layoutAnchor.showMenu(ProjectArrangement.allCases.map { layout in
+            .row(MenuItem(id: "layout." + layout.rawValue, label: appearance.text(layout.key), checked: projects.layout == layout) {
+                projects.layout = layout
+            })
+        })
     }
 
     @ViewBuilder
@@ -94,16 +103,39 @@ struct ProjectGridLane: View {
             } action: {
                 EmptyView()
             }
+        } else if projects.layout == .board {
+            board
         } else {
             list
         }
+    }
+
+    private var board: some View {
+        ColumnBoard(columns: ProjectBoardEngine.columns(projects.visible, phases: form.form.phases).map(boardColumn),
+                    payload: { ProjectDragPayload(id: $0.id) },
+                    drop: { [projects] payload, phase in
+                        guard payload.isValid else { return }
+                        Task { await projects.setPhase(payload.id, phase) }
+                    }) { project in
+            BoardCard(title: Text(verbatim: project.title), meta: Text(verbatim: Format.join([project.number, ProjectText.subject(project)])),
+                      selected: project.id == projects.selectedID) { open(project) }
+                .rightClickMenu(before: { open(project) }) { ProjectActions.menu(project, projects: projects, appearance: appearance) }
+        }
+        .padding(.top, CGFloat(Raster.contentTop))
+    }
+
+    private func boardColumn(_ column: ProjectBoardColumn) -> BoardColumn<Project> {
+        BoardColumn(id: column.phase,
+                    title: column.phase.isEmpty ? Text(verbatim: appearance.format("projects.group.without", appearance.string("projects.phase")))
+                        : Text(verbatim: column.phase),
+                    items: column.projects)
     }
 
     private var list: some View {
         let groups = groups
         let lasts = Set(groups.compactMap { $0.projects.last?.id })
         let order = groups.flatMap(\.projects).map(\.id)
-        return RowsOrTiles(groups: groups.map(rowsGroup), layout: projects.tiles ? .tiles : .rows) { project in
+        return RowsOrTiles(groups: groups.map(rowsGroup), layout: projects.layout == .tiles ? .tiles : .rows) { project in
             ProjectRow(projects: projects, project: project, separated: !lasts.contains(project.id), choose: { open(project) },
                        pin: { open(project, pin: true) })
                 .rightClickMenu(before: { open(project) }) { ProjectActions.menu(project, projects: projects, appearance: appearance) }

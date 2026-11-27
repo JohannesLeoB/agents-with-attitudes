@@ -14,7 +14,46 @@ extension PartsSheet {
 
     var cardParts: [Part] {
         [overviewTile, overviewGrid, cardHeader, cardHeadButton, cardFace, cardStack, cardDeck, deckHead, deckLeaf, deckToggle, deckFlight,
-         glassSheet, glassSearch, anchoredMenu, menuRow, commandHead, commandFoot, pictureTile, pictureMark, dragImage]
+         glassSheet, glassSearch, anchoredMenu, menuRow, commandHead, commandFoot, pictureTile, pictureMark, dragImage, columnBoard, boardCard]
+    }
+
+    private struct BoardSample: Identifiable {
+        let id: Int
+        let title: String
+    }
+
+    private struct BoardPayload: Codable, Transferable, Sendable {
+        let id: Int
+
+        static var transferRepresentation: some TransferRepresentation {
+            CodableRepresentation(contentType: .json)
+        }
+    }
+
+    private var columnBoard: Part {
+        let columns = sample.board.enumerated().map { index, title in
+            BoardColumn(id: title, title: text(title),
+                        items: sample.projects.indices.filter { $0 % sample.board.count == index }.map { BoardSample(id: $0, title: sample.projects[$0]) })
+        }
+        let width = (Tokens.Size.boardColumn + Tokens.Spacing.step8) * Double(columns.count) + Raster.listInset * 2
+        return Part(name: "ColumnBoard", group: "cards", variants: [
+            variant("phases", ["columns": String(columns.count), "drop": "column"], width: width, height: Tokens.Size.listMinHeight + Raster.head) {
+                ColumnBoard(columns: columns, payload: { BoardPayload(id: $0.id) }, drop: { _, _ in }) { item in
+                    BoardCard(title: text(item.title), meta: text(sample.projectMeta), selected: item.id == 0) {}
+                }
+            }
+        ])
+    }
+
+    private var boardCard: Part {
+        Part(name: "BoardCard", group: "cards", variants: [
+            variant("rest", ["meta": "true"], width: Tokens.Size.boardColumn) {
+                BoardCard(title: text(sample.subject), meta: text(sample.projectMeta)) {}
+            },
+            variant("selected", ["selected": "true"], width: Tokens.Size.boardColumn) {
+                BoardCard(title: text(sample.longLabel), meta: text(sample.person), selected: true) {}
+            }
+        ])
     }
 
     private var pictureTile: Part {

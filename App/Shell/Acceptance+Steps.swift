@@ -4,6 +4,7 @@ import Design
 import SwiftUI
 import Hub
 import Draws
+import Project
 import Assistant
 import Shell
 import Stash
@@ -68,6 +69,10 @@ extension Acceptance {
             guard let first = projects.projects.first else { throw Failure(description: "projectOpen") }
             desk.select("projects")
             projects.select(first.id)
+        case "projectLayout":
+            guard let layout = step.text.flatMap(ProjectArrangement.init(rawValue:)) else { throw Failure(description: "projectLayout") }
+            desk.select("projects")
+            session.assembly.projects.layout = layout
         case "scroll":
             guard let root = stage?.window.contentView, let share = step.text.flatMap(Double.init) else { throw Failure(description: "scroll") }
             let lanes = AcceptanceScroll.views(in: root).filter { $0.documentView.map { $0.frame.height > $0.visibleRect.height } ?? false }

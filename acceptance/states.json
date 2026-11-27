@@ -116,6 +116,12 @@
    "about": "Die Karte des Musterprojekts ein Stück gerollt: Gebuchte Zeit, Mail und Termine, ohne Verbindung mit „Verbinden …“."
   },
   {
+   "title": "Projekte · Board nach Phase",
+   "do": "projectLayout",
+   "text": "board",
+   "about": "Mitte als Board mit einer Spalte je Phase; das Musterprojekt ohne Phase steht in „Ohne Phase“."
+  },
+  {
    "title": "Draws · Dateien",
    "do": "drawsEditor",
    "text": "files"
