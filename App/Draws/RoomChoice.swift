@@ -31,6 +31,11 @@ struct RoomChoice: View {
                         .help(Text(verbatim: room.photo.isEmpty ? name : room.photo))
                         .opacity(!room.photo.isEmpty && draws.photo == nil ? Tokens.Opacity.settled : 1)
                 }
+                if draws.photoMissing {
+                    Notice(kind: .warning, title: appearance.text("draws.room.photoMissing"), text: Text(verbatim: room.photo)) {
+                        TextButton(label: appearance.text("draws.room.findPhoto"), kind: .neutral, action: choose)
+                    }
+                }
             case .free:
                 ForEach(RoomMeasure.allCases) { measure in
                     FieldRow(label: appearance.text(measure.key), line: measure != RoomMeasure.allCases.last) {

@@ -2138,6 +2138,14 @@
   "draws.setup.problem.text": {
    "de": "Stelle: {1}. Bis zur Korrektur gilt ein leeres Setup.",
    "en": "Place: {1}. Until it is fixed, an empty setup applies."
+  },
+  "draws.room.photoMissing": {
+   "de": "Foto nicht gefunden",
+   "en": "Photo not found"
+  },
+  "draws.room.findPhoto": {
+   "de": "Foto suchen …",
+   "en": "Find Photo …"
   }
  }
 }

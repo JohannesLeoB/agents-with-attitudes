@@ -19801,6 +19801,22 @@
         }
       }
     },
+    "draws.room.findPhoto" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto suchen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Photo …"
+          }
+        }
+      }
+    },
     "draws.room.free" : {
       "localizations" : {
         "de" : {
@@ -19925,6 +19941,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Customer photo"
+          }
+        }
+      }
+    },
+    "draws.room.photoMissing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto nicht gefunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo not found"
           }
         }
       }

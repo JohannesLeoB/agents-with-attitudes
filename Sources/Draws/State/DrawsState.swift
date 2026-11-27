@@ -43,6 +43,7 @@ public final class DrawsState {
     public private(set) var projectFolder: URL?
     public private(set) var rolePath: String?
     public private(set) var photo: Data?
+    public private(set) var photoMissing = false
     public private(set) var underlayData: Data?
     public internal(set) var filed: FiledPlan?
     public var searchingProjects = false
@@ -515,10 +516,12 @@ public final class DrawsState {
             pictured = path
             picturing?.cancel()
             photo = nil
+            photoMissing = false
             if !path.isEmpty {
                 picturing = fetch(path) { [weak self] data in
                     guard let self, self.pictured == path else { return }
                     self.photo = data
+                    self.photoMissing = data == nil
                 }
             }
         }
