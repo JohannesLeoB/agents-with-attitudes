@@ -56,7 +56,14 @@ public final class StashHost {
     }
 
     public func addItem(named name: String) {
-        let items = (try? context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))) ?? []
+        let items: [Item]
+        do {
+            items = try context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))
+        } catch {
+            let title = Phrase("stash.read.failed")
+            app.failure = title.key
+            return app.fail(error, title: title)
+        }
         var filter = SidebarFilter.all
         if case .items(let current) = app.workspace { filter = current }
         ItemStore.add(items: items, filter: filter, name: name, context: context, app: app)
@@ -96,7 +103,7 @@ extension StashHost {
     }
 
     private func item(_ position: Int) throws -> Item {
-        let found = (try? context.fetch(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position }))) ?? []
+        let found = try context.fetch(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position }))
         guard let item = found.first else { throw StashError("stash.error.positionGone", String(position)) }
         return item
     }
@@ -114,12 +121,12 @@ extension StashHost {
         case .basket(let position, let quantity, let name):
             let item = try item(position)
             let title = name.isEmpty ? StashText.string("stash.assistant.actor") : name
-            let baskets = (try? context.fetch(FetchDescriptor<Basket>())) ?? []
+            let baskets = try context.fetch(FetchDescriptor<Basket>())
             let basket = baskets.first { $0.name.localizedCaseInsensitiveCompare(title) == .orderedSame } ?? BasketStore.create(named: title, context: context)
             BasketStore.add(item, to: basket, qty: max(1, quantity), context: context)
             return Phrase("stash.assistant.basketed", String(position), String(max(1, quantity)), basket.name)
         case .create(let fields, let quantity, let source):
-            let items = (try? context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))) ?? []
+            let items = try context.fetch(FetchDescriptor<Item>(sortBy: [SortDescriptor(\.position)]))
             let item = ItemStore.fresh(after: items, status: .active)
             try StashFieldEngine.write(fields, to: item)
             if let source { OriginEngine.take(fields.keys, from: source, into: item) }

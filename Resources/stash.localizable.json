@@ -2982,6 +2982,10 @@
     "one": "%lld without picture not taken",
     "other": "%lld without picture not taken"
    }
+  },
+  "stash.read.failed": {
+   "de": "Das Lager ließ sich nicht lesen; es wurde nichts angelegt.",
+   "en": "The stash could not be read; nothing was added."
   }
  }
 }
