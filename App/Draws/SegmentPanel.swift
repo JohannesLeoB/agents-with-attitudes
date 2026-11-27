@@ -24,16 +24,22 @@ struct SegmentPanel: View {
             LaneSection(id: "draws.inspector.segment", title: appearance.format("draws.inspector.segment", String(index + 1))) {
             FieldRow(label: appearance.text("draws.field.width")) {
                 ChoiceButton(label: Text(verbatim: appearance.format("draws.value.mm", Format.number(segment.width))), entries: { widths(segment) })
-                dot(.sure)
+                origin(draws.zone?.origin("width", at: index))
             }
             FieldRow(label: appearance.text("draws.field.type")) {
                 ChoiceButton(label: Text(verbatim: DrawsText.type(draws, at: index)), entries: { CabinetMenu.types(draws, at: index) })
-                dot(override.kind != nil || stock == nil ? .sure : .likely)
+                if override.kind != nil {
+                    origin(override.origin["kind"])
+                } else if stock != nil {
+                    dot(.likely)
+                } else {
+                    origin(draws.zone?.origin("width", at: index))
+                }
             }
-            measure("draws.field.height", given: override.height, stock: stock?.height, shown: box?.height, path: "kinds." + kind.rawValue + ".height") {
+            measure("draws.field.height", given: override.height, origin: override.origin["height"], stock: stock?.height, shown: box?.height, path: "kinds." + kind.rawValue + ".height") {
                 draws.setHeight($0, at: index)
             }
-            measure("draws.field.depth", given: override.depth, stock: stock?.depth, shown: box?.depth, path: "kinds." + kind.rawValue + ".depth") {
+            measure("draws.field.depth", given: override.depth, origin: override.origin["depth"], stock: stock?.depth, shown: box?.depth, path: "kinds." + kind.rawValue + ".depth") {
                 draws.setDepth($0, at: index)
             }
             FieldRow(label: appearance.text("draws.field.split")) {
@@ -60,7 +66,7 @@ struct SegmentPanel: View {
         }
     }
 
-    private func measure(_ key: String, given: Int?, stock: Int?, shown: Double?, path: String, set: @escaping (Int?) -> Void) -> some View {
+    private func measure(_ key: String, given: Int?, origin source: ValueOrigin?, stock: Int?, shown: Double?, path: String, set: @escaping (Int?) -> Void) -> some View {
         FieldRow(label: appearance.text(key)) {
             ValueField(text: Binding(get: { given.map(String.init) ?? "" }, set: { text in
                 let digits = text.filter(\.isNumber)
@@ -71,7 +77,7 @@ struct SegmentPanel: View {
             appearance.text("draws.unit.mm")
                 .designText(\.inkTertiary, Tokens.TextStyle.caption)
             if given != nil {
-                dot(.sure)
+                origin(source)
             } else if stock != nil {
                 dot(.likely)
             } else {
@@ -169,7 +175,12 @@ struct SegmentPanel: View {
     }
 
     private func dot(_ level: CertaintyDot.Level) -> some View {
-        CertaintyDot(level: level, label: appearance.text(level == .sure ? "draws.certainty.given" : DrawsText.certaintyKey(level)))
+        CertaintyDot(level: level, label: appearance.text(DrawsText.certaintyKey(level)))
+    }
+
+    private func origin(_ origin: ValueOrigin?) -> some View {
+        let shown = DrawsText.origin(origin)
+        return CertaintyDot(level: shown.level, label: appearance.text(shown.key))
     }
 
     private func widths(_ segment: Segment) -> [MenuEntry] {

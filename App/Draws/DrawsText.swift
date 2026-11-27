@@ -40,6 +40,15 @@ enum DrawsText {
         }
     }
 
+    static func origin(_ origin: ValueOrigin?) -> (level: CertaintyDot.Level, key: String) {
+        switch origin {
+        case .typed: (.sure, "draws.certainty.given")
+        case .sketch: (.sure, "draws.certainty.sketch")
+        case .assistant: (.likely, "draws.certainty.assistant")
+        case .unknown, nil: (.guess, "draws.certainty.unknown")
+        }
+    }
+
     static func variant(_ letter: String, _ appearance: Appearance) -> String {
         appearance.format("draws.variant.name", letter)
     }

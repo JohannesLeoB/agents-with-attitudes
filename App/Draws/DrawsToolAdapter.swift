@@ -13,6 +13,11 @@ final class DrawsToolAdapter: DrawsPort {
 
     func apply(_ edit: DrawsEdit) async -> DrawsView? {
         guard let draws else { return nil }
+        draws.acting(as: .assistant) { change(draws, edit) }
+        return view(draws)
+    }
+
+    private func change(_ draws: DrawsState, _ edit: DrawsEdit) {
         switch edit {
         case .shorthand(let text): draws.replaceSegments(text)
         case .place(let code, let width, let place):
@@ -28,7 +33,6 @@ final class DrawsToolAdapter: DrawsPort {
         case .reset(let index): draws.resetCabinet(at: index)
         case .material(let part, let option): material(draws, part: part, option: option)
         }
-        return view(draws)
     }
 
     func plan() async -> DrawsPlanView? {

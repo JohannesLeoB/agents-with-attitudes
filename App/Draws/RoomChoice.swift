@@ -45,8 +45,9 @@ struct RoomChoice: View {
                         appearance.text("draws.unit.mm")
                             .designText(\.inkTertiary, Tokens.TextStyle.caption)
                             .fixedSize()
-                        if room.measured {
-                            CertaintyDot(level: .sure, label: appearance.text(DrawsText.certaintyKey(.sure)))
+                        if room[measure] != nil {
+                            let shown = DrawsText.origin(room.origin(of: measure))
+                            CertaintyDot(level: shown.level, label: appearance.text(shown.key))
                         }
                     }
                 }

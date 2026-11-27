@@ -9,6 +9,7 @@ public final class DrawsState {
     public let projects: ProjectsState
     public let setup: DrawingSetup
     @ObservationIgnored public var packs = DrawingPacks.empty
+    @ObservationIgnored public internal(set) var author = ValueOrigin.typed
     public private(set) var style: DrawingStyle?
     public private(set) var layout: String?
     public private(set) var projectID: String?

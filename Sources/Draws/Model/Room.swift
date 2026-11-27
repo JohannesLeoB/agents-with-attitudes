@@ -29,6 +29,7 @@ public struct Room: Codable, Hashable, Sendable {
     public var width: Int?
     public var depth: Int?
     public var height: Int?
+    public var origin: [String: ValueOrigin] = [:]
 
     public init(kind: RoomKind = .none, photo: String = "", width: Int? = nil, depth: Int? = nil, height: Int? = nil) {
         self.kind = kind
@@ -45,6 +46,7 @@ public struct Room: Codable, Hashable, Sendable {
         width = try values.decodeIfPresent(Int.self, forKey: .width)
         depth = try values.decodeIfPresent(Int.self, forKey: .depth)
         height = try values.decodeIfPresent(Int.self, forKey: .height)
+        origin = (try? values.decodeIfPresent([String: ValueOrigin].self, forKey: .origin)) ?? [:]
     }
 
     public subscript(measure: RoomMeasure) -> Int? {
@@ -64,5 +66,9 @@ public struct Room: Codable, Hashable, Sendable {
         }
     }
 
-    public var measured: Bool { width != nil || depth != nil || height != nil }
+    public var sized: Bool { width != nil || depth != nil || height != nil }
+
+    public func origin(of measure: RoomMeasure) -> ValueOrigin? {
+        self[measure] == nil ? nil : origin[measure.rawValue]
+    }
 }

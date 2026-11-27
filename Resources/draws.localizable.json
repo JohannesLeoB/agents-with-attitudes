@@ -2166,6 +2166,58 @@
   "draws.board.fontMissing": {
    "de": "Schrift fehlt: {1}",
    "en": "Font missing: {1}"
+  },
+  "draws.certainty.sketch": {
+   "de": "aus der Skizze",
+   "en": "from the sketch"
+  },
+  "draws.certainty.assistant": {
+   "de": "vom Assistenten",
+   "en": "from the assistant"
+  },
+  "draws.certainty.unknown": {
+   "de": "Herkunft unbekannt",
+   "en": "origin unknown"
+  },
+  "draws.defects.and": {
+   "de": " und ",
+   "en": " and "
+  },
+  "draws.defects.row": {
+   "de": "Zeile {1}",
+   "en": "Row {1}"
+  },
+  "draws.defects.pack": {
+   "de": "Das Pack „{1}“ fehlt oder ist unvollständig.",
+   "en": "The pack “{1}” is missing or incomplete."
+  },
+  "draws.defects.noSheet": {
+   "de": "Es gibt keine Musterseite und kein Zeichen-Pack.",
+   "en": "There is no master page and no drawing pack."
+  },
+  "draws.defects.empty": {
+   "de": "Keine Zeile hat Schränke.",
+   "en": "No row has cabinets."
+  },
+  "draws.defects.failed": {
+   "de": "{1} lässt sich nicht zeichnen.",
+   "en": "{1} cannot be drawn."
+  },
+  "draws.defects.misfit": {
+   "de": "{1}: Die Ansicht „{2}“ passt nicht in ihr Feld.",
+   "en": "{1}: the view “{2}” does not fit its field."
+  },
+  "draws.defects.drawing": {
+   "de": "{1}: {2}",
+   "en": "{1}: {2}"
+  },
+  "draws.defects.overlap": {
+   "de": "{1}: {2} überschneiden sich.",
+   "en": "{1}: {2} overlap."
+  },
+  "draws.defects.cycle": {
+   "de": "{1}: {2} verdecken sich gegenseitig.",
+   "en": "{1}: {2} hide each other."
   }
  }
 }

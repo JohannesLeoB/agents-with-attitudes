@@ -153,7 +153,7 @@ struct ConfiguratorCanvas: View {
 
     private var roomCaption: String? {
         let room = draws.room
-        guard room.kind == .free, room.measured else { return nil }
+        guard room.kind == .free, room.sized else { return nil }
         let values = RoomMeasure.allCases.map { room[$0].map(Format.number) ?? appearance.string("draws.room.open") }
         let caption = appearance.format("draws.room.caption", arguments: values)
         guard let width = room.width, let total = draws.zone?.total, total > 0 else { return caption }

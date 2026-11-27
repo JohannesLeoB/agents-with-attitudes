@@ -47,6 +47,15 @@ public struct Zone: Codable, Identifiable, Hashable, Sendable {
         overrides = Self.trimmed(origins.map { $0.map(before.override(at:)) ?? CabinetOverride() }) { $0.isEmpty }
     }
 
+    public mutating func mark(_ field: String, _ origin: ValueOrigin, at index: Int) {
+        while overrides.count <= index { overrides.append(CabinetOverride()) }
+        overrides[index].origin[field] = origin
+    }
+
+    public func origin(_ field: String, at index: Int) -> ValueOrigin? {
+        override(at: index).origin[field]
+    }
+
     static func trimmed<Value>(_ values: [Value], empty: (Value) -> Bool) -> [Value] {
         var values = values
         while let last = values.last, empty(last) { values.removeLast() }

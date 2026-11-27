@@ -13,13 +13,31 @@ extension DrawsState {
         selectZone(min(index, zones.count - 1))
     }
 
+    public func acting<Result>(as origin: ValueOrigin, _ body: () -> Result) -> Result {
+        let before = author
+        author = origin
+        defer { author = before }
+        return body()
+    }
+
     public func replaceSegments(_ text: String) {
-        changeZone { $0.retype(text) }
+        let author = author
+        changeZone { zone in
+            let before = zone.parsed
+            zone.retype(text)
+            for (index, segment) in zone.parsed.enumerated() where !before.indices.contains(index) || before[index].width != segment.width {
+                zone.mark("width", author, at: index)
+            }
+        }
     }
 
     public func setWidth(_ width: Int, at index: Int) {
         guard width >= SegmentParser.segmentMinimum else { return }
-        changeZone { $0.segments = SegmentParser.replacingWidth(in: $0.segments, at: index, with: width) }
+        let author = author
+        changeZone { zone in
+            zone.segments = SegmentParser.replacingWidth(in: zone.segments, at: index, with: width)
+            zone.mark("width", author, at: index)
+        }
     }
 
     public func moveSegment(from source: Int, to target: Int) {
@@ -92,7 +110,9 @@ extension DrawsState {
     }
 
     public func insertSegment(width: Int, code: String, at index: Int, override: CabinetOverride = CabinetOverride()) {
-        guard let piece = Self.piece(width: width, code: code, override: override) else { return }
+        var marked = override
+        marked.origin["width"] = author
+        guard let piece = Self.piece(width: width, code: code, override: marked) else { return }
         reshape(Self.inserting(piece, at: index))
     }
 
@@ -190,7 +210,11 @@ extension DrawsState {
     public func setType(_ kind: CabinetKind, at index: Int) {
         guard let zone, zone.parsed.indices.contains(index) else { return }
         let stock = PlanEngine.stock(zone.parsed[index], fits: [], height: nil, library: library(), pack: packs.kitchen).kind
-        tailor(at: index, clearsFits: true) { $0 = CabinetOverride(kind: stock == kind ? nil : kind) }
+        let author = author
+        tailor(at: index, clearsFits: true) { override in
+            override = CabinetOverride(kind: stock == kind ? nil : kind, origin: override.origin.filter { $0.key == "width" })
+            if override.kind != nil { override.origin["kind"] = author }
+        }
     }
 
     public func setSplit(_ split: Split, at index: Int) {
@@ -205,15 +229,23 @@ extension DrawsState {
     }
 
     public func setHeight(_ height: Int?, at index: Int) {
-        tailor(at: index, key: "height") { $0.height = height.flatMap { $0 > 0 ? $0 : nil } }
+        let author = author
+        tailor(at: index, key: "height") { override in
+            override.height = height.flatMap { $0 > 0 ? $0 : nil }
+            override.origin["height"] = override.height == nil ? nil : author
+        }
     }
 
     public func setDepth(_ depth: Int?, at index: Int) {
-        tailor(at: index, key: "depth") { $0.depth = depth.flatMap { $0 > 0 ? $0 : nil } }
+        let author = author
+        tailor(at: index, key: "depth") { override in
+            override.depth = depth.flatMap { $0 > 0 ? $0 : nil }
+            override.origin["depth"] = override.depth == nil ? nil : author
+        }
     }
 
     public func resetCabinet(at index: Int) {
-        tailor(at: index, clearsFits: true) { $0 = CabinetOverride() }
+        tailor(at: index, clearsFits: true) { $0 = CabinetOverride(origin: $0.origin.filter { $0.key == "width" }) }
     }
 
     private func tailor(at index: Int, key: String? = nil, clearsFits: Bool = false, _ edit: (inout CabinetOverride) -> Void) {
@@ -276,11 +308,16 @@ extension DrawsState {
         change { variant in
             variant.room.kind = .free
             variant.room[measure] = Int(value.rounded())
+            variant.room.origin[measure.rawValue] = .sketch
         }
     }
 
     public func set(_ measure: RoomMeasure, _ value: Int?) {
-        change(key: "room." + measure.rawValue) { $0.room[measure] = value }
+        let author = author
+        change(key: "room." + measure.rawValue) { variant in
+            variant.room[measure] = value
+            variant.room.origin[measure.rawValue] = value == nil ? nil : author
+        }
     }
 
     public func usePhoto(_ url: URL) {

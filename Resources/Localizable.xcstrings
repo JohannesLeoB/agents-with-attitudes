@@ -14505,6 +14505,22 @@
         }
       }
     },
+    "draws.certainty.assistant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vom Assistenten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from the assistant"
+          }
+        }
+      }
+    },
     "draws.certainty.estimated" : {
       "localizations" : {
         "de" : {
@@ -14549,6 +14565,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "measured"
+          }
+        }
+      }
+    },
+    "draws.certainty.sketch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aus der Skizze"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from the sketch"
+          }
+        }
+      }
+    },
+    "draws.certainty.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkunft unbekannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "origin unknown"
           }
         }
       }
@@ -15041,6 +15089,22 @@
         }
       }
     },
+    "draws.defects.and" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " und "
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " and "
+          }
+        }
+      }
+    },
     "draws.defects.checking" : {
       "localizations" : {
         "de" : {
@@ -15057,6 +15121,102 @@
         }
       }
     },
+    "draws.defects.cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2} verdecken sich gegenseitig."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2} hide each other."
+          }
+        }
+      }
+    },
+    "draws.defects.drawing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2}"
+          }
+        }
+      }
+    },
+    "draws.defects.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Zeile hat Schränke."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No row has cabinets."
+          }
+        }
+      }
+    },
+    "draws.defects.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} lässt sich nicht zeichnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} cannot be drawn."
+          }
+        }
+      }
+    },
+    "draws.defects.misfit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: Die Ansicht „{2}“ passt nicht in ihr Feld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: the view “{2}” does not fit its field."
+          }
+        }
+      }
+    },
+    "draws.defects.noSheet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Musterseite und kein Zeichen-Pack."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no master page and no drawing pack."
+          }
+        }
+      }
+    },
     "draws.defects.none" : {
       "localizations" : {
         "de" : {
@@ -15069,6 +15229,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No defects found."
+          }
+        }
+      }
+    },
+    "draws.defects.overlap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2} überschneiden sich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1}: {2} overlap."
+          }
+        }
+      }
+    },
+    "draws.defects.pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Pack „{1}“ fehlt oder ist unvollständig."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pack “{1}” is missing or incomplete."
+          }
+        }
+      }
+    },
+    "draws.defects.row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeile {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Row {1}"
           }
         }
       }
