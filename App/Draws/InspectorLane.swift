@@ -97,7 +97,8 @@ struct InspectorLane: View {
                      }),
                      InspectorBlock("materials", MaterialList(draws: draws))]
         case .plan:
-            list += [InspectorBlock("plan", PlanPanel(draws: draws)),
+            list += [InspectorBlock("defects", DefectBlock(draws: draws)),
+                     InspectorBlock("plan", PlanPanel(draws: draws)),
                      InspectorBlock("style", StylePanel(draws: draws)),
                      InspectorBlock("segment", VStack(alignment: .leading, spacing: 0) {
                          if draws.zones.count > 1 { zoneChoice }

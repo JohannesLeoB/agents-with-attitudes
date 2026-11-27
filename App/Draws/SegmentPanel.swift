@@ -169,7 +169,7 @@ struct SegmentPanel: View {
     }
 
     private func dot(_ level: CertaintyDot.Level) -> some View {
-        CertaintyDot(level: level, label: appearance.text(DrawsText.certaintyKey(level)))
+        CertaintyDot(level: level, label: appearance.text(level == .sure ? "draws.certainty.given" : DrawsText.certaintyKey(level)))
     }
 
     private func widths(_ segment: Segment) -> [MenuEntry] {

@@ -311,10 +311,6 @@
    "de": "Spalte",
    "en": "Column"
   },
-  "draws.layer.plan.differences": {
-   "de": "Unterschiede",
-   "en": "Differences"
-  },
   "draws.inspector.segment": {
    "de": "Schrank {1}",
    "en": "Segment {1}"
@@ -2102,6 +2098,22 @@
   "draws.board.columns": {
    "de": "Spalten",
    "en": "Columns"
+  },
+  "draws.certainty.given": {
+   "de": "eingegeben",
+   "en": "entered"
+  },
+  "draws.defects": {
+   "de": "Vor dem Checkout",
+   "en": "Before checkout"
+  },
+  "draws.defects.none": {
+   "de": "Keine Mängel gefunden.",
+   "en": "No defects found."
+  },
+  "draws.defects.checking": {
+   "de": "Prüft den Plan …",
+   "en": "Checking the plan …"
   }
  }
 }

@@ -14441,6 +14441,22 @@
         }
       }
     },
+    "draws.certainty.given" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eingegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entered"
+          }
+        }
+      }
+    },
     "draws.certainty.measured" : {
       "localizations" : {
         "de" : {
@@ -14925,6 +14941,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show editors"
+          }
+        }
+      }
+    },
+    "draws.defects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Checkout"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before checkout"
+          }
+        }
+      }
+    },
+    "draws.defects.checking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüft den Plan …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the plan …"
+          }
+        }
+      }
+    },
+    "draws.defects.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Mängel gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No defects found."
           }
         }
       }
@@ -16933,22 +16997,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default"
-          }
-        }
-      }
-    },
-    "draws.layer.plan.differences" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unterschiede"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Differences"
           }
         }
       }

@@ -38,3 +38,16 @@ enum PlanLines {
         }
     }
 }
+
+extension DrawsDefect {
+    public var zone: String? {
+        switch self {
+        case .pack, .noSheet, .empty: nil
+        case .failed(let zone, _), .misfit(let zone, _), .drawing(let zone, _), .overlap(let zone, _), .cycle(let zone, _): zone
+        }
+    }
+
+    public func text(_ text: any TextPort) -> String {
+        PlanLines.defect(self).render(text)
+    }
+}

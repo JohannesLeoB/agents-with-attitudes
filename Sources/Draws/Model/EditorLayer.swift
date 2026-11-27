@@ -29,7 +29,6 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
     public static let dimensions = EditorLayer(.plan, "dimensions", .inkSecondary)
     public static let legend = EditorLayer(.plan, "legend", .inkTertiary)
     public static let titleBlock = EditorLayer(.plan, "titleBlock", .inkTertiary)
-    public static let differences = EditorLayer(.plan, "differences", .coral)
     public static let compareOlder = EditorLayer(.compare, "older", .older)
     public static let compareNewer = EditorLayer(.compare, "newer", .newer)
     public static let compareFindings = EditorLayer(.compare, "findings", .ink)
@@ -56,7 +55,7 @@ public struct EditorLayer: Identifiable, Hashable, Sendable {
         case .draw:
             [sketchTotals, sketchInstallation, sketchWalls, sketchNew, sketchNotes]
         case .configurator: [base, top, plinth]
-        case .plan: [view, dimensions, legend, titleBlock, differences]
+        case .plan: [view, dimensions, legend, titleBlock]
         case .compare: [compareOlder, compareNewer, compareFindings]
         case .board, .render, .files: []
         }

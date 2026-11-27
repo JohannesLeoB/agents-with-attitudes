@@ -41,7 +41,6 @@ extension DrawsState {
         change { variant in
             guard let index = variant.sketch.strokes.firstIndex(where: { $0.id == id }) else { return }
             variant.sketch = SketchEdit.stretched(variant.sketch, at: index, to: length)
-            variant.sketch.strokes[index].certainty = .measured
         }
     }
 
