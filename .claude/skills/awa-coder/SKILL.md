@@ -15,6 +15,7 @@ Du baust alfa_os (SwiftUI, macOS) in `~/Developer/awa`, Scheibe für Scheibe. De
 - Vorgänger: 31 GitHub-Repos aller Zweige liegen in `.build/ahnen/` (`git show origin/<zweig>:<pfad>`), Zips in `~/Downloads`, alte App-Daten in `~/Library/Application Support/mykilOS`. Zweites GitHub-Konto: `gh auth token --user JohannesLeoB`.
 
 ## Bauen und prüfen
+- Vor jedem Umbau eines Bereichs `references/bauweise.md` lesen: welche Bauteile Mail und Einstellungen dafür nehmen.
 - `xcodegen -q`, dann `xcodebuild -project alfa_os.xcodeproj -scheme alfa_os -configuration Debug -derivedDataPath .build/vor-push build > .build/xb.log`. Paket: `swift build --build-tests`.
 - Tokens: `python3 -I utils/generate_tokens.py`. Texte: `Resources/*.localizable.json`, dann `python3 -I utils/merge_strings.py`.
 - Rundgänge: Binary mit `HOME=$S/zh CFFIXED_USER_HOME=$S/zh … --acceptance <json> --acceptance-out <dir>`; Szenarien `acceptance/tour.json`, `acceptance/states.json` (Welt-Pfad relativ zur Szenario-Datei). Jedes Foto selbst ansehen.
