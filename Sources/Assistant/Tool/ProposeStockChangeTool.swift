@@ -22,7 +22,7 @@ public struct ProposeStockChangeTool: ToolPort {
     }
 
     public func run(_ input: ToolInput, scope: ToolScope) async -> ToolResult {
-        guard let kind = StockChange.Kind(rawValue: input.text("action").lowercased()), kind != .project else {
+        guard var kind = StockChange.Kind(rawValue: input.text("action").lowercased()), kind != .project else {
             return .failure("assistant.stock.change.badAction", input.text("action"))
         }
         let reason = input.optionalText("reason")?.lowercased()
@@ -31,16 +31,22 @@ public struct ProposeStockChangeTool: ToolPort {
         }
         let position = input.integer("position")
         let amount = input.integer("quantity")
-        let target = input.text("target")
+        var target = input.text("target")
         let fields = Self.fields(in: input.text("fields"))
         if kind != .create, position == nil { return .failure("assistant.stock.item.noPosition") }
         let place = await stock.place()
         var name = ""
+        var archivesInstead = false
         if let position, kind != .create {
             guard let detail = await stock.detail(position: position) else {
                 return ToolResult(.make("assistant.stock.item.notFound", String(position)), isError: true)
             }
             name = detail.name
+            if kind == .delete, !detail.deletable {
+                kind = .status
+                target = StockChange.archived
+                archivesInstead = true
+            }
         }
         switch kind {
         case .book where amount == nil || amount == 0, .setStock where amount == nil:
@@ -55,7 +61,8 @@ public struct ProposeStockChangeTool: ToolPort {
         let change = StockChange(kind: kind, position: position, amount: amount, target: target, fields: fields,
                                  title: title(kind: kind, position: position, name: name, amount: amount, target: target, fields: fields),
                                  place: place, source: input.optionalText("source"), reason: reason)
-        return ToolResult(.make("assistant.stock.change.waiting", change.title), cards: [.stockChange(change)])
+        let waiting = archivesInstead ? "assistant.stock.change.archiveInstead" : "assistant.stock.change.waiting"
+        return ToolResult(.make(waiting, change.title), cards: [.stockChange(change)])
     }
 
     static func fields(in text: String) -> [String: String] {

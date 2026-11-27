@@ -5,17 +5,33 @@ public struct ProjectForm: Codable, Equatable, Sendable {
     public var kinds: [String]
     public var starts: [ProjectStart]
     public var sections: [ProjectFormSection]
-    public var complete: [String]
+    var required: [String]?
 
-    public static let completeDefault = ["phase", "kind", "customer"]
+    public var complete: [String] {
+        get { required ?? [] }
+        set { required = newValue }
+    }
 
-    public init(phases: [String], kinds: [String], starts: [ProjectStart], sections: [ProjectFormSection],
-                complete: [String] = Self.completeDefault) {
+    enum CodingKeys: String, CodingKey {
+        case phases
+        case kinds
+        case starts
+        case sections
+        case required = "complete"
+    }
+
+    public init(phases: [String], kinds: [String], starts: [ProjectStart], sections: [ProjectFormSection], complete: [String]? = nil) {
         self.phases = phases
         self.kinds = kinds
         self.starts = starts
         self.sections = sections
-        self.complete = complete
+        required = complete
+    }
+
+    public func filling(from preset: ProjectForm) -> ProjectForm {
+        var form = self
+        if form.required == nil { form.required = preset.required }
+        return form
     }
 
     public init(from decoder: any Decoder) throws {
@@ -24,7 +40,7 @@ public struct ProjectForm: Codable, Equatable, Sendable {
         kinds = try values.decodeIfPresent([String].self, forKey: .kinds) ?? []
         starts = try values.decodeIfPresent([ProjectStart].self, forKey: .starts) ?? ProjectStart.allCases
         sections = try values.decodeIfPresent([ProjectFormSection].self, forKey: .sections) ?? []
-        complete = try values.decodeIfPresent([String].self, forKey: .complete) ?? Self.completeDefault
+        required = try values.decodeIfPresent([String].self, forKey: .required)
     }
 
     public static let empty = ProjectForm(phases: [], kinds: [], starts: ProjectStart.allCases, sections: [])

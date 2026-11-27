@@ -86,9 +86,18 @@ public final class FolderConnectorState {
         try change { $0 = previous }
     }
 
-    public func adopt(_ folder: URL) async throws {
-        let folders = try await Task.detached { try FolderProjectAdapter.folders(below: folder) }.value
-        try change { $0.folders = folders }
+    public func adopt(_ folder: URL) async throws(SchemeAdoptFailure) {
+        let folders: [SchemeFolder]
+        do {
+            folders = try await Task.detached { try FolderProjectAdapter.folders(below: folder) }.value
+        } catch {
+            throw .unreadable(String(describing: error))
+        }
+        do {
+            try change { $0.folders = folders }
+        } catch {
+            throw .unsaved(String(describing: error))
+        }
     }
 
     public func add(under parent: String?, name: String) throws {

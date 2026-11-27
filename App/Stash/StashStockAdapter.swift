@@ -83,7 +83,8 @@ final class StashStockAdapter: StashStockPort, @unchecked Sendable {
                     container: item.container, category: item.category, subcategory: item.subcategory,
                     manufacturer: item.manufacturer, modelType: item.modelType, voltageV: item.voltageV, currentA: item.currentA,
                     electricalNote: item.electricalNote, dimensions: item.dimensions, pitchMM: item.pitchMM, tags: item.tags,
-                    extras: item.extras)
+                    extras: item.extras, material: item.material, color: item.color,
+                    deletable: item.deletable)
     }
 
     private static func link(_ line: StashLinkLine) -> StockLink {

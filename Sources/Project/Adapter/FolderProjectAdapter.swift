@@ -279,6 +279,10 @@ public struct FolderProjectAdapter: FolderBundlePort {
                 guard !same(past, inner) else { continue }
                 merged[key] = kept
                 changed = true
+            } else if let list = value as? [Any], let readable = readable[key] {
+                guard !same(before[key], list) else { continue }
+                merged[key] = list + (merged[key] as? [Any] ?? []).filter { !readable($0) }
+                changed = true
             } else if !same(before[key], value) {
                 merged[key] = value
                 changed = true
@@ -301,6 +305,18 @@ public struct FolderProjectAdapter: FolderBundlePort {
 
     static func object(_ facts: ProjectFacts) throws -> [String: Any] {
         try JSONSerialization.jsonObject(with: JSONEncoder().encode(facts)) as? [String: Any] ?? [:]
+    }
+
+    static let readable: [String: @Sendable (Any) -> Bool] = [
+        "links": { decodes(ProjectLink.self, $0) },
+        "cart": { decodes(CartItem.self, $0) },
+    ]
+
+    static func decodes<T: Decodable>(_ type: T.Type, _ entry: Any) -> Bool {
+        guard JSONSerialization.isValidJSONObject([entry]), let data = try? JSONSerialization.data(withJSONObject: entry, options: .fragmentsAllowed) else {
+            return false
+        }
+        return (try? JSONDecoder().decode(T.self, from: data)) != nil
     }
 
     static func same(_ left: Any?, _ right: Any?) -> Bool {

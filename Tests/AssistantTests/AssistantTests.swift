@@ -275,7 +275,7 @@ private struct Stub: MailSearchPort, CalendarPort, DrivePort, GoogleContactsPort
     func projects() async -> [ProjectEntry] { [ProjectEntry(projectNumber: "2408-01", title: "Haus")] }
     func phases() async -> [String] { [] }
     func fields() async -> [ProjectFieldEntry] { [] }
-    func taskLists() async -> [ProjectTaskList] { [ProjectTaskList(projectNumber: "2408-01", title: "Haus", listID: "L1")] }
+    func taskLists() async -> [ProjectTaskList] { [ProjectTaskList(projectID: "2408-01", projectNumber: "2408-01", title: "Haus", listID: "L1")] }
     func report(period: TimePeriod) async -> TimeReport { TimeReport(entries: []) }
     func receipts() async -> [ReceiptEntry] { [] }
     func track(number: String) async throws -> ShipmentStatus { ShipmentStatus(number: number, statusLabel: "x") }

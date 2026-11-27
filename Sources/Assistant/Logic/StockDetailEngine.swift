@@ -14,6 +14,7 @@ enum StockDetailEngine {
             ("assistant.stock.item.fact.parameter", detail.electricalNote), ("assistant.stock.item.fact.manufacturer", detail.manufacturer),
             ("assistant.stock.item.fact.type", detail.modelType), ("assistant.stock.item.fact.form", detail.dimensions),
             ("assistant.stock.item.fact.pitch", unitOrEmpty(detail.pitchMM, "mm")), ("assistant.stock.item.fact.keywords", detail.tags),
+            ("assistant.stock.item.fact.material", detail.material), ("assistant.stock.item.fact.color", detail.color),
         ]
         for (key, value) in facts where !value.isEmpty { result.append(.make(key, value)) }
         for key in detail.extras.keys.sorted() { result.append(.raw("\(key): \(detail.extras[key] ?? "")")) }

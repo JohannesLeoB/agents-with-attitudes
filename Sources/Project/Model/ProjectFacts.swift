@@ -45,8 +45,8 @@ public struct ProjectFacts: Codable, Hashable, Sendable {
         archived = (try? values.decodeIfPresent(Bool.self, forKey: .archived)) ?? false
         supplementTo = (try? values.decodeIfPresent(String.self, forKey: .supplementTo)) ?? ""
         note = (try? values.decodeIfPresent(String.self, forKey: .note)) ?? ""
-        cart = (try? values.decodeIfPresent([CartItem].self, forKey: .cart)) ?? []
-        links = (try? values.decodeIfPresent([ProjectLink].self, forKey: .links)) ?? []
+        cart = values.readable(CartItem.self, forKey: .cart)
+        links = values.readable(ProjectLink.self, forKey: .links)
         var fields: [String: String] = [:]
         if let nested = try? values.nestedContainer(keyedBy: FieldKey.self, forKey: .fields) {
             for key in nested.allKeys {
@@ -74,4 +74,23 @@ public struct ProjectFacts: Codable, Hashable, Sendable {
             nil
         }
     }
+}
+
+extension KeyedDecodingContainer {
+    func readable<T: Decodable>(_ type: T.Type, forKey key: Key) -> [T] {
+        guard var list = try? nestedUnkeyedContainer(forKey: key) else { return [] }
+        var found: [T] = []
+        while !list.isAtEnd {
+            if let value = try? list.decode(T.self) {
+                found.append(value)
+            } else if (try? list.decode(Unread.self)) == nil {
+                break
+            }
+        }
+        return found
+    }
+}
+
+private struct Unread: Decodable {
+    init(from decoder: any Decoder) throws {}
 }

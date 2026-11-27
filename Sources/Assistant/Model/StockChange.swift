@@ -1,6 +1,8 @@
 import Foundation
 
 public struct StockChange: Codable, Sendable, Equatable, Identifiable {
+    public static let archived = "archived"
+
     public enum Kind: String, Codable, Sendable, CaseIterable {
         case book
         case setStock = "set_stock"

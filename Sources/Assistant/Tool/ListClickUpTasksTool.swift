@@ -31,7 +31,7 @@ public struct ListClickUpTasksTool: ToolPort {
     }
 
     private func focused(_ scope: ToolScope) async -> ToolResult {
-        guard let listID = await projects.taskLists().first(where: { $0.projectNumber == scope.projectID })?.listID else {
+        guard let listID = await projects.taskLists().first(where: { $0.projectID == scope.projectID })?.listID else {
             return .failure("assistant.tasks.noList")
         }
         do {
@@ -48,7 +48,7 @@ public struct ListClickUpTasksTool: ToolPort {
     private func overview(filter: String) async -> ToolResult {
         var refs = await projects.taskLists()
         if filter.isEmpty == false {
-            refs = refs.filter { $0.projectNumber.lowercased().contains(filter) || $0.title.lowercased().contains(filter) }
+            refs = refs.filter { $0.label.lowercased().contains(filter) || $0.title.lowercased().contains(filter) }
         }
         guard refs.isEmpty == false else { return ToolResult(.make("assistant.tasks.noLists")) }
         let limited = Array(refs.prefix(Self.maxLists))
@@ -62,7 +62,7 @@ public struct ListClickUpTasksTool: ToolPort {
                 guard tasks.isEmpty == false else { continue }
                 total += tasks.count
                 projectCount += 1
-                blocks.append(.raw("\(ref.projectNumber) \(ref.title) (\(tasks.count)):"))
+                blocks.append(.raw("\(ref.label) \(ref.title) (\(tasks.count)):"))
                 blocks += tasks.prefix(Self.overviewLimit).map { Self.row($0, indent: "  ", assignee: false) }
             } catch PortFailure.notConnected {
                 return .notConnected("clickup")

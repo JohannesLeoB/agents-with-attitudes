@@ -55,15 +55,6 @@ public enum PackRuleEngine {
         }
     }
 
-    private static let names: [String: SourceRole] = [
-        "titel": .title, "menge_gesichert": .counted, "konfidenz": .confidence, "einheit": .unit, "gruppe": .group,
-        "untergruppe": .subgroup, "ort": .place, "hersteller": .maker, "modell": .model, "herstellernummer": .makerNumber,
-        "barcode": .barcode, "produktlink": .link, "datenblatt": .datasheet, "referenzlink": .referenceLink,
-        "quelle_foto": .photoSource, "symbol": .symbol, "tags": .tags, "zustand": .condition, "spannung": .voltage,
-        "strom": .current, "rastermass": .pitch, "breite": .width, "hoehe": .height, "tiefe": .depth, "laenge": .length,
-        "elektrische": .electrical, "masse": .dimensions, "material": .material, "farbe": .color,
-    ]
-
     public static func value(_ name: String, of item: Item, image column: String?) -> String {
         switch name.lowercased() {
         case "menge": return String(item.quantity)
@@ -73,7 +64,7 @@ public enum PackRuleEngine {
             return column.flatMap { extra($0, of: item) } ?? ""
         case "bild_vorhanden": return item.imageFile.isEmpty ? "Nein" : "Ja"
         case let word:
-            if let field = names[word].flatMap(Item.field) { return field.text(of: item) }
+            if let field = Item.field(pack: word) { return field.text(of: item) }
             return extra(name, of: item) ?? ""
         }
     }

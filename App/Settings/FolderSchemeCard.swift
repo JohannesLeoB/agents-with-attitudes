@@ -1,5 +1,6 @@
 import AppKit
 import Chrome
+import Core
 import Design
 import Hub
 import Project
@@ -67,7 +68,11 @@ struct FolderSchemeCard: View {
         Task {
             do {
                 try await folders.adopt(url)
+            } catch let failure as SchemeAdoptFailure {
+                Log.failure("SchemeNotAdopted", detail: failure.detail)
+                return state.notify(failure.key, name: url.lastPathComponent, failed: true)
             } catch {
+                Log.failure("SchemeNotAdopted", detail: String(describing: error))
                 return state.notify("projects.folder.adoptFailed", name: url.lastPathComponent, failed: true)
             }
             state.notify("projects.folder.adopted", name: url.lastPathComponent, undo: {

@@ -165,7 +165,7 @@ extension StashHost {
 extension StashHost {
     public func itemDetail(position: Int) -> StashItemDetail? {
         let items = (try? context.fetch(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position }))) ?? []
-        return StashQuery.detail(position: position, items: items)
+        return StashQuery.snapshotOutsideFieldTable(position: position, items: items)
     }
 
     public func links(of position: Int, kind: String?, limit: Int, say: (String) -> String) -> [StashLinkLine] {

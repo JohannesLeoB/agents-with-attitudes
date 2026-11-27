@@ -236,11 +236,11 @@ public enum SourceSyncStore {
         return result
     }
 
-    static let texts: [String: ReferenceWritableKeyPath<Item, String>] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+    static let texts: [String: ReferenceWritableKeyPath<Item, String>] = Item.table(Item.fields.compactMap { field in
         if case .text(let path) = field.kind { (field.column, path) } else { nil }
     })
 
-    static let numbers: [String: ReferenceWritableKeyPath<Item, Double?>] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+    static let numbers: [String: ReferenceWritableKeyPath<Item, Double?>] = Item.table(Item.fields.compactMap { field in
         if case .number(let path) = field.kind { (field.column, path) } else { nil }
     })
 

@@ -31,20 +31,15 @@ struct ProjectsPane: Pane {
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 
     func undo() -> Bool {
-        if links.time.booked != nil {
-            Task { await links.time.undo() }
-            return true
+        guard let latest = ProjectUndo.latest(projects: projects, tasks: links.tasks, time: links.time) else { return false }
+        Task {
+            switch latest {
+            case .time: await links.time.undo()
+            case .phase: await projects.undoPhase()
+            case .task: await links.tasks.undo()
+            case .archive: await projects.undoArchive()
+            }
         }
-        if projects.phased != nil {
-            Task { await projects.undoPhase() }
-            return true
-        }
-        if links.tasks.changed != nil {
-            Task { await links.tasks.undo() }
-            return true
-        }
-        guard projects.archivedID != nil else { return false }
-        Task { await projects.undoArchive() }
         return true
     }
 
@@ -151,28 +146,57 @@ struct ProjectsToast: View {
     var body: some View {
         if time.bookFailed {
             ToastView(message: appearance.text("projects.time.bookFailed"), failed: true, onDismiss: { time.dismiss() })
-        } else if let booked = time.booked {
-            ToastView(message: Text(verbatim: appearance.format("projects.time.booked", ProjectTimeBlock.hours(booked.seconds))),
-                      undoLabel: appearance.text("shell.action.undo"), onUndo: { Task { await time.undo() } }, onDismiss: { time.dismiss() })
-                .id(booked.entry)
         } else if tasks.changeFailed {
             ToastView(message: appearance.text("projects.tasks.changeFailed"), failed: true, onDismiss: { tasks.dismissChange() })
-        } else if let change = tasks.changed {
-            ToastView(message: Text(verbatim: appearance.format("projects.tasks.changed", change.after)), undoLabel: appearance.text("shell.action.undo"),
-                      onUndo: { Task { await tasks.undo() } }, onDismiss: { tasks.dismissChange() })
-                .id(change.task + change.after)
-        } else if let change = projects.phased {
-            ToastView(message: change.after.isEmpty ? appearance.text("projects.phased.none")
-                          : Text(verbatim: appearance.format("projects.phased", change.after)),
-                      undoLabel: appearance.text("shell.action.undo"), onUndo: { Task { await projects.undoPhase() } },
-                      onDismiss: { projects.dismissPhase() })
-                .id(change.project + change.after)
         } else if let failure = projects.failure {
             ToastView(message: appearance.text(failure.key), failed: true, onDismiss: { projects.dismissFailure() })
-        } else if let id = projects.archivedID {
-            ToastView(message: appearance.text("projects.archived"), undoLabel: appearance.text("shell.action.undo"),
-                      onUndo: { Task { await projects.undoArchive() } }, onDismiss: { projects.dismissArchive() })
-                .id(id)
+        } else {
+            switch ProjectUndo.latest(projects: projects, tasks: tasks, time: time) {
+            case .time:
+                if let booked = time.booked {
+                    undoable(Text(verbatim: appearance.format("projects.time.booked", ProjectTimeBlock.hours(booked.seconds))), id: booked.entry,
+                             undo: { await time.undo() }, dismiss: { time.dismiss() })
+                }
+            case .task:
+                if let change = tasks.changed {
+                    undoable(Text(verbatim: appearance.format("projects.tasks.changed", change.after)), id: change.task + change.after,
+                             undo: { await tasks.undo() }, dismiss: { tasks.dismissChange() })
+                }
+            case .phase:
+                if let change = projects.phased {
+                    undoable(change.after.isEmpty ? appearance.text("projects.phased.none") : Text(verbatim: appearance.format("projects.phased", change.after)),
+                             id: change.project + change.after, undo: { await projects.undoPhase() }, dismiss: { projects.dismissPhase() })
+                }
+            case .archive:
+                if let id = projects.archivedID {
+                    undoable(appearance.text("projects.archived"), id: id, undo: { await projects.undoArchive() }, dismiss: { projects.dismissArchive() })
+                }
+            case nil:
+                EmptyView()
+            }
         }
+    }
+
+    private func undoable(_ message: Text, id: String, undo: @escaping @MainActor () async -> Void, dismiss: @escaping () -> Void) -> some View {
+        ToastView(message: message, undoLabel: appearance.text("shell.action.undo"), onUndo: { Task { await undo() } }, onDismiss: dismiss)
+            .id(id)
+    }
+}
+
+@MainActor
+enum ProjectUndo {
+    case time
+    case phase
+    case task
+    case archive
+
+    static func latest(projects: ProjectsState, tasks: ProjectTasksState, time: ProjectTimeState) -> ProjectUndo? {
+        let open: [(ProjectUndo, Date)] = [
+            time.booked.map { (.time, $0.at) },
+            projects.phased.map { (.phase, $0.at) },
+            tasks.changed.map { (.task, $0.at) },
+            projects.archivedID.map { _ in (.archive, projects.archivedAt) },
+        ].compactMap { $0 }
+        return open.max { $0.1 < $1.1 }?.0
     }
 }

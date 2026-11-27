@@ -18,10 +18,17 @@ public struct StockDetail: Sendable, Equatable {
     public let pitchMM: Double?
     public let tags: String
     public let extras: [String: String]
+    public let material: String
+    public let color: String
+    public let deletable: Bool
 
     public init(position: Int, name: String, quantity: Int, unit: String, minimum: Int, container: String, category: String,
                 subcategory: String, manufacturer: String, modelType: String, voltageV: Double?, currentA: Double?,
-                electricalNote: String, dimensions: String, pitchMM: Double?, tags: String, extras: [String: String]) {
+                electricalNote: String, dimensions: String, pitchMM: Double?, tags: String, extras: [String: String],
+                material: String = "", color: String = "", deletable: Bool = true) {
+        self.material = material
+        self.color = color
+        self.deletable = deletable
         self.position = position
         self.name = name
         self.quantity = quantity

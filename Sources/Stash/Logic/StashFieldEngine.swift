@@ -2,18 +2,18 @@ import Foundation
 
 @MainActor
 public enum StashFieldEngine {
-    public static let texts: [String: ReferenceWritableKeyPath<Item, String>] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+    public static let texts: [String: ReferenceWritableKeyPath<Item, String>] = Item.table(Item.fields.compactMap { field in
         if case .text(let path) = field.kind, let key = field.key { (key, path) } else { nil }
     })
     public static let counts: [String: ReferenceWritableKeyPath<Item, Int>] = [
         "minimum_quantity": \.minQuantity, "target_quantity": \.targetQuantity,
     ]
-    public static let measures: [String: ReferenceWritableKeyPath<Item, Double?>] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+    public static let measures: [String: ReferenceWritableKeyPath<Item, Double?>] = Item.table(Item.fields.compactMap { field in
         if case .number(let path) = field.kind, let key = field.key { (key, path) } else { nil }
     })
     nonisolated public static let quantity = "quantity"
 
-    public static let roles: [String: SourceRole] = Dictionary(uniqueKeysWithValues: Item.fields.compactMap { field in
+    public static let roles: [String: SourceRole] = Item.table(Item.fields.compactMap { field in
         field.key.flatMap { key in field.role.map { (key, $0) } }
     }).merging(["minimum_quantity": .minimum]) { current, _ in current }
 

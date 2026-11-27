@@ -3114,6 +3114,18 @@
   "assistant.notConnected": {
    "de": "{1} ist nicht verbunden. Bitte in Einstellungen › Integrationen verbinden.",
    "en": "{1} is not connected. Please connect it in Settings › Integrations."
+  },
+  "assistant.stock.item.fact.material": {
+   "de": "Material: {1}",
+   "en": "Material: {1}"
+  },
+  "assistant.stock.item.fact.color": {
+   "de": "Farbe: {1}",
+   "en": "Colour: {1}"
+  },
+  "assistant.stock.change.archiveInstead": {
+   "de": "Der Artikel ist in Gebrauch und lässt sich nicht löschen. Vorgeschlagen ist: {1}",
+   "en": "The item is in use and cannot be deleted. Proposed instead: {1}"
   }
  }
 }

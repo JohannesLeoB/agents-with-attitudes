@@ -6,6 +6,7 @@ public struct TimeBooked: Sendable, Equatable {
     public let project: String
     public let entry: String
     public let seconds: Int
+    public let at: Date
 }
 
 @MainActor
@@ -83,7 +84,7 @@ public final class ProjectTimeState {
         do {
             let id = try await port.book(entry)
             seconds[project.id, default: 0] += duration
-            booked = TimeBooked(project: project.id, entry: id, seconds: duration)
+            booked = TimeBooked(project: project.id, entry: id, seconds: duration, at: clock())
             bookFailed = false
             return true
         } catch {

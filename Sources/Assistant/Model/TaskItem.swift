@@ -20,13 +20,23 @@ public struct TaskItem: Sendable, Equatable {
 }
 
 public struct ProjectTaskList: Sendable, Equatable {
+    let projectID: String
     let projectNumber: String
     let title: String
     let listID: String
 
-    public init(projectNumber: String, title: String, listID: String) {
+    public init(projectID: String, projectNumber: String, title: String, listID: String) {
+        self.projectID = projectID
         self.projectNumber = projectNumber
         self.title = title
         self.listID = listID
+    }
+}
+
+extension ProjectTaskList {
+    var label: String { projectNumber.isEmpty ? projectID : projectNumber }
+
+    func named(_ wanted: String) -> Bool {
+        [projectID, projectNumber].contains { !$0.isEmpty && $0.caseInsensitiveCompare(wanted) == .orderedSame }
     }
 }

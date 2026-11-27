@@ -108,7 +108,7 @@ public enum ProjectListEngine {
     }
 
     public static func filter(_ projects: [Project], query: String, category: ProjectCategory,
-                              needs: [String] = ProjectForm.completeDefault) -> [Project] {
+                              needs: [String] = []) -> [Project] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return projects.filter { contains($0, category, needs: needs) && matches($0, needle) }
     }
@@ -124,7 +124,7 @@ public enum ProjectListEngine {
             .contains { $0.localizedStandardContains(needle) }
     }
 
-    public static func contains(_ project: Project, _ category: ProjectCategory, needs: [String] = ProjectForm.completeDefault) -> Bool {
+    public static func contains(_ project: Project, _ category: ProjectCategory, needs: [String] = []) -> Bool {
         let facts = project.facts
         guard project.factsLoaded else { return category == (facts.lead ? .leads : .active) }
         if category == .archived { return facts.archived }

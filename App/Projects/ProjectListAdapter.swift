@@ -37,7 +37,7 @@ final class ProjectListAdapter: ProjectListPort, ProjectFolderPort, @unchecked S
         await state.loadIfNeeded()
         return await MainActor.run {
             state.projects.compactMap { project in
-                project.facts.link(ProjectLink.tasks).map { ProjectTaskList(projectNumber: project.number, title: project.title, listID: $0.id) }
+                project.facts.link(ProjectLink.tasks).map { ProjectTaskList(projectID: project.id, projectNumber: project.number, title: project.title, listID: $0.id) }
             }
         }
     }

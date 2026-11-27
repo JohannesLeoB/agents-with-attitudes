@@ -980,6 +980,10 @@
   "projects.milestones.open": {
    "de": "ohne Datum",
    "en": "no date"
+  },
+  "projects.folder.adoptUnsaved": {
+   "de": "Das Schema aus „{1}“ ließ sich nicht speichern; es bleibt, wie es war",
+   "en": "The scheme from “{1}” could not be saved; it stays as it was"
   }
  }
 }

@@ -6473,6 +6473,22 @@
         }
       }
     },
+    "assistant.stock.change.archiveInstead" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Artikel ist in Gebrauch und lässt sich nicht löschen. Vorgeschlagen ist: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The item is in use and cannot be deleted. Proposed instead: {1}"
+          }
+        }
+      }
+    },
     "assistant.stock.change.badAction" : {
       "localizations" : {
         "de" : {
@@ -6809,6 +6825,22 @@
         }
       }
     },
+    "assistant.stock.item.fact.color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colour: {1}"
+          }
+        }
+      }
+    },
     "assistant.stock.item.fact.form" : {
       "localizations" : {
         "de" : {
@@ -6853,6 +6885,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manufacturer: {1}"
+          }
+        }
+      }
+    },
+    "assistant.stock.item.fact.material" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material: {1}"
           }
         }
       }
@@ -31038,6 +31086,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“{1}” cannot be read; the scheme stays as it was"
+          }
+        }
+      }
+    },
+    "projects.folder.adoptUnsaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Schema aus „{1}“ ließ sich nicht speichern; es bleibt, wie es war"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The scheme from “{1}” could not be saved; it stays as it was"
           }
         }
       }

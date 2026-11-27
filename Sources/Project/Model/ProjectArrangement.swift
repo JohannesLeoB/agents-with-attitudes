@@ -12,4 +12,5 @@ public struct PhaseChange: Sendable, Equatable {
     public let project: String
     public let before: String
     public let after: String
+    public let at: Date
 }

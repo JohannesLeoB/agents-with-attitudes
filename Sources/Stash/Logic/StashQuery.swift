@@ -17,6 +17,9 @@ public struct StashItemDetail: Sendable, Equatable {
     public let dimensions: String
     public let pitchMM: Double?
     public let tags: String
+    public let material: String
+    public let color: String
+    public let deletable: Bool
     public let extras: [String: String]
 }
 
@@ -30,14 +33,15 @@ public struct StashLinkLine: Sendable, Equatable {
 }
 
 public enum StashQuery {
-    public static func detail(position: Int, items: [Item]) -> StashItemDetail? {
+    public static func snapshotOutsideFieldTable(position: Int, items: [Item]) -> StashItemDetail? {
         guard let item = items.first(where: { $0.position == position }) else { return nil }
         return StashItemDetail(
             position: item.position, name: item.name, quantity: item.quantity, unit: item.unit, minimum: item.minQuantity,
             container: item.container, category: item.mainCategory, subcategory: item.subcategory,
             manufacturer: item.manufacturer, modelType: item.modelType, voltageV: item.voltageV, currentA: item.currentA,
             electricalNote: item.electricalParameters, dimensions: item.dimensionsNote, pitchMM: item.pitchMM,
-            tags: item.tags, extras: item.extraFields)
+            tags: item.tags, material: item.material, color: item.color,
+            deletable: item.status.allowsDelete, extras: item.extraFields)
     }
 
     public static func links(position: Int, kind: String?, items: [Item], relations: [Relation], limit: Int,

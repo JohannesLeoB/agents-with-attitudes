@@ -34,6 +34,7 @@ public final class ProjectsState {
     public private(set) var creating: ProjectStart?
     public private(set) var parentID: String?
     public private(set) var archivedID: String?
+    public private(set) var archivedAt = Date.distantPast
     public private(set) var phased: PhaseChange?
     public private(set) var selectedID: String?
     public private(set) var open: [ProjectCard] = []
@@ -62,7 +63,7 @@ public final class ProjectsState {
     @ObservationIgnored private var nodes: [String: ProjectNode] = [:]
     @ObservationIgnored private var asked: [String: Date?] = [:]
     @ObservationIgnored private let orderStore: ProjectOrderStore
-    @ObservationIgnored public var needs: @MainActor () -> [String] = { ProjectForm.completeDefault }
+    @ObservationIgnored public var needs: @MainActor () -> [String] = { [] }
 
     public init(connectors: @escaping @MainActor () -> [any ProjectConnectorPort], orderStore: ProjectOrderStore = ProjectOrderStore()) {
         self.connectors = connectors
@@ -305,12 +306,13 @@ public final class ProjectsState {
     public func archive(_ id: String) async {
         guard await change(id, { $0.archived = true }) else { return }
         archivedID = id
+        archivedAt = Date()
     }
 
     public func setPhase(_ id: String, _ phase: String) async {
         guard let before = project(id)?.facts.phase, before != phase else { return }
         guard await change(id, { $0.phase = phase }) else { return }
-        phased = PhaseChange(project: id, before: before, after: phase)
+        phased = PhaseChange(project: id, before: before, after: phase, at: Date())
     }
 
     public func undoPhase() async {

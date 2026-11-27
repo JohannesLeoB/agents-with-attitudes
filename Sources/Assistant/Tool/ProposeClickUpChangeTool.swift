@@ -34,20 +34,21 @@ public struct ProposeClickUpChangeTool: ToolPort {
 
         let project = input.text("project")
         let lists = await projects.taskLists()
-        var listID = lists.first(where: { $0.projectNumber == scope.projectID })?.listID ?? ""
-        var projectNumber = scope.projectID ?? ""
+        let scoped = lists.first(where: { $0.projectID == scope.projectID })
+        var listID = scoped?.listID ?? ""
+        var projectNumber = scoped?.label ?? scope.projectID ?? ""
         if project.isEmpty == false {
             let match = lists.filter {
-                $0.projectNumber.caseInsensitiveCompare(project) == .orderedSame
+                $0.named(project)
                     || $0.title.localizedCaseInsensitiveContains(project)
             }
             guard match.count == 1, let ref = match.first else {
                 return match.isEmpty
                     ? .failure("assistant.change.noProject", project)
-                    : .failure("assistant.change.manyProjects", project, match.map(\.projectNumber).joined(separator: ", "))
+                    : .failure("assistant.change.manyProjects", project, match.map(\.label).joined(separator: ", "))
             }
             listID = ref.listID
-            projectNumber = ref.projectNumber
+            projectNumber = ref.label
         }
         guard listID.isEmpty == false else { return .failure("assistant.change.noList") }
 

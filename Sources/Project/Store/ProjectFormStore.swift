@@ -13,7 +13,7 @@ public struct ProjectFormStore: Sendable {
     }
 
     public func form() throws -> ProjectForm {
-        try settings.value(Self.formKey, as: ProjectForm.self) ?? preset
+        try settings.value(Self.formKey, as: ProjectForm.self)?.filling(from: preset) ?? preset
     }
 
     public func save(_ form: ProjectForm) throws {

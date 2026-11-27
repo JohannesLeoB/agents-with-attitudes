@@ -7,6 +7,7 @@ public struct TaskStatusChange: Sendable, Equatable {
     public let task: String
     public let before: String
     public let after: String
+    public let at: Date
 }
 
 @MainActor
@@ -75,7 +76,7 @@ public final class ProjectTasksState {
 
     public func setStatus(_ status: String, of task: ProjectTask, in project: Project) async {
         guard task.status != status else { return }
-        let change = TaskStatusChange(project: project.id, task: task.id, before: task.status, after: status)
+        let change = TaskStatusChange(project: project.id, task: task.id, before: task.status, after: status, at: Date())
         guard await apply(status, to: task.id, in: project.id) else { return }
         changed = change
     }

@@ -9,7 +9,7 @@ extension DatasetShelf {
         var found: [StashFind] = []
         for dataset in datasets where dataset.folder == nil && found.count < limit {
             guard let host = try? host(for: dataset.id) else { continue }
-            for item in Self.candidates(first, in: host.context) where SearchEngine.matches(item, tokens: tokens) {
+            for item in Self.candidatesOutsideFieldTable(first, in: host.context) where SearchEngine.matches(item, tokens: tokens) {
                 found.append(StashFind(dataset: dataset.id, datasetName: dataset.name, position: item.position,
                                        title: item.name.isEmpty ? item.sku : item.name, meta: item.sku,
                                        line: Format.join([item.manufacturer, item.modelType, item.container, dataset.name])))
@@ -45,7 +45,7 @@ extension DatasetShelf {
         reveal(false)
     }
 
-    private static func candidates(_ token: String, in context: ModelContext) -> [Item] {
+    private static func candidatesOutsideFieldTable(_ token: String, in context: ModelContext) -> [Item] {
         let words = FetchDescriptor<Item>(predicate: #Predicate { item in
             item.name.localizedStandardContains(token) || item.manufacturer.localizedStandardContains(token)
                 || item.modelType.localizedStandardContains(token) || item.manufacturerNumber.localizedStandardContains(token)
