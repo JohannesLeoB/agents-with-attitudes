@@ -1,0 +1,31 @@
+#!/bin/bash
+set -u
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+zero=0000000000000000000000000000000000000000
+sha=""
+while read -r _ local_sha remote_ref _; do
+    if [ "$remote_ref" = "refs/heads/main" ] && [ "$local_sha" != "$zero" ]; then sha="$local_sha"; fi
+done
+[ -n "$sha" ] || exit 0
+
+root="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
+gate="$root/.build/gate"
+log="$root/.build/gate.log"
+stop() { echo "Push angehalten: $1 (Protokoll: $log)" >&2; exit 1; }
+
+mkdir -p "$root/.build"
+: > "$log"
+if [ ! -e "$gate/.git" ]; then
+    git -C "$root" worktree add --detach -q "$gate" "$sha" >> "$log" 2>&1 || stop "Arbeitskopie $gate lässt sich nicht anlegen"
+fi
+git -C "$gate" checkout -q --detach --force "$sha" >> "$log" 2>&1 || stop "Stand $sha lässt sich nicht auschecken"
+git -C "$gate" clean -qfd >> "$log" 2>&1
+cd "$gate" || stop "Arbeitskopie $gate fehlt"
+
+echo "Prüftor: ${sha:0:8} wird gebaut …" >&2
+python3 -I utils/check.py >> "$log" 2>&1 || stop "check.py: $(grep -v '^check:' "$log" | head -1)"
+xcodegen -q >> "$log" 2>&1 || stop "xcodegen schlägt fehl"
+xcodebuild -project alfa_os.xcodeproj -scheme alfa_os -configuration Debug -derivedDataPath .build/derived build >> "$log" 2>&1 \
+    || stop "App baut nicht: $(grep -m1 'error:' "$log" | sed 's/^ *//')"
+swift build --build-tests >> "$log" 2>&1 || stop "Paket baut nicht: $(grep -m1 'error:' "$log" | sed 's/^ *//')"
+echo "Prüftor: ${sha:0:8} grün" >&2
