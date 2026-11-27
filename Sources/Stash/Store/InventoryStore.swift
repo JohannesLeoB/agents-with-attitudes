@@ -43,6 +43,8 @@ public enum InventoryStore {
         switch url.pathExtension.lowercased() {
         case "png", "jpg", "jpeg", "heic":
             return .image
+        case "json" where url.lastPathComponent.lowercased() == SourceEngine.cassetteNote:
+            return .unsupported
         case "json":
             guard let data = try? Data(contentsOf: url),
                   let object = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]
@@ -62,6 +64,7 @@ public enum InventoryStore {
             if ProjectImportDetect.matches(rows) { return .projects(rows) }
             if rows.first?["Pos_A"] != nil { return .relations(rows) }
             if rows.first?["Mindestbestand"] != nil, rows.first?["Status"] != nil, rows.first?["Artikelbezeichnung"] == nil { return .extras(rows) }
+            guard let first = rows.first, first["Pos"] != nil || first["Artikelbezeichnung"] != nil else { return .unsupported }
             return .items(rows)
         default:
             return .unsupported

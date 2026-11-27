@@ -1,5 +1,16 @@
 [
  {
+  "build": 1110,
+  "date": "2026-11-27",
+  "items": [
+   {
+    "title": "Kassette in den Stash importieren",
+    "text": "Stash › Import nimmt eine Kassette aus „Einlesen aus Fotos“ als ZIP: Artikel, Bilder und Beziehungen kommen an, der Beipackzettel und die Zuschnittliste werden übersprungen statt den Import abzubrechen. „Import prüfen“ zeigt vorher, was dazukommt.",
+    "where": "Stash › Import"
+   }
+  ]
+ },
+ {
   "build": 1109,
   "date": "2026-11-27",
   "items": [

@@ -5,13 +5,14 @@ public enum SourceEngine {
     public static let tableKinds: Set<String> = ["csv", "tsv", "txt", "json"]
     public static let imageKinds: Set<String> = ["png", "jpg", "jpeg", "heic", "gif", "webp", "tif", "tiff"]
     public static let documentKinds: Set<String> = ["pdf"]
+    public static let cassetteNote = "kassette.json"
 
     public static func read(_ urls: [URL], scratch: URL) throws -> SourceInventory {
         let name = urls.first.map { $0.deletingPathExtension().lastPathComponent } ?? "Quelle"
         var inventory = SourceInventory(name: name)
         for file in try collect(urls, scratch: scratch, skipped: &inventory.skipped) {
             let kind = file.pathExtension.lowercased()
-            if file.lastPathComponent.lowercased() == "kassette.json" {
+            if file.lastPathComponent.lowercased() == cassetteNote {
                 inventory.enclosedProfile = PackStore.profile(data: try? Data(contentsOf: file), fallback: SourceMapping.enclosed)
             } else if tableKinds.contains(kind) {
                 if let table = table(file) { inventory.tables.append(table) } else { inventory.unreadable.append(file.lastPathComponent) }
