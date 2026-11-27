@@ -61,13 +61,13 @@ struct ProjectTimeBlock: View {
     private var booking: some View {
         FieldRow(label: appearance.text("projects.time.duration"), sub: appearance.text("projects.time.duration.sub")) {
             ValueField(text: $duration, labelKey: "projects.time.duration", prompt: appearance.text("projects.time.duration.prompt"),
-                       onEnd: book)
+                       onSubmit: book)
         }
         FieldRow(label: appearance.text("projects.time.service")) {
             ChoiceButton(label: serviceLabel, entries: { serviceEntries }, anchor: serviceAnchor)
         }
         FieldRow(label: appearance.text("projects.time.note")) {
-            ValueField(text: $note, labelKey: "projects.time.note", onEnd: book)
+            ValueField(text: $note, labelKey: "projects.time.note", onSubmit: book)
         }
         FieldRow(label: appearance.text("projects.time.billable")) {
             ToggleSwitch(isOn: Binding(get: { time.billable }, set: { time.billable = $0 }), labelKey: "projects.time.billable")
@@ -90,7 +90,7 @@ struct ProjectTimeBlock: View {
     }
 
     private func book() {
-        guard let seconds, time.service != nil else { return }
+        guard let seconds, time.service != nil, !time.booking.contains(project.id) else { return }
         let text = note
         Task {
             if await time.book(seconds, text: text, in: project) {
@@ -102,7 +102,8 @@ struct ProjectTimeBlock: View {
 
     private var serviceEntries: [MenuEntry] {
         guard let services = time.services else {
-            return [.head(id: "loading", label: appearance.text("projects.time.loading"))]
+            Task { await time.loadServices() }
+            return [.head(id: "loading", label: appearance.text(time.servicesFailed ? "projects.time.servicesFailed" : "projects.time.loading"))]
         }
         return services.map { service in
             .row(MenuItem(id: service.id, label: Text(verbatim: service.name), checked: time.service == service.id) { time.service = service.id })

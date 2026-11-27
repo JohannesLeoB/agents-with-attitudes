@@ -423,11 +423,15 @@ extension MailboxStore {
                           skipped: skipped, total: continuation == nil ? total : nil)
     }
 
-    nonisolated static let matchClause = "(subject LIKE ?2 OR sender LIKE ?2 OR fromRaw LIKE ?2 OR toRaw LIKE ?2 OR ccRaw LIKE ?2 OR snippet LIKE ?2)"
+    nonisolated static let matchClause = "(" + ["subject", "sender", "fromRaw", "toRaw", "ccRaw", "snippet"]
+        .map { $0 + " LIKE ?2 ESCAPE '" + likeEscape + "'" }.joined(separator: " OR ") + ")"
 
     nonisolated static func matchPattern(_ query: String) -> String {
-        "%" + query.replacingOccurrences(of: "%", with: "") + "%"
+        let escaped = [likeEscape, "%", "_"].reduce(query) { $0.replacingOccurrences(of: $1, with: likeEscape + $1) }
+        return "%" + escaped + "%"
     }
+
+    nonisolated private static let likeEscape = "\\"
 
     public func searchLocal(_ connector: Connector.ID, query: String) -> [MessageSummary] {
         (try? database.read { db in

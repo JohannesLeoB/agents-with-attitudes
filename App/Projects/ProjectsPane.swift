@@ -32,10 +32,14 @@ struct ProjectsPane: Pane {
 
     var toastKey: String? { ProjectsToast.key(projects: projects, tasks: links.tasks, time: links.time) }
 
-    var undoable: Bool { ProjectUndo.latest(projects: projects, tasks: links.tasks, time: links.time) != nil }
+    var undoable: Bool { !failing && ProjectUndo.latest(projects: projects, tasks: links.tasks, time: links.time) != nil }
+
+    private var failing: Bool {
+        links.time.bookFailed || links.time.removeFailed || links.tasks.changeFailed || projects.failure != nil
+    }
 
     func undo() -> Bool {
-        guard let latest = ProjectUndo.latest(projects: projects, tasks: links.tasks, time: links.time) else { return false }
+        guard !failing, let latest = ProjectUndo.latest(projects: projects, tasks: links.tasks, time: links.time) else { return false }
         Task {
             switch latest {
             case .time: await links.time.undo()
@@ -148,8 +152,9 @@ struct ProjectsToast: View {
     let time: ProjectTimeState
 
     var body: some View {
-        if time.bookFailed {
-            ToastView(message: appearance.text("projects.time.bookFailed"), failed: true, onDismiss: { time.dismiss() })
+        if time.bookFailed || time.removeFailed {
+            ToastView(message: appearance.text(time.removeFailed ? "projects.time.removeFailed" : "projects.time.bookFailed"), failed: true,
+                      onDismiss: { time.dismiss() })
         } else if tasks.changeFailed {
             ToastView(message: appearance.text("projects.tasks.changeFailed"), failed: true, onDismiss: { tasks.dismissChange() })
         } else if let failure = projects.failure {
@@ -183,6 +188,7 @@ struct ProjectsToast: View {
 
     static func key(projects: ProjectsState, tasks: ProjectTasksState, time: ProjectTimeState) -> String? {
         if time.bookFailed { return "time.failed" }
+        if time.removeFailed { return "time.removeFailed" }
         if tasks.changeFailed { return "task.failed" }
         if let failure = projects.failure { return failure.key }
         switch ProjectUndo.latest(projects: projects, tasks: tasks, time: time) {

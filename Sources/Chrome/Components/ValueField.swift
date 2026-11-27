@@ -8,14 +8,17 @@ public struct ValueField: View {
     let prompt: Text?
     let fit: TextFit
     let onEnd: (() -> Void)?
+    let onSubmit: (() -> Void)?
     @FocusState private var focused: Bool
 
-    public init(text: Binding<String>, labelKey: String, prompt: Text? = nil, fit: TextFit = .wrap, onEnd: (() -> Void)? = nil) {
+    public init(text: Binding<String>, labelKey: String, prompt: Text? = nil, fit: TextFit = .wrap, onEnd: (() -> Void)? = nil,
+                onSubmit: (() -> Void)? = nil) {
         self._text = text
         self.labelKey = labelKey
         self.prompt = prompt
         self.fit = fit
         self.onEnd = onEnd
+        self.onSubmit = onSubmit
     }
 
     public var body: some View {
@@ -60,7 +63,7 @@ public struct ValueField: View {
         TextField(text: $text, prompt: prompt?.foregroundStyle(appearance.color(\.inkTertiary)), axis: axis) { appearance.text(labelKey) }
             .textFieldStyle(.plain)
             .focused($focused)
-            .onSubmit { onEnd?() }
+            .onSubmit { (onSubmit ?? onEnd)?() }
             .onChange(of: focused) { _, now in if !now { onEnd?() } }
             .multilineTextAlignment(.trailing)
             .typeStyle(Tokens.TextStyle.body)

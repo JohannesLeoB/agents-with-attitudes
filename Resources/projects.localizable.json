@@ -984,6 +984,14 @@
   "projects.folder.adoptUnsaved": {
    "de": "Das Schema aus „{1}“ ließ sich nicht speichern; es bleibt, wie es war",
    "en": "The scheme from “{1}” could not be saved; it stays as it was"
+  },
+  "projects.time.removeFailed": {
+   "de": "Die Buchung ließ sich in Clockodo nicht zurücknehmen.",
+   "en": "The booking could not be taken back in Clockodo."
+  },
+  "projects.time.servicesFailed": {
+   "de": "Die Leistungen lassen sich nicht laden.",
+   "en": "The services cannot be loaded."
   }
  }
 }

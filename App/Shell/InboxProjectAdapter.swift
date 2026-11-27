@@ -19,13 +19,14 @@ final class InboxProjectAdapter: ProjectMessagesPort {
 
     func message(_ id: String) -> FoundMessage? { found[id] }
 
-    func mails(matching terms: [String]) async -> [ProjectMail] {
+    func mails(for terms: ProjectTerms) async -> [ProjectMail] {
         var hits: [FoundMessage] = []
-        for term in terms {
+        for term in terms.queries {
             for hit in await inbox.find(term, limit: Int.max) where !hits.contains(where: { $0.id == hit.id }) {
                 hits.append(hit)
             }
         }
+        hits = terms.pick(hits) { $0.summary.searchText }
         hits.sort { ($0.summary.receivedAt ?? .distantPast) > ($1.summary.receivedAt ?? .distantPast) }
         for hit in hits { found[hit.id] = hit }
         return hits.map { hit in
@@ -35,14 +36,15 @@ final class InboxProjectAdapter: ProjectMessagesPort {
         }
     }
 
-    func events(matching terms: [String]) async throws -> [ProjectEvent] {
+    func events(for terms: ProjectTerms) async throws -> [ProjectEvent] {
         guard let port = calendar() else { return [] }
         var entries: [CalendarEntry] = []
-        for term in terms {
+        for term in terms.queries {
             for entry in try await port.events(calendarID: nil, query: term, withinDays: nil) where !entries.contains(where: { $0.id == entry.id }) {
                 entries.append(entry)
             }
         }
+        entries = terms.pick(entries) { [$0.title, $0.location ?? ""].joined(separator: " ") }
         entries.sort { ($0.startsAt ?? .distantFuture) < ($1.startsAt ?? .distantFuture) }
         return entries.map { ProjectEvent(id: $0.id, title: $0.title, start: $0.startsAt, allDay: $0.isAllDay, place: $0.location, url: $0.link) }
     }

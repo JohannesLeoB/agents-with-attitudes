@@ -37,7 +37,7 @@ struct ProjectMessagesBlock: View {
     private var mails: some View {
         if !messages.hasMail {
             placeholder("projects.mail.notConnected.text", connect: connectMail)
-        } else if ProjectMessagesState.terms(of: project).isEmpty {
+        } else if ProjectTerms(of: project).queries.isEmpty {
             BlockNote(text: appearance.text("projects.mail.noTerms"))
         } else if let found = messages.mails[project.id] {
             if found.isEmpty { BlockNote(text: appearance.text("projects.mail.empty")) }
@@ -59,7 +59,7 @@ struct ProjectMessagesBlock: View {
             Notice(kind: .failure, title: appearance.text("projects.dates.failed")) {
                 TextButton(label: appearance.text("shell.action.retry"), kind: .neutral) { Task { await messages.loadEvents(project) } }
             }
-        } else if ProjectMessagesState.terms(of: project).isEmpty {
+        } else if ProjectTerms(of: project).queries.isEmpty {
             BlockNote(text: appearance.text("projects.mail.noTerms"))
         } else if let found = messages.events[project.id] {
             if found.isEmpty { BlockNote(text: appearance.text("projects.dates.empty")) }

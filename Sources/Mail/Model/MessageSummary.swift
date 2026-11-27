@@ -20,6 +20,10 @@ public struct MessageSummary: Identifiable, Equatable, Sendable {
     var attachments: [AttachmentInfo]
     public var messageIDHeader: String
 
+    public var searchText: String {
+        [subject, from, fromRaw, toRaw, ccRaw, snippet].joined(separator: " ")
+    }
+
     public init(id: String, threadID: String = "", subject: String, from: String, fromRaw: String = "", toRaw: String = "",
                 ccRaw: String = "", bccRaw: String = "", replyToRaw: String = "", snippet: String = "", previewed: Bool = false,
                 receivedAt: Date? = nil, flags: Set<Flag> = [], folderIDs: [String] = [], attachmentCount: Int = 0, attachments: [AttachmentInfo] = [],

@@ -33850,6 +33850,22 @@
         }
       }
     },
+    "projects.time.removeFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Buchung ließ sich in Clockodo nicht zurücknehmen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The booking could not be taken back in Clockodo."
+          }
+        }
+      }
+    },
     "projects.time.service" : {
       "localizations" : {
         "de" : {
@@ -33878,6 +33894,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose Service …"
+          }
+        }
+      }
+    },
+    "projects.time.servicesFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Leistungen lassen sich nicht laden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The services cannot be loaded."
           }
         }
       }

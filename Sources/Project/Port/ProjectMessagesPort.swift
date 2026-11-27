@@ -36,6 +36,6 @@ public struct ProjectEvent: Identifiable, Hashable, Sendable {
 public protocol ProjectMessagesPort: AnyObject {
     var hasMail: Bool { get }
     var hasCalendar: Bool { get }
-    func mails(matching terms: [String]) async -> [ProjectMail]
-    func events(matching terms: [String]) async throws -> [ProjectEvent]
+    func mails(for terms: ProjectTerms) async -> [ProjectMail]
+    func events(for terms: ProjectTerms) async throws -> [ProjectEvent]
 }

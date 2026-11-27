@@ -20,6 +20,8 @@ public final class ProjectTimeState {
     public private(set) var booking: Set<String> = []
     public private(set) var booked: TimeBooked?
     public private(set) var bookFailed = false
+    public private(set) var removeFailed = false
+    public private(set) var servicesFailed = false
     public var service: String?
     public var billable = true
     @ObservationIgnored private let projects: ProjectsState
@@ -75,7 +77,7 @@ public final class ProjectTimeState {
     }
 
     public func book(_ duration: Int, text: String, in project: Project) async -> Bool {
-        guard let port = port(), let link = link(of: project), let service, duration > 0 else { return false }
+        guard let port = port(), let link = link(of: project), let service, duration > 0, !booking.contains(project.id) else { return false }
         let end = clock()
         let entry = TimeBooking(project: link.id, service: service, start: end.addingTimeInterval(-TimeInterval(duration)), end: end,
                                 text: text.trimmingCharacters(in: .whitespacesAndNewlines), billable: billable)
@@ -102,22 +104,24 @@ public final class ProjectTimeState {
             seconds[done.project, default: done.seconds] -= done.seconds
         } catch {
             Log.failure("ProjectTimeNotRemoved", detail: String(describing: error))
-            bookFailed = true
+            removeFailed = true
         }
     }
 
     public func dismiss() {
         booked = nil
         bookFailed = false
+        removeFailed = false
     }
 
-    private func loadServices() async {
+    public func loadServices() async {
         guard let port = port(), services == nil else { return }
         do {
-            let found = try await port.services()
-            services = found
+            services = try await port.services()
+            servicesFailed = false
         } catch {
             Log.failure("ProjectTimeServicesUnloaded", detail: String(describing: error))
+            servicesFailed = true
         }
     }
 }
