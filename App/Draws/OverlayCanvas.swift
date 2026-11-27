@@ -326,11 +326,23 @@ struct OverlayCanvas: View {
         guard overlay.comparison == nil else { return }
         draws.overlay?.comparing = true
         let older = overlay.older, newer = overlay.newer, setup = draws.setup.compare
-        let result = await Task.detached(priority: .userInitiated) { try? PlanCompare.run(older: older, newer: newer, setup: setup) }.value
+        let result = await Task.detached(priority: .userInitiated) { () -> Result<PlanComparison, PlanCompareError> in
+            do {
+                return .success(try PlanCompare.run(older: older, newer: newer, setup: setup))
+            } catch let failure as PlanCompareError {
+                return .failure(failure)
+            } catch {
+                return .failure(.failed(String(describing: error)))
+            }
+        }.value
         guard draws.overlay?.older == older, draws.overlay?.newer == newer else { return }
-        if let result {
-            draws.overlay?.take(result)
-        } else {
+        switch result {
+        case .success(let comparison):
+            draws.overlay?.failure = nil
+            draws.overlay?.take(comparison)
+        case .failure(let failure):
+            Log.failure("PlanNotCompared", detail: String(describing: failure))
+            draws.overlay?.failure = failure
             draws.overlay?.comparing = false
         }
     }
@@ -469,6 +481,10 @@ struct OverlayPanel: View {
                                                                  Format.amount(overlay.degrees, digits: 1, locale: Format.locale(of: .main))))) {
                     TextButton(label: appearance.text("draws.overlay.align"), size: .compact) { draws.layOverlay { $0.settle() } }
                 }
+                }
+                if let failure = overlay.failure {
+                    Notice(kind: .failure, title: appearance.text("draws.overlay.failed"),
+                           text: Text(verbatim: appearance.format(failure.key, failure.subject)))
                 }
                 if let comparison = overlay.comparison {
                     if comparison.pairs.count > 1 { pairs(comparison, chosen: overlay.pair) }

@@ -18,6 +18,7 @@ public struct SheetOverlay: Equatable, Sendable {
     public var comparison: PlanComparison?
     public var comparing = false
     public var unreadable = false
+    public var failure: PlanCompareError?
     public var pair = 0
     public var finding: Int?
     public var filter: PlanChange?

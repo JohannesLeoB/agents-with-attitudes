@@ -19,9 +19,25 @@ public struct GrayImage: Sendable {
     }
 }
 
-public enum PlanCompareError: Error, Equatable {
+public enum PlanCompareError: Error, Equatable, Sendable {
     case unreadable(URL)
     case empty(URL)
+    case failed(String)
+
+    public var key: String {
+        switch self {
+        case .unreadable: "draws.overlay.failed.unreadable"
+        case .empty: "draws.overlay.failed.empty"
+        case .failed: "draws.overlay.failed.other"
+        }
+    }
+
+    public var subject: String {
+        switch self {
+        case .unreadable(let url), .empty(let url): url.lastPathComponent
+        case .failed(let detail): detail
+        }
+    }
 }
 
 public enum PlanCompare {

@@ -2114,6 +2114,30 @@
   "draws.defects.checking": {
    "de": "Prüft den Plan …",
    "en": "Checking the plan …"
+  },
+  "draws.overlay.failed": {
+   "de": "Abgleich nicht möglich",
+   "en": "Comparison not possible"
+  },
+  "draws.overlay.failed.unreadable": {
+   "de": "„{1}“ lässt sich nicht als PDF lesen.",
+   "en": "“{1}” cannot be read as a PDF."
+  },
+  "draws.overlay.failed.empty": {
+   "de": "„{1}“ hat keine Seiten.",
+   "en": "“{1}” has no pages."
+  },
+  "draws.overlay.failed.other": {
+   "de": "Der Abgleich ist gescheitert: {1}",
+   "en": "The comparison failed: {1}"
+  },
+  "draws.setup.problem": {
+   "de": "Das Zeichen-Setup ist nicht lesbar",
+   "en": "The drawing setup cannot be read"
+  },
+  "draws.setup.problem.text": {
+   "de": "Stelle: {1}. Bis zur Korrektur gilt ein leeres Setup.",
+   "en": "Place: {1}. Until it is fixed, an empty setup applies."
   }
  }
 }

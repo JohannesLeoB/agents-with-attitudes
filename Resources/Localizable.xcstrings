@@ -18209,6 +18209,70 @@
         }
       }
     },
+    "draws.overlay.failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgleich nicht möglich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparison not possible"
+          }
+        }
+      }
+    },
+    "draws.overlay.failed.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ hat keine Seiten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” has no pages."
+          }
+        }
+      }
+    },
+    "draws.overlay.failed.other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Abgleich ist gescheitert: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The comparison failed: {1}"
+          }
+        }
+      }
+    },
+    "draws.overlay.failed.unreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ lässt sich nicht als PDF lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” cannot be read as a PDF."
+          }
+        }
+      }
+    },
     "draws.overlay.filter" : {
       "localizations" : {
         "de" : {
@@ -19957,6 +20021,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segment {1}: {2} mm, {3}"
+          }
+        }
+      }
+    },
+    "draws.setup.problem" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Zeichen-Setup ist nicht lesbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The drawing setup cannot be read"
+          }
+        }
+      }
+    },
+    "draws.setup.problem.text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle: {1}. Bis zur Korrektur gilt ein leeres Setup."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place: {1}. Until it is fixed, an empty setup applies."
           }
         }
       }

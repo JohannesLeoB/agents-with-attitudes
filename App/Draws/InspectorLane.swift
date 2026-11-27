@@ -88,6 +88,10 @@ struct InspectorLane: View {
         var list = [InspectorBlock("tools", ToolBlock(draws: draws, surfaces: surfaces, part: .tools)),
                     InspectorBlock("view", ToolBlock(draws: draws, surfaces: surfaces, part: .view)),
                     InspectorBlock("layers", LayerBlock(draws: draws))]
+        if let problem = draws.setupProblem {
+            list.insert(InspectorBlock("setup", Notice(kind: .failure, title: appearance.text("draws.setup.problem"),
+                                                       text: Text(verbatim: appearance.format("draws.setup.problem.text", problem)))), at: 0)
+        }
         switch draws.editor {
         case .configurator:
             list += [InspectorBlock("price", PriceBlock(draws: draws)),

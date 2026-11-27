@@ -219,6 +219,7 @@ final class Assembly {
         let drawingSetup = DrawingSetupStore.load(setupFile)
         let draws = DrawsState(projects: projects, setup: drawingSetup, port: { [folders] in folders.port })
         draws.packs = DrawingSetupStore.packs(setupFile, layers: DrawsLibrary.layers(drawingSetup.words.pack))
+        draws.setupProblem = DrawingSetupStore.problem(setupFile)
         draws.linksProjects = { [settings] in settings.drawsProjects }
         draws.templatesFolder = { [settings] in settings.drawsTemplates.isEmpty ? nil : URL(fileURLWithPath: settings.drawsTemplates, isDirectory: true) }
         draws.recentProjectIDs = { [settings] in settings.drawsRecent }

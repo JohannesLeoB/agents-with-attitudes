@@ -10,6 +10,38 @@ public enum DrawingSetupStore {
         return setup
     }
 
+    public static func problem(_ url: URL?) -> String? {
+        guard let url else { return nil }
+        guard let data = try? Data(contentsOf: url) else { return url.lastPathComponent }
+        do {
+            _ = try JSONDecoder().decode(DrawingSetup.self, from: data)
+            return nil
+        } catch let DecodingError.dataCorrupted(context) {
+            return place(url, context)
+        } catch let DecodingError.keyNotFound(key, context) {
+            return place(url, context, key.stringValue)
+        } catch let DecodingError.typeMismatch(_, context) {
+            return place(url, context)
+        } catch let DecodingError.valueNotFound(_, context) {
+            return place(url, context)
+        } catch {
+            return url.lastPathComponent
+        }
+    }
+
+    private static func place(_ url: URL, _ context: DecodingError.Context, _ missing: String? = nil) -> String {
+        var path = ""
+        for key in context.codingPath {
+            if let index = key.intValue {
+                path += "[" + String(index) + "]"
+            } else {
+                path += (path.isEmpty ? "" : ".") + key.stringValue
+            }
+        }
+        if let missing { path += (path.isEmpty ? "" : ".") + missing }
+        return path.isEmpty ? url.lastPathComponent : url.lastPathComponent + " › " + path
+    }
+
     static let layersKey = "layers"
 
     public static func packs(_ url: URL?, layers installed: [Data] = []) -> DrawingPacks {

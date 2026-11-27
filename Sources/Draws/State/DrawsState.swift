@@ -25,6 +25,7 @@ public final class DrawsState {
     public var underlay = true
     public var comparing: Bool { editor == .compare && overlay == nil }
     public var overlay: SheetOverlay?
+    public var setupProblem: String?
     public private(set) var compareID: String?
     public var compareInks = CompareInks() {
         didSet { if compareInks != oldValue { keepCompareInks(compareInks) } }
