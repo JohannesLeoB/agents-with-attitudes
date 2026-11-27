@@ -73,6 +73,7 @@ public final class DrawsState {
         didSet { own = readKept(OwnLibrary.self, at: ownFile) ?? OwnLibrary() }
     }
     @ObservationIgnored var blockedFiles: Set<URL> = []
+    @ObservationIgnored var unknown: [URL: Any] = [:]
     @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -489,7 +490,8 @@ public final class DrawsState {
 
     private func keepDraft() {
         if draftName.isEmpty { draftName = freshWorkName() }
-        guard let draftFile, let data = try? JSONEncoder().encode(variants) else { return }
+        guard let draftFile, let encoded = try? JSONEncoder().encode(variants) else { return }
+        let data = keeping(encoded, for: draftFile)
         guard !blockedFiles.contains(draftFile.standardizedFileURL) else { return failure = .plan(Self.unkeptKey) }
         let previous = writing[""]
         writing[""] = Task { [weak self] in
