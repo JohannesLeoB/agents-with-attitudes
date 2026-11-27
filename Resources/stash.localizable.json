@@ -3002,6 +3002,10 @@
   "stash.item.unrestored": {
    "de": "Der Artikel ließ sich nicht zurückholen.",
    "en": "The item could not be brought back."
+  },
+  "stash.item.restoredElsewhere": {
+   "de": "Zurückgeholt als Nummer {1}, weil die {2} inzwischen vergeben ist.",
+   "en": "Brought back as number {1} because {2} is taken by now."
   }
  }
 }

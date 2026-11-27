@@ -96,8 +96,15 @@ public enum ItemStore {
 
     static func restore(_ rows: DatasetRows, files: [String], note: URL?, aside: AsideStore, context: ModelContext, app: StashState) {
         app.trace("item.restore")
+        guard let position = rows[DatasetTable.items.rawValue]?.first.flatMap({ Int($0["Pos"] ?? "") }) else {
+            return app.fail(StashError("stash.item.unrestored"), title: Phrase("stash.item.unrestored"))
+        }
+        guard let taken = context.fetchLogged(FetchDescriptor<Item>(predicate: #Predicate { $0.position == position }), "item.restore"),
+              let all = context.fetchLogged(FetchDescriptor<Item>(), "item.restore") else { return }
+        let free = taken.isEmpty ? position : (all.map(\.position).max() ?? position) + 1
+        let placed = free == position ? rows : DatasetFileEngine.rows(rows, moving: position, to: free)
         do {
-            try DatasetFileEngine.restore(rows, into: context)
+            try DatasetFileEngine.restore(placed, into: context)
         } catch {
             context.rollback()
             return app.fail(error, title: Phrase("stash.item.unrestored"))
@@ -107,7 +114,8 @@ public enum ItemStore {
             do { try aside.move(file, to: app.attachments.folder) } catch { app.fail(error, title: Phrase("stash.item.unrestored")) }
         }
         aside.drop(note)
-        if let position = rows[DatasetTable.items.rawValue]?.first.flatMap({ Int($0["Pos"] ?? "") }) { app.select(position) }
+        app.select(free)
+        if free != position { app.notify(Phrase("stash.item.restoredElsewhere", String(free), String(position))) }
     }
 
     public static func setStatus(_ item: Item, to status: ItemStatus, context: ModelContext, app: StashState) {

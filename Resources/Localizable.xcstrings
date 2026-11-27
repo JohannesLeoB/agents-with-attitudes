@@ -50501,6 +50501,22 @@
         }
       }
     },
+    "stash.item.restoredElsewhere" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurückgeholt als Nummer {1}, weil die {2} inzwischen vergeben ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brought back as number {1} because {2} is taken by now."
+          }
+        }
+      }
+    },
     "stash.item.status" : {
       "localizations" : {
         "de" : {

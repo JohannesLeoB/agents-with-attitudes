@@ -224,14 +224,26 @@ public enum DatasetFileEngine {
         return summary.itemsAdded + summary.itemsUpdated
     }
 
+    static let positionColumns: [DatasetTable: [String]] = [.items: ["Pos"], .relations: ["pos_a", "pos_b"], .stock: ["pos"], .attachments: ["pos"],
+                                                            .parts: ["parent", "child"], .basketLines: ["pos"], .projectLines: ["pos"]]
+
     public static func rows(touching position: Int, in tables: DatasetRows) -> DatasetRows {
         let pos = String(position)
-        let keys: [DatasetTable: [String]] = [.items: ["Pos"], .relations: ["pos_a", "pos_b"], .stock: ["pos"], .attachments: ["pos"],
-                                              .parts: ["parent", "child"], .basketLines: ["pos"], .projectLines: ["pos"]]
         var out: DatasetRows = [:]
-        for (table, columns) in keys {
+        for (table, columns) in positionColumns {
             let found = (tables[table.rawValue] ?? []).filter { row in columns.contains { row[$0] == pos } }
             if !found.isEmpty { out[table.rawValue] = found }
+        }
+        return out
+    }
+
+    public static func rows(_ rows: DatasetRows, moving position: Int, to free: Int) -> DatasetRows {
+        let old = String(position), new = String(free)
+        var out = rows
+        for (table, columns) in positionColumns {
+            out[table.rawValue] = rows[table.rawValue]?.map { row in
+                columns.reduce(into: row) { row, column in if row[column] == old { row[column] = new } }
+            }
         }
         return out
     }
