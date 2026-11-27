@@ -260,7 +260,7 @@ private struct Stub: MailSearchPort, CalendarPort, DrivePort, GoogleContactsPort
     }
     func body(messageID: String) async throws -> String { "body" }
     func calendars() async throws -> [CalendarRef] { [] }
-    func events(calendarID: String?, query: String?, withinDays: Int) async throws -> [CalendarEntry] { [] }
+    func events(calendarID: String?, query: String?, withinDays: Int?) async throws -> [CalendarEntry] { [] }
     func list(folderID: String) async throws -> [DriveEntry] { [] }
     func offers(folderID: String) async throws -> OfferListing { OfferListing() }
     func findFile(named name: String, in folderID: String) async throws -> DriveEntry? { nil }

@@ -68,6 +68,13 @@ extension Acceptance {
             guard let first = projects.projects.first else { throw Failure(description: "projectOpen") }
             desk.select("projects")
             projects.select(first.id)
+        case "scroll":
+            guard let root = stage?.window.contentView, let share = step.text.flatMap(Double.init) else { throw Failure(description: "scroll") }
+            let lanes = AcceptanceScroll.views(in: root).filter { $0.documentView.map { $0.frame.height > $0.visibleRect.height } ?? false }
+            guard let last = lanes.max(by: { $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX }),
+                  let document = last.documentView else { throw Failure(description: "scroll") }
+            let travel = document.frame.height - last.contentView.bounds.height
+            document.scroll(NSPoint(x: 0, y: travel * (document.isFlipped ? share : 1 - share)))
         case "compose":
             if let body = step.text { _ = session.inbox.compose(subject: step.area ?? "", body: body) } else { _ = session.inbox.compose() }
         case "planPreview":
@@ -184,5 +191,11 @@ private struct AcceptanceSheet<Content: View>: View {
 
     var body: some View {
         content.environment(\.appearance, Appearance(dark: scheme == .dark, still: true, tempo: Appearance.tempo(session.settings.gait)))
+    }
+}
+
+private enum AcceptanceScroll {
+    static func views(in view: NSView) -> [NSScrollView] {
+        ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap(views)
     }
 }

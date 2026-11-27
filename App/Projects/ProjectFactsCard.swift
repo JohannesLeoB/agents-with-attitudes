@@ -34,7 +34,7 @@ struct ProjectFactsCard: View {
                 pill(facts.kind, among: form.form.kinds) { value in Task { await projects.change(project.id) { $0.kind = value } } }
             }
             ForEach(form.form.sections) { section in
-                let fields = section.fields.filter { $0.on && $0.builtin != .folders && $0.builtin != .tasks }
+                let fields = section.fields.filter { $0.on && $0.builtin?.ownBlock != true }
                 if !fields.isEmpty {
                     if projects.editing { editBlock(section, fields) } else { block(section, fields) }
                 }
@@ -71,7 +71,7 @@ struct ProjectFactsCard: View {
         switch field.builtin {
         case .title, nil: true
         case .customer: project.lead
-        case .number, .supplementTo, .folders, .tasks: false
+        case .number, .supplementTo, .folders, .tasks, .time, .mail, .dates: false
         }
     }
 
@@ -95,7 +95,7 @@ struct ProjectFactsCard: View {
         case .title: project.facts.title
         case .customer: project.facts.customer
         case nil: project.facts.fields[field.id] ?? ""
-        case .number, .supplementTo, .folders, .tasks: ""
+        case .number, .supplementTo, .folders, .tasks, .time, .mail, .dates: ""
         }
     }
 
@@ -109,7 +109,7 @@ struct ProjectFactsCard: View {
                 case .title: facts.title = text
                 case .customer: facts.customer = text
                 case nil: facts.fields[id] = text.isEmpty ? nil : text
-                case .number, .supplementTo, .folders, .tasks: break
+                case .number, .supplementTo, .folders, .tasks, .time, .mail, .dates: break
                 }
             }
         }
@@ -174,7 +174,7 @@ struct ProjectFactsCard: View {
         case .customer: text = project.customer
         case .title: text = project.facts.title
         case .supplementTo: text = parent
-        case .folders, .tasks: text = ""
+        case .folders, .tasks, .time, .mail, .dates: text = ""
         case nil: text = project.facts.fields[field.id] ?? ""
         }
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)

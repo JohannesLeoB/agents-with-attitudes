@@ -8,4 +8,5 @@ struct CalendarEvent: Identifiable, Equatable, Sendable {
     var isAllDay: Bool
     var location: String?
     var calendarID: String
+    var link: URL? = nil
 }

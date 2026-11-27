@@ -820,6 +820,126 @@
   "projects.tasks.changeFailed": {
    "de": "Der Status ließ sich in ClickUp nicht ändern.",
    "en": "The status could not be changed in ClickUp."
+  },
+  "projects.time": {
+   "de": "Zeiten",
+   "en": "Times"
+  },
+  "projects.time.notConnected": {
+   "de": "Nicht verbunden",
+   "en": "Not connected"
+  },
+  "projects.time.notConnected.text": {
+   "de": "Die Zeiten dieses Projekts kommen aus Clockodo. Verbinde Clockodo in den Einstellungen.",
+   "en": "This project's times come from Clockodo. Connect Clockodo in Settings."
+  },
+  "projects.time.project": {
+   "de": "Projekt in Clockodo",
+   "en": "Project in Clockodo"
+  },
+  "projects.time.change": {
+   "de": "Projekt ändern …",
+   "en": "Change Project …"
+  },
+  "projects.time.choose": {
+   "de": "Projekt wählen …",
+   "en": "Choose Project …"
+  },
+  "projects.time.none": {
+   "de": "Kein Clockodo-Projekt zugeordnet",
+   "en": "No Clockodo project assigned"
+  },
+  "projects.time.none.text": {
+   "de": "Wähle einmal das Clockodo-Projekt dieses Projekts. Die Zuordnung steht danach in seiner Angaben-Datei.",
+   "en": "Choose this project's Clockodo project once. The assignment is then kept in its details file."
+  },
+  "projects.time.failed": {
+   "de": "Die Zeiten lassen sich nicht laden.",
+   "en": "The times cannot be loaded."
+  },
+  "projects.time.choicesFailed": {
+   "de": "Die Projekte lassen sich nicht laden.",
+   "en": "The projects cannot be loaded."
+  },
+  "projects.time.loading": {
+   "de": "Lädt aus Clockodo …",
+   "en": "Loading from Clockodo …"
+  },
+  "projects.time.hours": {
+   "de": "{1} Std.",
+   "en": "{1} h"
+  },
+  "projects.time.duration": {
+   "de": "Dauer",
+   "en": "Duration"
+  },
+  "projects.time.duration.sub": {
+   "de": "endet jetzt",
+   "en": "ends now"
+  },
+  "projects.time.duration.prompt": {
+   "de": "1:30",
+   "en": "1:30"
+  },
+  "projects.time.service": {
+   "de": "Leistung",
+   "en": "Service"
+  },
+  "projects.time.service.choose": {
+   "de": "Leistung wählen …",
+   "en": "Choose Service …"
+  },
+  "projects.time.note": {
+   "de": "Notiz",
+   "en": "Note"
+  },
+  "projects.time.billable": {
+   "de": "Abrechenbar",
+   "en": "Billable"
+  },
+  "projects.time.book": {
+   "de": "Buchen",
+   "en": "Book"
+  },
+  "projects.time.booked": {
+   "de": "{1} Std. gebucht",
+   "en": "{1} h booked"
+  },
+  "projects.time.bookFailed": {
+   "de": "Die Zeit ließ sich in Clockodo nicht buchen.",
+   "en": "The time could not be booked in Clockodo."
+  },
+  "projects.mail.notConnected.text": {
+   "de": "Die Mails dieses Projekts kommen aus deinen Postfächern. Lege ein Postfach in den Einstellungen an.",
+   "en": "This project's mails come from your mailboxes. Add a mailbox in Settings."
+  },
+  "projects.mail.noTerms": {
+   "de": "Ohne Nummer und Kunde gibt es nichts zu suchen.",
+   "en": "Without number and customer there is nothing to search for."
+  },
+  "projects.mail.empty": {
+   "de": "Keine Mails zu Nummer oder Kunde.",
+   "en": "No mails for number or customer."
+  },
+  "projects.mail.loading": {
+   "de": "Sucht in den Postfächern …",
+   "en": "Searching the mailboxes …"
+  },
+  "projects.dates.notConnected.text": {
+   "de": "Die Termine kommen aus dem Google-Kalender. Verbinde Google in den Einstellungen.",
+   "en": "The dates come from Google Calendar. Connect Google in Settings."
+  },
+  "projects.dates.failed": {
+   "de": "Die Termine lassen sich nicht laden.",
+   "en": "The dates cannot be loaded."
+  },
+  "projects.dates.empty": {
+   "de": "Keine kommenden Termine zu Nummer oder Kunde.",
+   "en": "No upcoming dates for number or customer."
+  },
+  "projects.dates.loading": {
+   "de": "Lädt aus dem Kalender …",
+   "en": "Loading from the calendar …"
   }
  }
 }

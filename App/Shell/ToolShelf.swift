@@ -172,7 +172,15 @@ struct ToolShelf {
     }
 
     func timeBooking() -> (any TimeBookingPort)? {
+        clockodoClient()
+    }
+
+    func clockodoClient() -> ClockodoClient? {
         connector("clockodo", .time).map { ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, connector: $0.id), http: http) }
+    }
+
+    func calendar() -> (any CalendarPort)? {
+        googlePort((any CalendarPort).self, .calendar)
     }
 
     private func sevdesk() -> [ToolGroup] {

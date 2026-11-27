@@ -18,4 +18,5 @@ public struct ProjectLink: Codable, Hashable, Sendable {
     }
 
     public static let tasks = "tasks"
+    public static let time = "time"
 }

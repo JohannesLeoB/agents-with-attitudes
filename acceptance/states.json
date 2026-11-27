@@ -110,6 +110,12 @@
    "about": "Das Musterprojekt rechts offen; fehlende Ordner stehen gebündelt als „N Ordner fehlen laut Schema“ mit „Alle anlegen“."
   },
   {
+   "title": "Projekte · Mail und Termine",
+   "do": "scroll",
+   "text": "0.3",
+   "about": "Die Karte des Musterprojekts ein Stück gerollt: Gebuchte Zeit, Mail und Termine, ohne Verbindung mit „Verbinden …“."
+  },
+  {
    "title": "Draws · Dateien",
    "do": "drawsEditor",
    "text": "files"

@@ -14,10 +14,9 @@ struct ProjectsPane: Pane {
     let reveal: () -> Void
     let openSettings: () -> Void
     let cartLine: CartLineResolver
-    let tasks: ProjectTasksState
-    let connect: () -> Void
+    let links: ProjectLinks
 
-    var toast: AnyView? { AnyView(ProjectsToast(projects: projects, tasks: tasks)) }
+    var toast: AnyView? { AnyView(ProjectsToast(projects: projects, tasks: links.tasks, time: links.time)) }
 
     var brief: AreaBrief? {
         AreaBrief(role: "assistant.role.projects", kits: AreaBrief.projectKits)
@@ -32,8 +31,12 @@ struct ProjectsPane: Pane {
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 
     func undo() -> Bool {
-        if tasks.changed != nil {
-            Task { await tasks.undo() }
+        if links.time.booked != nil {
+            Task { await links.time.undo() }
+            return true
+        }
+        if links.tasks.changed != nil {
+            Task { await links.tasks.undo() }
             return true
         }
         guard projects.archivedID != nil else { return false }
@@ -59,7 +62,7 @@ struct ProjectsPane: Pane {
                                                  openSettings: openSettings))
         case .center: AnyView(ProjectGridLane(projects: projects, folders: folders, desk: desk, reveal: reveal,
                                               openSettings: openSettings))
-        case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk, cartLine: cartLine, tasks: tasks, connect: connect))
+        case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk, cartLine: cartLine, links: links))
         }
     }
 }
@@ -139,9 +142,16 @@ struct ProjectsToast: View {
     @Environment(\.appearance) private var appearance
     let projects: ProjectsState
     let tasks: ProjectTasksState
+    let time: ProjectTimeState
 
     var body: some View {
-        if tasks.changeFailed {
+        if time.bookFailed {
+            ToastView(message: appearance.text("projects.time.bookFailed"), failed: true, onDismiss: { time.dismiss() })
+        } else if let booked = time.booked {
+            ToastView(message: Text(verbatim: appearance.format("projects.time.booked", ProjectTimeBlock.hours(booked.seconds))),
+                      undoLabel: appearance.text("shell.action.undo"), onUndo: { Task { await time.undo() } }, onDismiss: { time.dismiss() })
+                .id(booked.entry)
+        } else if tasks.changeFailed {
             ToastView(message: appearance.text("projects.tasks.changeFailed"), failed: true, onDismiss: { tasks.dismissChange() })
         } else if let change = tasks.changed {
             ToastView(message: Text(verbatim: appearance.format("projects.tasks.changed", change.after)), undoLabel: appearance.text("shell.action.undo"),

@@ -14,11 +14,11 @@ struct CalendarListingClient: CalendarPort {
         }
     }
 
-    func events(calendarID: String?, query: String?, withinDays: Int) async throws -> [CalendarEntry] {
+    func events(calendarID: String?, query: String?, withinDays: Int?) async throws -> [CalendarEntry] {
         do {
             return try await calendar.upcomingEvents(calendarID: calendarID, query: query, withinDays: withinDays)
                 .map { CalendarEntry(id: $0.id, title: $0.title, startsAt: $0.startsAt, isAllDay: $0.isAllDay,
-                                     location: $0.location) }
+                                     location: $0.location, link: $0.link) }
         } catch {
             throw GoogleFailureEngine.port(error)
         }

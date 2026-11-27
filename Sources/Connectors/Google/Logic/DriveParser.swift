@@ -66,6 +66,7 @@ enum CalendarParser {
         var id: String
         var summary: String?
         var location: String?
+        var htmlLink: String?
         var start: EventTime?
         var end: EventTime?
     }
@@ -95,7 +96,8 @@ enum CalendarParser {
                 endsAt: date(entry.end),
                 isAllDay: entry.start?.dateTime == nil,
                 location: entry.location,
-                calendarID: calendarID)
+                calendarID: calendarID,
+                link: entry.htmlLink.flatMap(URL.init(string:)))
         }
     }
 

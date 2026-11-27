@@ -62,16 +62,7 @@ struct ProjectTasksBlock: View {
             Task { await tasks.loadLists() }
             return [.head(id: "loading", label: appearance.text(tasks.listsFailed ? "projects.tasks.listsFailed" : "projects.tasks.loading"))]
         }
-        var entries: [MenuEntry] = []
-        for place in lists.map(\.place).reduce(into: [String](), { if !$0.contains($1) { $0.append($1) } }) {
-            entries.append(.head(id: "place." + place, label: Text(verbatim: place)))
-            entries += lists.filter { $0.place == place }.map { list in
-                .row(MenuItem(id: list.id, label: Text(verbatim: list.name), checked: tasks.link(of: project)?.id == list.id) {
-                    Task { await tasks.choose(list, for: project) }
-                })
-            }
-        }
-        return entries
+        return LinkChoiceMenu.entries(lists, checked: tasks.link(of: project)?.id) { list in Task { await tasks.choose(list, for: project) } }
     }
 }
 

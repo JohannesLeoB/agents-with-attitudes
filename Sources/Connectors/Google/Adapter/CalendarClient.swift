@@ -26,16 +26,18 @@ struct CalendarClient: CalendarFetchPort {
         return try CalendarParser.calendars(from: try await requests.send(url))
     }
 
-    func upcomingEvents(calendarID: String?, query: String?, withinDays: Int) async throws -> [CalendarEvent] {
+    func upcomingEvents(calendarID: String?, query: String?, withinDays: Int?) async throws -> [CalendarEvent] {
         let id = calendarID ?? Self.primary
         let now = clock()
         var items = [
             URLQueryItem(name: "singleEvents", value: "true"),
             URLQueryItem(name: "orderBy", value: "startTime"),
             URLQueryItem(name: "timeMin", value: Format.isoString(now)),
-            URLQueryItem(name: "timeMax", value: Format.isoString(now.addingTimeInterval(TimeInterval(withinDays) * Self.secondsPerDay))),
             URLQueryItem(name: "maxResults", value: Self.upcomingLimit),
         ]
+        if let withinDays {
+            items.append(URLQueryItem(name: "timeMax", value: Format.isoString(now.addingTimeInterval(TimeInterval(withinDays) * Self.secondsPerDay))))
+        }
         if let query, !query.isEmpty { items.append(URLQueryItem(name: "q", value: query)) }
         let encoded = id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? id
         let url = try RequestClient.url(Self.root + "/calendars/\(encoded)/events", query: items)

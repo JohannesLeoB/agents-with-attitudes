@@ -7,8 +7,8 @@ struct ClickUpTaskAdapter: ProjectTaskPort {
 
     var service: String { "clickup" }
 
-    func lists() async throws -> [TaskListChoice] {
-        try await client.lists().map { TaskListChoice(id: $0.id, name: $0.name, place: $0.place) }
+    func lists() async throws -> [LinkChoice] {
+        try await client.lists().map { LinkChoice(id: $0.id, name: $0.name, place: $0.place) }
     }
 
     func tasks(in list: String) async throws -> [ProjectTask] {

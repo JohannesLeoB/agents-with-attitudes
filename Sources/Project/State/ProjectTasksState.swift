@@ -14,7 +14,7 @@ public struct TaskStatusChange: Sendable, Equatable {
 public final class ProjectTasksState {
     public private(set) var tasks: [String: [ProjectTask]] = [:]
     public private(set) var statuses: [String: [String]] = [:]
-    public private(set) var lists: [TaskListChoice]?
+    public private(set) var lists: [LinkChoice]?
     public private(set) var loading: Set<String> = []
     public private(set) var failed: Set<String> = []
     public private(set) var listsFailed = false
@@ -60,7 +60,7 @@ public final class ProjectTasksState {
         }
     }
 
-    public func choose(_ list: TaskListChoice, for project: Project) async {
+    public func choose(_ list: LinkChoice, for project: Project) async {
         guard let port = port() else { return }
         let link = ProjectLink(service: port.service, kind: ProjectLink.tasks, id: list.id, name: list.name, origin: "chosen",
                                chosen: Format.isoString(Date()))

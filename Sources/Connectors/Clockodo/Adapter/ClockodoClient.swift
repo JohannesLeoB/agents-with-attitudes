@@ -53,6 +53,18 @@ public struct ClockodoClient: TimeEntryPort {
         return try EntryParser.createdID(from: try await send("POST", path: "entries", body: body))
     }
 
+    public func seconds(inProject projectID: Int) async throws -> Int {
+        let items: [EntryParser] = try await all(path: "entries", key: "entries") { page in
+            Self.entryQuery(since: Date(timeIntervalSince1970: 0), until: clock(), userID: nil, page: page)
+                + [URLQueryItem(name: "filter[projects_id]", value: String(projectID))]
+        }
+        return EntryParser.entries(items).reduce(0) { $0 + $1.seconds }
+    }
+
+    public func removeEntry(_ id: String) async throws {
+        _ = try await send("DELETE", path: "entries/" + id)
+    }
+
     public func report(period: TimePeriod) async -> TimeReport {
         var failure: String?
         var customers: [TimeCustomer] = []

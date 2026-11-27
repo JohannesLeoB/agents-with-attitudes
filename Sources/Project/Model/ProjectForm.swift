@@ -67,6 +67,16 @@ public enum ProjectBuiltinField: String, CaseIterable, Sendable {
     case supplementTo
     case folders
     case tasks
+    case time
+    case mail
+    case dates
+
+    public var ownBlock: Bool {
+        switch self {
+        case .folders, .tasks, .time, .mail, .dates: true
+        case .number, .customer, .title, .supplementTo: false
+        }
+    }
 }
 
 public enum ProjectStart: String, CaseIterable, Codable, Sendable, Identifiable {

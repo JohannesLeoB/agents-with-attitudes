@@ -57,6 +57,9 @@ final class Assembly {
     let projects: ProjectsState
     let form: ProjectFormState
     let projectTasks: ProjectTasksState
+    let projectTime: ProjectTimeState
+    let projectInbox: InboxProjectAdapter
+    let projectMessages: ProjectMessagesState
     let draws: DrawsState
     let checkout: CheckoutState
     let laneSections: LaneSections
@@ -208,6 +211,10 @@ final class Assembly {
                 ClickUpTaskAdapter(client: ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http))
             }
         }
+        projectTime = ProjectTimeState(projects: projects) { [shelf] in shelf.clockodoClient().map(ClockodoTimeAdapter.init) }
+        let projectInbox = InboxProjectAdapter(inbox: seed.inbox, calendar: { [shelf] in shelf.calendar() })
+        self.projectInbox = projectInbox
+        projectMessages = ProjectMessagesState(port: projectInbox)
         let setupFile = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
         let drawingSetup = DrawingSetupStore.load(setupFile)
         let draws = DrawsState(projects: projects, setup: drawingSetup, port: { [folders] in folders.port })

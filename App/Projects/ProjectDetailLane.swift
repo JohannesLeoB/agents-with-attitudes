@@ -13,8 +13,7 @@ struct ProjectDetailLane: View {
     let form: ProjectFormState
     let desk: DeskState
     let cartLine: CartLineResolver
-    let tasks: ProjectTasksState
-    let connect: () -> Void
+    let links: ProjectLinks
     @State private var preview: URL?
 
     var body: some View {
@@ -25,7 +24,7 @@ struct ProjectDetailLane: View {
                     ContentPlaceholder(kind: .empty, text: appearance.text("projects.detail.none"))
                 } else {
                     CardStack(order: projects.open, overviewOpen: projects.overview) { card, depth in
-                        ProjectStackCard(projects: projects, form: form, cartLine: cartLine, tasks: tasks, connect: connect, card: card, depth: depth,
+                        ProjectStackCard(projects: projects, form: form, cartLine: cartLine, links: links, card: card, depth: depth,
                                          preview: $preview)
                     } overview: {
                         overview
@@ -67,8 +66,7 @@ struct ProjectStackCard: View {
     let projects: ProjectsState
     let form: ProjectFormState
     let cartLine: CartLineResolver
-    let tasks: ProjectTasksState
-    let connect: () -> Void
+    let links: ProjectLinks
     let card: ProjectCard
     let depth: Int
     @Binding var preview: URL?
@@ -133,7 +131,13 @@ struct ProjectStackCard: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         ProjectFactsCard(projects: projects, form: form, project: project, cartLine: cartLine)
-                        if showsTasks { ProjectTasksBlock(tasks: tasks, project: project, connect: connect) }
+                        if shows(.tasks) { ProjectTasksBlock(tasks: links.tasks, project: project, connect: { links.connect(.tasks) }) }
+                        if shows(.time) { ProjectTimeBlock(time: links.time, project: project, connect: { links.connect(.time) }) }
+                        if shows(.mail) || shows(.dates) {
+                            ProjectMessagesBlock(messages: links.messages, project: project, showsMail: shows(.mail), showsDates: shows(.dates),
+                                                 openMail: links.openMail, connectMail: { links.connect(.mail) },
+                                                 connectCalendar: { links.connect(.calendar) })
+                        }
                         contributions
                     }
                     .padding(.bottom, Raster.listInset)
@@ -144,12 +148,8 @@ struct ProjectStackCard: View {
         }
     }
 
-    private var showsTasks: Bool {
-        form.form.sections.contains { section in section.fields.contains { $0.on && $0.builtin == .tasks } }
-    }
-
-    private var showsTree: Bool {
-        form.form.sections.contains { section in section.fields.contains { $0.on && $0.builtin == .folders } }
+    private func shows(_ field: ProjectBuiltinField) -> Bool {
+        form.form.sections.contains { section in section.fields.contains { $0.on && $0.builtin == field } }
     }
 
     @ViewBuilder
@@ -168,7 +168,7 @@ struct ProjectStackCard: View {
         ForEach(projects.contributions) { contribution in
             switch contribution {
             case .folder(let folder):
-                FolderContributionCard(projects: projects, contribution: folder, showsTree: showsTree, preview: $preview)
+                FolderContributionCard(projects: projects, contribution: folder, showsTree: shows(.folders), preview: $preview)
             }
         }
     }
