@@ -10,26 +10,27 @@ public enum DrawingSetupStore {
         return setup
     }
 
-    public static func problem(_ url: URL?) -> String? {
+    public static func problem(_ url: URL?) -> SetupProblem? {
         guard let url else { return nil }
-        guard let data = try? Data(contentsOf: url) else { return url.lastPathComponent }
+        let file = url.lastPathComponent
+        guard let data = try? Data(contentsOf: url) else { return SetupProblem(file: file) }
         do {
             _ = try JSONDecoder().decode(DrawingSetup.self, from: data)
             return nil
         } catch let DecodingError.dataCorrupted(context) {
-            return place(url, context)
+            return place(file, context, in: data)
         } catch let DecodingError.keyNotFound(key, context) {
-            return place(url, context, key.stringValue)
+            return place(file, context, key.stringValue, in: data)
         } catch let DecodingError.typeMismatch(_, context) {
-            return place(url, context)
+            return place(file, context, in: data)
         } catch let DecodingError.valueNotFound(_, context) {
-            return place(url, context)
+            return place(file, context, in: data)
         } catch {
-            return url.lastPathComponent
+            return SetupProblem(file: file)
         }
     }
 
-    private static func place(_ url: URL, _ context: DecodingError.Context, _ missing: String? = nil) -> String {
+    private static func place(_ file: String, _ context: DecodingError.Context, _ missing: String? = nil, in data: Data) -> SetupProblem {
         var path = ""
         for key in context.codingPath {
             if let index = key.intValue {
@@ -39,8 +40,20 @@ public enum DrawingSetupStore {
             }
         }
         if let missing { path += (path.isEmpty ? "" : ".") + missing }
-        return path.isEmpty ? url.lastPathComponent : url.lastPathComponent + " › " + path
+        let offset = (context.underlyingError as NSError?)?.userInfo[jsonIndexKey] as? Int
+        let spot = offset.map { spot(of: $0, in: data) }
+        return SetupProblem(file: file, path: path, line: spot?.line, column: spot?.column)
     }
+
+    static func spot(of offset: Int, in data: Data) -> (line: Int, column: Int) {
+        let head = data.prefix(max(0, offset))
+        let lines = head.split(separator: newline, omittingEmptySubsequences: false)
+        let column = String(decoding: lines.last ?? Data().prefix(0), as: UTF8.self).count + 1
+        return (lines.count, column)
+    }
+
+    private static let jsonIndexKey = "NSJSONSerializationErrorIndex"
+    private static let newline = UInt8(ascii: "\n")
 
     static let layersKey = "layers"
 
@@ -75,8 +88,12 @@ public enum DrawingSetupStore {
         } else {
             packs.defects.append("drawing.kitchen")
         }
-        if let data = section("layouts"), let layouts = try? JSONDecoder().decode([DrawingLayout].self, from: data) {
-            packs.layouts = layouts
+        if let data = section("layouts") {
+            if let layouts = try? JSONDecoder().decode([DrawingLayout].self, from: data) {
+                packs.layouts = layouts
+            } else {
+                packs.defects.append("drawing.layouts")
+            }
         }
         packs.perspective = drawing["perspective"] as? Double ?? 0
         let chain = drawing["chain"] as? [String: Any]

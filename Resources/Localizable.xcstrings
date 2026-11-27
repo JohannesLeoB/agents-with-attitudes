@@ -20361,6 +20361,22 @@
         }
       }
     },
+    "draws.setup.problem.spot" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", Zeile {1}, Spalte {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", line {1}, column {2}"
+          }
+        }
+      }
+    },
     "draws.setup.problem.text" : {
       "localizations" : {
         "de" : {

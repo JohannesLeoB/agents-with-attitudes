@@ -2218,6 +2218,10 @@
   "draws.defects.cycle": {
    "de": "{1}: {2} verdecken sich gegenseitig.",
    "en": "{1}: {2} hide each other."
+  },
+  "draws.setup.problem.spot": {
+   "de": ", Zeile {1}, Spalte {2}",
+   "en": ", line {1}, column {2}"
   }
  }
 }

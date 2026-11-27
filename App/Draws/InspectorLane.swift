@@ -90,7 +90,7 @@ struct InspectorLane: View {
                     InspectorBlock("layers", LayerBlock(draws: draws))]
         if let problem = draws.setupProblem {
             list.insert(InspectorBlock("setup", Notice(kind: .failure, title: appearance.text("draws.setup.problem"),
-                                                       text: Text(verbatim: appearance.format("draws.setup.problem.text", problem)))), at: 0)
+                                                       text: Text(verbatim: appearance.format("draws.setup.problem.text", place(problem))))), at: 0)
         }
         switch draws.editor {
         case .configurator:
@@ -158,6 +158,13 @@ struct InspectorLane: View {
                 return entries
             })
         }
+    }
+    private func place(_ problem: SetupProblem) -> String {
+        var place = problem.path.isEmpty ? problem.file : problem.file + " › " + problem.path
+        if let line = problem.line, let column = problem.column {
+            place += appearance.format("draws.setup.problem.spot", String(line), String(column))
+        }
+        return place
     }
 }
 
