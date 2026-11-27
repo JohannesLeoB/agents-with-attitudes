@@ -1,5 +1,51 @@
 [
  {
+  "build": 1107,
+  "date": "2026-11-27",
+  "items": [
+   {
+    "title": "Checkout aus dem Stash",
+    "text": "Auswahl oder Korb gehen per Checkout an ein Ziel. Die Ziele stehen auch links in der Spalte; Zeilen oder Kacheln lassen sich darauf ziehen.",
+    "where": "Stash"
+   },
+   {
+    "title": "Geräteliste fürs Projekt",
+    "text": "„Geräteliste · Projekt“ legt PDF und CSV ohne Preise in den Gewerke-Ordner des gewählten Projekts, mit Firmenname, Datum und den Mengen aus dem Korb. Ohne Projekt fragt sie, wohin.",
+    "where": "Stash › Checkout"
+   },
+   {
+    "title": "Sammelmappe fürs Moodboard",
+    "text": "Bilder aus dem Stash landen beschriftet in der Sammelmappe des Moodboards. Die Bilder bleiben an ihrem Ort, es wird nichts kopiert.",
+    "where": "Draws › Moodboard"
+   },
+   {
+    "title": "Unpassendes wird abgewiesen",
+    "text": "Nimmt ein Ziel nicht alles, steht im Menü „nimmt 3 von 4“, und die Meldung sagt, was warum nicht übernommen wurde. Rückgängig holt das Übernommene zurück.",
+    "where": "Stash › Checkout"
+   },
+   {
+    "title": "Korb als Liste oder Kacheln",
+    "text": "Der Korb zeigt seine Stücke als Liste oder als Bilderkacheln. Der Kopf ist aufgeräumt wie in Mail; Checkout sitzt unten in der rechten Spalte.",
+    "where": "Stash › Korb"
+   },
+   {
+    "title": "Material und Farbe",
+    "text": "Jede Quelle kann Spalten für Material und Farbe zuordnen; sie reisen beim Checkout mit in die Beschriftung.",
+    "where": "Stash › Quelle zuordnen"
+   },
+   {
+    "title": "Lange Namen in Erwähnungen",
+    "text": "Ein langer Name in einer Erwähnung wird gekürzt, statt die Zeile aus ihrer Spalte zu schieben.",
+    "where": "Erwähnungen"
+   },
+   {
+    "title": "Draws aufgeräumt",
+    "text": "Spaltenzahl frei wählbar. Eckwinkel, Preisrundung und Beschriftungen aus Dateinamen sind entfernt.",
+    "where": "Draws"
+   }
+  ]
+ },
+ {
   "build": 1106,
   "date": "2026-11-25",
   "items": [
