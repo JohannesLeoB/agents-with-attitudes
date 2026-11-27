@@ -1,5 +1,51 @@
 [
  {
+  "build": 1108,
+  "date": "2026-11-27",
+  "items": [
+   {
+    "title": "Aufgaben aus ClickUp im Projekt",
+    "text": "Im Projekt steht der Block „Aufgaben“. „Liste wählen …“ ordnet einmal eine ClickUp-Liste zu. Der Status jeder Aufgabe lässt sich per Klick ändern, Rückgängig und ⌘Z nehmen es zurück. „In ClickUp öffnen“ steht an jeder Zeile. Ohne Verbindung steht dort „Nicht verbunden · Verbinden …“.",
+    "where": "Projekte › Projekt"
+   },
+   {
+    "title": "Aufgaben als Board, Meilensteine",
+    "text": "Ein Schalter „Liste | Board nach Status“ zeigt die Aufgaben in Spalten; Ziehen setzt den Status. Meilensteine stehen mit Datum über den Aufgaben.",
+    "where": "Projekte › Projekt"
+   },
+   {
+    "title": "Gebuchte Zeit aus Clockodo",
+    "text": "„Projekt wählen …“ ordnet einmal ein Clockodo-Projekt zu. Darunter stehen die gebuchte Summe und „Buchen“ mit Dauer, Leistung, Notiz und Abrechenbar. Rückgängig löscht die Buchung wieder.",
+    "where": "Projekte › Projekt"
+   },
+   {
+    "title": "Mail und Termine im Projekt",
+    "text": "Mails mit Projektnummer oder Kunde aus allen Postfächern; ein Klick öffnet sie in Mail. Kommende Termine aus dem Google-Kalender; ein Klick öffnet den Termin.",
+    "where": "Projekte › Projekt"
+   },
+   {
+    "title": "Board nach Phase",
+    "text": "Der Ansichtsknopf in der Mitte bietet „Zeilen“, „Kacheln“ und „Board nach Phase“. Ein Projekt in eine andere Spalte ziehen setzt die Phase; die Meldung bietet Rückgängig.",
+    "where": "Projekte"
+   },
+   {
+    "title": "Projekte ruhiger",
+    "text": "Rechtsklick auf Projekt, Kachel, Ordner und Datei. Fehlende Ordner stehen gebündelt als „N Ordner fehlen laut Schema“ mit „Alle anlegen“. Was als unvollständig gilt, steht in Einstellungen › Projekte › Vollständig. Liegen die Angaben noch in der iCloud, steht dort „Erneut versuchen“, statt dass die Liste flackert.",
+    "where": "Projekte"
+   },
+   {
+    "title": "Material und Farbe bleiben",
+    "text": "Material und Farbe überstehen das Schreiben in den Ordner und das Neulesen. Der Assistent nennt sie in der Artikelauskunft und schlägt bei einem Artikel in Gebrauch gleich „Archivieren“ statt „Löschen“ vor.",
+    "where": "Stash"
+   },
+   {
+    "title": "Vor dem Checkout",
+    "text": "Rechts im Plan steht oben eine Liste der Mängel: Überlappungen, was nicht aufs Blatt passt und offene Pack-Werte. Ein Klick wählt die betroffene Zeile. Selbst eingegebene Breiten heißen jetzt „eingegeben“, nicht „gemessen“. Die Ebene „Unterschiede“ ist weg.",
+    "where": "Draws › Plan"
+   }
+  ]
+ },
+ {
   "build": 1107,
   "date": "2026-11-27",
   "items": [
