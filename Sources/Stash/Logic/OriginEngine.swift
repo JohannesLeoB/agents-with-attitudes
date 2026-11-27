@@ -76,7 +76,6 @@ public enum OriginEngine {
     public static func probe(_ row: [String: String], mapping: SourceMapping, position: Int) -> Item {
         let item = Item(position: position)
         item.status = .active
-        item.clearDefaults()
         SourceImportStore.fill(item, row: row, mapping: mapping)
         if let column = mapping.column(for: .image), let value = row[column], !value.isEmpty {
             let names = SourceImportStore.fileNames(value)

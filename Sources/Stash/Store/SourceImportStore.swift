@@ -29,7 +29,6 @@ public enum SourceImportStore {
             if let wanted, assigned[wanted] == nil { assigned[wanted] = number }
             let item = Item(position: number)
             item.status = .active
-            item.clearDefaults()
             var fields = fill(item, row: row, mapping: mapping, columns: table.columns)
             extras.formUnion(fields.keys)
             let wantedPictures = pictures(for: item, row: row, mapping: mapping, images: images, numbered: numbered)

@@ -54,37 +54,24 @@ public final class Item {
         mainCategory = ""
         subcategory = ""
         name = ""
-        quantity = 1
-        quantityConfirmed = "Ja"
+        quantity = 0
+        quantityConfirmed = ""
         dimensionsNote = ""
         electricalParameters = ""
-        manufacturer = "Generic"
+        manufacturer = ""
         modelType = ""
         manufacturerNumber = ""
         ean = ""
-        unit = ItemUnit.piece.rawValue
+        unit = ""
         tags = ""
         productLink = ""
         datasheetLink = ""
-        condition = ItemCondition.new.rawValue
-        confidence = ItemConfidence.high.rawValue
-        photoSource = ""
-        sfSymbol = "shippingbox"
-        referenceLink = ""
-        imageFile = ""
-    }
-}
-
-extension Item {
-    public func clearDefaults() {
-        mainCategory = ""
-        quantity = 0
-        quantityConfirmed = ""
-        manufacturer = ""
-        unit = ""
         condition = ""
         confidence = ""
+        photoSource = ""
         sfSymbol = ""
+        referenceLink = ""
+        imageFile = ""
     }
 }
 
