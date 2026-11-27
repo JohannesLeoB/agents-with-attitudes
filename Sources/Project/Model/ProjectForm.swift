@@ -66,6 +66,7 @@ public enum ProjectBuiltinField: String, CaseIterable, Sendable {
     case title
     case supplementTo
     case folders
+    case tasks
 }
 
 public enum ProjectStart: String, CaseIterable, Codable, Sendable, Identifiable {

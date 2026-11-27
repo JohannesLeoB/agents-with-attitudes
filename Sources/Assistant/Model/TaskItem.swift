@@ -24,7 +24,7 @@ public struct ProjectTaskList: Sendable, Equatable {
     let title: String
     let listID: String
 
-    init(projectNumber: String, title: String, listID: String) {
+    public init(projectNumber: String, title: String, listID: String) {
         self.projectNumber = projectNumber
         self.title = title
         self.listID = listID

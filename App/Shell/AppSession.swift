@@ -68,7 +68,8 @@ final class AppSession {
         panes["projects"] = ProjectsPane(projects: assembly.projects, folders: assembly.folders, form: assembly.form, desk: desk,
                                          reveal: { [desk] in desk.reveal(.trailing) },
                                          openSettings: { [weak self] in self?.openSettingsCard(.section(.projectFolder)) },
-                                         cartLine: { [weak self] item, appearance in self?.cartLine(item, appearance: appearance) })
+                                         cartLine: { [weak self] item, appearance in self?.cartLine(item, appearance: appearance) },
+                                         tasks: assembly.projectTasks, connect: { [weak self] in self?.openSettingsCard(.service("clickup")) })
         panes["draws"] = DrawsPane(draws: assembly.draws, sections: assembly.laneSections, folders: assembly.folders, desk: desk,
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? .noAccount },
                                    canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag(),

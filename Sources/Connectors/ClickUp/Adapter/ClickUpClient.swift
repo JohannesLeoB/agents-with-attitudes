@@ -31,6 +31,26 @@ public struct ClickUpClient: ReadPort, WritePort {
         return all
     }
 
+    public func lists() async throws -> [ClickUpList] {
+        var found: [ClickUpList] = []
+        for team in try ClickUpResponseParser.teams(from: try await send("GET", ["team"])) {
+            let archived = [URLQueryItem(name: "archived", value: "false")]
+            for space in try ClickUpResponseParser.spaces(from: try await send("GET", ["team", team.id, "space"], query: archived)) {
+                let place = Format.join([team.name, space.name])
+                for folder in try ClickUpResponseParser.folders(from: try await send("GET", ["space", space.id, "folder"], query: archived)) {
+                    found += folder.lists.map { ClickUpList(id: $0.id, name: $0.name, place: Format.join([place, folder.name])) }
+                }
+                found += try ClickUpResponseParser.lists(from: try await send("GET", ["space", space.id, "list"], query: archived))
+                    .map { ClickUpList(id: $0.id, name: $0.name, place: place) }
+            }
+        }
+        return found
+    }
+
+    public func statuses(listID: String) async throws -> [String] {
+        try ClickUpResponseParser.statuses(from: try await send("GET", ["list", listID]))
+    }
+
     public func listMembers(listID: String) async throws -> [Member] {
         try ClickUpResponseParser.members(from: try await send("GET", ["list", listID, "member"]))
     }

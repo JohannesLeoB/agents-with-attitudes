@@ -2,11 +2,11 @@ import Foundation
 
 public struct ProposeClickUpChangeTool: ToolPort {
     private let board: any TaskBoardPort
-    private let lists: [ProjectTaskList]
+    private let projects: any ProjectListPort
 
-    public init(board: any TaskBoardPort, lists: [ProjectTaskList]) {
+    public init(board: any TaskBoardPort, projects: any ProjectListPort) {
         self.board = board
-        self.lists = lists
+        self.projects = projects
     }
 
     public static let toolName = "propose_clickup_change"
@@ -33,6 +33,7 @@ public struct ProposeClickUpChangeTool: ToolPort {
         guard taskName.isEmpty == false else { return .failure("assistant.change.noTaskName") }
 
         let project = input.text("project")
+        let lists = await projects.taskLists()
         var listID = lists.first(where: { $0.projectNumber == scope.projectID })?.listID ?? ""
         var projectNumber = scope.projectID ?? ""
         if project.isEmpty == false {

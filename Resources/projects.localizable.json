@@ -756,6 +756,70 @@
   "projects.missing.hide": {
    "de": "Ordner verbergen",
    "en": "Hide folders"
+  },
+  "projects.tasks": {
+   "de": "Aufgaben",
+   "en": "Tasks"
+  },
+  "projects.tasks.notConnected": {
+   "de": "Nicht verbunden",
+   "en": "Not connected"
+  },
+  "projects.tasks.notConnected.text": {
+   "de": "Die Aufgaben dieses Projekts kommen aus ClickUp. Verbinde ClickUp in den Einstellungen.",
+   "en": "This project's tasks come from ClickUp. Connect ClickUp in Settings."
+  },
+  "projects.tasks.connect": {
+   "de": "Verbinden …",
+   "en": "Connect …"
+  },
+  "projects.tasks.list": {
+   "de": "Liste in ClickUp",
+   "en": "List in ClickUp"
+  },
+  "projects.tasks.change": {
+   "de": "Liste ändern …",
+   "en": "Change List …"
+  },
+  "projects.tasks.choose": {
+   "de": "Liste wählen …",
+   "en": "Choose List …"
+  },
+  "projects.tasks.none": {
+   "de": "Keine Liste zugeordnet",
+   "en": "No list assigned"
+  },
+  "projects.tasks.none.text": {
+   "de": "Wähle einmal die ClickUp-Liste dieses Projekts. Die Zuordnung steht danach in seiner Angaben-Datei.",
+   "en": "Choose this project's ClickUp list once. The assignment is then kept in its details file."
+  },
+  "projects.tasks.failed": {
+   "de": "Die Aufgaben lassen sich nicht laden.",
+   "en": "The tasks cannot be loaded."
+  },
+  "projects.tasks.listsFailed": {
+   "de": "Die Listen lassen sich nicht laden.",
+   "en": "The lists cannot be loaded."
+  },
+  "projects.tasks.loading": {
+   "de": "Lädt aus ClickUp …",
+   "en": "Loading from ClickUp …"
+  },
+  "projects.tasks.empty": {
+   "de": "Keine offenen Aufgaben in dieser Liste.",
+   "en": "No open tasks in this list."
+  },
+  "projects.tasks.open": {
+   "de": "In ClickUp öffnen",
+   "en": "Open in ClickUp"
+  },
+  "projects.tasks.changed": {
+   "de": "Status auf „{1}“ gesetzt",
+   "en": "Status set to “{1}”"
+  },
+  "projects.tasks.changeFailed": {
+   "de": "Der Status ließ sich in ClickUp nicht ändern.",
+   "en": "The status could not be changed in ClickUp."
   }
  }
 }

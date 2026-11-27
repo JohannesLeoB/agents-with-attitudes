@@ -13,10 +13,11 @@ public struct ProjectFacts: Codable, Hashable, Sendable {
     public var fields: [String: String]
     public var note: String
     public var cart: [CartItem]
+    public var links: [ProjectLink]
 
     public init(title: String = "", customer: String = "", code: String = "", phase: String = "", kind: String = "",
                 favorite: Bool = false, lead: Bool = false, archived: Bool = false, supplementTo: String = "",
-                fields: [String: String] = [:], note: String = "", cart: [CartItem] = []) {
+                fields: [String: String] = [:], note: String = "", cart: [CartItem] = [], links: [ProjectLink] = []) {
         self.title = title
         self.customer = customer
         self.code = code
@@ -29,6 +30,7 @@ public struct ProjectFacts: Codable, Hashable, Sendable {
         self.fields = fields
         self.note = note
         self.cart = cart
+        self.links = links
     }
 
     public init(from decoder: any Decoder) throws {
@@ -44,6 +46,7 @@ public struct ProjectFacts: Codable, Hashable, Sendable {
         supplementTo = (try? values.decodeIfPresent(String.self, forKey: .supplementTo)) ?? ""
         note = (try? values.decodeIfPresent(String.self, forKey: .note)) ?? ""
         cart = (try? values.decodeIfPresent([CartItem].self, forKey: .cart)) ?? []
+        links = (try? values.decodeIfPresent([ProjectLink].self, forKey: .links)) ?? []
         var fields: [String: String] = [:]
         if let nested = try? values.nestedContainer(keyedBy: FieldKey.self, forKey: .fields) {
             for key in nested.allKeys {
@@ -54,6 +57,10 @@ public struct ProjectFacts: Codable, Hashable, Sendable {
     }
 
     public static let empty = ProjectFacts()
+
+    public func link(_ kind: String) -> ProjectLink? {
+        links.first { $0.kind == kind }
+    }
 
     private struct FieldKey: CodingKey {
         let stringValue: String

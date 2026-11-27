@@ -14,8 +14,10 @@ struct ProjectsPane: Pane {
     let reveal: () -> Void
     let openSettings: () -> Void
     let cartLine: CartLineResolver
+    let tasks: ProjectTasksState
+    let connect: () -> Void
 
-    var toast: AnyView? { AnyView(ProjectsToast(projects: projects)) }
+    var toast: AnyView? { AnyView(ProjectsToast(projects: projects, tasks: tasks)) }
 
     var brief: AreaBrief? {
         AreaBrief(role: "assistant.role.projects", kits: AreaBrief.projectKits)
@@ -30,6 +32,10 @@ struct ProjectsPane: Pane {
     func ownsHead(_ lane: LaneKind) -> Bool { true }
 
     func undo() -> Bool {
+        if tasks.changed != nil {
+            Task { await tasks.undo() }
+            return true
+        }
         guard projects.archivedID != nil else { return false }
         Task { await projects.undoArchive() }
         return true
@@ -53,7 +59,7 @@ struct ProjectsPane: Pane {
                                                  openSettings: openSettings))
         case .center: AnyView(ProjectGridLane(projects: projects, folders: folders, desk: desk, reveal: reveal,
                                               openSettings: openSettings))
-        case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk, cartLine: cartLine))
+        case .trailing: AnyView(ProjectDetailLane(projects: projects, form: form, desk: desk, cartLine: cartLine, tasks: tasks, connect: connect))
         }
     }
 }
@@ -132,9 +138,16 @@ struct ProjectRail: View {
 struct ProjectsToast: View {
     @Environment(\.appearance) private var appearance
     let projects: ProjectsState
+    let tasks: ProjectTasksState
 
     var body: some View {
-        if let failure = projects.failure {
+        if tasks.changeFailed {
+            ToastView(message: appearance.text("projects.tasks.changeFailed"), failed: true, onDismiss: { tasks.dismissChange() })
+        } else if let change = tasks.changed {
+            ToastView(message: Text(verbatim: appearance.format("projects.tasks.changed", change.after)), undoLabel: appearance.text("shell.action.undo"),
+                      onUndo: { Task { await tasks.undo() } }, onDismiss: { tasks.dismissChange() })
+                .id(change.task + change.after)
+        } else if let failure = projects.failure {
             ToastView(message: appearance.text(failure.key), failed: true, onDismiss: { projects.dismissFailure() })
         } else if let id = projects.archivedID {
             ToastView(message: appearance.text("projects.archived"), undoLabel: appearance.text("shell.action.undo"),

@@ -33,6 +33,15 @@ final class ProjectListAdapter: ProjectListPort, ProjectFolderPort, @unchecked S
         return fields.map { ProjectFieldEntry(id: $0.id, name: $0.name ?? text.text($0.key, [])) }
     }
 
+    func taskLists() async -> [ProjectTaskList] {
+        await state.loadIfNeeded()
+        return await MainActor.run {
+            state.projects.compactMap { project in
+                project.facts.link(ProjectLink.tasks).map { ProjectTaskList(projectNumber: project.number, title: project.title, listID: $0.id) }
+            }
+        }
+    }
+
     func roles() async -> [String] {
         ProjectRole.allCases.map(Self.wire)
     }

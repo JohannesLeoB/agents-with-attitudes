@@ -56,6 +56,7 @@ final class Assembly {
     let folders: FolderConnectorState
     let projects: ProjectsState
     let form: ProjectFormState
+    let projectTasks: ProjectTasksState
     let draws: DrawsState
     let checkout: CheckoutState
     let laneSections: LaneSections
@@ -202,6 +203,11 @@ final class Assembly {
 
         self.folders = folders
         self.projects = projects
+        projectTasks = ProjectTasksState(projects: projects) { [shelf, keychain, http] in
+            shelf.connector("clickup", .tasks).map { connector in
+                ClickUpTaskAdapter(client: ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http))
+            }
+        }
         let setupFile = Bundle.main.url(forResource: "draws_setup", withExtension: "json")
         let drawingSetup = DrawingSetupStore.load(setupFile)
         let draws = DrawsState(projects: projects, setup: drawingSetup, port: { [folders] in folders.port })

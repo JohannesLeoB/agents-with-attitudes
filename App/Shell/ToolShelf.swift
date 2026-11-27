@@ -162,7 +162,7 @@ struct ToolShelf {
         guard let connector = connector("clickup", .tasks) else { return [] }
         let client = ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
         let board = TaskBoardClient(read: client, write: client)
-        return [ToolGroup(user: .connector("clickup", .tasks), tools: [ListClickUpTasksTool(board: board, lists: []), ProposeClickUpChangeTool(board: board, lists: [])])]
+        return [ToolGroup(user: .connector("clickup", .tasks), tools: [ListClickUpTasksTool(board: board, projects: projects), ProposeClickUpChangeTool(board: board, projects: projects)])]
     }
 
     private func clockodo() -> [ToolGroup] {

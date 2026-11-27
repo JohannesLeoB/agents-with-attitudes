@@ -6,11 +6,11 @@ public struct ListClickUpTasksTool: ToolPort {
     static let maxLists = 20
 
     private let board: any TaskBoardPort
-    private let lists: [ProjectTaskList]
+    private let projects: any ProjectListPort
 
-    public init(board: any TaskBoardPort, lists: [ProjectTaskList]) {
+    public init(board: any TaskBoardPort, projects: any ProjectListPort) {
         self.board = board
-        self.lists = lists
+        self.projects = projects
     }
 
     public static let toolName = "list_clickup_tasks"
@@ -31,7 +31,7 @@ public struct ListClickUpTasksTool: ToolPort {
     }
 
     private func focused(_ scope: ToolScope) async -> ToolResult {
-        guard let listID = lists.first(where: { $0.projectNumber == scope.projectID })?.listID else {
+        guard let listID = await projects.taskLists().first(where: { $0.projectNumber == scope.projectID })?.listID else {
             return .failure("assistant.tasks.noList")
         }
         do {
@@ -46,7 +46,7 @@ public struct ListClickUpTasksTool: ToolPort {
     }
 
     private func overview(filter: String) async -> ToolResult {
-        var refs = lists
+        var refs = await projects.taskLists()
         if filter.isEmpty == false {
             refs = refs.filter { $0.projectNumber.lowercased().contains(filter) || $0.title.lowercased().contains(filter) }
         }

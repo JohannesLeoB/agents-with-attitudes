@@ -275,6 +275,7 @@ private struct Stub: MailSearchPort, CalendarPort, DrivePort, GoogleContactsPort
     func projects() async -> [ProjectEntry] { [ProjectEntry(projectNumber: "2408-01", title: "Haus")] }
     func phases() async -> [String] { [] }
     func fields() async -> [ProjectFieldEntry] { [] }
+    func taskLists() async -> [ProjectTaskList] { [ProjectTaskList(projectNumber: "2408-01", title: "Haus", listID: "L1")] }
     func report(period: TimePeriod) async -> TimeReport { TimeReport(entries: []) }
     func receipts() async -> [ReceiptEntry] { [] }
     func track(number: String) async throws -> ShipmentStatus { ShipmentStatus(number: number, statusLabel: "x") }
@@ -297,14 +298,13 @@ final class AssistantTests: XCTestCase {
         let notes = NoteStore(database: database, userID: "u")
         let todos = TodoStore(database: database, userID: "u")
         let journal = JournalStore(database: database)
-        let lists = [ProjectTaskList(projectNumber: "2408-01", title: "Haus", listID: "L1")]
         let files = StockFileStore(root: { scratch() })
         return [
             SearchMailTool(mail: stub), ReadMailTool(mail: stub), ProposeMailDraftTool(),
             ListEventsTool(calendar: stub), SuggestEventLinkTool(), ProposeEventTool(),
             ListDriveFolderTool(drive: stub, root: { "f" }), FindOffersTool(drive: stub, root: { "f" }), ReadDriveFileTool(drive: stub, root: { "f" }),
             SearchContactsTool(contacts: stub), ProposeContactTool(),
-            ListClickUpTasksTool(board: stub, lists: lists), ProposeClickUpChangeTool(board: stub, lists: lists),
+            ListClickUpTasksTool(board: stub, projects: stub), ProposeClickUpChangeTool(board: stub, projects: stub),
             SearchCatalogTool(catalog: stub), ListWarehouseTool(stock: stub), ProposeCartItemTool(projects: stub, stock: StubStash()),
             CreateNoteTool(notes: notes), ListNotesTool(notes: notes), UpdateNoteTool(notes: notes), DeleteNoteTool(notes: notes),
             CreateTodoTool(todos: todos, alarm: alarm), ListTodosTool(todos: todos),
