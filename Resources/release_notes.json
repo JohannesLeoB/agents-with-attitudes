@@ -1,5 +1,71 @@
 [
  {
+  "build": 1109,
+  "date": "2026-11-27",
+  "items": [
+   {
+    "title": "Meldungen unten in ihrer Bahn",
+    "text": "Meldungen erscheinen unten in der Bahn, aus der sie kommen. Kommen zwei zugleich, stehen sie untereinander, statt sich zu verdrängen; ein Fehler der Einstellungen erscheint auch, während Mail offen ist. ⌘Z ist grau, wenn es nichts zurückzunehmen gibt. Am Bild prüfen: Blob-Menü über der Mail-Liste öffnen, dahinter reagiert nichts; danach ⌥⇧⌘P.",
+    "where": "Alle Bereiche"
+   },
+   {
+    "title": "Esc schließt überall gleich",
+    "text": "Esc schließt den Assistenten, das Umbenennen von Projekt und Korb, die Suche in der Bahn und den Planvergleich. In Zeichnen und Moodboard bricht Esc zuerst das laufende Werkzeug ab. Am Bild prüfen: jede dieser Stellen einmal mit Esc.",
+    "where": "Alle Bereiche"
+   },
+   {
+    "title": "Stash: Löschen mit Rückgängig",
+    "text": "Der Papierkorb löscht ohne Rückfrage; die Meldung und ⌘Z holen den Artikel samt Anhängen zurück. Das Gelöschte liegt bis dahin beiseite. Ist die Nummer inzwischen an einen neuen Artikel vergeben, kommt der alte unter einer freien Nummer zurück, und die Meldung nennt beide. Eine nicht gezählte Menge steht als „–“. Am Bild prüfen: Papierkorb, Rückgängig, ⌘Z; der Anhang öffnet sich wieder.",
+    "where": "Stash › Artikel"
+   },
+   {
+    "title": "Stash hält bei Lesefehlern an",
+    "text": "Kann der Stash seine Daten nicht lesen, sagt er es und schreibt nichts, statt mit einer leeren Liste weiterzuarbeiten: beim Anlegen, Löschen, Korb, Import, Abgleich, Abgleich-Rückgängig und Umzug in einen Ordner.",
+    "where": "Stash"
+   },
+   {
+    "title": "Draws sagt, was fehlt",
+    "text": "Ein Tippfehler in der Setup-Datei nennt Zeile und Spalte. Der Planvergleich nennt den Grund, wenn er nicht rechnen kann. Fehlt das Raumfoto oder die Unterlage einer Skizze, steht dort „nicht gefunden“ mit „Foto suchen …“; die Unterlage behält dabei Maßstab und Kalibrierung. Werte aus einer neueren Datei überstehen das Speichern.",
+    "where": "Draws"
+   },
+   {
+    "title": "Herkunft und Mängel",
+    "text": "Breite, Typ, Höhe und Tiefe eines Schranks tragen einen Punkt, wer den Wert gesetzt hat: getippt, Assistent, Skizze oder unbekannt. Was der Assistent ändert, trägt seinen Punkt. Rechts vor dem Checkout stehen die Mängel in Bildschirmworten; ein Klick springt zur Zeile. Breiten aus Pack oder Bibliothek sind noch nicht eigens markiert.",
+    "where": "Draws › Konfigurator, Plan"
+   },
+   {
+    "title": "Moodboard vor der Ausgabe",
+    "text": "Vor der Ausgabe nennt eine Prüfkarte fehlende Bilder und Schriften, die auf dem Blatt stehen. Zahlenfelder der Musterseite lesen Zahlen im Format des Systems, 1191 bleibt 1191.",
+    "where": "Draws › Moodboard"
+   },
+   {
+    "title": "Jede Fläche bleibt, wie verlassen",
+    "text": "Zeichnen, Moodboard, Plan und Planvergleich stehen nach einem Neustart mit Zoom, Drehung und Ausschnitt wie zuletzt. Am Bild prüfen: zoomen, App beenden, neu starten.",
+    "where": "Draws"
+   },
+   {
+    "title": "Projekte: Buchen und Mail",
+    "text": "„Buchen“ bucht nur auf Enter oder den Knopf, nie doppelt. Mails im Projekt passen genauer zu Nummer und Kunde, auch mit Sonderzeichen in der Suche. Mit echter Clockodo- und Google-Verbindung noch nicht gesehen. Am Bild prüfen: Enter in „Dauer“ bucht genau einmal, Tab nach „Notiz“ bucht nicht.",
+    "where": "Projekte › Projekt"
+   },
+   {
+    "title": "Assistent: Karten führen aus",
+    "text": "Kontakt-, Termin- und ClickUp-Karten tun nach „Bestätigen“, was sie zeigen. Die ClickUp-Karte ändert den Status. Kontakt und Termin melden noch „nicht verbunden“; die Anbindung an Google folgt. Eine Adresse, die der Assistent nirgends gelesen hat, wird in Kontakt, Termin-Gast und Mail zurückgehalten. Mit echter Verbindung noch nicht gesehen.",
+    "where": "Assistent"
+   },
+   {
+    "title": "Ordnerschema einlesen mit Rückgängig",
+    "text": "„Aus Beispiel einlesen …“ übernimmt den Baum eines bestehenden Projektordners als Schema; die Meldung bietet Rückgängig. In den Baumzeilen erscheinen die Knöpfe beim Überfahren.",
+    "where": "Einstellungen › Projekte › Ordnerschema"
+   },
+   {
+    "title": "Mail: Dateien auf den Entwurf ziehen",
+    "text": "Dateien, die auf einen Entwurf gezogen werden, hängen sich an wie in Draws. Am Bild prüfen: eine Datei aus dem Finder auf einen Entwurf ziehen.",
+    "where": "Mail › Entwurf"
+   }
+  ]
+ },
+ {
   "build": 1108,
   "date": "2026-11-27",
   "items": [
