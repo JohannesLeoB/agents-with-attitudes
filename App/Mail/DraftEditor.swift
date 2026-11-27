@@ -6,7 +6,6 @@ import Hub
 import Mail
 import Shell
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct DraftEditor: View {
     @Environment(\.appearance) private var appearance
@@ -38,15 +37,12 @@ struct DraftEditor: View {
             }
             if inbox.formatting { FormatRow(rich: rich) }
         }
-        .onDrop(of: [UTType.fileURL], isTargeted: $dropOver) { providers in
-            for provider in providers {
-                _ = provider.loadObject(ofClass: URL.self) { url, _ in
-                    guard let url else { return }
-                    Task { @MainActor in session.attach(urls: [url], to: card.id) }
-                }
-            }
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty else { return false }
+            session.attach(urls: files, to: card.id)
             return true
-        }
+        } isTargeted: { dropOver = $0 }
         .dropMark(dropOver ? .onto : nil, axis: .none)
         .onChange(of: hasCopy, initial: true) { _, filled in
             if filled { showCopy = true }
