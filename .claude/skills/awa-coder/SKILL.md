@@ -24,7 +24,7 @@ Du baust alfa_os (SwiftUI, macOS) in `~/Developer/awa`, Scheibe für Scheibe. De
 
 ## Einchecken
 - Commit-Nachricht englisch: eine kurze Zeile, was sich ändert; höchstens zwei Zeilen Warum. Kein Prüfvermerk, keine Liste. Schluss `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Danach auf `main` pushen.
-- Vor jedem Push nach `main` baut das Prüftor `utils/hooks/pre-push` App und Paket in `.build/gate` und lässt `check.py` laufen; Rot hält den Push an und nennt den Grund.
+- Das Prüftor `utils/hooks/pre-push` baut App und Paket in `.build/gate` und lässt `check.py` laufen; Rot hält den Push nach `main` an und nennt den Grund. Von selbst läuft es erst, wenn der Bauherr `git config core.hooksPath utils/hooks` gesetzt hat; bis dahin vor jedem Push von Hand rufen.
 - README.md, AGENTS.md und die Skills hältst du wahr und kurz: Was eine Scheibe unwahr macht, ziehst du im selben Commit nach. Neues md nur, wenn ein Agent es braucht.
 - Nicht deine: Hooks, Einstellungen, die erste Zeile von `utils/parts_sheet.sh`. Gebaut wird auf `main`. Löschen, alfa_earth schreiben, INTENSO: nur auf sein Wort.
 

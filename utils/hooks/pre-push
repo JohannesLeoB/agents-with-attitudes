@@ -11,21 +11,33 @@ done
 root="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
 gate="$root/.build/gate"
 log="$root/.build/gate.log"
+part="$root/.build/gate.step"
 stop() { echo "Push angehalten: $1 (Protokoll: $log)" >&2; exit 1; }
+step() {
+    "$@" > "$part" 2>&1
+    local result=$?
+    cat "$part" >> "$log"
+    return $result
+}
+first_error() {
+    local plain
+    plain="$(sed $'s/\x1b\\[[0-9;]*m//g' "$part")"
+    { grep -m1 -E '\.swift:[0-9]+:[0-9]+: error:' <<< "$plain" || grep -m1 'error:' <<< "$plain"; } | sed 's/^ *//'
+}
 
 mkdir -p "$root/.build"
 : > "$log"
 if [ ! -e "$gate/.git" ]; then
-    git -C "$root" worktree add --detach -q "$gate" "$sha" >> "$log" 2>&1 || stop "Arbeitskopie $gate lässt sich nicht anlegen"
+    step git -C "$root" worktree add --detach -q "$gate" "$sha" || stop "Arbeitskopie $gate lässt sich nicht anlegen"
 fi
-git -C "$gate" checkout -q --detach --force "$sha" >> "$log" 2>&1 || stop "Stand $sha lässt sich nicht auschecken"
-git -C "$gate" clean -qfd >> "$log" 2>&1
+step git -C "$gate" checkout -q --detach --force "$sha" || stop "Stand $sha lässt sich nicht auschecken"
+step git -C "$gate" clean -qfd || stop "Arbeitskopie $gate lässt sich nicht säubern"
 cd "$gate" || stop "Arbeitskopie $gate fehlt"
 
 echo "Prüftor: ${sha:0:8} wird gebaut …" >&2
-python3 -I utils/check.py >> "$log" 2>&1 || stop "check.py: $(grep -v '^check:' "$log" | head -1)"
-xcodegen -q >> "$log" 2>&1 || stop "xcodegen schlägt fehl"
-xcodebuild -project alfa_os.xcodeproj -scheme alfa_os -configuration Debug -derivedDataPath .build/derived build >> "$log" 2>&1 \
-    || stop "App baut nicht: $(grep -m1 'error:' "$log" | sed 's/^ *//')"
-swift build --build-tests >> "$log" 2>&1 || stop "Paket baut nicht: $(grep -m1 'error:' "$log" | sed 's/^ *//')"
+step python3 -I utils/check.py || stop "check.py: $(grep -v '^check:' "$part" | head -1)"
+step xcodegen -q || stop "xcodegen schlägt fehl"
+step xcodebuild -project alfa_os.xcodeproj -scheme alfa_os -configuration Debug -derivedDataPath .build/derived build \
+    || stop "App baut nicht: $(first_error)"
+step swift build --build-tests || stop "Paket baut nicht: $(first_error)"
 echo "Prüftor: ${sha:0:8} grün" >&2

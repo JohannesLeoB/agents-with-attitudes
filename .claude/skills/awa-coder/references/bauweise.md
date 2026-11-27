@@ -20,16 +20,16 @@ Mail und Einstellungen sind das Maß. So sind sie gebaut; ein Bereich, der umgeb
 ## Detail und Karten
 - Karte: `CardFace(depth:lacquered:last:bring:) { CardHeader(front:ink:dot:depth:) { Mark } title: meta: trailing: { CardHeadButton } } content: {…}` in `CardStack(order:overviewOpen:)` (`MessageCard.swift`, `SettingsCard.swift`).
 - Einstellungskarte: `VStack(spacing: 0)` aus `FieldRow(label:sub:line:)` mit genau einem Bedienteil: `ValueField`, `ToggleSwitch`, `ChoiceButton`, `SegmentedControl`, `TextButton`, `ValueText`. Abschnitte `BlockHead`, Erklärungen `BlockNote` (`SettingsDetail.swift`).
-- Alles Angebundene (Quelle, Ordner, Konto) zeigt dieselbe Folge: `LinkStateRows` → `DisconnectNotice` → Felder → `SupplyBlock` → `UsedByBlock` (`ConnectorCard.swift`, `DatasetCard.swift`).
+- Alles Angebundene (Quelle, Ordner, Konto) zeigt dieselben Blöcke in dieser Reihenfolge: `LinkStateRows`, `DisconnectNotice`, `SupplyBlock`, `UsedByBlock`. Eigene Felder stehen dazwischen: in `ConnectorCard.swift` vor `SupplyBlock`, in `DatasetCard.swift` das Namensfeld zuerst und weitere Felder zwischen `SupplyBlock` und `UsedByBlock`.
 
 ## Leerzustände und Fehler
-- Leer: `ContentPlaceholder(kind:title:text:glyph:action:)`, Arten `loading`, `permissionRequired`, `failed`, `noResults`, `empty`, immer mit Ausweg. Rechts ohne Auswahl `ContentPlaceholder(kind: .empty, text:)`.
+- Leer: `ContentPlaceholder(kind:title:text:glyph:action:)`, Arten `loading`, `permissionRequired`, `failed`, `noResults`, `empty`; `action` ist der Ausweg, wo es einen gibt. Rechts ohne Auswahl `ContentPlaceholder(kind: .empty, text:)` ohne Ausweg.
 - Bahn: `Notice(kind:title:text:placement: .lane) { Glyph } actions: { TextButton(kind: .accent) }`, ein Ausweg je Hinweis. Auf dem Blatt `placement: .sheet` mit `onSheet: true` (`SheetDetail.swift`). In der Karte `Notice(kind: .failure, title:)`.
-- Fehler einer Geste: Toast über `fail` oder `notify(failed: true, retry:)`, immer mit `Log.failure` (`SettingsPane.swift`).
+- Fehler einer Geste: Toast über `fail` oder `notify(failed: true, retry:)` (`SettingsPane.swift`).
 
 ## Rückgängig, Menüs
 - Die Geste wirkt sofort, der Toast bietet Rückgängig, `Pane.undo` legt es auf ⌘Z (`InboxPane.swift`). Halten zum Bestätigen nur bei Unwiderruflichem (`SettingsCommand.asks`).
-- Befehle als Enum mit `glyph`, `key`, `danger` (`SettingsCommandHead.swift`). Menüzeilen aus einer Engine, übersetzt wie `MenuLine.entries` (`AppSession+Mail.swift`). Menü am Element `AnchorBox.showMenu`, Rechtsklick `MenuPanel.shared.show`, Menüleiste über `FocusedValue` (`MailCommands.swift`).
+- Befehle als Enum mit `glyph` und `key`; Gefährliches markiert `Action` in Mail mit `danger`, `SettingsCommand` mit `signal` (`SettingsCommandHead.swift`). Menüzeilen aus einer Engine, übersetzt wie `MenuLine.entries` (`AppSession+Mail.swift`). Menü am Element `AnchorBox.showMenu`, Rechtsklick `MenuPanel.shared.show`, Menüleiste über `FocusedValue` (`MailCommands.swift`).
 
 ## Tokens, Texte, Zustand
 - Maße aus `Raster` (`head`, `row`, `listInset`, `rowInset`, `markEdge`, `contentTop`), sonst `Tokens.Spacing.stepN`, `Tokens.Size`, `Tokens.Count`, `Tokens.Duration` mit `appearance.ease`. Farbe nur `appearance.color(\.rolle)` oder `designText(\.rolle, Tokens.TextStyle.*)`. Text nur `appearance.text/string/format/count`.
