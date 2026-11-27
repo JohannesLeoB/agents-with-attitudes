@@ -18,6 +18,9 @@ public struct Proposal: Codable, Sendable, Equatable, Identifiable {
         case mailDraft(MailDraft)
         case formFill(FormFill)
         case shippingLabel(ShippingLabel)
+        case contact(ContactDraft)
+        case event(AppointmentDraft)
+        case taskChange(ClickUpChangeDraft)
     }
 
     public var id: UUID

@@ -297,7 +297,9 @@ final class Assembly {
         self.conversationEngine = conversationEngine
         let proposals = ProposalAdapter(projects: projects, inbox: seed.inbox, attachments: attachments, files: files, folders: projectList,
                                         text: text,
-                                        time: { [shelf] in shelf.timeBooking() }, offers: { [shelf] in shelf.offerDrafts() })
+                                        time: { [shelf] in shelf.timeBooking() }, offers: { [shelf] in shelf.offerDrafts() },
+                                        targets: ProposalTargets(contacts: { [shelf] in shelf.contactSaving() }, events: { [shelf] in shelf.eventSaving() },
+                                                                   tasks: { [shelf] in shelf.taskChanges() }))
         usage = UsageState(store: usageStore)
         models = ModelChoiceState(port: seed.models, keys: claudeKeys)
         chat = ChatState(messages: conversationStore, threads: conversationStore, engine: conversationEngine, attachments: attachments,

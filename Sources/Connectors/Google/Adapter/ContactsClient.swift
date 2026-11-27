@@ -1,3 +1,4 @@
+import Assistant
 import Foundation
 import PDFKit
 
@@ -61,5 +62,30 @@ struct ContactsClient: ContactsFetchPort {
         return raw.replacingOccurrences(of: "_", with: " ")
             .split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" })
             .joined(separator: " ")
+    }
+}
+
+extension ContactsClient {
+    static let createEndpoint = "https://people.googleapis.com/v1/people:createContact"
+
+    func create(_ contact: ContactDraft) async throws {
+        var body: [String: Any] = ["names": [["givenName": contact.givenName, "familyName": contact.familyName ?? ""]]]
+        if let email = contact.email { body["emailAddresses"] = [["value": email]] }
+        if let phone = contact.phone { body["phoneNumbers"] = [["value": phone]] }
+        if let organization = contact.organization { body["organizations"] = [["name": organization]] }
+        guard let url = URL(string: Self.createEndpoint) else { throw GoogleFailure.invalidResponse }
+        try await requests.send(url, method: "POST", json: body)
+    }
+}
+
+struct ContactSaveClient: ContactSavePort {
+    let contacts: ContactsClient
+
+    func save(_ contact: ContactDraft) async throws {
+        do {
+            try await contacts.create(contact)
+        } catch {
+            throw GoogleFailureEngine.port(error)
+        }
     }
 }

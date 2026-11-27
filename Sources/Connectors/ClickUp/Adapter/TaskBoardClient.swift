@@ -1,7 +1,7 @@
 import Assistant
 import Foundation
 
-public struct TaskBoardClient: TaskBoardPort {
+public struct TaskBoardClient: TaskBoardPort, TaskChangePort {
     private let read: any ReadPort
     private let write: any WritePort
 

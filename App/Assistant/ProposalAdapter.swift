@@ -1,3 +1,4 @@
+import AppKit
 import Assistant
 import Foundation
 import Hub
@@ -14,10 +15,12 @@ final class ProposalAdapter: ProposalPort {
     let text: any TextPort
     let time: @MainActor () -> (any TimeBookingPort)?
     let offers: @MainActor () -> (any OfferDraftPort)?
+    let targets: ProposalTargets
 
     init(projects: ProjectsState, inbox: InboxState, attachments: ChatUploadStore, files: EarthFileStore, folders: any ProjectFolderPort,
          text: any TextPort,
-         time: @escaping @MainActor () -> (any TimeBookingPort)?, offers: @escaping @MainActor () -> (any OfferDraftPort)?) {
+         time: @escaping @MainActor () -> (any TimeBookingPort)?, offers: @escaping @MainActor () -> (any OfferDraftPort)?,
+         targets: ProposalTargets) {
         self.projects = projects
         self.inbox = inbox
         self.attachments = attachments
@@ -26,6 +29,7 @@ final class ProposalAdapter: ProposalPort {
         self.text = text
         self.time = time
         self.offers = offers
+        self.targets = targets
     }
 
     func perform(_ proposal: Proposal) async -> ProposalOutcome {
@@ -37,6 +41,9 @@ final class ProposalAdapter: ProposalPort {
         case .mailDraft(let draft): await mail(draft)
         case .formFill(let fill): await form(fill)
         case .shippingLabel: .failed(say("assistant.proposal.selfService"))
+        case .contact(let contact): await save(contact)
+        case .event(let event): await save(event)
+        case .taskChange(let draft): await change(draft)
         }
     }
 
@@ -73,6 +80,43 @@ final class ProposalAdapter: ProposalPort {
 
     private func connectorName(_ provider: String) -> String {
         text.text(ConnectorCatalogStore.standard.info(forProvider: provider)?.nameKey ?? provider, [])
+    }
+
+    private func save(_ contact: ContactDraft) async -> ProposalOutcome {
+        guard let port = targets.contacts() else { return .failed(say(ToolResult.notConnectedKey, connectorName("google"))) }
+        do {
+            try await port.save(contact)
+            return .done(say("assistant.proposal.contactSaved", contact.displayName))
+        } catch PortFailure.notConnected {
+            return .failed(say(ToolResult.notConnectedKey, connectorName("google")))
+        } catch {
+            return .failed(PortFailure.detail(of: error))
+        }
+    }
+
+    private func save(_ event: AppointmentDraft) async -> ProposalOutcome {
+        guard let port = targets.events() else { return .failed(say(ToolResult.notConnectedKey, connectorName("google"))) }
+        do {
+            let link = try await port.save(event)
+            if let link { NSWorkspace.shared.open(link) }
+            return .done(say("assistant.proposal.eventSaved", event.title))
+        } catch PortFailure.notConnected {
+            return .failed(say(ToolResult.notConnectedKey, connectorName("google")))
+        } catch {
+            return .failed(PortFailure.detail(of: error))
+        }
+    }
+
+    private func change(_ draft: ClickUpChangeDraft) async -> ProposalOutcome {
+        guard let port = targets.tasks() else { return .failed(say(ToolResult.notConnectedKey, connectorName("clickup"))) }
+        do {
+            try await port.apply(draft)
+            return .done(say("assistant.proposal.taskChanged", draft.taskName))
+        } catch PortFailure.notConnected {
+            return .failed(say(ToolResult.notConnectedKey, connectorName("clickup")))
+        } catch {
+            return .failed(PortFailure.detail(of: error))
+        }
     }
 
     private func book(_ entry: TimeEntryDraft) async -> ProposalOutcome {
@@ -120,4 +164,11 @@ final class ProposalAdapter: ProposalPort {
             return .failed(text.text(EarthFileText.key(error), EarthFileText.arguments(error)))
         }
     }
+}
+
+@MainActor
+struct ProposalTargets {
+    let contacts: @MainActor () -> (any ContactSavePort)?
+    let events: @MainActor () -> (any EventSavePort)?
+    let tasks: @MainActor () -> (any TaskChangePort)?
 }

@@ -40,6 +40,7 @@ public struct ProposeEventTool: ToolPort {
             .filter { $0.contains("@") }
         let draft = AppointmentDraft(title: title, start: parsed.start, end: end, allDay: parsed.allDay,
                                      location: input.optionalText("location"), details: input.optionalText("notes"), guests: guests)
-        return ToolResult(.make("assistant.appointment.ready", title), cards: [.appointmentDraft(draft)])
+        return ToolResult(.make("assistant.appointment.ready", title),
+                          cards: [.proposal(Proposal(action: .event(draft), title: title, detail: draft.location))])
     }
 }

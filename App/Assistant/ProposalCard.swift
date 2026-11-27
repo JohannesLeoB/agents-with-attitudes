@@ -48,6 +48,9 @@ struct ProposalCard: View {
         case .mailDraft: "shell.assistantCard.kind.mail"
         case .formFill: "shell.assistantCard.kind.form"
         case .shippingLabel: "shell.assistantCard.kind.shipping"
+        case .contact: "shell.assistantCard.kind.contact"
+        case .event: "shell.assistantCard.kind.appointment"
+        case .taskChange: "shell.assistantCard.kind.task"
         }
     }
 }

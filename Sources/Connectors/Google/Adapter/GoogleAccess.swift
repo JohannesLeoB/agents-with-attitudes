@@ -89,6 +89,10 @@ public struct GoogleAccess: ConnectorProviderPort {
             return CalendarListingClient(calendar: CalendarClient(requests: requests(.calendar), clock: clock))
         case ObjectIdentifier((any GoogleContactsPort).self):
             return ContactSearchClient(contacts: ContactsClient(requests: requests(.contacts)))
+        case ObjectIdentifier((any ContactSavePort).self):
+            return ContactSaveClient(contacts: ContactsClient(requests: requests(.contacts)))
+        case ObjectIdentifier((any EventSavePort).self):
+            return EventSaveClient(calendar: CalendarClient(requests: requests(.calendar), clock: clock))
         default:
             return nil
         }
@@ -99,8 +103,8 @@ public struct GoogleAccess: ConnectorProviderPort {
         case ObjectIdentifier((any MailTransportPort).self), ObjectIdentifier((any GmailPort).self),
              ObjectIdentifier((any MailSearchPort).self): .mail
         case ObjectIdentifier((any FilesPort).self), ObjectIdentifier((any Assistant.DrivePort).self): .files
-        case ObjectIdentifier((any CalendarPort).self): .calendar
-        case ObjectIdentifier((any GoogleContactsPort).self): .contacts
+        case ObjectIdentifier((any CalendarPort).self), ObjectIdentifier((any EventSavePort).self): .calendar
+        case ObjectIdentifier((any GoogleContactsPort).self), ObjectIdentifier((any ContactSavePort).self): .contacts
         default: nil
         }
     }

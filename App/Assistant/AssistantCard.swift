@@ -11,6 +11,7 @@ struct AssistantCard: View {
     let title: String
     let line: String?
     var addressed = false
+    var link: URL?
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(Tokens.Spacing.step4)) {
@@ -26,6 +27,9 @@ struct AssistantCard: View {
                     .foregroundStyle(appearance.color(surface.ink.tertiary))
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let link {
+                TextButton(label: appearance.text("shell.assistantCard.openCalendar"), kind: .accent) { NSWorkspace.shared.open(link) }
+            }
         }
         .padding(.vertical, CGFloat(Tokens.Spacing.step8))
         .padding(.horizontal, Raster.rowInset)
@@ -36,7 +40,7 @@ struct AssistantCard: View {
 
 extension AssistantCard {
     init(draft: DraftSummary) {
-        self.init(kindKey: Self.kindKey(draft.kind), title: draft.title, line: draft.line, addressed: draft.kind == .mail)
+        self.init(kindKey: Self.kindKey(draft.kind), title: draft.title, line: draft.line, addressed: draft.kind == .mail, link: draft.link)
     }
 
     private static func kindKey(_ kind: DraftSummary.Kind) -> String {

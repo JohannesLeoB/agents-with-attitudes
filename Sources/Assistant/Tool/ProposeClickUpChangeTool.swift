@@ -59,7 +59,7 @@ public struct ProposeClickUpChangeTool: ToolPort {
         if action == "create" {
             let draft = ClickUpChangeDraft(intent: .create, listID: listID, projectNumber: projectNumber,
                                            taskName: taskName, dueDate: dueDate)
-            return ToolResult(.make("assistant.change.createReady", taskName), cards: [.taskChangeDraft(draft)])
+            return ToolResult(.make("assistant.change.createReady", taskName), cards: [.proposal(Proposal(action: .taskChange(draft), title: draft.taskName, detail: draft.projectNumber))])
         }
 
         let tasks: [TaskItem]
@@ -83,12 +83,12 @@ public struct ProposeClickUpChangeTool: ToolPort {
             guard status.isEmpty == false else { return .failure("assistant.change.noStatus") }
             let draft = ClickUpChangeDraft(intent: .status, listID: listID, projectNumber: projectNumber,
                                            taskID: task.id, taskName: task.name, status: status)
-            return ToolResult(.make("assistant.change.statusReady", task.name, status), cards: [.taskChangeDraft(draft)])
+            return ToolResult(.make("assistant.change.statusReady", task.name, status), cards: [.proposal(Proposal(action: .taskChange(draft), title: draft.taskName, detail: draft.projectNumber))])
         case "due":
             guard let dueDate else { return .failure("assistant.change.noDue") }
             let draft = ClickUpChangeDraft(intent: .dueDate, listID: listID, projectNumber: projectNumber,
                                            taskID: task.id, taskName: task.name, dueDate: dueDate)
-            return ToolResult(.make("assistant.change.dueReady", task.name, dueText), cards: [.taskChangeDraft(draft)])
+            return ToolResult(.make("assistant.change.dueReady", task.name, dueText), cards: [.proposal(Proposal(action: .taskChange(draft), title: draft.taskName, detail: draft.projectNumber))])
         case "assign":
             return await assign(input, listID: listID, projectNumber: projectNumber, task: task)
         default:
@@ -113,6 +113,6 @@ public struct ProposeClickUpChangeTool: ToolPort {
         }
         let draft = ClickUpChangeDraft(intent: .assign, listID: listID, projectNumber: projectNumber,
                                        taskID: task.id, taskName: task.name, memberID: member.id, memberName: member.username)
-        return ToolResult(.make("assistant.change.assignReady", task.name, member.username), cards: [.taskChangeDraft(draft)])
+        return ToolResult(.make("assistant.change.assignReady", task.name, member.username), cards: [.proposal(Proposal(action: .taskChange(draft), title: draft.taskName, detail: draft.projectNumber))])
     }
 }

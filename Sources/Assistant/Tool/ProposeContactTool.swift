@@ -23,6 +23,8 @@ public struct ProposeContactTool: ToolPort {
                                  email: input.optionalText("email"), phone: input.optionalText("phone"),
                                  organization: input.optionalText("company"))
         let summary = [draft.displayName, draft.email, draft.phone, draft.organization].compactMap { $0 }.joined(separator: " \u{00B7} ")
-        return ToolResult(.make("assistant.contactDraft.google", summary), cards: [.contactDraft(draft)])
+        return ToolResult(.make("assistant.contactDraft.google", summary),
+                          cards: [.proposal(Proposal(action: .contact(draft), title: draft.displayName,
+                                                     detail: [draft.organization, draft.email, draft.phone].compactMap { $0 }.joined(separator: " \u{00B7} ")))])
     }
 }

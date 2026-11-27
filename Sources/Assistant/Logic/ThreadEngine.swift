@@ -31,7 +31,7 @@ enum ThreadEngine {
         case .toolUse, .toolResult: []
         case .toolActivity(let label, let isError): [.activity(label: label, failed: isError, seconds: nil)]
         case .toolStep(let label, let isError, let seconds): [.activity(label: label, failed: isError, seconds: seconds)]
-        case .calendarLink(let url): [.draft(DraftSummary(kind: .calendar, title: url))]
+        case .calendarLink(let url): [.draft(DraftSummary(kind: .calendar, title: URL(string: url)?.host() ?? url, link: URL(string: url)))]
         case .contactDraft(let draft): [.draft(DraftSummary(kind: .contact, title: draft.displayName, line: draft.organization ?? draft.email))]
         case .driveFiles(let links): links.map { .file($0.name) }
         case .estimate(_, _, let minNet, let maxNet, let midNet, let confidence, let evidenceCount):

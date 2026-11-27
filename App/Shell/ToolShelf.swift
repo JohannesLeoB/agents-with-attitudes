@@ -179,6 +179,20 @@ struct ToolShelf {
         connector("clockodo", .time).map { ClockodoClient(credentials: Clockodo.CredentialsStore(keychain: keychain, connector: $0.id), http: http) }
     }
 
+    func contactSaving() -> (any ContactSavePort)? {
+        googlePort((any ContactSavePort).self, .contacts)
+    }
+
+    func eventSaving() -> (any EventSavePort)? {
+        googlePort((any EventSavePort).self, .calendar)
+    }
+
+    func taskChanges() -> (any TaskChangePort)? {
+        guard let connector = connector("clickup", .tasks) else { return nil }
+        let client = ClickUp.ClickUpClient(credentials: ClickUp.CredentialsStore(keychain: keychain, connector: connector.id), http: http)
+        return TaskBoardClient(read: client, write: client)
+    }
+
     func calendar() -> (any CalendarPort)? {
         googlePort((any CalendarPort).self, .calendar)
     }

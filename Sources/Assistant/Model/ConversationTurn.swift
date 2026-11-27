@@ -55,10 +55,12 @@ public struct DraftSummary: Equatable, Sendable {
     public let kind: Kind
     public let title: String
     public let line: String?
+    public let link: URL?
 
-    init(kind: Kind, title: String, line: String? = nil) {
+    init(kind: Kind, title: String, line: String? = nil, link: URL? = nil) {
         self.kind = kind
         self.title = title
         self.line = line.flatMap { $0.isEmpty ? nil : $0 }
+        self.link = link
     }
 }

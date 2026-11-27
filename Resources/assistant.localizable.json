@@ -3126,6 +3126,18 @@
   "assistant.stock.change.archiveInstead": {
    "de": "Der Artikel ist in Gebrauch und lässt sich nicht löschen. Vorgeschlagen ist: {1}",
    "en": "The item is in use and cannot be deleted. Proposed instead: {1}"
+  },
+  "assistant.proposal.contactSaved": {
+   "de": "„{1}“ steht in den Google-Kontakten",
+   "en": "“{1}” is in Google Contacts"
+  },
+  "assistant.proposal.eventSaved": {
+   "de": "„{1}“ steht im Google-Kalender",
+   "en": "“{1}” is in Google Calendar"
+  },
+  "assistant.proposal.taskChanged": {
+   "de": "„{1}“ in ClickUp geändert",
+   "en": "“{1}” changed in ClickUp"
   }
  }
 }

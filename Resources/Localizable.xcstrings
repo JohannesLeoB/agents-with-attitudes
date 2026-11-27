@@ -5833,6 +5833,38 @@
         }
       }
     },
+    "assistant.proposal.contactSaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ steht in den Google-Kontakten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” is in Google Contacts"
+          }
+        }
+      }
+    },
+    "assistant.proposal.eventSaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ steht im Google-Kalender"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” is in Google Calendar"
+          }
+        }
+      }
+    },
     "assistant.proposal.formGone" : {
       "localizations" : {
         "de" : {
@@ -5925,6 +5957,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The user does this himself via the link."
+          }
+        }
+      }
+    },
+    "assistant.proposal.taskChanged" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ in ClickUp geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” changed in ClickUp"
           }
         }
       }
@@ -43417,6 +43465,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The assistant is turned off."
+          }
+        }
+      }
+    },
+    "shell.assistantCard.openCalendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Kalender öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Calendar"
           }
         }
       }
