@@ -396,6 +396,115 @@ table.ts{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;fo
 @media (max-width:1100px){.win{grid-template-columns:minmax(220px,250px) minmax(0,1fr)}.win>.lane.right{grid-column:1/-1;height:560px}.win{height:auto}.win>.lane.mid{height:720px}}
 @media (max-width:760px){.win{grid-template-columns:minmax(0,1fr)}.win>.lane{height:auto!important;max-height:none}.win>.lane.left{height:420px!important}.win>.lane.mid{height:640px!important}.draftnote{display:none}.avatar span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+/* ---------- v4: schedule (Ablauf) ---------- */
+.gantt{margin:0 var(--edge);overflow:auto;position:relative;flex:1;min-height:0;border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+.ggrid{position:relative}
+.ghead{position:sticky;top:0;z-index:7;display:flex;background:var(--lane);border-bottom:1px solid var(--line)}
+.gname{position:sticky;left:0;z-index:6;width:232px;flex:none;background:var(--lane);display:flex;align-items:center;gap:10px;padding:0 10px 0 12px;height:100%;box-shadow:1px 0 0 var(--line)}
+.gname b{display:block;font-weight:500;font-size:var(--t-compact);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gname small{display:block;font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gnh{font-size:var(--t-small);color:var(--ink3)}
+.gcal{position:relative;flex:none}
+.gd{position:absolute;top:6px;font-size:10.5px;color:var(--ink3);padding-left:4px;white-space:nowrap}
+.gd b{display:block;font-weight:500;color:var(--ink2)} .gd.c{text-align:center;padding-left:0}
+.gbody{position:relative}
+.gcols{position:absolute;top:0;bottom:0}
+.gcw{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--hatch) 6px 7px)}
+.gcw.hol{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hatch) 3px 4px)}
+.gcl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.gtoday{position:absolute;top:0;bottom:0;width:1.5px;background:var(--signal);opacity:.8}
+.gcontract{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--signal)}
+.gcontract span{position:absolute;top:4px;left:4px;font-size:10px;color:var(--signal);white-space:nowrap;background:var(--lane);padding:0 4px;border-radius:4px}
+.gsec{position:absolute;left:0;right:0;font-size:var(--t-small);color:var(--ink3);display:flex;align-items:flex-end;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.gsec span{position:sticky;left:12px;z-index:6}
+.grow{position:absolute;left:0;right:0;border-bottom:1px solid var(--line);cursor:pointer}
+.grow .gname{height:100%}
+.grow:hover .gname,.grow.sel .gname{background:var(--well)}
+.who{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--lineStrong);display:grid;place-items:center;flex:none;font-size:9.5px;font-weight:500;letter-spacing:.04em;background:var(--lane)}
+.who.ph,.mk.ph{box-shadow:none;outline:1px dashed var(--ink3);outline-offset:-1px;color:var(--ink3)}
+.who.sm{width:20px;height:20px;font-size:8.5px;margin-left:auto}
+.srcb{font-size:9px;font-weight:600;color:var(--ink3);box-shadow:inset 0 0 0 1px var(--lineStrong);border-radius:5px;padding:1px 4px;margin-left:auto;flex:none}
+.gbars{position:absolute;top:0;z-index:3;pointer-events:none}
+.gbar{position:absolute;height:18px;border-radius:6px;background:var(--s3);color:var(--ink);pointer-events:auto;cursor:grab;user-select:none;touch-action:none;overflow:visible;transition:box-shadow var(--d-hover)}
+.gbar .gt{position:absolute;inset:0;padding:0 6px;font-size:10.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px}
+.gbar.crit{background:var(--inverse);color:var(--onInverse)}
+.gbar.done{background:var(--s1);color:var(--ink3)}
+.gbar.wait{background:repeating-linear-gradient(135deg,var(--s0) 0 3px,var(--s2) 3px 4px);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--lineStrong)}
+.gbar.wait.crit{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+.gbar.sel{box-shadow:0 0 0 2px var(--lane),0 0 0 3.5px var(--ink)}
+.gbar.target{box-shadow:0 0 0 2px var(--lane),0 0 0 3.5px var(--ink3)}
+.gbar.ms{width:16px;height:16px;border-radius:3px;transform:rotate(45deg);background:var(--ink2)}
+.gbar.ms.crit{background:var(--inverse)} .gbar.ms.done{background:var(--s2)}
+.gbar.ms.hold{background:var(--lane);box-shadow:inset 0 0 0 2px var(--ink2)}
+.gprog{position:absolute;left:0;top:0;bottom:0;background:var(--hatch);border-radius:6px 0 0 6px;pointer-events:none}
+.gbar .hd{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--lane);box-shadow:0 0 0 1.5px var(--ink);opacity:0;cursor:crosshair;transition:opacity var(--d-hover);z-index:2}
+.gbar .hd.l{left:-12px} .gbar .hd.r{right:-12px}
+.gbar.ms .hd.l{left:-10px;top:100%} .gbar.ms .hd.r{right:-10px;top:0}
+.gbar:hover .hd{opacity:1}
+.grz{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:ew-resize}
+.gbase{position:absolute;height:3px;border-radius:2px;background:var(--ink3);opacity:.55;pointer-events:none}
+.gbase.ms{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:none;box-shadow:inset 0 0 0 1.5px var(--ink3)}
+.gml{position:absolute;font-size:10.5px;color:var(--ink3);white-space:nowrap;pointer-events:none;line-height:16px}
+.gml em{font-style:normal;color:var(--signal)}
+.glinks{position:absolute;top:0;z-index:2;overflow:visible;pointer-events:none}
+.glinks .lk{fill:none;stroke:var(--mark);stroke-width:1.2}
+.glinks .lk.crit{stroke:var(--ink);stroke-width:1.6}
+.glinks .lk.bad{stroke:var(--signal);stroke-dasharray:4 3;stroke-width:1.6}
+.glinks .lk.sel{stroke:var(--ink);stroke-width:2.6}
+.glinks .lk.temp{stroke:var(--ink);stroke-dasharray:3 3}
+.glinks .lkhit{fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke;cursor:pointer}
+.glinks marker path{fill:var(--ink3)}
+.empty{text-align:center;padding:72px 24px;color:var(--ink3)} .empty b{display:block;color:var(--ink);font-weight:500;margin-bottom:6px}
+.pill.on{background:var(--inverse);color:var(--onInverse);box-shadow:none}
+.pill.wide{width:100%;justify-content:center;margin-top:10px}
+.seg.wide{display:flex} .seg.wide button{flex:1}
+.num.bad{color:var(--signal)}
+/* ---------- v4: board ---------- */
+.kan{overflow:auto;flex:1;min-height:0;padding:0 var(--edge) 16px}
+.khead,.krow{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px}
+.khead{position:sticky;top:0;z-index:2;background:var(--lane);padding-bottom:4px}
+.kcolh{display:flex;align-items:baseline;gap:8px;padding:6px 4px;font-size:var(--t-compact)} .kcolh b{font-weight:500} .kcolh span{color:var(--ink3);font-size:var(--t-small)}
+.kcolh.over b,.kcolh.over span{color:var(--signal)} .kcolh em{font-style:normal;font-size:10.5px;color:var(--signal);margin-left:auto}
+.klane{display:flex;align-items:center;gap:8px;padding:12px 2px 6px;font-size:var(--t-compact)} .klane b{font-weight:500} .klane span:last-child{color:var(--ink3);font-size:var(--t-small);margin-left:auto}
+.kcell{min-height:58px;background:var(--well);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:6px;transition:box-shadow var(--d-hover)}
+.kcell.drop{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.kcard{background:var(--lane);border-radius:11px;padding:8px 10px;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.04);cursor:grab;user-select:none;touch-action:none}
+.kcard.sel{box-shadow:0 0 0 1.5px var(--ink)}
+.kcard .kt{font-size:var(--t-compact);font-weight:500;line-height:1.35}
+.kcard .km{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--ink3);margin-top:3px} .kcard .km .late{color:var(--signal)}
+.kcard .kf{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:10.5px;color:var(--ink3)}
+.kbar{flex:1;height:4px;border-radius:2px;background:var(--well);overflow:hidden;display:block} .kbar i{display:block;height:100%;background:var(--ink2)} .kbar i.over{background:var(--signal)}
+.kph{display:inline-flex;align-items:center;gap:2px}
+.kghost{position:fixed;z-index:100;pointer-events:none;box-shadow:var(--dragImage);transform:rotate(1.5deg) scale(1.02)}
+.kgone{opacity:.3}
+/* ---------- v4: cards ---------- */
+.hbar{height:6px;border-radius:3px;background:var(--well);overflow:hidden;margin:4px 0 2px} .hbar i{display:block;height:100%;background:var(--ink2)} .hbar i.over{background:var(--signal)}
+.deprow{display:flex;align-items:center;gap:10px;min-height:36px;border-bottom:1px solid var(--line);cursor:pointer;font-size:var(--t-compact)}
+.deprow:hover{background:var(--hover)}
+.deprow .dk{width:28px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--lineStrong);display:grid;place-items:center;font-size:10px;font-weight:500;flex:none}
+.deprow .dn{flex:1;min-width:0;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .deprow .dn b{font-weight:500;color:var(--ink)}
+.deprow .num{color:var(--ink3);font-size:var(--t-small)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.th{width:44px;height:44px;border-radius:9px;background:repeating-linear-gradient(135deg,var(--s1) 0 6px,var(--s2) 6px 7px)}
+.th.add{background:none;box-shadow:inset 0 0 0 1px var(--lineStrong);display:grid;place-items:center;color:var(--ink3)}
+/* ---------- v4: notices ---------- */
+.hrow{display:flex;align-items:center;gap:12px;padding:8px var(--edge);min-height:56px;border-bottom:1px solid var(--line);cursor:pointer;flex-wrap:wrap}
+.hrow:hover{background:var(--hover)} .hrow.sel{background:var(--well)}
+.hrow .mk{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--lineStrong);display:grid;place-items:center;flex:none}
+.hrow b{display:block;font-weight:500} .hrow small{display:block;color:var(--ink3);font-size:var(--t-small);margin-top:2px}
+.hrow .hacts{display:flex;gap:6px} .hrow .hacts .pill{margin-top:0}
+.mk.bad,.tag.bad{box-shadow:inset 0 0 0 1px var(--signal);color:var(--signal)}
+.foot{position:relative}
+.pomobar{position:absolute;left:0;bottom:0;height:2px;background:var(--ink);transition:width 1s linear}
+/* ---------- v4: system page ---------- */
+.doc .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.doc .flow span{background:var(--well);border-radius:999px;padding:4px 12px;font-size:var(--t-compact)} .doc .flow i{color:var(--ink3);font-style:normal}
+.doc pre{background:var(--well);border-radius:14px;padding:14px 16px;overflow-x:auto;font:var(--t-small)/1.55 var(--f-code);color:var(--ink2)}
+.doc .jump{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--lineStrong);font-size:var(--t-small);font-weight:500;margin:2px 4px 2px 0}
+.doc .jump:hover{background:var(--hover)}
+.doc .toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.doc .toc a{font-size:var(--t-small);color:var(--ink2);text-decoration:none;background:var(--well);border-radius:999px;padding:4px 10px}
 </style>
 
 <div class="top">
@@ -1362,6 +1471,573 @@ document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{location.h
 addEventListener('hashchange',route);addEventListener('resize',()=>{if(st.view==='plan'&&!location.hash.includes('einst'))renderBoard()});
 paintIcons();
 function renderDoc(){/* filled below */}
+/* ======================= v4: tasks, schedule, board, alerts, focus, roles ======================= */
+/* Work days: the schedule counts in work days of the company calendar (weekends + public holidays from the pack). */
+const WDAYS=[];for(let d=-60;d<=200;d++){if(wdOf(d)<5&&!HOL[d])WDAYS.push(d)}
+const cal=i=>WDAYS[Math.max(0,Math.min(WDAYS.length-1,i))];
+const wi=d=>{let i=WDAYS.findIndex(x=>x>=d);return i<0?WDAYS.length-1:i};
+const dShort=d=>{const x=dateOf(d);return `${x.getDate()}.${x.getMonth()+1}.`};
+
+const FIRMS=[
+ {id:'kuehn',name:'Elektro Kühn',trade:'Elektro',ini:'EK'},{id:'wasser',name:'Wasser & Co',trade:'Sanitär',ini:'WC'},
+ {id:'stein',name:'Steinwerk Nord',trade:'Naturstein',ini:'SN'},{id:'fronten',name:'Frontenwerk',trade:'Lieferant',ini:'FW'},
+ {id:'fliese',name:'Fliesen Petersen',trade:'Fliesen',ini:'FP'},
+ {id:'ph-estrich',name:'Estrichleger',trade:'Estrich',ini:'?',ph:true},{id:'ph-abbruch',name:'Abbruch',trade:'Rückbau',ini:'?',ph:true}];
+const WHO=id=>PER(id)?{name:PER(id).name,ini:PER(id).ini,trade:PER(id).role.split(' ·')[0],person:true}:FIRMS.find(f=>f.id===id)||{name:'offen',ini:'?',trade:''};
+const DEP={FS:'Ende → Anfang',SS:'Anfang → Anfang',FF:'Ende → Ende',SF:'Anfang → Ende'};
+const DEPK={FS:'EA',SS:'AA',FF:'EE',SF:'AE'};
+
+// t(id, project, section, title, who, startDay, workdays, opts)
+const TASKS=[];
+function t(id,project,sec,title,who,day,d,o={}){TASKS.push(Object.assign({id,project,sec,title,who,s:wi(day),d,deps:[],est:0,status:'offen',src:'alfa',photos:0,defects:0},o))}
+const dep=(id,from,type='FS',lag=0)=>TASKS.find(x=>x.id===id).deps.push({from,type,lag});
+// Küche Hansen
+t('h1','hansen','Planung','Aufmaß Rohbau','ich',-14,1,{est:3,status:'fertig',photos:14});
+t('h2','hansen','Planung','Werkplanung Küche','erika',-13,5,{est:24,status:'fertig'});
+t('h3','hansen','Planung','Freigabe Kunde','ich',-6,0,{ms:true,status:'fertig'});
+t('h4','hansen','Bestellung','Fronten bestellen','ich',7,1,{est:2,src:'asana',fix:true});
+t('h5','hansen','Bestellung','Lieferzeit Fronten','fronten',8,15,{wait:true});
+t('h6','hansen','Werkstatt','Korpusse fertigen','lena',0,8,{est:64,status:'aktiv',photos:6,fix:true});
+t('h7','hansen','Baustelle','Elektro Rohinstallation','kuehn',3,2,{est:12,status:'aktiv',fix:true});
+t('h8','hansen','Baustelle','Sanitär Anschlüsse','wasser',4,1,{est:6});
+t('h9','hansen','Baustelle','Anschlüsse vorbereitet','ich',5,0,{ms:true,hold:true});
+t('h10','hansen','Baustelle','Korpusse montieren','jonas',10,2,{est:16});
+t('h11','hansen','Baustelle','Aufmaß Arbeitsplatte','stein',16,1,{est:2});
+t('h12','hansen','Bestellung','Lieferzeit Steinplatte','stein',17,8,{wait:true});
+t('h13','hansen','Baustelle','Fronten montieren','jonas',23,1,{est:8});
+t('h14','hansen','Baustelle','Arbeitsplatte montieren','stein',26,1,{est:6});
+t('h15','hansen','Baustelle','Geräte anschließen','kuehn',27,1,{est:4});
+t('h16','hansen','Abnahme','Abnahme Küche','ich',28,0,{ms:true,contract:29,status:'offen'});
+dep('h2','h1');dep('h3','h2');dep('h4','h3');dep('h5','h4');dep('h6','h3','SS',2);dep('h7','h3');dep('h8','h7','SS',1);dep('h9','h7','FF');dep('h9','h8','FF');
+dep('h10','h6');dep('h10','h9');dep('h11','h10');dep('h12','h11');dep('h13','h5');dep('h13','h10');dep('h14','h12');dep('h15','h14');dep('h16','h13');dep('h16','h15');
+// Bad Lindner
+t('l1','lindner','Planung','Aufmaß Bad OG','ich',1,1,{est:2,status:'fertig',photos:22});
+t('l2','lindner','Planung','Planung und Bemusterung','erika',2,4,{est:16,status:'aktiv'});
+t('l3','lindner','Planung','Freigabe Bemusterung','ich',8,0,{ms:true});
+t('l4','lindner','Baustelle','Rückbau','ph-abbruch',8,2,{est:16});
+t('l5','lindner','Baustelle','Rohinstallation Sanitär','wasser',10,3,{est:20});
+t('l6','lindner','Baustelle','Elektro Bad','kuehn',11,2,{est:10});
+t('l7','lindner','Baustelle','Estrich','ph-estrich',14,1,{est:8});
+t('l8','lindner','Baustelle','Trocknung Estrich','ph-estrich',15,10,{wait:true});
+t('l9','lindner','Baustelle','CM-Messung frei','ich',29,0,{ms:true,hold:true});
+t('l10','lindner','Baustelle','Abdichtung','fliese',29,1,{est:6});
+t('l11','lindner','Baustelle','Fliesen','fliese',30,5,{est:36});
+t('l12','lindner','Baustelle','Endmontage Sanitär','wasser',37,2,{est:12});
+t('l13','lindner','Werkstatt','Waschtischmöbel fertigen','lena',30,3,{est:22});
+t('l14','lindner','Abnahme','Abnahme Bad','ich',39,0,{ms:true});
+dep('l2','l1');dep('l3','l2');dep('l4','l3');dep('l5','l4');dep('l6','l5','SS',1);dep('l7','l5');dep('l7','l6');dep('l8','l7');dep('l9','l8');dep('l10','l9');dep('l11','l10');
+dep('l12','l11');dep('l13','l11','SS');dep('l14','l12');dep('l14','l13');
+// loose tasks (no schedule) from ClickUp / Asana
+t('k1','kiosk','Ausbau','Theke Elektro abstimmen','ich',null,1,{est:1,src:'clickup',loose:true});
+t('k2','kiosk','Ausbau','Theke Rohbau','lena',null,1,{est:30,status:'aktiv',src:'clickup',loose:true});
+t('k3','kiosk','Ausbau','Regalwand Aufmaß','jonas',null,1,{est:4,status:'pruefen',src:'clickup',loose:true,photos:9});
+t('k4','kiosk','Ausbau','Beleuchtung Muster','erika',null,1,{est:3,src:'clickup',loose:true});
+t('k5','ausstellung','Messe','Messestand Grundriss','erika',null,1,{est:8,status:'aktiv',loose:true});
+t('k6','ausstellung','Messe','Musterfronten auswählen','ich',null,1,{est:2,loose:true});
+TASKS.filter(x=>x.loose).forEach(x=>x.s=null);
+// time blocks carry a task (booking target stays project + service + cost centre)
+blocks.forEach(b=>{if(b.day<-14)return;if(b.project==='hansen'&&b.service==='fertigung')b.task='h6';else if(b.project==='hansen'&&b.service==='planung')b.task='h2';else if(b.project==='lindner'&&b.service==='aufmass')b.task='l1';else if(b.project==='lindner')b.task='l2';else if(b.project==='kiosk'&&b.service==='fertigung')b.task='k2'});
+const T=id=>TASKS.find(x=>x.id===id);
+const ist=id=>blocks.filter(b=>b.task===id).reduce((a,b)=>a+dur(b),0);
+
+/* ---------- scheduler: constraints, three shift modes, critical path ---------- */
+function minStart(x){let m=-1e9;x.deps.forEach(l=>{const a=T(l.from);if(!a||a.s==null)return;const v=l.type==='FS'?a.s+a.d+l.lag:l.type==='SS'?a.s+l.lag:l.type==='FF'?a.s+a.d+l.lag-x.d:a.s+l.lag-x.d;m=Math.max(m,v)});return m}
+function topo(list){const out=[],seen=new Set();const vis=x=>{if(seen.has(x.id))return;seen.add(x.id);x.deps.forEach(l=>{const a=T(l.from);if(a&&list.includes(a))vis(a)});out.push(x)};list.forEach(vis);return out}
+function succsOf(id){return TASKS.filter(x=>x.deps.some(l=>l.from===id))}
+function enforce(list){topo(list).forEach(x=>{const m=minStart(x);if(x.s<m)x.s=m})}
+function violations(list){const out=[];list.forEach(x=>x.deps.forEach(l=>{const a=T(l.from);const need=(l.type==='FS'?a.s+a.d+l.lag:l.type==='SS'?a.s+l.lag:l.type==='FF'?a.s+a.d+l.lag-x.d:a.s+l.lag-x.d);if(x.s<need)out.push({x,l,by:need-x.s})}));return out}
+function critical(list){const order=topo(list);const end=Math.max(...list.map(x=>x.s+x.d));const LS={};
+  [...order].reverse().forEach(a=>{let ls=end-a.d;succsOf(a.id).filter(b=>list.includes(b)).forEach(b=>b.deps.filter(l=>l.from===a.id).forEach(l=>{const lsb=LS[b.id];const v=l.type==='FS'?lsb-l.lag-a.d:l.type==='SS'?lsb-l.lag:l.type==='FF'?lsb+b.d-l.lag-a.d:lsb+b.d-l.lag;ls=Math.min(ls,v)}));LS[a.id]=ls});
+  list.forEach(x=>{x.ls=LS[x.id];x.float=LS[x.id]-x.s;x.crit=x.float<=0});return end}
+const projTasks=p=>TASKS.filter(x=>x.project===p&&x.s!=null);
+TASKS.forEach(x=>{if(x.deps.length&&!x.fix&&x.s!=null&&x.status!=='fertig')x.s=-999});['hansen','lindner'].forEach(p=>{enforce(projTasks(p))});
+const BASE={};TASKS.forEach(x=>{if(x.s!=null)BASE[x.id]={s:x.s,d:x.d}});
+// the baseline was frozen before the window for the fronts slipped: show a real deviation
+BASE.h4={s:wi(2),d:1};BASE.h5={s:wi(3),d:15};BASE.h13={s:wi(24),d:1};BASE.h16={s:wi(25),d:0};
+let BASEDATE='17. Nov.';
+
+st.gProj='hansen';st.gMode='streng';st.gCrit=true;st.gZoom='monat';st.gSel=null;st.gLink=null;st.lane='person';st.bProj='alle';st.task=null;st.role='inhaber';st.pomo=false;st.hint=null;
+
+/* ---------- roles: preview what a role sees (narrow, never wider than the source) ---------- */
+const VIEWAS=[
+ {id:'inhaber',label:'Max Beispiel · Inhaber',me:'ich',can:{money:1,reason:1,approve:1,plan:1,all:1,settings:1}},
+ {id:'leitung',label:'Lena Probe · Teamleitung Werkstatt',me:'lena',can:{money:0,reason:0,approve:1,plan:0,all:0,team:'werkstatt'}},
+ {id:'projekt',label:'Erika Muster · Projektleitung Bad Lindner',me:'erika',can:{money:1,reason:0,approve:0,plan:1,all:0,proj:'lindner'}},
+ {id:'mitglied',label:'Kim Lehrling · Mitglied',me:'azubi',can:{money:0,reason:0,approve:0,plan:0,all:0}},
+ {id:'extern',label:'Elektro Kühn · Extern',me:'kuehn',can:{money:0,reason:0,approve:0,plan:0,all:0,firm:'kuehn'}},
+ {id:'lohn',label:'Lohnbüro · Lohn und Buchhaltung',me:null,can:{money:1,reason:1,approve:0,plan:0,all:1,read:1}}];
+const ROLEX=()=>VIEWAS.find(r=>r.id===st.role);const can=k=>!!ROLEX().can[k];
+const canEditTask=x=>can('plan')&&(!ROLEX().can.proj||ROLEX().can.proj===x.project);
+const seesTask=x=>{const r=ROLEX();if(r.can.all||r.can.plan&&!r.can.proj)return true;if(r.can.proj)return x.project===r.can.proj||x.who===r.me;if(r.can.firm)return x.who===r.can.firm;if(r.can.team)return TEAMS.find(t=>t.id===r.can.team).members.includes(x.who)||x.who===r.me;return x.who===r.me};
+document.querySelector('.avatar').style.cursor='pointer';
+document.querySelector('.avatar').onclick=e=>menu(e.currentTarget,[{head:'Ansehen als (Vorschau der Rechte)'},...VIEWAS.map(r=>({label:r.label.split(' · ')[1],sub:r.label.split(' · ')[0],on:st.role===r.id,act:()=>{st.role=r.id;const ini=r.me?WHO(r.me).ini:'LB';document.querySelector('.avatar b').textContent=ini;document.querySelector('.avatar span').textContent=r.id==='inhaber'?'Ich':'als';document.querySelector('.draftnote').textContent=r.id==='inhaber'?'Entwurf · Beispieldaten':'Vorschau: '+r.label;if(!can('approve')&&st.view==='freigaben'){st.view='kalender'}toast(r.id==='inhaber'?'Wieder du selbst':'So sieht es '+r.label.split(' · ')[0]+' · nur Vorschau',false);renderAll()}}))]);
+
+/* ---------- views: Ablauf (schedule) and Board (kanban) ---------- */
+VIEWS.splice(3,0,{id:'ablauf',label:'Ablauf'},{id:'board',label:'Board'});
+NAV.splice(4,0,{id:'aufgaben',ic:'board',label:'Aufgaben',cnt:()=>String(TASKS.filter(x=>!x.ms&&!x.wait&&x.status!=='fertig'&&seesTask(x)).length),go:()=>{st.view='board'}},
+ {id:'ablaufnav',ic:'chart',label:'Ablauf und Termine',cnt:()=>'',go:()=>{st.view='ablauf'}});
+NAV.splice(7,0,{id:'hinweise',ic:'warn',label:'Hinweise',cnt:()=>String(hints().filter(h=>h.when==='jetzt').length||''),dot:()=>hints().some(h=>h.when==='jetzt'),go:()=>{st.view='hinweise'}});
+
+const _renderBoard=renderBoard;renderBoard=function(){const board=document.getElementById('board');if(st.view==='ablauf')return renderGantt(board);if(st.view==='board')return renderKanban(board);if(st.view==='hinweise')return renderHints(board);_renderBoard();if(st.view==='auswertung'&&!can('money'))board.querySelectorAll('.kpi i,.tile .v').forEach(e=>e.innerHTML=e.innerHTML.replace(/[\d.]+ €/g,'— €'))};
+const _renderHead=renderHead;renderHead=function(){if(st.view==='hinweise'){const h=document.getElementById('midHead');h.innerHTML=`<div class="htitle">Hinweise<span class="count">${hints().length}</span></div><div class="htools"><button class="hbtn" data-ic="filter"></button><button class="hbtn" data-ic="minus"></button></div>`;paintIcons(h);return}_renderHead();
+  document.querySelectorAll('#midHead [data-view]').forEach(b=>{const v=b.dataset.view;if(v==='ablauf'||v==='board'){b.onclick=()=>{st.view=v;st.nav=v==='board'?'aufgaben':'ablaufnav';renderAll()}}else{const o=b.onclick;b.onclick=()=>{o();}}})};
+const _renderToolbar=renderToolbar;renderToolbar=function(){const t=document.getElementById('toolbar'),q=document.getElementById('quick');
+  if(st.view==='hinweise'){t.hidden=true;q.hidden=true;return}
+  if(st.view==='ablauf'){q.hidden=true;t.hidden=false;const list=projTasks(st.gProj);const end=list.length?Math.max(...list.map(x=>x.s+x.d)):0;
+    t.innerHTML=`<div class="range"><span>${P(st.gProj).name} <span class="sub">${list.length?dShort(cal(Math.min(...list.map(x=>x.s))))+' – '+dShort(cal(end-1))+' · '+(end-Math.min(...list.map(x=>x.s)))+' Arbeitstage':'kein Ablauf'}</span></span></div>
+     <div class="seg" aria-label="Projekt">${['hansen','lindner','kiosk'].map(p=>`<button data-gp="${p}" aria-pressed="${st.gProj===p}">${P(p).name.split(' ').slice(-1)[0]}</button>`).join('')}</div>
+     <button class="pill" id="gMode" title="Was mit den Nachfolgern geschieht, wenn du einen Balken ziehst">${g('link',1)} ${{streng:'Nachfolger ziehen mit',puffer:'Nur bei Überlappung',zeigen:'Nur zeigen'}[st.gMode]} ${g('down',1)}</button>
+     <button class="pill${st.gCrit?' on':''}" id="gCrit">Kritischer Weg</button>
+     <div class="seg" aria-label="Zeitraum">${ZOOMS.filter(z=>z.id!=='tag').map(z=>`<button data-gz="${z.id}" aria-pressed="${st.gZoom===z.id}">${z.label}</button>`).join('')}</div>`;
+    t.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{st.gProj=b.dataset.gp;st.gSel=null;st.gLink=null;renderAll()});
+    t.querySelectorAll('[data-gz]').forEach(b=>b.onclick=()=>{st.gZoom=b.dataset.gz;renderAll()});
+    document.getElementById('gCrit').onclick=()=>{st.gCrit=!st.gCrit;renderAll()};
+    document.getElementById('gMode').onclick=e=>menu(e.currentTarget,[{head:'Beim Ziehen eines Balkens'},{label:'Nachfolger ziehen mit',sub:'Abstände bleiben, die Kette wandert',on:st.gMode==='streng',act:()=>{st.gMode='streng';renderAll()}},{label:'Nur bei Überlappung',sub:'Puffer wird zuerst aufgebraucht',on:st.gMode==='puffer',act:()=>{st.gMode='puffer';renderAll()}},{label:'Nur zeigen',sub:'nichts verschiebt sich, Konflikte werden markiert',on:st.gMode==='zeigen',act:()=>{st.gMode='zeigen';renderAll()}}]);
+    return}
+  if(st.view==='board'){q.hidden=true;t.hidden=false;
+    t.innerHTML=`<div class="range"><span>Aufgaben <span class="sub">${TASKS.filter(x=>!x.ms&&!x.wait&&seesTask(x)&&x.status!=='fertig').length} offen</span></span></div>
+     <div class="seg" aria-label="Projekt"><button data-bp="alle" aria-pressed="${st.bProj==='alle'}">Alle</button>${['hansen','lindner','kiosk','ausstellung'].map(p=>`<button data-bp="${p}" aria-pressed="${st.bProj===p}">${P(p).name.split(' ').slice(-1)[0]}</button>`).join('')}</div>
+     <div class="seg" aria-label="Bahnen"><button data-ln="person" aria-pressed="${st.lane==='person'}">Wer</button><button data-ln="trade" aria-pressed="${st.lane==='trade'}">Gewerk</button><button data-ln="project" aria-pressed="${st.lane==='project'}">Projekt</button><button data-ln="none" aria-pressed="${st.lane==='none'}">Keine</button></div>`;
+    t.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{st.bProj=b.dataset.bp;renderAll()});t.querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{st.lane=b.dataset.ln;renderAll()});return}
+  _renderToolbar()};
+
+/* ---------- Ablauf: bars, links, drag ---------- */
+const GZ={woche:34,monat:18,quartal:8};
+function renderGantt(board){const list=projTasks(st.gProj).filter(seesTask);
+  if(!list.length){board.innerHTML=`<div class="lanebody"><div class="empty"><b>${P(st.gProj).name} hat noch keinen Ablauf</b><span>Aufgaben kommen aus ClickUp ohne Termine. Ein Ablauf entsteht aus einer Vorlage des Packs oder aus den Aufgaben.</span><div style="display:flex;gap:6px;justify-content:center;margin-top:10px"><button class="pill" data-tpl="Ladenbau">${g('plus',1)} Vorlage Ladenbau</button><button class="pill" data-tpl="ClickUp">${g('link',1)} Aufgaben aus ClickUp einplanen</button></div></div></div>`;board.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>toast('Entwurf: '+b.dataset.tpl+' als Ablauf vorgelegt',false));return}
+  const end=critical(list);const DW=GZ[st.gZoom];const a0=cal(Math.min(...list.map(x=>x.s)))-wdOf(cal(Math.min(...list.map(x=>x.s))))-7;const a1=cal(end)+14;const n=a1-a0;const NAMEW=232,ROWH=34,HEADH=40,SECH=28;
+  const rows=[];let sec=null;['Planung','Bestellung','Werkstatt','Baustelle','Abnahme'].forEach(sc=>{const ts=list.filter(x=>x.sec===sc);if(!ts.length)return;rows.push({sec:sc});ts.sort((a,b)=>a.s-b.s).forEach(x=>rows.push({x}))});
+  let y=0;rows.forEach(r=>{r.y=y;y+=r.sec?SECH:ROWH});const H=y;
+  const xs=x=>(cal(x.s)-a0)*DW, xe=x=>x.d?(cal(x.s+x.d-1)-a0+1)*DW:xs(x);
+  let h=`<div class="gantt" id="gBox"><div class="ggrid" style="width:${NAMEW+n*DW}px"><div class="ghead" style="height:${HEADH}px"><div class="gname gnh">Vorgang · wer</div><div class="gcal" style="width:${n*DW}px">`;
+  for(let i=0;i<n;i++){const d=a0+i;const x=dateOf(d);if(st.gZoom==='quartal'){if(wdOf(d)===0)h+=`<div class="gd" style="left:${i*DW}px">KW${kw(d)}</div>`}else if(st.gZoom==='monat'){if(wdOf(d)===0)h+=`<div class="gd" style="left:${i*DW}px">KW ${kw(d)}<b>${x.getDate()}.${x.getMonth()+1}.</b></div>`}else h+=`<div class="gd c" style="left:${i*DW}px;width:${DW}px">${WD[wdOf(d)]}<b>${x.getDate()}</b></div>`}
+  h+=`</div></div><div class="gbody" style="height:${H}px"><div class="gcols" style="left:${NAMEW}px;width:${n*DW}px">`;
+  for(let i=0;i<n;i++){const d=a0+i;if(wdOf(d)>4||HOL[d])h+=`<div class="gcw${HOL[d]?' hol':''}" style="left:${i*DW}px;width:${DW}px" title="${HOL[d]||''}"></div>`;if(wdOf(d)===0)h+=`<div class="gcl" style="left:${i*DW}px"></div>`}
+  h+=`<div class="gtoday" style="left:${(TODAY-a0)*DW+DW/2}px"></div>`;
+  list.filter(x=>x.contract!=null).forEach(x=>{h+=`<div class="gcontract" style="left:${(x.contract-a0+1)*DW}px" title="Vertragstermin ${dShort(x.contract)}"><span>Vertragstermin ${dShort(x.contract)}</span></div>`});
+  h+=`</div>`;
+  rows.forEach(r=>{if(r.sec){h+=`<div class="gsec" style="top:${r.y}px;height:${SECH}px"><span>${r.sec}</span></div>`;return}const x=r.x;const w=WHO(x.who);const ih=ist(x.id);
+    h+=`<div class="grow${st.gSel===x.id?' sel':''}" data-gt="${x.id}" style="top:${r.y}px;height:${ROWH}px"><div class="gname"><span class="who${w.ph?' ph':''}" title="${w.name}">${w.ini}</span><div style="min-width:0"><b>${x.title}</b><small>${w.trade?w.trade+' · ':''}${w.name}${x.est?` · ${Math.round(ih/60)}/${x.est} h`:''}</small></div>${x.src!=='alfa'?`<span class="srcb" title="aus ${SOURCES[x.src].n}">${SOURCES[x.src].l}</span>`:''}</div></div>`});
+  h+=`<div class="gbars" style="left:${NAMEW}px;width:${n*DW}px;height:${H}px">`;
+  const viol=violations(list);const vset=new Set(viol.map(v=>v.x.id+'|'+v.l.from));
+  rows.filter(r=>r.x).forEach(r=>{const x=r.x;const b=BASE[x.id];const cy=r.y+ROWH/2;
+    if(b&&(b.s!==x.s||b.d!==x.d)){const bx={s:b.s,d:b.d};h+=x.ms?`<div class="gbase ms" style="left:${xs(bx)-4}px;top:${cy+7}px" title="Basisplan ${dShort(cal(b.s))}"></div>`:`<div class="gbase" style="left:${xs(bx)}px;width:${Math.max(4,xe(bx)-xs(bx))}px;top:${cy+10}px" title="Basisplan ${dShort(cal(b.s))}–${dShort(cal(b.s+b.d-1))}"></div>`}
+    const cls=`gbar${x.ms?' ms':''}${x.wait?' wait':''}${x.status==='fertig'?' done':''}${st.gCrit&&x.crit&&x.status!=='fertig'?' crit':''}${st.gSel===x.id?' sel':''}${x.hold?' hold':''}`;
+    if(x.ms)h+=`<div class="${cls}" data-gb="${x.id}" style="left:${xs(x)-8}px;top:${cy-8}px" title="${x.title} · ${dShort(cal(x.s))}"><span class="hd l" data-h="S"></span><span class="hd r" data-h="F"></span></div><div class="gml" style="left:${xs(x)+12}px;top:${cy-8}px">${dShort(cal(x.s))}${x.contract!=null&&cal(x.s)>x.contract?` · <em>${wi(cal(x.s))-wi(x.contract)} AT über Vertragstermin</em>`:''}</div>`;
+    else{const pct=x.est?Math.min(100,ist(x.id)/60/x.est*100):0;h+=`<div class="${cls}" data-gb="${x.id}" style="left:${xs(x)}px;width:${xe(x)-xs(x)-2}px;top:${cy-9}px" title="${x.title} · ${dShort(cal(x.s))}–${dShort(cal(x.s+x.d-1))} · ${x.d} AT${x.float>0?' · Puffer '+x.float+' AT':' · kritisch'}">${x.est&&!x.wait?`<i class="gprog" style="width:${pct}%"></i>`:''}<span class="gt">${x.wait?x.title:x.d>1?x.d+' AT':''}</span><span class="hd l" data-h="S"></span><span class="hd r" data-h="F"></span><span class="grz"></span></div>`}});
+  h+=`</div><svg class="glinks" style="left:${NAMEW}px;width:${n*DW}px;height:${H}px" viewBox="0 0 ${n*DW} ${H}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="context-stroke"/></marker></defs>`;
+  const rowOf=id=>rows.find(r=>r.x&&r.x.id===id);
+  list.forEach(x=>x.deps.forEach(l=>{const a=T(l.from);const ra=rowOf(a.id),rb=rowOf(x.id);if(!ra||!rb)return;const y1=ra.y+ROWH/2,y2=rb.y+ROWH/2;
+    const x1=(l.type==='FS'||l.type==='FF')?(a.ms?xs(a)+8:xe(a)-2):(a.ms?xs(a)-8:xs(a));const x2=(l.type==='FS'||l.type==='SS')?(x.ms?xs(x)-8:xs(x)):(x.ms?xs(x)+8:xe(x)-2);
+    const out=(l.type==='FS'||l.type==='FF')?1:-1,inn=(l.type==='FS'||l.type==='SS')?-1:1;const k1=x1+out*6,k2=x2+inn*6;const ym=y2+(y2>y1?-ROWH/2:ROWH/2);
+    const d=`M${x1} ${y1}H${k1}V${ym}H${k2}V${y2}H${x2+inn*1}`;const crit=st.gCrit&&a.crit&&x.crit&&a.status!=='fertig';const bad=vset.has(x.id+'|'+a.id);const sel=st.gLink===x.id+'|'+a.id;
+    h+=`<path d="${d}" class="lk${crit?' crit':''}${bad?' bad':''}${sel?' sel':''}" marker-end="url(#ar)"/><path d="${d}" class="lkhit" data-lk="${x.id}|${a.id}"><title>${a.title} → ${x.title} · ${DEP[l.type]}${l.lag?` · ${l.lag>0?'+':''}${l.lag} AT`:''}</title></path>`}));
+  h+=`<path id="gTemp" class="lk temp" d=""/></svg></div></div></div>
+  <div class="legend"><span><i style="background:var(--s3)"></i>Vorgang</span><span><i style="background:var(--inverse)"></i>kritischer Weg</span><span><i style="background:repeating-linear-gradient(135deg,var(--s0) 0 3px,var(--s2) 3px 4px)"></i>Lieferzeit, Trocknung</span><span><i style="height:3px;background:var(--ink3)"></i>Basisplan ${BASEDATE}</span><span><i style="background:var(--signal)"></i>Vertragstermin, Konflikt</span><span style="margin-left:auto;color:var(--ink3)">Ziehen verschiebt · Kante verlängert · Punkt an der Kante auf einen anderen Balken ziehen verbindet</span></div>`;
+  board.innerHTML=h;const box=document.getElementById('gBox');if(board._gScroll!=null)box.scrollLeft=board._gScroll;else box.scrollLeft=Math.max(0,(TODAY-a0)*DW-260);box.onscroll=()=>{board._gScroll=box.scrollLeft};
+  board._g={a0,DW,list,rows,ROWH,NAMEW,xs,xe};
+  board.querySelectorAll('[data-gb]').forEach(e=>e.addEventListener('pointerdown',gDown));
+  board.querySelectorAll('[data-gt]').forEach(e=>e.onclick=()=>{st.gSel=e.dataset.gt;st.gLink=null;renderAll()});
+  board.querySelectorAll('[data-lk]').forEach(e=>e.onclick=()=>{st.gLink=e.dataset.lk;st.gSel=null;renderAll()});}
+function shiftChain(x,delta,seen=new Set()){succsOf(x.id).forEach(b=>{if(seen.has(b.id))return;seen.add(b.id);if(b.status!=='fertig')b.s+=delta;shiftChain(b,delta,seen)})}
+function gDown(e){if(e.button!==0)return;const board=document.getElementById('board');const G=board._g;const el=e.currentTarget;const x=T(el.dataset.gb);const hd=e.target.dataset.h;const rz=e.target.classList.contains('grz');const x0=e.clientX,y0=e.clientY;e.preventDefault();e.stopPropagation();
+  if(!canEditTask(x)){st.gSel=x.id;renderAll();toast('Den Ablauf ändert die Projektleitung · du siehst ihn',false);return}
+  if(x.status==='fertig'&&!hd){st.gSel=x.id;renderAll();toast(x.title+' ist erledigt und bleibt stehen',false);return}
+  const orig={s:x.s,d:x.d};const before=TASKS.map(y=>({id:y.id,s:y.s}));let moved=false;
+  if(hd){ // link creation
+    const temp=document.getElementById('gTemp');const svg=temp.ownerSVGElement;const sr=svg.getBoundingClientRect();const r=el.getBoundingClientRect();const sx=(hd==='F'?r.right:r.left)-sr.left,sy=r.top+r.height/2-sr.top;
+    const mv=ev=>{moved=true;temp.setAttribute('d',`M${sx} ${sy}L${ev.clientX-sr.left} ${ev.clientY-sr.top}`);document.querySelectorAll('.gbar.target').forEach(b=>b.classList.remove('target'));const tg=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest&&n.closest('[data-gb]')).find(n=>n&&n!==el);if(tg)tg.classList.add('target')};
+    const up=ev=>{document.removeEventListener('pointermove',mv);temp.setAttribute('d','');const tg=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest&&n.closest('[data-gb]')).find(n=>n&&n!==el);if(!tg){renderAll();return}
+      const b=T(tg.dataset.gb);const tr=tg.getBoundingClientRect();const toEnd=ev.clientX>tr.left+tr.width/2&&!b.ms;const type=(hd==='F'?'F':'S')+(toEnd?'F':'S');const k={FS:'FS',SS:'SS',FF:'FF',SF:'SF'}[type];
+      const reach=(from,to,seen=new Set())=>from===to||succsOf(from).some(s=>!seen.has(s.id)&&(seen.add(s.id),reach(s.id,to,seen)));
+      if(reach(b.id,x.id)){toast('Das ergäbe einen Kreis: '+b.title+' kommt schon vor '+x.title,false);renderAll();return}
+      snap('Verbunden');const ex=b.deps.find(l=>l.from===x.id);if(ex)ex.type=k;else b.deps.push({from:x.id,type:k,lag:0});
+      if(st.gMode!=='zeigen')enforce(projTasks(st.gProj));st.gLink=b.id+'|'+x.id;st.gSel=null;toast(`${x.title} → ${b.title} · ${DEP[k]}`);renderAll()};
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up,{once:true});return}
+  const mode=rz?'resize':'move';snap(mode==='move'?'Vorgang verschoben':'Dauer geändert');
+  const mv=ev=>{const dx=ev.clientX-x0;if(!moved&&Math.abs(dx)<4)return;moved=true;const dd=Math.round(dx/G.DW);
+    TASKS.forEach(y=>{const o=before.find(b=>b.id===y.id);y.s=o.s});x.d=orig.d;
+    if(mode==='move'){x.s=wi(cal(orig.s)+dd)}else{x.d=Math.max(1,wi(cal(orig.s+orig.d-1)+dd)-orig.s+1)}
+    const delta=(x.s+x.d)-(orig.s+orig.d);
+    if(st.gMode==='streng'){shiftChain(x,delta)}
+    if(st.gMode!=='zeigen'){const list=projTasks(st.gProj);const m=minStart(x);if(x.s<m)x.s=m;enforce(list)}
+    st.gSel=x.id;st._gLift=x.id;renderGantt(document.getElementById('board'));
+    tipEl.hidden=false;tipEl.style.left=ev.clientX+'px';tipEl.style.top=ev.clientY+'px';const moved2=TASKS.filter(y=>{const o=before.find(b=>b.id===y.id);return y!==x&&o.s!==y.s}).length;
+    tipEl.textContent=`${x.title} · ${dShort(cal(x.s))}${x.d?'–'+dShort(cal(x.s+x.d-1)):''} · ${x.d} AT${moved2?` · ${moved2} Nachfolger ${delta>0?'später':'früher'}`:''}`};
+  const up=()=>{document.removeEventListener('pointermove',mv);tipEl.hidden=true;st._gLift=null;if(!moved){undo.pop();st.gSel=x.id;st.gLink=null;renderAll();return}
+    const n=TASKS.filter(y=>{const o=before.find(b=>b.id===y.id);return y!==x&&o.s!==y.s}).length;const end=projTasks(st.gProj).find(y=>y.contract!=null);
+    let msg=`${x.title} · ${dShort(cal(x.s))}${n?` · ${n} Nachfolger mitgezogen`:''}`;if(end)msg+=cal(end.s)>end.contract?` · Abnahme ${wi(cal(end.s))-wi(end.contract)} AT nach Vertragstermin`:' · Vertragstermin hält';toast(msg);renderAll()};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up,{once:true})}
+
+/* ---------- Board: columns from status, lanes from who / trade / project ---------- */
+const COLS=[{id:'offen',label:'Offen'},{id:'aktiv',label:'In Arbeit',wip:4},{id:'pruefen',label:'Prüfen'},{id:'fertig',label:'Fertig'}];
+function laneKey(x){return st.lane==='person'?x.who:st.lane==='trade'?WHO(x.who).trade||'—':st.lane==='project'?x.project:'all'}
+function laneLabel(k){return st.lane==='person'?WHO(k).name:st.lane==='project'?P(k).name:st.lane==='trade'?k:''}
+function renderKanban(board){const list=TASKS.filter(x=>!x.ms&&!x.wait&&seesTask(x)&&(st.bProj==='alle'||x.project===st.bProj));
+  const lanes=[...new Set(list.map(laneKey))];const order=k=>st.lane==='person'?(PER(k)?PEOPLE.findIndex(p=>p.id===k):10+FIRMS.findIndex(f=>f.id===k)):0;lanes.sort((a,b)=>order(a)-order(b));
+  let h=`<div class="kan" id="kanBox"><div class="khead">${COLS.map(c=>{const n=list.filter(x=>x.status===c.id).length;return `<div class="kcolh${c.wip&&n>c.wip?' over':''}"><b>${c.label}</b><span class="num">${n}${c.wip?` / ${c.wip}`:''}</span>${c.wip&&n>c.wip?`<em>über der Grenze</em>`:''}</div>`}).join('')}</div>`;
+  lanes.forEach(k=>{if(st.lane!=='none'){const w=st.lane==='person'?WHO(k):null;h+=`<div class="klane"><span class="who${w&&w.ph?' ph':''}">${w?w.ini:''}</span><b>${laneLabel(k)}</b><span>${list.filter(x=>laneKey(x)===k&&x.status!=='fertig').reduce((a,x)=>a+Math.max(0,x.est-ist(x.id)/60),0).toFixed(0)} h Rest</span></div>`}
+    h+=`<div class="krow">${COLS.map(c=>`<div class="kcell" data-col="${c.id}" data-lane="${k}">${list.filter(x=>x.status===c.id&&laneKey(x)===k).map(kcard).join('')}</div>`).join('')}</div>`});
+  h+=`</div>`;board.innerHTML=h;board.querySelectorAll('[data-kt]').forEach(e=>e.addEventListener('pointerdown',kDown))}
+function kcard(x){const ih=ist(x.id)/60;const pct=x.est?Math.min(100,ih/x.est*100):0;const due=x.s!=null?cal(x.s+Math.max(0,x.d-1)):null;const late=due!=null&&due<TODAY&&x.status!=='fertig';
+  return `<div class="kcard${st.task===x.id?' sel':''}" data-kt="${x.id}"><div class="kt">${x.title}</div><div class="km"><span>${P(x.project).name}</span>${due!=null?`<span class="${late?'late':''}">${late?'überfällig ':''}${dShort(due)}</span>`:''}</div>
+   <div class="kf">${x.est?`<span class="kbar"><i class="${ih>x.est?'over':''}" style="width:${pct}%"></i></span><span class="num">${Math.round(ih)}/${x.est} h</span>`:'<span></span>'}${x.photos?`<span class="kph" title="${x.photos} Fotos">${g('grid',1)}${x.photos}</span>`:''}${x.src!=='alfa'?`<span class="srcb">${SOURCES[x.src].l}</span>`:''}${st.lane!=='person'?`<span class="who sm">${WHO(x.who).ini}</span>`:''}</div></div>`}
+function kDown(e){if(e.button!==0)return;const el=e.currentTarget;const x=T(el.dataset.kt);const x0=e.clientX,y0=e.clientY;const r=el.getBoundingClientRect();let ghost=null,moved=false;e.preventDefault();
+  const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;if(!moved){moved=true;ghost=el.cloneNode(true);ghost.classList.add('kghost');ghost.style.width=r.width+'px';document.body.appendChild(ghost);el.classList.add('kgone')}
+    ghost.style.left=(ev.clientX-(x0-r.left))+'px';ghost.style.top=(ev.clientY-(y0-r.top))+'px';document.querySelectorAll('.kcell.drop').forEach(c=>c.classList.remove('drop'));const c=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest&&n.closest('.kcell')).find(Boolean);if(c)c.classList.add('drop')};
+  const up=ev=>{document.removeEventListener('pointermove',mv);if(ghost)ghost.remove();if(!moved){st.task=x.id;renderAll();return}
+    const c=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest&&n.closest('.kcell')).find(Boolean);if(!c){renderAll();return}
+    const col=c.dataset.col,lane=c.dataset.lane;const was=x.status,wasWho=x.who;if(col===was&&(st.lane!=='person'||lane===wasWho)){renderAll();return}
+    snap('Aufgabe gezogen');x.status=col;let msg=`${x.title} → ${COLS.find(k=>k.id===col).label}`;
+    if(st.lane==='person'&&lane!==wasWho){x.who=lane;msg+=` · jetzt ${WHO(lane).name}`}
+    if(col==='aktiv'&&x.who===(ROLEX().me||'ich')&&RULES.find(r=>r.id==='timer').on){running.project=x.project;running.task=x.id;running.note=x.title;if(!timerOn)toggleTimer();msg+=' · Timer läuft darauf'}
+    if(col==='fertig'&&x.src!=='alfa')msg+=` · in ${SOURCES[x.src].n} erledigt`;
+    const coln=TASKS.filter(y=>y.status==='aktiv'&&!y.ms&&!y.wait).length;if(col==='aktiv'&&coln>4)msg+=' · In Arbeit über der Grenze';
+    st.task=x.id;toast(msg);renderAll()};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up,{once:true})}
+const RULES=[{id:'timer',label:'In Arbeit startet den Timer',sub:'nur für eigene Aufgaben',on:true},{id:'done',label:'Fertig schließt in der Quelle',sub:'Asana, ClickUp',on:true},{id:'over',label:'Schätzung überschritten meldet',sub:'an Projektleitung, Sammlung',on:true}];
+
+/* ---------- right lane: task, milestone and link cards ---------- */
+const _renderStack=renderStack;renderStack=function(){const s=document.getElementById('stack');
+  if(st.view==='ablauf'){if(st.gLink){s.innerHTML=linkCard();wireTaskCard(s);return}const x=T(st.gSel);if(x){s.innerHTML=taskCard(x);wireTaskCard(s);return}s.innerHTML=projectPlanCard();wireTaskCard(s);return}
+  if(st.view==='board'){const x=T(st.task);s.innerHTML=x?taskCard(x):boardRulesCard();wireTaskCard(s);return}
+  if(st.view==='hinweise'){s.innerHTML=hintCard(hints().find(h=>h.id===st.hint)||hints()[0]);wireHint(s);return}
+  _renderStack()};
+function taskCard(x){const w=WHO(x.who);const ih=ist(x.id);const b=BASE[x.id];const dev=b?(x.s+x.d)-(b.s+b.d):0;const ed=canEditTask(x);const preds=x.deps.map(l=>({l,a:T(l.from)}));const succ=succsOf(x.id);
+  return `<div class="cardback cb0" data-tback="1"><span class="mk">${g(st.view==='board'?'board':'chart',1)}</span><b>${st.view==='board'?'Aufgaben':P(x.project).name}</b><span>${st.view==='board'?TASKS.filter(y=>y.status!=='fertig'&&!y.ms).length+' offen':'Ablauf'}</span></div>
+  <div class="card cardin"><div class="chead"><span class="mk${w.ph?' ph':''}">${w.ini}</span><b>${x.title}</b><span>${x.ms?'Meilenstein':P(x.project).name}</span><div class="htools"><button class="hbtn" data-tact="close" title="Schließen">${g('close',1)}</button></div></div><div class="cbody">
+  ${x.s!=null?frow(x.ms?'Datum':'Zeitraum',`<span class="num">${dShort(cal(x.s))}${x.d>1?' – '+dShort(cal(x.s+x.d-1)):''}</span>`,x.ms?'':`${x.d} Arbeitstage`,'txt'):''}
+  ${!x.ms&&x.s!=null?frow('Dauer',`<input class="vtime" id="tDur" value="${x.d}" ${ed?'':'disabled'}> <span style="color:var(--ink3);font-size:var(--t-small)">AT</span>`):''}
+  ${x.s!=null&&x.float!=null&&x.status!=='fertig'?frow('Puffer',x.crit?'<span class="tag solid">kritisch</span>':`<span class="num">${x.float} AT</span>`,x.crit?'jede Verschiebung schiebt das Ende':'bis '+dShort(cal(x.ls+(x.ms?0:x.d-1))),'txt'):''}
+  ${b&&dev?frow('Basisplan',`<span class="num">${dev>0?'+':''}${dev} AT</span>`,`Stand ${BASEDATE}`,'txt'):''}
+  ${x.contract!=null?frow('Vertragstermin',`<span class="num">${dShort(x.contract)}</span>`,cal(x.s)>x.contract?`<span style="color:var(--signal)">${wi(cal(x.s))-wi(x.contract)} Arbeitstage drüber</span>`:'hält','txt'):''}
+  ${x.hold?frow('Haltepunkt','<span class="tag">wartet auf Freigabe</span>','erst danach starten die Nachfolger','txt'):''}
+  ${frow('Wer',`<button class="choice" data-tpick="who" ${ed?'':'disabled'}><span>${w.name}</span>${g('down',1)}</button>`,w.ph?'Platzhalter, später Firma oder Person':w.trade)}
+  ${!x.ms?frow('Status',`<button class="choice" data-tpick="status"><span>${(COLS.find(c=>c.id===x.status)||{}).label||x.status}</span>${g('down',1)}</button>`):''}
+  ${x.est?`<div class="bhead">Stunden</div><div class="hbar"><i class="${ih/60>x.est?'over':''}" style="width:${Math.min(100,ih/60/x.est*100)}%"></i></div>${frow('Geschätzt',`<span class="num">${x.est}:00</span>`,'','txt')}${frow('Erfasst',`<span class="num">${hm(ih)}</span>`,blocks.filter(b=>b.task===x.id).length+' Blöcke','txt')}${frow('Rest',`<span class="num">${hm(Math.max(0,x.est*60-ih))}</span>`,'Auslastung rechnet mit dem Rest','txt')}
+   <button class="pill wide" data-tact="timer">${g('play',1)} Timer auf diese Aufgabe</button>`:''}
+  ${preds.length||succ.length?`<div class="bhead">Abhängigkeiten</div>${preds.map(({l,a})=>`<div class="deprow" data-dlk="${x.id}|${a.id}"><span class="dk">${DEPK[l.type]}</span><span class="dn">nach <b>${a.title}</b></span><span class="num">${l.lag?(l.lag>0?'+':'')+l.lag+' AT':''}</span></div>`).join('')}${succ.map(y=>{const l=y.deps.find(k=>k.from===x.id);return `<div class="deprow" data-dlk="${y.id}|${x.id}"><span class="dk">${DEPK[l.type]}</span><span class="dn">vor <b>${y.title}</b></span><span class="num">${l.lag?(l.lag>0?'+':'')+l.lag+' AT':''}</span></div>`}).join('')}`:''}
+  ${x.photos||x.defects||!x.ms?`<div class="bhead">Bilder und Belege</div><div class="thumbs">${Array.from({length:Math.min(6,x.photos)},(_,i)=>`<span class="th" title="Foto ${i+1} · EXIF-Zeit und Ort gelesen"></span>`).join('')}<button class="th add" data-tact="photo" title="Foto anhängen">${g('plus',1)}</button></div><div class="bnote">${x.photos?x.photos+' Fotos · Original mit Prüfsumme, Zeit und Ort aus EXIF, fehlende Werte bleiben leer':'Fotos hängen an Aufgabe, Raum, Mangel oder Tagesbericht'}</div>`:''}
+  ${x.src!=='alfa'?`<div class="notice">${g('link')}<div><b>Gehört ${SOURCES[x.src].n}</b><span>Titel, Status und Fälligkeit werden dort gespeichert. alfa_os hält Termine, Abhängigkeiten und Zeit dazu.</span></div></div>`:''}
+  ${!x.ms&&x.status!=='fertig'&&x.s!=null?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="pill" data-tact="hind">${g('warn',1)} Behinderung anzeigen</button><button class="pill" data-tact="defect">${g('cross',1)} Mangel erfassen</button></div>`:''}
+  ${!ed&&x.s!=null?`<div class="bnote">Nur lesen: ${ROLEX().label.split(' · ')[1]} ändert den Ablauf nicht.</div>`:''}
+  </div></div>`}
+function linkCard(){const[bid,aid]=st.gLink.split('|');const b=T(bid),a=T(aid);const l=b.deps.find(k=>k.from===aid);const ed=canEditTask(b);
+  return `<div class="cardback cb0" data-tback="1"><span class="mk">${g('chart',1)}</span><b>${P(b.project).name}</b><span>Ablauf</span></div><div class="card cardin"><div class="chead"><span class="mk">${g('link',1)}</span><b>Abhängigkeit</b><span>${DEPK[l.type]}</span><div class="htools"><button class="hbtn" data-tact="ldel" title="Lösen" ${ed?'':'disabled'}>${g('unlink',1)}</button><button class="hbtn" data-tact="close">${g('close',1)}</button></div></div><div class="cbody">
+  ${frow('Vorgänger',`<span>${a.title}</span>`,'','txt')}${frow('Nachfolger',`<span>${b.title}</span>`,'','txt')}
+  <div class="bhead">Art</div><div class="seg wide">${Object.keys(DEP).map(k=>`<button data-ltype="${k}" aria-pressed="${l.type===k}" ${ed?'':'disabled'} title="${DEP[k]}">${DEPK[k]}</button>`).join('')}</div>
+  <div class="bnote">${{FS:'Der Nachfolger beginnt, wenn der Vorgänger fertig ist. Der Normalfall.',SS:'Beide beginnen zusammen, mit Abstand. Etwa Elektro und Sanitär nebeneinander.',FF:'Der Nachfolger endet erst mit dem Vorgänger. Etwa ein Haltepunkt, der beide Rohinstallationen abwartet.',SF:'Der Nachfolger endet erst, wenn der Vorgänger beginnt. Selten, etwa Bauheizung bis Estrich.'}[l.type]}</div>
+  ${frow('Abstand',`<input class="vtime" id="lLag" value="${l.lag}" ${ed?'':'disabled'}> <span style="color:var(--ink3);font-size:var(--t-small)">AT</span>`,'negativ = Überlappung')}
+  ${frow('Zustand',violations([b]).some(v=>v.l===l)?'<span class="tag" style="box-shadow:inset 0 0 0 1px var(--signal);color:var(--signal)">verletzt</span>':'<span class="tag">hält</span>','','txt')}
+  </div></div>`}
+function projectPlanCard(){const list=projTasks(st.gProj);if(!list.length)return `<div class="card cardin"><div class="cbody" style="display:grid;place-items:center;color:var(--ink3)">Kein Ablauf</div></div>`;const end=critical(list);const ms=list.filter(x=>x.ms).sort((a,b)=>a.s-b.s);const v=violations(list);const crit=list.filter(x=>x.crit&&x.status!=='fertig'&&!x.ms);const order=T('h4');
+  return `<div class="card cardin"><div class="chead"><span class="mk">${g('chart',1)}</span><b>${P(st.gProj).name}</b><span>Ablauf</span></div><div class="cbody">
+  ${frow('Ende',`<span class="num">${dShort(cal(end-1))}</span>`,`${end-Math.min(...list.map(x=>x.s))} Arbeitstage`,'txt')}${frow('Kritisch',`<span class="num">${crit.length}</span>`,'Vorgänge ohne Puffer','txt')}
+  ${v.length?`<div class="notice warn">${g('warn')}<div><b>${v.length} Abhängigkeit${v.length>1?'en':''} verletzt</b><span>${v.map(k=>k.x.title+' beginnt '+k.by+' AT zu früh').join(' · ')}</span><button class="pill" data-tact="fixall">Nachfolger nachziehen</button></div></div>`:''}
+  ${st.gProj==='hansen'&&order&&order.status!=='fertig'?`<div class="notice">${g('clock')}<div><b>Fronten spätestens bestellen am ${dShort(cal(order.ls))}</b><span>15 Arbeitstage Lieferzeit, rückwärts vom Ende gerechnet${order.float>0?` · ${order.float} AT Puffer`:' · kein Puffer mehr'}</span></div></div>`:''}
+  <div class="bhead">Meilensteine</div>${ms.map(m=>frow(`${m.title}${m.contract!=null?'<small>Vertragstermin '+dShort(m.contract)+'</small>':m.hold?'<small>Haltepunkt</small>':''}`,`<span class="num${m.contract!=null&&cal(m.s)>m.contract?' bad':''}">${dShort(cal(m.s))}</span>`,'','txt')).join('')}
+  <div class="bhead">Basisplan</div>${frow('Stand',BASEDATE,'eingefroren','txt')}<button class="pill wide" data-tact="base">${g('lock',1)} Jetzigen Stand als Basisplan</button>
+  <div class="bhead">Für Firmen</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="pill" data-tact="share">${g('export',1)} Terminliste je Firma</button><button class="pill" data-tact="ics">${g('cal',1)} Kalender (ICS)</button><button class="pill" data-tact="msp">${g('export',1)} MS Project XML</button></div>
+  <div class="bnote">Firmen bekommen ihren Auszug ohne eigenes Konto. Ändert sich ein Termin, geht der neue Stand mit Datum und Grund raus.</div>
+  </div></div>`}
+function boardRulesCard(){return `<div class="card cardin"><div class="chead"><span class="mk">${g('board',1)}</span><b>Regeln</b><span>Board</span></div><div class="cbody">
+  ${RULES.map(r=>frow(`${r.label}<small>${r.sub}</small>`,`<button class="toggle" role="switch" aria-checked="${r.on}" data-rule="${r.id}" aria-label="${r.label}"></button>`)).join('')}
+  ${frow('Grenze In Arbeit',`<input class="vtime" value="4">`,'Warnung, keine Sperre')}
+  <div class="bnote">Ziehen in eine Spalte setzt den Status, ziehen in eine andere Bahn weist neu zu. Beides geht zurück an Asana oder ClickUp, wenn die Aufgabe von dort kommt.</div></div></div>`}
+function wireTaskCard(s){
+  s.querySelectorAll('[data-tback]').forEach(e=>e.onclick=()=>{st.gSel=null;st.gLink=null;st.task=null;renderAll()});
+  s.querySelectorAll('[data-rule]').forEach(e=>e.onclick=()=>{const r=RULES.find(k=>k.id===e.dataset.rule);r.on=!r.on;e.setAttribute('aria-checked',r.on)});
+  s.querySelectorAll('[data-dlk]').forEach(e=>e.onclick=()=>{st.view='ablauf';st.gLink=e.dataset.dlk;st.gSel=null;st.gProj=T(e.dataset.dlk.split('|')[0]).project;renderAll()});
+  const x=T(st.view==='board'?st.task:st.gSel);
+  const du=s.querySelector('#tDur');if(du)du.onchange=()=>{const v=parseInt(du.value);if(!(v>0))return;snap('Dauer geändert');const old=x.s+x.d;x.d=v;if(st.gMode==='streng')shiftChain(x,x.s+x.d-old);if(st.gMode!=='zeigen')enforce(projTasks(x.project));toast(`${x.title} · ${v} Arbeitstage`);renderAll()};
+  const lg=s.querySelector('#lLag');if(lg)lg.onchange=()=>{const[bid,aid]=st.gLink.split('|');const l=T(bid).deps.find(k=>k.from===aid);snap('Abstand geändert');l.lag=parseInt(lg.value)||0;if(st.gMode!=='zeigen')enforce(projTasks(T(bid).project));renderAll()};
+  s.querySelectorAll('[data-ltype]').forEach(e=>e.onclick=()=>{const[bid,aid]=st.gLink.split('|');const l=T(bid).deps.find(k=>k.from===aid);snap('Art geändert');l.type=e.dataset.ltype;if(st.gMode!=='zeigen')enforce(projTasks(T(bid).project));toast(DEP[l.type]);renderAll()});
+  s.querySelectorAll('[data-tpick]').forEach(e=>e.onclick=()=>{const k=e.dataset.tpick;const list=k==='who'?[{head:'Personen'},...PEOPLE.map(p=>({label:p.name,sub:p.role,on:x.who===p.id,act:()=>{snap('Neu zugewiesen');x.who=p.id;renderAll()}})),'-',{head:'Firmen und Platzhalter'},...FIRMS.map(f=>({label:f.name,sub:f.ph?'Platzhalter · '+f.trade:f.trade,on:x.who===f.id,act:()=>{snap('Neu zugewiesen');x.who=f.id;renderAll()}}))]:COLS.map(c=>({label:c.label,on:x.status===c.id,act:()=>{snap('Status geändert');x.status=c.id;renderAll()}}));menu(e,list)});
+  s.querySelectorAll('[data-tact]').forEach(e=>e.onclick=()=>{const a=e.dataset.tact;
+    if(a==='close'){st.gSel=null;st.gLink=null;st.task=null;renderAll()}
+    if(a==='timer'){snap('Timer umgestellt');running.project=x.project;running.task=x.id;running.note=x.title;running.service=x.sec==='Werkstatt'?'fertigung':x.sec==='Baustelle'?'montage':'planung';running.cost=S(running.service).cost;if(!timerOn)toggleTimer();toast('Timer läuft auf '+x.title);renderAll()}
+    if(a==='hind'){snap('Behinderung angelegt');x.hind=true;toast(`Behinderungsanzeige nach § 6 VOB/B als Entwurf an ${P(x.project).customer} · Fortschreibung vorgemerkt`)}
+    if(a==='defect'){snap('Mangel erfasst');x.defects++;toast(`Mangel an ${x.title} · ${WHO(x.who).name} · Frist 10 Werktage`)}
+    if(a==='photo'){snap('Foto angehängt');x.photos++;toast('Foto angehängt · Zeit und Ort aus EXIF gelesen');renderAll()}
+    if(a==='ldel'){const[bid,aid]=st.gLink.split('|');snap('Gelöst');const b=T(bid);b.deps=b.deps.filter(l=>l.from!==aid);st.gLink=null;toast('Abhängigkeit gelöst');renderAll()}
+    if(a==='fixall'){snap('Nachgezogen');enforce(projTasks(st.gProj));toast('Nachfolger nachgezogen');renderAll()}
+    if(a==='base'){snap('Basisplan gesetzt');projTasks(st.gProj).forEach(y=>BASE[y.id]={s:y.s,d:y.d});BASEDATE='27. Nov.';toast('Basisplan 27. Nov. eingefroren · der alte bleibt zum Vergleich');renderAll()}
+    if(a==='share')toast('Terminlisten für 5 Firmen als PDF vorbereitet',false);if(a==='ics')toast('Kalender je Firma als ICS-Link',false);if(a==='msp')toast('MS Project XML ausgegeben',false)})}
+// undo also covers tasks
+const _snap=snap;snap=function(l){_snap(l);undo[undo.length-1].tasks=JSON.parse(JSON.stringify(TASKS));undo[undo.length-1].base=JSON.parse(JSON.stringify(BASE))};
+const _doUndo=doUndo;doUndo=function(){const u=undo[undo.length-1];if(u&&u.tasks){TASKS.length=0;u.tasks.forEach(x=>TASKS.push(x));Object.keys(BASE).forEach(k=>delete BASE[k]);Object.assign(BASE,u.base)}_doUndo()};
+
+/* ---------- Hinweise: one event, one notice, every channel; collected at fixed times ---------- */
+function hints(){const out=[];const r=ROLEX();
+  for(let d=TODAY-4;d<=TODAY;d++){const b=breakIssue(d);if(b)out.push({id:'br'+d,rule:'DE.AZ.05',sev:'Verstoß',when:'jetzt',t:`${dLabel(d)}: ${b}`,sub:'§ 4 ArbZG · Pause nachtragen oder Block teilen',act:[['Pause einfügen','fix:'+d],['Ansehen','day:'+d]],to:'ich'});const rs=restIssue(d);if(rs)out.push({id:'rs'+d,rule:'DE.AZ.07',sev:'Verstoß',when:'jetzt',t:`${dLabel(d)}: ${rs}`,sub:'§ 5 ArbZG · 11 Stunden Ruhe',act:[['Ansehen','day:'+d]],to:'ich'})}
+  if(timerOn&&NOW_MIN-running.start>5*60+40)out.push({id:'pz',rule:'DE.AZ.06',sev:'Warnung',when:'jetzt',t:'Gleich 6 Stunden ohne Pause',sub:'Hinweis 20 Minuten vorher, nicht hinterher',act:[['Pause jetzt','pause']],to:'ich'});
+  out.push({id:'gap',rule:'Fehlende Zeit',sev:'Hinweis',when:'17:00',t:`Do 26. Nov.: ${hm(sollDay(3)-dayMin(3)>0?sollDay(3)-dayMin(3):95)} h offen`,sub:'Vorschlag aus Draws: Küche Hansen gezeichnet, 1:40 h',act:[['Vorschlag übernehmen','sugg:s3'],['Später','later']],to:'ich'});
+  if(can('approve'))out.push({id:'apr',rule:'Freigabe',sev:'Hinweis',when:'12:30',t:`${requests.length} Freigaben warten`,sub:'Urlaub Erika 21.–23. Dez. · Woche 47 Lena mit Pausenhinweis',act:[['Öffnen','nav:freigaben']],to:'leitung',esc:true});
+  const o=T('h4');if(o&&o.status!=='fertig'){critical(projTasks('hansen'));out.push({id:'ord',rule:'Spätester Termin',sev:o.float<=2?'Warnung':'Hinweis',when:o.float<=2?'jetzt':'12:30',t:`Fronten bestellen bis ${dShort(cal(o.ls))}`,sub:`Küche Hansen · 15 AT Lieferzeit · Puffer ${o.float} AT`,act:[['Im Ablauf','gantt:h4'],['Aufgabe in Asana','later']],to:'projekt'})}
+  const ab=T('h16');if(ab&&cal(ab.s)>ab.contract)out.push({id:'ctr',rule:'Vertragstermin',sev:'Warnung',when:'jetzt',t:`Abnahme Küche ${wi(cal(ab.s))-wi(ab.contract)} AT nach Vertragstermin`,sub:'Vertragstermin '+dShort(ab.contract)+' · kritischer Weg über Lieferzeit Fronten',act:[['Im Ablauf','gantt:h16']],to:'projekt'});
+  out.push({id:'ov',rule:'Schätzung',sev:'Hinweis',when:'17:00',t:'Korpusse fertigen bei '+Math.round(ist('h6')/60/64*100)+' % der Schätzung',sub:'Küche Hansen · Rest '+hm(Math.max(0,64*60-ist('h6')))+' h',act:[['Aufgabe','task:h6']],to:'projekt'});
+  out.push({id:'ur',rule:'DE.UR.03',sev:'Hinweis',when:'Montag',t:'Resturlaub 2026: Hinweis an 3 Personen fällig',sub:'Ohne Hinweis verfällt nichts · Brief aus dem Pack, Datum wird gespeichert',act:[['Entwurf ansehen','later']],to:'inhaber'});
+  out.push({id:'eau',rule:'DE.KR.02',sev:'Hinweis',when:'12:30',t:'eAU Jonas Test abgerufen',sub:'26.–27. Nov. · Grund sieht nur, wer ihn sehen darf',act:[['Ansehen','nav:abwesend']],to:'leitung'});
+  return out.filter(h=>r.id==='inhaber'||h.to===r.id||h.to==='ich'&&r.me||h.to==='leitung'&&can('approve')||h.to==='projekt'&&r.can.proj)}
+function renderHints(board){const hs=hints();const groups=[['jetzt','Jetzt','Zeitkritisch, kommt sofort'],['12:30','Sammlung 12:30','Mittags gebündelt'],['17:00','Sammlung 17:00','Zum Feierabend'],['Montag','Montag 8:00','Wochenblick']];
+  let h=`<div class="lanebody"><div class="bnote" style="padding:2px var(--edge) 6px">Ein Ereignis ist eine Meldung, auf dem Mac, in Slack und per Mail. Erledigt an einem Ort heißt erledigt überall.</div>`;
+  groups.forEach(([k,l,s])=>{const g2=hs.filter(x=>x.when===k);if(!g2.length)return;h+=`<div class="section" style="padding-left:var(--edge);display:flex;justify-content:space-between"><span>${l}</span><span style="color:var(--ink3)">${s}</span></div>`;
+    g2.forEach(x=>{h+=`<div class="hrow${st.hint===x.id?' sel':''}" data-hint="${x.id}"><span class="mk${x.sev==='Verstoß'?' bad':''}">${g(x.sev==='Hinweis'?'spark':'warn',1)}</span><div style="min-width:0;flex:1"><b>${x.t}</b><small>${x.sub}</small></div><span class="tag${x.sev==='Verstoß'?' bad':''}">${x.sev}</span><div class="hacts">${x.act.map(([lb,a],i)=>`<button class="pill${i===0?' on':''}" data-hact="${a}" data-hid="${x.id}">${lb}</button>`).join('')}</div></div>`})});
+  h+=`</div>`;board.innerHTML=h;board.querySelectorAll('[data-hint]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-hact]'))return;st.hint=e.dataset.hint;renderAll()});board.querySelectorAll('[data-hact]').forEach(b=>b.onclick=()=>hintAct(b.dataset.hact))}
+function hintAct(a){const[k,v]=a.split(':');
+  if(k==='fix'){const btn=document.createElement('button');btn.dataset.fixbreak=v;const bs=mine().filter(x=>x.day===+v).sort((a,b)=>a.start-b.start);const mid=bs.find(x=>x.start>=11*60)||bs[Math.floor(bs.length/2)];snap('Pause eingefügt');blocks.filter(x=>x.person==='ich'&&x.day===+v&&x.start>=mid.start&&!x.run).forEach(x=>{x.start+=30;x.end+=30});toast(`${dLabel(+v)}: 30 min Pause eingefügt · Hinweis erledigt, auch in Slack`);renderAll()}
+  if(k==='day'){st.view='kalender';st.zoom='tag';st.focusDay=+v;st.week=Math.floor(+v/7);st.nav='heute';renderAll()}
+  if(k==='sugg'){const s=suggestions.find(x=>x.id===v);if(s&&!usedSugg.has(v))acceptSugg(s,s.day,s.start)}
+  if(k==='nav'){st.view=v;st.nav=v;renderAll()}
+  if(k==='gantt'){st.view='ablauf';st.gProj='hansen';st.gSel=v;st.gLink=null;st.nav='ablaufnav';renderAll()}
+  if(k==='task'){st.view='board';st.task=v;st.nav='aufgaben';renderAll()}
+  if(k==='pause'){toast('Pause läuft · der Timer hält an, Slack zeigt „Pause“');if(timerOn)toggleTimer()}
+  if(k==='later')toast('Kommt mit der nächsten Sammlung',false)}
+const ESC=[{after:'sofort',who:'Person selbst',ch:'Mac'},{after:'nach 1 Arbeitstag',who:'Teamleitung',ch:'Slack'},{after:'nach 3 Arbeitstagen',who:'Inhaber',ch:'Mail'}];
+function hintCard(x){if(!x)return `<div class="card cardin"><div class="cbody" style="display:grid;place-items:center;color:var(--ink3)">Nichts offen</div></div>`;
+  return `<div class="card cardin"><div class="chead"><span class="mk">${g(x.sev==='Hinweis'?'spark':'warn',1)}</span><b>${x.rule}</b><span>${x.sev}</span></div><div class="cbody">
+  ${frow('Meldung',`<span>${x.t}</span>`,'','txt')}${frow('Kommt',x.when==='jetzt'?'sofort · zeitkritisch':x.when==='Montag'?'Montag 8:00':'in der Sammlung '+x.when,'','txt')}
+  <div class="bhead">Kanäle</div>${frow('Mac-Mitteilung','<button class="toggle" role="switch" aria-checked="true" aria-label="Mac"></button>','mit Knöpfen direkt in der Mitteilung')}${frow('Slack','<button class="toggle" role="switch" aria-checked="true" aria-label="Slack"></button>','Direktnachricht · Karte wird nach Entscheidung ersetzt')}${frow('Mail','<button class="toggle" role="switch" aria-checked="false" aria-label="Mail"></button>','nur Wochenblick')}
+  <div class="bhead">Wie oft</div><div class="seg wide"><button aria-pressed="${x.when==='jetzt'}">Sofort</button><button aria-pressed="${x.when!=='jetzt'&&x.when!=='Montag'}">Sammlung</button><button aria-pressed="${x.when==='Montag'}">Woche</button><button aria-pressed="false">Nie</button></div>
+  ${x.esc?`<div class="bhead">Wenn niemand reagiert</div>${ESC.map((e,i)=>`<div class="deprow"><span class="dk">${i+1}</span><span class="dn">${e.after} · <b>${e.who}</b></span><span class="num">${e.ch}</span></div>`).join('')}<div class="bnote">Jede Stufe prüft vorher neu. Erledigt heißt: keine weitere Stufe.</div>`:''}
+  <div class="bhead">Warum sehe ich das?</div><div class="bnote">${{'DE.AZ.05':'Regel aus dem Pack Arbeitszeit Deutschland: ab 6 Stunden 30 Minuten Pause, ab 9 Stunden 45. Abschnitte unter 15 Minuten zählen nicht.','DE.AZ.07':'Regel aus dem Pack: 11 Stunden Ruhe zwischen zwei Arbeitstagen.','DE.AZ.06':'Regel aus dem Pack: höchstens 6 Stunden am Stück. Der Hinweis kommt vorher.','Fehlende Zeit':'Dein Soll aus dem Arbeitszeitmodell, abzüglich Abwesenheit und Feiertag. An freien Tagen kommt nichts.','Freigabe':'Du leitest ein Team. Die Kette steht in den Einstellungen unter Team.','Spätester Termin':'Aus dem Ablauf rückwärts gerechnet: Ende minus Lieferzeit minus Puffer.','Vertragstermin':'Der Termin ist als Vertragstermin markiert. Die Abnahme liegt dahinter.','Schätzung':'Regel des Boards: Schätzung überschritten meldet an die Projektleitung.','DE.UR.03':'Urlaub verfällt nur nach rechtzeitigem Hinweis. Der Pack hat den Brief, alfa_os merkt sich das Datum.','DE.KR.02':'Ab Tag 4 ruft der Arbeitgeber die eAU bei der Kasse ab. Einstellung: ab Tag n.'}[x.rule]||''}</div>
+  </div></div>`}
+function wireHint(s){wireToggles(s);s.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',k===b));toast('Gilt für alle Meldungen dieser Art',false)})}
+
+/* ---------- focus: Pomodoro as a layer on the running entry ---------- */
+let POMO_T0=Date.now()-7*60*1000;
+const _renderFoot=renderFoot;renderFoot=function(){_renderFoot();const f=document.getElementById('timerFoot');const c=f.querySelector('.clock');if(c){c.style.cursor='pointer';c.title='Stoppuhr oder Pomodoro';c.onclick=e=>menu(e.currentTarget,[{head:'Zählweise'},{label:'Stoppuhr',sub:'zählt hoch',on:!st.pomo,act:()=>{st.pomo=false;renderAll()}},{label:'Pomodoro 25 / 5',sub:'langer Break nach 4 · Werte in den Einstellungen',on:st.pomo,act:()=>{st.pomo=true;POMO_T0=Date.now();snap('Pomodoro');toast('Pomodoro auf dem laufenden Eintrag · Slack: Fokus bis '+clockT(NOW_MIN+25));renderAll()}}])}
+  if(st.pomo&&timerOn){const w=f.querySelector('.what span');if(w)w.innerHTML=`<span class="pulse"></span><span id="pomoTxt">${pomoText()}</span>`;f.insertAdjacentHTML('beforeend',`<i class="pomobar" id="pomoBar" style="width:${pomoPct()}%"></i>`)}};
+function pomoState(){const sec=(Date.now()-POMO_T0)/1000;const cyc=Math.floor(sec/1800);const inC=sec%1800;const focus=inC<1500;return{n:cyc%4+1,focus,left:focus?1500-inC:1800-inC,pct:focus?inC/1500*100:(inC-1500)/300*100}}
+const pomoText=()=>{const p=pomoState();return `${p.focus?'Fokus':'Pause'} ${p.n} von 4 · noch ${Math.floor(p.left/60)}:${String(Math.floor(p.left%60)).padStart(2,'0')}`};const pomoPct=()=>pomoState().pct;
+setInterval(()=>{if(!st.pomo||!timerOn)return;const t=document.getElementById('pomoTxt');if(t)t.textContent=pomoText();const b=document.getElementById('pomoBar');if(b)b.style.width=pomoPct()+'%'},1000);
+
+/* ---------- role preview reaches nav, plan and reports ---------- */
+const _renderNav=renderNav;renderNav=function(){_renderNav();const n=document.getElementById('nav');if(!can('approve')){const e=n.querySelector('[data-nav="freigaben"]');if(e)e.remove()}
+  n.querySelectorAll('[data-nav]').forEach(e=>{const x=NAV.find(y=>y.id===e.dataset.nav);if(['aufgaben','ablaufnav','hinweise'].includes(x.id))e.onclick=()=>{st.nav=x.id;st.sel=null;x.go();renderAll()}})};
+const _planBar=planBar;planBar=function(x,DW,R,ROWH){const e=_planBar(x,DW,R,ROWH);if(x.kind==='abs'&&!can('reason')&&x.person!==ROLEX().me){e.childNodes[0].textContent=x.pending?'abwesend · beantragt':'abwesend';e.title='abwesend';e.classList.remove('sick')}return e};
+
+/* ---------- System page ---------- */
+document.querySelector('.switch').insertAdjacentHTML('beforeend','<button data-go="system" aria-pressed="false">System</button>');
+document.querySelector('.switch [data-go="system"]').onclick=()=>{location.hash='system'};
+document.getElementById('v-vorschlag').insertAdjacentHTML('afterend','<div class="view" id="v-system" hidden><article class="doc" id="sdoc"></article></div>');
+function showSystem(){document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-system');document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go==='system'));const d=document.getElementById('sdoc');if(!d.innerHTML)d.innerHTML=SYS_HTML;d.querySelectorAll('[data-to]').forEach(a=>a.onclick=()=>document.getElementById(a.dataset.to).scrollIntoView({behavior:'smooth',block:'start'}));d.querySelectorAll('[data-sjump]').forEach(b=>b.onclick=()=>{const[v,x]=b.dataset.sjump.split(':');location.hash='zeit';st.view=v;if(v==='ablauf'){st.gSel=x||null;st.nav='ablaufnav'}if(v==='board')st.nav='aufgaben';if(v==='hinweise')st.nav='hinweise';setTimeout(renderAll,0)})}
+const _route=route;route=function(){if((location.hash||'').slice(1)==='system'){showSystem();return}_route()};
+addEventListener('hashchange',()=>{if(location.hash==='#system')showSystem()});
+
+const SYS_HTML=`<h1>System</h1>
+<p class="lead">So hängt der Zeitbereich innen zusammen: Daten, Wege in beide Richtungen, Rollen, Regeln und Meldungen, für ein Studio mit fünf Leuten wie für eine Firma mit zehntausend. Entwurf von Claude, noch keine Entscheidung.</p>
+<div class="toc"><a data-to="s-bild">Bild</a><a data-to="s-daten">Daten</a><a data-to="s-leben">Lebenslauf</a><a data-to="s-sync">Vorwärts und rückwärts</a><a data-to="s-rollen">Rollen</a><a data-to="s-gesten">Gesten</a><a data-to="s-ablauf">Ablauf und Bau</a><a data-to="s-regeln">Regeln</a><a data-to="s-hinweise">Hinweise</a><a data-to="s-skala">1 bis 10.000</a><a data-to="s-bereiche">Projekte und Heute</a><a data-to="s-entscheid">Zu entscheiden</a></div>
+
+<h2 id="s-bild">Ein Bild</h2>
+<p>Drei Dinge bucht man: <b>Zeit</b> auf ein Ziel, <b>Abwesenheit</b> gegen ein Soll, <b>Plan</b> in die Zukunft. Alles andere hängt daran.</p>
+<div class="tw" style="padding:16px;box-shadow:none;background:var(--well)">
+<svg viewBox="0 0 880 390" role="img" aria-label="Objekte und ihre Beziehungen" style="width:100%;min-width:680px;height:auto;display:block">
+<style>.bx{fill:var(--lane);stroke:var(--lineStrong)}.bxs{fill:var(--inverse)}.tx{fill:var(--ink);font:500 12px Geist,system-ui}.ts{fill:var(--ink3);font:11px Geist,system-ui}.tw2{fill:var(--onInverse);font:500 12px Geist,system-ui}.ln{stroke:var(--ink3);fill:none;stroke-width:1.2}.lb{fill:var(--ink3);font:10.5px Geist,system-ui;paint-order:stroke;stroke:var(--well);stroke-width:5px;stroke-linejoin:round}</style>
+<g>
+<rect class="bx" x="20" y="20" width="150" height="46" rx="12"/><text class="tx" x="36" y="40">Firma</text><text class="ts" x="36" y="56">Einstellungen, Packs</text>
+<rect class="bx" x="20" y="110" width="150" height="46" rx="12"/><text class="tx" x="36" y="130">Team</text><text class="ts" x="36" y="146">Stammteam + weitere</text>
+<rect class="bx" x="20" y="200" width="150" height="46" rx="12"/><text class="tx" x="36" y="220">Person</text><text class="ts" x="36" y="236">Modell, Konto, Rolle</text>
+<rect class="bx" x="20" y="300" width="150" height="46" rx="12"/><text class="tx" x="36" y="320">Abwesenheit</text><text class="ts" x="36" y="336">Urlaub, krank, Schule</text>
+<rect class="bx" x="360" y="20" width="160" height="46" rx="12"/><text class="tx" x="376" y="40">Kunde</text><text class="ts" x="376" y="56">Nummer, Satz</text>
+<rect class="bx" x="360" y="110" width="160" height="46" rx="12"/><text class="tx" x="376" y="130">Projekt</text><text class="ts" x="376" y="146">Nummer, Budget, Ablauf</text>
+<rect class="bx" x="360" y="200" width="160" height="46" rx="12"/><text class="tx" x="376" y="220">Aufgabe · Vorgang</text><text class="ts" x="376" y="236">Abhängigkeiten, Schätzung</text>
+<rect class="bxs" x="290" y="300" width="300" height="56" rx="14"/><text class="tw2" x="310" y="324">Zeitblock</text><text class="tw2" x="310" y="342" style="font-weight:400;font-size:11px;opacity:.75">Person · Zeit · Projekt · Aufgabe · Leistung</text>
+<rect class="bx" x="700" y="110" width="160" height="46" rx="12"/><text class="tx" x="716" y="130">Leistung</text><text class="ts" x="716" y="146">Planung, Montage, …</text>
+<rect class="bx" x="700" y="200" width="160" height="46" rx="12"/><text class="tx" x="716" y="220">Kostenstelle</text><text class="ts" x="716" y="236">100, 200, 300</text>
+<rect class="bx" x="700" y="20" width="160" height="46" rx="12"/><text class="tx" x="716" y="40">Firma · Platzhalter</text><text class="ts" x="716" y="56">Gewerk, ohne Konto</text>
+<rect class="bx" x="700" y="300" width="160" height="46" rx="12"/><text class="tx" x="716" y="320">Regel · Hinweis</text><text class="ts" x="716" y="336">aus dem Pack</text>
+</g>
+<path class="ln" d="M95 66V110M95 156V200M95 246V300"/><path class="ln" d="M440 66V110M440 156V200"/><path class="ln" d="M440 246V300"/>
+<path class="ln" d="M170 223H230V328H290"/><path class="ln" d="M780 156V180H610V323H590"/><path class="ln" d="M780 246V270H600V335H590"/><path class="ln" d="M700 43H600V223H520"/><path class="ln" d="M700 323H590" stroke-dasharray="3 3"/><path class="ln" d="M170 323H230" stroke-dasharray="3 3"/>
+<text class="lb" x="102" y="92">hat</text><text class="lb" x="102" y="182">Stammteam</text><text class="lb" x="102" y="276">nimmt</text><text class="lb" x="447" y="92">hat</text><text class="lb" x="447" y="182">gliedert</text><text class="lb" x="447" y="280">bucht auf</text><text class="lb" x="236" y="270">arbeitet</text><text class="lb" x="606" y="100" text-anchor="end">übernimmt</text><text class="lb" x="616" y="196">rechnet als</text><text class="lb" x="616" y="286">trägt</text><text class="lb" x="612" y="317">prüft</text><text class="lb" x="176" y="317">zählt gegen Soll</text>
+</svg></div>
+<p>Die Aufgabe ist der neue Mittelpunkt. Sie verbindet den Zeitblock mit dem Ablauf. Ein Block bucht weiter auf Projekt, Leistung und Kostenstelle, so wie Clockodo es kennt. Die Aufgabe ist eine Angabe dazu, kein Zwang.</p>
+
+<h2 id="s-daten">Daten</h2>
+<p>Jedes Objekt hat genau einen Eigentümer. alfa_os spiegelt, verbindet und legt vor, und schreibt dort zurück, wo der Eigentümer es erlaubt.</p>
+<div class="tw"><table><thead><tr><th>Objekt</th><th>Wichtigste Felder</th><th>Gehört</th><th>alfa_os hält</th></tr></thead><tbody>
+<tr><td><b>Zeitblock</b></td><td>Person, Tag, Beginn, Ende, Pause, Projekt, Aufgabe, Leistung, Kostenstelle, abrechenbar, Notiz, Status, Herkunft</td><td>Zeitheimat (Clockodo, Clockify, …)</td><td>Spiegel, Entwurf, Herkunft, Aufgabe falls die Heimat sie nicht kennt</td></tr>
+<tr><td><b>Abwesenheit</b></td><td>Person, von, bis, halbe Tage, Art, Status, Beleg (eAU)</td><td>Zeitheimat oder Personio</td><td>Spiegel; Grund nur für die, die ihn sehen dürfen</td></tr>
+<tr><td><b>Projekt</b></td><td>Nummer, Name, Kunde, Budget Stunden und Geld, Sätze, Leitung, Ordner</td><td>Zeitheimat; Spiegel in Asana, ClickUp</td><td>Verknüpfungen zu allen Spiegeln, Ablauf, Basispläne</td></tr>
+<tr><td><b>Aufgabe</b></td><td>Titel, Abschnitt, wer (Person, Firma, Platzhalter), Status, Schätzung, Rest, Fälligkeit</td><td>Asana oder ClickUp, sonst alfa_os</td><td>Termine im Ablauf, Abhängigkeiten, Zeit, Fotos</td></tr>
+<tr><td><b>Abhängigkeit</b></td><td>Vorgänger, Nachfolger, Art EA/AA/EE/AE, Abstand in Arbeitstagen</td><td>alfa_os; ClickUp und Asana nur Ende-Anfang</td><td>vollständig</td></tr>
+<tr><td><b>Meilenstein</b></td><td>Datum, Vertragstermin ja/nein, Haltepunkt ja/nein</td><td>alfa_os</td><td>vollständig</td></tr>
+<tr><td><b>Team, Rolle</b></td><td>Mitglieder, Leitung, Vertretung, Mindestbesetzung, Sichtbarkeit, Freigabeweg</td><td>Zeitheimat oder Personio, sonst alfa_earth</td><td>Spiegel, Einschränkungen</td></tr>
+<tr><td><b>Modell, Konto</b></td><td>Stunden je Wochentag, gültig ab, Urlaubstage, Kappung, Übertrag</td><td>Zeitheimat (Clockodo <code>targethours</code>)</td><td>Rechnung je Tag, Prognose</td></tr>
+<tr><td><b>Foto, Beleg</b></td><td>Original, Prüfsumme, EXIF-Zeit, Ort, Bezug</td><td>alfa_earth</td><td>Index</td></tr>
+<tr><td><b>Regel, Hinweis</b></td><td>Regel-ID, Quelle, Schwere, Empfänger, Kanal, Stufe</td><td>Pack und Einstellungen</td><td>Journal der Meldungen</td></tr>
+</tbody></table></div>
+<h3>Der kleine eigene Speicher</h3>
+<p>Eine Datei je Person auf dem Mac, nicht im geteilten Ordner. Vier Teile:</p>
+<pre>mirror     (source, source_id, kind, version, changed_at, payload, origin, certainty)
+outbox     (op_id uuid, source, kind, target_id, base_version, patch, state, tries, next_try)
+journal    (seq, at, actor, gesture, before, after, undo_of)      -- nur anhängen
+aggregate  (person, day, minutes, soll, pause, rule_hits)          -- Tagessummen
+links      (task_id, block_id | from_task, to_task, type, lag)     -- was die Quelle nicht kennt</pre>
+<p>Die Gesten schreiben ins Journal und in die Ausgangsliste. Zurücknehmen liest das Journal. Die Tagessummen machen Monat, Quartal und Konto schnell, auch bei vielen Jahren.</p>
+
+<h2 id="s-leben">Lebenslauf eines Zeitblocks</h2>
+<div class="flow"><span>Vorschlag</span><i>→</i><span>Entwurf</span><i>→</i><span>läuft</span><i>→</i><span>erfasst</span><i>→</i><span>eingereicht</span><i>→</i><span>freigegeben</span><i>→</i><span>abgerechnet · gesperrt</span></div>
+<div class="tw"><table><thead><tr><th>Zustand</th><th>Wer ändert</th><th>Wo er liegt</th><th>Was eine Änderung auslöst</th></tr></thead><tbody>
+<tr><td><b>Vorschlag</b></td><td>niemand, nur übernehmen</td><td>nur auf dem Mac</td><td>Übernehmen macht einen Entwurf. Kalender, Mail, Draws, Aufgaben, Aktivität.</td></tr>
+<tr><td><b>Entwurf</b></td><td>die Person</td><td>Ausgangsliste</td><td>Wird beim nächsten Abgleich gesendet. Geplante Blöcke bleiben Entwurf, bis die Zeit vorbei ist.</td></tr>
+<tr><td><b>läuft</b></td><td>die Person</td><td>Heimat (Clockodo <code>v2/clock</code>)</td><td>Stopp schreibt das Ende. Pomodoro teilt in Fokus und Pause.</td></tr>
+<tr><td><b>erfasst</b></td><td>die Person</td><td>Heimat</td><td>Ändern geht direkt, bis zur Einreichung.</td></tr>
+<tr><td><b>eingereicht</b></td><td>Teamleitung</td><td>Heimat; Sperre in alfa_os</td><td>Die Person kann zurückziehen, solange niemand freigegeben hat.</td></tr>
+<tr><td><b>freigegeben</b></td><td>niemand direkt</td><td>Heimat</td><td>Änderung wird ein Änderungsantrag (Clockodo <code>changeRequests</code>), mit Grund.</td></tr>
+<tr><td><b>abgerechnet</b></td><td>niemand</td><td>Heimat + Rechnung</td><td>Nur Korrektur mit Gegenbuchung im neuen Monat.</td></tr>
+</tbody></table></div>
+<p>Abgelehnt geht zurück auf Entwurf, mit dem Grund am Block. Gelöschtes kommt beiseite, nicht weg.</p>
+
+<h2 id="s-sync">Vorwärts und rückwärts</h2>
+<p>Ohne eigenen Server kommt kein Webhook an. Jede Quelle wird abgefragt, so sparsam wie ihre Schnittstelle es zulässt.</p>
+<div class="tw"><table><thead><tr><th>Quelle</th><th>Liest</th><th>Schreibt</th><th>Wie neu erkannt</th><th>Takt</th></tr></thead><tbody>
+<tr><td><b>Clockodo</b></td><td>Einträge, Uhr, Kunden, Projekte, Leistungen, Abwesenheiten, Soll, Urlaubskonto, Teams</td><td>Einträge, Uhr, Abwesenheitsanträge, Änderungsanträge, Projekte</td><td>Zeitfenster neu lesen, <code>time_last_change</code>, Lücken als gelöscht</td><td>heiß: diese Woche 2 min · warm: Monat 15 min · kalt: Quartal nachts</td></tr>
+<tr><td><b>Clockify</b></td><td>Einträge, Projekte, Aufgaben, Gruppen, Abwesenheiten</td><td>Einträge, Timer, Projekte, Aufgaben</td><td>Zeitfenster neu lesen</td><td>wie Clockodo</td></tr>
+<tr><td><b>Asana</b></td><td>Aufgaben, Abschnitte, Zeiteinträge, Kommentare</td><td>Status, wer, Fälligkeit, Zeiteintrag</td><td>Events-Token (gilt 24 h, sonst voll neu)</td><td>5 min</td></tr>
+<tr><td><b>ClickUp</b></td><td>Aufgaben, Listen, Wartet-auf, Zeiteinträge</td><td>Status, wer, Fälligkeit, Zeit</td><td><code>date_updated_gt</code></td><td>5 min</td></tr>
+<tr><td><b>Personio</b></td><td>Personen, Abteilungen, Abwesenheiten, Rollen</td><td>Abwesenheitsanträge</td><td><code>updated_since</code></td><td>30 min</td></tr>
+<tr><td><b>Kalender</b></td><td>Termine aller Konten über EventKit, Graph, Google</td><td>Abwesenheitstermine, geplante Blöcke</td><td>EventKit-Änderungen, <code>delta</code>, <code>syncToken</code></td><td>sofort bis 10 min</td></tr>
+<tr><td><b>Slack, Teams</b></td><td>Befehle, Knöpfe (Socket Mode)</td><td>Status, Nachricht, Karte</td><td>offene Verbindung, solange ein alfa_os läuft</td><td>live</td></tr>
+<tr><td><b>sevDesk, DATEV</b></td><td>Belegnummern</td><td>Rechnung, LODAS-Datei, Stundennachweis</td><td>einmal je Übergabe</td><td>auf Geste</td></tr>
+</tbody></table></div>
+<h3>Ein Abgleich, Schritt für Schritt</h3>
+<ol>
+<li>Ausgangsliste zuerst: jede Änderung mit eigener Kennung, damit ein zweiter Versuch nichts doppelt anlegt.</li>
+<li>Fenster lesen: neue Versionen in den Spiegel, mit Herkunft und Zeit.</li>
+<li>Vergleich je Feld, drei Stände: zuletzt gemeinsam, hier, dort. Wer nur auf einer Seite geändert hat, gewinnt ohne Frage.</li>
+<li>Beide Seiten haben dasselbe Feld geändert: die Quelle gewinnt, die eigene Änderung bleibt als Karte mit „doch meine“.</li>
+<li>Gesperrt oder abgerechnet: die Änderung wird ein Änderungsantrag statt eines Fehlers.</li>
+<li>Was dort fehlt, ist dort gelöscht: hier kommt es beiseite, für 30 Tage zurückholbar.</li>
+<li>Tagessummen neu rechnen, Regeln prüfen, Hinweise sammeln.</li>
+</ol>
+<p>Beim ersten Anschluss einer Quelle kommt eine Vorschau: so viele Einträge, so viele Projekte, diese Zuordnungen. Übernehmen lässt sich zurücknehmen.</p>
+<h3>Was zu den Grenzen der Schnittstellen gehört</h3>
+<ul>
+<li>Jede Person fragt mit dem eigenen Schlüssel ab. Die Last verteilt sich, und die Rechte der Quelle gelten von selbst.</li>
+<li>Asana und ClickUp kennen nur Ende-Anfang. Andere Arten und Abstände leben in alfa_os; zurück geht nur, was die Quelle versteht.</li>
+<li>monday liefert Zeit nur zum Lesen. alfa_os zeigt sie, schreibt sie aber in die Zeitheimat.</li>
+<li>Eine Aufgabe in Asana kann in mehreren Projekten liegen. Der Zeitblock sagt, auf welches er zählt.</li>
+</ul>
+
+<h2 id="s-rollen">Rollen und Rechte</h2>
+<p>Drei Achsen: <b>wessen</b> Einträge (eigene, Team, Projekt, alle), <b>welche Felder</b> (Geld und Abwesenheitsgrund extra) und <b>welche Handlung</b> (sehen, buchen, ändern, freigeben, ausgeben). alfa_os macht Rechte enger als die Quelle, nie weiter. Wer in Clockodo nichts sieht, sieht hier auch nichts.</p>
+<div class="tw"><table><thead><tr><th></th><th>Inhaber</th><th>Teamleitung</th><th>Projektleitung</th><th>Mitglied</th><th>Extern</th><th>Lohn</th></tr></thead><tbody>
+<tr><td><b>Eigene Zeit</b></td><td>buchen</td><td>buchen</td><td>buchen</td><td>buchen</td><td>nur eigene Projekte</td><td>·</td></tr>
+<tr><td><b>Zeit anderer</b></td><td>alle</td><td>Team</td><td>Projekt</td><td>·</td><td>·</td><td>alle lesen</td></tr>
+<tr><td><b>Geld, Sätze</b></td><td>●</td><td>·</td><td>eigene Projekte</td><td>·</td><td>·</td><td>●</td></tr>
+<tr><td><b>Grund einer Abwesenheit</b></td><td>●</td><td>nur „abwesend“</td><td>nur „abwesend“</td><td>·</td><td>·</td><td>●</td></tr>
+<tr><td><b>Freigeben</b></td><td>●</td><td>Team, mit Vertretung</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+<tr><td><b>Ablauf ändern</b></td><td>●</td><td>·</td><td>eigene Projekte</td><td>·</td><td>·</td><td>·</td></tr>
+<tr><td><b>Aufgaben</b></td><td>alle</td><td>Team</td><td>Projekt</td><td>eigene</td><td>eigene Firma</td><td>·</td></tr>
+<tr><td><b>Ausgeben (DATEV, Rechnung)</b></td><td>●</td><td>·</td><td>·</td><td>·</td><td>·</td><td>●</td></tr>
+</tbody></table></div>
+<p><button class="jump" data-sjump="ablauf">Im Entwurf ausprobieren</button> Oben rechts auf das Avatar klicken: „Ansehen als“ zeigt, was jede Rolle sieht. Lena sieht beim Abwesenheitsplan nur „abwesend“, Elektro Kühn nur die eigenen Vorgänge, Erika ändert den Ablauf nur im Bad Lindner.</p>
+<p>Vertretung ist eine Mitgliedschaft auf Zeit, mit Ende. Ab Tag eins steht im Journal, wer was freigegeben hat und als wessen Vertretung.</p>
+
+<h2 id="s-gesten">Gesten</h2>
+<p>Jede Geste läuft ohne Rückfrage. Danach kommt ein Hinweis mit „Rückgängig“, und ⌘Z gilt überall.</p>
+<div class="tw"><table><thead><tr><th>Geste</th><th>Wo</th><th>Was geschieht</th></tr></thead><tbody>
+<tr><td><b>Ziehen ins Leere</b></td><td>Kalender</td><td>neuer Block, 15-Minuten-Raster, letztes Projekt</td></tr>
+<tr><td><b>Block ziehen, Kante ziehen</b></td><td>Kalender</td><td>verschieben, über Tage; Dauer ändern. Mit ⌥ verdoppeln.</td></tr>
+<tr><td><b>Vorschlag ziehen</b></td><td>links → Kalender</td><td>wird Entwurf an der Stelle; Herkunft bleibt am Block</td></tr>
+<tr><td><b>Zahl tippen, Zelle ziehen</b></td><td>Stundenzettel</td><td>Stunden je Zelle; Ziehen nach rechts füllt die Woche</td></tr>
+<tr><td><b>Balken ziehen</b></td><td>Ablauf</td><td>verschiebt in Arbeitstagen. Nachfolger je nach Schalter: mitziehen, nur bei Überlappung, nur zeigen.</td></tr>
+<tr><td><b>Punkt an der Kante auf anderen Balken</b></td><td>Ablauf</td><td>verbindet. Ende auf Anfang ergibt Ende-Anfang, Anfang auf Anfang ergibt Anfang-Anfang. Kreise werden abgelehnt.</td></tr>
+<tr><td><b>Karte in Spalte</b></td><td>Board</td><td>setzt den Status, Regeln laufen (Timer startet, Quelle erledigt)</td></tr>
+<tr><td><b>Karte in andere Bahn</b></td><td>Board</td><td>weist neu zu, an Person, Firma oder Platzhalter</td></tr>
+<tr><td><b>Balken im Plan ziehen</b></td><td>Team und Plan</td><td>verplant, verschiebt, verlängert; Überlast zeigt sich am Tag</td></tr>
+<tr><td><b>Tage aufziehen</b></td><td>Abwesenheiten</td><td>Antrag; Feiertage und freie Tage zählen nicht mit</td></tr>
+<tr><td><b>Knopf in der Mitteilung</b></td><td>Mac, Slack</td><td>Pause einfügen, freigeben, Lücke füllen; erledigt überall</td></tr>
+</tbody></table></div>
+
+<h2 id="s-ablauf">Ablauf und Bau</h2>
+<p><button class="jump" data-sjump="ablauf:h4">Küche Hansen öffnen</button> „Fronten bestellen“ auf heute ziehen: die Lieferkette rückt nach vorn, und die Abnahme kommt wieder vor den Vertragstermin.</p>
+<div class="grid2">
+<div class="box"><h3>Rechnen</h3><ul><li>Arbeitstage aus dem Firmenkalender: Wochenende, Feiertage des Bundeslands, Betriebsurlaub.</li><li>Vier Arten, Abstand auch negativ.</li><li>Kritischer Weg und Puffer je Vorgang, nach jeder Geste neu.</li><li>Lieferzeit und Trocknung sind Vorgänge ohne Stunden. Der späteste Bestelltag wird rückwärts gerechnet.</li></ul></div>
+<div class="box"><h3>Festhalten</h3><ul><li>Basisplan einfrieren, beliebig oft; der Strich darunter zeigt die Abweichung.</li><li>Vertragstermin als Merkmal (§ 5 VOB/B). Liegt die Kette dahinter, sieht man es am Termin.</li><li>Haltepunkte: „Anschlüsse vorbereitet“, „CM-Messung frei“. Erst die Freigabe startet die Nachfolger.</li></ul></div>
+<div class="box"><h3>Führen (Projekte-Bereich)</h3><ul><li>Tagesbericht je Baustelle: Wetter mit Quelle, Anwesende aus der Zeit, Leistungen, Fotos. Nach dem Tag gesperrt, danach nur Nachträge.</li><li>Behinderung als Objekt: Entwurf der Anzeige nach § 6 VOB/B, Ende-Anzeige, löst die Fortschreibung aus.</li><li>Mangel mit Foto, Pin auf dem Plan, Frist, Firma, Verlauf.</li></ul></div>
+<div class="box"><h3>Abschließen</h3><ul><li>Abnahme mit Anwesenden, Vorbehalten und Unterschrift auf dem Gerät.</li><li>Gewährleistung wird ein Meilenstein: BGB 5 Jahre, VOB 4 Jahre, Mängelrüge 2 Jahre.</li><li>Regiebericht mit Kundenunterschrift; ohne Rückgabe nach 6 Werktagen „gilt als anerkannt“.</li></ul></div>
+</div>
+<p>Vorlagen Küche, Bad und Möbel kommen aus einem Pack. Für einen Teppichhändler gibt es dann eine andere Vorlage, der Mechanismus bleibt derselbe. Firmen bekommen ihren Auszug als Terminliste, ICS oder PDF, ohne Konto.</p>
+<h3>Arbeit, Termin, Fokus</h3>
+<ul>
+<li>Board: Spalten aus dem Status, Bahnen nach Wer, Gewerk oder Projekt. Grenze für „In Arbeit“ warnt, sperrt nicht. <button class="jump" data-sjump="board">Board öffnen</button></li>
+<li>Auslastung rechnet mit dem Rest, nicht mit der ersten Schätzung, und mit dem Soll je Wochentag. Platzhalter wie „Estrichleger“ tragen Kapazität, bis eine Firma feststeht.</li>
+<li>Termin wird Block mit einem Klick. Eine Aufgabe in den Kalender gezogen ist ein geplanter Block; geplant und tatsächlich bleiben zwei Werte.</li>
+<li>Pomodoro liegt auf dem laufenden Eintrag: 25 Minuten Fokus, 5 Pause, lange Pause nach vier. Pausen sind eigene, nicht abrechenbare Abschnitte. Im Entwurf auf die Uhr im Timer klicken.</li>
+</ul>
+
+<h2 id="s-regeln">Regeln</h2>
+<p>Die Regeln stehen im Pack „Arbeitszeit Deutschland“, nicht im Code. Jede hat eine Kennung, eine Quelle, eine Schwere und einen Schalter. Ein Pack für Österreich oder die Schweiz tauscht die Werte.</p>
+<div class="tw"><table><thead><tr><th>Kennung</th><th>Quelle</th><th>Prüft</th><th>Schwere</th></tr></thead><tbody>
+<tr><td><b>DE.AZ.02</b></td><td>§ 3 ArbZG</td><td>mehr als 10 Stunden am Tag</td><td>Verstoß</td></tr>
+<tr><td><b>DE.AZ.03</b></td><td>§ 3 ArbZG</td><td>Schnitt über 6 Monate oder 24 Wochen über 8 Stunden</td><td>Warnung, am Ende Verstoß</td></tr>
+<tr><td><b>DE.AZ.04</b></td><td>Entwurf 2026, EU 2003/88</td><td>Wochenschnitt über 48 Stunden, nur mit Tarifschalter</td><td>Verstoß</td></tr>
+<tr><td><b>DE.AZ.05</b></td><td>§ 4 ArbZG</td><td>über 6 h unter 30 min Pause, über 9 h unter 45 min; Stücke unter 15 min zählen nicht</td><td>Verstoß</td></tr>
+<tr><td><b>DE.AZ.07</b></td><td>§ 5 ArbZG</td><td>weniger als 11 Stunden Ruhe</td><td>Verstoß</td></tr>
+<tr><td><b>DE.AZ.12</b></td><td>§ 9 ArbZG</td><td>Sonntag oder Feiertag am Arbeitsort ohne Ausnahme</td><td>Verstoß</td></tr>
+<tr><td><b>DE.AZ.17</b></td><td>BAG 1 ABR 22/21</td><td>Tag ohne Beginn, Ende oder Dauer; später als am selben Tag erfasst</td><td>Warnung, Frist als Einstellung</td></tr>
+<tr><td><b>DE.AZ.19</b></td><td>§ 16 ArbZG, § 17 MiLoG</td><td>Aufzeichnungen mindestens 2 Jahre</td><td>Verstoß, wenn früher gelöscht</td></tr>
+<tr><td><b>DE.JU.01</b></td><td>JArbSchG</td><td>unter 18: 8 h, 40 h, 12 h Ruhe, 20–6 Uhr</td><td>Verstoß</td></tr>
+<tr><td><b>DE.MU.01</b></td><td>§ 4 MuSchG</td><td>schwanger oder stillend: 8,5 h, 90 h in zwei Wochen</td><td>Verstoß</td></tr>
+<tr><td><b>DE.UR.03</b></td><td>§ 7 BUrlG, BAG</td><td>Resturlaub ohne gespeicherten Hinweis verfällt nicht</td><td>Warnung</td></tr>
+<tr><td><b>DE.KR.02</b></td><td>§ 5 EFZG</td><td>ab Tag n ohne abgerufene eAU</td><td>Warnung</td></tr>
+<tr><td><b>DE.KR.03</b></td><td>§ 45 SGB V</td><td>Kinderkrank 2026: 15 Tage je Kind und Elternteil</td><td>Hinweis</td></tr>
+<tr><td><b>DE.ML.01</b></td><td>MiLoG</td><td>Stundenlohn unter 13,90 € (2027: 14,60 €)</td><td>Verstoß</td></tr>
+<tr><td><b>DE.ML.03</b></td><td>§ 8 SGB IV</td><td>Minijob über 603 € im Monat</td><td>Warnung</td></tr>
+<tr><td><b>DE.DS.01</b></td><td>DSGVO Art. 5, 9</td><td>Grund und Gesundheit sichtbar nur für Berechtigte</td><td>Verstoß, wenn weiter</td></tr>
+</tbody></table></div>
+<p>Stand der Reform am 27. Nov. 2026: Das Kabinett hat am 18. Nov. ein Arbeitsrechtspaket beschlossen, ohne Wochenhöchstarbeitszeit und ohne Aufzeichnungsregel. Der Entwurf vom Juni (elektronisch am selben Tag, Ausnahme bis 10 Beschäftigte, Übergang nach Größe) ist nicht vom Tisch, hat aber keinen Fahrplan. Deshalb sind Tages- oder Wochenhöchstmaß, Frist der Erfassung und Übergangsdatum Schalter, keine festen Werte.</p>
+
+<h2 id="s-hinweise">Hinweise</h2>
+<p><button class="jump" data-sjump="hinweise">Hinweise öffnen</button> Ein Ereignis ist eine Meldung über alle Kanäle. Erledigt an einem Ort heißt erledigt überall.</p>
+<ul>
+<li><b>Sofort</b> nur, was abläuft: Pause in 20 Minuten fällig, Ruhezeit, vergessener Timer, Vertragstermin gerissen, Freigabefrist abgelaufen. Auf dem Mac als zeitkritisch.</li>
+<li><b>Sammlung</b> zu festen Zeiten, Standard 12:30 und 17:00, Wochenblick Montag. Studien zu Mitteilungen zeigen: drei Bündel am Tag helfen, stündlich kaum, gar keine machen unruhig.</li>
+<li><b>Ruhe</b> folgt der Arbeitszeit der Person, keine eigene Einstellung. Im Fokus kommen nur Freigaben oder nichts.</li>
+<li><b>Eskalation</b> ist Daten: Stufe, Verzögerung, Rolle, Kanal. Jede Stufe prüft vorher neu.</li>
+<li><b>„Warum sehe ich das?“</b> an jeder Meldung, und „seltener“ oder „nie“ je Art.</li>
+</ul>
+<h3>Slack und Teams ohne Server</h3>
+<ul>
+<li>Status: abwesend aus der Zeitheimat, im Termin aus dem Kalender, Fokus aus dem Timer. Slack mit Ablaufzeit, Teams mit Präsenz.</li>
+<li>Persönliches mit dem eigenen Slack-Schlüssel (PKCE, kein Geheimnis in der App), im Schlüsselbund.</li>
+<li>Knöpfe und Befehle über eine Slack-App, die jede Firma aus einer mitgelieferten Vorlage anlegt. Sie antworten nur, solange irgendein alfa_os der Firma läuft. Das steht ehrlich daneben.</li>
+<li>Die Morgenrunde „wer ist weg, wer hat gestern nichts erfasst, was wartet“ wird am Vortag bei Slack eingeplant, damit sie auch kommt, wenn alle Macs schlafen.</li>
+<li>Teams: Karten nur mit Links in die App. Für Knöpfe braucht Teams einen Server.</li>
+</ul>
+
+<h2 id="s-skala">Von 1 bis 10.000</h2>
+<p>Der Mac bleibt gleich. Was wächst, ist, wo die Firma ihre Werkzeuge betreibt.</p>
+<div class="tw"><table><thead><tr><th>Größe</th><th>Teams und Rechte</th><th>Geteilt</th><th>Einrichten</th><th>Auswertung</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>keine; nur „eigene“</td><td>alfa_earth in iCloud oder lokal</td><td>Schlüssel eintippen</td><td>auf dem Mac</td></tr>
+<tr><td><b>5–50</b></td><td>aus Clockodo, Clockify oder Personio gelesen</td><td>geteilter alfa_earth-Ordner, eine Datei je Schreiber</td><td>Einladung mit Firmenvorlage</td><td>Leitung hält ihr Team lokal</td></tr>
+<tr><td><b>50–500</b></td><td>Gruppen aus Entra oder Google als Vorschlag</td><td>nur Einstellungen, Packs, Dokumente; Datensätze leben in Quellen</td><td>MDM: App, Profil mit Quellen, Pfad, Grenzen; SSO</td><td>Berichtsschnittstellen der Quellen</td></tr>
+<tr><td><b>500–10.000</b></td><td>mehr Merkmale (Ort, Kostenstelle, Gesellschaft), Vertretung als Ablauf</td><td>wie oben</td><td>wie oben; Abfragetakt zentral, Streuung</td><td>Nachtlauf eines Auswerteprofils oder Datenlager der Firma</td></tr>
+</tbody></table></div>
+<p>10.000 Leute buchen 9 bis 18 Millionen Einträge im Jahr. Kein Mac hält das ganz: jeder hält sich selbst und sein Team, die Leitung ihr Team, nur das Auswerteprofil mehr. Wo ein Server wirklich hilft (Webhooks empfangen, SCIM, firmenweite Auswertung), bekommt die Firma einen kleinen Baustein für ihre eigene Umgebung. Unser Grundsatz „keine Cloud von uns“ hält.</p>
+<p>Ab dem Betriebsrat: Die Zeiterfassung ist mitbestimmt (§ 87 BetrVG). alfa_os bringt im Pack eine Vorlage für die Betriebsvereinbarung und das Verzeichnis der Verarbeitung mit. Aufbewahrung je Datenart: Zeit 2 Jahre, rechnungsrelevantes 8, Journal so lange wie der Nachweis.</p>
+
+<h2 id="s-bereiche">Projekte und Heute</h2>
+<ul>
+<li><b>Projekte</b> (Bereich mit ClickUp-Aufgaben, Board und Meilensteinen) und Zeit zeigen dieselben Aufgaben. Im Projekt steht der Ablauf eines Projekts, in Zeit der Ablauf über alle. Ein Bauteil, zwei Orte; Tagesbericht, Mangel und Abnahme gehören ins Projekt.</li>
+<li><b>Heute</b> (Startseite) bekommt drei Kacheln aus Zeit: laufender Timer mit Pomodoro, Lücken von gestern mit Vorschlag, die nächste Sammlung der Hinweise. Eine vierte für die Leitung: wer ist heute da, Mindestbesetzung.</li>
+<li><b>Einstellungen</b> zeigen dasselbe nach Bereich, nach Verbindung und nach Zusammenstellung „Projekt“.</li>
+</ul>
+
+<h2 id="s-entscheid">Zu entscheiden</h2>
+<div class="dec"><span class="n">1</span><div><b>Wer führt die Aufgaben?</b><p>Empfehlung: ClickUp oder Asana, wenn die Firma es hat; sonst alfa_os selbst. Abhängigkeiten und Termine hält immer alfa_os, weil die Quellen nur Ende-Anfang kennen.</p></div></div>
+<div class="dec"><span class="n">2</span><div><b>Ablauf in Zeit, im Projekt oder in beiden?</b><p>Empfehlung: ein Bauteil in beiden. Im Projekt für die Baustelle, in Zeit für den Überblick über alle Projekte und Firmen.</p></div></div>
+<div class="dec"><span class="n">3</span><div><b>Slack-App je Firma aus Vorlage?</b><p>Empfehlung: ja. Das ist der einzige Weg zu Knöpfen ohne unseren Server. Persönlicher Status geht auch ohne.</p></div></div>
+<div class="dec"><span class="n">4</span><div><b>Webhook-Baustein in der Umgebung der Firma?</b><p>Empfehlung: erst ab 50 Personen anbieten, als kleines offenes Muster. Darunter reicht Abfragen.</p></div></div>
+<div class="dec"><span class="n">5</span><div><b>Bau-Teile jetzt oder später?</b><p>Empfehlung: Ablauf, Meilensteine, Vertragstermin und Fotos jetzt; Tagesbericht, Mangel, Abnahme mit dem Projekte-Bereich danach.</p></div></div>
+<div class="dec"><span class="n">6</span><div><b>Weiter offen aus dem letzten Stand</b><p>Ort für Teams und Nummernkreise (alfa_earth oder Clockodo), Projektnummer <code>JJJJ-NNN</code>, Eigentümer der Kundennummer, Liste der Kostenstellen, doppelte Zeit in Asana.</p></div></div>
+
+<h3>Woraus das gebaut ist</h3>
+<p class="src">Recherche im Branch <code>alfa-zeit-entwurf</code> von agents-with-attitudes, Ordner <code>research/</code>: 07 Aufgaben und Abhängigkeiten (Asana, ClickUp, monday, Notion, Linear, Wrike, Smartsheet, MS Project, awork, factro, Projektron, Jira), 08 Bau (VOB/B, Last Planner, Capmo, PlanRadar, PlanCraft, Craftnote, HERO, 123erfasst, Procore, Fieldwire), 09 Größe, Abgleich und Rechte (CloudKit, Zanzibar, Cedar, SCIM, DSGVO), 10 Slack, Teams, Mitteilungen, Kalender, Pomodoro, 11 Arbeitsrecht mit Regeltabelle und Stand der Reform. Dazu 01–06 aus der ersten Runde.</p>
+`;
 </script>
 <script id="docScript">
 function renderDoc(){document.getElementById('doc').innerHTML=DOC_HTML}
