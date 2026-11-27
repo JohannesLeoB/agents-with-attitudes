@@ -70,9 +70,8 @@ public enum EntityRescueStore {
     @MainActor
     public static func restore(_ snapshot: RescuedEntities, into context: ModelContext) {
         guard !snapshot.isEmpty else { return }
-        let existing = (try? context.fetchCount(FetchDescriptor<Basket>())) ?? 0
-        let existingCheckouts = (try? context.fetchCount(FetchDescriptor<Checkout>())) ?? 0
-        guard existing == 0, existingCheckouts == 0 else { return }
+        guard context.countLogged(FetchDescriptor<Basket>(), "rescue") == 0,
+              context.countLogged(FetchDescriptor<Checkout>(), "rescue") == 0 else { return }
         for row in snapshot.baskets {
             let basket = Basket(name: row.name)
             basket.uid = row.uid

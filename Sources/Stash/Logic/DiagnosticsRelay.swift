@@ -65,6 +65,15 @@ extension ModelContext {
         }
     }
 
+    public func countLogged<Model: PersistentModel>(_ descriptor: FetchDescriptor<Model>, _ id: String = "read") -> Int? {
+        do {
+            return try fetchCount(descriptor)
+        } catch {
+            DiagnosticsRelay.shared.failed(error, id: id, key: Self.readStoppedKey, in: self)
+            return nil
+        }
+    }
+
     public static let saveFailedKey = "stash.save.failed"
     public static let readStoppedKey = "stash.read.stopped"
 

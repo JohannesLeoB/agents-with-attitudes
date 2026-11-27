@@ -75,8 +75,14 @@ extension DatasetShelf {
             fail(id, .migrate, error, start: start, read: file.rows)
             return false
         }
-        let changed = host.context.savePending("folder.migrate") ? (try? DatasetFileEngine.apply(file, to: host.context)) : 0
-        if changed == nil || changed ?? 0 > 0, !host.context.saveLogged("folder.migrate") { host.context.rollback() }
+        if host.context.savePending("folder.migrate") {
+            do {
+                if try DatasetFileEngine.apply(file, to: host.context) > 0, !host.context.saveLogged("folder.migrate") { host.context.rollback() }
+            } catch {
+                host.context.rollback()
+                host.failSave(error, key: ModelContext.readStoppedKey)
+            }
+        }
         synced[id] = file.tables
         stamp(id, folder: folder, rows: file.rows(of: .items).count)
         record(id, .migrate, start: start, read: file.rows, written: file.rows)

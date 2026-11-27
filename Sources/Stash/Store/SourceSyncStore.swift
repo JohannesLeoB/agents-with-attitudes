@@ -30,7 +30,8 @@ public enum SourceSyncStore {
 
     public static func apply(_ plan: SyncPlan, choices: SyncChoices, link: DatasetLink, images: URL, attachments: URL,
                       folder: URL, files: [String: URL], context: ModelContext, at: Date = Date()) -> SyncApplied? {
-        guard context.savePending("sync.apply"), let items = context.fetchLogged(FetchDescriptor<Item>(), "sync.apply") else { return nil }
+        guard context.savePending("sync.apply"), let items = context.fetchLogged(FetchDescriptor<Item>(), "sync.apply"),
+              let rows = context.fetchLogged(FetchDescriptor<Attachment>(), "sync.apply") else { return nil }
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         let grouped = Dictionary(grouping: plan.changes, by: \.position)
         let gone = choices.archiveGone ? plan.gone.compactMap { byPosition[$0.position] } : []
@@ -44,7 +45,6 @@ public enum SourceSyncStore {
         let touched = Set(grouped.keys).union(gone.map(\.position)).union(back.map(\.position)).sorted().compactMap { byPosition[$0] }
         var snapshot = SyncSnapshot(at: at, link: SyncSnapshot.Place(space: link.space, table: link.table), created: [],
                                     before: touched.map(state), summary: plan.summary, after: [], attached: [])
-        let rows = attachmentRows(context)
         let documents = Dictionary(files.values.filter { !isImage($0) }.map { ($0.lastPathComponent.lowercased(), $0) },
                                    uniquingKeysWith: { first, _ in first })
         let stamp = OriginStamp(src: link.source, at: at)
@@ -108,10 +108,14 @@ public enum SourceSyncStore {
                                        conflicts: conflicted.count, gone: gone.count, columns: plan.summary.columns,
                                        back: choices.revive ? back.count : 0, unloaded: plan.unloaded + unstored)
         let wrote = Set(touched.map(\.position)).union(snapshot.created)
-        snapshot.after = ((try? context.fetch(FetchDescriptor<Item>())) ?? []).filter { wrote.contains($0.position) }
-            .sorted { $0.position < $1.position }.map(state)
+        guard let written = context.fetchLogged(FetchDescriptor<Item>(), "sync.apply"),
+              let attachedNow = context.fetchLogged(FetchDescriptor<Attachment>(), "sync.apply") else {
+            context.rollback()
+            return nil
+        }
+        snapshot.after = written.filter { wrote.contains($0.position) }.sorted { $0.position < $1.position }.map(state)
         let known = Set(rows.map { Mark(pos: $0.itemPosition, file: $0.filename) })
-        snapshot.attached = attachmentRows(context).filter { !known.contains(Mark(pos: $0.itemPosition, file: $0.filename)) }
+        snapshot.attached = attachedNow.filter { !known.contains(Mark(pos: $0.itemPosition, file: $0.filename)) }
             .map { SyncSnapshot.Attached(pos: $0.itemPosition, file: $0.filename) }
         guard context.saveLogged("sync.apply") else {
             context.rollback()
@@ -131,20 +135,23 @@ public enum SourceSyncStore {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = try? Data(contentsOf: file), let snapshot = try? decoder.decode(SyncSnapshot.self, from: data),
-              context.savePending("sync.undo"), let items = context.fetchLogged(FetchDescriptor<Item>(), "sync.undo") else { return nil }
+              context.savePending("sync.undo"), let items = context.fetchLogged(FetchDescriptor<Item>(), "sync.undo"),
+              let rows = context.fetchLogged(FetchDescriptor<Attachment>(), "sync.undo") else { return nil }
         let byPosition = Dictionary(items.map { ($0.position, $0) }, uniquingKeysWith: { first, _ in first })
         let after = Dictionary(snapshot.after.map { ($0.pos, $0) }, uniquingKeysWith: { first, _ in first })
         let attached = snapshot.attached
         let created = Set(snapshot.created)
-        let rows = attachmentRows(context)
         var dropped: [Attachment] = []
         var kept = Set<Int>()
         for position in snapshot.created.sorted() {
             guard let item = byPosition[position] else { continue }
             let made = Set(attached.filter { $0.pos == position }.map(\.file))
             let own = rows.filter { $0.itemPosition == position }
-            guard let wrote = after[position], fields(state(item)) == fields(wrote), own.allSatisfy({ made.contains($0.filename) }),
-                  !linked(position, context: context) else {
+            guard let tied = linked(position, context: context) else {
+                context.rollback()
+                return nil
+            }
+            guard let wrote = after[position], fields(state(item)) == fields(wrote), own.allSatisfy({ made.contains($0.filename) }), !tied else {
                 kept.insert(position)
                 continue
             }
@@ -193,17 +200,13 @@ public enum SourceSyncStore {
         public let file: String
     }
 
-    private static func attachmentRows(_ context: ModelContext) -> [Attachment] {
-        (try? context.fetch(FetchDescriptor<Attachment>())) ?? []
-    }
-
-    private static func linked(_ position: Int, context: ModelContext) -> Bool {
-        let relations = (try? context.fetchCount(FetchDescriptor<Relation>(predicate: #Predicate { $0.positionA == position || $0.positionB == position }))) ?? 0
-        let parts = (try? context.fetchCount(FetchDescriptor<BomLine>(predicate: #Predicate { $0.parentPosition == position || $0.childPosition == position }))) ?? 0
-        let baskets = (try? context.fetchCount(FetchDescriptor<BasketLine>(predicate: #Predicate { $0.position == position }))) ?? 0
-        let stock = (try? context.fetchCount(FetchDescriptor<StockEntry>(predicate: #Predicate { $0.itemPosition == position }))) ?? 0
-        let projects = (try? context.fetchCount(FetchDescriptor<ProjectLine>(predicate: #Predicate { $0.position == position || $0.assemblyPosition == position }))) ?? 0
-        let checkouts = (try? context.fetchCount(FetchDescriptor<CheckoutLine>(predicate: #Predicate { $0.position == position }))) ?? 0
+    private static func linked(_ position: Int, context: ModelContext) -> Bool? {
+        guard let relations = context.countLogged(FetchDescriptor<Relation>(predicate: #Predicate { $0.positionA == position || $0.positionB == position }), "sync.undo"),
+              let parts = context.countLogged(FetchDescriptor<BomLine>(predicate: #Predicate { $0.parentPosition == position || $0.childPosition == position }), "sync.undo"),
+              let baskets = context.countLogged(FetchDescriptor<BasketLine>(predicate: #Predicate { $0.position == position }), "sync.undo"),
+              let stock = context.countLogged(FetchDescriptor<StockEntry>(predicate: #Predicate { $0.itemPosition == position }), "sync.undo"),
+              let projects = context.countLogged(FetchDescriptor<ProjectLine>(predicate: #Predicate { $0.position == position || $0.assemblyPosition == position }), "sync.undo"),
+              let checkouts = context.countLogged(FetchDescriptor<CheckoutLine>(predicate: #Predicate { $0.position == position }), "sync.undo") else { return nil }
         return relations + parts + baskets + stock + projects + checkouts > 0
     }
 

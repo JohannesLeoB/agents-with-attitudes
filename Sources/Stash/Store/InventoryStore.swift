@@ -114,9 +114,12 @@ public enum InventoryStore {
                 switch content {
                 case .image:
                     if (try? images.importImage(from: url)) != nil { summary.imagesCopied += 1 }
-                case .items(let rows): importItems(rows, into: context, summary: &summary)
-                case .relations(let rows): importRelations(rows, into: context, summary: &summary)
-                case .extras(let rows): importExtras(rows, into: context, summary: &summary)
+                case .items(let rows):
+                    guard importItems(rows, into: context, summary: &summary) else { throw SourceFailure.unapplied }
+                case .relations(let rows):
+                    guard importRelations(rows, into: context, summary: &summary) else { throw SourceFailure.unapplied }
+                case .extras(let rows):
+                    guard importExtras(rows, into: context, summary: &summary) else { throw SourceFailure.unapplied }
                 case .projects(let rows):
                     try context.save()
                     let outcome = try ProjectImport.apply(rows, into: context)
