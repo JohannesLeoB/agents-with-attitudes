@@ -7,7 +7,7 @@ extension DrawsState {
                        DrawsPlace.Laid(older: laid.older.path, newer: laid.newer.path, olderPage: laid.olderPage, newerPage: laid.newerPage,
                                        scale: laid.scale, degrees: laid.degrees, shiftX: laid.shiftX, shiftY: laid.shiftY,
                                        look: laid.look.rawValue, curtain: laid.curtain)
-                   })
+                   }, poses: poses.isEmpty ? nil : poses)
     }
 
     public func resume(_ place: DrawsPlace) {
@@ -24,6 +24,7 @@ extension DrawsState {
         editor = EditorKind(rawValue: place.editor) ?? editor
         boardPage = place.boardPage
         overlay = place.overlay.flatMap(Self.laid)
+        poses = place.poses ?? [:]
     }
 
     private static func laid(_ place: DrawsPlace.Laid) -> SheetOverlay? {

@@ -14,12 +14,36 @@ final class SurfaceDesk {
     var content = CGRect.null
     var overview = CGRect.null
     var unit = 1.0
+    var kept: DrawsPlace.Pose?
+    var resumed = false
+
+    init(kept: DrawsPlace.Pose? = nil) {
+        self.kept = kept
+    }
 
     func measure(_ size: CGSize, fitting box: () -> CGRect) {
         self.size = size
         guard !fitted, size.width > 0 else { return }
         fitted = true
-        fit(box())
+        if let kept {
+            self.kept = nil
+            resumed = true
+            resume(kept)
+        } else {
+            fit(box())
+        }
+    }
+
+    var pose: DrawsPlace.Pose? {
+        guard fitted, size.width > 0 else { return nil }
+        let center = surface.world(middle)
+        return DrawsPlace.Pose(scale: surface.scale, angle: surface.angle, x: center.x, y: center.y)
+    }
+
+    private func resume(_ pose: DrawsPlace.Pose) {
+        let next = SurfaceFrame(scale: pose.scale, angle: pose.angle)
+        let shown = next.view(CGPoint(x: pose.x, y: pose.y))
+        surface = next.moved(by: CGSize(width: middle.x - shown.x, height: middle.y - shown.y))
     }
 
     func fitContent() { fit(content) }
@@ -78,10 +102,24 @@ final class SurfaceDesk {
 
 @MainActor
 struct DrawsSurfaces {
-    let sketch = SurfaceDesk()
-    let board = SurfaceDesk()
-    let plan = SurfaceDesk()
-    let overlay = SurfaceDesk()
+    let sketch: SurfaceDesk
+    let board: SurfaceDesk
+    let plan: SurfaceDesk
+    let overlay: SurfaceDesk
+
+    init(kept: [String: DrawsPlace.Pose] = [:]) {
+        sketch = SurfaceDesk(kept: kept[EditorKind.draw.rawValue])
+        board = SurfaceDesk(kept: kept[EditorKind.board.rawValue])
+        plan = SurfaceDesk(kept: kept[EditorKind.plan.rawValue])
+        overlay = SurfaceDesk(kept: kept[EditorKind.compare.rawValue])
+    }
+
+    func poses(over kept: [String: DrawsPlace.Pose]) -> [String: DrawsPlace.Pose] {
+        let desks = [(EditorKind.draw, sketch), (.board, board), (.plan, plan), (.compare, overlay)]
+        return desks.reduce(into: kept) { poses, entry in
+            if let pose = entry.1.pose { poses[entry.0.rawValue] = pose }
+        }
+    }
 
     func desk(_ draws: DrawsState) -> SurfaceDesk? {
         switch draws.editor {

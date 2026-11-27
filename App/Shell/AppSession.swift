@@ -75,7 +75,7 @@ final class AppSession {
         panes["draws"] = DrawsPane(draws: assembly.draws, sections: assembly.laneSections, folders: assembly.folders, desk: desk,
                                    mail: { [weak self] subject, body, file in self?.draftMail(subject: subject, body: body, file: file) ?? .noAccount },
                                    canMail: { [weak self] in self?.inbox.selectedConnector != nil }, drag: DrawsDrag(),
-                                   surfaces: DrawsSurfaces())
+                                   surfaces: DrawsSurfaces(kept: assembly.draws.poses))
         assembly.draws.openFolderScheme = { [weak self] in self?.openSettingsCard(.section(.projectFolder)) }
         for (id, pane) in panes { desk.limit(id, pane.limits) }
         history.pane = { [weak self] in self?.undoable == true }
@@ -298,6 +298,7 @@ extension AppSession {
     }
 
     func keepDrawsPlace() {
+        if let pane = panes["draws"] as? DrawsPane { assembly.draws.poses = pane.surfaces.poses(over: assembly.draws.poses) }
         guard let data = try? JSONEncoder().encode(assembly.draws.place) else { return }
         settings.keepDrawsPlace(data)
     }

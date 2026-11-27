@@ -71,6 +71,7 @@ public final class DrawsState {
     @ObservationIgnored let port: @MainActor () -> (any FolderBundlePort)?
     @ObservationIgnored var lastEdit: String?
     @ObservationIgnored var wantedVariant: String?
+    @ObservationIgnored public var poses: [String: DrawsPlace.Pose] = [:]
     @ObservationIgnored var wantedProject: String?
     public internal(set) var own = OwnLibrary()
     @ObservationIgnored public var ownFile: URL? {

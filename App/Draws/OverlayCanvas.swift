@@ -142,7 +142,9 @@ struct OverlayCanvas: View {
             newer = OverlaySheet.load(overlay.newer, page: overlay.newerPage)
             dates = [overlay.older: OverlaySheet.date(overlay.older), overlay.newer: OverlaySheet.date(overlay.newer)].compactMapValues { $0 }
             draws.overlay?.unreadable = older == nil || newer == nil
-            if fresh || !desk.fitted, desk.size.width > 0 {
+            if desk.resumed {
+                desk.resumed = false
+            } else if fresh || !desk.fitted, desk.size.width > 0 {
                 desk.fitted = true
                 desk.fit(box)
             }
