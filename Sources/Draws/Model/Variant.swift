@@ -1,9 +1,12 @@
+import Core
 import Foundation
 
-public enum Stage: String, Codable, CaseIterable, Sendable, Identifiable {
+public enum Stage: String, Codable, CaseIterable, Sendable, Identifiable, RawFallback {
     case planning
     case proof
     case final
+
+    public static let fallback = Stage.planning
 
     public var id: String { rawValue }
 

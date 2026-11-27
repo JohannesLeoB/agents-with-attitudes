@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Observation
 import Project
@@ -74,7 +75,7 @@ public final class DrawsState {
         didSet { own = readKept(OwnLibrary.self, at: ownFile) ?? OwnLibrary() }
     }
     @ObservationIgnored var blockedFiles: Set<URL> = []
-    @ObservationIgnored var unknown: [URL: Any] = [:]
+    @ObservationIgnored var unknown: [String: UnknownKeys] = [:]
     @ObservationIgnored private var figures: [FigureKey: [Face2D]] = [:]
     @ObservationIgnored private var held: Project?
     @ObservationIgnored private var loading: Task<Void, Never>?
@@ -246,6 +247,7 @@ public final class DrawsState {
             var letters: Set<String> = []
             var cloud: [ProjectNode] = []
             var skipped = 0
+            var kept: [String: UnknownKeys] = [:]
             let contribution = try? await port.contribution(to: project)
             let files: [ProjectNode]
             do { files = try await port.entries(at: VariantEngine.folder, in: project) } catch {
@@ -265,6 +267,7 @@ public final class DrawsState {
                     continue
                 }
                 found.append(variant)
+                kept[variant.letter] = Self.unknown(in: data, read: variant)
             }
             guard let self, !Task.isCancelled, self.projectID == project.id else { return }
             if case .folder(let folder) = contribution {
@@ -272,6 +275,7 @@ public final class DrawsState {
                 self.rolePath = folder.roles[.presentation]
             }
             self.taken = letters
+            for (letter, keys) in kept { self.unknown[Self.variantKey(project.id, letter)] = keys }
             self.listed = true
             self.unreadable = skipped
             if skipped > 0 { self.failure = .folder(.unreadable) }
@@ -298,6 +302,7 @@ public final class DrawsState {
             return
         }
         guard !variants.contains(where: { $0.letter == variant.letter }) else { return }
+        if let project { unknown[Self.variantKey(project.id, variant.letter)] = Self.unknown(in: data, read: variant) }
         variants = VariantEngine.sorted(variants + [variant])
         if current == nil {
             currentID = variants.last?.id
@@ -568,7 +573,8 @@ public final class DrawsState {
             failure = .folder(.noRoot)
             return
         }
-        guard let data = try? JSONEncoder().encode(variant) else { return }
+        guard let encoded = try? JSONEncoder().encode(variant) else { return }
+        let data = unknown[Self.variantKey(project.id, variant.letter)]?.data(encoded) ?? encoded
         let previous = writing[variant.letter]
         writing[variant.letter] = Task { [weak self] in
             await previous?.value

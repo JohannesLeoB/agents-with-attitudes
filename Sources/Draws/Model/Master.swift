@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct Master: Codable, Hashable, Identifiable, Sendable {
@@ -54,12 +55,16 @@ public struct MasterBox: Codable, Hashable, Sendable {
 }
 
 public struct MasterField: Codable, Hashable, Identifiable, Sendable {
-    public enum Align: String, Codable, CaseIterable, Sendable {
+    public enum Align: String, Codable, CaseIterable, Sendable, RawFallback {
         case leading, center, trailing
+
+        public static let fallback = Align.leading
     }
 
-    public enum Role: String, Codable, CaseIterable, Sendable {
+    public enum Role: String, Codable, CaseIterable, Sendable, RawFallback {
         case title, mark, sign
+
+        public static let fallback = Role.mark
     }
 
     public let id: String

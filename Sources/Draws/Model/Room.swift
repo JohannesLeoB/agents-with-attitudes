@@ -1,9 +1,12 @@
+import Core
 import Foundation
 
-public enum RoomKind: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum RoomKind: String, Codable, CaseIterable, Identifiable, Sendable, RawFallback {
     case none
     case photo
     case free
+
+    public static let fallback = RoomKind.none
 
     public var id: String { rawValue }
 

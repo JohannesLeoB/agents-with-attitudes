@@ -281,7 +281,9 @@ public struct FolderProjectAdapter: FolderBundlePort {
                 changed = true
             } else if let list = value as? [Any], let readable = readable[key] {
                 guard !same(before[key], list) else { continue }
-                merged[key] = list + (merged[key] as? [Any] ?? []).filter { !readable($0) }
+                let stored = merged[key] as? [Any] ?? []
+                let unknown = UnknownKeys.found(stored: stored.filter(readable), read: before[key] ?? [Any]())
+                merged[key] = (unknown?.object(list) as? [Any] ?? list) + stored.filter { !readable($0) }
                 changed = true
             } else if !same(before[key], value) {
                 merged[key] = value

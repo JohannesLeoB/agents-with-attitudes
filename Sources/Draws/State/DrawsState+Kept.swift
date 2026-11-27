@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 extension DrawsState {
@@ -5,9 +6,7 @@ extension DrawsState {
         guard let url else { return nil }
         switch KeptFileStore.read(type, at: url) {
         case .read(let value):
-            if let raw = try? Data(contentsOf: url), let known = try? JSONEncoder().encode(value) {
-                unknown[url.standardizedFileURL] = UnknownKeys.found(raw: raw, known: known)
-            }
+            if let raw = try? Data(contentsOf: url) { unknown[Self.fileKey(url)] = Self.unknown(in: raw, read: value) }
             return value
         case .missing:
             return nil
@@ -39,7 +38,24 @@ extension DrawsState {
     }
 
     func keeping(_ encoded: Data, for url: URL) -> Data {
-        UnknownKeys.data(encoded, keeping: unknown[url.standardizedFileURL])
+        unknown[Self.fileKey(url)]?.data(encoded) ?? encoded
+    }
+
+    func moveKept(from: URL, to: URL) {
+        unknown[Self.fileKey(to)] = unknown.removeValue(forKey: Self.fileKey(from))
+    }
+
+    static func unknown<Value: Encodable>(in raw: Data, read value: Value) -> UnknownKeys? {
+        guard let known = try? JSONEncoder().encode(value) else { return nil }
+        return UnknownKeys.found(raw: raw, known: known)
+    }
+
+    static func fileKey(_ url: URL) -> String {
+        url.standardizedFileURL.path
+    }
+
+    static func variantKey(_ project: String, _ letter: String) -> String {
+        project + "/" + VariantEngine.path(letter)
     }
 
     static let setAsideKey = "draws.failure.setAside"

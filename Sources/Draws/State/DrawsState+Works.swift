@@ -51,6 +51,7 @@ extension DrawsState {
         } catch {
             return failure = .plan("draws.failure.renamed")
         }
+        moveKept(from: from, to: to)
         if draftName == id { draftName = clean }
         refreshWorks()
     }

@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 public struct SketchPoint: Codable, Hashable, Sendable {
@@ -14,10 +15,12 @@ public struct SketchPoint: Codable, Hashable, Sendable {
     }
 }
 
-public enum SketchCertainty: String, Codable, CaseIterable, Sendable {
+public enum SketchCertainty: String, Codable, CaseIterable, Sendable, RawFallback {
     case measured
     case adopted
     case estimated
+
+    public static let fallback = SketchCertainty.estimated
 
     public var key: String { "draws.sketch.certainty." + rawValue }
 
@@ -42,9 +45,11 @@ public struct SketchSnapping: Equatable, Sendable {
     }
 }
 
-public enum SketchKind: String, Codable, Sendable {
+public enum SketchKind: String, Codable, Sendable, RawFallback {
     case line
     case measure
+
+    public static let fallback = SketchKind.line
 }
 
 public struct SketchStroke: Codable, Hashable, Identifiable, Sendable {
