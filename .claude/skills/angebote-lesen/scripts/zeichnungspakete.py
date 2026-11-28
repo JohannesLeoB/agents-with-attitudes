@@ -3,7 +3,7 @@
 # Nimmt jede Zeichnung aus runde1/pakete_<SEED>/paket_*.json, die noch keine geprüfte Datei hat:
 # keine Datei, `nicht_gelesen`, keine Maße, keine Textebene (nur per Bild prüfbar) oder unter 85 % Maßzahlen in der Textebene.
 # Schreibt runde1/pakete_<SEED>/zeichnungen_NN.json mit Zieldatei je Zeichnung und den Angebotsdateien des Projekts.
-import json, sys, os, re, glob, hashlib, subprocess, collections
+import json, sys, os, re, glob, hashlib, subprocess, collections, unicodedata
 
 W, SEED = sys.argv[1], sys.argv[2]
 PK = os.path.join(W, 'runde1', f'pakete_{SEED}'); AUS = os.path.join(W, 'runde1', f'ausgabe_{SEED}')
@@ -15,15 +15,19 @@ def textebene(pdf):
         subprocess.run(['pdftotext', pdf, tf], capture_output=True, timeout=120)
     return open(tf, errors='replace').read() if os.path.exists(tf) else ''
 
+def key(pdf):
+    # Leser schreiben Umlaute teils anders zusammengesetzt als das Dateisystem; verglichen wird in NFC.
+    return unicodedata.normalize('NFC', pdf or '')
+
 vorhanden = {}
 for f in glob.glob(os.path.join(AUS, '*__zeichnung_*.json')):
     try: d = json.load(open(f))
     except Exception: continue
-    vorhanden[d.get('pdf')] = (f, d)
+    vorhanden[key(d.get('pdf'))] = (f, d)
 
 def geprueft(pdf):
-    if pdf not in vorhanden: return False
-    f, d = vorhanden[pdf]
+    if key(pdf) not in vorhanden: return False
+    f, d = vorhanden[key(pdf)]
     if d.get('nicht_gelesen'): return False
     zahlen = set(re.findall(r'(?<![\d,.])\d{2,5}(?![\d])', json.dumps(d.get('bauteile', []), ensure_ascii=False)))
     t = textebene(pdf)
@@ -37,7 +41,7 @@ for p in sorted(glob.glob(os.path.join(PK, 'paket_*.json'))):
         angebote[a['projekt']].append(os.path.join(AUS, a['doc_id'] + '.json'))
     for z in P['zeichnungen']:
         if not geprueft(z['pdf']):
-            ziel = vorhanden[z['pdf']][0] if z['pdf'] in vorhanden else \
+            ziel = vorhanden[key(z['pdf'])][0] if key(z['pdf']) in vorhanden else \
                 os.path.join(AUS, f"{z['projekt']}__zeichnung_{hashlib.sha256(z['pdf'].encode()).hexdigest()[:8]}.json")
             offen.setdefault(z['projekt'], []).append({'pdf': z['pdf'], 'zieldatei': ziel})
 
