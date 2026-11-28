@@ -8,7 +8,8 @@
 }
 .surface { position: absolute; inset: 0; touch-action: none; }
 .surface svg { display: block; }
-.paper { filter: drop-shadow(0 0 0 1px var(--color-line)); stroke: var(--color-line); stroke-width: 0.3; }
+.paper-edge { fill: none; stroke: var(--color-lineStrong); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.sheet-items text { font-family: var(--font-text); }
 .print { display: none; }
 
 @page { size: 420mm 297mm; margin: 0; }

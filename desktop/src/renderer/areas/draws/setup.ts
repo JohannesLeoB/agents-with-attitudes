@@ -1,4 +1,4 @@
-// Port of DrawingSetupStore.packs, SetupLayerEngine.apply and Packs.decodeCI/decodeTemplate (fields the front view needs).
+// Port of DrawingSetupStore.packs, SetupLayerEngine.apply and Packs.decodeCI/decodeTemplate.
 import type { KitchenSetup } from './model'
 import raw from '@resources/draws_setup.json'
 
@@ -33,15 +33,31 @@ function applyLayers(layers: any[], kitchen: Record<string, any>): Record<string
 export interface CIPack {
   ink: string; paper: string; lineEdge: number; lineDimension: number; lineExtension: number; lineTick: number
   textDimension: number; textTitle: number; weightTitle: number; tints: Record<string, string>; colorDimension: string
+  accent: string; iso: IsoStyle
 }
+
+/** CIPack.iso merged with the drawing style: shades per face, edge and outline widths, floor shadow, accent. */
+export interface IsoStyle {
+  top: number; side: number; front: number; edge: number; outline: number; shadow: number; spread: number
+  faces?: string[]; accent?: string; accentColor?: string
+}
+
+export interface LayoutCell { view: 'front' | 'back' | 'top' | 'left' | 'right' | 'iso' | 'perspective'; x: number; y: number; width: number; height: number }
+export interface Layout { id: string; cells: LayoutCell[] }
 
 export interface TemplatePack {
   band: number; chainOffset: number; chainStep: number; minPaperLength: number; tick: number; extensionGap: number
-  titleOffset: number; scales: number[]; viewTitles: Record<string, string>
+  titleOffset: number; scales: number[]; isoScales: number[]; viewTitles: Record<string, string>; titles: Record<string, string>
   dim?: { stub: number; overrun: number; tick: number; text: number }
 }
 
-export interface SheetTemplate { name?: string; format?: string; width: number; height: number; margin: number; column: number; gap: number }
+export interface TitleField { id: string; label: string; source?: string; text?: string; wide?: boolean }
+
+export interface SheetTemplate {
+  name?: string; format?: string; width: number; height: number; margin: number; column: number; gap: number
+  logoHeight: number; thin: number; thick: number; labelSize: number; textSize: number; titleSize: number; stampSize: number
+  dateFormat: string; logo: string; fields: TitleField[]
+}
 
 export interface Packs {
   kitchen: KitchenSetup
@@ -50,7 +66,8 @@ export interface Packs {
   sheet: SheetTemplate
   widthChain: string[]
   heightChain: string[]
-  frontCell: { width: number; height: number }
+  layouts: Layout[]
+  perspective: number
 }
 
 export function loadPacks(): Packs {
@@ -67,18 +84,18 @@ export function loadPacks(): Packs {
   const ci: CIPack = {
     ink: c.ink, paper: c.paper, lineEdge: c.lineEdge, lineDimension: c.lineDimension, lineExtension: c.lineExtension,
     lineTick: c.lineTick, textDimension: c.textDimension, textTitle: c.textTitle, weightTitle: c.weightTitle,
-    tints: c.tints ?? {}, colorDimension: c.colorDimension ?? c.ink,
+    tints: c.tints ?? {}, colorDimension: c.colorDimension ?? c.ink, accent: c.accent ?? c.ink,
+    iso: { top: 1, side: 1, front: 1, edge: c.lineEdge, outline: 0, shadow: 0, spread: 0, ...(c.iso ?? {}) },
   }
   const t = drawing.template
   const template: TemplatePack = {
     band: t.band, chainOffset: t.chainOffset, chainStep: t.chainStep, minPaperLength: t.minPaperLength, tick: t.tick,
-    extensionGap: t.extensionGap, titleOffset: t.titleOffset, scales: t.scales, viewTitles: t.viewTitles, dim: t.dim ?? undefined,
+    extensionGap: t.extensionGap, titleOffset: t.titleOffset, scales: t.scales, isoScales: t.isoScales ?? t.scales, viewTitles: t.viewTitles,
+    titles: t.titles ?? {}, dim: t.dim ?? undefined,
   }
-  const layout = drawing.layouts[0]
-  const front = layout.cells.find((cell: any) => cell.view !== 'iso' && cell.view !== 'perspective')
   return {
     kitchen, ci, template, sheet: setup.sheet,
     widthChain: drawing.chain?.width ?? [], heightChain: drawing.chain?.height ?? [],
-    frontCell: { width: front.width, height: front.height },
+    layouts: drawing.layouts, perspective: drawing.perspective ?? 0,
   }
 }

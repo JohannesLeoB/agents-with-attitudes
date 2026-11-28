@@ -6,15 +6,18 @@ import { Surface, type Box } from '../../chrome/Surface'
 import type { AreaLanes } from '../../shell/Frame'
 import { fileURL, listWorks, readWork, savePDF, signalReady, type WorkEntry } from '../../shell/bridge'
 import { locale, t, tn } from '../../shell/texts'
-import { drawingScale, extent, frontView, rowSize, type SheetItem } from './front'
-import { generate } from './kitchen'
-import { cabinetGroups, decodeVariant, type Part, type Sketch, type Variant } from './model'
-import { kitchenSpec, packLibrary, parseSegments } from './plan'
+import raw from '@resources/draws_setup.json'
+import type { SheetItem } from './composer'
+import { cabinetGroups, decodeVariant, type Sketch, type Variant } from './model'
+import { packLibrary, parseSegments } from './plan'
 import { loadPacks } from './setup'
+import { defaultStyle, planSheet } from './sheet'
 
 const packs = loadPacks()
 const library = packLibrary(packs.kitchen)
 const number = new Intl.NumberFormat(locale)
+const style = defaultStyle(packs, (raw as { look: { azimuth: number; tilt: number } }).look)
+const layoutIDs = packs.layouts.map((layout) => layout.id)
 
 type Editor = 'plan' | 'draw' | 'files'
 const editors: { id: Editor; glyph: DeckEntry['glyph'] }[] = [
@@ -26,44 +29,25 @@ const deckEntry = (id: Editor): DeckEntry => ({
   id, glyph: editors.find((e) => e.id === id)!.glyph, name: t('draws.editor.' + id), help: t('draws.editor.sub.' + id),
 })
 
-interface Drawn { items: SheetItem[]; problems: string[]; scale?: number }
-
-function drawPlan(variant: Variant): Drawn {
-  const problems: string[] = []
-  const zones = variant.zones.map((zone, index) => {
-    try {
-      const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + index)
-      return spec ? generate(spec, packs.kitchen).parts : undefined
-    } catch (error) {
-      problems.push(t('draws.plan.drawingFailed', `${zone.name || index + 1} · ${(error as Error).message}`))
-      return undefined
-    }
-  }).filter((parts): parts is Part[] => !!parts && parts.length > 0)
-  if (!zones.length) return { items: [], problems }
-  const size = rowSize(packs, variant.zones.filter((zone) => parseSegments(zone.segments).length).length)
-  const scale = drawingScale(zones.map(extent), packs, size)
-  if (!scale) return { items: [], problems }
-  const s = packs.sheet
-  const items = zones.flatMap((parts, row) =>
-    frontView(parts, packs, { x: s.margin + s.gap, y: s.margin + s.gap + row * (size.height + s.gap * 2),
-      w: size.width * packs.frontCell.width, h: size.height * packs.frontCell.height }, scale))
-  return { items, problems, scale }
-}
-
 function SheetItems({ items }: { items: SheetItem[] }) {
   return (
-    <>
+    <g className="sheet-items">
       {items.map((item, i) => {
         switch (item.t) {
-          case 'rect': return <rect key={i} x={item.x} y={item.y} width={item.w} height={item.h} fill={item.fill ?? 'none'} />
+          case 'rect': return <rect key={i} x={item.x} y={item.y} width={item.w} height={item.h} fill={item.fill ?? 'none'} stroke={item.stroke} strokeWidth={item.width} />
           case 'line': return <line key={i} x1={item.x1} y1={item.y1} x2={item.x2} y2={item.y2} stroke={item.color} strokeWidth={item.width} strokeLinecap="square" />
+          case 'polygon': return (
+            <polygon key={i} points={item.points.map((p) => p.join(',')).join(' ')} fill={item.fill ?? 'none'} stroke={item.stroke}
+              strokeWidth={item.stroke ? item.width : undefined} strokeLinejoin="round" />
+          )
           case 'text': return (
             <text key={i} x={item.x} y={item.y} fontSize={item.size} textAnchor={item.anchor} fontWeight={item.weight} fill={item.color}
+              letterSpacing={item.tracking} dominantBaseline={item.baseline === 'top' ? 'text-before-edge' : undefined}
               transform={item.rotation ? `rotate(${item.rotation} ${item.x} ${item.y})` : undefined}>{item.text}</text>
           )
         }
       })}
-    </>
+    </g>
   )
 }
 
@@ -142,6 +126,7 @@ export function useDraws(): AreaLanes {
   const [letter, setLetter] = useState<string>()
   const [editor, setEditor] = useState<Editor>('plan')
   const [folds, setFolds] = useState({ variants: true, sheet: true, checkout: true })
+  const [layout, setLayout] = useState(layoutIDs[0])
   const [note, setNote] = useState('')
 
   useEffect(() => {
@@ -157,7 +142,9 @@ export function useDraws(): AreaLanes {
   }, [work])
 
   const variant = variants.find((v) => v.letter === letter)
-  const drawn = useMemo(() => (variant ? drawPlan(variant) : { items: [], problems: [] }), [variant])
+  const drawn = useMemo(() => (variant
+    ? planSheet(variant, packs, library, { layout, style, dimensions: true, date: new Date() })
+    : { items: [], problems: [], scale: undefined }), [variant, layout])
   useEffect(() => {
     if (drawn.items.length) setTimeout(signalReady, 0)
   }, [drawn])
@@ -198,8 +185,8 @@ export function useDraws(): AreaLanes {
           {editor === 'draw'
             ? variant ? <SketchLayer key={`${work}-${letter}`} sketch={variant.sketch} /> : null
             : <Surface world={sheet} fitKey={`${work}-${letter}-plan`}>
-                <rect x={0} y={0} width={sheet.w} height={sheet.h} fill={packs.ci.paper} className="paper" />
                 <SheetItems items={drawn.items} />
+                <rect x={0} y={0} width={sheet.w} height={sheet.h} className="paper-edge" />
               </Surface>}
           <svg className="print" viewBox={`0 0 ${sheet.w} ${sheet.h}`} width={`${sheet.w}mm`} height={`${sheet.h}mm`}>
             <SheetItems items={drawn.items} />
@@ -221,9 +208,8 @@ export function useDraws(): AreaLanes {
             </FieldRow>
           </Fold>
           <Fold label={t('draws.view')} open={folds.sheet} onToggle={() => setFolds({ ...folds, sheet: !folds.sheet })}>
-            <FieldRow label={t('draws.view.look')}>
-              <ChoiceButton value={editor === 'draw' ? 'draw' : 'plan'} onChange={(id) => setEditor(id)}
-                choices={[{ id: 'plan', label: t('draws.editor.plan') }, { id: 'draw', label: t('draws.editor.draw') }]} />
+            <FieldRow label={t('draws.layout.choose')}>
+              <ChoiceButton value={layout} onChange={setLayout} choices={layoutIDs.map((id) => ({ id, label: t('draws.layout.' + id) }))} />
             </FieldRow>
             <FieldRow label={t('draws.plan.format')}><span className="text-body">{packs.sheet.format ?? '–'}</span></FieldRow>
             <FieldRow label={t('draws.plan.scaleLabel')} last><span className="text-body">{drawn.scale ? `1:${drawn.scale}` : '–'}</span></FieldRow>

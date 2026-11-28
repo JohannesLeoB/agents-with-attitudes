@@ -80,6 +80,12 @@ export function kitchenSpec(zone: Zone, library: LibraryCabinet[], pack: Kitchen
   return { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items }], worktop: true, plinth: true, wall: true, prefix: prefix || undefined }
 }
 
+/** PlanEngine.cabinet(zone, at:): the cabinet one segment of a zone stands for. */
+export function cabinetFor(zone: Zone, index: number, library: LibraryCabinet[], pack: KitchenSetup): Cabinet {
+  const segment = parseSegments(zone.segments)[index]
+  return cabinet(segment, zone.compartments[index] ?? [], zone.overrides[index] ?? {}, library, pack)
+}
+
 function cabinet(segment: Segment, fits: Compartment[], override: CabinetOverride, library: LibraryCabinet[], pack: KitchenSetup): Cabinet {
   const made = stock(segment, fits, override.height, library, pack)
   if (override.kind && override.kind !== made.kind) {
