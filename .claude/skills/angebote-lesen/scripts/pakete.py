@@ -3,7 +3,7 @@
 # Aufruf: python3 -I pakete.py PROJEKTE_ORDNER ARBEITSORDNER SEED
 # Liest runde1/ziehung_<SEED>.json und inv/werkzeichnung_ordner.txt,
 # schreibt runde1/pakete_<SEED>/paket_NN.json und legt runde1/ausgabe_<SEED>/ an.
-import json, sys, os, collections
+import json, sys, os, collections, glob
 
 P, W, SEED = sys.argv[1], sys.argv[2], sys.argv[3]
 R1 = os.path.join(W, 'runde1')
@@ -12,8 +12,16 @@ os.makedirs(PK, exist_ok=True); os.makedirs(AUS, exist_ok=True)
 Z = json.load(open(os.path.join(R1, f'ziehung_{SEED}.json')))
 zei = [l.rstrip('\n') for l in open(os.path.join(W, 'inv', 'werkzeichnung_ordner.txt')) if l.strip()]
 
+# Was schon in einer anderen Ausgabe gelesen ist, wird nicht noch einmal gelesen.
+gelesen = {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(R1, 'ausgabe_*', '*.json'))
+           if not f.startswith(AUS + os.sep)}
+# Ebenso, was schon im Paket eines anderen Seeds steht.
+for f in glob.glob(os.path.join(R1, 'pakete_*', 'paket_*.json')):
+    if not f.startswith(PK + os.sep):
+        gelesen |= {a['doc_id'] for a in json.load(open(f))['angebote']}
 byp = collections.OrderedDict()
 for d in Z:
+    if d['sha'][:16] in gelesen: continue
     byp.setdefault(d['projekt'], []).append(d)
 
 pak = []; cur = []; n = 0
