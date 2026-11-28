@@ -9,7 +9,7 @@ Ziel ist ein neutraler Bestand, aus dem sich ablesen lässt, was ein Möbel kost
 
 ## Dauerregeln des Bauherrn
 - **Wörtlich erfassen.** Nur was im Dokument steht, mit seiner Stelle. Nie deuten. Fehlendes bleibt leer.
-- **Erst fragen, dann ableiten.** Vor jedem Aufbereiten, Filtern, Zusammenfassen oder Rechnen über Belege hinweg den Bauherrn fragen.
+- **Herleiten getrennt.** Fehlende Teilpreise werden aus den Einzelpreisen anderer Angebote hergeleitet (Schritt 8). Das geschieht immer getrennt von den Belegen und mit Rechenweg. Einen neuen Filter oder eine neue Auswahl legst du vorher dem Bauherrn vor.
 - **Ganz lesen.** Jedes Dokument von vorn bis hinten. Fließtext, Tabellen, Skizzen und Fußzeilen zählen gleich; Schlagwortsuche ersetzt kein Lesen.
 - **Ablage nur mit Freigabe.** Ergebnisse liegen im Arbeitsordner der Sitzung, bis der Bauherr sagt, wohin sie sollen. Ins Repo oder in einen Pack kommt nichts ohne sein Ja.
 - **Airtable nur lesen.**
@@ -37,7 +37,13 @@ Arbeitsordner `W` ist der Scratchpad der Sitzung. `P` ist der Projekte-Ordner: `
    - In `preisatome` steht kein ausgerechneter Stückpreis und keine aufgeteilte Summe.
    - Was nicht stimmt, liest der Leser die Stelle erneut.
 7. **Abgleich mit Airtable**: Die gezogenen Dokumente werden per Hash und Pfad gegen die drei Basen abgeglichen, siehe [references/airtable.md](references/airtable.md). Frühere Ableitungen sind Entwürfe. Belegt ist erst, was ein Leser im Dokument gefunden hat.
-8. **Vorlegen**: Je Preisatom wird gezeigt, was belegt ist, also Wert, Quelle, Anbieter, Jahr und n. Daneben steht, was unbelegt ist. Erst auf Zuruf des Bauherrn wird daraus eine Rate oder Schätzung, und auch dann nur als Einkaufspreis netto ohne Marge, mit Spanne und Quellen.
+8. **Herleiten**: `python3 -I scripts/herleiten.py "$W" <ausgabe_11> [<ausgabe_22> …]`. Das Skript zerlegt jeden Gesamtpreis mit den Einzelpreisen, die andere Angebote für dieselben Teile nennen.
+   - Es zieht zuerst die Leistungen mit ihrem Anteil am Netto ab, Montage und Lieferung auch dann, wenn der Gesamtpreis sie nur nennt. Möbel werden dabei nur mit Möbeln verglichen, Platten nur mit Platten.
+   - Den Rest verteilt es auf die Teile im Verhältnis ihrer Vergleichspreise. Korpen mit Maßen gewichtet es nach ihrer Frontfläche, daraus ergibt sich €/m² Front.
+   - Merkmale ohne Anzahl, zum Beispiel ein Material oder „alle Auszüge“, bekommen keinen Preis.
+   - Die Ergebnisse stehen in `herleitung/`, getrennt von den Belegen: `vergleichspreise.json`, `zerlegung.json` mit dem Rechenweg je Teil, `teile.json` und `uebersicht.txt`.
+   - Die Typregeln stehen in `TYPEN`. Ordnet ein Wortlaut falsch zu, wird die Regel dort geändert.
+9. **Vorlegen**: Belegt und hergeleitet stehen getrennt nebeneinander, je Teil mit Wert, Spanne, n, Anbietern und Jahren. Wenige Anbieter oder ein kleines n werden genannt. Schätzungen gelten als Einkaufspreis netto ohne Marge.
 
 ## Lesauftrag
 [references/lesauftrag.md](references/lesauftrag.md) ist der vollständige Auftrag an die Leser. Er enthält das Schema je Dokument, die Preisatome, die Werkszeichnungen, den Abgleich mit der Auftragsbestätigung und die Prüfung vor dem Speichern. Ändert der Bauherr, was erfasst wird, wird diese Datei geändert; danach lesen alle Leser nach ihr.
