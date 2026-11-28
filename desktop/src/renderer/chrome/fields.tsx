@@ -5,6 +5,7 @@ import { cx, Glyph, TextButton } from './basics'
 import { showMenu } from './menu'
 import './fields.css'
 
+/** One row of settings: label (and an optional `sub` line) on the left, the control on the right. When it gets narrow, the value moves under the label. */
 export const FieldRow = ({ label, sub, children }: { label: ReactNode; sub?: ReactNode; children?: ReactNode }) => (
   <div className="field-row">
     <div className="field-label">
@@ -42,8 +43,10 @@ export const ValueField = ({ value, prompt, label, type = 'text', wide, onChange
   />
 )
 
+/** A value that is only read, on the right of a field row. */
 export const ValueText = ({ children }: { children: ReactNode }) => <span className="value-text">{children}</span>
 
+/** Switch for on and off. It acts at once, without asking. */
 export const Toggle = ({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) => (
   <button role="switch" aria-checked={on} aria-label={label} className={cx('toggle', on && 'on')} onClick={() => onChange(!on)}>
     <i />
@@ -106,6 +109,7 @@ export function Choice<T extends string>({
   )
 }
 
+/** A field to type a new entry and its add button; Return adds. */
 export function AddRow({ prompt, action, add }: { prompt: string; action?: string; add: (text: string) => void }) {
   const [text, setText] = useState('')
   const run = () => {
@@ -129,8 +133,11 @@ export function AddRow({ prompt, action, add }: { prompt: string; action?: strin
   )
 }
 
+/** Quiet head over a block of rows. */
 export const BlockHead = ({ children }: { children: ReactNode }) => <h4 className="block-head">{children}</h4>
+/** A quiet note under a block of rows. */
 export const BlockNote = ({ children }: { children: ReactNode }) => <p className="block-note">{children}</p>
+/** A row of buttons that wraps. */
 export const Buttons = ({ children }: { children: ReactNode }) => <div className="buttons">{children}</div>
 
 /** A quiet head over a group of rows; with `onToggle` it folds the group and shows a chevron. */

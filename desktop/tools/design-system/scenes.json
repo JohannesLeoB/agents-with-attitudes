@@ -1,0 +1,150 @@
+{
+ "Glyph": {
+  "group": "Grundteile",
+  "height": 180
+ },
+ "Mark": {
+  "group": "Grundteile",
+  "height": 96
+ },
+ "SymbolButton": {
+  "group": "Knöpfe",
+  "height": 96
+ },
+ "TextButton": {
+  "group": "Knöpfe",
+  "height": 96
+ },
+ "Chip": {
+  "group": "Knöpfe",
+  "height": 88
+ },
+ "FieldRow": {
+  "group": "Felder",
+  "height": 240
+ },
+ "ValueField": {
+  "group": "Felder",
+  "height": 130
+ },
+ "Toggle": {
+  "group": "Felder",
+  "height": 88
+ },
+ "Segmented": {
+  "group": "Felder",
+  "height": 88
+ },
+ "Choice": {
+  "group": "Felder",
+  "height": 88
+ },
+ "NumberField": {
+  "group": "Felder",
+  "height": 130
+ },
+ "TextField": {
+  "group": "Felder",
+  "height": 88
+ },
+ "AddRow": {
+  "group": "Felder",
+  "height": 88
+ },
+ "Fold": {
+  "group": "Felder",
+  "height": 200
+ },
+ "Hint": {
+  "group": "Felder",
+  "height": 88
+ },
+ "LaneRow": {
+  "group": "Listen",
+  "height": 200
+ },
+ "RichRow": {
+  "group": "Listen",
+  "height": 200
+ },
+ "Tiles": {
+  "group": "Listen",
+  "height": 220
+ },
+ "Table": {
+  "group": "Listen",
+  "height": 220
+ },
+ "Board": {
+  "group": "Listen",
+  "height": 260
+ },
+ "Lane": {
+  "group": "Flächen",
+  "height": 320
+ },
+ "Rail": {
+  "group": "Flächen",
+  "height": 220
+ },
+ "StackLane": {
+  "group": "Flächen",
+  "height": 320
+ },
+ "CardDeck": {
+  "group": "Flächen",
+  "height": 220
+ },
+ "Surface": {
+  "group": "Flächen",
+  "height": 260
+ },
+ "Toast": {
+  "group": "Flächen",
+  "height": 96
+ },
+ "Placeholder": {
+  "group": "Flächen",
+  "height": 140
+ },
+ "GlassPanel": {
+  "group": "Werkzeuge und Glas",
+  "height": 200
+ },
+ "ToolSheet": {
+  "group": "Werkzeuge und Glas",
+  "height": 500
+ },
+ "SymbolGroup": {
+  "group": "Werkzeuge und Glas",
+  "height": 120
+ },
+ "Slider": {
+  "group": "Werkzeuge und Glas",
+  "height": 200
+ },
+ "SwatchGrid": {
+  "group": "Werkzeuge und Glas",
+  "height": 300
+ },
+ "Swatches": {
+  "group": "Werkzeuge und Glas",
+  "height": 96
+ },
+ "TickDial": {
+  "group": "Werkzeuge und Glas",
+  "height": 150
+ },
+ "ModeBar": {
+  "group": "Werkzeuge und Glas",
+  "height": 140
+ },
+ "ToolTray": {
+  "group": "Werkzeuge und Glas",
+  "height": 150
+ },
+ "Menu": {
+  "group": "Flächen",
+  "height": 220
+ }
+}

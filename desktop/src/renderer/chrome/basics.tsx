@@ -8,6 +8,7 @@ export type Logo = { src: string; kind: 'mark' | 'wide' | 'full'; ground?: strin
 
 export const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
 
+/** A stroke glyph on the 16-unit grid, drawn in the current colour. `small` for buttons and chips. */
 export const Glyph = ({ icon, small }: { icon: Icon; small?: boolean }) => (
   <svg className={cx('glyph', small && 'small')} viewBox="0 0 16 16" aria-hidden="true">
     <path d={icons[icon]} />
@@ -59,6 +60,7 @@ export type TextButtonProps = {
   icon?: Icon
 }
 
+/** Pill button with a verb. `accent` for the one main action of a surface, `signal` for delete, `disabled` while there is nothing to do. */
 export const TextButton = ({ children, onClick, accent, signal, disabled, icon }: TextButtonProps) => (
   <button className={cx('text-button', accent && 'accent', signal && 'signal')} disabled={disabled} onClick={onClick}>
     {icon && <Glyph icon={icon} small />}

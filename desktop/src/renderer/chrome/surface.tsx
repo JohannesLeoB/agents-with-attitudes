@@ -11,6 +11,7 @@ type Pose = { scale: number; x: number; y: number }
 /** The dotted well a drawing sits in. */
 export const CanvasWell = ({ children }: { children: ReactNode }) => <div className="canvas-well">{children}</div>
 
+/** Zoom and pan over an SVG world in millimetres: pinch or ⌘-scroll zooms around the pointer, scroll and drag pan, double click fits. A click without movement picks the element that carries data-pick. */
 export function Surface({ world, children, fitKey, onPick }: {
   world: Box
   children: ReactNode

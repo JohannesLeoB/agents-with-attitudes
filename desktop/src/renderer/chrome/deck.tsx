@@ -5,6 +5,7 @@ import './deck.css'
 
 export type DeckEntry = { id: string; icon: Icon; name: string; help?: string }
 
+/** The deck at a lane's foot: the current entry on top; the others fan out above it on demand, like cards. */
 export function CardDeck({ current, entries, onPick, help }: {
   current: DeckEntry
   entries: DeckEntry[]

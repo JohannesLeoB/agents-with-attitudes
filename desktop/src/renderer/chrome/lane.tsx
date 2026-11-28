@@ -21,6 +21,7 @@ export type LaneProps = {
   onFold?: () => void
 }
 
+/** One column of the window: head with title, optional detail and count, tools on the right; scrolling body; optional foot. With `onFold` the fold button appears. */
 export function Lane({ name, title, detail, count, head, tools, foot, children, onFold }: LaneProps) {
   const [scrolled, setScrolled] = useState(false)
   return (

@@ -22,6 +22,7 @@ export type LaneRowProps = {
   onDrop?: (event: DragEvent) => void
 }
 
+/** A row of the left lane: mark, name, count. `selected` inverts it; Return acts like a click. `trailing` shows quiet text at the end, `attention` turns the count to signal. */
 export const LaneRow = ({ icon, letters, label, selected, count, attention, trailing, onClick, onMenu, onDrop }: LaneRowProps) => (
   <div
     className={cx('lane-row', selected && 'selected')}
@@ -54,6 +55,7 @@ export type RichRowProps = {
   onMenu?: (event: MouseEvent) => void
 }
 
+/** A rich row of the middle lane: mark, title, meta, up to two lines below. `actions` replace the meta on hover; `drag` hands a text over when dragged. */
 export const RichRow = ({ mark, title, meta, lines = [], actions, selected, drag, onClick, onMenu }: RichRowProps) => (
   <div
     className={cx('rich-row', selected && 'selected', !!actions && 'with-actions')}
@@ -96,6 +98,7 @@ export type TileEntry = {
   onMenu?: (event: MouseEvent) => void
 }
 
+/** Tiles in a grid that fills the lane; an `add` tile invites a new entry. */
 export const Tiles = ({ entries }: { entries: TileEntry[] }) => (
   <div className="tiles">
     {entries.map((entry) => (
