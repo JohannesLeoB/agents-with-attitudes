@@ -155,6 +155,8 @@ app.whenReady().then(() => {
     stash.setValue(dataset, position, key, value))
   ipcMain.handle('stashSetQuantity', (_event, dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
     stash.setQuantity(dataset, position, target, who, text, reason))
+  ipcMain.handle('stashUndoStock', (_event, dataset: string, position: number, who: string, undo: string, undoOf: string) =>
+    stash.undoStock(dataset, position, who, undo, undoOf))
   ipcMain.handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {
     const folder = app.getPath('downloads')
     const wanted = path.basename(name)

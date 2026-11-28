@@ -9,11 +9,15 @@ declare global {
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
       saveDownload: (name: string, bytes: Uint8Array) => Promise<string>
-      stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<boolean>
-      stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<boolean>
+      stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<StashResult>
+      stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
+      stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
     }
   }
 }
+
+/** A refusal from the Stash writes: a text key and its values, shown with t(). */
+export interface StashResult { error?: { key: string; args: string[] } }
 
 export interface WorkEntry { name: string; modified: number }
 
@@ -76,6 +80,9 @@ export const stashSetValue = (dataset: string, position: number, key: string, va
   window.alfaShell!.stashSetValue(dataset, position, key, value)
 export const stashSetQuantity = (dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
   window.alfaShell!.stashSetQuantity(dataset, position, target, who, text, reason)
+
+export const stashUndoStock = (dataset: string, position: number, who: string, undo: string, undoOf: string) =>
+  window.alfaShell!.stashUndoStock(dataset, position, who, undo, undoOf)
 
 export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
 

@@ -11,9 +11,8 @@ import { exportFile } from "../../core/files";
 import { count, initials, matches } from "../../core/format";
 import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
-import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useFileUrl } from "./cards";
+import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useItemImage } from "./cards";
 import * as m from "./model";
-import { fileURL } from "../../core/bridge";
 import "./stash.css";
 import { t } from "../../core/texts";
 
@@ -33,7 +32,7 @@ const marked = () => {
 function inGroup(d: m.Dataset, item: m.Item, group: string) {
   if (group === "all") return true;
   if (group === "low") return m.isLow(d, item);
-  if (group === "uncounted") return m.number(d, item, "amount") === undefined;
+  if (group === "uncounted") return m.number(d, item, "quantity") === undefined;
   return m.text(d, item, "group") === group.slice(2);
 }
 
@@ -77,9 +76,8 @@ const itemMenu = (event: MouseEvent, item: m.Item) => {
   ]);
 };
 
-function Photo({ id, path, fallback }: { id?: string; path?: string; fallback: string }) {
-  const stored = useFileUrl(id);
-  const url = stored ?? (path ? fileURL(path) : undefined);
+function Photo({ item, fallback }: { item: m.Item; fallback: string }) {
+  const url = useItemImage(item);
   return url ? (
     <span className="mark">
       <img className="full" src={url} alt="" />
@@ -94,8 +92,8 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
   const front = state.cards.at(-1);
   const name = (i: m.Item) => m.text(d, i, "title") || "Ohne Bezeichnung";
   const stock = (i: m.Item) => {
-    const have = m.number(d, i, "amount");
-    return m.byRole(d, "amount")
+    const have = m.number(d, i, "quantity");
+    return m.byRole(d, "quantity")
       ? have === undefined
         ? "nicht gezählt"
         : `${have.toLocaleString("de-DE")} ${m.text(d, i, "unit")}`
@@ -114,9 +112,9 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
       <Tiles
         entries={list.map((i) => ({
           id: i.id,
-          mark: <Photo id={i.image?.id} path={i.imagePath} fallback={name(i)} />,
+          mark: <Photo item={i} fallback={name(i)} />,
           title: name(i),
-          meta: m.text(d, i, "subtitle") || m.text(d, i, "group"),
+          meta: m.text(d, i, "maker") || m.text(d, i, "group"),
           text: stock(i),
           current: i.id === front,
           onClick: () => m.openItem(i.id),
@@ -130,11 +128,11 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
         {list.map((i) => (
           <RichRow
             key={i.id}
-            mark={<Photo id={i.image?.id} path={i.imagePath} fallback={name(i)} />}
+            mark={<Photo item={i} fallback={name(i)} />}
             title={name(i)}
             meta={<span className={m.isLow(d, i) ? "flag" : ""}>{stock(i)}</span>}
             lines={[
-              [m.text(d, i, "subtitle"), m.text(d, i, "group"), m.text(d, i, "place")].filter(Boolean).join(" · "),
+              [m.text(d, i, "maker"), m.text(d, i, "group"), m.text(d, i, "place")].filter(Boolean).join(" · "),
             ]}
             selected={i.id === front}
             drag={i.id}
@@ -150,7 +148,7 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
         id: f.id,
         title: f.name,
         numeric: f.type === "number" || f.type === "price",
-        alert: f.role === "amount",
+        alert: f.role === "quantity",
       }))}
       sort={state.sort}
       onSort={(field) => m.stash.set({ sort: { field, down: state.sort.field === field && !state.sort.down } })}
@@ -321,7 +319,7 @@ function Left({ control }: { control: LaneControl }) {
         selected={state.group === "all"}
         onClick={() => pick("all")}
       />
-      {m.byRole(d, "min") && (
+      {m.byRole(d, "minimum") && (
         <LaneRow
           icon="alert"
           label={t("stash.nachbestellen")}
@@ -330,7 +328,7 @@ function Left({ control }: { control: LaneControl }) {
           onClick={() => pick("low")}
         />
       )}
-      {m.byRole(d, "amount") && size("uncounted") > 0 && (
+      {m.byRole(d, "quantity") && size("uncounted") > 0 && (
         <LaneRow
           icon="question"
           label={t("stash.nichtGezahlt")}
@@ -411,9 +409,9 @@ function Right({ control }: { control: LaneControl }) {
     return [
       {
         id,
-        mark: <Photo id={item.image?.id} path={item.imagePath} fallback={title} />,
+        mark: <Photo item={item} fallback={title} />,
         title,
-        meta: m.text(d, item, "subtitle") || d.name,
+        meta: m.text(d, item, "maker") || d.name,
         menu: [{ label: t("stash.item.delete"), signal: true, run: () => m.removeItems([item.id]) }],
         body: <ItemCard dataset={d} item={item} />,
         foot: (
@@ -494,7 +492,7 @@ export const stashArea: Area = {
           id: i.id,
           title: m.text(d, i, "title"),
           detail: d.name,
-          meta: t("mail.list.progress", m.number(d, i, "amount") ?? "–", m.number(d, i, "min") ?? "–"),
+          meta: t("mail.list.progress", m.number(d, i, "quantity") ?? "–", m.number(d, i, "minimum") ?? "–"),
           signal: true,
           open: () => {
             go("stash");

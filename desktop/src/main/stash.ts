@@ -57,12 +57,23 @@ const PROPS: Prop[] = [
 ]
 /** What the table shows when no pack names the columns: the Item properties a person reads. */
 const HIDDEN = new Set(['position', 'statusRaw', 'extraImages', 'extraFieldsJSON', 'originJSON', 'imageFile', 'sfSymbol'])
-/** The roles the Stash views know, by the pack's role. */
-const VIEW_ROLES: Record<string, string> = { title: 'title', maker: 'subtitle', group: 'group', quantity: 'amount', minimum: 'min', unit: 'unit', place: 'place' }
 
 type Field = { id: string; name: string; type: 'text' | 'number'; role?: string }
 type Dataset = { id: string; name: string; mark: string; store: string; packs: string[]; images: string; folder: boolean }
 type Row = Record<string, unknown>
+/** A refusal the person reads: a key of Resources/stash.localizable.json and its values. */
+export type Result = { error?: { key: string; args: string[] } }
+class Refusal extends Error {
+  constructor(readonly key: string, readonly args: string[] = []) { super(key) }
+}
+const refused = (work: () => void): Result => {
+  try { work(); return {} } catch (error) {
+    if (error instanceof Refusal) return { error: { key: error.key, args: error.args } }
+    throw error
+  }
+}
+/** ItemStatus.blocksStock, with the German forms an older store may still hold. */
+const BLOCKING: Record<string, string> = { locked: 'locked', gesperrt: 'locked', archived: 'archived', archiviert: 'archived' }
 
 const upper = (name: string) => 'Z' + name.toUpperCase()
 
@@ -130,7 +141,7 @@ export function listDatasets() {
 }
 
 const fieldOf = (prop: Prop, name = prop.column.replaceAll('_', ' ')): Field => ({
-  id: prop.key, name, type: prop.kind === 'text' ? 'text' : 'number', role: prop.role && VIEW_ROLES[prop.role],
+  id: prop.key, name, type: prop.kind === 'text' ? 'text' : 'number', role: prop.role,
 })
 
 /** The columns of a dataset: the pack's `felder` where it names them, otherwise the Item properties. */
@@ -248,8 +259,8 @@ function itemColumn(db: DatabaseSync, key: string) {
 }
 
 /** Changes one field of an item and counts the row's version (Z_OPT) up. `key` is an Item property, or `extra:<column>`. */
-export function setValue(datasetId: string, position: number, key: string, value: string | number | null) {
-  transaction(find(datasetId), (db) => {
+export function setValue(datasetId: string, position: number, key: string, value: string | number | null): Result {
+  return refused(() => transaction(find(datasetId), (db) => {
     const where = itemColumn(db, 'position')
     if (key.startsWith('extra:')) {
       const column = itemColumn(db, 'extraFieldsJSON')
@@ -267,34 +278,63 @@ export function setValue(datasetId: string, position: number, key: string, value
     if (key === 'quantity') throw new Error('quantity goes through setQuantity')
     const stored = prop.kind === 'text' ? String(value ?? '') : value === null || value === '' ? (prop.kind === 'int' ? 0 : null) : Number(value)
     db.prepare(`update ZITEM set ${itemColumn(db, key)} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(stored as string | number | null, position)
-  })
-  return true
+  }))
 }
 
-/** Sets a quantity the way StockEngine does: the item changes and a StockEntry is added in the same transaction. */
-export function setQuantity(datasetId: string, position: number, target: number, who: string, text: string, reason: string) {
-  transaction(find(datasetId), (db) => {
-    const where = itemColumn(db, 'position')
-    const quantity = itemColumn(db, 'quantity')
-    const status = resolve(db, 'ZITEM').mapped.statusRaw
-    const row = db.prepare(`select ${quantity} as quantity${status ? `, ${status} as status` : ''} from ZITEM where ${where} = ?`).get(position) as { quantity: number; status?: string } | undefined
-    if (!row) throw new Error('no item ' + position)
-    if (row.status && ['locked', 'archived', 'gesperrt', 'archiviert'].includes(row.status)) throw new Error('stock locked')
-    if (!Number.isInteger(target) || target < 0) throw new Error('quantity below zero')
-    const delta = target - row.quantity
-    if (delta === 0) return
-    db.prepare(`update ZITEM set ${quantity} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(target, position)
+type Stocked = { where: string; quantity: string; quantityNow: number; unit: string }
+
+/** The item's current quantity, refusing stock changes on locked and archived items as StockEngine.check does. */
+function stocked(db: DatabaseSync, position: number): Stocked {
+  const mapped = resolve(db, 'ZITEM').mapped
+  const where = itemColumn(db, 'position')
+  const quantity = itemColumn(db, 'quantity')
+  const extra = ['statusRaw', 'unit'].filter((k) => mapped[k]).map((k) => `${mapped[k]} as ${k}`).join(', ')
+  const row = db.prepare(`select ${quantity} as quantity${extra ? ', ' + extra : ''} from ZITEM where ${where} = ?`).get(position) as
+    { quantity: number; statusRaw?: string; unit?: string } | undefined
+  if (!row) throw new Error('no item ' + position)
+  const blocked = BLOCKING[row.statusRaw ?? '']
+  if (blocked) throw new Refusal('stash.error.stockLocked.' + blocked, [String(position)])
+  return { where, quantity, quantityNow: row.quantity, unit: row.unit ?? '' }
+}
+
+/** Moves an item to `target` and adds the StockEntry in the same transaction, the way StockEngine.apply does. */
+function apply(db: DatabaseSync, position: number, now: Stocked, target: number, entry: { who: string; text: string; reason: string; isUndo: boolean }) {
+  const delta = target - now.quantityNow
+  if (target < 0) throw new Refusal('stash.error.belowZero', [String(position), `${now.quantityNow} ${now.unit}`.trim()])
+  db.prepare(`update ZITEM set ${now.quantity} = ?, Z_OPT = Z_OPT + 1 where ${now.where} = ?`).run(target, position)
+  const columns = stockColumns(db)
+  const key = db.prepare("select Z_ENT as ent, Z_MAX as max from Z_PRIMARYKEY where Z_NAME = 'StockEntry'").get() as { ent: number; max: number } | undefined
+  if (!key) throw new Error('no StockEntry entity in the store')
+  const values: Record<string, string | number> = {
+    pos: position, date: Date.now() / 1000 - coreDataEpoch, who: entry.who, text: entry.text, delta, after: target,
+    reason: entry.reason, reverted: 0, isUndo: entry.isUndo ? 1 : 0,
+  }
+  const names = ['Z_PK', 'Z_ENT', 'Z_OPT', ...Object.values(columns)]
+  const params = [key.max + 1, key.ent, 1, ...Object.keys(columns).map((k) => values[k])]
+  db.prepare(`insert into ZSTOCKENTRY (${names.join(', ')}) values (${names.map(() => '?').join(', ')})`).run(...params)
+  db.prepare("update Z_PRIMARYKEY set Z_MAX = ? where Z_NAME = 'StockEntry'").run(key.max + 1)
+}
+
+/** StockEngine.set: the target is a count, the default reason a correction. */
+export function setQuantity(datasetId: string, position: number, target: number, who: string, text: string, reason: string): Result {
+  return refused(() => transaction(find(datasetId), (db) => {
+    if (!Number.isInteger(target) || target < 0) throw new Refusal('stash.error.negativeTarget')
+    const now = stocked(db, position)
+    if (target === now.quantityNow) return
+    apply(db, position, now, target, { who, text, reason: reason || 'correction', isUndo: false })
+  }))
+}
+
+/** StockEngine.undoLast: books the last entry back as a correction marked as undo, and marks that entry reverted. `undoOf` holds {1} for its text. */
+export function undoStock(datasetId: string, position: number, who: string, undo: string, undoOf: string): Result {
+  return refused(() => transaction(find(datasetId), (db) => {
     const columns = stockColumns(db)
-    const key = db.prepare("select Z_ENT as ent, Z_MAX as max from Z_PRIMARYKEY where Z_NAME = 'StockEntry'").get() as { ent: number; max: number } | undefined
-    if (!key) throw new Error('no StockEntry entity in the store')
-    const values: Record<string, string | number> = {
-      pos: position, date: Date.now() / 1000 - coreDataEpoch, who, text, delta, after: target,
-      reason: reason || (delta > 0 ? 'incoming' : 'outgoing'), reverted: 0, isUndo: 0,
-    }
-    const names = ['Z_PK', 'Z_ENT', 'Z_OPT', ...Object.values(columns)]
-    const params = [key.max + 1, key.ent, 1, ...Object.keys(columns).map((k) => values[k])]
-    db.prepare(`insert into ZSTOCKENTRY (${names.join(', ')}) values (${names.map(() => '?').join(', ')})`).run(...params)
-    db.prepare("update Z_PRIMARYKEY set Z_MAX = ? where Z_NAME = 'StockEntry'").run(key.max + 1)
-  })
-  return true
+    const last = db.prepare(
+      `select Z_PK as pk, ${columns.delta} as delta, ${columns.text} as text from ZSTOCKENTRY where ${columns.pos} = ? and ${columns.reverted} = 0 and ${columns.isUndo} = 0 order by ${columns.date} desc limit 1`,
+    ).get(position) as { pk: number; delta: number; text: string } | undefined
+    if (!last) throw new Refusal('stash.error.nothingToUndo')
+    const now = stocked(db, position)
+    apply(db, position, now, now.quantityNow - last.delta, { who, text: last.text ? undoOf.replace('{1}', last.text) : undo, reason: 'correction', isUndo: true })
+    db.prepare(`update ZSTOCKENTRY set ${columns.reverted} = 1, Z_OPT = Z_OPT + 1 where Z_PK = ?`).run(last.pk)
+  }))
 }

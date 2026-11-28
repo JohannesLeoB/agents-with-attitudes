@@ -26,12 +26,17 @@ export function useFileUrl(id: string | undefined) {
   return url;
 }
 
-export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }) {
+/** The photo of an entry: a file kept in the area, or the file of the Swift app's Images folder. */
+export function useItemImage(item: m.Item) {
   const stored = useFileUrl(item.image?.id);
-  const image = stored ?? (item.imagePath ? fileURL(item.imagePath) : undefined);
-  const amount = m.byRole(dataset, "amount");
-  const unit = m.text(dataset, item, "unit") || "Stk";
-  const have = m.number(dataset, item, "amount");
+  return stored ?? (item.imagePath ? fileURL(item.imagePath) : undefined);
+}
+
+export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }) {
+  const image = useItemImage(item);
+  const amount = m.byRole(dataset, "quantity");
+  const unit = m.text(dataset, item, "unit") || t("stash.unit.Stk");
+  const have = m.number(dataset, item, "quantity");
   const step = (by: number) => amount && m.setValue(dataset.id, item.id, amount, String((have ?? 0) + by));
   const takePhoto = async (files: File[]) => {
     const file = files.find((f) => f.type.startsWith("image/"));

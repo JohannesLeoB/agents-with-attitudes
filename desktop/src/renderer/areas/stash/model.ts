@@ -1,7 +1,6 @@
-import { inApp, stashDatasets, stashItems, stashPacks, stashSetQuantity, stashSetValue } from "../../core/bridge";
 import type { Piece } from "../../core/checkout";
 import { parseCsv, parseNumber, toCsv } from "../../core/csv";
-import type { StashDataset, StashItem } from "../../core/bridge";
+import { inApp, type StashDataset, type StashItem, type StashResult, stashDatasets, stashItems, stashPacks, stashSetQuantity, stashSetValue, stashUndoStock } from "../../core/bridge";
 import type { StoredFile } from "../../core/files";
 import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
@@ -10,7 +9,12 @@ import sample from "@world/sample_stash.csv?raw";
 import { t } from "../../core/texts";
 
 export type FieldType = "text" | "number" | "price" | "link";
-export type Role = "title" | "subtitle" | "group" | "amount" | "min" | "unit" | "place" | "price";
+/** The Swift app's SourceRole, the one vocabulary for what a column is. */
+export type Role =
+  | "title" | "number" | "quantity" | "unit" | "group" | "subgroup" | "place" | "maker" | "model" | "makerNumber" | "barcode"
+  | "material" | "color" | "photoSource" | "symbol" | "referenceLink" | "link" | "datasheet" | "image" | "minimum" | "tags"
+  | "condition" | "confidence" | "counted" | "voltage" | "current" | "pitch" | "width" | "height" | "depth" | "length"
+  | "electrical" | "dimensions" | "extra" | "skip";
 /** A column is data. Table, editor, search, filters, export and checkout all read from it. */
 export type Field = { id: string; name: string; type: FieldType; role?: Role };
 export type Value = string | number;
@@ -31,29 +35,21 @@ export type View = "table" | "list" | "tiles";
 
 /** The packs to start an area from: the sample file in a browser, the packs of the Swift app in the app. */
 export let PACKS = (inApp() ? [] : packs) as { id: string; name: string; fields: Field[] }[];
+/** The roles an area's columns can be given in the editor; "" is a column without a role. */
 export const ROLES: [Role | "", string][] = [
-  ["", t("stash.field.role.free")],
-  ["title", t("stash.field.role.title")],
-  ["subtitle", t("stash.field.role.subtitle")],
-  ["group", t("stash.field.role.group")],
-  ["amount", t("stash.field.role.amount")],
-  ["min", t("stash.field.role.min")],
-  ["unit", t("stash.field.role.unit")],
-  ["place", t("stash.field.role.place")],
-  ["price", t("stash.field.role.price")],
+  ["", t("stash.role.extra")],
+  ...(["title", "maker", "group", "quantity", "minimum", "unit", "place"] as const).map((role): [Role, string] => [role, t("stash.role." + role)]),
 ];
-/** The Swift app's pack roles that the views know. */
-const PACK_ROLES: Record<string, Role> = { title: "title", maker: "subtitle", group: "group", quantity: "amount", minimum: "min", unit: "unit", place: "place" };
 const ALIASES: Partial<Record<Role, string[]>> = {
   title: ["bezeichnung", "name", "titel", "artikel", "title"],
-  subtitle: ["hersteller", "marke", "firma", "brand"],
+  maker: ["hersteller", "marke", "firma", "brand"],
   group: ["gruppe", "kategorie", "art", "category", "type"],
-  amount: ["bestand", "menge", "anzahl", "qty"],
-  min: ["mindestbestand", "min", "meldebestand"],
+  quantity: ["bestand", "menge", "anzahl", "qty"],
+  minimum: ["mindestbestand", "min", "meldebestand"],
   unit: ["einheit", "me", "unit"],
   place: ["ort", "lagerort", "fach", "location"],
-  price: ["preis", "ek", "einzelpreis", "price", "vk"],
 };
+const PRICE_ALIASES = ["preis", "ek", "einzelpreis", "price", "vk"];
 
 export const byRole = (dataset: Dataset, role: Role) => dataset.fields.find((f) => f.role === role);
 export const text = (dataset: Dataset, item: Item, role: Role) => {
@@ -66,8 +62,8 @@ export const number = (dataset: Dataset, item: Item, role: Role): number | undef
   return typeof value === "number" ? value : undefined;
 };
 export const isLow = (dataset: Dataset, item: Item) => {
-  const amount = number(dataset, item, "amount");
-  const min = number(dataset, item, "min");
+  const amount = number(dataset, item, "quantity");
+  const min = number(dataset, item, "minimum");
   return amount !== undefined && min !== undefined && amount < min;
 };
 
@@ -92,7 +88,7 @@ export function guessMapping(headers: string[], fields: Field[]): Mapping[] {
   return headers.map((header) => {
     const name = header.trim().toLowerCase();
     const field = fields.find(
-      (f) => !used.has(f.id) && (f.name.toLowerCase() === name || (f.role && ALIASES[f.role]?.includes(name))),
+      (f) => !used.has(f.id) && (f.name.toLowerCase() === name || (f.role && ALIASES[f.role]?.includes(name)) || (f.type === "price" && PRICE_ALIASES.includes(name))),
     );
     if (field) used.add(field.id);
     return { header, field: field?.id ?? "new" };
@@ -116,7 +112,7 @@ export function planImport(dataset: Dataset, rows: string[][], mapping: Mapping[
     return field;
   });
   const next: Dataset = { ...dataset, fields, items: [...dataset.items] };
-  const keyOf = (item: Item) => [text(next, item, "title"), text(next, item, "subtitle")].join("\u0000").toLowerCase();
+  const keyOf = (item: Item) => [text(next, item, "title"), text(next, item, "maker")].join("\u0000").toLowerCase();
   const existing = new Map(next.items.map((item, index) => [item.key ?? keyOf(item), index]));
   let added = 0;
   let changed = 0;
@@ -152,7 +148,7 @@ export function planImport(dataset: Dataset, rows: string[][], mapping: Mapping[
 function sampleDataset(): Dataset {
   const [headers, ...rows] = parseCsv(sample);
   const empty: Dataset = { id: "d1", name: t("estimate.stage.stock"), pack: "stock", fields: PACKS[1].fields, items: [], bin: [] };
-  return planImport(empty, rows, guessMapping(headers, empty.fields), "Beispiel").next;
+  return planImport(empty, rows, guessMapping(headers, empty.fields), t("stash.sample.origin")).next;
 }
 
 const none: Dataset = { id: "", name: "", pack: "", fields: [], items: [], bin: [] };
@@ -204,7 +200,7 @@ export async function loadStash() {
     PACKS = found.map((p) => ({
       id: p.id,
       name: p.title,
-      fields: p.fields.map((f) => ({ id: f.column, name: f.column, type: "text" as const, role: PACK_ROLES[f.role] })),
+      fields: p.fields.map((f) => ({ id: f.column, name: f.column, type: "text" as const, role: f.role as Role })),
     }));
     const datasets = await Promise.all(list.filter((d) => !d.folder).map(loadDataset));
     stash.set((s) => ({ datasets, current: datasets.some((d) => d.id === s.current) ? s.current : (datasets[0]?.id ?? "") }));
@@ -213,9 +209,9 @@ export async function loadStash() {
   }
 }
 
-async function written(datasetId: string, write: Promise<unknown>[]) {
+async function written(datasetId: string, writes: Promise<StashResult>[]) {
   try {
-    await Promise.all(write);
+    for (const result of await Promise.all(writes)) if (result.error) notify(t(result.error.key, ...result.error.args));
   } catch (error) {
     notify(t("stash.app.writeFailed", String(error)));
   }
@@ -336,16 +332,17 @@ export function removeDataset(id: string) {
 }
 
 export function piece(d: Dataset, item: Item, amount = 1): Piece {
-  const price = number(d, item, "price");
+  const priceField = d.fields.find((f) => f.type === "price");
+  const price = priceField && typeof item.values[priceField.id] === "number" ? (item.values[priceField.id] as number) : undefined;
   return {
     id: `${d.id}/${item.id}`,
     title: text(d, item, "title") || "Ohne Bezeichnung",
     amount,
-    unit: text(d, item, "unit") || "Stk",
+    unit: text(d, item, "unit") || t("stash.unit.Stk"),
     price,
     image: item.image?.id,
     values: d.fields
-      .filter((f) => f.role !== "title" && f.role !== "amount" && f.role !== "min" && item.values[f.id] !== undefined)
+      .filter((f) => f.role !== "title" && f.role !== "quantity" && f.role !== "minimum" && item.values[f.id] !== undefined)
       .map((f) => [f.name, String(shown(f, item.values[f.id]))]),
     origin: `${d.name}${item.origin ? ` · ${item.origin}` : ""}`,
   };
@@ -356,7 +353,7 @@ export function takeFromStock(pieces: Piece[]) {
   const before = stash.get().datasets;
   let taken = 0;
   const datasets = before.map((d) => {
-    const field = byRole(d, "amount");
+    const field = byRole(d, "quantity");
     if (!field) return d;
     return {
       ...d,
@@ -382,27 +379,23 @@ export function takeFromStock(pieces: Piece[]) {
 export const exportRows = (d: Dataset, items: Item[]) =>
   toCsv([d.fields.map((f) => f.name), ...items.map((i) => d.fields.map((f) => i.values[f.id] ?? ""))]);
 
-/** The stock goes down in the Swift app's store, with a StockEntry per item; undo writes the old counts back. */
+/** The stock goes down in the Swift app's store, with a StockEntry per item; undo is StockEngine.undoLast for each of them. */
 function takeInApp(before: Dataset[], pieces: Piece[]) {
-  const changes = (undo: boolean) =>
-    before.flatMap((d) => {
-      const field = byRole(d, "amount");
-      return d.items.flatMap((item) => {
-        const wanted = pieces.find((p) => p.id === `${d.id}/${item.id}`);
-        const have = field && item.values[field.id];
-        if (!wanted || typeof have !== "number") return [];
-        return [{ dataset: d.id, position: Number(item.id), target: undo ? have : have - wanted.amount, reason: undo ? "correction" : "project" }];
-      });
+  const who = t("stash.history.me");
+  const changes = before.flatMap((d) => {
+    const field = byRole(d, "quantity");
+    return d.items.flatMap((item) => {
+      const wanted = pieces.find((p) => p.id === `${d.id}/${item.id}`);
+      const have = field && item.values[field.id];
+      if (!wanted || typeof have !== "number" || !wanted.amount) return [];
+      return [{ dataset: d.id, position: Number(item.id), target: have - wanted.amount }];
     });
-  const run = async (list: ReturnType<typeof changes>) => {
-    const touched = [...new Set(list.map((c) => c.dataset))];
-    await Promise.all(
-      touched.map((id) =>
-        written(id, list.filter((c) => c.dataset === id).map((c) => stashSetQuantity(c.dataset, c.position, c.target, t("stash.history.me"), "", c.reason))),
-      ),
-    );
-  };
-  const list = changes(false);
-  void run(list);
-  notify(t("stash.ausDemLagerEntnommen", list.length), () => void run(changes(true)));
+  });
+  const touched = [...new Set(changes.map((c) => c.dataset))];
+  const run = (write: (c: (typeof changes)[number]) => Promise<StashResult>) =>
+    Promise.all(touched.map((id) => written(id, changes.filter((c) => c.dataset === id).map(write))));
+  void run((c) => stashSetQuantity(c.dataset, c.position, c.target, who, "", "project"));
+  notify(t("stash.ausDemLagerEntnommen", changes.length), () =>
+    void run((c) => stashUndoStock(c.dataset, c.position, who, t("stash.history.undo"), t("stash.history.undoOf", "{1}"))),
+  );
 }
