@@ -122,6 +122,8 @@ Achte besonders auf diese Teile, in jeder Schreibweise:
 
 Regeln:
 - Ein Preis gehört nur dann zu einem Teil, wenn das Dokument ihn diesem Teil zuordnet. Steckt das Teil nur in einem Gesamtpreis, bleiben `einzelpreis` und `gesamtpreis` leer, und `im_buendel_von` nennt die Position.
+- Auch ein Teil ohne eigenen Preis bekommt einen Eintrag: jeder Korpus, jeder Schubkasten, jede Front, jede Fräsung, jede Leistung. Ein Angebot mit nur einem Gesamtpreis hat trotzdem viele Preisatome.
+- `preisart` ist `fest`, wenn das Dokument nichts anderes sagt.
 - Bei Mehrpreis, Minderpreis, Alternative, Option und Variante: Schreibe den Betrag so, wie er dasteht. In `gegenueber` steht wörtlich, wogegen er gilt.
 - Rechne keine Stückpreise aus und teile keine Summen auf.
 - Jedes Atom steht zusätzlich in seiner Position unter `positionen`.
