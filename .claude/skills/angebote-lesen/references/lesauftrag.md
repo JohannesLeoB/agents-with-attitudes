@@ -84,6 +84,7 @@ Zu manchen Angeboten stehen in der Liste Werkszeichnungen aus demselben Projekt.
   - `abweichungen_zum_angebot`: wörtlich und konkret
   - `unsicher`: was du nicht sicher lesen konntest, mit Seite
 - Lies Maße nur ab, wo sie beschriftet sind. Miss nichts aus der Zeichnung heraus.
+- Sind Maße im Bild zu klein, rendere die Seite schärfer und lies sie in Ausschnitten: `pdftoppm -r 200 -f <Seite> -l <Seite> -png <pdf> <Scratchpad>/zr/<name>`, dann die PNG-Datei mit dem Read-Werkzeug. Bleiben Maße unlesbar, setze `"masse_unlesbar": true`.
 - Was du schreibst, hast du auf dem Bild gesehen. Kommt ein Bild nicht an, schreibe für diese Zeichnung nur `{"pdf": "...", "nicht_gelesen": "Grund"}`, und für jede weitere ebenso.
 
 ### Abgleich mit der Auftragsbestätigung

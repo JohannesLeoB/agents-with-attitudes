@@ -28,7 +28,7 @@ for f in glob.glob(os.path.join(AUS, '*__zeichnung_*.json')):
 def geprueft(pdf):
     if key(pdf) not in vorhanden: return False
     f, d = vorhanden[key(pdf)]
-    if d.get('nicht_gelesen'): return False
+    if d.get('nicht_gelesen') or d.get('masse_unlesbar'): return False
     # Ein Zeichnungs-Leser, der jede Seite als Bild gelesen hat, bestätigt das; handschriftliche Maße fehlen der Textebene.
     if d.get('gelesen_als_bild') is True: return True
     zahlen = set(re.findall(r'(?<![\d,.])\d{2,5}(?![\d])', json.dumps(d.get('bauteile', []), ensure_ascii=False)))
