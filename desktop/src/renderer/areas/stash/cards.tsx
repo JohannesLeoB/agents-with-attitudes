@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
+import { fileURL, inApp } from "../../core/bridge";
 import { parseCsv } from "../../core/csv";
 import { fileBlob, keepFile, pickFiles } from "../../core/files";
 import { count, longDate } from "../../core/format";
@@ -26,7 +27,8 @@ export function useFileUrl(id: string | undefined) {
 }
 
 export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }) {
-  const image = useFileUrl(item.image?.id);
+  const stored = useFileUrl(item.image?.id);
+  const image = stored ?? (item.imagePath ? fileURL(item.imagePath) : undefined);
   const amount = m.byRole(dataset, "amount");
   const unit = m.text(dataset, item, "unit") || "Stk";
   const have = m.number(dataset, item, "amount");
@@ -159,6 +161,7 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
 export type Pending = { file: string; headers: string[]; rows: string[][]; mapping: m.Mapping[] };
 
 export async function readImport(dataset: m.Dataset): Promise<Pending | undefined> {
+  if (inApp()) return void notify(t("stash.app.notYet"));
   const [file] = await pickFiles(".csv,.tsv,.txt", false);
   if (!file) return;
   const bytes = await file.arrayBuffer();

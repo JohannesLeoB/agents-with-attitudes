@@ -9,13 +9,15 @@ declare global {
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
       saveDownload: (name: string, bytes: Uint8Array) => Promise<string>
+      stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<boolean>
+      stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<boolean>
     }
   }
 }
 
 export interface WorkEntry { name: string; modified: number }
 
-const inApp = () => !!window.alfaShell
+export const inApp = () => !!window.alfaShell
 
 async function json<T>(path: string): Promise<T> {
   const response = await fetch('alfa://data' + path)
@@ -56,6 +58,24 @@ export async function readSettings(keys: string[]): Promise<Record<string, unkno
   if (!inApp()) return {}
   return json<Record<string, unknown>>('/settings?keys=' + encodeURIComponent(keys.join(',')))
 }
+
+/** The Stash as the Swift app keeps it. Only the app has it; a browser keeps the sample world in the Stash area's own store. */
+export interface StashField { id: string; name: string; type: 'text' | 'number'; role?: string }
+export interface StashStock { at: string; who: string; text: string; delta: number; after: number; reason: string }
+export interface StashItem {
+  id: string; values: Record<string, string | number>; origin: string; status: string; imagePath?: string; stock: StashStock[]
+}
+export interface StashDataset { id: string; name: string; pack: string; packs: string[]; folder: boolean }
+export interface StashPack { id: string; title: string; fields: { column: string; role: string }[] }
+
+export const stashDatasets = () => json<StashDataset[]>('/stash/datasets')
+export const stashItems = (dataset: string) =>
+  json<{ fields: StashField[]; items: StashItem[]; unmapped: string[] }>('/stash/items?dataset=' + encodeURIComponent(dataset))
+export const stashPacks = () => json<StashPack[]>('/stash/packs')
+export const stashSetValue = (dataset: string, position: number, key: string, value: string | number | null) =>
+  window.alfaShell!.stashSetValue(dataset, position, key, value)
+export const stashSetQuantity = (dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
+  window.alfaShell!.stashSetQuantity(dataset, position, target, who, text, reason)
 
 export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
 

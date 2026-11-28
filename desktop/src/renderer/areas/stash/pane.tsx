@@ -13,6 +13,7 @@ import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
 import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useFileUrl } from "./cards";
 import * as m from "./model";
+import { fileURL } from "../../core/bridge";
 import "./stash.css";
 import { t } from "../../core/texts";
 
@@ -76,8 +77,9 @@ const itemMenu = (event: MouseEvent, item: m.Item) => {
   ]);
 };
 
-function Photo({ id, fallback }: { id?: string; fallback: string }) {
-  const url = useFileUrl(id);
+function Photo({ id, path, fallback }: { id?: string; path?: string; fallback: string }) {
+  const stored = useFileUrl(id);
+  const url = stored ?? (path ? fileURL(path) : undefined);
   return url ? (
     <span className="mark">
       <img className="full" src={url} alt="" />
@@ -112,7 +114,7 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
       <Tiles
         entries={list.map((i) => ({
           id: i.id,
-          mark: <Photo id={i.image?.id} fallback={name(i)} />,
+          mark: <Photo id={i.image?.id} path={i.imagePath} fallback={name(i)} />,
           title: name(i),
           meta: m.text(d, i, "subtitle") || m.text(d, i, "group"),
           text: stock(i),
@@ -128,7 +130,7 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
         {list.map((i) => (
           <RichRow
             key={i.id}
-            mark={<Photo id={i.image?.id} fallback={name(i)} />}
+            mark={<Photo id={i.image?.id} path={i.imagePath} fallback={name(i)} />}
             title={name(i)}
             meta={<span className={m.isLow(d, i) ? "flag" : ""}>{stock(i)}</span>}
             lines={[
@@ -409,7 +411,7 @@ function Right({ control }: { control: LaneControl }) {
     return [
       {
         id,
-        mark: <Photo id={item.image?.id} fallback={title} />,
+        mark: <Photo id={item.image?.id} path={item.imagePath} fallback={title} />,
         title,
         meta: m.text(d, item, "subtitle") || d.name,
         menu: [{ label: t("stash.item.delete"), signal: true, run: () => m.removeItems([item.id]) }],

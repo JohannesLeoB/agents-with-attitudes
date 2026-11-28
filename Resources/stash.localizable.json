@@ -3138,6 +3138,58 @@
   "stash.listeAlsCsv": {
    "de": "Liste als CSV",
    "en": "List as CSV"
+  },
+  "stash.field.role.free": {
+   "de": "Frei",
+   "en": "Free"
+  },
+  "stash.field.role.title": {
+   "de": "Bezeichnung",
+   "en": "Title"
+  },
+  "stash.field.role.subtitle": {
+   "de": "Zweite Zeile",
+   "en": "Second line"
+  },
+  "stash.field.role.group": {
+   "de": "Gruppe",
+   "en": "Group"
+  },
+  "stash.field.role.amount": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "stash.field.role.min": {
+   "de": "Mindestbestand",
+   "en": "Minimum stock"
+  },
+  "stash.field.role.unit": {
+   "de": "Einheit",
+   "en": "Unit"
+  },
+  "stash.field.role.place": {
+   "de": "Ort",
+   "en": "Place"
+  },
+  "stash.field.role.price": {
+   "de": "Preis",
+   "en": "Price"
+  },
+  "stash.app.notYet": {
+   "de": "Das geht hier noch nicht: Einträge und Bereiche anlegen, löschen, einlesen sowie Spalten und Fotos ändern. Bestand und Werte lassen sich ändern.",
+   "en": "Not possible here yet: adding, deleting and importing entries and areas, and changing columns and photos. Stock and values can be changed."
+  },
+  "stash.app.readFailed": {
+   "de": "Der Stash ließ sich nicht lesen: {1}",
+   "en": "The Stash could not be read: {1}"
+  },
+  "stash.app.writeFailed": {
+   "de": "Der Stash ließ sich nicht schreiben: {1}",
+   "en": "The Stash could not be written: {1}"
+  },
+  "stash.app.stockChange": {
+   "de": "{1} → {2}",
+   "en": "{1} → {2}"
   }
  }
 }

@@ -1,5 +1,7 @@
+import { inApp, stashDatasets, stashItems, stashPacks, stashSetQuantity, stashSetValue } from "../../core/bridge";
 import type { Piece } from "../../core/checkout";
 import { parseCsv, parseNumber, toCsv } from "../../core/csv";
+import type { StashDataset, StashItem } from "../../core/bridge";
 import type { StoredFile } from "../../core/files";
 import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
@@ -20,23 +22,28 @@ export type Item = {
   origin: string;
   key?: string;
   image?: StoredFile;
+  /** The photo's file in the Swift app's Images folder; only the app has it. */
+  imagePath?: string;
   history: Change[];
 };
 export type Dataset = { id: string; name: string; pack: string; fields: Field[]; items: Item[]; bin: Item[] };
 export type View = "table" | "list" | "tiles";
 
-export const PACKS = packs as { id: string; name: string; fields: Field[] }[];
+/** The packs to start an area from: the sample file in a browser, the packs of the Swift app in the app. */
+export let PACKS = (inApp() ? [] : packs) as { id: string; name: string; fields: Field[] }[];
 export const ROLES: [Role | "", string][] = [
-  ["", "Frei"],
-  ["title", "Bezeichnung"],
-  ["subtitle", "Zweite Zeile"],
-  ["group", "Gruppe"],
-  ["amount", "Bestand"],
-  ["min", "Mindestbestand"],
-  ["unit", "Einheit"],
-  ["place", "Ort"],
-  ["price", "Preis"],
+  ["", t("stash.field.role.free")],
+  ["title", t("stash.field.role.title")],
+  ["subtitle", t("stash.field.role.subtitle")],
+  ["group", t("stash.field.role.group")],
+  ["amount", t("stash.field.role.amount")],
+  ["min", t("stash.field.role.min")],
+  ["unit", t("stash.field.role.unit")],
+  ["place", t("stash.field.role.place")],
+  ["price", t("stash.field.role.price")],
 ];
+/** The Swift app's pack roles that the views know. */
+const PACK_ROLES: Record<string, Role> = { title: "title", maker: "subtitle", group: "group", quantity: "amount", minimum: "min", unit: "unit", place: "place" };
 const ALIASES: Partial<Record<Role, string[]>> = {
   title: ["bezeichnung", "name", "titel", "artikel", "title"],
   subtitle: ["hersteller", "marke", "firma", "brand"],
@@ -148,8 +155,11 @@ function sampleDataset(): Dataset {
   return planImport(empty, rows, guessMapping(headers, empty.fields), "Beispiel").next;
 }
 
-export const stash = createStore("stash", {
-  datasets: [sampleDataset()],
+const none: Dataset = { id: "", name: "", pack: "", fields: [], items: [], bin: [] };
+
+// In the app the datasets come from the Swift app's stores; the sample world never enters. Its own key keeps a browser's sample apart.
+export const stash = createStore(inApp() ? "stash-app" : "stash", {
+  datasets: inApp() ? [] : [sampleDataset()],
   current: "d1",
   group: "all",
   view: "table" as View,
@@ -160,10 +170,60 @@ export const stash = createStore("stash", {
 export type StashState = ReturnType<typeof stash.get>;
 
 export const dataset = (state: StashState = stash.get()) =>
-  state.datasets.find((d) => d.id === state.current) ?? state.datasets[0];
+  state.datasets.find((d) => d.id === state.current) ?? state.datasets[0] ?? none;
 
-export const changeDataset = (id: string, next: Partial<Dataset>) =>
-  stash.set((s) => ({ datasets: patch(s.datasets, id, next) }));
+/** The app edits stock and field values only; creating, deleting, importing and reshaping stay with the Swift app for now. */
+const blocked = () => inApp() && (notify(t("stash.app.notYet")), true);
+
+export const changeDataset = (id: string, next: Partial<Dataset>) => {
+  if (!blocked()) stash.set((s) => ({ datasets: patch(s.datasets, id, next) }));
+};
+
+const toItem = (item: StashItem): Item => ({
+  id: item.id,
+  values: item.values,
+  origin: item.origin,
+  imagePath: item.imagePath,
+  history: item.stock.map((e) => ({
+    at: e.at,
+    text: [t("stash.app.stockChange", e.delta > 0 ? `+${e.delta}` : e.delta, e.after), e.who, e.text].filter(Boolean).join(" · "),
+  })),
+});
+
+async function loadDataset(info: StashDataset): Promise<Dataset> {
+  const found = await stashItems(info.id);
+  if (found.unmapped.length) console.warn(info.id, found.unmapped);
+  return { id: info.id, name: info.name, pack: info.pack, fields: found.fields as Field[], items: found.items.map(toItem), bin: [] };
+}
+
+/** Reads the real Stash in the app: datasets with their items, and the packs. A browser keeps its sample. */
+export async function loadStash() {
+  if (!inApp()) return;
+  try {
+    const [list, found] = await Promise.all([stashDatasets(), stashPacks()]);
+    PACKS = found.map((p) => ({
+      id: p.id,
+      name: p.title,
+      fields: p.fields.map((f) => ({ id: f.column, name: f.column, type: "text" as const, role: PACK_ROLES[f.role] })),
+    }));
+    const datasets = await Promise.all(list.filter((d) => !d.folder).map(loadDataset));
+    stash.set((s) => ({ datasets, current: datasets.some((d) => d.id === s.current) ? s.current : (datasets[0]?.id ?? "") }));
+  } catch (error) {
+    notify(t("stash.app.readFailed", String(error)));
+  }
+}
+
+async function written(datasetId: string, write: Promise<unknown>[]) {
+  try {
+    await Promise.all(write);
+  } catch (error) {
+    notify(t("stash.app.writeFailed", String(error)));
+  }
+  const info = (await stashDatasets()).find((d) => d.id === datasetId);
+  if (!info) return;
+  const fresh = await loadDataset(info);
+  stash.set((s) => ({ datasets: patch(s.datasets, datasetId, fresh) }));
+}
 
 export const openItem = (id: string) =>
   stash.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id].slice(-6) }));
@@ -178,11 +238,22 @@ const changeItem = (datasetId: string, itemId: string, change: (item: Item) => I
     ),
   }));
 
+const omit = (values: Record<string, Value>, id: string) => Object.fromEntries(Object.entries(values).filter(([key]) => key !== id));
+
 const logged = (item: Item, entry: string): Change[] =>
   [{ at: new Date().toISOString(), text: entry }, ...item.history].slice(0, 50);
 
 export function setValue(datasetId: string, itemId: string, field: Field, raw: string) {
   const value = typed(field, raw);
+  if (inApp()) {
+    if (field.id === "quantity" && typeof value !== "number") return;
+    const write =
+      field.id === "quantity"
+        ? stashSetQuantity(datasetId, Number(itemId), Math.round(value as number), t("stash.history.me"), "", "")
+        : stashSetValue(datasetId, Number(itemId), field.id, value ?? null);
+    changeItem(datasetId, itemId, (item) => ({ ...item, values: value === undefined ? omit(item.values, field.id) : { ...item.values, [field.id]: value } }));
+    return void written(datasetId, [write]);
+  }
   changeItem(datasetId, itemId, (item) => {
     const values = { ...item.values };
     if (value === undefined) delete values[field.id];
@@ -193,10 +264,12 @@ export function setValue(datasetId: string, itemId: string, field: Field, raw: s
 }
 
 export function setImage(datasetId: string, itemId: string, image: StoredFile | undefined) {
+  if (blocked()) return;
   changeItem(datasetId, itemId, (item) => ({ ...item, image }));
 }
 
 export function addItem(title = "") {
+  if (blocked()) return;
   const d = dataset();
   const field = byRole(d, "title");
   const item: Item = {
@@ -211,6 +284,7 @@ export function addItem(title = "") {
 
 /** Deleted entries go aside and keep their history. */
 export function removeItems(ids: string[]) {
+  if (blocked()) return;
   const d = dataset();
   const gone = d.items.filter((i) => ids.includes(i.id));
   if (!gone.length) return;
@@ -236,6 +310,7 @@ export function restore(datasetId: string, ids: string[], order?: string[]) {
 }
 
 export function addDataset(packId: string, name: string) {
+  if (blocked()) return;
   const pack = PACKS.find((p) => p.id === packId)!;
   const next: Dataset = {
     id: newId(),
@@ -249,6 +324,7 @@ export function addDataset(packId: string, name: string) {
 }
 
 export function removeDataset(id: string) {
+  if (blocked()) return;
   const state = stash.get();
   const gone = state.datasets.find((d) => d.id === id);
   if (!gone || state.datasets.length < 2) return;
@@ -298,9 +374,35 @@ export function takeFromStock(pieces: Piece[]) {
     };
   });
   if (!taken) return void notify(t("stash.nichtsGezahltesDabei"));
+  if (inApp()) return void takeInApp(before, pieces);
   stash.set({ datasets });
   notify(t("stash.ausDemLagerEntnommen", taken), () => stash.set({ datasets: before }));
 }
 
 export const exportRows = (d: Dataset, items: Item[]) =>
   toCsv([d.fields.map((f) => f.name), ...items.map((i) => d.fields.map((f) => i.values[f.id] ?? ""))]);
+
+/** The stock goes down in the Swift app's store, with a StockEntry per item; undo writes the old counts back. */
+function takeInApp(before: Dataset[], pieces: Piece[]) {
+  const changes = (undo: boolean) =>
+    before.flatMap((d) => {
+      const field = byRole(d, "amount");
+      return d.items.flatMap((item) => {
+        const wanted = pieces.find((p) => p.id === `${d.id}/${item.id}`);
+        const have = field && item.values[field.id];
+        if (!wanted || typeof have !== "number") return [];
+        return [{ dataset: d.id, position: Number(item.id), target: undo ? have : have - wanted.amount, reason: undo ? "correction" : "project" }];
+      });
+    });
+  const run = async (list: ReturnType<typeof changes>) => {
+    const touched = [...new Set(list.map((c) => c.dataset))];
+    await Promise.all(
+      touched.map((id) =>
+        written(id, list.filter((c) => c.dataset === id).map((c) => stashSetQuantity(c.dataset, c.position, c.target, t("stash.history.me"), "", c.reason))),
+      ),
+    );
+  };
+  const list = changes(false);
+  void run(list);
+  notify(t("stash.ausDemLagerEntnommen", list.length), () => void run(changes(true)));
+}

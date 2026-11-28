@@ -6,6 +6,7 @@ import { mailArea } from "./areas/mail/pane";
 import { projectsArea } from "./areas/projects/pane";
 import { openSettings, settings } from "./areas/settings/model";
 import { settingsArea } from "./areas/settings/pane";
+import { loadStash } from "./areas/stash/model";
 import { stashArea } from "./areas/stash/pane";
 import { reportToToday, todayArea } from "./areas/today/pane";
 import "./areas/draws/targets";
@@ -88,5 +89,6 @@ void hydrate()
   .then(() => {
     const start = settings.get().start;
     if (start !== "last") go(start);
+    void loadStash();
     createRoot(document.getElementById("root")!).render(<App />);
   });

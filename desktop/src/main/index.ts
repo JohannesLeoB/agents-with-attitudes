@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import * as stash from './stash'
 
 const renderer = path.join(__dirname, '../renderer')
 const support = path.join(os.homedir(), 'Library/Application Support/alfa_os')
@@ -66,6 +67,12 @@ function answer(request: Request): Response {
     }
     case '/settings':
       return Response.json(settings((url.searchParams.get('keys') ?? '').split(',').filter(Boolean)))
+    case '/stash/datasets':
+      return Response.json(stash.listDatasets())
+    case '/stash/items':
+      return Response.json(stash.items(url.searchParams.get('dataset') ?? ''))
+    case '/stash/packs':
+      return Response.json(stash.packs())
     case '/file':
       return send(url.searchParams.get('path') ?? '')
   }
@@ -144,6 +151,10 @@ app.whenReady().then(() => {
     fs.renameSync(temporary, file)
     return true
   })
+  ipcMain.handle('stashSetValue', (_event, dataset: string, position: number, key: string, value: string | number | null) =>
+    stash.setValue(dataset, position, key, value))
+  ipcMain.handle('stashSetQuantity', (_event, dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
+    stash.setQuantity(dataset, position, target, who, text, reason))
   ipcMain.handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {
     const folder = app.getPath('downloads')
     const wanted = path.basename(name)
