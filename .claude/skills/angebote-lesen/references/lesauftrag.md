@@ -77,6 +77,7 @@ Zu manchen Angeboten stehen in der Liste Werkszeichnungen aus demselben Projekt.
 - Lies jede davon ganz mit dem Read-Werkzeug, Seite für Seite, und sieh dir jede Ansicht, jeden Grundriss, Schnitt und jedes Detail an.
 - Schreibe zu jeder Zeichnung eine eigene Datei `AUSGABE/<doc_id>__zeichnung_<n>.json`. Darin stehen:
   - `pdf`, `seiten_gelesen` und `zeichner_firma`
+  - `gelesen_als_bild`: true, wenn du jede Seite als Bild gesehen hast
   - `datum`, `planstand` und `massstab`
   - `bezug_zum_angebot`: welche Position, und woran du das erkennst
   - `bauteile`: je Korpus, Nische, Blende, Wange, Sockel und Platte die Maße b, h, t, das Material, die Frontteilung, Beschläge, Öffnung, Griff, Fuge und Beschriftung wörtlich
