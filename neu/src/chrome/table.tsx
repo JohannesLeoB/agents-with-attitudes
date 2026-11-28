@@ -73,7 +73,10 @@ export function Table({ columns, rows, sort, onSort, open, mark, markAll, menu }
                 <Box on={!!row.marked} label="Markieren" onClick={() => mark(row.id)} />
               </td>
               {row.cells.map((cell, index) => (
-                <td key={columns[index].id} className={cx(columns[index].numeric && "numeric", row.signal && columns[index].alert && "alert")}>
+                <td
+                  key={columns[index].id}
+                  className={cx(columns[index].numeric && "numeric", row.signal && columns[index].alert && "alert")}
+                >
                   {cell}
                 </td>
               ))}

@@ -155,7 +155,12 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
     );
   return (
     <Table
-      columns={d.fields.map((f) => ({ id: f.id, title: f.name, numeric: f.type === "number" || f.type === "price" }))}
+      columns={d.fields.map((f) => ({
+        id: f.id,
+        title: f.name,
+        numeric: f.type === "number" || f.type === "price",
+        alert: f.role === "amount",
+      }))}
       sort={state.sort}
       onSort={(field) => m.stash.set({ sort: { field, down: state.sort.field === field && !state.sort.down } })}
       open={m.openItem}

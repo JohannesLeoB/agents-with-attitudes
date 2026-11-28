@@ -10,7 +10,13 @@ const URL_ = "http://localhost:1422/";
 const server = spawn("npx", ["vite", "--port", "1422", "--strictPort"], { stdio: "ignore" });
 const chrome = spawn(
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  ["--headless=new", "--disable-gpu", "--remote-debugging-port=9334", `--user-data-dir=${mkdtempSync(`${tmpdir()}/walk-profile-`)}`, "about:blank"],
+  [
+    "--headless=new",
+    "--disable-gpu",
+    "--remote-debugging-port=9334",
+    `--user-data-dir=${mkdtempSync(`${tmpdir()}/walk-profile-`)}`,
+    "about:blank",
+  ],
   { stdio: "ignore" },
 );
 const stop = (code) => {
@@ -29,7 +35,8 @@ const errors = [];
 ws.onmessage = (event) => {
   const message = JSON.parse(event.data);
   if (message.id) pending.get(message.id)?.(message);
-  else if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails.exception?.description);
+  else if (message.method === "Runtime.exceptionThrown")
+    errors.push(message.params.exceptionDetails.exception?.description);
   else if (message.method === "Runtime.consoleAPICalled" && message.params.type === "error")
     errors.push(String(message.params.args[0]?.value ?? message.params.args[0]?.description).slice(0, 300));
 };
@@ -38,7 +45,8 @@ const send = (method, params = {}) =>
     pending.set(++id, resolve);
     ws.send(JSON.stringify({ id, method, params }));
   });
-const run = async (js) => (await send("Runtime.evaluate", { expression: js, returnByValue: true, awaitPromise: true })).result?.result?.value;
+const run = async (js) =>
+  (await send("Runtime.evaluate", { expression: js, returnByValue: true, awaitPromise: true })).result?.result?.value;
 await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 1512, height: 982, deviceScaleFactor: 1.5, mobile: false });
 await send("Page.navigate", { url: URL_ });
@@ -47,7 +55,8 @@ await sleep(2000);
 const q = (value) => JSON.stringify(value);
 /** Clicks the first element matching the selector, optionally the one containing the text. */
 const click = async (selector, text = "") => {
-  const ok = await run(`(() => { const e = [...document.querySelectorAll(${q(selector)})].find(e => e.textContent.includes(${q(text)}));
+  const ok =
+    await run(`(() => { const e = [...document.querySelectorAll(${q(selector)})].find(e => e.textContent.includes(${q(text)}));
     if (!e) return false; e.click(); return true })()`);
   if (!ok) errors.push(`missing ${selector} ${text}`);
   await sleep(300);
@@ -63,12 +72,14 @@ const key = async (name, code = name, modifiers = 0, windowsVirtualKeyCode = 0) 
   await sleep(300);
 };
 const enter = () => key("Enter", "Enter", 0, 13);
-const all = (selector) => run(`[...document.querySelectorAll(${q(selector)})].map(e => e.textContent.trim()).join(" | ")`);
+const all = (selector) =>
+  run(`[...document.querySelectorAll(${q(selector)})].map(e => e.textContent.trim()).join(" | ")`);
 const area = async (name) => {
   await click(".blob");
   await click(".menu button", name);
 };
-const snap = async (name) => writeFileSync(`${out}/${name}.png`, Buffer.from((await send("Page.captureScreenshot")).result.data, "base64"));
+const snap = async (name) =>
+  writeFileSync(`${out}/${name}.png`, Buffer.from((await send("Page.captureScreenshot")).result.data, "base64"));
 let failed = 0;
 const check = async (what, actual, expected) => {
   const value = await actual;
@@ -127,8 +138,11 @@ await check("Mängel", all(".issue"), /länger als die Wand/);
 await snap("draws-kueche");
 await key("z", "KeyZ", 4, 90);
 await click(".lane-row", "Fensterzeile");
-const box = await run(`(() => { const r = document.querySelector(".sketch").getBoundingClientRect(); return [r.x + r.width / 3, r.y + r.height / 2] })()`);
-const mouse = (kind, x, y) => send("Input.dispatchMouseEvent", { type: kind, x, y, button: "left", buttons: 1, clickCount: 1 });
+const box = await run(
+  `(() => { const r = document.querySelector(".sketch").getBoundingClientRect(); return [r.x + r.width / 3, r.y + r.height / 2] })()`,
+);
+const mouse = (kind, x, y) =>
+  send("Input.dispatchMouseEvent", { type: kind, x, y, button: "left", buttons: 1, clickCount: 1 });
 await mouse("mousePressed", box[0], box[1]);
 for (let i = 1; i <= 20; i++) await mouse("mouseMoved", box[0] + i * 12, box[1] + Math.sin(i / 3) * 60);
 await mouse("mouseReleased", box[0] + 240, box[1]);

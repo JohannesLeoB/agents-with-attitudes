@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "walk": "node tools/walk.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" tools/walk.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.5",
