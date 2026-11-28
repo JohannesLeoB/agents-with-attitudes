@@ -54,7 +54,9 @@ export async function accounts() {
 export async function folders(wanted: string): Promise<MailFolder[]> {
   if (wanted !== inlet) return [];
   const { messages } = await kept();
-  return world.mail.folders.map((folder, position) => ({
+  const order = ["inbox", "sent", "drafts", "archive", "spam", "trash", "other"];
+  const ranked = [...world.mail.folders].sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role));
+  return ranked.map((folder, position) => ({
     id: folder.id,
     name: folder.name,
     role: folder.role as MailFolder["role"],

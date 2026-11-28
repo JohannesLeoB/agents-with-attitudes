@@ -278,7 +278,7 @@ export async function loadMail() {
     view.set({ inlet, folder, selected: "", cards: screen.drafts.map((d) => d.id) });
     await Promise.all([load(inlet, folder), ...accounts.map((a) => load(a.id, folders[a.id]?.find((f) => f.role === "inbox")?.id ?? ""))]);
     const first = merged().shown[0];
-    if (first) openMessage(first.id);
+    if (first) openMessage(first.id, false);
   } catch (error) {
     failed(error);
   }
@@ -361,12 +361,13 @@ const stacked = (state: Pick<MailState, "cards" | "pinned" | "drafts">, id: stri
   id,
 ];
 
-export function openMessage(id: string) {
+/** Opens a mail on a card and reads its body; it marks the mail read unless `read` is false (the first mail shown at start stays as it was). */
+export function openMessage(id: string, read = true) {
   view.set((state) => ({ selected: id, cards: stacked(state, id) }));
   const message = mail.get().messages.find((m) => m.id === id);
   if (!message) return;
   void loadBody(message);
-  if (message.unread) void change(message, { unread: false }, true);
+  if (read && message.unread) void change(message, { unread: false }, true);
 }
 
 export function showMessage(id: string) {
