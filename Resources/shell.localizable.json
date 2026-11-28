@@ -1228,6 +1228,10 @@
   "shell.photo.choose": {
    "de": "Foto wählen",
    "en": "Choose photo"
+  },
+  "shell.date.yesterday": {
+   "de": "Gestern",
+   "en": "Yesterday"
   }
  }
 }

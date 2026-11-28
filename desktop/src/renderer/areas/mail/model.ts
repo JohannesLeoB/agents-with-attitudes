@@ -170,7 +170,7 @@ export function reply(message: Message, forward = false) {
   compose({
     to: forward ? "" : message.address,
     subject: `${forward ? t("mail.prefix.forward") : t("mail.prefix.reply")}: ${message.subject.replace(/^(Re|Fwd): /, "")}`,
-    html: `<p><br></p><blockquote>${escapeHtml(message.from)} schrieb:<br>${quote}</blockquote>`,
+    html: `<p><br></p><blockquote>${t("mail.quote.wrote", escapeHtml(message.from))}<br>${quote}</blockquote>`,
     attachments: forward ? message.attachments : [],
   });
 }

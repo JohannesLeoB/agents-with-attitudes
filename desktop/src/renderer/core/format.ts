@@ -54,7 +54,7 @@ export function listDate(iso: string, now = new Date()) {
   const date = new Date(iso);
   const days = daysBetween(date, now);
   if (days === 0) return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
-  if (days === 1) return t("mail.date.yesterday");
+  if (days === 1) return t("shell.date.yesterday");
   if (days === -1) return t("shell.date.tomorrow");
   if (days > 1 && days < 7) return date.toLocaleDateString(locale, { weekday: "long" });
   return date.toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "2-digit" });

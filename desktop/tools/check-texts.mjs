@@ -15,17 +15,19 @@ const units = /^(mm|cm|m|pt|px|em|rem|fr|vh|vw|deg|ms|s|kg|KB|MB|GB|EUR|%)$/
 const markup = (value) => value.replace(/<[^>]*>|&#?\w+;/g, ' ')
 // A word without spaces that looks like code: kebab-case, dotted key, path, MIME type, CSS variable, hex colour, charset, placeholder.
 const symbols = /[#@%&<>{}()/.:_*=?-]/
-const code = (value) => /^[a-z0-9#@%&<>{}()/.:_*=?-][\w#@%&<>{}()/.:*=?+-]*$/.test(value) && symbols.test(value)
+const code = (value) => /^[a-z0-9#@%&<>{}()/.:_*=?-][\w#@%&<>{}()/.:*=?+-]*$/.test(value) && symbols.test(value.replace(/[.:,;!?]+$/, ''))
 const codeShaped = (value) => code(value) || /^[A-Z][A-Z0-9_]+$/.test(value) || /^[a-z][A-Za-z0-9]*$/.test(value)
 // A locale tag such as de-DE is text-dependent formatting: the language comes from texts.ts, never from a fixed tag.
 const locale = (value) => /^[a-z]{2}-[A-Z]{2}$/.test(value)
 // A CSS value such as "minmax(0, 1fr)" or "297mm 210mm": lowercase ASCII words with digits or brackets.
 const cssValue = (value) => /^[\w\s.,()%#/+*-]+$/.test(value) && !/[A-Z]/.test(value) && /[\d()]/.test(value)
-const wordy = (value) => {
+// A lowercase prefix such as "file:" directly before a placeholder is a key prefix; after a placeholder it is a word.
+const wordy = (value, head = false) => {
   if (locale(value)) return true
   const text = markup(value)
   if (!letters(text)) return false
   const trimmed = text.trim()
+  if (head && /^[a-z]+:$/.test(trimmed)) return false
   const tokens = trimmed.split(/[\s·,]+/).filter(Boolean)
   return !(units.test(trimmed) || codeShaped(trimmed) || units.test(trimmed.replace(/^[\d\s.,]+/, '')) || cssValue(trimmed) || tokens.every(code))
 }
@@ -98,7 +100,7 @@ function check(source) {
     }
     if (ts.isTemplateExpression(node)) {
       const parts = [node.head, ...node.templateSpans.map((span) => span.literal)]
-      if (parts.some((part) => wordy(part.text)) && !isCode(node) && !fixedCode(node)) report(node)
+      if (parts.some((part, index) => wordy(part.text, index === 0)) && !isCode(node) && !fixedCode(node)) report(node)
     }
     ts.forEachChild(node, visit)
   }
