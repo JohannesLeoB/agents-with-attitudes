@@ -26,7 +26,9 @@ Du baust alfa_os (macOS) in `~/Developer/awa`, Scheibe für Scheibe: neu in `des
 - Swift ist eingefroren: nur noch löschen, nicht erweitern. Ein Bereich fliegt in Swift raus, sobald `desktop/` ihn ersetzt. Der Weg Modul für Modul steht auf der Karte #103.
 - Ein Bauteil, ein Ort: vor jedem neuen Bauteil `chrome/` und den Bereichsordner lesen, erweitern statt daneben bauen. Web-Bordmittel und Tokens zuerst, kleine Abhängigkeiten; die Hülle ist Electron, entschieden.
 - `desktop/` liest `Resources/` direkt (Tokens, Texte, `areas.json`, Setups) und die Daten des Nutzers über `alfa://data` im Hauptprozess (`src/main/index.ts`). Nichts kopieren, nichts aus Swift importieren; was nur in Swift-Code steht, wird einmal nach TypeScript übertragen.
-- Bauteile in `desktop/src/renderer/chrome/`, Bereiche in `desktop/src/renderer/areas/<bereich>/`, eine Datei je Thema.
+- Bauteile in `desktop/src/renderer/chrome/`, Mechanik in `core/` (eine Brücke zum Rechner: `core/bridge.ts`; im Browser läuft sie auf `acceptance/world`), Rahmen in `shell/`, Bereiche in `areas/<bereich>/`. Ein Bereich ist ein Eintrag in `main.tsx`; Name, Gruppe und Reihenfolge stehen in `Resources/areas.json`.
+- `npm run build` bricht ab bei einem Stilwert, der kein Token ist, und bei lesbarem Text im Code; Texte gehören nach `Resources/*.localizable.json` (de und en).
+- Die junior-Seite (Design-System) baut `node tools/design-system/build.mjs <ordner>` aus `chrome/`; die Anleitung eines Bauteils ist sein Kommentar im Code.
 - Prüfen: `cd desktop && npm run build`, dann verdeckt `ALFA_SNAPSHOT=<pfad> ALFA_AREA=<bereich> npx electron .` – schreibt `<pfad>.png` und `<pfad>.pdf`, ohne Fenster. `ALFA_AREA=draws/configurator` wählt auch den Editor; `ALFA_STEPS='[{"click":"<selector>"},{"text":"750"},{"js":"…"}]'` bedient vorher die Oberfläche, Speichern landet dann neben dem Bild statt in den Nutzerdaten. Bild ansehen und neben das Swift-Foto legen; Rechenlogik mit gleicher Eingabe gegen Swift abgleichen.
 - Starten tut er: `cd desktop && npm start`.
 
