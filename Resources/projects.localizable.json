@@ -1156,8 +1156,8 @@
    }
   },
   "projects.app.noRoot": {
-   "de": "Noch kein Projektordner gewählt",
-   "en": "No project folder chosen yet"
+   "de": "Der Projektordner konnte nicht ermittelt werden.",
+   "en": "The project folder could not be resolved."
   },
   "projects.app.rootUnreadable": {
    "de": "Der Projektordner ließ sich nicht lesen: {1}",
@@ -1206,10 +1206,6 @@
   "settings.projectFolder.from.bookmark": {
    "de": "Aus dem Lesezeichen der bisherigen App gelesen. Gewählt wird der Ordner dort.",
    "en": "Read from the earlier app's bookmark. The folder is chosen there."
-  },
-  "settings.projectFolder.from.path": {
-   "de": "Aus dem eingetragenen Pfad gelesen.",
-   "en": "Read from the stored path."
   }
  }
 }

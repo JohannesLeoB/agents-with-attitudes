@@ -91,7 +91,7 @@ export type { Facts, FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord,
 export const projectsList = (rules: FolderRules): Promise<{ projects: ProjectRecord[]; problem?: { key: string; args: string[] } }> =>
   inApp() ? json('/projects?rules=' + encodeURIComponent(JSON.stringify(rules))) : sampleProjects.list(rules)
 /** The project folder the app resolved: from Swift's bookmark or a plain path; `none` when neither gives one. A browser has none. */
-export const projectsRoot = (): Promise<{ path?: string; source: 'bookmark' | 'path' | 'none' }> =>
+export const projectsRoot = (): Promise<{ path?: string; source: 'bookmark' | 'none' }> =>
   inApp() ? json('/projects/root') : Promise.resolve({ source: 'none' })
 export const projectsFiles = (rules: FolderRules, ref: ProjectRef): Promise<{ files: ProjectFileEntry[] } | Failure> =>
   inApp() ? json(`/projects/files?rules=${encodeURIComponent(JSON.stringify(rules))}&ref=${encodeURIComponent(JSON.stringify(ref))}`) : sampleProjects.files(ref)

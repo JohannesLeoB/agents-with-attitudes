@@ -12,22 +12,14 @@ import * as settings from './settings'
 export type { FolderRules as Rules, ProjectDraft as Draft, ProjectRef as Ref }
 
 const rootKey = 'projects.folder.root'
-/** Where the root is kept as a plain path when Swift's bookmark cannot be read. Swift never writes it; the settings area shows what resolved. */
-const pathKey = 'projects.folder.path'
 
 const fail = (key: string, ...args: string[]): { error: { key: string; args: string[] } } => ({ error: { key, args } })
 
-/** The root folder: the path inside Swift's bookmark, else the plain path setting. */
-export function root(): { path?: string; source: 'bookmark' | 'path' | 'none' } {
-  const found = settings.read([rootKey, pathKey])
-  const bookmark = found[rootKey]
-  if (typeof bookmark === 'string') {
-    const resolved = bookmarkPath(Buffer.from(bookmark, 'base64'))
-    if (resolved) return { path: resolved, source: 'bookmark' }
-  }
-  const plain = found[pathKey]
-  if (typeof plain === 'string' && plain.trim()) return { path: plain.trim(), source: 'path' }
-  return { source: 'none' }
+/** The root folder: the path inside Swift's bookmark. `none` when there is no bookmark or it gives no path. */
+export function root(): { path?: string; source: 'bookmark' | 'none' } {
+  const bookmark = settings.read([rootKey])[rootKey]
+  const resolved = typeof bookmark === 'string' ? bookmarkPath(Buffer.from(bookmark, 'base64')) : undefined
+  return resolved ? { path: resolved, source: 'bookmark' } : { source: 'none' }
 }
 
 const clean = (value: string) => {
