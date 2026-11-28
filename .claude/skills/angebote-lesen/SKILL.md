@@ -30,6 +30,11 @@ Arbeitsordner `W` ist der Scratchpad der Sitzung. `P` ist der Projekte-Ordner: `
    > Lies zuerst den Lesauftrag ganz: `<Skill>/references/lesauftrag.md`. Lies dann dein Paket `<W>/runde1/pakete_<seed>/paket_NN.json`. `ausgabe` ist der Ordner AUSGABE. Arbeite jedes Angebot nach dem Lesauftrag ab und schreibe jede Datei sofort. Lies danach die Werkszeichnungen und schreibe die Abgleiche. Schreibe nur in den Ausgabe-Ordner. Antworte wie im Abschnitt „Antwort“.
 
    Wird ein Leser fertig, startet das nächste Paket.
+
+   Angebots-Leser lesen nur die Angebote. Eine Sitzung sieht nur begrenzt viele Bilder; nach der Grenze kommen Bilder nicht mehr an, und ein Leser hat dann schon Zeichnungsinhalte geschrieben, die er nie gesehen hat. Deshalb bekommen die Zeichnungen eigene Leser:
+   - Wenn alle Angebote eines Seeds gelesen sind: `python3 -I scripts/zeichnungspakete.py "$W" 11`. Jedes Paket enthält höchstens 4 Zeichnungen. Die Zieldatei steht jeweils dabei, ebenso die Angebotsdateien des Projekts für den Abgleich.
+   - Auftrag an den Zeichnungs-Leser: Lies im Lesauftrag „Werkszeichnungen“ und „Abgleich“. Lies dann die Angebotsdateien und jede Zeichnung ganz. Schreib jede in ihre Zieldatei und danach den Abgleich in `abgleich_datei`.
+   - `python3 -I scripts/zeichnungen_pruefen.py "$W" <ausgabe>` vergleicht die Maßzahlen jeder Zeichnungsdatei mit der Textebene der PDF. Was unter 85 % liegt oder keine Textebene hat, kommt beim nächsten Lauf von `zeichnungspakete.py` wieder dran.
 6. **Prüfen**: Jedes Ergebnis wird gegen Text und PDF geprüft, bevor es zählt. Fertig ist ein Paket, wenn alle diese Punkte stimmen:
    - Je Angebot gibt es eine Datei, und die Zahl stimmt mit der Paketdatei. Leser haben sich schon verzählt.
    - Je Angebot sind drei zufällige Positionen wörtlich mit dem Dokument verglichen.

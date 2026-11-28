@@ -83,6 +83,7 @@ Zu manchen Angeboten stehen in der Liste Werkszeichnungen aus demselben Projekt.
   - `abweichungen_zum_angebot`: wörtlich und konkret
   - `unsicher`: was du nicht sicher lesen konntest, mit Seite
 - Lies Maße nur ab, wo sie beschriftet sind. Miss nichts aus der Zeichnung heraus.
+- Was du schreibst, hast du auf dem Bild gesehen. Kommt ein Bild nicht an, schreibe für diese Zeichnung nur `{"pdf": "...", "nicht_gelesen": "Grund"}`, und für jede weitere ebenso.
 
 ### Abgleich mit der Auftragsbestätigung
 Werkszeichnung und Auftragsbestätigung beschreiben meist dasselbe Möbel, einmal gezeichnet und einmal geschrieben. Lies die Auftragsbestätigungen im Paket ganz, wie jedes Angebot, und lege sie neben die Zeichnung.
