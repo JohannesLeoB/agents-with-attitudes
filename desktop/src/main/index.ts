@@ -4,6 +4,7 @@ import { app, BrowserWindow, dialog, ipcMain, protocol, screen } from 'electron'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { allowed } from './file_roots'
 import * as mail from './mail'
 import * as projects from './projects'
 import * as settings from './settings'
@@ -78,7 +79,10 @@ function answer(request: Request): Response {
     case '/mail/body':
       return Response.json(mail.body(url.searchParams.get('inlet') ?? '', url.searchParams.get('id') ?? ''))
     case '/file':
-      return send(url.searchParams.get('path') ?? '')
+    {
+      const file = url.searchParams.get('path') ?? ''
+      return allowed(file, inside) ? send(file) : new Response('', { status: 403 })
+    }
   }
   return new Response('', { status: 404 })
 }
