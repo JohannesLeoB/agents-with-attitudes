@@ -1,0 +1,123 @@
+// The Electron main process: one window, the alfa:// scheme for the UI and the user's data, and the few
+// things only the main process may do (PDF, save dialog, snapshot for checks without a visible window).
+import { app, BrowserWindow, dialog, ipcMain, protocol, screen } from 'electron'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+
+const renderer = path.join(__dirname, '../renderer')
+const support = path.join(os.homedir(), 'Library/Application Support/alfa_os')
+const works = path.join(support, 'Draws/Arbeiten')
+const snapshot = process.env.ALFA_SNAPSHOT
+let store: DatabaseSync | undefined
+
+function settings(keys: string[]) {
+  store ??= new DatabaseSync(path.join(support, 'alfa.sqlite'), { readOnly: true })
+  const read = store.prepare('select value from setting where key = ?')
+  const found: Record<string, unknown> = {}
+  for (const key of keys) {
+    const row = read.get(key) as { value: Uint8Array | string } | undefined
+    if (!row) continue
+    const text = typeof row.value === 'string' ? row.value : Buffer.from(row.value).toString('utf8')
+    try { found[key] = JSON.parse(text) } catch { found[key] = text }
+  }
+  return found
+}
+
+app.setName('alfa_os')
+app.setPath('userData', path.join(support, 'Electron'))
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'alfa', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
+])
+
+const types: Record<string, string> = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg', '.png': 'image/png', '.heic': 'image/heic',
+  '.pdf': 'application/pdf',
+}
+
+function send(file: string) {
+  const type = types[path.extname(file).toLowerCase()] ?? 'application/octet-stream'
+  return new Response(fs.readFileSync(file), { headers: { 'content-type': type } })
+}
+
+function inside(root: string, file: string) {
+  return file === root || file.startsWith(root + path.sep)
+}
+
+function answer(request: Request): Response {
+  const url = new URL(request.url)
+  if (url.host === 'app') {
+    const file = path.join(renderer, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname))
+    return inside(renderer, file) ? send(file) : new Response('', { status: 403 })
+  }
+  switch (url.pathname) {
+    case '/works': {
+      if (!fs.existsSync(works)) return Response.json([])
+      const list = fs.readdirSync(works).filter((name) => name.endsWith('.json'))
+        .map((name) => ({ name: name.slice(0, -5), modified: fs.statSync(path.join(works, name)).mtimeMs }))
+        .sort((a, b) => b.modified - a.modified)
+      return Response.json(list)
+    }
+    case '/work': {
+      const file = path.join(works, (url.searchParams.get('name') ?? '') + '.json')
+      return inside(works, file) ? send(file) : new Response('', { status: 403 })
+    }
+    case '/settings':
+      return Response.json(settings((url.searchParams.get('keys') ?? '').split(',').filter(Boolean)))
+    case '/file':
+      return send(url.searchParams.get('path') ?? '')
+  }
+  return new Response('', { status: 404 })
+}
+
+const pdfOptions = { preferCSSPageSize: true, printBackground: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }
+
+function open() {
+  const area = screen.getPrimaryDisplay().workAreaSize
+  const window = new BrowserWindow({
+    show: !snapshot,
+    width: snapshot ? 1512 : area.width,
+    height: snapshot ? 944 : area.height,
+    minWidth: 896,
+    minHeight: 600,
+    title: '',
+    backgroundColor: '#ffffff',
+    webPreferences: { preload: path.join(__dirname, '../preload/index.cjs'), contextIsolation: true, sandbox: true },
+  })
+  window.on('page-title-updated', (event) => event.preventDefault())
+  const query = process.env.ALFA_AREA ? '#' + process.env.ALFA_AREA : ''
+  if (process.env.ELECTRON_RENDERER_URL) window.loadURL(process.env.ELECTRON_RENDERER_URL + query)
+  else window.loadURL('alfa://app/index.html' + query)
+  if (snapshot) {
+    ipcMain.once('ready', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      const image = await window.webContents.capturePage()
+      fs.mkdirSync(path.dirname(snapshot), { recursive: true })
+      fs.writeFileSync(snapshot + '.png', image.toPNG())
+      fs.writeFileSync(snapshot + '.pdf', await window.webContents.printToPDF(pdfOptions))
+      app.quit()
+    })
+  }
+}
+
+app.whenReady().then(() => {
+  protocol.handle('alfa', async (request) => {
+    try {
+      return answer(request)
+    } catch (error) {
+      return new Response(String(error), { status: 500 })
+    }
+  })
+  ipcMain.handle('pdf', async (event, name: string) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const target = await dialog.showSaveDialog(window!, { defaultPath: path.join(app.getPath('downloads'), name + '.pdf') })
+    if (target.canceled || !target.filePath) return ''
+    fs.writeFileSync(target.filePath, await event.sender.printToPDF(pdfOptions))
+    return target.filePath
+  })
+  open()
+})
+
+app.on('window-all-closed', () => app.quit())

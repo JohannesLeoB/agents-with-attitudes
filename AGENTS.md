@@ -11,6 +11,7 @@ This repo builds alfa_os. `README.md` says where things are.
 
 ## Building
 
+- New work happens in `desktop/` (Electron, React, TypeScript); SwiftUI stays until an area is replaced there.
 - Build on `main`, commit by commit; push after each finished slice. Branches are for experiments and for agents in their own worktree.
 - `awa_coder` builds itself, one thing after another, and reads every result at the code before reporting it. Agents and workflows only when the owner asks for them.
 - Make new things visible early, in a build or a throwaway prototype. The owner judges the whole, not each detail.
@@ -30,7 +31,7 @@ This repo builds alfa_os. `README.md` says where things are.
 - What he shows rules, not predecessor code. Build from a delivered draft, not past it. Every surface has its working function behind it. A Claude draft is presented as a draft, not as his decision.
 - Issues: as few as possible, for things that outlive a session, each with a handy name.
 - Reports separate "What you see" from "What only counts in code".
-- Design: align and reuse in words, with a screenshot of the spot. A photo with a circle changes the component, not the spot. New things come as a component in `Sources/Chrome`.
+- Design: align and reuse in words, with a screenshot of the spot. A photo with a circle changes the component, not the spot. New things come as a component in `desktop/src/renderer/chrome` (SwiftUI: `Sources/Chrome`).
 
 ## Principles
 
