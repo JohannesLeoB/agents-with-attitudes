@@ -134,8 +134,9 @@ direkt = collections.defaultdict(list)
 for d in docs:
     did = d.get('doc_id', ''); an = (d.get('anbieter') or {}).get('name', '')
     netto = zahl((d.get('summen') or {}).get('netto'))
-    # Ein Preis, zu dem andere Atome als Bündelteile gehören, ist ein Gesamtpreis und kein Teilpreis.
-    buendel = {norm(a.get('im_buendel_von')) for a in d.get('preisatome', []) if a.get('im_buendel_von')}
+    # Ein Preis, zu dem Korpen als Bündelteile gehören, ist ein Gesamtpreis mehrerer Möbel und kein Teilpreis.
+    # Ein Korpus mit eigenen Front- oder Schubteilen bleibt ein Stückpreis.
+    buendel = {norm(a.get('im_buendel_von')) for a in d.get('preisatome', []) if a.get('im_buendel_von') and typ(a) in KORPUS}
     for a in d.get('preisatome', []):
         p = preis(a); art = (a.get('preisart') or 'fest').lower()
         if p is None or p <= 0 or not art.startswith('fest'): continue
