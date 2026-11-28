@@ -18,7 +18,7 @@ import {
 import type { StoredFile } from "../../core/files";
 import { dropFile, keepFile } from "../../core/files";
 import { notify } from "../../core/notices";
-import { createStore, newId, patch } from "../../core/store";
+import { createStore, joinStores, newId, patch } from "../../core/store";
 import { t } from "../../core/texts";
 import { addressOf, type FolderRole } from "../../../shared/mail_record";
 import { settings, undoSeconds } from "../settings/model";
@@ -185,9 +185,7 @@ function derived() {
   return byId;
 }
 
-const merged = () => {
-  const screen = view.get();
-  const read = data.get();
+const merge = (screen: ReturnType<typeof view.get>, read: ReturnType<typeof data.get>) => {
   const byId = derived();
   const list = read.lists[listKey(screen.inlet, screen.folder)];
   return {
@@ -201,18 +199,9 @@ const merged = () => {
     more: list?.more ?? false,
   };
 };
-export type MailState = ReturnType<typeof merged>;
-
 /** The same calls as any store (get, use, set). */
-export const mail = {
-  get: merged,
-  use() {
-    view.use();
-    data.use();
-    return merged();
-  },
-  set: view.set,
-};
+export const mail = joinStores(view, data, { merge });
+export type MailState = ReturnType<typeof mail.get>;
 
 export const search = createStore("mail-search", { open: false, needle: "" });
 
@@ -277,7 +266,7 @@ export async function loadMail() {
     }
     view.set({ inlet, folder, selected: "", cards: screen.drafts.map((d) => d.id) });
     await Promise.all([load(inlet, folder), ...accounts.map((a) => load(a.id, folders[a.id]?.find((f) => f.role === "inbox")?.id ?? ""))]);
-    const first = merged().shown[0];
+    const first = mail.get().shown[0];
     if (first) openMessage(first.id, false);
   } catch (error) {
     failed(error);

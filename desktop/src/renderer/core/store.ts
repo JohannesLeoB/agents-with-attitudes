@@ -51,6 +51,46 @@ export function createStore<S extends object>(key: string, initial: S, persist =
   };
 }
 
+type Store<S> = { get: () => S; set: (change: Change<S>) => void; use: () => S };
+
+/** One store over a persisted view store and a data store that only lives in memory (what came through a bridge).
+ * `get` and `use` return the two merged, memoised on the identity of both states (`merge` shapes the result, default a spread).
+ * `set` sends the keys named in `dataKeys` to the data store (then calls `onData(before, after)`), every other key to the view store. */
+export function joinStores<V extends object, D extends object, M extends object = V & D>(
+  view: Store<V>,
+  data: Store<D>,
+  options: { dataKeys?: string[]; merge?: (view: V, data: D) => M; onData?: (before: D, after: D) => void } = {},
+) {
+  const { dataKeys = [], onData } = options;
+  const merge = options.merge ?? ((v: V, d: D) => ({ ...v, ...d }) as unknown as M);
+  let last: { view: V; data: D; merged: M } | undefined;
+  const get = (): M => {
+    const v = view.get();
+    const d = data.get();
+    if (last?.view !== v || last.data !== d) last = { view: v, data: d, merged: merge(v, d) };
+    return last.merged;
+  };
+  return {
+    get,
+    use() {
+      view.use();
+      data.use();
+      return get();
+    },
+    set(change: Partial<M> | ((state: M) => Partial<M>)) {
+      const next: Record<string, unknown> = typeof change === "function" ? change(get()) : change;
+      const screen = Object.fromEntries(Object.entries(next).filter(([key]) => !dataKeys.includes(key)));
+      const kept = Object.fromEntries(Object.entries(next).filter(([key]) => dataKeys.includes(key)));
+      if (Object.keys(screen).length) view.set(screen as Partial<V>);
+      if (Object.keys(kept).length) {
+        const before = data.get();
+        data.set(kept as Partial<D>);
+        onData?.(before, data.get());
+      }
+    },
+  };
+}
+
 export const newId = () => crypto.randomUUID().slice(0, 8);
 
 export const patch = <T extends { id: string }>(list: T[], id: string, change: Partial<T>) =>

@@ -16,7 +16,7 @@ import {
 } from "../../core/bridge";
 import { exportFile } from "../../core/files";
 import { notify } from "../../core/notices";
-import { createStore, newId, patch } from "../../core/store";
+import { createStore, joinStores, newId, patch } from "../../core/store";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts } from "../../../shared/project_facts";
 import { settings } from "../settings/model";
@@ -92,28 +92,8 @@ const kept = createStore("projects.data", { list: [] as Project[] }, false);
 
 export type ProjectsState = ReturnType<typeof shown.get> & ReturnType<typeof kept.get>;
 
-let last: { shown: ReturnType<typeof shown.get>; kept: ReturnType<typeof kept.get>; merged: ProjectsState } | undefined;
-function merged(): ProjectsState {
-  const s = shown.get();
-  const k = kept.get();
-  if (last?.shown !== s || last.kept !== k) last = { shown: s, kept: k, merged: { ...s, ...k } };
-  return last.merged;
-}
-
 /** The same calls as any store (get, use, set). */
-export const projects = {
-  get: merged,
-  use() {
-    shown.use();
-    kept.use();
-    return merged();
-  },
-  set(change: Partial<ProjectsState> | ((state: ProjectsState) => Partial<ProjectsState>)) {
-    const { list: projectList, ...screen } = typeof change === "function" ? change(merged()) : change;
-    if (Object.keys(screen).length) shown.set(screen);
-    if (projectList) kept.set({ list: projectList });
-  },
-};
+export const projects = joinStores(shown, kept, { dataKeys: ["list"] });
 
 export const find = (id: string) => projects.get().list.find((p) => p.id === id);
 

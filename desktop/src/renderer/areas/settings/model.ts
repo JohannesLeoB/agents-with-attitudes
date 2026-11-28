@@ -4,7 +4,7 @@
 import { readPermissions, readSettings, setPermission, writeSetting, type SettingsResult } from "../../core/bridge";
 import { go } from "../../core/navigate";
 import { notify } from "../../core/notices";
-import { createStore } from "../../core/store";
+import { createStore, joinStores } from "../../core/store";
 import { t } from "../../core/texts";
 import { FORM, type ProjectForm } from "./form";
 
@@ -64,7 +64,6 @@ const DATA_KEYS = Object.keys(defaults) as (keyof Data)[];
 
 const viewDefaults = { group: "me", open: [] as string[], tiles: { connections: true, areas: true } as Record<string, boolean> };
 type View = typeof viewDefaults;
-const VIEW_KEYS = Object.keys(viewDefaults) as (keyof View)[];
 
 export type State = View & Data;
 type Change = Partial<State> | ((state: State) => Partial<State>);
@@ -128,13 +127,7 @@ function fromKeys(found: Record<string, unknown>): Data {
 const view = createStore("settings", viewDefaults);
 const values = createStore("settings.values", defaults, false);
 
-let last: { view: View; values: Data; merged: State } | undefined;
-function merged(): State {
-  const v = view.get();
-  const d = values.get();
-  if (last?.view !== v || last.values !== d) last = { view: v, values: d, merged: { ...v, ...d } };
-  return last.merged;
-}
+const joined = joinStores(view, values, { dataKeys: DATA_KEYS, onData: (before, after) => void persist(before, after) });
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -174,29 +167,11 @@ export async function loadSettings(announce = true) {
   }
 }
 
-const pick = <K extends string>(change: Partial<State>, keys: K[]) =>
-  Object.fromEntries(keys.filter((key) => key in change).map((key) => [key, (change as Record<string, unknown>)[key]]));
-
 /** The same calls as any store (get, use, set); a change to a setting is also written back. */
 export const settings = {
-  get: merged,
-  use() {
-    view.use();
-    values.use();
-    return merged();
-  },
-  set(change: Change) {
-    const state = merged();
-    const next = typeof change === "function" ? change(state) : change;
-    const shown = pick(next, VIEW_KEYS);
-    const kept = pick(next, DATA_KEYS);
-    if (Object.keys(shown).length) view.set(shown);
-    if (Object.keys(kept).length) {
-      const before = values.get();
-      values.set(kept);
-      void persist(before, values.get());
-    }
-  },
+  get: joined.get,
+  use: joined.use,
+  set: (change: Change) => joined.set(change),
 };
 
 export const openSettings = (group: string, card?: string) => {
