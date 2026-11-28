@@ -1,0 +1,188 @@
+/* FieldRow, ValueField, ValueText */
+.field-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-step12);
+  min-height: var(--size-formRowHeight);
+  margin: 0 var(--spacing-step8);
+  padding: var(--size-contentTop) var(--spacing-step8);
+  border-bottom: var(--size-hairline) solid var(--color-line);
+}
+.field-label {
+  flex: 1;
+  min-width: var(--size-fieldLabelMinWidth);
+  overflow-wrap: anywhere;
+}
+.field-label small {
+  display: block;
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  line-height: var(--typography-lineHeight-small);
+}
+.field-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--spacing-step8);
+  min-width: 0;
+  margin-left: auto;
+}
+.value-field {
+  width: var(--size-numberFieldWidth);
+  height: var(--size-controlHeight);
+  border-bottom: var(--size-hairline) solid transparent;
+  text-align: right;
+}
+.value-field.wide {
+  width: 100%;
+  text-align: left;
+}
+.value-field:hover,
+.value-field.empty {
+  border-color: var(--color-lineStrong);
+}
+.value-field:focus {
+  border-color: var(--color-ink);
+}
+.value-text {
+  color: var(--color-inkSecondary);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Toggle */
+.toggle {
+  position: relative;
+  flex: none;
+  width: var(--size-switchWidth);
+  height: var(--size-controlHeightSmall);
+  border-radius: calc(var(--size-controlHeightSmall) / 2);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  transition: background var(--motion-duration-short) var(--motion-easing-ease);
+}
+.toggle i {
+  position: absolute;
+  top: var(--size-toggleKnobOffsetOff);
+  left: var(--size-toggleKnobOffsetOff);
+  width: var(--size-iconBox);
+  height: var(--size-iconBox);
+  border-radius: 50%;
+  background: var(--color-inkTertiary);
+  transition: left var(--motion-duration-short) var(--motion-easing-ease);
+}
+.toggle.on {
+  background: var(--color-ink);
+  box-shadow: none;
+}
+.toggle.on i {
+  left: var(--size-toggleKnobOffsetOn);
+  background: var(--color-lane);
+}
+
+/* Segmented */
+.segmented {
+  display: inline-flex;
+  border-radius: calc(var(--size-chipHeight) / 2);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+}
+.segmented button {
+  height: var(--size-chipHeight);
+  padding: 0 var(--spacing-step8);
+  border-radius: calc(var(--size-chipHeight) / 2);
+  color: var(--color-inkSecondary);
+  font-size: var(--typography-size-small);
+  font-weight: var(--typography-weight-medium);
+  letter-spacing: var(--typography-tracking-control);
+}
+.segmented button.on {
+  background: var(--color-inverse);
+  color: var(--color-onInverse);
+}
+
+/* SectionHead */
+.section-head {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--spacing-step8);
+  height: var(--size-sectionHead);
+  padding: 0 var(--spacing-step8) var(--size-contentTop);
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}
+
+/* Segmented, plate */
+.segmented.plate {
+  display: flex;
+  padding: var(--spacing-step2);
+  background: var(--color-hover);
+  box-shadow: none;
+}
+.segmented.plate button {
+  flex: 1;
+  text-align: center;
+  color: var(--color-ink);
+  transition: background var(--motion-duration-short) var(--motion-easing-ease);
+}
+.segmented.plate button.on {
+  background: var(--color-lane);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-knob);
+}
+
+/* Choice */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  max-width: 100%;
+  height: var(--size-controlHeight);
+  padding: 0 var(--spacing-step8) 0 var(--spacing-step12);
+  border-radius: calc(var(--size-controlHeight) / 2);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+}
+.choice span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* AddRow, Buttons, BlockHead, BlockNote */
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  padding: var(--size-contentTop) var(--spacing-step16);
+}
+.add-row input {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-controlHeight);
+  border-bottom: var(--size-hairline) solid var(--color-lineStrong);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-step8);
+  padding: var(--spacing-step12) var(--spacing-step16);
+}
+.block-head {
+  padding: var(--spacing-step20) var(--spacing-step16) var(--spacing-step4);
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  font-weight: var(--typography-weight-regular);
+}
+.block-note {
+  padding: var(--spacing-step12) var(--spacing-step16);
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  line-height: var(--typography-lineHeight-small);
+}
+.indented {
+  padding-left: var(--size-indentStep);
+}

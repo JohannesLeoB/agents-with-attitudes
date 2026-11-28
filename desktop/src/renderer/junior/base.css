@@ -1,0 +1,79 @@
+/* junior — the page itself. Every value in junior's styles is a token from Resources/tokens.css; a pill rounds with half its own height token. */
+
+@font-face {
+  font-family: 'Geist';
+  src: url('@resources/Fonts/Geist-VariableFont_wght.ttf');
+  font-weight: 100 900;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  overflow: hidden;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font: var(--typography-weight-regular) var(--typography-size-body) / var(--typography-lineHeight-body) var(--typography-family-text);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+input,
+textarea {
+  outline: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-inkTertiary);
+}
+h2,
+h3,
+h4 {
+  font-size: inherit;
+  font-weight: var(--typography-weight-medium);
+}
+b {
+  font-weight: var(--typography-weight-medium);
+}
+:focus-visible {
+  outline: var(--size-focusRingWidth) solid var(--color-focus);
+  outline-offset: var(--size-focusRingOffset);
+}
+input:focus-visible,
+textarea:focus-visible,
+[contenteditable]:focus-visible {
+  outline: 0;
+}
+.counter {
+  color: var(--color-inkTertiary);
+  font-weight: var(--typography-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--color-inkTertiary);
+}
+.spacer {
+  flex: 1;
+}
+.still * {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -4,7 +4,7 @@ import { ChoiceButton, NumberField, SegmentedControl, TextButton, TextField } fr
 import { FieldRow, Fold, Hint } from '../../chrome/lane'
 import { SymbolButton } from '../../chrome/marks'
 import { Surface, type Box } from '../../chrome/Surface'
-import { t, tn } from '../../shell/texts'
+import { t, tn } from '../../core/texts'
 import { board, extent, type SheetItem } from './composer'
 import * as edit from './edits'
 import { generate, make } from './kitchen'

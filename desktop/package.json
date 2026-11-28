@@ -6,7 +6,7 @@
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
-    "build": "tsc --noEmit -p tsconfig.json && electron-vite build",
+    "build": "node tools/check-tokens.mjs && tsc --noEmit -p tsconfig.json && electron-vite build",
     "start": "electron-vite preview",
     "snapshot": "electron-vite build && ALFA_SNAPSHOT=out/snapshot electron ."
   },

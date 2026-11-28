@@ -1052,6 +1052,26 @@
   "shell.assistantCard.openCalendar": {
    "de": "Im Kalender öffnen",
    "en": "Open in Calendar"
+  },
+  "chrome.close": {
+   "de": "Schließen",
+   "en": "Close"
+  },
+  "chrome.add": {
+   "de": "Hinzufügen",
+   "en": "Add"
+  },
+  "chrome.lane.unfold.named": {
+   "de": "{1} ausklappen",
+   "en": "Unfold {1}"
+  },
+  "chrome.table.mark": {
+   "de": "Markieren",
+   "en": "Mark"
+  },
+  "chrome.table.markAll": {
+   "de": "Alle markieren",
+   "en": "Mark all"
   }
  }
 }

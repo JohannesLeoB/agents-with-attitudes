@@ -1,0 +1,96 @@
+// The smallest parts: glyph, mark, the two buttons, chip and the empty-state note.
+import type { ComponentProps, MouseEvent, ReactNode } from 'react'
+import { icons, type Icon } from './icons'
+import './basics.css'
+
+export type { Icon }
+export type Logo = { src: string; kind: 'mark' | 'wide' | 'full'; ground?: string }
+
+export const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
+
+export const Glyph = ({ icon, small }: { icon: Icon; small?: boolean }) => (
+  <svg className={cx('glyph', small && 'small')} viewBox="0 0 16 16" aria-hidden="true">
+    <path d={icons[icon]} />
+  </svg>
+)
+
+export type MarkProps = { icon?: Icon; letters?: string; logo?: Logo; filled?: boolean; signal?: boolean; color?: string }
+
+/** Round sign at the start of a row, tile or head. `color` fills it, e.g. a project's own colour from its data. */
+export const Mark = ({ icon, letters, logo, filled, signal, color }: MarkProps) => (
+  <span className={cx('mark', filled && 'filled', signal && 'signal')} style={{ background: logo?.ground ?? color }}>
+    {logo ? <img className={logo.kind} src={logo.src} alt="" /> : icon ? <Glyph icon={icon} /> : letters}
+  </span>
+)
+
+export type SymbolButtonProps = Omit<ComponentProps<'button'>, 'onClick'> & {
+  icon: Icon
+  /** Tooltip and accessible name. */
+  help: string
+  onClick?: (event: MouseEvent) => void
+  on?: boolean
+  signal?: boolean
+  bare?: boolean
+}
+
+/** Round button with one glyph. Its click does not reach the row beneath. */
+export const SymbolButton = ({ icon, help, onClick, on, signal, bare, ...rest }: SymbolButtonProps) => (
+  <button
+    {...rest}
+    className={cx('symbol', on && 'on', signal && 'signal', bare && 'bare')}
+    title={help}
+    aria-label={help}
+    aria-pressed={on}
+    onClick={(event) => {
+      event.stopPropagation()
+      onClick?.(event)
+    }}
+  >
+    <Glyph icon={icon} />
+  </button>
+)
+
+export type TextButtonProps = {
+  children: ReactNode
+  onClick?: (event: MouseEvent) => void
+  accent?: boolean
+  signal?: boolean
+  disabled?: boolean
+  icon?: Icon
+}
+
+export const TextButton = ({ children, onClick, accent, signal, disabled, icon }: TextButtonProps) => (
+  <button className={cx('text-button', accent && 'accent', signal && 'signal')} disabled={disabled} onClick={onClick}>
+    {icon && <Glyph icon={icon} small />}
+    {children}
+  </button>
+)
+
+export type ChipProps = { children: ReactNode; icon?: Icon; onClick?: (event: MouseEvent) => void; on?: boolean }
+
+/** Without `onClick` a chip only shows; with it, it is a button and `on` marks the chosen one. */
+export const Chip = ({ children, icon, onClick, on }: ChipProps) => (
+  <span
+    className={cx('chip', on && 'on', !!onClick && 'clickable')}
+    role={onClick ? 'button' : undefined}
+    tabIndex={onClick ? 0 : undefined}
+    onClick={
+      onClick &&
+      ((event) => {
+        event.stopPropagation()
+        onClick(event)
+      })
+    }
+  >
+    {icon && <Glyph icon={icon} small />}
+    {children}
+  </span>
+)
+
+/** What an empty lane or card says, with an optional way out. */
+export const Placeholder = ({ text, children }: { text: string; children?: ReactNode }) => (
+  <div className="placeholder">
+    <p>{text}</p>
+    {children}
+  </div>
+)

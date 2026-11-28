@@ -1,6 +1,6 @@
 // Port of PlanSheet, SheetPaper, TitleBlock, PlanEngine.inventory/facts and DrawsText.lists/cells: one A3 sheet as items in mm.
 import tokens from '@resources/tokens.json'
-import { t, tn } from '../../shell/texts'
+import { t, tn } from '../../core/texts'
 import { board, isoElevation, type Cell, type SheetItem, type ViewSpec } from './composer'
 import { generate, make } from './kitchen'
 import type { Front, Part, Variant, Zone } from './model'

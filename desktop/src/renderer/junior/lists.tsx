@@ -1,0 +1,114 @@
+// What lanes list: plain rows, rich rows and tiles.
+import type { DragEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import { cx, type Icon, Mark } from './basics'
+import './lists.css'
+
+const onEnter = (run: (event: MouseEvent) => void) => (event: KeyboardEvent) => {
+  if (event.key === 'Enter' && event.target === event.currentTarget) run(event as unknown as MouseEvent)
+}
+
+export type LaneRowProps = {
+  icon?: Icon
+  letters?: string
+  label: string
+  selected?: boolean
+  count?: number
+  onClick: (event: MouseEvent) => void
+  onMenu?: (event: MouseEvent) => void
+  onDrop?: (event: DragEvent) => void
+}
+
+export const LaneRow = ({ icon, letters, label, selected, count, onClick, onMenu, onDrop }: LaneRowProps) => (
+  <div
+    className={cx('lane-row', selected && 'selected')}
+    role="button"
+    tabIndex={0}
+    aria-current={selected}
+    onClick={onClick}
+    onContextMenu={onMenu}
+    onKeyDown={onEnter(onClick)}
+    onDragOver={onDrop && ((event) => event.preventDefault())}
+    onDrop={onDrop}
+  >
+    <Mark icon={icon} letters={letters} />
+    <span className="label">{label}</span>
+    {!!count && <span className="counter">{count}</span>}
+  </div>
+)
+
+export type RichRowProps = {
+  mark: ReactNode
+  title: ReactNode
+  meta?: ReactNode
+  lines?: ReactNode[]
+  actions?: ReactNode
+  selected?: boolean
+  /** Text handed over when the row is dragged. */
+  drag?: string
+  onClick: (event: MouseEvent) => void
+  onMenu?: (event: MouseEvent) => void
+}
+
+export const RichRow = ({ mark, title, meta, lines = [], actions, selected, drag, onClick, onMenu }: RichRowProps) => (
+  <div
+    className={cx('rich-row', selected && 'selected', !!actions && 'with-actions')}
+    role="button"
+    tabIndex={0}
+    aria-current={selected}
+    draggable={!!drag}
+    onDragStart={drag ? (event) => event.dataTransfer.setData('text/plain', drag) : undefined}
+    onClick={onClick}
+    onContextMenu={onMenu}
+    onKeyDown={onEnter(onClick)}
+  >
+    {mark}
+    <div className="rich-body">
+      <div className="rich-head">
+        <span className="rich-title">{title}</span>
+        <span className="rich-meta">{meta}</span>
+      </div>
+      {lines
+        .filter((line) => line !== undefined && line !== '')
+        .map((line, index) => (
+          <div key={index} className="rich-line">
+            {line}
+          </div>
+        ))}
+    </div>
+    {actions && <div className="row-actions">{actions}</div>}
+  </div>
+)
+
+export type TileEntry = {
+  id: string
+  mark: ReactNode
+  title: string
+  meta?: ReactNode
+  text?: ReactNode
+  add?: boolean
+  current?: boolean
+  onClick: () => void
+  onMenu?: (event: MouseEvent) => void
+}
+
+export const Tiles = ({ entries }: { entries: TileEntry[] }) => (
+  <div className="tiles">
+    {entries.map((entry) => (
+      <button
+        key={entry.id}
+        className={cx('tile', entry.add && 'add', entry.current && 'current')}
+        onClick={entry.onClick}
+        onContextMenu={entry.onMenu}
+      >
+        <span className="tile-head">
+          {entry.mark}
+          <span>
+            <b>{entry.title}</b>
+            {entry.meta && <small>{entry.meta}</small>}
+          </span>
+        </span>
+        {entry.text && <span className="tile-text">{entry.text}</span>}
+      </button>
+    ))}
+  </div>
+)

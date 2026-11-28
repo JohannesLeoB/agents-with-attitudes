@@ -3,8 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import areasFile from '@resources/areas.json'
 import { LaneHead, LaneRow } from '../chrome/lane'
 import { SymbolButton, avatar, initials } from '../chrome/marks'
-import { readSettings } from './bridge'
-import { t } from './texts'
+import { readSettings } from '../core/bridge'
+import { t } from '../core/texts'
 
 export type LaneKind = 'leading' | 'center' | 'trailing'
 export const lanes: LaneKind[] = ['leading', 'center', 'trailing']

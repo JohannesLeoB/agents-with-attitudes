@@ -1,0 +1,57 @@
+/* Menu */
+.menu {
+  min-width: var(--size-menuMinWidth);
+  max-width: var(--size-menuMaxWidth);
+  padding: var(--size-menuEdge);
+  background: var(--color-menu);
+  border-radius: var(--radius-contextMenu);
+  box-shadow: var(--shadow-floating);
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step16);
+  width: 100%;
+  min-height: var(--size-menuRowHeight);
+  padding: 0 var(--size-menuRowPadding);
+  border-radius: var(--radius-notice);
+  white-space: nowrap;
+}
+.menu button > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menu small {
+  color: var(--color-inkTertiary);
+}
+.menu button:hover:not(:disabled),
+.menu button:focus-visible {
+  background: var(--color-hover);
+  outline: 0;
+}
+.menu button:disabled {
+  opacity: var(--opacity-disabled);
+}
+.menu button.signal {
+  color: var(--color-signal);
+}
+.menu hr {
+  border: 0;
+  border-top: var(--size-hairline) solid var(--color-line);
+  margin: var(--size-menuSeparatorSpace) var(--size-menuSeparatorInset);
+}
+
+/* MenuHost: the menu floats over everything but the lock screen. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-glassSheet);
+}
+.menu.floating {
+  position: fixed;
+  z-index: var(--layer-glassSheet);
+  max-height: calc(100vh - var(--size-menuEdge) * 2);
+  overflow-y: auto;
+  outline: 0;
+}

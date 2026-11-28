@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useDraws } from './areas/draws/DrawsArea'
 import { areas, Frame, type AreaLanes, type LaneMode } from './shell/Frame'
-import { readSettings } from './shell/bridge'
+import { readSettings } from './core/bridge'
 
 const built: Record<string, () => AreaLanes> = { draws: useDraws }
 const none = (): AreaLanes => ({})

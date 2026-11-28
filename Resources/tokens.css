@@ -233,6 +233,7 @@
     --size-laneShiftStep: 8px;
     --size-statusDot: 8px;
     --size-boardColumn: 248px;
+    --size-glassBlur: 24px;
     --radius-lane: 22px;
     --radius-blob: 20px;
     --radius-contextMenu: 16px;
@@ -603,6 +604,7 @@
     --scale-blobBlink: 0.1;
     --scale-blobWink: 0.08;
     --scale-blobPulse: 2.0;
+    --scale-glassSaturate: 1.8;
     --ratio-imageTile: 1.3333;
     --ratio-fieldValueMax: 0.6;
     --ratio-dragTether: 0.3;

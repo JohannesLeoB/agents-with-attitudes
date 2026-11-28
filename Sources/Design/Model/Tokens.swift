@@ -232,6 +232,7 @@ public enum Tokens {
         public static let laneShiftStep = 8.0
         public static let statusDot = 8.0
         public static let boardColumn = 248.0
+        public static let glassBlur = 24.0
     }
     public enum Spacing {
         public static let step2 = 2.0
@@ -509,6 +510,7 @@ public enum Tokens {
         public static let blobBlink = 0.1
         public static let blobWink = 0.08
         public static let blobPulse = 2.0
+        public static let glassSaturate = 1.8
     }
     public enum Ratio {
         public static let imageTile = 1.3333
