@@ -19,3 +19,9 @@
   .print { display: block; }
   body { background: #fff; }
 }
+
+/* Configurator: the cabinet under the pointer and the picked one */
+.cabinet-pick { fill: transparent; stroke: none; cursor: pointer; }
+.cabinet-pick:hover { fill: var(--color-hover); }
+.cabinet-pick.selected { fill: var(--color-selection); stroke: var(--color-inkTertiary); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.cabinet-name { fill: var(--color-sheetInkSecondary); font-family: var(--font-text); pointer-events: none; }

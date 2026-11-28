@@ -74,6 +74,30 @@ function answer(request: Request): Response {
 
 const pdfOptions = { preferCSSPageSize: true, printBackground: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }
 
+/** Snapshot steps from ALFA_STEPS: clicks by selector through real mouse events, key presses and waits. Saves go next to the snapshot. */
+async function steps(window: BrowserWindow) {
+  const list = JSON.parse(process.env.ALFA_STEPS ?? '[]') as { click?: string; key?: string; text?: string; js?: string; wait?: number }[]
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  for (const step of list) {
+    if (step.click) {
+      const at = await window.webContents.executeJavaScript(
+        `(() => { const r = document.querySelector(${JSON.stringify(step.click)})?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null })()`)
+      if (!at) throw new Error('no element ' + step.click)
+      const [x, y] = at.map(Math.round)
+      window.webContents.sendInputEvent({ type: 'mouseMove', x, y })
+      window.webContents.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 })
+      window.webContents.sendInputEvent({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 })
+    }
+    if (step.text) await window.webContents.insertText(step.text)
+    if (step.js) console.log('step', JSON.stringify(await window.webContents.executeJavaScript(step.js)))
+    if (step.key) {
+      window.webContents.sendInputEvent({ type: 'keyDown', keyCode: step.key })
+      window.webContents.sendInputEvent({ type: 'keyUp', keyCode: step.key })
+    }
+    await pause(step.wait ?? 300)
+  }
+}
+
 function open() {
   const area = screen.getPrimaryDisplay().workAreaSize
   const window = new BrowserWindow({
@@ -93,6 +117,7 @@ function open() {
   if (snapshot) {
     ipcMain.once('ready', async () => {
       await new Promise((resolve) => setTimeout(resolve, 600))
+      await steps(window)
       const image = await window.webContents.capturePage()
       fs.mkdirSync(path.dirname(snapshot), { recursive: true })
       fs.writeFileSync(snapshot + '.png', image.toPNG())
@@ -109,6 +134,15 @@ app.whenReady().then(() => {
     } catch (error) {
       return new Response(String(error), { status: 500 })
     }
+  })
+  ipcMain.handle('saveWork', (_event, name: string, text: string) => {
+    const folder = snapshot ? path.dirname(snapshot) : works
+    const file = path.join(folder, name + '.json')
+    if (!inside(folder, file)) throw new Error('outside works')
+    const temporary = file + '.saving'
+    fs.writeFileSync(temporary, text)
+    fs.renameSync(temporary, file)
+    return true
   })
   ipcMain.handle('pdf', async (event, name: string) => {
     const window = BrowserWindow.fromWebContents(event.sender)

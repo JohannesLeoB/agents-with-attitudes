@@ -1,14 +1,16 @@
 // Draws on the frame: the editor deck and its list on the left, the sheet in the middle, the variant on the right.
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CardDeck, ChoiceButton, Scroll, SegmentedControl, TextButton, type DeckEntry } from '../../chrome/controls'
 import { FieldRow, Fold, Hint, LaneRow } from '../../chrome/lane'
 import { Surface, type Box } from '../../chrome/Surface'
 import type { AreaLanes } from '../../shell/Frame'
-import { fileURL, listWorks, readWork, savePDF, signalReady, type WorkEntry } from '../../shell/bridge'
+import { fileURL, listWorks, readWork, savePDF, saveWork, signalReady, type WorkEntry } from '../../shell/bridge'
 import { locale, t, tn } from '../../shell/texts'
 import raw from '@resources/draws_setup.json'
 import type { SheetItem } from './composer'
-import { cabinetGroups, decodeVariant, type Sketch, type Variant } from './model'
+import { ConfiguratorCanvas, SegmentPanel, type Editing, type Selection } from './configure'
+import { insertCabinet, setStage, type RawVariant } from './edits'
+import { cabinetGroups, decodeVariant, type LibraryCabinet, type Sketch } from './model'
 import { packLibrary, parseSegments } from './plan'
 import { loadPacks } from './setup'
 import { defaultStyle, planSheet } from './sheet'
@@ -19,8 +21,9 @@ const number = new Intl.NumberFormat(locale)
 const style = defaultStyle(packs, (raw as { look: { azimuth: number; tilt: number } }).look)
 const layoutIDs = packs.layouts.map((layout) => layout.id)
 
-type Editor = 'plan' | 'draw' | 'files'
+type Editor = 'configurator' | 'plan' | 'draw' | 'files'
 const editors: { id: Editor; glyph: DeckEntry['glyph'] }[] = [
+  { id: 'configurator', glyph: 'configurator' },
   { id: 'plan', glyph: 'plan' },
   { id: 'draw', glyph: 'sketch' },
   { id: 'files', glyph: 'folder' },
@@ -98,7 +101,7 @@ function SketchLayer({ sketch }: { sketch: Sketch }) {
   )
 }
 
-function Library() {
+function Library({ onPlace }: { onPlace: (cabinet: LibraryCabinet) => void }) {
   const [open, setOpen] = useState<Record<string, boolean>>({ base: true })
   const groups = cabinetGroups.map((kind) => ({ kind, items: library.filter((cabinet) => cabinet.group === kind) })).filter((g) => g.items.length)
   return (
@@ -107,7 +110,7 @@ function Library() {
         <Fold key={kind} label={t('draws.group.' + kind)} value={items.length} open={!!open[kind]} onToggle={() => setOpen({ ...open, [kind]: !open[kind] })}>
           <div className="lane-list">
             {items.map((cabinet) => (
-              <LaneRow key={cabinet.id} letters={cabinet.code.slice(0, 2).toUpperCase()} label={cabinet.name}
+              <LaneRow key={cabinet.id} letters={cabinet.code.slice(0, 2).toUpperCase()} label={cabinet.name} onClick={() => onPlace(cabinet)}
                 trailing={cabinet.width ? <span className="text-caption tone-tertiary">{number.format(cabinet.width)} mm</span> : null} />
             ))}
           </div>
@@ -119,29 +122,95 @@ function Library() {
 
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
 
+const stages = ['planning', 'proof', 'final']
+const widths: number[] = ((raw as { widths?: number[] }).widths ?? []).filter((w) => w > 0)
+const saveDelay = 400
+
 export function useDraws(): AreaLanes {
   const [works, setWorks] = useState<WorkEntry[]>([])
   const [work, setWork] = useState<string>()
-  const [variants, setVariants] = useState<Variant[]>([])
+  const [raws, setRaws] = useState<RawVariant[]>([])
+  const [, setHistory] = useState<{ past: RawVariant[][]; future: RawVariant[][] }>({ past: [], future: [] })
   const [letter, setLetter] = useState<string>()
-  const [editor, setEditor] = useState<Editor>('plan')
+  const [editor, setEditor] = useState<Editor>(() => (editors.find((e) => e.id === location.hash.split('/')[1])?.id ?? 'plan'))
+  const [selection, setSelection] = useState<Selection>({ zone: 0, segment: 0 })
   const [folds, setFolds] = useState({ variants: true, sheet: true, checkout: true })
   const [layout, setLayout] = useState(layoutIDs[0])
   const [note, setNote] = useState('')
+  const saving = useRef<{ timer?: ReturnType<typeof setTimeout>; work?: string; data?: RawVariant[] }>({})
+
+  const flush = useCallback(() => {
+    const pending = saving.current
+    if (pending.timer) clearTimeout(pending.timer)
+    if (pending.work && pending.data) saveWork(pending.work, pending.data).catch((e) => setNote(String(e)))
+    saving.current = {}
+  }, [])
+  useEffect(() => () => flush(), [flush])
 
   useEffect(() => {
     listWorks().then((found) => { setWorks(found); setWork(found[0]?.name) }).catch((e) => setNote(String(e)))
   }, [])
   useEffect(() => {
     if (!work) return
-    readWork(work).then((raw) => {
-      const list = (Array.isArray(raw) ? raw : []).map(decodeVariant)
-      setVariants(list)
+    flush()
+    readWork(work).then((loaded) => {
+      const list = Array.isArray(loaded) ? (loaded as RawVariant[]) : []
+      setRaws(list)
+      setHistory({ past: [], future: [] })
       setLetter(list[0]?.letter)
+      setSelection({ zone: 0, segment: 0 })
     }).catch((e) => setNote(String(e)))
-  }, [work])
+  }, [work, flush])
 
-  const variant = variants.find((v) => v.letter === letter)
+  const store = useCallback((next: RawVariant[]) => {
+    setRaws(next)
+    if (!work) return
+    if (saving.current.timer) clearTimeout(saving.current.timer)
+    saving.current = { work, data: next, timer: setTimeout(flush, saveDelay) }
+  }, [work, flush])
+
+  const apply = useCallback((next: RawVariant[], chosen?: Selection) => {
+    if (next === raws) return
+    setHistory((h) => ({ past: [...h.past, raws], future: [] }))
+    store(next)
+    if (chosen) setSelection(chosen)
+  }, [raws, store])
+
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (!(event.metaKey && event.key.toLowerCase() === 'z')) return
+      if ((event.target as HTMLElement)?.closest('input, textarea')) return
+      event.preventDefault()
+      setHistory((h) => {
+        if (event.shiftKey) {
+          const next = h.future[h.future.length - 1]
+          if (!next) return h
+          store(next)
+          return { past: [...h.past, raws], future: h.future.slice(0, -1) }
+        }
+        const previous = h.past[h.past.length - 1]
+        if (!previous) return h
+        store(previous)
+        return { past: h.past.slice(0, -1), future: [...h.future, raws] }
+      })
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [raws, store])
+
+  const variants = useMemo(() => raws.map(decodeVariant), [raws])
+  const vIndex = Math.max(0, variants.findIndex((v) => v.letter === letter))
+  const variant = variants[vIndex]
+  const editing: Editing = { raws, index: vIndex, apply }
+  const place = (cabinet: LibraryCabinet) => {
+    if (!variant) return
+    const zone = variant.zones[selection.zone] ? selection.zone : 0
+    const count = parseSegments(variant.zones[zone]?.segments ?? '').length
+    const at = count ? Math.min(selection.segment + 1, count) : 0
+    const r = insertCabinet(raws, vIndex, zone, at, cabinet.width ?? widths[0] ?? 600, cabinet.id.startsWith('pack/') && !cabinet.appliance ? undefined : cabinet,
+      cabinet.id.startsWith('pack/') && !cabinet.appliance && cabinet.kind !== 'base' ? cabinet.kind : undefined)
+    apply(r.variants, { zone, segment: r.selected ?? at })
+  }
   const drawn = useMemo(() => (variant
     ? planSheet(variant, packs, library, { layout, style, dimensions: true, date: new Date() })
     : { items: [], problems: [], scale: undefined }), [variant, layout])
@@ -162,9 +231,18 @@ export function useDraws(): AreaLanes {
         ))}
       </div>
     </Scroll>
-  ) : editor === 'plan' ? <Library /> : (
-    <Scroll />
-  )
+  ) : editor === 'draw' ? <Scroll /> : <Library onPlace={place} />
+
+  const centerBody = editor === 'draw'
+    ? variant ? <SketchLayer key={`${work}-${letter}`} sketch={variant.sketch} /> : null
+    : editor === 'configurator'
+      ? variant ? <ConfiguratorCanvas variant={variant} packs={packs} library={library} style={style} selection={selection} onSelect={setSelection}
+          render={(items) => <SheetItems items={items} />} /> : null
+      : <Surface world={sheet} fitKey={`${work}-${letter}-plan`}>
+          <SheetItems items={drawn.items} />
+          <rect x={0} y={0} width={sheet.w} height={sheet.h} className="paper-edge" />
+        </Surface>
+  const shownEditor = editor === 'files' ? 'plan' : editor
 
   return {
     leading: {
@@ -178,16 +256,11 @@ export function useDraws(): AreaLanes {
       ),
     },
     center: {
-      title: t('draws.editor.' + (editor === 'files' ? 'plan' : editor)),
-      detail: t('draws.editor.sub.' + (editor === 'files' ? 'plan' : editor)),
+      title: t('draws.editor.' + shownEditor),
+      detail: t('draws.editor.sub.' + shownEditor),
       body: (
         <div className="canvas-well">
-          {editor === 'draw'
-            ? variant ? <SketchLayer key={`${work}-${letter}`} sketch={variant.sketch} /> : null
-            : <Surface world={sheet} fitKey={`${work}-${letter}-plan`}>
-                <SheetItems items={drawn.items} />
-                <rect x={0} y={0} width={sheet.w} height={sheet.h} className="paper-edge" />
-              </Surface>}
+          {centerBody}
           <svg className="print" viewBox={`0 0 ${sheet.w} ${sheet.h}`} width={`${sheet.w}mm`} height={`${sheet.h}mm`}>
             <SheetItems items={drawn.items} />
           </svg>
@@ -200,24 +273,36 @@ export function useDraws(): AreaLanes {
       body: (
         <Scroll>
           {note || drawn.problems.length ? <Hint>{[note, ...drawn.problems].filter(Boolean).join(' · ')}</Hint> : null}
-          <Fold label={t('draws.variants')} value={variants.length} open={folds.variants} onToggle={() => setFolds({ ...folds, variants: !folds.variants })}>
-            <FieldRow label={t('draws.variants')} last>
-              {variants.length ? (
-                <SegmentedControl value={letter ?? ''} choices={variants.map((v) => ({ id: v.letter, label: v.letter }))} onChange={setLetter} />
-              ) : null}
-            </FieldRow>
-          </Fold>
-          <Fold label={t('draws.view')} open={folds.sheet} onToggle={() => setFolds({ ...folds, sheet: !folds.sheet })}>
-            <FieldRow label={t('draws.layout.choose')}>
-              <ChoiceButton value={layout} onChange={setLayout} choices={layoutIDs.map((id) => ({ id, label: t('draws.layout.' + id) }))} />
-            </FieldRow>
-            <FieldRow label={t('draws.plan.format')}><span className="text-body">{packs.sheet.format ?? '–'}</span></FieldRow>
-            <FieldRow label={t('draws.plan.scaleLabel')} last><span className="text-body">{drawn.scale ? `1:${drawn.scale}` : '–'}</span></FieldRow>
-          </Fold>
+          {variants.length > 1 ? (
+            <Fold label={t('draws.variants')} value={variants.length} open={folds.variants} onToggle={() => setFolds({ ...folds, variants: !folds.variants })}>
+              <FieldRow label={t('draws.variants')} last>
+                <SegmentedControl value={letter ?? ''} choices={variants.map((v) => ({ id: v.letter, label: v.letter }))}
+                  onChange={(id) => { setLetter(id); setSelection({ zone: 0, segment: 0 }) }} />
+              </FieldRow>
+            </Fold>
+          ) : null}
+          {variant && (editor === 'configurator' || editor === 'plan') ? (
+            <SegmentPanel variant={variant} packs={packs} library={library} selection={selection} onSelect={setSelection} editing={editing} widths={widths} />
+          ) : null}
+          {editor === 'plan' ? (
+            <Fold label={t('draws.view')} open={folds.sheet} onToggle={() => setFolds({ ...folds, sheet: !folds.sheet })}>
+              <FieldRow label={t('draws.layout.choose')}>
+                <ChoiceButton value={layout} onChange={setLayout} choices={layoutIDs.map((id) => ({ id, label: t('draws.layout.' + id) }))} />
+              </FieldRow>
+              <FieldRow label={t('draws.plan.format')}><span className="text-body">{packs.sheet.format ?? '–'}</span></FieldRow>
+              <FieldRow label={t('draws.plan.scaleLabel')} last><span className="text-body">{drawn.scale ? `1:${drawn.scale}` : '–'}</span></FieldRow>
+            </Fold>
+          ) : null}
           <Fold label={t('draws.compile')} open={folds.checkout} onToggle={() => setFolds({ ...folds, checkout: !folds.checkout })}>
+            {variant ? (
+              <FieldRow label={t('draws.stage')}>
+                <SegmentedControl value={variant.stage} choices={stages.map((id) => ({ id, label: t('draws.stage.' + id) }))}
+                  onChange={(stage) => apply(setStage(raws, vIndex, stage))} />
+              </FieldRow>
+            ) : null}
             <FieldRow label={t('draws.compile.offer.pdf')} last>
               <TextButton label={t('draws.compile.pdf')} glyph="export" disabled={!drawn.items.length}
-                onClick={async () => setNote(await savePDF(`${work ?? 'Plan'} ${letter ?? ''}`.trim()))} />
+                onClick={async () => { flush(); setNote(await savePDF(`${work ?? 'Plan'} ${letter ?? ''}`.trim())) }} />
             </FieldRow>
           </Fold>
           {work ? <Hint><span className="text-caption tone-tertiary">{work} · {dateFormat.format(works.find((w) => w.name === work)?.modified ?? 0)}</span></Hint> : null}

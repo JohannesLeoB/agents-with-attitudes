@@ -58,8 +58,8 @@ export function FieldRow({ label, children, last = false }: { label: string; chi
   )
 }
 
-export function Fold({ label, value, open, onToggle, children }: {
-  label: string; value?: ReactNode; open: boolean; onToggle: () => void; children: ReactNode
+export function Fold({ label, value, open = true, onToggle, children }: {
+  label: string; value?: ReactNode; open?: boolean; onToggle?: () => void; children: ReactNode
 }) {
   return (
     <section className="fold">

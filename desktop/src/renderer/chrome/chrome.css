@@ -185,3 +185,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   width: var(--size-blobPanelWidth); padding: var(--spacing-step8) 0; background: var(--color-menu); border-radius: var(--radius-lane);
   box-shadow: var(--shadow-floating);
 }
+
+/* Fields */
+.number-field { display: inline-flex; align-items: baseline; gap: var(--spacing-step4); }
+.number-field input, .text-field {
+  font: inherit; color: var(--color-ink); background: transparent; border: 0; outline: none; padding: 0;
+  border-radius: var(--radius-field); height: var(--size-controlHeight);
+}
+.number-field input { width: 64px; text-align: right; }
+.number-field input::placeholder, .text-field::placeholder { color: var(--color-inkTertiary); }
+.number-field input:focus, .text-field:focus { box-shadow: 0 0 0 1px var(--color-focus); background: var(--color-lane); padding: 0 var(--spacing-step4); }
+.text-field { width: 100%; }
+.field-stack { display: flex; flex-direction: column; gap: var(--spacing-step4); padding: var(--size-contentTop) var(--size-markEdge); }
+.button-row { display: flex; flex-wrap: wrap; gap: var(--spacing-step8); padding: var(--size-contentTop) var(--size-markEdge); }

@@ -14,7 +14,7 @@ function applyTheme(value: unknown) {
 }
 
 export function App() {
-  const [current, setCurrent] = useState(() => areas.find((a) => a.id === location.hash.slice(1))?.id ?? 'draws')
+  const [current, setCurrent] = useState(() => areas.find((a) => a.id === location.hash.slice(1).split('/')[0])?.id ?? 'draws')
   const [modes, setModes] = useState<Record<string, LaneMode>>({})
   useEffect(() => {
     readSettings(['appearance']).then((found) => applyTheme(found.appearance)).catch(() => applyTheme(undefined))

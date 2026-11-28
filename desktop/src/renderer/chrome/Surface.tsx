@@ -1,10 +1,11 @@
 // Zoom and pan over an SVG world: pinch or ⌘-scroll zooms around the pointer, scroll and drag pan.
+// A click without movement picks the element under the pointer that carries data-pick.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 export interface Box { x: number; y: number; w: number; h: number }
 interface Pose { scale: number; x: number; y: number }
 
-export function Surface({ world, children, fitKey }: { world: Box; children: ReactNode; fitKey: string }) {
+export function Surface({ world, children, fitKey, onPick }: { world: Box; children: ReactNode; fitKey: string; onPick?: (pick: string | undefined) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 1, h: 1 })
   const [pose, setPose] = useState<Pose>({ scale: 1, x: 0, y: 0 })
@@ -54,7 +55,13 @@ export function Surface({ world, children, fitKey }: { world: Box; children: Rea
         const d = drag.current
         if (d) setPose({ ...d.pose, x: d.pose.x + e.clientX - d.x, y: d.pose.y + e.clientY - d.y })
       }}
-      onPointerUp={() => { drag.current = null }}
+      onPointerUp={(e) => {
+        const d = drag.current
+        drag.current = null
+        if (!d || !onPick || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 3) return
+        const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-pick]')
+        onPick(hit?.getAttribute('data-pick') ?? undefined)
+      }}
       onDoubleClick={fit}
     >
       <svg width={size.w} height={size.h}>

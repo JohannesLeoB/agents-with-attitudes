@@ -1,7 +1,7 @@
 // The renderer reaches the user's data only through alfa://data and the preload bridge.
 declare global {
   interface Window {
-    alfaShell?: { pdf: (name: string) => Promise<string>; ready: () => void }
+    alfaShell?: { pdf: (name: string) => Promise<string>; ready: () => void; saveWork: (name: string, text: string) => Promise<boolean> }
   }
 }
 
@@ -22,6 +22,11 @@ export async function savePDF(name: string): Promise<string> {
   if (window.alfaShell) return window.alfaShell.pdf(name)
   window.print()
   return ''
+}
+
+export async function saveWork(name: string, data: unknown) {
+  if (!window.alfaShell) throw new Error('no shell')
+  await window.alfaShell.saveWork(name, JSON.stringify(data))
 }
 
 export const signalReady = () => window.alfaShell?.ready()

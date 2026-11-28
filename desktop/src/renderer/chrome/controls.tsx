@@ -60,6 +60,45 @@ export function TextButton({ label, glyph, onClick, disabled }: { label: string;
   )
 }
 
+/** A number with its unit, right-aligned like ValueField; Return or leaving the field commits, Esc restores. */
+export function NumberField({ value, placeholder, unit, onCommit, label }: {
+  value: number | undefined; placeholder?: number; unit?: string; onCommit: (value: number | undefined) => void; label: string
+}) {
+  const [text, setText] = useState(value === undefined ? '' : String(value))
+  const picked = useRef(false)
+  useEffect(() => { setText(value === undefined ? '' : String(value)) }, [value])
+  const commit = () => {
+    const parsed = text.trim() === '' ? undefined : Number(text.replace(/\./g, '').replace(',', '.'))
+    if (parsed === undefined || Number.isFinite(parsed)) { if (parsed !== value) onCommit(parsed) } else setText(value === undefined ? '' : String(value))
+  }
+  return (
+    <span className="number-field">
+      <input className="text-body" inputMode="numeric" aria-label={label} value={text} placeholder={placeholder === undefined ? '' : String(placeholder)}
+        onChange={(e) => setText(e.target.value)} onBlur={commit} onFocus={(e) => { picked.current = true; e.target.select() }}
+        onMouseUp={(e) => { if (picked.current) { e.preventDefault(); picked.current = false } }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+          if (e.key === 'Escape') { setText(value === undefined ? '' : String(value)); (e.target as HTMLInputElement).blur() }
+        }} />
+      {unit ? <span className="text-caption tone-tertiary">{unit}</span> : null}
+    </span>
+  )
+}
+
+/** A line of text the user edits in place, committed on Return or blur. */
+export function TextField({ value, onCommit, label, placeholder }: { value: string; onCommit: (value: string) => void; label: string; placeholder?: string }) {
+  const [text, setText] = useState(value)
+  useEffect(() => { setText(value) }, [value])
+  return (
+    <input className="text-field text-body" aria-label={label} value={text} placeholder={placeholder} spellCheck={false}
+      onChange={(e) => setText(e.target.value)} onBlur={() => { if (text !== value) onCommit(text) }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+        if (e.key === 'Escape') { setText(value); (e.target as HTMLInputElement).blur() }
+      }} />
+  )
+}
+
 export interface DeckEntry { id: string; glyph: IconName; name: string; help?: string }
 
 /** The stack at a lane's foot: the current entry on top, the others fan out above it on demand. */

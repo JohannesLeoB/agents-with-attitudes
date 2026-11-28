@@ -26,7 +26,7 @@ Du baust alfa_os (macOS) in `~/Developer/awa`, Scheibe für Scheibe: neu in `des
 - Swift bleibt, bis ein Bereich in `desktop/` ihn ersetzt; dann fliegt er in Swift raus. Reihenfolge: Draws, Stash, Projekte, Assistent, Mail.
 - `desktop/` liest `Resources/` direkt (Tokens, Texte, `areas.json`, Setups) und die Daten des Nutzers über `alfa://data` im Hauptprozess (`src/main/index.ts`). Nichts kopieren, nichts aus Swift importieren; was nur in Swift-Code steht, wird einmal nach TypeScript übertragen.
 - Bauteile in `desktop/src/renderer/chrome/`, Bereiche in `desktop/src/renderer/areas/<bereich>/`, eine Datei je Thema.
-- Prüfen: `cd desktop && npm run build`, dann verdeckt `ALFA_SNAPSHOT=<pfad> ALFA_AREA=<bereich> npx electron .` – schreibt `<pfad>.png` und `<pfad>.pdf`, ohne Fenster. Bild ansehen und neben das Swift-Foto legen; Rechenlogik mit gleicher Eingabe gegen Swift abgleichen.
+- Prüfen: `cd desktop && npm run build`, dann verdeckt `ALFA_SNAPSHOT=<pfad> ALFA_AREA=<bereich> npx electron .` – schreibt `<pfad>.png` und `<pfad>.pdf`, ohne Fenster. `ALFA_AREA=draws/configurator` wählt auch den Editor; `ALFA_STEPS='[{"click":"<selector>"},{"text":"750"},{"js":"…"}]'` bedient vorher die Oberfläche, Speichern landet dann neben dem Bild statt in den Nutzerdaten. Bild ansehen und neben das Swift-Foto legen; Rechenlogik mit gleicher Eingabe gegen Swift abgleichen.
 - Starten tut er: `cd desktop && npm start`.
 
 ## Einchecken
