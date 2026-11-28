@@ -31,13 +31,17 @@ function mailAttachments(): string {
 
 const real = (file: string) => { try { return fs.realpathSync(file) } catch { return undefined } }
 
+let resolvedRoots: string[] | undefined
+
+/** The roots, resolved and realpathed once on the first request and kept: only one app runs at a time and these folders change only through Swift. */
+function roots(): string[] {
+  resolvedRoots ??= [support, path.join(os.homedir(), 'Library/Application Support/DIYStash'), earth(), projects.root().path, mailAttachments()]
+    .flatMap((root) => { const resolved = root ? real(root) : undefined; return resolved ? [resolved] : [] })
+  return resolvedRoots
+}
+
 /** Whether the file, with symlinks resolved, lies inside one of the allowed roots. A file that does not exist is outside. */
 export function allowed(file: string, inside: (root: string, file: string) => boolean): boolean {
   const target = real(file)
-  if (!target) return false
-  const roots = [support, path.join(os.homedir(), 'Library/Application Support/DIYStash'), earth(), projects.root().path, mailAttachments()]
-  return roots.some((root) => {
-    const resolved = root ? real(root) : undefined
-    return !!resolved && inside(resolved, target)
-  })
+  return !!target && roots().some((root) => inside(root, target))
 }
