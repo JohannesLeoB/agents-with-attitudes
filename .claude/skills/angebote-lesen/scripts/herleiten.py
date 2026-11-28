@@ -89,7 +89,9 @@ def anzahl(a):
     m = zahl(a.get('menge'))
     if m and m > 0 and (a.get('einheit') or '').lower()[:2] in ('', 'st', 'sc', 'nr', 'ps', 'pa'):
         return m
-    m = re.match(r'\s*(\d{1,2})\s*(x\s|stk|stck|stück|st\.|\s)', (a.get('gegenstand') or '').lower())
+    g = (a.get('gegenstand') or '').lower()
+    m = re.match(r'\s*(\d{1,2})\s*(x\s|stk|stck|stück|st\.|\s)', g) or \
+        re.search(r'(\d{1,2})\s*(korpen|korpusse|schränke|hochschränke|unterschränke|stück|stk)\b', g)
     return float(m.group(1)) if m else 1.0
 
 MASS = re.compile(r'(\d{3,4})\s*[x×]\s*(\d{3,4})(?:\s*[x×]\s*(\d{2,4}))?')
