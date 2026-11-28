@@ -12,12 +12,17 @@ declare global {
       stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<StashResult>
       stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
+      stashAddItem: (dataset: string, name: string, preset: StashPreset) => Promise<StashResult & { position?: number }>
+      stashDeleteItem: (dataset: string, position: number) => Promise<StashResult & { aside?: string }>
+      stashRestoreItem: (dataset: string, asideFile: string) => Promise<StashResult & { position?: number; was?: number }>
     }
   }
 }
 
 /** A refusal from the Stash writes: a text key and its values, shown with t(). */
 export interface StashResult { error?: { key: string; args: string[] } }
+/** What the current filter hands a new item: its group, subgroup and place. */
+export interface StashPreset { group?: string; subgroup?: string; place?: string }
 
 export interface WorkEntry { name: string; modified: number }
 
@@ -83,6 +88,9 @@ export const stashSetQuantity = (dataset: string, position: number, target: numb
 
 export const stashUndoStock = (dataset: string, position: number, who: string, undo: string, undoOf: string) =>
   window.alfaShell!.stashUndoStock(dataset, position, who, undo, undoOf)
+export const stashAddItem = (dataset: string, name: string, preset: StashPreset) => window.alfaShell!.stashAddItem(dataset, name, preset)
+export const stashDeleteItem = (dataset: string, position: number) => window.alfaShell!.stashDeleteItem(dataset, position)
+export const stashRestoreItem = (dataset: string, asideFile: string) => window.alfaShell!.stashRestoreItem(dataset, asideFile)
 
 export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
 

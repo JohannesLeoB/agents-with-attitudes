@@ -155,6 +155,10 @@ app.whenReady().then(() => {
     stash.setValue(dataset, position, key, value))
   ipcMain.handle('stashSetQuantity', (_event, dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
     stash.setQuantity(dataset, position, target, who, text, reason))
+  ipcMain.handle('stashAddItem', (_event, dataset: string, name: string, preset: { group?: string; subgroup?: string; place?: string }) =>
+    stash.addItem(dataset, name, preset))
+  ipcMain.handle('stashDeleteItem', (_event, dataset: string, position: number) => stash.deleteItem(dataset, position))
+  ipcMain.handle('stashRestoreItem', (_event, dataset: string, asideFile: string) => stash.restoreItem(dataset, asideFile))
   ipcMain.handle('stashUndoStock', (_event, dataset: string, position: number, who: string, undo: string, undoOf: string) =>
     stash.undoStock(dataset, position, who, undo, undoOf))
   ipcMain.handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {

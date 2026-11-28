@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 
 const root = path.join(os.homedir(), 'Library/Application Support/DIYStash')
@@ -54,24 +55,29 @@ const PROPS: Prop[] = [
   { key: 'originJSON', column: 'originJSON', kind: 'text' },
   { key: 'material', column: 'Material', role: 'material', kind: 'text' },
   { key: 'color', column: 'Farbe', role: 'color', kind: 'text' },
+  { key: 'customRank', column: 'customRank', kind: 'int' },
+  { key: 'sourceKey', column: 'sourceKey', kind: 'text' },
 ]
 /** What the table shows when no pack names the columns: the Item properties a person reads. */
-const HIDDEN = new Set(['position', 'statusRaw', 'extraImages', 'extraFieldsJSON', 'originJSON', 'imageFile', 'sfSymbol'])
+const HIDDEN = new Set(['position', 'statusRaw', 'extraImages', 'extraFieldsJSON', 'originJSON', 'imageFile', 'sfSymbol', 'customRank', 'sourceKey'])
 
 type Field = { id: string; name: string; type: 'text' | 'number'; role?: string }
-type Dataset = { id: string; name: string; mark: string; store: string; packs: string[]; images: string; folder: boolean }
+type Dataset = { id: string; name: string; mark: string; store: string; packs: string[]; images: string; attachments: string; folder: boolean }
 type Row = Record<string, unknown>
 /** A refusal the person reads: a key of Resources/stash.localizable.json and its values. */
 export type Result = { error?: { key: string; args: string[] } }
 class Refusal extends Error {
   constructor(readonly key: string, readonly args: string[] = []) { super(key) }
 }
-const refused = (work: () => void): Result => {
-  try { work(); return {} } catch (error) {
-    if (error instanceof Refusal) return { error: { key: error.key, args: error.args } }
+const refused = <T extends object = object>(work: () => T | void): Result & Partial<T> => {
+  try { return (work() ?? {}) as Result & Partial<T> } catch (error) {
+    if (error instanceof Refusal) return { error: { key: error.key, args: error.args } } as Result & Partial<T>
     throw error
   }
 }
+/** ItemStatus(stored:), with the German forms an older store may still hold; an unreadable value counts as active, as Item.status does. */
+const STATUS: Record<string, string> = { draft: 'draft', entwurf: 'draft', active: 'active', aktiv: 'active', locked: 'locked', gesperrt: 'locked', archived: 'archived', archiviert: 'archived' }
+const statusOf = (raw: unknown) => STATUS[String(raw ?? '')] ?? 'active'
 /** ItemStatus.blocksStock, with the German forms an older store may still hold. */
 const BLOCKING: Record<string, string> = { locked: 'locked', gesperrt: 'locked', archived: 'archived', archiviert: 'archived' }
 
@@ -86,6 +92,7 @@ function datasets(): Dataset[] {
   return all.map((d) => ({
     id: d.id!, name: d.name!, mark: d.mark ?? '', store: d.store!, packs: d.packs ?? [], folder: !!d.folder,
     images: d.id === mainDataset.id ? 'Images' : `Images-${d.id}`,
+    attachments: d.id === mainDataset.id ? 'Attachments' : `Attachments-${d.id}`,
   }))
 }
 
@@ -210,7 +217,7 @@ export function items(id: string) {
           id: String(position),
           values,
           origin,
-          status: row.statusRaw ?? '',
+          status: statusOf(row.statusRaw),
           imagePath: file && fs.existsSync(file) ? file : undefined,
           stock: history.get(position) ?? [],
         }
@@ -273,6 +280,17 @@ export function setValue(datasetId: string, position: number, key: string, value
       db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(json, position)
       return
     }
+    if (key === 'statusRaw') {
+      const status = STATUS[String(value ?? '')]
+      if (!status) throw new Refusal('stash.error.statusUnknown', [String(value ?? '')])
+      // ItemStore.accepts: an item becomes active only with a name.
+      if (status === 'active') {
+        const row = db.prepare(`select ${itemColumn(db, 'name')} as name from ZITEM where ${where} = ?`).get(position) as { name: string } | undefined
+        if (!row) throw new Refusal('stash.error.positionGone', [String(position)])
+        if (!String(row.name ?? '').trim()) throw new Refusal('stash.item.nameRequired')
+      }
+      value = status
+    }
     const prop = PROPS.find((p) => p.key === key)
     if (!prop || key === 'position') throw new Error('not writable: ' + key)
     if (key === 'quantity') throw new Error('quantity goes through setQuantity')
@@ -297,22 +315,32 @@ function stocked(db: DatabaseSync, position: number): Stocked {
   return { where, quantity, quantityNow: row.quantity, unit: row.unit ?? '' }
 }
 
+/** The next primary key of an entity, the way Core Data counts: Z_PRIMARYKEY holds the entity number and the highest key given out. */
+function claimKey(db: DatabaseSync, entity: string) {
+  const key = db.prepare('select Z_ENT as ent, Z_MAX as max from Z_PRIMARYKEY where Z_NAME = ?').get(entity) as { ent: number; max: number } | undefined
+  if (!key) throw new Error(`no ${entity} entity in the store`)
+  db.prepare('update Z_PRIMARYKEY set Z_MAX = ? where Z_NAME = ?').run(key.max + 1, entity)
+  return { pk: key.max + 1, ent: key.ent }
+}
+
+/** Inserts one row with the bookkeeping columns Core Data keeps: Z_PK, Z_ENT and Z_OPT 1. */
+function insert(db: DatabaseSync, table: string, key: { pk: number; ent: number }, values: Record<string, string | number | Uint8Array | null>) {
+  const names = ['Z_PK', 'Z_ENT', 'Z_OPT', ...Object.keys(values)]
+  db.prepare(`insert into ${table} (${names.join(', ')}) values (${names.map(() => '?').join(', ')})`).run(key.pk, key.ent, 1, ...Object.values(values))
+}
+
 /** Moves an item to `target` and adds the StockEntry in the same transaction, the way StockEngine.apply does. */
 function apply(db: DatabaseSync, position: number, now: Stocked, target: number, entry: { who: string; text: string; reason: string; isUndo: boolean }) {
   const delta = target - now.quantityNow
   if (target < 0) throw new Refusal('stash.error.belowZero', [String(position), `${now.quantityNow} ${now.unit}`.trim()])
   db.prepare(`update ZITEM set ${now.quantity} = ?, Z_OPT = Z_OPT + 1 where ${now.where} = ?`).run(target, position)
   const columns = stockColumns(db)
-  const key = db.prepare("select Z_ENT as ent, Z_MAX as max from Z_PRIMARYKEY where Z_NAME = 'StockEntry'").get() as { ent: number; max: number } | undefined
-  if (!key) throw new Error('no StockEntry entity in the store')
+  const key = claimKey(db, 'StockEntry')
   const values: Record<string, string | number> = {
     pos: position, date: Date.now() / 1000 - coreDataEpoch, who: entry.who, text: entry.text, delta, after: target,
     reason: entry.reason, reverted: 0, isUndo: entry.isUndo ? 1 : 0,
   }
-  const names = ['Z_PK', 'Z_ENT', 'Z_OPT', ...Object.values(columns)]
-  const params = [key.max + 1, key.ent, 1, ...Object.keys(columns).map((k) => values[k])]
-  db.prepare(`insert into ZSTOCKENTRY (${names.join(', ')}) values (${names.map(() => '?').join(', ')})`).run(...params)
-  db.prepare("update Z_PRIMARYKEY set Z_MAX = ? where Z_NAME = 'StockEntry'").run(key.max + 1)
+  insert(db, 'ZSTOCKENTRY', key, Object.fromEntries(Object.entries(columns).map(([k, column]) => [column, values[k]])))
 }
 
 /** StockEngine.set: the target is a count, the default reason a correction. */
@@ -337,4 +365,303 @@ export function undoStock(datasetId: string, position: number, who: string, undo
     apply(db, position, now, now.quantityNow - last.delta, { who, text: last.text ? undoOf.replace('{1}', last.text) : undo, reason: 'correction', isUndo: true })
     db.prepare(`update ZSTOCKENTRY set ${columns.reverted} = 1, Z_OPT = Z_OPT + 1 where Z_PK = ?`).run(last.pk)
   }))
+}
+
+// Adding, deleting and restoring an item, the way ItemStore does it in the Swift app.
+
+type Preset = { group?: string; subgroup?: string; place?: string }
+type Cell = 'text' | 'int' | 'bool' | 'date' | 'optdate' | 'uuid'
+/** One property of a related model: the Swift name and originalName for the column, and the key of the aside row (DatasetFileEngine.tables). */
+type Piece = { key: string; names: string[]; cell: Cell; out: string; fallback?: string }
+/** A model that touches an item's position: its table in the aside JSON (DatasetTable), its entity, and the aside keys that hold a position (positionColumns). */
+type Related = { table: string; entity: string; pieces: Piece[]; positions: string[] }
+const RELATED: Related[] = [
+  { table: 'relations', entity: 'Relation', positions: ['pos_a', 'pos_b'], pieces: [
+    { key: 'positionA', names: ['positionA', 'posA'], cell: 'int', out: 'pos_a' }, { key: 'kindRaw', names: ['kindRaw', 'typRaw'], cell: 'text', out: 'kind' },
+    { key: 'positionB', names: ['positionB', 'posB'], cell: 'int', out: 'pos_b' }, { key: 'note', names: ['note', 'anmerkung'], cell: 'text', out: 'note' }] },
+  { table: 'stock', entity: 'StockEntry', positions: ['pos'], pieces: [
+    { key: 'itemPosition', names: ['itemPosition', 'itemPos'], cell: 'int', out: 'pos' }, { key: 'date', names: ['date'], cell: 'date', out: 'date' },
+    { key: 'who', names: ['who'], cell: 'text', out: 'who' }, { key: 'reasonRaw', names: ['reasonRaw'], cell: 'text', out: 'reason' },
+    { key: 'text', names: ['text'], cell: 'text', out: 'text' }, { key: 'delta', names: ['delta'], cell: 'int', out: 'delta' },
+    { key: 'after', names: ['after'], cell: 'int', out: 'after' }, { key: 'reverted', names: ['reverted'], cell: 'bool', out: 'reverted' },
+    { key: 'isUndo', names: ['isUndo'], cell: 'bool', out: 'undo' }] },
+  { table: 'attachments', entity: 'Attachment', positions: ['pos'], pieces: [
+    { key: 'itemPosition', names: ['itemPosition', 'itemPos'], cell: 'int', out: 'pos' }, { key: 'filename', names: ['filename'], cell: 'text', out: 'file' },
+    { key: 'title', names: ['title'], cell: 'text', out: 'title' }, { key: 'added', names: ['added'], cell: 'date', out: 'added' }] },
+  { table: 'parts', entity: 'BomLine', positions: ['parent', 'child'], pieces: [
+    { key: 'parentPosition', names: ['parentPosition', 'parentPos'], cell: 'int', out: 'parent' },
+    { key: 'childPosition', names: ['childPosition', 'childPos'], cell: 'int', out: 'child' }, { key: 'qty', names: ['qty'], cell: 'int', out: 'qty' }] },
+  { table: 'basket_lines', entity: 'BasketLine', positions: ['pos'], pieces: [
+    { key: 'basketUID', names: ['basketUID', 'korbUID'], cell: 'uuid', out: 'basket' }, { key: 'position', names: ['position', 'pos'], cell: 'int', out: 'pos' },
+    { key: 'qty', names: ['qty'], cell: 'int', out: 'qty' }] },
+  { table: 'project_lines', entity: 'ProjectLine', positions: ['pos'], pieces: [
+    { key: 'projectUID', names: ['projectUID'], cell: 'uuid', out: 'project' }, { key: 'position', names: ['position'], cell: 'int', out: 'pos' },
+    { key: 'qty', names: ['qty'], cell: 'int', out: 'qty' }, { key: 'assemblyPosition', names: ['assemblyPosition'], cell: 'int', out: 'assembly' },
+    { key: 'stateRaw', names: ['stateRaw'], cell: 'text', out: 'state', fallback: 'need' }, { key: 'consumedDate', names: ['consumedDate'], cell: 'optdate', out: 'consumed' }] },
+]
+/** DatasetRows: table name to rows of string maps. The one shape both apps write to aside/ and read back. */
+type Rows = Record<string, Record<string, string>[]>
+
+const tableOf = (entity: string) => 'Z' + entity.toUpperCase()
+const asideNames: Record<string, string> = { originJSON: '_origin', customRank: '_rank', sourceKey: '_source_key' }
+const asideKey = (prop: Prop) => asideNames[prop.key] ?? prop.column
+/** Item.reservedColumns, as the aside rows name them: what DatasetFileEngine.fill reads as a property; the rest of a row is the item's extra fields. */
+const reserved = new Set(PROPS.filter((p) => p.key !== 'extraFieldsJSON').map(asideKey))
+
+const whole = (text: string | undefined) => (/^[+-]?\d+$/.test((text ?? '').trim()) ? Number(text!.trim()) : undefined)
+/** NumberText.parse: a comma counts as the decimal point. */
+const decimal = (text: string | undefined) => {
+  const cleaned = (text ?? '').trim().replace(',', '.')
+  const value = cleaned === '' ? NaN : Number(cleaned)
+  return Number.isFinite(value) ? value : null
+}
+/** DatasetFileEngine.day: ISO 8601 with fractional seconds. */
+const day = (since2001: number) => new Date(Math.round((since2001 + coreDataEpoch) * 1000)).toISOString()
+const parseDay = (text: string | undefined) => {
+  const time = Date.parse(text ?? '')
+  return Number.isNaN(time) ? undefined : time / 1000 - coreDataEpoch
+}
+const uuidText = (bytes: Uint8Array | string | null) => {
+  if (typeof bytes === 'string') return bytes
+  if (!bytes || bytes.length !== 16) return ''
+  const hex = Buffer.from(bytes).toString('hex').toUpperCase()
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+/** DatasetFileEngine.stableUID: a UUID as it is, any other text a version 5 style UUID from its SHA-256, an empty text a new UUID. */
+const uuidBytes = (text: string | undefined) => {
+  const given = text ?? ''
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(given)) return Buffer.from(given.replaceAll('-', ''), 'hex')
+  if (!given) return Buffer.from(randomUUID().replaceAll('-', ''), 'hex')
+  const bytes = createHash('sha256').update(given, 'utf8').digest().subarray(0, 16)
+  bytes[6] = (bytes[6] & 0x0f) | 0x50
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  return Buffer.from(bytes)
+}
+
+type Resolved = { piece: Piece; column: string }
+function related(db: DatabaseSync, spec: Related): { table: string; found: Resolved[] } | undefined {
+  const table = tableOf(spec.entity)
+  const have = columns(db, table)
+  if (!have.size) return undefined
+  const found = spec.pieces.flatMap((piece) => {
+    const column = piece.names.map(upper).find((c) => have.has(c))
+    return column ? [{ piece, column }] : []
+  })
+  return { table, found }
+}
+const positionClause = (spec: Related, found: Resolved[]) => {
+  const held = spec.positions.map((out) => found.find((f) => f.piece.out === out)?.column)
+  if (held.some((c) => !c)) throw new Error(`no position column in ${spec.entity}`)
+  return held.map((c) => `${c} = ?`).join(' or ')
+}
+
+function rowOf(found: Resolved[], stored: Row): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const { piece, column } of found) {
+    const value = stored[column]
+    out[piece.out] = piece.cell === 'int' ? String(value ?? 0)
+      : piece.cell === 'bool' ? (value ? 'true' : 'false')
+      : piece.cell === 'date' ? day(Number(value ?? 0))
+      : piece.cell === 'optdate' ? (value === null || value === undefined ? '' : day(Number(value)))
+      : piece.cell === 'uuid' ? uuidText(value as Uint8Array | null)
+      : String(value ?? '')
+  }
+  return out
+}
+function cellOf(piece: Piece, row: Record<string, string>): string | number | Uint8Array | null {
+  const text = row[piece.out]
+  switch (piece.cell) {
+    case 'int': return whole(text) ?? 0
+    case 'bool': return text === 'true' ? 1 : 0
+    case 'date': return parseDay(text) ?? Date.now() / 1000 - coreDataEpoch
+    case 'optdate': return parseDay(text) ?? null
+    case 'uuid': return uuidBytes(text)
+    default: return text ?? piece.fallback ?? ''
+  }
+}
+
+/** DatasetFileEngine.row for one item: its extra fields, every column as text, then status, stock limits, further pictures, rank, source key and origin. */
+function itemRow(db: DatabaseSync, position: number): Record<string, string> | undefined {
+  const { mapped } = resolve(db, 'ZITEM')
+  const select = Object.entries(mapped).map(([key, column]) => `${column} as "${key}"`).join(', ')
+  const stored = db.prepare(`select ${select} from ZITEM where ${mapped.position} = ?`).get(position) as Row | undefined
+  if (!stored) return undefined
+  let extra: Record<string, string> = {}
+  try { extra = stored.extraFieldsJSON ? JSON.parse(stored.extraFieldsJSON as string) : {} } catch { /* unreadable extras stay out, as in Item.extraFields */ }
+  const row: Record<string, string> = { ...extra }
+  for (const prop of PROPS) {
+    if (prop.key === 'extraFieldsJSON') continue
+    const value = stored[prop.key]
+    row[asideKey(prop)] = prop.key === 'statusRaw' ? statusOf(value)
+      : prop.kind === 'text' ? String(value ?? '')
+      : value === null || value === undefined ? (prop.kind === 'int' ? '0' : '') : String(value)
+  }
+  return row
+}
+
+/** DatasetFileEngine.rows(touching:in:): the item and every row of the other tables that holds its position. */
+function touching(db: DatabaseSync, position: number): Rows {
+  const out: Rows = {}
+  const item = itemRow(db, position)
+  if (item) out.items = [item]
+  for (const spec of RELATED) {
+    const have = related(db, spec)
+    if (!have) continue
+    const select = have.found.map((f) => f.column).join(', ')
+    const stored = db.prepare(`select ${select} from ${have.table} where ${positionClause(spec, have.found)}`).all(...spec.positions.map(() => position)) as Row[]
+    if (stored.length) out[spec.table] = stored.map((r) => rowOf(have.found, r))
+  }
+  return out
+}
+
+const sortedJSON = (value: unknown): unknown =>
+  Array.isArray(value) ? value.map(sortedJSON)
+    : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => [k, sortedJSON(v)]))
+    : value
+
+/** AsideStore.folder: `aside` beside the attachments folder. */
+const asideFolder = (dataset: Dataset) => path.join(path.dirname(path.join(root, dataset.attachments)), 'aside')
+
+/** Inserts one item row with the Core Data bookkeeping; properties the store has no column for are left out. */
+function insertItem(db: DatabaseSync, values: Record<string, string | number | null>) {
+  const { mapped } = resolve(db, 'ZITEM')
+  const stored: Record<string, string | number | null> = {}
+  for (const [key, value] of Object.entries(values)) if (mapped[key]) stored[mapped[key]] = value
+  insert(db, 'ZITEM', claimKey(db, 'Item'), stored)
+}
+
+const highest = (db: DatabaseSync) =>
+  (db.prepare(`select max(${itemColumn(db, 'position')}) as max from ZITEM`).get() as { max: number | null }).max
+
+/** ItemStore.add: the next position after the highest, status draft, the name and what the current filter holds. Every other property gets Item.init's default. */
+export function addItem(datasetId: string, name: string, preset: Preset = {}): Result & { position?: number } {
+  return refused(() => transaction(find(datasetId), (db) => {
+    const position = (highest(db) ?? 0) + 1
+    const values: Record<string, string | number | null> = {}
+    for (const prop of PROPS) values[prop.key] = prop.kind === 'text' ? '' : prop.kind === 'int' ? 0 : null
+    Object.assign(values, {
+      position, name, statusRaw: 'draft',
+      mainCategory: preset.group ?? '', subcategory: preset.subgroup ?? '', container: preset.place ?? '',
+    })
+    insertItem(db, values)
+    return { position }
+  }))
+}
+
+/** AsideStore.move: files between the attachments folder and aside/; one that is not there is skipped, one that cannot move is reported. */
+function moveFiles(files: string[], from: string, to: string) {
+  const failed: string[] = []
+  for (const file of files) {
+    const source = path.join(from, path.basename(file))
+    if (!fs.existsSync(source)) continue
+    try {
+      fs.mkdirSync(to, { recursive: true })
+      const target = path.join(to, path.basename(file))
+      if (fs.existsSync(target)) throw new Error('exists')
+      fs.renameSync(source, target)
+    } catch { failed.push(file) }
+  }
+  return failed
+}
+
+/**
+ * ItemStore.delete: refuses unless the status allows it, keeps the rows that touch the position as aside/pos_<n>_<iso>.json,
+ * deletes the item with its relations, parts, basket lines, stock entries, project lines and attachments in one transaction,
+ * and moves the attachment files into aside/. The aside file is written before the commit, so a failed write rolls the delete back.
+ */
+export function deleteItem(datasetId: string, position: number): Result & { aside?: string } {
+  const dataset = find(datasetId)
+  const folder = asideFolder(dataset)
+  const attachments = path.join(root, dataset.attachments)
+  let unmoved = 0
+  const result = refused(() => {
+    let file = ''
+    let files: string[] = []
+    transaction(dataset, (db) => {
+      const kept = touching(db, position)
+      const item = kept.items?.[0]
+      if (!item) throw new Refusal('stash.error.positionGone', [String(position)])
+      const status = item.Status
+      if (status !== 'draft' && status !== 'archived') throw new Refusal('stash.error.deleteBlocked.' + status, [String(position)])
+      files = (kept.attachments ?? []).map((r) => r.file).filter(Boolean)
+      for (const spec of RELATED) {
+        const have = related(db, spec)
+        if (have) db.prepare(`delete from ${have.table} where ${positionClause(spec, have.found)}`).run(...spec.positions.map(() => position))
+      }
+      db.prepare(`delete from ZITEM where ${itemColumn(db, 'position')} = ?`).run(position)
+      const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z').replaceAll(':', '-')
+      file = path.join(folder, `pos_${position}_${stamp}.json`)
+      fs.mkdirSync(folder, { recursive: true })
+      fs.writeFileSync(file, JSON.stringify(sortedJSON(kept), null, 2))
+    })
+    unmoved = moveFiles(files, attachments, folder).length
+    return { aside: file }
+  })
+  return unmoved ? { ...result, error: { key: 'stash.media.attach.unremoved', args: [] } } : result
+}
+
+/** DatasetFileEngine.fill: an aside item row back to the item's properties. */
+function itemValues(row: Record<string, string>): Record<string, string | number | null> {
+  const values: Record<string, string | number | null> = {}
+  for (const prop of PROPS) {
+    if (prop.key === 'extraFieldsJSON') continue
+    const text = row[asideKey(prop)]
+    if (prop.key === 'statusRaw') values[prop.key] = text ?? 'active'
+    else if (prop.key === 'quantity') values[prop.key] = whole(text) ?? Math.max(0, Math.round(decimal(text) ?? 0))
+    else values[prop.key] = prop.kind === 'text' ? (text ?? '') : prop.kind === 'int' ? (whole(text) ?? 0) : decimal(text)
+  }
+  const extra = Object.fromEntries(Object.entries(row).filter(([key]) => !reserved.has(key)))
+  values.extraFieldsJSON = Object.keys(extra).length ? JSON.stringify(sortedJSON(extra)) : ''
+  return values
+}
+
+/** DatasetFileEngine.rows(_:moving:to:): every position column that holds the old position now holds the new one. */
+function moving(rows: Rows, from: number, to: number): Rows {
+  const out: Rows = { ...rows }
+  const held: Record<string, string[]> = { items: ['Pos'], ...Object.fromEntries(RELATED.map((r) => [r.table, r.positions])) }
+  for (const [table, names] of Object.entries(held)) {
+    out[table] = (rows[table] ?? []).map((row) => {
+      const copy = { ...row }
+      for (const name of names) if (copy[name] === String(from)) copy[name] = String(to)
+      return copy
+    })
+  }
+  return out
+}
+
+/**
+ * ItemStore.restore: takes an aside file back. The item keeps its position, or gets the highest plus one when that is taken by now.
+ * Rows come back with fresh keys, the attachment files move back and the aside file goes. Returns the position it has now and the one it had.
+ */
+export function restoreItem(datasetId: string, asideFile: string): Result & { position?: number; was?: number } {
+  const dataset = find(datasetId)
+  const folder = asideFolder(dataset)
+  const note = path.join(folder, path.basename(asideFile))
+  return refused(() => {
+    let rows: Rows
+    try { rows = JSON.parse(fs.readFileSync(note, 'utf8')) } catch { throw new Refusal('stash.item.unrestored') }
+    const was = whole(rows.items?.[0]?.Pos)
+    if (was === undefined) throw new Refusal('stash.item.unrestored')
+    const placed = transaction(dataset, (db) => {
+      const taken = db.prepare(`select count(*) as n from ZITEM where ${itemColumn(db, 'position')} = ?`).get(was) as { n: number }
+      const free = taken.n ? (highest(db) ?? was) + 1 : was
+      const out = free === was ? rows : moving(rows, was, free)
+      for (const row of out.items ?? []) {
+        const position = whole(row.Pos)
+        if (position !== undefined) insertItem(db, { ...itemValues(row), position })
+      }
+      for (const spec of RELATED) {
+        const have = related(db, spec)
+        for (const row of out[spec.table] ?? []) {
+          if (!have) throw new Error('no table for ' + spec.entity)
+          insert(db, have.table, claimKey(db, spec.entity), Object.fromEntries(have.found.map((f) => [f.column, cellOf(f.piece, row)])))
+        }
+      }
+      return { free, files: (out.attachments ?? []).map((r) => r.file).filter(Boolean) }
+    })
+    const failed = moveFiles(placed.files, folder, path.join(root, dataset.attachments))
+    fs.rmSync(note, { force: true })
+    if (failed.length) throw new Refusal('stash.item.unrestored')
+    return { position: placed.free, was }
+  })
 }

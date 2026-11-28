@@ -32,6 +32,9 @@ export function useItemImage(item: m.Item) {
   return stored ?? (item.imagePath ? fileURL(item.imagePath) : undefined);
 }
 
+/** ItemStatus.allCases. */
+const STATUSES = ["draft", "active", "locked", "archived"];
+
 export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }) {
   const image = useItemImage(item);
   const amount = m.byRole(dataset, "quantity");
@@ -83,6 +86,16 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           </FieldRow>
         );
       })}
+      {item.status && (
+        <FieldRow label={t("stash.item.status")}>
+          <Choice
+            label={t("stash.item.status")}
+            value={item.status}
+            options={STATUSES.map((status): [string, string] => [status, t("stash.status." + status)])}
+            onChange={(status) => m.setStatus(dataset.id, item.id, status)}
+          />
+        </FieldRow>
+      )}
       <FieldRow label={t("stash.fact.group.origin")}>
         <ValueText>{item.origin || t("stash.origin.unknown")}</ValueText>
       </FieldRow>

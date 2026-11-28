@@ -1,6 +1,6 @@
 import type { Piece } from "../../core/checkout";
 import { parseCsv, parseNumber, toCsv } from "../../core/csv";
-import { inApp, type StashDataset, type StashItem, type StashResult, stashDatasets, stashItems, stashPacks, stashSetQuantity, stashSetValue, stashUndoStock } from "../../core/bridge";
+import { inApp, type StashDataset, type StashItem, type StashResult, stashDatasets, stashItems, stashAddItem, stashDeleteItem, stashPacks, stashRestoreItem, stashSetQuantity, stashSetValue, stashUndoStock } from "../../core/bridge";
 import type { StoredFile } from "../../core/files";
 import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
@@ -28,6 +28,8 @@ export type Item = {
   image?: StoredFile;
   /** The photo's file in the Swift app's Images folder; only the app has it. */
   imagePath?: string;
+  /** draft, active, locked or archived; only the Swift app's Stash has it. */
+  status?: string;
   history: Change[];
 };
 export type Dataset = { id: string; name: string; pack: string; fields: Field[]; items: Item[]; bin: Item[] };
@@ -171,7 +173,7 @@ export type StashState = ReturnType<typeof stash.get>;
 export const dataset = (state: StashState = stash.get()) =>
   state.datasets.find((d) => d.id === state.current) ?? state.datasets[0] ?? none;
 
-/** The app edits stock and field values only; creating, deleting, importing and reshaping stay with the Swift app for now. */
+/** The app edits items (stock, values, status, adding, deleting); areas, import, photos and columns stay with the Swift app for now. */
 const blocked = () => inApp() && (notify(t("stash.app.notYet")), true);
 
 export const changeDataset = (id: string, next: Partial<Dataset>) => {
@@ -183,6 +185,7 @@ const toItem = (item: StashItem): Item => ({
   values: item.values,
   origin: item.origin,
   imagePath: item.imagePath,
+  status: item.status,
   history: item.stock.map((e) => ({
     at: e.at,
     text: [t("stash.app.stockChange", e.delta > 0 ? `+${e.delta}` : e.delta, e.after), e.who, e.text].filter(Boolean).join(" · "),
@@ -268,8 +271,9 @@ export function setImage(datasetId: string, itemId: string, image: StoredFile | 
 }
 
 export function addItem(title = "") {
-  if (blocked()) return;
   const d = dataset();
+  if (inApp()) return void addInApp(d, title);
+  if (blocked()) return;
   const field = byRole(d, "title");
   const item: Item = {
     id: newId(),
@@ -281,10 +285,52 @@ export function addItem(title = "") {
   openItem(item.id);
 }
 
+/** ItemStore.add: a draft at the next position, with the group of the filter that is open. The new entry opens as a card. */
+async function addInApp(d: Dataset, title: string) {
+  const group = stash.get().group;
+  const result = await stashAddItem(d.id, title, group.startsWith("g:") ? { group: group.slice(2) } : {});
+  await written(d.id, [Promise.resolve(result)]);
+  if (result.position !== undefined) openItem(String(result.position));
+}
+
+/** ItemStore.delete for each entry: the Swift app's aside folder is the bin. One notice undoes them all with ItemStore.restore. */
+async function removeInApp(d: Dataset, ids: string[]) {
+  const gone = d.items.filter((i) => ids.includes(i.id));
+  const results = await Promise.all(gone.map((i) => stashDeleteItem(d.id, Number(i.id))));
+  const kept = gone.flatMap((item, at) => (results[at].aside ? [{ item, aside: results[at].aside! }] : []));
+  for (const result of results) if (result.error) notify(t(result.error.key, ...result.error.args));
+  const removed = kept.map((k) => k.item.id);
+  stash.set((s) => ({ cards: s.cards.filter((c) => !removed.includes(c)), marked: s.marked.filter((c) => !removed.includes(c)) }));
+  await written(d.id, []);
+  if (!kept.length) return;
+  const first = kept[0].item;
+  notify(
+    kept.length === 1 ? t("stash.item.deleted", text(d, first, "title") || first.id) : tn("stash.deleted", kept.length),
+    () => void restoreInApp(d.id, kept.map((k) => k.aside)),
+  );
+}
+
+/** ItemStore.restore for aside files; an entry whose position was taken meanwhile comes back at a new one. */
+async function restoreInApp(datasetId: string, files: string[]) {
+  const results = await Promise.all(files.map((file) => stashRestoreItem(datasetId, file)));
+  for (const result of results) {
+    if (result.error) notify(t(result.error.key, ...result.error.args));
+    else if (result.position !== result.was) notify(t("stash.item.restoredElsewhere", String(result.position), String(result.was)));
+  }
+  await written(datasetId, []);
+}
+
+/** ItemStore.setStatus: draft, active, locked or archived; active needs a name. Only draft and archived entries can be deleted. */
+export function setStatus(datasetId: string, itemId: string, status: string) {
+  changeItem(datasetId, itemId, (item) => ({ ...item, status }));
+  void written(datasetId, [stashSetValue(datasetId, Number(itemId), "statusRaw", status)]);
+}
+
 /** Deleted entries go aside and keep their history. */
 export function removeItems(ids: string[]) {
-  if (blocked()) return;
   const d = dataset();
+  if (inApp()) return void removeInApp(d, ids);
+  if (blocked()) return;
   const gone = d.items.filter((i) => ids.includes(i.id));
   if (!gone.length) return;
   const order = d.items.map((i) => i.id);
