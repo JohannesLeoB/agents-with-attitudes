@@ -1,25 +1,26 @@
-import { jsPDF } from "jspdf";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { cx, Mark, SymbolButton, TextButton } from "../../junior";
-import { BlockHead, BlockNote, Buttons, FieldRow, Segmented } from "../../junior";
-import { RichRow } from "../../junior";
-import { exportFile, fileBlob, keepFile, pickFiles } from "../../core/files";
+import { cx, Mark, SymbolButton, TextButton } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, Segmented } from "../../chrome";
+import { RichRow } from "../../chrome";
+import { fileBlob, keepFile, pickFiles } from "../../core/files";
 import { initials } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
 import setup from "@resources/draws_setup.json";
 import { useFileUrl } from "../stash/cards";
-import { type BoardItem, type BoardPage, dataOf, draws, edit, type Moodboard, type Work } from "./model";
+import { pdf } from "../../core/print";
+import { t } from "../../core/texts";
+import { type BoardItem, type BoardPage, boardOf, drafts, editBoard, useBoard } from "./drafts";
 
 const PAGE = { w: setup.board.width, h: setup.board.height };
 
 const onPage = (change: (page: BoardPage) => BoardPage, tag?: string) =>
-  edit<Moodboard>((d) => ({ ...d, pages: d.pages.map((p, i) => (i === d.page ? change(p) : p)) }), tag);
+  editBoard((d) => ({ ...d, pages: d.pages.map((p, i) => (i === d.page ? change(p) : p)) }), tag);
 
 const addItem = (item: Omit<BoardItem, "id">) => {
   const id = newId();
   onPage((page) => ({ ...page, items: [...page.items, { id, ...item }] }));
-  draws.set({ selected: id });
+  drafts.set({ selected: id });
 };
 
 async function imageSize(blob: Blob) {
@@ -43,7 +44,7 @@ export async function addImages(files?: File[], at?: { x: number; y: number }) {
 
 async function addFromTray(index: number, at?: { x: number; y: number }) {
   const w = PAGE.w * setup.board.pieceWidth;
-  const d = dataOf<Moodboard>(draws.get().works.find((x) => x.id === draws.get().current)!);
+  const d = boardOf();
   const piece = d.tray[index];
   if (!piece) return;
   const x = at?.x ?? 40;
@@ -71,7 +72,7 @@ function Item({ item, scale, selected }: { item: BoardItem; scale: number; selec
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { x: event.clientX, y: event.clientY, item, resize };
-    draws.set({ selected: item.id });
+    drafts.set({ selected: item.id });
   };
   const move = (event: PointerEvent) => {
     const start = drag.current;
@@ -127,9 +128,9 @@ function Item({ item, scale, selected }: { item: BoardItem; scale: number; selec
   );
 }
 
-export function BoardCanvas({ work }: { work: Work }) {
-  const board = dataOf<Moodboard>(work);
-  const { selected } = draws.use();
+export function BoardCanvas() {
+  const board = useBoard();
+  const { selected } = drafts.use();
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   useEffect(() => {
@@ -141,7 +142,7 @@ export function BoardCanvas({ work }: { work: Work }) {
   }, []);
   const page = board.pages[board.page] ?? board.pages[0];
   return (
-    <div ref={box} className="board-canvas" onPointerDown={() => draws.set({ selected: null })}>
+    <div ref={box} className="board-canvas" onPointerDown={() => drafts.set({ selected: null })}>
       <div
         className="board-page"
         style={{ width: PAGE.w * scale, height: PAGE.h * scale }}
@@ -170,12 +171,12 @@ export function BoardCanvas({ work }: { work: Work }) {
 
 export function removeBoardItem(id: string) {
   onPage((page) => ({ ...page, items: page.items.filter((i) => i.id !== id) }));
-  draws.set({ selected: null });
+  drafts.set({ selected: null });
 }
 
-export function BoardLibrary({ work }: { work: Work }) {
-  const board = dataOf<Moodboard>(work);
-  const go = (page: number) => edit<Moodboard>((d) => ({ ...d, page }), "page");
+export function BoardLibrary() {
+  const board = useBoard();
+  const go = (page: number) => editBoard((d) => ({ ...d, page }), "page");
   return (
     <>
       <BlockHead>Seiten</BlockHead>
@@ -194,7 +195,7 @@ export function BoardLibrary({ work }: { work: Work }) {
           icon="plus"
           help="Neue Seite"
           onClick={() =>
-            edit<Moodboard>((d) => ({ ...d, pages: [...d.pages, { id: newId(), items: [] }], page: d.pages.length }))
+            editBoard((d) => ({ ...d, pages: [...d.pages, { id: newId(), items: [] }], page: d.pages.length }))
           }
         />
         {board.pages.length > 1 && (
@@ -202,7 +203,7 @@ export function BoardLibrary({ work }: { work: Work }) {
             icon="trash"
             help="Seite entfernen"
             onClick={() =>
-              edit<Moodboard>((d) => ({
+              editBoard((d) => ({
                 ...d,
                 pages: d.pages.filter((_, i) => i !== d.page),
                 page: Math.max(0, d.page - 1),
@@ -237,7 +238,7 @@ export function BoardLibrary({ work }: { work: Work }) {
             <SymbolButton
               icon="close"
               help="Aus der Mappe"
-              onClick={() => edit<Moodboard>((d) => ({ ...d, tray: d.tray.filter((_, at) => at !== i) }))}
+              onClick={() => editBoard((d) => ({ ...d, tray: d.tray.filter((_, at) => at !== i) }))}
             />
           }
           onClick={() => void addFromTray(i)}
@@ -247,9 +248,9 @@ export function BoardLibrary({ work }: { work: Work }) {
   );
 }
 
-export function BoardInspector({ work }: { work: Work }) {
-  const board = dataOf<Moodboard>(work);
-  const { selected } = draws.use();
+export function BoardInspector() {
+  const board = useBoard();
+  const { selected } = drafts.use();
   const item = board.pages[board.page]?.items.find((i) => i.id === selected);
   const order = (front: boolean) =>
     onPage((page) => {
@@ -296,49 +297,48 @@ export function BoardInspector({ work }: { work: Work }) {
   );
 }
 
-/** Pictures are scaled down to what print needs before they go into the file. */
-async function jpeg(id: string, width: number) {
-  const blob = await fileBlob(id);
-  if (!blob) return;
-  const bitmap = await createImageBitmap(blob);
-  const w = Math.min(bitmap.width, Math.round((width / 72) * 200));
-  const canvas = Object.assign(document.createElement("canvas"), {
-    width: w,
-    height: Math.round((w * bitmap.height) / bitmap.width),
-  });
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas.toDataURL("image/jpeg", 0.85);
+/** Every page of the moodboard on its own sheet, items where they sit; pictures come from the app's file store. */
+function BoardPaper({ pages, urls }: { pages: BoardPage[]; urls: Map<string, string> }) {
+  return (
+    <>
+      {pages.map((page) => (
+        <section key={page.id} className="board-paper" style={{ width: `${PAGE.w}pt`, height: `${PAGE.h}pt` }}>
+          {page.items.map((item) => {
+            const at = { left: `${item.x}pt`, top: `${item.y}pt`, width: `${item.w}pt`, height: `${item.h}pt` };
+            if (item.file) return urls.has(item.file) ? <img key={item.id} src={urls.get(item.file)} alt="" style={at} /> : null;
+            return (
+              <p key={item.id} style={{ ...at, fontSize: `${item.size ?? 12}pt` }}>
+                {item.text}
+              </p>
+            );
+          })}
+        </section>
+      ))}
+    </>
+  );
 }
 
-async function exportBoard(work: Work) {
-  const board = dataOf<Moodboard>(work);
-  const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: [PAGE.w, PAGE.h] });
+async function exportBoard() {
+  const board = boardOf();
+  const title = drafts.get().title;
+  const urls = new Map<string, string>();
   let missing = 0;
-  for (const [i, page] of board.pages.entries()) {
-    if (i) pdf.addPage([PAGE.w, PAGE.h], "landscape");
-    for (const item of page.items) {
-      if (item.file) {
-        const data = await jpeg(item.file, item.w);
-        if (data) pdf.addImage(data, "JPEG", item.x, item.y, item.w, item.h);
-        else missing++;
-      } else if (item.text) {
-        pdf.setFontSize(item.size ?? 12);
-        pdf.text(pdf.splitTextToSize(item.text, item.w) as string[], item.x, item.y, { baseline: "top" });
-      }
+  for (const item of board.pages.flatMap((page) => page.items))
+    if (item.file && !urls.has(item.file)) {
+      const blob = await fileBlob(item.file);
+      if (blob) urls.set(item.file, URL.createObjectURL(blob));
+      else missing++;
     }
-  }
-  if (missing) notify(`${missing} Bilder fehlen in der Ausgabe`);
-  await exportFile(`${work.title}.pdf`, pdf.output("blob"));
+  if (missing) notify(t("draws.board.missingCount", missing));
+  const saved = await pdf(title, <BoardPaper pages={board.pages} urls={urls} />, `${PAGE.w}pt ${PAGE.h}pt`);
+  urls.forEach((url) => URL.revokeObjectURL(url));
+  if (saved) notify(t("draws.saved", saved.split("/").pop() ?? saved));
 }
 
-export const BoardFoot = ({ work }: { work: Work }) => (
+export const BoardFoot = () => (
   <>
     <span className="spacer" />
-    <TextButton accent icon="export" onClick={() => void exportBoard(work)}>
+    <TextButton accent icon="export" onClick={() => void exportBoard()}>
       PDF
     </TextButton>
   </>

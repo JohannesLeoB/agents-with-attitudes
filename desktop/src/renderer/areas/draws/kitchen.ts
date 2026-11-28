@@ -1,293 +1,340 @@
-import type { Piece } from "../../core/checkout";
-import { type Cabinet, type Kitchen, MATERIALS, type Origin, PACK, typeOf, WIDTHS } from "./model";
-import type { Shape } from "./shapes";
+// Port of Logic/Kitchen.swift (parts only; door and drawer motion units are left out of the prototype).
+import {
+  DrawsError, resolve, standardStart, type Cabinet, type CabinetMount, type Front, type HingeSide, type KindSetup,
+  type KitchenRun, type KitchenSetup, type KitchenSpec, type Part, type Resolved,
+} from './model'
 
-export type Placed = Cabinet & { x: number; z: number; height: number; depth: number };
+export interface Kitchen { parts: Part[]; materials: string[] }
 
-const heightOf = (c: Cabinet) => {
-  const mount = typeOf(c.type).mount;
-  return mount === "tall" ? PACK.tall - PACK.plinth : PACK.carcass;
-};
+interface Frame { ox: number; oy: number; turn: number }
+const cosOf = (f: Frame) => [1, 0, -1, 0][f.turn / 90]
+const sinOf = (f: Frame) => [0, 1, 0, -1][f.turn / 90]
+const point = (f: Frame, u: number, v: number) => ({ x: f.ox + u * cosOf(f) - v * sinOf(f), y: f.oy + u * sinOf(f) + v * cosOf(f) })
 
-export function place(kitchen: Kitchen): { floor: Placed[]; wall: Placed[] } {
-  const row = (cabinets: Cabinet[], start: number) => {
-    let x = start;
-    return cabinets.map((c) => {
-      const type = typeOf(c.type);
-      const placed = {
-        ...c,
-        x,
-        z: type.mount === "wall" ? PACK.wallBottom : PACK.plinth,
-        height: heightOf(c),
-        depth: type.depth,
-      };
-      x += c.width;
-      return placed;
-    });
-  };
-  return { floor: row(kitchen.floor, 0), wall: row(kitchen.wall, kitchen.wallStart) };
+interface Slot { index: number; cab: Cabinet; kind: KindSetup; u0: number; u1: number; h: number; d: number; z0: number }
+const slotWidth = (s: Slot) => s.u1 - s.u0
+const isCorner = (s: Slot) => s.kind.cornerDepths !== undefined
+
+interface Leaf { front: Front; side: HingeSide; height: number; top: number; index: number }
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+export function make(f: string): Front | undefined {
+  if (['door', 'drawers', 'appliance', 'open', 'glass'].includes(f)) return { type: f as Front['type'] }
+  if (['oven', 'dishwasher', 'fridge', 'hob', 'sink'].includes(f)) return { type: 'appliance', appliance: f as Front['appliance'] }
+  return undefined
 }
 
-export const length = (placed: Placed[]) => (placed.length ? Math.max(...placed.map((p) => p.x + p.width)) : 0);
-
-const material = (id: string) => MATERIALS.find((m) => m.id === id)?.name ?? id;
-const tint = (id: string) => (PACK.tints as Record<string, string>)[id];
-
-/** Consecutive floor cabinets carry one worktop; tall ones interrupt it. */
-function worktops(floor: Placed[]) {
-  const runs: { x: number; w: number }[] = [];
-  for (const c of floor) {
-    if (typeOf(c.type).mount !== "floor") continue;
-    const last = runs[runs.length - 1];
-    if (last && Math.abs(last.x + last.w - c.x) < 1) last.w += c.width;
-    else runs.push({ x: c.x, w: c.width });
-  }
-  return runs;
+function size(value: number | undefined, fallback: number, id: string, field: string): number {
+  const v = value ?? fallback
+  if (!Number.isFinite(v) || v <= 0) throw new DrawsError(`${id}: ${field}`)
+  return v
 }
 
-function fronts(c: Placed, fill: string | undefined): Shape[] {
-  const type = typeOf(c.type);
-  const g = PACK.gap;
-  const { x, z, width: w, height: h } = c;
-  const panel = (px: number, py: number, pw: number, ph: number): Shape => ({
-    kind: "rect",
-    x: px + g / 2,
-    y: py + g / 2,
-    w: pw - g,
-    h: ph - g,
-    fill,
-  });
-  const handle = (px: number, py: number): Shape => ({
-    kind: "line",
-    x1: px - 60,
-    y1: py,
-    x2: px + 60,
-    y2: py,
-    thick: true,
-  });
-  const swing = (px: number, pw: number, hingeLeft: boolean, py = z, ph = h): Shape[] => {
-    const near = hingeLeft ? px + pw : px;
-    const far = hingeLeft ? px : px + pw;
-    return [
-      { kind: "line", x1: near, y1: py + ph, x2: far, y2: py + ph / 2, dash: true },
-      { kind: "line", x1: far, y1: py + ph / 2, x2: near, y2: py, dash: true },
-    ];
-  };
-  const door = (py: number, ph: number): Shape[] =>
-    w >= PACK.pairFrom
-      ? [
-          panel(x, py, w / 2, ph),
-          panel(x + w / 2, py, w / 2, ph),
-          ...swing(x, w / 2, true, py, ph),
-          ...swing(x + w / 2, w / 2, false, py, ph),
-        ]
-      : [panel(x, py, w, ph), ...swing(x, w, true, py, ph)];
-  switch (type.fronts) {
-    case "drawers": {
-      const count = Math.max(1, c.count ?? type.count ?? 3);
-      const each = h / count;
-      return Array.from({ length: count }, (_, i) => [
-        panel(x, z + i * each, w, each),
-        handle(x + w / 2, z + (i + 1) * each - 40),
-      ]).flat();
+// Swift's String(format: "%g") for the corner depth table key.
+const g = (w: number) => String(Number(w.toPrecision(6)))
+
+function layout(run: KitchenRun, index: number, pack: KitchenSetup): Slot[] {
+  const slots: Slot[] = []
+  let floor = 0, wall = 0
+  const hang = pack.heights.plinth + pack.heights.cabinet + pack.heights.worktop + pack.wallGap
+  run.items.forEach((cab, n) => {
+    const id = `r${index}c${n}`
+    const kind = pack.kinds[cab.kind]
+    if (!kind) throw new DrawsError(`${id}: unknown ${cab.kind}`)
+    let host: Slot | undefined
+    if (kind.mount === 'stack') {
+      const previous = slots[slots.length - 1]
+      if (!previous || previous.kind.carries !== true) throw new DrawsError(`${id}: host`)
+      host = previous
     }
-    case "door":
-      return door(z, h);
-    case "split":
-      return [...door(z, h * 0.38), ...door(z + h * 0.38, h * 0.62)];
-    case "tower":
-      return [
-        panel(x, z, w, 700),
-        { kind: "rect", x: x + 20, y: z + 720, w: w - 40, h: 590 },
-        ...door(z + 1330, h - 1330),
-      ];
-    case "appliance":
-      return [
-        { kind: "rect", x: x + 20, y: z + 100, w: w - 40, h: h - 140 },
-        handle(x + w / 2, z + h - 80),
-        panel(x, z, w, 100),
-      ];
-    case "front":
-      return [panel(x, z, w, h), handle(x + w / 2, z + h - 40)];
-    default:
-      return [
-        { kind: "line", x1: x + PACK.panel, y1: z + h / 3, x2: x + w - PACK.panel, y2: z + h / 3 },
-        { kind: "line", x1: x + PACK.panel, y1: z + (2 * h) / 3, x2: x + w - PACK.panel, y2: z + (2 * h) / 3 },
-      ];
-  }
+    const w = size(cab.width, host ? slotWidth(host) : kind.width, id, 'width')
+    const h = size(cab.height, kind.height, id, 'height')
+    const table = kind.cornerDepths?.[g(w)]
+    const d = size(cab.depth, table ?? kind.depth, id, 'depth')
+    const z0 = kind.mount === 'wall' ? hang : kind.mount === 'stack' ? (host?.z0 ?? 0) + (host?.h ?? 0) : pack.heights.plinth
+    let u0: number
+    if (host) {
+      u0 = host.u0
+    } else if (kind.mount === 'wall') {
+      let start = wall
+      for (;;) {
+        const block = slots.find((s) => s.kind.mount !== 'wall' && s.z0 + s.h > z0 && s.u0 < start + w && s.u1 > start)
+        if (!block) break
+        start = block.u1
+      }
+      u0 = start
+      wall = start + w
+    } else {
+      u0 = floor
+      floor += w
+    }
+    slots.push({ index: n, cab, kind, u0, u1: u0 + w, h, d, z0 })
+  })
+  return slots
 }
 
-const weakest = (origins: Origin[]): Origin =>
-  origins.includes("estimated") ? "estimated" : origins.includes("adopted") ? "adopted" : "measured";
-
-function chain(placed: Placed[], at: number): Shape[] {
-  if (!placed.length) return [];
-  const pieces: Shape[] = placed.map((c) => ({
-    kind: "dimension",
-    from: c.x,
-    to: c.x + c.width,
-    at,
-    value: c.width,
-    origin: c.origin,
-  }));
-  return pieces;
+export function generate(spec: KitchenSpec, pack: KitchenSetup): Kitchen {
+  const runs = spec.runs
+  if (!runs.length || runs.some((r) => !r.items.length)) throw new DrawsError('empty')
+  const prefix = spec.prefix ?? ''
+  const ft = pack.front.thickness
+  const base = pack.kinds['base']
+  if (!base) throw new DrawsError('pack: base')
+  const wallLine = ft + base.depth
+  const out: Kitchen = { parts: [], materials: [] }
+  const frames: Frame[] = [], layouts: Slot[][] = []
+  runs.forEach((run, i) => {
+    let turn = run.turn ?? 0
+    let origin = run.origin
+    if (!origin) {
+      const last = layouts[i - 1]?.[layouts[i - 1].length - 1]
+      if (!(i > 0 && last && isCorner(last))) throw new DrawsError(`join ${i}`)
+      origin = point(frames[i - 1], last.u1 - wallLine, wallLine - last.d - ft)
+      turn = (frames[i - 1].turn + 270) % 360
+    }
+    if (![0, 90, 180, 270].includes(turn)) throw new DrawsError(`turn ${turn}`)
+    frames.push({ ox: origin.x, oy: origin.y, turn })
+    layouts.push(layout(run, i, pack))
+  })
+  const used = new Set<string>()
+  layouts.forEach((slots, i) => emit(slots, i, runs[i].origin === undefined, frames[i], spec, pack, prefix, wallLine, out, used))
+  out.materials = [...used].sort()
+  return out
 }
 
-export function elevation(kitchen: Kitchen): Shape[] {
-  const { floor, wall } = place(kitchen);
-  const all = [...floor, ...wall];
-  const out: Shape[] = [];
-  const end = Math.max(length(floor), length(wall), kitchen.wallLength?.value ?? 0);
-  out.push({ kind: "line", x1: -100, y1: 0, x2: end + 100, y2: 0, thick: true });
-  const front = tint(kitchen.materials.front);
-  for (const c of all) {
-    out.push({ kind: "rect", x: c.x, y: c.z, w: c.width, h: c.height, id: c.id, thick: true });
-    out.push(...fronts(c, front));
-    if (typeOf(c.type).appliance === "sink")
-      out.push({
-        kind: "line",
-        x1: c.x + c.width / 2,
-        y1: PACK.plinth + PACK.carcass + PACK.worktop,
-        x2: c.x + c.width / 2,
-        y2: 1180,
-        thick: true,
-      });
-    if (typeOf(c.type).mount !== "wall") out.push({ kind: "rect", x: c.x, y: 0, w: c.width, h: PACK.plinth });
+function leaves(slot: Slot, id: string, stack: Front[], pack: KitchenSetup): Leaf[] {
+  const { edge, gap } = pack.front
+  const blocks = stack.map((f) => {
+    let weights = [1]
+    if (f.type === 'drawers') {
+      const names = f.drawers ?? pack.drawer.counts[String(f.count ?? 1)] ?? []
+      if (!names.length) throw new DrawsError(`${id}: no drawers`)
+      weights = names.map((name) => {
+        const share = pack.drawer.split[name]
+        if (!(share > 0)) throw new DrawsError(`${id}: unknown ${name}`)
+        return share
+      })
+    }
+    let span = f.height
+    if (span === undefined && f.type === 'appliance' && f.appliance) {
+      const own = pack.appliance[f.appliance]
+      if (own && own.height > 0) span = own.height
+    }
+    if (span !== undefined && !(Number.isFinite(span) && span > 0)) throw new DrawsError(`${id}: front size`)
+    return { front: f, weights, span }
+  })
+  const fixed = blocks.reduce((sum, b) => sum + (b.span ?? 0), 0)
+  const flex = blocks.filter((b) => b.span === undefined).length
+  if (fixed > slot.h + 0.5) throw new DrawsError(`${id}: fronts too tall`)
+  const share = flex === 0 ? 0 : (slot.h - fixed) / flex
+  if (flex !== 0 && !(share > 0)) throw new DrawsError(`${id}: no height left`)
+  const count = blocks.reduce((sum, b) => sum + b.weights.length, 0)
+  let cursor = slot.z0 + slot.h
+  let index = 0
+  const out: Leaf[] = []
+  for (const block of blocks) {
+    const span = block.span ?? share
+    const total = block.weights.reduce((a, b) => a + b, 0)
+    for (const weight of block.weights) {
+      const nominal = (span * weight) / total
+      const top = cursor - (index === 0 ? edge : gap / 2)
+      const bottom = cursor - nominal + (index === count - 1 ? edge : gap / 2)
+      const height = top - bottom
+      const least = block.front.type === 'drawers' ? pack.drawer.min : 0
+      if (!(height > least)) throw new DrawsError(`${id}: front ${index} too low`)
+      const side = block.front.side ?? (slotWidth(slot) >= pack.door.pairFrom ? 'pair' : pack.door.side)
+      out.push({ front: block.front, side, height, top, index })
+      cursor -= nominal
+      index++
+    }
   }
-  for (const run of worktops(floor))
-    out.push({
-      kind: "rect",
-      x: run.x,
-      y: PACK.plinth + PACK.carcass,
-      w: run.w,
-      h: PACK.worktop,
-      fill: tint(kitchen.materials.worktop),
-      thick: true,
-    });
-  out.push(...chain(floor, -180));
-  if (floor.length)
-    out.push({
-      kind: "dimension",
-      from: 0,
-      to: length(floor),
-      at: -380,
-      value: length(floor),
-      origin: weakest(floor.map((c) => c.origin)),
-    });
-  if (kitchen.wallLength)
-    out.push({
-      kind: "dimension",
-      from: 0,
-      to: kitchen.wallLength.value,
-      at: -580,
-      value: kitchen.wallLength.value,
-      origin: kitchen.wallLength.origin,
-    });
-  out.push(...chain(wall, Math.max(...wall.map((c) => c.z + c.height), 0) + 180));
-  const heights: [number, number][] = [
-    [0, PACK.plinth],
-    [PACK.plinth, PACK.plinth + PACK.carcass],
-    [PACK.plinth + PACK.carcass, PACK.plinth + PACK.carcass + PACK.worktop],
-  ];
-  if (wall.length)
-    heights.push(
-      [PACK.plinth + PACK.carcass + PACK.worktop, PACK.wallBottom],
-      [PACK.wallBottom, PACK.wallBottom + PACK.carcass],
-    );
-  for (const [from, to] of floor.length ? heights : [])
-    out.push({ kind: "dimension", vertical: true, from, to, at: -180, value: to - from, origin: "estimated" });
-  return out;
+  return out
 }
 
-export function topView(kitchen: Kitchen): Shape[] {
-  const { floor, wall } = place(kitchen);
-  const end = Math.max(length(floor), length(wall), kitchen.wallLength?.value ?? 0);
-  const out: Shape[] = [{ kind: "line", x1: -100, y1: 0, x2: end + 100, y2: 0, thick: true }];
-  for (const c of floor) {
-    out.push({ kind: "rect", x: c.x, y: -c.depth, w: c.width, h: c.depth, id: c.id });
-    out.push({ kind: "text", x: c.x + c.width / 2, y: -c.depth / 2, text: typeOf(c.type).code.toUpperCase() });
-    const appliance = typeOf(c.type).appliance;
-    if (appliance === "sink")
-      out.push({ kind: "rect", x: c.x + c.width * 0.15, y: -c.depth + 100, w: c.width * 0.7, h: c.depth - 220 });
-    if (appliance === "hob")
-      out.push({
-        kind: "rect",
-        x: c.x + c.width * 0.2,
-        y: -c.depth + 80,
-        w: c.width * 0.6,
-        h: c.depth - 160,
-        dash: true,
-      });
+type BoxFn = (id: string, name: string, material: string, role: string, group: string,
+  u0: number, u1: number, v0: number, v1: number, z0: number, z1: number) => Part
+
+function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: KitchenSpec, pack: KitchenSetup, prefix: string,
+  V: number, out: Kitchen, used: Set<string>) {
+  const ft = pack.front.thickness
+  const h = pack.heights
+  const tag = (mount: CabinetMount) => (pack.groups[mount] ?? mount) + (run === 0 ? '' : `_${run}`)
+  const box: BoxFn = (id, name, material, role, group, u0, u1, v0, v1, z0, z1) => {
+    used.add(material)
+    const a = point(f, u0, v0), b = point(f, u1, v1)
+    return { id: prefix + id, name, material, x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), z: z0,
+      w: Math.abs(a.x - b.x), d: Math.abs(a.y - b.y), h: z1 - z0, role, group }
   }
-  for (const c of wall) out.push({ kind: "rect", x: c.x, y: -c.depth, w: c.width, h: c.depth, dash: true, id: c.id });
-  for (const run of worktops(floor)) out.push({ kind: "rect", x: run.x, y: -620, w: run.w, h: 620, thick: true });
-  out.push(...chain(floor, -820));
-  return out;
+  const cm = (w: number) => String(Math.round(w / 10))
+  const live = slots.filter((s) => spec.wall || s.kind.mount === 'floor')
+  for (const slot of live) {
+    const id = `r${run}c${slot.index}`
+    const cab = slot.cab
+    const group = tag(slot.kind.mount)
+    const vb = V - slot.d, vf = vb - ft
+    const z1 = slot.z0 + slot.h
+    const res = resolve(spec, cab, pack)
+    const fallback = make(slot.kind.front)
+    let stack = cab.fronts ?? (fallback ? [fallback] : [])
+    const inlays = stack.filter((fr) => fr.type === 'appliance' && fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined)
+    stack = stack.filter((fr) => !inlays.some((i) => same(i, fr)))
+    const hollow = (slot.kind.front === 'none' && cab.fronts === undefined) || (stack.length > 0 && stack.every((fr) => fr.type === 'open'))
+    const title = slot.kind.name + ' ' + cm(slotWidth(slot))
+    if (hollow) {
+      const p = pack.panel
+      const role = pack.roles['carcass'] ?? ''
+      const w = (k: string) => pack.words[k] ?? ''
+      out.parts.push(
+        box(id + 'p0', w('side'), res.cabinet, role, group, slot.u0, slot.u0 + p, vb, V, slot.z0, z1),
+        box(id + 'p1', w('side'), res.cabinet, role, group, slot.u1 - p, slot.u1, vb, V, slot.z0, z1),
+        box(id + 'p2', w('bottom'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, slot.z0, slot.z0 + p),
+        box(id + 'p3', w('top'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, z1 - p, z1),
+        box(id + 'p4', w('back'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, V - pack.back, V, slot.z0 + p, z1 - p),
+      )
+      const shelves = Math.max(0, Math.trunc(slot.h / pack.shelf) - 1)
+      for (let k = 0; k < shelves; k++) {
+        const z = slot.z0 + (slot.h * (k + 1)) / (shelves + 1) - p / 2
+        out.parts.push(box(id + `s${k}`, w('shelf'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, z, z + p))
+      }
+    } else {
+      out.parts.push(box(id, title, res.cabinet, pack.roles['carcass'] ?? '', group, slot.u0, slot.u1, vb, V, slot.z0, z1))
+    }
+    for (const leaf of leaves(slot, id, stack, pack)) {
+      if (leaf.front.type === 'open') continue
+      front(leaf, slot, id, leaf.front.material ?? res.front, group, vf, pack, res, box, out)
+    }
+    inlays.forEach((inlay, k) => {
+      const own = inlay.appliance ? pack.appliance[inlay.appliance] : undefined
+      const spot = own?.inlay
+      if (!own || !spot) return
+      if (spot.w > slotWidth(slot) || vf + spot.fromFront + spot.d > V) throw new DrawsError(`${id}: ${own.name} does not fit`)
+      const top = z1 + (spec.worktop && slot.kind.worktop === true ? h.worktop : 0)
+      const mid = (slot.u0 + slot.u1) / 2
+      out.parts.push(box(id + `i${k}`, own.name, own.material, pack.roles['inlay'] ?? '', group, mid - spot.w / 2, mid + spot.w / 2,
+        vf + spot.fromFront, vf + spot.fromFront + spot.d, top, top + spot.h))
+    })
+  }
+  let worktops = 0, plinths = 0
+  let group: Slot[] = []
+  const firstFloor = slots.find((s) => s.kind.mount === 'floor')
+  const lastFloor = [...slots].reverse().find((s) => s.kind.mount === 'floor')
+  const close = () => {
+    const first = group[0], last = group[group.length - 1]
+    if (!first || !last) { group = []; return }
+    const isBase = first.index === firstFloor?.index
+    const isEnd = last.index === lastFloor?.index
+    const name = tag(first.kind.mount)
+    const vf = V - first.d - ft
+    const res = resolve(spec, first.cab, pack)
+    const st = pack.start ?? standardStart
+    if (first.kind.worktop === true && spec.worktop) {
+      const near = isBase && !joined && !isCorner(first) ? pack.overhang : 0
+      const far = isEnd && !isCorner(last) ? pack.overhang : 0
+      const fr = isCorner(first) ? 0 : pack.overhang
+      const edgeWidth = res.edge && !isCorner(first) ? st.edgeWidth : 0
+      out.parts.push(box(`r${run}w${worktops}`, pack.words['worktop'] ?? '', res.worktop, pack.roles['worktop'] ?? '', name,
+        first.u0 - near, last.u1 + far, vf - fr + edgeWidth, V, h.plinth + h.cabinet, h.plinth + h.cabinet + h.worktop))
+      if (edgeWidth > 0) {
+        out.parts.push(box(`r${run}w${worktops}e`, pack.words['edge'] ?? '', res.front, pack.roles['worktop'] ?? '', name,
+          first.u0 - near, last.u1 + far, vf - fr, vf - fr + edgeWidth, h.plinth + h.cabinet, h.plinth + h.cabinet + h.worktop))
+      }
+      worktops++
+    }
+    if (spec.plinth && first.kind.mount === 'floor') {
+      if (res.plinth === 'legs') {
+        const legSize = st.leg
+        const xs = [first.u0 + st.legInset, ...group.slice(0, -1).map((s) => s.u1 - legSize / 2), last.u1 - st.legInset - legSize]
+        const rows = [vf + pack.plinthSetback, V - st.legInset - legSize]
+        xs.forEach((u, k) => rows.forEach((v, j) => {
+          out.parts.push(box(`r${run}p${plinths}l${k}_${j}`, pack.words['leg'] ?? '', res.plinthMaterial, pack.roles['plinth'] ?? '', name,
+            u, u + legSize, v, v + legSize, 0, h.plinth))
+        }))
+      } else {
+        out.parts.push(box(`r${run}p${plinths}`, pack.words['plinth'] ?? '', res.plinthMaterial, pack.roles['plinth'] ?? '', name,
+          first.u0, last.u1, vf + pack.plinthSetback, V, 0, h.plinth))
+      }
+      plinths++
+    }
+    group = []
+  }
+  for (const slot of slots.filter((s) => s.kind.mount === 'floor')) {
+    const last = group[group.length - 1]
+    if (last) {
+      const a = resolve(spec, last.cab, pack), b = resolve(spec, slot.cab, pack)
+      if (last.d !== slot.d || (last.kind.worktop === true) !== (slot.kind.worktop === true)
+        || a.plinth !== b.plinth || a.plinthMaterial !== b.plinthMaterial || a.worktop !== b.worktop || a.edge !== b.edge
+        || (a.front !== b.front && a.edge)) close()
+    }
+    group.push(slot)
+  }
+  close()
 }
 
-export type Issue = { text: string; cabinet?: string };
-
-/** What a planner should look at before handing out the sheet. Nothing is blocked. */
-export function issues(kitchen: Kitchen): Issue[] {
-  const { floor, wall } = place(kitchen);
-  const out: Issue[] = [];
-  const limit = kitchen.wallLength?.value;
-  if (!limit && floor.length) out.push({ text: "Wandlänge fehlt, nichts lässt sich gegenprüfen." });
-  for (const [row, name] of [
-    [floor, "Untere Zeile"],
-    [wall, "Obere Zeile"],
-  ] as const) {
-    const over = limit ? length(row) - limit : 0;
-    if (over > 0) out.push({ text: `${name} ist ${over} mm länger als die Wand.`, cabinet: row[row.length - 1]?.id });
+function front(leaf: Leaf, slot: Slot, id: string, material: string, group: string, vf: number, pack: KitchenSetup,
+  res: Resolved, box: BoxFn, out: Kitchen) {
+  const { edge, gap, thickness: ft } = pack.front
+  const kind = leaf.front.type
+  const own = leaf.front.appliance ? pack.appliance[leaf.front.appliance] : undefined
+  const role = pack.roles['front'] ?? ''
+  const st = pack.start ?? standardStart
+  const glassy = kind === 'glass' || (kind === 'door' && res.style === 'glass')
+  const paint = kind === 'appliance' ? (own?.material ?? material) : glassy ? (pack.materials['glass'] ?? material) : material
+  const dressed = kind !== 'appliance'
+  const cut = dressed && res.grip === 'channel' && st.channel < leaf.height / 2 ? st.channel : 0
+  const low = slot.kind.mount === 'wall'
+  const reach = dressed && res.style === 'frame' ? st.railReach : 0
+  const word = kind === 'drawers' ? 'drawer' : kind === 'glass' ? 'glass' : 'door'
+  const motion = own?.motion ?? (kind === 'drawers' ? 'slide' : 'door')
+  const lo = leaf.top - leaf.height
+  const mid = leaf.index
+  const leafBox = (suffix: string, u0: number, u1: number, name: string) =>
+    box(id + `f${mid}` + suffix, name, paint, role, group, u0, u1, vf, vf + ft, lo + (low ? cut : 0), leaf.top - (low ? 0 : cut))
+  const dress = (suffix: string, a: number, b: number, hinge: HingeSide | undefined) => {
+    if (!dressed) return
+    const key = id + `f${mid}` + suffix
+    const top = leaf.top - (low ? 0 : cut), bottom = lo + (low ? cut : 0)
+    if (res.style === 'frame') {
+      const r = Math.min(st.rail, (b - a) / 3, (top - bottom) / 3)
+      const rails: [number, number, number, number][] = [[a, a + r, bottom, top], [b - r, b, bottom, top], [a + r, b - r, top - r, top], [a + r, b - r, bottom, bottom + r]]
+      rails.forEach((rail, k) => out.parts.push(box(key + `r${k}`, pack.words['frame'] ?? '', paint, role, group, rail[0], rail[1], vf - reach, vf, rail[2], rail[3])))
+    }
+    if (res.grip === 'handle') {
+      const nearV = vf - reach - st.handleReach, farV = vf - reach
+      if (kind === 'drawers') {
+        const length = Math.min(st.handleLength, (b - a) * 0.6), m = (a + b) / 2
+        const z1 = Math.max(bottom + st.handleWidth, top - st.handleInset)
+        out.parts.push(box(key + 'g', pack.words['handle'] ?? '', material, role, group, m - length / 2, m + length / 2, nearV, farV, z1 - st.handleWidth, z1))
+      } else {
+        const length = Math.min(st.handleLength, (top - bottom) * 0.6)
+        const u = hinge === 'left' ? b - st.handleInset - st.handleWidth : a + st.handleInset
+        const z0 = low ? bottom + st.handleInset : Math.max(bottom, top - st.handleInset - length)
+        out.parts.push(box(key + 'g', pack.words['handle'] ?? '', material, role, group, u, u + st.handleWidth, nearV, farV, z0, z0 + length))
+      }
+    }
   }
-  for (const up of wall) {
-    const tall = floor.find((c) => typeOf(c.type).mount === "tall" && up.x < c.x + c.width && c.x < up.x + up.width);
-    if (tall)
-      out.push({ text: `${typeOf(up.type).name} überschneidet den ${typeOf(tall.type).name}.`, cabinet: up.id });
+  const name = own?.name ?? pack.words[word] ?? ''
+  const u0 = slot.u0 + edge, u1 = slot.u1 - edge
+  if (kind === 'drawers') {
+    out.parts.push(leafBox('', u0, u1, name))
+    dress('', u0, u1, undefined)
+    if (!(slot.d - pack.drawer.reserve > 0)) throw new DrawsError(`${id}: drawer does not fit`)
+    return
   }
-  for (const c of [...floor, ...wall])
-    if (!WIDTHS.includes(c.width))
-      out.push({ text: `${typeOf(c.type).name}: ${c.width} mm ist keine Rasterbreite.`, cabinet: c.id });
-  const estimated = [...floor, ...wall].filter((c) => c.origin === "estimated").length;
-  if (estimated) out.push({ text: `${estimated} Breiten sind noch geschätzt.` });
-  return out;
-}
-
-const area = (a: number, b: number) => (a * b) / 1_000_000;
-const round = (value: number) => Math.round(value * 100) / 100;
-
-/** Rough quantities for the preliminary price talk, not a cutting list. */
-export function quantities(kitchen: Kitchen): Piece[] {
-  const { floor, wall } = place(kitchen);
-  let carcass = 0;
-  let front = 0;
-  let drawers = 0;
-  let doors = 0;
-  for (const c of [...floor, ...wall]) {
-    const type = typeOf(c.type);
-    carcass += 2 * area(c.depth, c.height) + 2 * area(c.width, c.depth) + area(c.width, c.height);
-    if (type.fronts !== "open") front += area(c.width, c.height);
-    if (type.fronts === "drawers") drawers += c.count ?? type.count ?? 3;
-    if (type.fronts === "door" || type.fronts === "split" || type.fronts === "tower")
-      doors += (c.width >= PACK.pairFrom ? 2 : 1) * (type.fronts === "split" ? 2 : 1);
+  if (motion === 'flap') {
+    out.parts.push(leafBox('', u0, u1, own?.name ?? pack.words['flap'] ?? name))
+    dress('', u0, u1, undefined)
+    return
   }
-  const tops = worktops(floor).reduce((sum, run) => sum + run.w, 0);
-  const lines: [string, number, string, string][] = [
-    [`Korpusplatte ${material(kitchen.materials.carcass)}`, round(carcass), "m²", "carcass"],
-    [`Frontfläche ${material(kitchen.materials.front)}`, round(front), "m²", "front"],
-    [`Arbeitsplatte ${material(kitchen.materials.worktop)}`, round(tops / 1000), "m", "worktop"],
-    ["Sockel", round(floor.reduce((sum, c) => sum + c.width, 0) / 1000), "m", "plinth"],
-    ["Schubkästen", drawers, "Stk", "drawers"],
-    ["Drehtüren", doors, "Stk", "doors"],
-    ["Korpusse", floor.length + wall.length, "Stk", "cabinets"],
-  ];
-  const appliances = [...floor, ...wall]
-    .map((c) => typeOf(c.type))
-    .filter((t) => t.appliance || t.id === "dishwasher" || t.id === "fridge" || t.id === "hood")
-    .map((t) => t.name);
-  for (const name of new Set(appliances))
-    lines.push([`Gerät: ${name}`, appliances.filter((a) => a === name).length, "Stk", name]);
-  return lines
-    .filter(([, amount]) => amount > 0)
-    .map(([title, amount, unit, id]) => ({ id, title, amount, unit, values: [], origin: "Draws, Vorplanung" }));
+  if (leaf.side === 'pair') {
+    const leafW = (u1 - u0 - gap) / 2
+    const halves: [string, number, number, HingeSide][] = [['a', u0, u0 + leafW, 'left'], ['b', u1 - leafW, u1, 'right']]
+    for (const [suffix, a, b, hinge] of halves) {
+      out.parts.push(leafBox(suffix, a, b, name))
+      dress(suffix, a, b, hinge)
+    }
+  } else {
+    out.parts.push(leafBox('', u0, u1, name))
+    dress('', u0, u1, leaf.side)
+  }
 }

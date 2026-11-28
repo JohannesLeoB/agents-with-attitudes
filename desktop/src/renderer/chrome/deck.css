@@ -1,0 +1,44 @@
+/* CardDeck: entries stack above the lane's foot like cards; the current one is the foot itself. */
+.lane-foot:has(.deck) {
+  display: block;
+  padding: 0;
+  border-top: 0;
+}
+.deck {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.deck-card,
+.deck-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--size-textEdge) - var(--raster-cornerInset) - var(--size-symbolSize));
+  height: var(--size-headerHeight);
+  padding: 0 var(--raster-cornerInset);
+}
+.deck-card b,
+.deck-head b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.deck-head {
+  background: var(--color-lane);
+  border-top: var(--size-hairline) solid var(--color-line);
+}
+.deck-card {
+  margin-top: calc(var(--spacing-step8) * -1);
+  border-radius: var(--radius-lane) var(--radius-lane) 0 0;
+  background: var(--deck-surface);
+  color: var(--deck-ink);
+  box-shadow: var(--shadow-stackDrop);
+}
+.deck-card:first-child {
+  margin-top: 0;
+}
+.deck-card .mark {
+  color: inherit;
+}

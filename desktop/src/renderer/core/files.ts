@@ -40,7 +40,3 @@ export async function saveStored(file: StoredFile) {
   if (!blob) return notify(`„${file.name}“ liegt nicht mehr in der App`);
   await exportFile(file.name, blob);
 }
-
-export async function printPage() {
-  window.print();
-}

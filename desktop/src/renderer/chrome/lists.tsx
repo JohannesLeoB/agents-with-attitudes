@@ -13,12 +13,16 @@ export type LaneRowProps = {
   label: string
   selected?: boolean
   count?: number
+  /** The count asks for attention: shown in signal. */
+  attention?: boolean
+  /** Quiet text or controls at the row's end, e.g. a width. */
+  trailing?: ReactNode
   onClick: (event: MouseEvent) => void
   onMenu?: (event: MouseEvent) => void
   onDrop?: (event: DragEvent) => void
 }
 
-export const LaneRow = ({ icon, letters, label, selected, count, onClick, onMenu, onDrop }: LaneRowProps) => (
+export const LaneRow = ({ icon, letters, label, selected, count, attention, trailing, onClick, onMenu, onDrop }: LaneRowProps) => (
   <div
     className={cx('lane-row', selected && 'selected')}
     role="button"
@@ -32,7 +36,8 @@ export const LaneRow = ({ icon, letters, label, selected, count, onClick, onMenu
   >
     <Mark icon={icon} letters={letters} />
     <span className="label">{label}</span>
-    {!!count && <span className="counter">{count}</span>}
+    {trailing !== undefined && <span className="trailing">{trailing}</span>}
+    {!!count && <span className={cx('counter', attention && 'signal')}>{count}</span>}
   </div>
 )
 

@@ -1,0 +1,20 @@
+/* Only the paper goes to print. */
+.paper {
+  display: none;
+}
+@media print {
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
+    background: var(--color-sheet);
+    color: var(--color-sheetInk);
+  }
+  #root > div > *:not(.paper) {
+    display: none !important;
+  }
+  .paper {
+    display: block;
+  }
+}

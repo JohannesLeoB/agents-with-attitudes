@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Mark, Placeholder } from "../junior";
-import { SectionHead } from "../junior";
-import { RichRow } from "../junior";
+import { Mark, Placeholder } from "../chrome";
+import { SectionHead } from "../chrome";
+import { RichRow } from "../chrome";
 import type { Area } from "../core/area";
 import { go } from "../core/navigate";
 import { initials } from "../core/format";

@@ -1,3 +1,5 @@
+import type { MenuEntry } from "../chrome";
+
 /** Material handed from one area to another. Sources do not know the targets; areas register them. */
 export type Piece = {
   id: string;
@@ -21,3 +23,11 @@ export type Target = {
 const targets: Target[] = [];
 export const registerTarget = (target: Target) => void targets.push(target);
 export const checkoutTargets = () => targets;
+
+/** Menu entries that hand the pieces to every target; a target with choices gets one entry per choice. */
+export const checkoutMenu = (pieces: Piece[]): MenuEntry[] =>
+  targets.flatMap<MenuEntry>((target) =>
+    target.choices
+      ? target.choices().map((choice) => ({ label: `${target.label}: ${choice.label}`, run: () => target.run(pieces, choice.id) }))
+      : [{ label: target.label, run: () => target.run(pieces) }],
+  );

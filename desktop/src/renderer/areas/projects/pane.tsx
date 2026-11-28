@@ -1,10 +1,10 @@
 import { type MouseEvent, useState } from "react";
-import { cx, Mark, Placeholder, SymbolButton } from "../../junior";
-import { Board } from "../../junior";
-import { SectionHead } from "../../junior";
-import { Lane, type StackCard, StackLane } from "../../junior";
-import { LaneRow, RichRow, Tiles } from "../../junior";
-import { type MenuEntry, showMenu } from "../../junior";
+import { cx, Mark, Placeholder, SymbolButton } from "../../chrome";
+import { Board } from "../../chrome";
+import { SectionHead } from "../../chrome";
+import { Lane, type StackCard, StackLane } from "../../chrome";
+import { LaneRow, RichRow, Tiles } from "../../chrome";
+import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { count, daysBetween, initials, matches, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";

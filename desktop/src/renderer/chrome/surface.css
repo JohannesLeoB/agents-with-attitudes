@@ -1,0 +1,26 @@
+/* CanvasWell and Surface: the dotted well a drawing sits in, and the zoomable SVG inside it. */
+.canvas-well {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 var(--raster-listInset) var(--raster-listInset);
+  border-radius: calc(var(--radius-lane) - var(--raster-listInset));
+  overflow: hidden;
+  background-color: var(--color-well);
+  background-image: radial-gradient(circle, var(--color-lineStrong) var(--size-hairline), transparent calc(var(--size-hairline) * 1.2));
+  background-size: var(--size-dotGridStep) var(--size-dotGridStep);
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.surface svg {
+  display: block;
+}
+.paper-edge {
+  fill: none;
+  stroke: var(--color-lineStrong);
+  stroke-width: var(--size-hairline);
+  vector-effect: non-scaling-stroke;
+}

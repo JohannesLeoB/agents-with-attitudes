@@ -1,10 +1,7 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
-import { useMemo } from 'react'
-import { ChoiceButton, NumberField, SegmentedControl, TextButton, TextField } from '../../../chrome/controls'
-import { FieldRow, Fold, Hint } from '../../../chrome/lane'
-import { SymbolButton } from '../../../chrome/marks'
-import { Surface, type Box } from '../../../chrome/Surface'
-import { t, tn } from '../../../core/texts'
+import { type ReactNode, useMemo } from 'react'
+import { Buttons, Choice, FieldRow, Fold, Hint, NumberField, Segmented, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
+import { t, tn } from '../../core/texts'
 import { board, extent, type SheetItem } from './composer'
 import * as edit from './edits'
 import { generate, make } from './kitchen'
@@ -20,7 +17,7 @@ const scale = 10
 /** Draws one zone's front view at 1:10 with a transparent pick area over every cabinet. */
 export function ConfiguratorCanvas({ variant, packs, library, style, selection, onSelect, render }: {
   variant: Variant; packs: Packs; library: LibraryCabinet[]; style: { view: ViewSpec; iso: IsoStyle }; selection: Selection
-  onSelect: (selection: Selection) => void; render: (items: SheetItem[]) => React.ReactNode
+  onSelect: (selection: Selection) => void; render: (items: SheetItem[]) => ReactNode
 }) {
   const zone = variant.zones[selection.zone]
   const drawn = useMemo(() => {
@@ -103,38 +100,38 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const hinged = fronts.some((f) => f.type === 'door' || f.type === 'glass')
   const fits = zone?.compartments[i] ?? []
   const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance']
-  const choices = cabinetKinds.filter((kind) => pack.kinds[kind]).map((kind) => ({ id: kind, label: pack.kinds[kind].name }))
+  const choices = cabinetKinds.filter((kind) => pack.kinds[kind]).map((kind) => [kind, pack.kinds[kind].name] as [string, string])
 
   return (
     <>
-      <Fold label={t('draws.zone')} value={variant.zones.length > 1 ? variant.zones.length : undefined}>
+      <Fold label={t('draws.zone')} note={variant.zones.length > 1 ? variant.zones.length : undefined}>
         {variant.zones.length > 1 ? (
           <FieldRow label={t('draws.zone')}>
-            <SegmentedControl value={String(z)} choices={variant.zones.map((zz, k) => ({ id: String(k), label: zz.name || String(k + 1) }))}
+            <Segmented value={String(z)} options={variant.zones.map((zz, k) => [String(k), zz.name || String(k + 1)] as [string, string])}
               onChange={(id) => onSelect({ zone: Number(id), segment: 0 })} />
           </FieldRow>
         ) : null}
         <div className="field-stack">
-          <span className="text-caption tone-tertiary">{zone?.name || t('draws.zone.default', z + 1)}</span>
-          <TextField label={t('draws.zone')} value={zone?.segments ?? ''} placeholder="600 900sink 600"
+          <small className="muted">{zone?.name || t('draws.zone.default', z + 1)}</small>
+          <TextField label={t('draws.zone')} value={zone?.segments ?? ''} placeholder={t('draws.zone.placeholder')}
             onCommit={(text) => apply(edit.retype(raws, v, z, text))} />
         </div>
-        <div className="button-row">
-          <TextButton label={t('draws.zone.add')} glyph="plus" onClick={() => apply(edit.addZone(raws, v), { zone: variant.zones.length, segment: 0 })} />
+        <Buttons>
+          <TextButton icon="plus" onClick={() => apply(edit.addZone(raws, v), { zone: variant.zones.length, segment: 0 })}>{t('draws.zone.add')}</TextButton>
           {variant.zones.length > 1 ? (
-            <TextButton label={t('draws.zone.remove')} glyph="trash" onClick={() => apply(edit.removeZone(raws, v, z), { zone: Math.max(0, z - 1), segment: 0 })} />
+            <TextButton icon="trash" onClick={() => apply(edit.removeZone(raws, v, z), { zone: Math.max(0, z - 1), segment: 0 })}>{t('draws.zone.remove')}</TextButton>
           ) : null}
-        </div>
+        </Buttons>
       </Fold>
       {segment && cabinet ? (
         <Fold label={t('draws.inspector.segment', i + 1)}>
           <FieldRow label={t('draws.field.width')}>
             <NumberField label={t('draws.field.width')} value={segment.width} unit="mm" onCommit={(value) => value && apply(edit.setWidth(raws, v, z, i, value))} />
-            <ChoiceButton value={String(segment.width)} label="" onChange={(id) => apply(edit.setWidth(raws, v, z, i, Number(id)))}
-              choices={widths.map((w) => ({ id: String(w), label: `${w} mm` }))} />
+            <Choice value={String(segment.width)} text="" label={t('draws.field.width')} onChange={(id) => apply(edit.setWidth(raws, v, z, i, Number(id)))}
+              options={widths.map((w) => [String(w), `${w} mm`] as [string, string])} />
           </FieldRow>
           <FieldRow label={t('draws.field.type')}>
-            <ChoiceButton value={cabinet.kind} choices={choices}
+            <Choice value={cabinet.kind} options={choices}
               onChange={(kind) => apply(edit.setType(raws, v, z, i, kind as CabinetKind, stockKind))} />
           </FieldRow>
           <FieldRow label={t('draws.field.height')}>
@@ -145,41 +142,41 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
             <NumberField label={t('draws.field.depth')} value={override.depth} placeholder={Math.round(cabinet.depth ?? kindSetup?.depth ?? 0)} unit="mm"
               onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
           </FieldRow>
-          <FieldRow label={t('draws.field.split')} last={!hinged}>
-            <ChoiceButton value={override.split ? edit.splitName(override.split) : 'own'}
-              choices={[{ id: 'own', label: t('draws.split.own') }, ...splits.map((s) => ({ id: edit.splitName(s), label: splitLabel(s) }))]}
+          <FieldRow label={t('draws.field.split')}>
+            <Choice value={override.split ? edit.splitName(override.split) : 'own'}
+              options={[['own', t('draws.split.own')], ...splits.map((s) => [edit.splitName(s), splitLabel(s)] as [string, string])]}
               onChange={(id) => apply(edit.setSplit(raws, v, z, i, id === 'own' ? undefined : splitFromName(id)))} />
           </FieldRow>
           {hinged ? (
-            <FieldRow label={t('draws.field.hinge')} last>
-              <SegmentedControl value={override.hinge ?? (fronts.find((f) => f.side)?.side ?? pack.door.side)}
-                choices={[{ id: 'left', label: t('draws.hinge.left') }, { id: 'right', label: t('draws.hinge.right') }]}
+            <FieldRow label={t('draws.field.hinge')}>
+              <Segmented value={override.hinge ?? (fronts.find((f) => f.side)?.side ?? pack.door.side)}
+                options={[['left', t('draws.hinge.left')], ['right', t('draws.hinge.right')]]}
                 onChange={(side) => apply(edit.setHinge(raws, v, z, i, side as 'left' | 'right'))} />
             </FieldRow>
           ) : null}
-          <div className="button-row">
-            <TextButton label={t('draws.menu.duplicate')} glyph="copy" onClick={() => { const r = edit.duplicateCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? i }) }} />
-            <TextButton label={t('draws.menu.reset')} glyph="retry" onClick={() => apply(edit.resetCabinet(raws, v, z, i))} />
-            <TextButton label={t('draws.menu.remove')} glyph="trash" onClick={() => { const r = edit.removeCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? 0 }) }} />
-          </div>
+          <Buttons>
+            <TextButton icon="copy" onClick={() => { const r = edit.duplicateCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? i }) }}>{t('draws.menu.duplicate')}</TextButton>
+            <TextButton icon="retry" onClick={() => apply(edit.resetCabinet(raws, v, z, i))}>{t('draws.menu.reset')}</TextButton>
+            <TextButton icon="trash" onClick={() => { const r = edit.removeCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? 0 }) }}>{t('draws.menu.remove')}</TextButton>
+          </Buttons>
         </Fold>
       ) : null}
       {segment ? (
-        <Fold label={t('draws.fits')} value={fits.length || undefined}>
+        <Fold label={t('draws.fits')} note={fits.length || undefined}>
           {fits.map((fit, k) => (
             <FieldRow key={k} label={fit.kind === 'drawer' || fit.kind === 'shelves' ? t('draws.fit.' + fit.kind + '.name') : t('draws.fit.' + fit.kind)}>
               {fit.kind === 'drawer' || fit.kind === 'shelves' ? (
                 <>
-                  <SymbolButton help="−" glyph="minus" onClick={() => apply(edit.stepCompartment(raws, v, z, i, k, -1))} />
-                  <span className="text-body">{fit.count}</span>
-                  <SymbolButton help="+" glyph="plus" onClick={() => apply(edit.stepCompartment(raws, v, z, i, k, 1))} />
+                  <SymbolButton help={t('chrome.count.less')} icon="minus" onClick={() => apply(edit.stepCompartment(raws, v, z, i, k, -1))} />
+                  <span className="counter">{fit.count}</span>
+                  <SymbolButton help={t('chrome.count.more')} icon="plus" onClick={() => apply(edit.stepCompartment(raws, v, z, i, k, 1))} />
                 </>
               ) : null}
-              <SymbolButton help={t('draws.fit.remove')} glyph="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
+              <SymbolButton help={t('draws.fit.remove')} icon="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
             </FieldRow>
           ))}
-          <FieldRow label={t('draws.fit.add')} last>
-            <ChoiceButton value={'' as string} label={t('draws.fit.choose')} choices={fitKinds.map((kind) => ({ id: kind, label: t('draws.fit.' + kind + '.name') }))}
+          <FieldRow label={t('draws.fit.add')}>
+            <Choice value={'' as string} text={t('draws.fit.choose')} options={fitKinds.map((kind) => [kind, t('draws.fit.' + kind + '.name')] as [string, string])}
               onChange={(kind) => apply(edit.addCompartment(raws, v, z, i, kind as CompartmentKind))} />
           </FieldRow>
         </Fold>

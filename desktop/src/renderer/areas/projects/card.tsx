@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { cx, Glyph, Mark, SymbolButton, TextButton } from "../../junior";
-import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../junior";
-import { RichRow } from "../../junior";
+import { cx, Glyph, Mark, SymbolButton, TextButton } from "../../chrome";
+import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
+import { RichRow } from "../../chrome";
 import { dropFile, keepFile, pickFiles, saveStored } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";

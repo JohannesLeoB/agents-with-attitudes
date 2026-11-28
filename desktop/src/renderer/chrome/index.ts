@@ -1,4 +1,4 @@
-// junior: the one set of building blocks. Every value in their styles is a token from Resources/tokens.css.
+// The one set of building blocks (the junior design system). Every value in their styles is a token from Resources/tokens.css.
 import './base.css'
 
 export * from './basics'
@@ -10,4 +10,6 @@ export * from './table'
 export * from './board'
 export * from './toast'
 export * from './tools'
+export * from './deck'
+export * from './surface'
 export { icons, type Icon } from './icons'

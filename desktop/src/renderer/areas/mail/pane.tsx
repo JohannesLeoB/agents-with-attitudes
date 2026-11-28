@@ -1,8 +1,8 @@
 import { type MouseEvent, useEffect, useRef } from "react";
-import { Chip, Glyph, Mark, Placeholder, SymbolButton } from "../../junior";
-import { Lane, type StackCard, StackLane } from "../../junior";
-import { LaneRow, RichRow, Tiles } from "../../junior";
-import { type MenuEntry, showMenu } from "../../junior";
+import { Chip, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome";
+import { Lane, type StackCard, StackLane } from "../../chrome";
+import { LaneRow, RichRow, Tiles } from "../../chrome";
+import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { pickFiles } from "../../core/files";
 import { initials, listDate, longDate, matches } from "../../core/format";

@@ -1,17 +1,30 @@
-/* junior — the page itself. Every value in junior's styles is a token from Resources/tokens.css; a pill rounds with half its own height token. */
+/* The page itself. Every value in chrome's styles is a token from Resources/tokens.css; a pill rounds with half its own height token. */
 
 @font-face {
   font-family: 'Geist';
   src: url('@resources/Fonts/Geist-VariableFont_wght.ttf');
   font-weight: 100 900;
 }
+:root {
+  /* The raster of a lane, derived from tokens: a control in the corner shares the corner's centre, rows sit on the list inset. */
+  --raster-cornerInset: calc((var(--size-headerHeight) - var(--size-symbolSize)) / 2);
+  --raster-listInset: var(--spacing-step8);
+  --raster-rowInset: calc(var(--size-markEdge) - var(--raster-listInset));
+  --raster-markGap: calc(var(--size-textEdge) - var(--size-markEdge) - var(--size-symbolSize));
+}
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
+html,
+body,
+#root {
+  height: 100%;
+}
 body {
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
   background: var(--color-ground);
   color: var(--color-ink);
   font: var(--typography-weight-regular) var(--typography-size-body) / var(--typography-lineHeight-body) var(--typography-family-text);

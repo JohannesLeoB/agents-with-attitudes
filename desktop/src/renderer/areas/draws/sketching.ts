@@ -1,4 +1,4 @@
-import type { Layer, Measure, Point, Sketch, Stroke } from "./model";
+import type { Layer, Measure, Point, Sketch, Stroke } from "./drafts";
 
 export const SHEET_WIDTH = 2000;
 export const BLANK_HEIGHT = 1400;

@@ -1,0 +1,108 @@
+// Sketch and moodboard of a kitchen variant, kept in the app until their place in the work file is decided.
+// Swift keeps both inside the variant in its own format; the work file is not touched here, so Swift still reads it.
+import type { Piece } from "../../core/checkout";
+import { dropFile, type StoredFile } from "../../core/files";
+import { createStore, patch } from "../../core/store";
+
+/** How sure a measure is. The dot on the dimension shows it. */
+export type Origin = "measured" | "adopted" | "estimated";
+export const ORIGINS: Origin[] = ["measured", "adopted", "estimated"];
+
+export type Point = [x: number, y: number];
+export type Layer = "existing" | "new" | "note" | "remove";
+export const LAYERS: Layer[] = ["existing", "new", "remove", "note"];
+export type Stroke = { id: string; layer: Layer; ink: string; width: number; points: [number, number, number][] };
+export type Measure = { id: string; layer: Layer; a: Point; b: Point; value?: number; origin: Origin };
+export type Sketch = {
+  photo: (StoredFile & { width: number; height: number }) | null;
+  opacity: number;
+  strokes: Stroke[];
+  measures: Measure[];
+  /** Millimetres per sheet unit, once calibrated. */
+  scale: number | null;
+  vanishing: { on: boolean; a: Point; b: Point };
+  hidden: Layer[];
+};
+
+export type BoardItem = { id: string; x: number; y: number; w: number; h: number; file?: string; text?: string; size?: number };
+export type BoardPage = { id: string; items: BoardItem[] };
+export type Moodboard = { pages: BoardPage[]; page: number; tray: Piece[] };
+
+const emptySketch = (): Sketch => ({
+  photo: null,
+  opacity: 1,
+  strokes: [],
+  measures: [],
+  scale: null,
+  vanishing: { on: false, a: [-300, 600], b: [2300, 600] },
+  hidden: [],
+});
+const emptyBoard = (): Moodboard => ({ pages: [{ id: "1", items: [] }], page: 0, tray: [] });
+const blankSketch = emptySketch();
+const blankBoard = emptyBoard();
+
+/** `current` is "<work>/<letter>", set by the Draws area when a variant is shown; `title` names exports. */
+export const drafts = createStore("drawsDrafts", {
+  sketches: {} as Record<string, Sketch>,
+  boards: {} as Record<string, Moodboard>,
+  current: "",
+  title: "",
+  selected: null as string | null,
+});
+
+export const showDraft = (key: string, title: string) => drafts.set({ current: key, title, selected: null });
+
+export const sketchOf = (state = drafts.get()) => state.sketches[state.current] ?? blankSketch;
+export const boardOf = (state = drafts.get()) => state.boards[state.current] ?? blankBoard;
+export const useSketch = () => sketchOf(drafts.use());
+export const useBoard = () => boardOf(drafts.use());
+
+type Kind = "sketches" | "boards";
+type Step = { kind: Kind; key: string; data: unknown; tag?: string; at: number };
+const history: Step[] = [];
+
+/** The one way to change a draft, so each change can be taken back. Changes with the same tag in quick succession count as one step. */
+function edit<T>(kind: Kind, read: () => T, change: (data: T) => T, tag?: string) {
+  const key = drafts.get().current;
+  if (!key) return;
+  const before = read();
+  const next = change(before);
+  if (next === before) return;
+  const last = history[history.length - 1];
+  const now = Date.now();
+  if (tag && last?.tag === tag && last.key === key && now - last.at < 800) last.at = now;
+  else {
+    history.push({ kind, key, data: drafts.get()[kind][key], tag, at: now });
+    if (history.length > 100) history.shift();
+  }
+  drafts.set((s) => ({ [kind]: { ...s[kind], [key]: next } }));
+}
+
+export const editSketch = (change: (sketch: Sketch) => Sketch, tag?: string) => edit("sketches", () => sketchOf(), change, tag);
+export const editBoard = (change: (board: Moodboard) => Moodboard, tag?: string) => edit("boards", () => boardOf(), change, tag);
+
+/** Takes back the last change to a sketch or moodboard; false when there is none. */
+export function undoDraft() {
+  const step = history.pop();
+  if (!step) return false;
+  drafts.set((s) => {
+    const kept = { ...s[step.kind] } as Record<string, unknown>;
+    if (step.data === undefined) delete kept[step.key];
+    else kept[step.key] = step.data;
+    return { [step.kind]: kept, current: step.key };
+  });
+  return true;
+}
+
+/** Moodboards that can take pieces, for checkout. */
+export const boardChoices = () => Object.keys(drafts.get().boards).map((key) => ({ id: key, label: key.replace("/", " · ") }));
+
+export function addToBoard(key: string, pieces: Piece[]) {
+  const before = drafts.get().boards;
+  const board = before[key] ?? emptyBoard();
+  drafts.set({ boards: { ...before, [key]: { ...board, tray: [...board.tray, ...pieces] } } });
+  return () => drafts.set({ boards: before });
+}
+
+export const releaseFile = (id: string) => void dropFile(id);
+export { patch };

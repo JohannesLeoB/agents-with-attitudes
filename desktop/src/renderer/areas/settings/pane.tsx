@@ -1,7 +1,7 @@
-import { Mark, SymbolButton } from "../../junior";
-import { SectionHead } from "../../junior";
-import { Lane, StackLane } from "../../junior";
-import { LaneRow, RichRow, Tiles } from "../../junior";
+import { Mark, SymbolButton } from "../../chrome";
+import { SectionHead } from "../../chrome";
+import { Lane, StackLane } from "../../chrome";
+import { LaneRow, RichRow, Tiles } from "../../chrome";
 import type { Area, Pane } from "../../core/area";
 import { matches } from "../../core/format";
 import { notify } from "../../core/notices";

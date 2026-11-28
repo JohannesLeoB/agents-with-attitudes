@@ -1,25 +1,25 @@
-import { jsPDF } from "jspdf";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { cx, SymbolButton, TextButton } from "../../junior";
-import { BlockHead, BlockNote, Buttons, FieldRow, Segmented, Toggle, ValueField } from "../../junior";
+import { cx, SymbolButton, TextButton } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, Segmented, Toggle, ValueField } from "../../chrome";
 import { parseNumber } from "../../core/csv";
 import { exportFile, fileBlob, keepFile, pickFiles } from "../../core/files";
 import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
 import { useFileUrl } from "../stash/cards";
+import { t } from "../../core/texts";
+import { pdf } from "../../core/print";
 import {
-  dataOf,
-  draws,
-  edit,
+  drafts,
+  editSketch,
   LAYERS,
   type Layer,
   ORIGINS,
   type Origin,
   type Point,
-  type Sketch,
+  sketchOf,
   type Stroke,
-  type Work,
-} from "./model";
+  useSketch,
+} from "./drafts";
 import * as s from "./sketching";
 
 export type Tool = "pen" | "line" | "eraser" | "measure" | "calibrate" | "pan";
@@ -60,14 +60,14 @@ export async function choosePhoto(files?: File[]) {
   if (!file?.type.startsWith("image/")) return;
   const bitmap = await createImageBitmap(file);
   const stored = await keepFile(file);
-  edit<Sketch>((d) => ({ ...d, photo: { ...stored, width: bitmap.width, height: bitmap.height } }));
+  editSketch((d) => ({ ...d, photo: { ...stored, width: bitmap.width, height: bitmap.height } }));
   bitmap.close();
 }
 
-export function SketchCanvas({ work }: { work: Work }) {
-  const sketch = dataOf<Sketch>(work);
+export function SketchCanvas() {
+  const sketch = useSketch();
   const tools = brush.use();
-  const key = `${work.id}/${work.variant}`;
+  const key = drafts.use().current;
   const saved = views.use().of[key];
   const box = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
@@ -122,7 +122,7 @@ export function SketchCanvas({ work }: { work: Work }) {
   const pressure = (event: PointerEvent) => (event.pointerType === "pen" ? event.pressure : 0.5);
 
   const erase = (at: Point) =>
-    edit<Sketch>((d) => {
+    editSketch((d) => {
       const radius = 10 / view.zoom;
       const strokes = d.strokes.filter((x) => !(s.shownIn(d, x.layer) && s.touches(x, at, radius)));
       const measures = d.measures.filter((x) => !(s.shownIn(d, x.layer) && s.reach(at, x.a, x.b) < radius));
@@ -155,7 +155,7 @@ export function SketchCanvas({ work }: { work: Work }) {
       return;
     }
     if (current.kind === "a" || current.kind === "b")
-      return edit<Sketch>((d) => ({ ...d, vanishing: { ...d.vanishing, [current.kind]: point } }), "vanishing");
+      return editSketch((d) => ({ ...d, vanishing: { ...d.vanishing, [current.kind]: point } }), "vanishing");
     if (current.kind === "eraser") return erase(point);
     const straight = current.kind !== "pen" || tools.snapPen || event.shiftKey;
     const end = current.kind !== "calibrate" && straight ? s.snap(sketch, current.start, point) : point;
@@ -183,10 +183,10 @@ export function SketchCanvas({ work }: { work: Work }) {
         width: tools.width,
         points: current.points,
       };
-      edit<Sketch>((d) => ({ ...d, strokes: [...d.strokes, stroke] }));
+      editSketch((d) => ({ ...d, strokes: [...d.strokes, stroke] }));
     }
     if (current.kind === "measure" && moved)
-      edit<Sketch>((d) => ({
+      editSketch((d) => ({
         ...d,
         measures: [...d.measures, { id: newId(), layer: tools.layer, a: current.start, b: end, origin: "estimated" }],
       }));
@@ -256,7 +256,7 @@ export function SketchCanvas({ work }: { work: Work }) {
               if (e.key !== "Enter") return;
               const mm = parseNumber(e.currentTarget.value);
               if (!mm || mm <= 0) return;
-              edit<Sketch>((d) => ({
+              editSketch((d) => ({
                 ...d,
                 scale: mm / s.distance(calibrating.a, calibrating.b),
                 measures: [
@@ -282,8 +282,9 @@ export function SketchCanvas({ work }: { work: Work }) {
   );
 }
 
-async function exportSketch(work: Work, as: "png" | "pdf") {
-  const sketch = dataOf<Sketch>(work);
+async function exportSketch(as: "png" | "pdf") {
+  const sketch = sketchOf();
+  const title = drafts.get().title;
   let photo: ImageBitmap | null = null;
   if (sketch.photo) {
     const blob = await fileBlob(sketch.photo.id);
@@ -292,27 +293,23 @@ async function exportSketch(work: Work, as: "png" | "pdf") {
   }
   const canvas = s.render(sketch, photo);
   if (as === "png") {
-    canvas.toBlob((blob) => blob && void exportFile(`${work.title}.png`, blob), "image/png");
+    canvas.toBlob((blob) => blob && void exportFile(`${title}.png`, blob), "image/png");
     return;
   }
-  const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  const fit = Math.min(277 / canvas.width, 180 / canvas.height);
-  pdf.addImage(
-    canvas.toDataURL("image/jpeg", 0.9),
-    "JPEG",
-    (297 - canvas.width * fit) / 2,
-    10,
-    canvas.width * fit,
-    canvas.height * fit,
+  const picture = canvas.toDataURL("image/png");
+  const saved = await pdf(
+    title,
+    <figure className="sketch-paper">
+      <img src={picture} alt="" />
+      <figcaption>{t("draws.sketch.paper", title, new Date().toLocaleDateString())}</figcaption>
+    </figure>,
+    "297mm 210mm",
   );
-  pdf
-    .setFontSize(9)
-    .text(`${work.title} · ${new Date().toLocaleDateString("de-DE")} · Skizze, nicht maßverbindlich`, 10, 200);
-  await exportFile(`${work.title}.pdf`, pdf.output("blob"));
+  if (saved) notify(t("draws.saved", saved.split("/").pop() ?? saved));
 }
 
-export function SketchInspector({ work }: { work: Work }) {
-  const sketch = dataOf<Sketch>(work);
+export function SketchInspector() {
+  const sketch = useSketch();
   const tools = brush.use();
   const count = (layer: Layer) =>
     sketch.strokes.filter((x) => x.layer === layer).length + sketch.measures.filter((x) => x.layer === layer).length;
@@ -352,7 +349,7 @@ export function SketchInspector({ work }: { work: Work }) {
         />
       </FieldRow>
       <BlockHead>Ebenen</BlockHead>
-      {LAYERS.map(([id, name]) => (
+      {LAYERS.map((id) => [id, t("draws.layer.draw." + id)] as const).map(([id, name]) => (
         <FieldRow
           key={id}
           label={
@@ -368,7 +365,7 @@ export function SketchInspector({ work }: { work: Work }) {
             help={`${name} zeigen oder verbergen`}
             bare
             onClick={() =>
-              edit<Sketch>((d) => ({
+              editSketch((d) => ({
                 ...d,
                 hidden: d.hidden.includes(id) ? d.hidden.filter((x) => x !== id) : [...d.hidden, id],
               }))
@@ -381,7 +378,7 @@ export function SketchInspector({ work }: { work: Work }) {
         <Toggle
           label="Raster zeigen"
           on={sketch.vanishing.on}
-          onChange={(on) => edit<Sketch>((d) => ({ ...d, vanishing: { ...d.vanishing, on } }))}
+          onChange={(on) => editSketch((d) => ({ ...d, vanishing: { ...d.vanishing, on } }))}
         />
       </FieldRow>
       <FieldRow label="Stift rastet ein" sub="Sonst mit gedrückter Umschalttaste">
@@ -397,7 +394,7 @@ export function SketchInspector({ work }: { work: Work }) {
             step={0.05}
             value={sketch.opacity}
             aria-label="Deckkraft der Unterlage"
-            onChange={(e) => edit<Sketch>((d) => ({ ...d, opacity: Number(e.target.value) }), "opacity")}
+            onChange={(e) => editSketch((d) => ({ ...d, opacity: Number(e.target.value) }), "opacity")}
           />
         </FieldRow>
       )}
@@ -406,7 +403,7 @@ export function SketchInspector({ work }: { work: Work }) {
           {sketch.photo ? "Foto ersetzen" : "Foto wählen"}
         </TextButton>
         {sketch.photo && (
-          <TextButton onClick={() => edit<Sketch>((d) => ({ ...d, photo: null, scale: null }))}>
+          <TextButton onClick={() => editSketch((d) => ({ ...d, photo: null, scale: null }))}>
             Foto entfernen
           </TextButton>
         )}
@@ -420,11 +417,11 @@ export function SketchInspector({ work }: { work: Work }) {
         <FieldRow key={measure.id} label={`Maß ${i + 1}`}>
           <button
             className={cx("origin", measure.origin)}
-            title={ORIGINS.find(([id]) => id === measure.origin)![1]}
+            title={t("draws.certainty." + measure.origin)}
             aria-label="Herkunft ändern"
             onClick={() => {
-              const next: Origin = ORIGINS[(ORIGINS.findIndex(([id]) => id === measure.origin) + 1) % 3][0];
-              edit<Sketch>((d) => ({ ...d, measures: patch(d.measures, measure.id, { origin: next }) }));
+              const next: Origin = ORIGINS[(ORIGINS.indexOf(measure.origin) + 1) % ORIGINS.length];
+              editSketch((d) => ({ ...d, measures: patch(d.measures, measure.id, { origin: next }) }));
             }}
           />
           <ValueField
@@ -432,7 +429,7 @@ export function SketchInspector({ work }: { work: Work }) {
             prompt={s.measureText(sketch, measure)}
             value={measure.value === undefined ? "" : String(Math.round(measure.value))}
             onChange={(v) =>
-              edit<Sketch>((d) => ({
+              editSketch((d) => ({
                 ...d,
                 measures: patch(d.measures, measure.id, {
                   value: parseNumber(v),
@@ -445,7 +442,7 @@ export function SketchInspector({ work }: { work: Work }) {
             icon="close"
             help="Maß entfernen"
             bare
-            onClick={() => edit<Sketch>((d) => ({ ...d, measures: d.measures.filter((x) => x.id !== measure.id) }))}
+            onClick={() => editSketch((d) => ({ ...d, measures: d.measures.filter((x) => x.id !== measure.id) }))}
           />
         </FieldRow>
       ))}
@@ -453,11 +450,11 @@ export function SketchInspector({ work }: { work: Work }) {
   );
 }
 
-export const SketchFoot = ({ work }: { work: Work }) => (
+export const SketchFoot = () => (
   <>
     <span className="spacer" />
-    <TextButton onClick={() => void exportSketch(work, "png")}>Bild</TextButton>
-    <TextButton accent icon="export" onClick={() => void exportSketch(work, "pdf")}>
+    <TextButton onClick={() => void exportSketch("png")}>Bild</TextButton>
+    <TextButton accent icon="export" onClick={() => void exportSketch("pdf")}>
       PDF
     </TextButton>
   </>
@@ -465,5 +462,5 @@ export const SketchFoot = ({ work }: { work: Work }) => (
 
 export function sketchKeys(event: KeyboardEvent) {
   const tool = TOOLS.find(([, , , key]) => key === event.key.toLowerCase());
-  if (tool && draws.get().current) brush.set({ tool: tool[0] });
+  if (tool && drafts.get().current) brush.set({ tool: tool[0] });
 }

@@ -1,0 +1,36 @@
+[
+ {
+  "id": "5C1A9E64-2F0B-4B8E-9C51-6C7E1E2B0A01",
+  "letter": "A",
+  "stage": "planning",
+  "zones": [
+   {
+    "id": "0F7D6B2A-8E14-4C3A-A3B2-1D5E9F7C4A10",
+    "name": "Fensterzeile",
+    "segments": "600t 600 3s 900sp 600gs 900 600t",
+    "compartments": [],
+    "overrides": []
+   }
+  ],
+  "materials": {},
+  "plinthLikeFront": true,
+  "sketch": { "strokes": [], "marks": [], "inks": [] }
+ },
+ {
+  "id": "5C1A9E64-2F0B-4B8E-9C51-6C7E1E2B0A02",
+  "letter": "B",
+  "stage": "planning",
+  "zones": [
+   {
+    "id": "0F7D6B2A-8E14-4C3A-A3B2-1D5E9F7C4A20",
+    "name": "Fensterzeile",
+    "segments": "600 4s 900sp 600gs 900 2s 600t",
+    "compartments": [],
+    "overrides": []
+   }
+  ],
+  "materials": {},
+  "plinthLikeFront": true,
+  "sketch": { "strokes": [], "marks": [], "inks": [] }
+ }
+]

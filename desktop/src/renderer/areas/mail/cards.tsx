@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Glyph, SymbolButton } from "../../junior";
-import { showMenu } from "../../junior";
+import { Glyph, SymbolButton } from "../../chrome";
+import { showMenu } from "../../chrome";
 import { saveStored, type StoredFile } from "../../core/files";
 import { fileSize, longDate } from "../../core/format";
 import { t } from "../../core/texts";

@@ -1,229 +1,488 @@
-import { type MouseEvent, useEffect } from "react";
-import { cx, Mark, SymbolButton, TextButton } from "../../junior";
-import { BlockHead, Choice, FieldRow, ValueField } from "../../junior";
-import { Lane } from "../../junior";
-import { LaneRow } from "../../junior";
-import { showMenu } from "../../junior";
-import type { Area, LaneControl, Pane } from "../../core/area";
-import { matches } from "../../core/format";
-import { place } from "../../core/navigate";
-import { projects } from "../projects/model";
-import { BoardCanvas, BoardFoot, BoardInspector, BoardLibrary, removeBoardItem } from "./board";
+// Draws: kitchen works from the work files, five editors in the deck at the left lane's foot.
+// Configurator and plan draw the kitchen like the Swift app; draw and board edit the sketch and moodboard of the variant.
+import { type MouseEvent, useEffect, useMemo, useState } from "react";
+import raw from "@resources/draws_setup.json";
 import {
-  KitchenCanvas,
-  KitchenFoot,
-  KitchenInspector,
-  KitchenLibrary,
-  removeCabinet,
-  shiftCabinet,
-} from "./configurator";
-import * as m from "./model";
+  Buttons,
+  CanvasWell,
+  CardDeck,
+  Choice,
+  type DeckEntry,
+  FieldRow,
+  Fold,
+  Hint,
+  Lane,
+  LaneRow,
+  type MenuEntry,
+  Segmented,
+  showMenu,
+  Surface,
+  SymbolButton,
+  TextButton,
+  Toggle,
+  type Box,
+} from "../../chrome";
+import type { Area, LaneControl, Pane, Side } from "../../core/area";
+import { fileURL, signalReady } from "../../core/bridge";
+import { checkoutMenu, type Piece } from "../../core/checkout";
+import { matches } from "../../core/format";
+import { notify } from "../../core/notices";
+import { pdf } from "../../core/print";
+import { locale, t, tn } from "../../core/texts";
+import { BoardCanvas, BoardFoot, BoardInspector, BoardLibrary } from "./board";
+import type { SheetItem } from "./composer";
+import { ConfiguratorCanvas, SegmentPanel, type Editing } from "./configure";
+import { drafts, showDraft, undoDraft } from "./drafts";
+import { insertCabinet, type RawVariant, setStage } from "./edits";
+import { cabinetGroups, decodeVariant, type LibraryCabinet, type Sketch, type Variant } from "./model";
+import { packLibrary, parseSegments } from "./plan";
+import { loadPacks } from "./setup";
+import { defaultStyle, inventory, planSheet } from "./sheet";
 import { SketchCanvas, SketchFoot, SketchInspector, sketchKeys } from "./sketch";
+import * as w from "./work";
 import "./draws.css";
 
-const newMenu = (event: MouseEvent) =>
-  showMenu(
-    event,
-    (Object.keys(m.KINDS) as m.WorkKind[]).map((kind) => ({
-      label: `Neue ${kind === "board" ? "Moodboard-Mappe" : m.KINDS[kind].name}`,
-      run: () => m.addWork(kind),
-    })),
+const packs = loadPacks();
+const library = packLibrary(packs.kitchen);
+const number = new Intl.NumberFormat(locale);
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+const style = defaultStyle(packs, (raw as { look: { azimuth: number; tilt: number } }).look);
+const layouts = packs.layouts.map((layout) => layout.id);
+const widths: number[] = ((raw as { widths?: number[] }).widths ?? []).filter((width) => width > 0);
+const stages = ["planning", "proof", "final"];
+const sheet: Box = { x: 0, y: 0, w: packs.sheet.width, h: packs.sheet.height };
+
+const editors: { id: w.Editor; icon: DeckEntry["icon"] }[] = [
+  { id: "configurator", icon: "configurator" },
+  { id: "plan", icon: "plan" },
+  { id: "draw", icon: "sketch" },
+  { id: "board", icon: "board" },
+  { id: "files", icon: "folder" },
+];
+const deckEntry = (id: w.Editor): DeckEntry => ({
+  id,
+  icon: editors.find((e) => e.id === id)!.icon,
+  name: t("draws.editor." + id),
+  help: t("draws.editor.sub." + id),
+});
+
+/** Everything the lanes need about the open work, worked out once per render. */
+function useOpen() {
+  const open = w.useWork();
+  const view = w.view.use();
+  const variants = useMemo(() => open.raws.map(decodeVariant), [open.raws]);
+  const index = Math.max(0, variants.findIndex((v) => v.letter === view.letter));
+  const variant: Variant | undefined = variants[index];
+  const layout = layouts.includes(view.layout) ? view.layout : layouts[0];
+  const drawn = useMemo(
+    () => (variant ? planSheet(variant, packs, library, { layout, style, dimensions: true, date: new Date() }) : { items: [] as SheetItem[], problems: [] as string[], scale: undefined }),
+    [variant, layout],
   );
+  const editing: Editing = { raws: open.raws, index, apply: w.apply };
+  return { open, view, variants, index, variant, layout, drawn, editing };
+}
 
-const workMenu = (event: MouseEvent, work: m.Work) =>
-  showMenu(event, [{ label: "Entfernen", signal: true, run: () => m.removeWork(work.id) }]);
-
-function Left({ control }: { control: LaneControl }) {
-  const state = m.draws.use();
-  const work = m.currentWork(state);
+function SheetItems({ items }: { items: SheetItem[] }) {
   return (
-    <Lane
-      name="Dateien"
-      title="Draws"
-      onFold={control.fold}
-      tools={<SymbolButton icon="plus" help="Neue Datei" onClick={newMenu} />}
-    >
-      {state.works.map((w) => (
-        <LaneRow
-          key={w.id}
-          icon={m.KINDS[w.kind].icon}
-          label={w.title}
-          selected={w.id === work?.id}
-          onClick={() => m.openWork(w.id)}
-          onMenu={(event) => workMenu(event, w)}
+    <g className="sheet-items">
+      {items.map((item, i) => {
+        switch (item.t) {
+          case "rect":
+            return <rect key={i} x={item.x} y={item.y} width={item.w} height={item.h} fill={item.fill ?? "none"} stroke={item.stroke} strokeWidth={item.width} />;
+          case "line":
+            return <line key={i} x1={item.x1} y1={item.y1} x2={item.x2} y2={item.y2} stroke={item.color} strokeWidth={item.width} strokeLinecap="square" />;
+          case "polygon":
+            return (
+              <polygon
+                key={i}
+                points={item.points.map((p) => p.join(",")).join(" ")}
+                fill={item.fill ?? "none"}
+                stroke={item.stroke}
+                strokeWidth={item.stroke ? item.width : undefined}
+                strokeLinejoin="round"
+              />
+            );
+          case "text":
+            return (
+              <text
+                key={i}
+                x={item.x}
+                y={item.y}
+                fontSize={item.size}
+                textAnchor={item.anchor}
+                fontWeight={item.weight}
+                fill={item.color}
+                letterSpacing={item.tracking}
+                dominantBaseline={item.baseline === "top" ? "text-before-edge" : undefined}
+                transform={item.rotation ? `rotate(${item.rotation} ${item.x} ${item.y})` : undefined}
+              >
+                {item.text}
+              </text>
+            );
+        }
+      })}
+    </g>
+  );
+}
+
+function useImageSize(url: string | undefined) {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    setSize(null);
+    if (!url) return;
+    const image = new Image();
+    image.onload = () => setSize({ w: image.naturalWidth, h: image.naturalHeight });
+    image.onerror = () => setSize({ w: 0, h: 0 });
+    image.src = url;
+  }, [url]);
+  return size;
+}
+
+/** The sketch the Swift app stored in the variant, shown as it is. */
+function StoredSketch({ sketch }: { sketch: Sketch }) {
+  const url = sketch.underlay?.path ? fileURL(sketch.underlay.path) : undefined;
+  const image = useImageSize(url);
+  const scale = sketch.underlay?.scale;
+  const points = [...sketch.strokes.flatMap((s) => [s.from, s.to]), ...sketch.marks.map((m) => m.at), ...sketch.inks.flatMap((ink) => ink.points)];
+  const key = JSON.stringify(points);
+  const bounds: Box = useMemo(() => {
+    const xs = points.map((p) => p.x);
+    const ys = points.map((p) => p.y);
+    if (image && image.w > 0 && scale) {
+      xs.push(0, image.w * scale);
+      ys.push(0, image.h * scale);
+    }
+    if (!xs.length) return { x: 0, y: 0, w: 1000, h: 1000 };
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, w: Math.max(Math.max(...xs) - x, 1), h: Math.max(Math.max(...ys) - y, 1) };
+  }, [key, image?.w, scale]);
+  const line = Math.max(bounds.w, bounds.h) / 600;
+  return (
+    <Surface world={bounds} fitKey={JSON.stringify(bounds)}>
+      {image && image.w > 0 && scale && url && <image href={url} x={0} y={0} width={image.w * scale} height={image.h * scale} className="stored-underlay" />}
+      {sketch.strokes.map((s) => (
+        <line
+          key={s.id}
+          x1={s.from.x}
+          y1={s.from.y}
+          x2={s.to.x}
+          y2={s.to.y}
+          className="stored-stroke"
+          strokeWidth={line}
+          strokeDasharray={s.certainty === "measured" ? undefined : `${line * 4} ${line * 3}`}
         />
       ))}
-      {work && (
-        <>
-          <BlockHead>Varianten</BlockHead>
-          <div className="pages">
-            {work.variants.map((v) => (
-              <button
-                key={v.id}
-                className={cx(v.id === work.variant && "on")}
-                onClick={() => {
-                  m.changeWork(work.id, { variant: v.id });
-                  m.draws.set({ selected: null });
-                }}
-                onContextMenu={(event) =>
-                  showMenu(event, [
-                    {
-                      label: "Variante entfernen",
-                      signal: true,
-                      disabled: work.variants.length < 2,
-                      run: () => m.removeVariant(v.id),
-                    },
-                  ])
-                }
-              >
-                {v.name}
-              </button>
-            ))}
-            <SymbolButton icon="plus" help="Variante aus dieser kopieren" onClick={m.addVariant} />
-          </div>
-          {work.kind === "kitchen" && <KitchenLibrary />}
-          {work.kind === "board" && <BoardLibrary work={work} />}
-        </>
-      )}
+      {sketch.inks.map((ink, i) => (
+        <polyline key={i} points={ink.points.map((p) => `${p.x},${p.y}`).join(" ")} className="stored-ink" strokeWidth={line} />
+      ))}
+      {sketch.marks.map((m) => (
+        <g key={m.id}>
+          <circle cx={m.at.x} cy={m.at.y} r={line * 6} className="stored-mark" strokeWidth={line} />
+          <text x={m.at.x} y={m.at.y + line * 2.5} fontSize={line * 7} textAnchor="middle" className="stored-mark-text">
+            {m.symbol.slice(0, 2)}
+          </text>
+        </g>
+      ))}
+    </Surface>
+  );
+}
+
+const hasStoredSketch = (variant?: Variant) => !!variant && (variant.sketch.strokes.length > 0 || variant.sketch.marks.length > 0 || variant.sketch.inks.length > 0);
+
+/** Places a cabinet from the library behind the picked one, or at the start of an empty zone. */
+function place(cabinet: LibraryCabinet, variant: Variant | undefined, raws: RawVariant[], index: number) {
+  if (!variant) return;
+  const { selection } = w.view.get();
+  const zone = variant.zones[selection.zone] ? selection.zone : 0;
+  const count = parseSegments(variant.zones[zone]?.segments ?? "").length;
+  const at = count ? Math.min(selection.segment + 1, count) : 0;
+  const stock = cabinet.id.startsWith("pack/") && !cabinet.appliance;
+  const result = insertCabinet(raws, index, zone, at, cabinet.width ?? widths[0] ?? 600, stock ? undefined : cabinet, stock && cabinet.kind !== "base" ? cabinet.kind : undefined);
+  w.apply(result.variants, { zone, segment: result.selected ?? at });
+}
+
+function Library({ variant, raws, index }: { variant?: Variant; raws: RawVariant[]; index: number }) {
+  const [open, setOpen] = useState<Record<string, boolean>>({ base: true });
+  const groups = cabinetGroups.map((kind) => ({ kind, items: library.filter((cabinet) => cabinet.group === kind) })).filter((g) => g.items.length);
+  return (
+    <>
+      {groups.map(({ kind, items }) => (
+        <Fold key={kind} label={t("draws.group." + kind)} note={items.length} open={!!open[kind]} onToggle={() => setOpen({ ...open, [kind]: !open[kind] })}>
+          {items.map((cabinet) => (
+            <LaneRow
+              key={cabinet.id}
+              letters={cabinet.code.slice(0, 2).toUpperCase()}
+              label={cabinet.name}
+              trailing={cabinet.width ? t("draws.width.mm", number.format(cabinet.width)) : undefined}
+              onClick={() => place(cabinet, variant, raws, index)}
+            />
+          ))}
+        </Fold>
+      ))}
+    </>
+  );
+}
+
+function Files() {
+  const { works } = w.useWork();
+  const { work } = w.view.use();
+  return (
+    <>
+      {works.map((entry) => (
+        <LaneRow key={entry.name} icon="doc" label={entry.name} selected={entry.name === work} onClick={() => void w.openWork(entry.name)} />
+      ))}
+    </>
+  );
+}
+
+const deck = (editor: w.Editor) => (
+  <CardDeck
+    current={deckEntry(editor)}
+    entries={editors.map((e) => deckEntry(e.id))}
+    onPick={(id) => w.view.set({ editor: id as w.Editor })}
+    help={(open) => t(open ? "draws.deck.hide" : "draws.deck.show")}
+  />
+);
+
+function Left({ control }: { control: LaneControl }) {
+  const { view, variant, open, index } = useOpen();
+  const editor = view.editor;
+  const files = editor === "files" || editor === "draw";
+  const body = files ? <Files /> : editor === "board" ? <BoardLibrary /> : <Library variant={variant} raws={open.raws} index={index} />;
+  const title = t("draws.lane." + (files ? "files" : editor));
+  return (
+    <Lane
+      name={title}
+      title={title}
+      onFold={control.fold}
+      tools={files ? <SymbolButton icon="plus" help={t("draws.files.new")} onClick={() => void w.newWork(t("draws.files.new"))} /> : undefined}
+      foot={deck(editor)}
+    >
+      {body}
     </Lane>
   );
 }
 
 function Center({ control }: { control: LaneControl }) {
-  const state = m.draws.use();
-  const work = m.currentWork(state);
+  const { view, variant, drawn } = useOpen();
+  const [stored, setStored] = useState(false);
+  const editor = view.editor === "files" ? "plan" : view.editor;
+  useEffect(() => {
+    if (drawn.items.length) setTimeout(signalReady, 0);
+  }, [drawn]);
+  const body =
+    editor === "draw" ? (
+      stored && hasStoredSketch(variant) ? (
+        <CanvasWell>
+          <StoredSketch sketch={variant!.sketch} />
+        </CanvasWell>
+      ) : (
+        <SketchCanvas />
+      )
+    ) : editor === "board" ? (
+      <BoardCanvas />
+    ) : editor === "configurator" ? (
+      <CanvasWell>
+        {variant && (
+          <ConfiguratorCanvas
+            variant={variant}
+            packs={packs}
+            library={library}
+            style={style}
+            selection={view.selection}
+            onSelect={(selection) => w.view.set({ selection })}
+            render={(items) => <SheetItems items={items} />}
+          />
+        )}
+      </CanvasWell>
+    ) : (
+      <CanvasWell>
+        <Surface world={sheet} fitKey={`${view.work}-${view.letter}-plan`}>
+          <SheetItems items={drawn.items} />
+          <rect x={0} y={0} width={sheet.w} height={sheet.h} className="paper-edge" />
+        </Surface>
+      </CanvasWell>
+    );
   return (
     <Lane
-      name={work?.title ?? "Draws"}
-      title={work?.title ?? "Draws"}
+      name={t("draws.editor." + editor)}
+      title={t("draws.editor." + editor)}
+      detail={t("draws.editor.sub." + editor)}
       onFold={control.fold}
-      tools={<SymbolButton icon={control.soloed ? "shrink" : "expand"} help="Nur diese Bahn" onClick={control.solo} />}
+      tools={
+        <>
+          {editor === "draw" && hasStoredSketch(variant) && (
+            <Toggle on={stored} label={t("draws.sketch.stored")} onChange={setStored} />
+          )}
+          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help={control.soloed ? t("chrome.lane.shrink") : t("chrome.lane.grow.named", t("area.draws"))} onClick={control.solo} />
+        </>
+      }
     >
-      {!work ? (
-        <div className="placeholder">
-          <p>Noch keine Datei.</p>
-          <TextButton onClick={newMenu}>Neue Datei</TextButton>
-        </div>
-      ) : work.kind === "kitchen" ? (
-        <KitchenCanvas key={work.id} work={work} />
-      ) : work.kind === "sketch" ? (
-        <SketchCanvas key={`${work.id}/${work.variant}`} work={work} />
-      ) : (
-        <BoardCanvas key={work.id} work={work} />
-      )}
+      {body}
     </Lane>
+  );
+}
+
+/** Rough amounts from the plan's own inventory, for the price talk and for Stash or a project. */
+function pieces(variant: Variant): Piece[] {
+  const inv = inventory(variant, packs, library);
+  const origin = t("draws.piece.origin", variant.letter);
+  return (Object.entries(inv) as [keyof typeof inv, number][])
+    .filter(([, amount]) => amount > 0)
+    .map(([kind, amount]) => ({ id: kind, title: t("draws.piece." + kind), amount, unit: t("draws.piece.unit"), values: [], origin }));
+}
+
+function VariantPanel() {
+  const { open, view, variants, index, variant, layout, drawn, editing } = useOpen();
+  const [folds, setFolds] = useState({ variants: true, sheet: true, checkout: true });
+  const fold = (key: keyof typeof folds) => () => setFolds({ ...folds, [key]: !folds[key] });
+  const variantMenu = (event: MouseEvent) =>
+    showMenu(event, [
+      { label: t("draws.variant.new"), run: w.addVariant },
+      ...(variants.length > 1
+        ? (["separator", ...variants.map((v) => ({ label: t("draws.variant.remove", v.letter), signal: true, run: () => w.removeVariant(v.letter) }))] as MenuEntry[])
+        : []),
+    ]);
+  const savePdf = async () => {
+    w.flushWork();
+    const saved = await pdf(
+      `${view.work || t("draws.editor.plan")} ${view.letter}`.trim(),
+      <svg viewBox={`0 0 ${sheet.w} ${sheet.h}`} width={`${sheet.w}mm`} height={`${sheet.h}mm`}>
+        <SheetItems items={drawn.items} />
+      </svg>,
+      `${sheet.w}mm ${sheet.h}mm`,
+    );
+    if (saved) notify(t("draws.saved", saved.split("/").pop() ?? saved));
+  };
+  const modified = open.works.find((entry) => entry.name === view.work)?.modified;
+  return (
+    <>
+      {(open.note || drawn.problems.length > 0) && <Hint>{[open.note, ...drawn.problems].filter(Boolean).join(" · ")}</Hint>}
+      <Fold label={t("draws.variants")} note={variants.length} open={folds.variants} onToggle={fold("variants")}>
+        <FieldRow label={t("draws.variants")}>
+          {variants.length > 1 && (
+            <Segmented
+              value={view.letter}
+              options={variants.map((v) => [v.letter, v.letter] as [string, string])}
+              onChange={(letter) => w.view.set({ letter, selection: { zone: 0, segment: 0 } })}
+            />
+          )}
+          <SymbolButton icon="more" help={t("chrome.lane.more")} onClick={variantMenu} />
+        </FieldRow>
+      </Fold>
+      {variant && (view.editor === "configurator" || view.editor === "plan") && (
+        <SegmentPanel
+          variant={variant}
+          packs={packs}
+          library={library}
+          selection={view.selection}
+          onSelect={(selection) => w.view.set({ selection })}
+          editing={editing}
+          widths={widths}
+        />
+      )}
+      {view.editor === "plan" && (
+        <Fold label={t("draws.view")} open={folds.sheet} onToggle={fold("sheet")}>
+          <FieldRow label={t("draws.layout.choose")}>
+            <Choice value={layout} onChange={(id) => w.view.set({ layout: id })} options={layouts.map((id) => [id, t("draws.layout." + id)] as [string, string])} />
+          </FieldRow>
+          <FieldRow label={t("draws.plan.format")}>{packs.sheet.format ?? "–"}</FieldRow>
+          <FieldRow label={t("draws.plan.scaleLabel")}>{drawn.scale ? `1:${drawn.scale}` : "–"}</FieldRow>
+        </Fold>
+      )}
+      <Fold label={t("draws.compile")} open={folds.checkout} onToggle={fold("checkout")}>
+        {variant && (
+          <FieldRow label={t("draws.stage")}>
+            <Segmented value={variant.stage} options={stages.map((id) => [id, t("draws.stage." + id)] as [string, string])} onChange={(stage) => w.apply(setStage(open.raws, index, stage))} />
+          </FieldRow>
+        )}
+        <Buttons>
+          <TextButton icon="cart" disabled={!variant} onClick={(event) => variant && showMenu(event, checkoutMenu(pieces(variant)))}>
+            {t("draws.compile.quantities")}
+          </TextButton>
+          <TextButton accent icon="export" disabled={!drawn.items.length} onClick={() => void savePdf()}>
+            {t("draws.compile.pdf")}
+          </TextButton>
+        </Buttons>
+      </Fold>
+      {view.work && !!modified && <Hint>{`${view.work} · ${dateFormat.format(modified)}`}</Hint>}
+    </>
   );
 }
 
 function Right({ control }: { control: LaneControl }) {
-  const state = m.draws.use();
-  const list = projects.use().list;
-  const work = m.currentWork(state);
-  if (!work)
-    return (
-      <Lane name="Werkzeuge" onFold={control.fold}>
-        <div />
-      </Lane>
-    );
-  const Foot = work.kind === "kitchen" ? KitchenFoot : work.kind === "sketch" ? SketchFoot : BoardFoot;
-  const Inspector =
-    work.kind === "kitchen" ? KitchenInspector : work.kind === "sketch" ? SketchInspector : BoardInspector;
-  const variant = work.variants.find((v) => v.id === work.variant)?.name;
+  const { view, variant, open } = useOpen();
+  const segments = variant ? variant.zones.flatMap((zone) => parseSegments(zone.segments)) : [];
+  const total = segments.reduce((sum, s) => sum + s.width, 0);
+  const rows = variant ? variant.zones.length : 0;
+  const meta = variant ? tn("draws.variant.meta", segments.length, number.format(total)) + (rows > 1 ? " · " + tn("draws.variant.rows", rows) : "") : undefined;
+  const editor = view.editor;
+  const title = variant ? t("draws.variant.name", variant.letter) : t("area.draws.lane.trailing");
   return (
     <Lane
-      name="Werkzeuge"
+      name={title}
+      title={title}
+      detail={editor === "draw" || editor === "board" ? view.work : meta}
       onFold={control.fold}
-      head={
-        <div className="stack-title">
-          <Mark icon={m.KINDS[work.kind].icon} />
-          <div>
-            <b>{m.KINDS[work.kind].name}</b>
-            <small>Variante {variant}</small>
-          </div>
-        </div>
-      }
-      foot={<Foot work={work} />}
+      foot={editor === "draw" ? <SketchFoot /> : editor === "board" ? <BoardFoot /> : undefined}
     >
-      <FieldRow label="Name">
-        <ValueField
-          label="Name der Datei"
-          value={work.title}
-          onChange={(v) => v.trim() && m.changeWork(work.id, { title: v.trim() })}
-        />
-      </FieldRow>
-      <FieldRow label="Projekt">
-        <Choice
-          value={work.projectId ?? ""}
-          options={[
-            ["", "Ohne"],
-            ...list
-              .filter((p) => !p.archived || p.id === work.projectId)
-              .map((p) => [p.id, p.customer || p.title || p.name] as [string, string]),
-          ]}
-          onChange={(projectId) => m.changeWork(work.id, { projectId: projectId || undefined })}
-        />
-      </FieldRow>
-      <Inspector work={work} />
+      {editor === "draw" ? <SketchInspector /> : editor === "board" ? <BoardInspector /> : <VariantPanel />}
+      {!open.raws.length && <Hint>{t("draws.files.none")}</Hint>}
     </Lane>
   );
 }
 
-function keys(event: KeyboardEvent) {
-  if (place.get().area !== "draws" || event.metaKey) return;
-  if ((event.target as HTMLElement).closest("input, textarea, [contenteditable=true]")) return;
-  const state = m.draws.get();
-  const work = m.currentWork(state);
-  if (!work) return;
-  if (work.kind === "sketch") return sketchKeys(event);
-  const selected = state.selected;
-  if (!selected) return;
-  if (event.key === "Escape") m.draws.set({ selected: null });
-  if (event.key === "Backspace" || event.key === "Delete")
-    (work.kind === "kitchen" ? removeCabinet : removeBoardItem)(selected);
-  if (work.kind === "kitchen" && event.key === "ArrowLeft") shiftCabinet(selected, -1);
-  if (work.kind === "kitchen" && event.key === "ArrowRight") shiftCabinet(selected, 1);
-}
-
 function useDrawsPane(): Pane {
-  const state = m.draws.use();
-  const work = m.currentWork(state);
+  const { works } = w.useWork();
+  const view = w.view.use();
   useEffect(() => {
+    void w.loadWorks();
+  }, []);
+  useEffect(() => {
+    if (view.work && view.letter) showDraft(`${view.work}/${view.letter}`, `${view.work} ${view.letter}`);
+  }, [view.work, view.letter]);
+  useEffect(() => {
+    const keys = (event: KeyboardEvent) => {
+      if ((event.target as HTMLElement)?.closest("input, textarea")) return;
+      if (event.metaKey && event.shiftKey && event.key.toLowerCase() === "z" && w.redoWork()) event.preventDefault();
+      if (!event.metaKey && w.view.get().editor === "draw") sketchKeys(event);
+    };
     addEventListener("keydown", keys);
     return () => removeEventListener("keydown", keys);
   }, []);
+  const names: Record<Side, string> = {
+    left: t("draws.lane." + (view.editor === "files" || view.editor === "draw" ? "files" : view.editor)),
+    center: t("draws.editor." + (view.editor === "files" ? "plan" : view.editor)),
+    right: view.letter ? t("draws.variant.name", view.letter) : t("area.draws.lane.trailing"),
+  };
   return {
-    names: { left: "Dateien", center: work?.title ?? "Draws", right: "Werkzeuge" },
+    names,
     marks: {
-      left: state.works.map((w) => ({
-        id: w.id,
-        icon: m.KINDS[w.kind].icon,
-        help: w.title,
-        on: w.id === work?.id,
-        run: () => m.openWork(w.id),
-      })),
+      left: works.map((entry) => ({ id: entry.name, icon: "doc", help: entry.name, on: entry.name === view.work, run: () => void w.openWork(entry.name) })),
       center: [],
       right: [],
     },
-    render: (side, control) =>
-      side === "left" ? (
-        <Left control={control} />
-      ) : side === "center" ? (
-        <Center control={control} />
-      ) : (
-        <Right control={control} />
-      ),
+    render: (side, control) => (side === "left" ? <Left control={control} /> : side === "center" ? <Center control={control} /> : <Right control={control} />),
   };
 }
 
+/** ⌘Z takes back the last change of the editor on screen: sketch and moodboard first, then the work file. */
+const undo = () => {
+  const editor = w.view.get().editor;
+  if ((editor === "draw" || editor === "board") && drafts.get().current) return undoDraft();
+  return w.undoWork();
+};
+
 export const drawsArea: Area = {
   id: "draws",
-  title: "Draws",
+  title: t("area.draws"),
   group: "work",
   usePane: useDrawsPane,
-  undo: m.undoDraw,
+  undo,
   search: (needle) =>
-    m.draws
-      .get()
-      .works.filter((w) => matches(needle, w.title, m.KINDS[w.kind].name))
-      .map((w) => ({ id: w.id, title: w.title, detail: m.KINDS[w.kind].name, open: () => m.openWork(w.id) })),
+    w
+      .workState()
+      .works.filter((entry) => matches(needle, entry.name))
+      .map((entry) => ({ id: entry.name, title: entry.name, detail: t("area.draws"), open: () => void w.openWork(entry.name) })),
 };

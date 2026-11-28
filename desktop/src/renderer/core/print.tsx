@@ -1,24 +1,52 @@
-import { type ReactNode, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
-import { printPage } from "./files";
+// Paper: what goes to the printer or into a PDF is put on one print-only sheet. The rest of the window stays off paper.
+import { type ReactNode, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
+import { savePDF } from './bridge'
+import './print.css'
 
-let content: ReactNode = null;
-const listeners = new Set<() => void>();
+/** A page size in CSS terms, e.g. "297mm 210mm"; the system default when left out. */
+type Sheet = { content: ReactNode; page?: string }
 
-/** Puts the content on a print-only sheet and opens the system print dialog. */
-export function print(sheet: ReactNode) {
-  content = sheet;
-  flushSync(() => listeners.forEach((listener) => listener()));
-  void printPage();
+let current: Sheet = { content: null }
+const listeners = new Set<() => void>()
+
+function show(next: Sheet) {
+  current = next
+  flushSync(() => listeners.forEach((listener) => listener()))
+}
+
+/** Waits until every picture on the sheet is decoded, so none is missing on paper. */
+async function settled() {
+  const pictures = [...document.querySelectorAll<HTMLImageElement>('.paper img')]
+  await Promise.all(pictures.map((picture) => picture.decode().catch(() => undefined)))
+}
+
+/** Opens the system print dialog for the sheet. */
+export async function print(content: ReactNode, page?: string) {
+  show({ content, page })
+  await settled()
+  window.print()
+}
+
+/** Saves the sheet as a PDF (the app asks where; a browser prints instead). Returns the path, or '' when nothing was saved. */
+export async function pdf(name: string, content: ReactNode, page?: string) {
+  show({ content, page })
+  await settled()
+  return savePDF(name)
 }
 
 export function Paper() {
   const sheet = useSyncExternalStore(
     (listener) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
+      listeners.add(listener)
+      return () => void listeners.delete(listener)
     },
-    () => content,
-  );
-  return <div className="paper">{sheet}</div>;
+    () => current,
+  )
+  return (
+    <div className="paper">
+      {sheet.page && <style>{`@page { size: ${sheet.page}; margin: 0; }`}</style>}
+      {sheet.content}
+    </div>
+  )
 }

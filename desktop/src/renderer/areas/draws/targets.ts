@@ -1,26 +1,14 @@
 import { registerTarget } from "../../core/checkout";
 import { notify } from "../../core/notices";
-import { dataOf, draws, type Moodboard } from "./model";
-import { patch } from "../../core/store";
+import { t } from "../../core/texts";
+import { addToBoard, boardChoices } from "./drafts";
 
 registerTarget({
   id: "board",
-  label: "Moodboard",
-  choices: () =>
-    draws
-      .get()
-      .works.filter((w) => w.kind === "board")
-      .map((w) => ({ id: w.id, label: w.title })),
+  label: t("draws.editor.board"),
+  choices: boardChoices,
   run: (pieces, choice) => {
-    const before = draws.get().works;
-    const work = before.find((w) => w.id === choice);
-    if (!work) return;
-    const data = dataOf<Moodboard>(work);
-    draws.set({
-      works: patch(before, work.id, {
-        variants: patch(work.variants, work.variant, { data: { ...data, tray: [...data.tray, ...pieces] } }),
-      }),
-    });
-    notify(`In die Sammelmappe von „${work.title}“ gelegt`, () => draws.set({ works: before }));
+    if (!choice) return;
+    notify(t("draws.checkout.board", choice.replace("/", " · ")), addToBoard(choice, pieces));
   },
 });

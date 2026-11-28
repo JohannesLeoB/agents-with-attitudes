@@ -1,5 +1,5 @@
 // Settings rows and their controls: value field, toggle, segments, choice, add row, block heads.
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { t } from '../core/texts'
 import { cx, Glyph, TextButton } from './basics'
 import { showMenu } from './menu'
@@ -79,13 +79,16 @@ export function Choice<T extends string>({
   value,
   onChange,
   label,
+  text,
 }: {
   options: [T, string][]
   value: T
   onChange: (value: T) => void
   label?: string
+  /** Shown on the pill instead of the chosen option, e.g. a prompt to pick from a list. */
+  text?: string
 }) {
-  const shown = options.find(([id]) => id === value)?.[1] ?? value
+  const shown = text ?? options.find(([id]) => id === value)?.[1] ?? value
   return (
     <button
       className="choice"
@@ -130,9 +133,100 @@ export const BlockHead = ({ children }: { children: ReactNode }) => <h4 classNam
 export const BlockNote = ({ children }: { children: ReactNode }) => <p className="block-note">{children}</p>
 export const Buttons = ({ children }: { children: ReactNode }) => <div className="buttons">{children}</div>
 
-export const SectionHead = ({ children, note }: { children: ReactNode; note?: ReactNode }) => (
-  <div className="section-head">
+/** A quiet head over a group of rows; with `onToggle` it folds the group and shows a chevron. */
+export const SectionHead = ({ children, note, open, onToggle }: { children: ReactNode; note?: ReactNode; open?: boolean; onToggle?: () => void }) => (
+  <div className={cx('section-head', !!onToggle && 'foldable')} onClick={onToggle}>
     <span>{children}</span>
-    {note && <span>{note}</span>}
+    {note !== undefined && <span>{note}</span>}
+    {onToggle && (
+      <span className={cx('fold-chevron', open && 'open')}>
+        <Glyph icon="down" small />
+      </span>
+    )}
   </div>
 )
+
+/** A section that folds: its head and, while open, its rows. */
+export const Fold = ({ label, note, open = true, onToggle, children }: {
+  label: ReactNode
+  note?: ReactNode
+  open?: boolean
+  onToggle?: () => void
+  children: ReactNode
+}) => (
+  <section className="fold">
+    <SectionHead note={note} open={open} onToggle={onToggle}>
+      {label}
+    </SectionHead>
+    {open && children}
+  </section>
+)
+
+/** A sentence that explains or warns, inside a lane. */
+export const Hint = ({ children }: { children: ReactNode }) => <p className="hint">{children}</p>
+
+/** A number with its unit, right-aligned. Return or leaving commits, Escape restores; a comma counts as decimal point. */
+export function NumberField({ value, placeholder, unit, label, onCommit }: {
+  value: number | undefined
+  placeholder?: number
+  unit?: string
+  label: string
+  onCommit: (value: number | undefined) => void
+}) {
+  const shown = value === undefined ? '' : String(value)
+  const [text, setText] = useState(shown)
+  const picked = useRef(false)
+  useEffect(() => setText(shown), [shown])
+  const commit = () => {
+    const parsed = text.trim() === '' ? undefined : Number(text.replace(/\./g, '').replace(',', '.'))
+    if (parsed === undefined || Number.isFinite(parsed)) {
+      if (parsed !== value) onCommit(parsed)
+    } else setText(shown)
+  }
+  return (
+    <span className="number-field">
+      <input
+        inputMode="numeric"
+        aria-label={label}
+        value={text}
+        placeholder={placeholder === undefined ? '' : String(placeholder)}
+        onChange={(event) => setText(event.target.value)}
+        onBlur={commit}
+        onFocus={(event) => {
+          picked.current = true
+          event.target.select()
+        }}
+        onMouseUp={(event) => {
+          if (picked.current) event.preventDefault()
+          picked.current = false
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setText(shown)
+          if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur()
+        }}
+      />
+      {unit && <small>{unit}</small>}
+    </span>
+  )
+}
+
+/** A line of text edited in place; Return or leaving commits, Escape restores. */
+export function TextField({ value, label, placeholder, onCommit }: { value: string; label: string; placeholder?: string; onCommit: (value: string) => void }) {
+  const [text, setText] = useState(value)
+  useEffect(() => setText(value), [value])
+  return (
+    <input
+      className="text-field"
+      aria-label={label}
+      value={text}
+      placeholder={placeholder}
+      spellCheck={false}
+      onChange={(event) => setText(event.target.value)}
+      onBlur={() => text !== value && onCommit(text)}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setText(value)
+        if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur()
+      }}
+    />
+  )
+}

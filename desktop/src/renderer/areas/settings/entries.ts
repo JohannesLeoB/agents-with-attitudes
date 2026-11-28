@@ -1,4 +1,4 @@
-import type { Icon, Logo } from "../../junior";
+import type { Icon, Logo } from "../../chrome";
 import { t } from "../../core/texts";
 import claude from "@resources/Assets.xcassets/claude.imageset/claude.svg";
 import clickup from "@resources/Assets.xcassets/clickup.imageset/clickup.svg";

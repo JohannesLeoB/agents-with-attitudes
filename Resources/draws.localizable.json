@@ -2218,6 +2218,86 @@
   "draws.board.broken": {
    "de": "Bild beschädigt: {1}",
    "en": "Picture damaged: {1}"
+  },
+  "draws.layer.draw.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "draws.sketch.paper": {
+   "de": "{1} · {2} · Skizze, nicht maßverbindlich",
+   "en": "{1} · {2} · Sketch, not to scale"
+  },
+  "draws.board.missingCount": {
+   "de": "{1} Bilder fehlen in der Ausgabe",
+   "en": "{1} pictures are missing from the output"
+  },
+  "draws.saved": {
+   "de": "Gesichert: {1}",
+   "en": "Saved: {1}"
+  },
+  "draws.compile.quantities": {
+   "de": "Mengen",
+   "en": "Quantities"
+  },
+  "draws.files.none": {
+   "de": "Noch keine Arbeit. Mit Plus fängt eine an.",
+   "en": "No work yet. Plus starts one."
+  },
+  "draws.piece.origin": {
+   "de": "Draws, Variante {1}",
+   "en": "Draws, variant {1}"
+  },
+  "draws.piece.unit": {
+   "de": "Stk",
+   "en": "pcs"
+  },
+  "draws.piece.cabinets": {
+   "de": "Korpusse",
+   "en": "Cabinets"
+  },
+  "draws.piece.sinks": {
+   "de": "Spülen",
+   "en": "Sinks"
+  },
+  "draws.piece.dishwashers": {
+   "de": "Geschirrspüler",
+   "en": "Dishwashers"
+  },
+  "draws.piece.appliances": {
+   "de": "Geräte",
+   "en": "Appliances"
+  },
+  "draws.piece.drawers": {
+   "de": "Schubkästen",
+   "en": "Drawers"
+  },
+  "draws.piece.open": {
+   "de": "Offene Fächer",
+   "en": "Open compartments"
+  },
+  "draws.piece.shelves": {
+   "de": "Fachböden",
+   "en": "Shelves"
+  },
+  "draws.sketch.stored": {
+   "de": "Skizze aus der Arbeit zeigen",
+   "en": "Show the sketch stored in the work"
+  },
+  "draws.variant.remove": {
+   "de": "Variante {1} entfernen",
+   "en": "Remove variant {1}"
+  },
+  "draws.variant.removed": {
+   "de": "Variante {1} entfernt",
+   "en": "Variant {1} removed"
+  },
+  "draws.width.mm": {
+   "de": "{1} mm",
+   "en": "{1} mm"
+  },
+  "draws.zone.placeholder": {
+   "de": "600 900sp 600",
+   "en": "600 900sp 600"
   }
  }
 }

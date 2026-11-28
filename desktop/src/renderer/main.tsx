@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { MenuHost } from "./junior";
+import { MenuHost } from "./chrome";
 import { drawsArea } from "./areas/draws/pane";
 import { mailArea } from "./areas/mail/pane";
 import { projectsArea } from "./areas/projects/pane";

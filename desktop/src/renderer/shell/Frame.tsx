@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Rail } from "../junior";
+import { Rail } from "../chrome";
 import type { LaneControl, Pane, Side } from "../core/area";
 import { dismiss, useNotices } from "../core/notices";
 import { createStore } from "../core/store";

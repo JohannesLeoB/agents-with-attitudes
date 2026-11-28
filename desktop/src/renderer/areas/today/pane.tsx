@@ -1,12 +1,12 @@
-import { cx, Mark, Placeholder, SymbolButton } from "../../junior";
-import { SectionHead } from "../../junior";
-import { Lane } from "../../junior";
-import { LaneRow, RichRow } from "../../junior";
+import { cx, Mark, Placeholder, SymbolButton } from "../../chrome";
+import { SectionHead } from "../../chrome";
+import { Lane } from "../../chrome";
+import { LaneRow, RichRow } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { initials } from "../../core/format";
 import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
-import { draws } from "../draws/model";
+import { drafts } from "../draws/drafts";
 import { mail } from "../mail/model";
 import { projects } from "../projects/model";
 import { stash } from "../stash/model";
@@ -23,7 +23,7 @@ function useEverything() {
   mail.use();
   projects.use();
   stash.use();
-  draws.use();
+  drafts.use();
 }
 
 function Center({ control }: { control: LaneControl }) {

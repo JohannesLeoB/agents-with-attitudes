@@ -1,4 +1,4 @@
-import { showMenu, type MenuEntry } from "../junior";
+import { showMenu, type MenuEntry } from "../chrome";
 import type { Area } from "../core/area";
 import { go } from "../core/navigate";
 

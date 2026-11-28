@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Icon } from "../junior";
+import type { Icon } from "../chrome";
 
 export type Side = "left" | "center" | "right";
 export type LaneControl = { fold: () => void; solo: () => void; soloed: boolean };

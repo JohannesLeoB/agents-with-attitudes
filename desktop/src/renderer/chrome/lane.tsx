@@ -1,82 +1,146 @@
-// What lives inside a lane: the head with title and tools, rows, section heads and form rows.
-import type { ReactNode } from 'react'
-import { Counter, Mark } from './marks'
-import type { IconName } from './icons'
+// A column of the window: the lane, its folded rail, and the stack of opened cards on the right.
+import { type ReactNode, useState } from 'react'
+import { t } from '../core/texts'
+import { cx, type Icon, SymbolButton } from './basics'
+import { type MenuEntry, showMenu } from './menu'
+import './lane.css'
 
-export function LaneHead({ title, detail, count, tools }: { title?: string; detail?: string; count?: string | number; tools?: ReactNode }) {
-  return (
-    <header className="lane-head">
-      {title !== undefined ? (
-        <div className="head-title" title={title}>
-          <div className="head-title-text">
-            <span className="text-bodyEmphasis truncate-middle">{title}</span>
-            {detail ? <span className="text-caption tone-tertiary truncate">{detail}</span> : null}
-          </div>
-          {count !== undefined ? <Counter value={count} /> : null}
-        </div>
-      ) : null}
-      <span className="grow" />
-      <div className="head-tools">{tools}</div>
-    </header>
-  )
+export type RailMark = { id: string; icon: Icon; help: string; on?: boolean; run: () => void }
+
+export type LaneProps = {
+  name: string
+  title?: ReactNode
+  /** A second, quieter line under the title. */
+  detail?: ReactNode
+  count?: number
+  /** Replaces the title when the lane's head is something else, e.g. a search field or the front card. */
+  head?: ReactNode
+  tools?: ReactNode
+  foot?: ReactNode
+  children: ReactNode
+  onFold?: () => void
 }
 
-export function LaneRow({ glyph, letters, label, selected = false, count, attention = false, onClick, trailing }: {
-  glyph?: IconName; letters?: string; label: string; selected?: boolean; count?: string | number; attention?: boolean
-  onClick?: () => void; trailing?: ReactNode
-}) {
+export function Lane({ name, title, detail, count, head, tools, foot, children, onFold }: LaneProps) {
+  const [scrolled, setScrolled] = useState(false)
   return (
-    <div className={'lane-row' + (selected ? ' selected' : '')} role="button" aria-pressed={selected} title={label} onClick={onClick}>
-      {glyph || letters ? <Mark glyph={glyph} letters={letters} inverted={selected} /> : null}
-      <span className={(selected ? 'text-bodyEmphasis' : 'text-body') + ' row-label truncate'}>{label}</span>
-      {count !== undefined || trailing ? (
-        <span className="row-trailing">
-          {count !== undefined ? <Counter value={count} tone={selected ? 'onInverse' : attention ? 'signal' : undefined} /> : null}
-          {trailing}
-        </span>
-      ) : null}
-    </div>
-  )
-}
-
-export function SectionHead({ label, value, open, onToggle }: { label: string; value?: ReactNode; open?: boolean; onToggle?: () => void }) {
-  return (
-    <div className={'section-head' + (onToggle ? ' foldable' : '')} onClick={onToggle}>
-      <span className="text-caption tone-tertiary grow truncate">{label}</span>
-      {value !== undefined ? <span className="text-caption tone-tertiary">{value}</span> : null}
-      {onToggle ? <span className={'fold-chevron' + (open ? ' open' : '')}><ChevronSmall /></span> : null}
-    </div>
-  )
-}
-
-export function FieldRow({ label, children, last = false }: { label: string; children: ReactNode; last?: boolean }) {
-  return (
-    <div className={'field-row' + (last ? ' last' : '')}>
-      <span className="text-body field-label">{label}</span>
-      <span className="field-value">{children}</span>
-    </div>
-  )
-}
-
-export function Fold({ label, value, open = true, onToggle, children }: {
-  label: string; value?: ReactNode; open?: boolean; onToggle?: () => void; children: ReactNode
-}) {
-  return (
-    <section className="fold">
-      <SectionHead label={label} value={value} open={open} onToggle={onToggle} />
-      {open ? <div className="fold-body">{children}</div> : null}
+    <section className="lane" aria-label={name}>
+      <header className={cx('lane-head', scrolled && 'scrolled')}>
+        {head ??
+          (title !== undefined &&
+            (detail !== undefined ? (
+              <div className="stack-title">
+                <div>
+                  <b>{title}</b>
+                  <small>{detail}</small>
+                </div>
+                {!!count && <span className="counter">{count}</span>}
+              </div>
+            ) : (
+              <h2>
+                <span>{title}</span>
+                {!!count && <span className="counter">{count}</span>}
+              </h2>
+            )))}
+        <span className="spacer" />
+        {tools}
+        {onFold && <SymbolButton icon="minus" help={t('chrome.lane.fold.named', name)} onClick={onFold} />}
+      </header>
+      <div className="lane-scroll" onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}>
+        {children}
+      </div>
+      {foot && <footer className="lane-foot">{foot}</footer>}
     </section>
   )
 }
 
-export function Hint({ children }: { children: ReactNode }) {
-  return <p className="hint text-body tone-secondary">{children}</p>
+/** A folded lane: the unfold button, then its marks. */
+export const Rail = ({ name, marks, onOpen }: { name: string; marks: RailMark[]; onOpen: () => void }) => (
+  <section className="lane rail" aria-label={name}>
+    <SymbolButton icon="chevron" help={t('chrome.lane.unfold.named', name)} onClick={onOpen} />
+    {marks.map((mark) => (
+      <SymbolButton key={mark.id} icon={mark.icon} help={mark.help} on={mark.on} onClick={mark.run} />
+    ))}
+  </section>
+)
+
+export type StackCard = {
+  id: string
+  mark: ReactNode
+  title: string
+  meta?: ReactNode
+  menu?: MenuEntry[]
+  foot?: ReactNode
+  body: ReactNode
 }
 
-function ChevronSmall() {
+type StackProps = {
+  name: string
+  cards: StackCard[]
+  empty: string
+  bring: (id: string) => void
+  close: (id: string) => void
+  onFold: () => void
+}
+
+/**
+ * The right lane: opened things stack up, the front one gives its head to the lane,
+ * the others stay visible as tabs. One head line, no name twice.
+ */
+export function StackLane({ name, cards, empty, bring, close, onFold }: StackProps) {
+  const front = cards[cards.length - 1]
+  const behind = cards.slice(0, -1)
+  if (!front)
+    return (
+      <Lane name={name} onFold={onFold}>
+        <div className="placeholder">
+          <p>{empty}</p>
+        </div>
+      </Lane>
+    )
   return (
-    <svg className="glyph" viewBox="0 0 16 16" style={{ width: 'var(--size-iconSmall)', height: 'var(--size-iconSmall)' }} aria-hidden>
-      <path d="M4 6l4 4 4-4" style={{ strokeWidth: 'var(--size-iconSmallStroke)' }} />
-    </svg>
+    <Lane
+      name={name}
+      onFold={onFold}
+      head={
+        <div className="stack-title">
+          {front.mark}
+          <div>
+            <b title={front.title}>{front.title}</b>
+            {front.meta && <small>{front.meta}</small>}
+          </div>
+        </div>
+      }
+      tools={
+        <>
+          {front.menu && <SymbolButton icon="more" help={t('chrome.lane.more')} onClick={(event) => showMenu(event, front.menu!)} />}
+          <SymbolButton icon="close" help={t('chrome.close')} onClick={() => close(front.id)} />
+        </>
+      }
+      foot={front.foot}
+    >
+      {behind.length > 0 && (
+        <div className="stack-tabs">
+          {behind.map((card, index) => (
+            <div
+              key={card.id}
+              className="stack-tab"
+              role="button"
+              tabIndex={0}
+              style={{ background: `var(--stack-${Math.min(behind.length - 1 - index, 4)}-surface)` }}
+              onClick={() => bring(card.id)}
+              onKeyDown={(event) => event.key === 'Enter' && bring(card.id)}
+            >
+              {card.mark}
+              <b>{card.title}</b>
+              <SymbolButton icon="close" help={t('chrome.close')} bare onClick={() => close(card.id)} />
+            </div>
+          ))}
+        </div>
+      )}
+      <div key={front.id} className="stack-body">
+        {front.body}
+      </div>
+    </Lane>
   )
 }

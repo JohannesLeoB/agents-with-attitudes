@@ -186,3 +186,59 @@
 .indented {
   padding-left: var(--size-indentStep);
 }
+
+/* SectionHead folding, Fold, Hint */
+.section-head.foldable {
+  cursor: default;
+}
+.fold-chevron {
+  color: var(--color-inkTertiary);
+  transition: transform var(--motion-duration-hover) var(--motion-easing-ease);
+}
+.fold-chevron.open {
+  transform: rotate(180deg);
+}
+.section-head.foldable:hover .fold-chevron {
+  color: var(--color-ink);
+}
+.fold {
+  display: flex;
+  flex-direction: column;
+}
+.hint {
+  padding: var(--size-contentTop) var(--spacing-step8);
+  color: var(--color-inkSecondary);
+}
+
+/* NumberField, TextField */
+.number-field {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-step4);
+}
+.number-field small {
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}
+.number-field input,
+.text-field {
+  height: var(--size-controlHeight);
+  border-radius: var(--radius-field);
+}
+.number-field input {
+  width: var(--size-numberFieldWidth);
+  text-align: right;
+}
+.text-field {
+  width: 100%;
+}
+.number-field input:focus,
+.text-field:focus {
+  padding: 0 var(--spacing-step4);
+  background: var(--color-lane);
+  box-shadow: 0 0 0 var(--size-hairline) var(--color-focus);
+}
+.section-head > span:first-child {
+  flex: 1;
+  min-width: 0;
+}

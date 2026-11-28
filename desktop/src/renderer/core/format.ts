@@ -1,19 +1,50 @@
-const SKIP = new Set(
+const particles = new Set("ii iii iv jr jr. sr sr. de la del y von van der den da di du".split(" "));
+const titles = new Set(
   (
-    "ii iii iv jr sr de la del y von van der den da di du prof dr dr.-ing dipl.-ing dipl ing mag med herr frau mr mrs ms " +
-    "gmbh mbh ag kg co ohg gbr ug e.k e.v se ltd inc llc plc sa"
+    "prof prof. dr dr. dr.-ing. dr.-ing dipl.-ing. dipl.-ing dipl. ing. mag. mag med. rer. nat. herr frau " +
+    "mr mr. mrs mrs. ms ms. mme mme."
   ).split(" "),
 );
+const companyForms = new Set(
+  "gmbh mbh ag kg co co. ohg gbr ug e.k. e.v. se ltd ltd. inc inc. llc plc sa s.a.".split(" "),
+);
+const face = (word: string) => (word.match(/\p{L}/u)?.[0] ?? "").toUpperCase();
 
-export function initials(name: string) {
-  const words = name
-    .replace(/\([^)]*\)?|\[[^\]]*\]?|["'“”„«»]/g, " ")
-    .split(/\s+/)
-    .filter((word) => /[\p{L}\p{N}]/u.test(word) && !SKIP.has(word.toLowerCase().replace(/[.,]+$/, "")));
+/**
+ * Port of Initials.from in Swift: first and last word's letter, skipping titles, particles, company forms
+ * and numbers with units. "Müller, Anna" reads as "Anna Müller".
+ */
+export function initials(name: string): string {
+  let text = name.replace(/\([^)]*\)?|\[[^\]]*\]?/g, " ").replace(/["'“”„«»]/g, "");
+  const parts = text
+    .split(/,(.*)/s)
+    .filter((part) => part !== undefined)
+    .slice(0, 2)
+    .map((part) => part.trim());
+  if (parts.length === 2 && parts[1] && parts[0].split(" ").length <= 2 && !companyForms.has(parts[1].toLowerCase()))
+    text = parts[1] + " " + parts[0];
+  text = text.trim().replace(/^An\s+(?=\S+\s+\S)/, "");
+  const all = text.split(/\s+/).filter(Boolean);
+  const words = all.filter((word, index) => {
+    if (/^\d/.test(word)) return false;
+    if (index > 0 && word.length <= 3 && /^\d/.test(all[index - 1])) return false;
+    const lower = word.toLowerCase();
+    return (
+      /\p{L}/u.test(word) &&
+      !particles.has(lower) &&
+      !titles.has(lower) &&
+      !companyForms.has(lower) &&
+      !companyForms.has(lower.replace(/^[,.]+|[,.]+$/g, ""))
+    );
+  });
   if (!words.length) return "";
-  const face = (word: string) => /[\p{L}\p{N}]/u.exec(word)![0].toUpperCase();
-  return words.length > 1 ? face(words[0]) + face(words[words.length - 1]) : face(words[0]);
+  const lead = face(words[0]);
+  if (words.length === 1 || lead.toLowerCase() === lead.toUpperCase()) return lead;
+  return lead + face(words[words.length - 1]);
 }
+
+/** What the avatar shows: the user's own short code, or the initials of their name. */
+export const avatar = (code: string, name: string) => (code.trim() ? code.trim().slice(0, 3) : initials(name));
 
 export const fileSize = (bytes: number) =>
   bytes >= 1_000_000

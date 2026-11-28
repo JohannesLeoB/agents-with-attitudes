@@ -1,12 +1,12 @@
 import { type MouseEvent } from "react";
-import { Mark, Placeholder, SymbolButton, TextButton } from "../../junior";
-import { SectionHead } from "../../junior";
-import { Lane, type StackCard, StackLane } from "../../junior";
-import { LaneRow, RichRow, Tiles } from "../../junior";
-import { type MenuEntry, showMenu } from "../../junior";
-import { Table } from "../../junior";
+import { Mark, Placeholder, SymbolButton, TextButton } from "../../chrome";
+import { SectionHead } from "../../chrome";
+import { Lane, type StackCard, StackLane } from "../../chrome";
+import { LaneRow, RichRow, Tiles } from "../../chrome";
+import { showMenu } from "../../chrome";
+import { Table } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
-import { checkoutTargets, type Piece } from "../../core/checkout";
+import { checkoutMenu, checkoutTargets } from "../../core/checkout";
 import { exportFile } from "../../core/files";
 import { count, initials, matches } from "../../core/format";
 import { go } from "../../core/navigate";
@@ -21,18 +21,6 @@ const pendingImport = createStore("stash-import", { pending: null as Pending | n
 
 const FIELDS = "fields";
 const IMPORT = "import";
-
-export const checkoutMenu = (event: MouseEvent, pieces: Piece[]) =>
-  showMenu(
-    event,
-    checkoutTargets().flatMap<MenuEntry>((target) =>
-      target.choices
-        ? target
-            .choices()
-            .map((choice) => ({ label: `${target.label}: ${choice.label}`, run: () => target.run(pieces, choice.id) }))
-        : [{ label: target.label, run: () => target.run(pieces) }],
-    ),
-  );
 
 const marked = () => {
   const state = m.stash.get();
@@ -274,7 +262,7 @@ function Center({ control }: { control: LaneControl }) {
           <>
             <b className="chosen">{count(chosen, "Eintrag markiert", "Einträge markiert")}</b>
             <span className="spacer" />
-            <TextButton accent icon="cart" onClick={(event) => checkoutMenu(event, marked())}>
+            <TextButton accent icon="cart" onClick={(event) => showMenu(event, checkoutMenu(marked()))}>
               Checkout …
             </TextButton>
             <TextButton signal onClick={() => m.removeItems(state.marked)}>
@@ -428,7 +416,7 @@ function Right({ control }: { control: LaneControl }) {
         foot: (
           <>
             <span className="spacer" />
-            <TextButton icon="cart" onClick={(event) => checkoutMenu(event, [m.piece(d, item)])}>
+            <TextButton icon="cart" onClick={(event) => showMenu(event, checkoutMenu([m.piece(d, item)]))}>
               Checkout …
             </TextButton>
           </>

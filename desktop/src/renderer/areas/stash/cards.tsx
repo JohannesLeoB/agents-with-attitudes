@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { SymbolButton, TextButton } from "../../junior";
-import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../junior";
+import { SymbolButton, TextButton } from "../../chrome";
+import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
 import { parseCsv } from "../../core/csv";
 import { fileBlob, keepFile, pickFiles } from "../../core/files";
 import { count, longDate } from "../../core/format";

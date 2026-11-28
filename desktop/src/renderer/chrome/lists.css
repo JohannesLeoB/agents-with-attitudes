@@ -180,3 +180,16 @@
 .group + .group {
   padding-top: var(--spacing-step4);
 }
+
+/* LaneRow: trailing text and a counter that asks for attention */
+.lane-row .trailing {
+  flex: none;
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}
+.lane-row.selected .trailing {
+  color: var(--color-onInverseSecondary);
+}
+.counter.signal {
+  color: var(--color-signal);
+}
