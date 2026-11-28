@@ -19,6 +19,8 @@ Deshalb zählt jedes Maß, jede Teilung, jeder Beschlag und jede Leistung. Du re
 - Lies den Text mit dem Read-Werkzeug ganz.
 - Ist er leer, unleserlich oder fehlen Tabellen, lies die PDF selbst mit dem Read-Werkzeug, höchstens 20 Seiten je Aufruf, bis alle Seiten gelesen sind.
 - Kürze nichts, fasse nichts zusammen, verallgemeinere nichts und rechne nichts um.
+- Schreibe jedes Merkmal und jedes Preisatom aus deinem eigenen Lesen. Erzeuge sie nicht per Skript oder Schlagwortliste.
+- Zeigt die PDF etwas anderes als der Text, zum Beispiel weil die Texterkennung eine Zahl falsch gelesen hat, gilt die PDF. Vermerke die Abweichung unter `unsicher`.
 - Fehlt eine Angabe im Dokument, bleibt sie leer. Rate nichts.
 
 ## Erfassen
