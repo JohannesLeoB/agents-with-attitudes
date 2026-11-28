@@ -264,8 +264,9 @@ async function load(inlet: string, folder: string) {
 /** Reads accounts and folders, then the folder on screen and every account's inbox. */
 export async function loadMail() {
   try {
-    const { accounts, now } = await mailAccounts();
+    const { accounts, now, missing } = await mailAccounts();
     NOW = new Date(now);
+    if (missing) notify(t("mail.app.noDatabase", missing));
     const folders = Object.fromEntries(await Promise.all(accounts.map(async (a) => [a.id, await mailFolders(a.id)] as const)));
     data.set({ accounts, folders, lists: {}, bodies: {} });
     const screen = view.get();

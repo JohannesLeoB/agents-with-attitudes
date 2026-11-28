@@ -1369,6 +1369,10 @@
    "de": "Das geht hier noch nicht: Die Mail wird hier nur gelesen. Verschieben, löschen, markieren, als gelesen kennzeichnen, Senden und Entwürfe sichern gibt es in der bisherigen App.",
    "en": "Not possible here yet: mail is read only here. Moving, deleting, flagging, marking as read, sending and saving drafts are in the previous app."
   },
+  "mail.app.noDatabase": {
+   "de": "Keine Mail zu lesen: Die Datenbank der bisherigen App fehlt oder ist unvollständig ({1}).",
+   "en": "No mail to read: the previous app's database is missing or incomplete ({1})."
+  },
   "mail.app.older": {
    "de": "Ältere laden",
    "en": "Load older"

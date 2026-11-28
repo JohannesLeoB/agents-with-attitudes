@@ -17,7 +17,7 @@ import "./settings.css";
 type State = ReturnType<typeof settings.get>;
 
 function entries(s: State): Entry[] {
-  const account: Entry = {
+  const accountEntry: Entry = {
     id: "mailaccount",
     title: mailAccount().account,
     text: mailAccount().account,
@@ -48,14 +48,14 @@ function entries(s: State): Entry[] {
     case "connections":
       return [
         ...CONNECTORS.map((c) => ({ ...c, meta: t("settings.link.notConnected") })),
-        { ...account, section: t("settings.mailAccounts.head") },
+        ...(mailAccount().id ? [{ ...accountEntry, section: t("settings.mailAccounts.head") }] : []),
         { ...add, section: t("settings.mailAccounts.head") },
       ];
     case "mail":
       return [
         { id: "mailboxes", title: t("settings.section.allMailboxes"), text: t("settings.section.allMailboxes.detail") },
         { id: "templates", title: t("settings.section.templates"), text: t("settings.section.templates.detail") },
-        account,
+        ...(mailAccount().id ? [accountEntry] : []),
         { ...add, section: t("settings.mailboxes.head") },
       ];
     case "projects": {
