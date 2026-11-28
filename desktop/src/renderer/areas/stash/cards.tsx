@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
-import { fileURL, inApp } from "../../core/bridge";
+import { fileURL } from "../../core/bridge";
 import { parseCsv } from "../../core/csv";
-import { fileBlob, keepFile, pickFiles } from "../../core/files";
+import { fileBlob, pickFiles } from "../../core/files";
 import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
@@ -43,7 +43,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
   const step = (by: number) => amount && m.setValue(dataset.id, item.id, amount, String((have ?? 0) + by));
   const takePhoto = async (files: File[]) => {
     const file = files.find((f) => f.type.startsWith("image/"));
-    if (file) m.setImage(dataset.id, item.id, await keepFile(file));
+    if (file) m.setImage(dataset.id, item.id, file);
   };
   return (
     <div
@@ -159,9 +159,9 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
             help={t("stash.spalteEntfernen")}
             bare
             onClick={() => {
-              const before = dataset.fields;
-              set(before.filter((f) => f.id !== field.id));
-              notify(t("stash.spalteEntfernt", field.name), () => set(before));
+              void set(dataset.fields.filter((f) => f.id !== field.id)).then(
+                (aside) => aside && notify(t("stash.spalteEntfernt", field.name), () => void m.restoreDataset(aside)),
+              );
             }}
           />
         </FieldRow>
@@ -179,7 +179,6 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
 export type Pending = { file: string; headers: string[]; rows: string[][]; mapping: m.Mapping[] };
 
 export async function readImport(dataset: m.Dataset): Promise<Pending | undefined> {
-  if (inApp()) return void notify(t("stash.app.notYet"));
   const [file] = await pickFiles(".csv,.tsv,.txt", false);
   if (!file) return;
   const bytes = await file.arrayBuffer();
@@ -209,9 +208,9 @@ export function ImportCard({
     ...dataset.fields.map((f) => [f.id, f.name] as [string, string]),
   ];
   const apply = () => {
-    const before = { fields: dataset.fields, items: dataset.items };
-    m.changeDataset(dataset.id, { fields: plan.next.fields, items: plan.next.items });
-    notify(t("stash.neuGeandert", plan.added, plan.changed), () => m.changeDataset(dataset.id, before));
+    void m.applyImport(dataset.id, plan).then(
+      (aside) => aside && notify(t("stash.neuGeandert", plan.added, plan.changed), () => void m.restoreDataset(aside)),
+    );
     done();
   };
   return (

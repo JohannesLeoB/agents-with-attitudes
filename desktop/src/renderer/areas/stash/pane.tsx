@@ -362,7 +362,7 @@ function Left({ control }: { control: LaneControl }) {
                 event,
                 d.bin.slice(0, 15).map((item) => ({
                   label: t("stash.zuruckholen", m.text(d, item, "title") || t("stash.noTitle")),
-                  run: () => m.restore(d.id, [item.id]),
+                  run: () => void m.restore(d.id, [item.aside]),
                 })),
               )
             }

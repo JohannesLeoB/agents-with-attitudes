@@ -1,6 +1,9 @@
 // The one seam to the machine. In the app, the renderer reaches the user's data only through alfa://data and the preload bridge.
 // In a plain browser (previews, checks) the same calls run on the sample world in acceptance/world, kept in the browser's store.
 import { get, set } from 'idb-keyval'
+import type { StoredFile } from './files'
+import * as sample from './sample/stash'
+import type { ImportHints } from './stash_import'
 
 declare global {
   interface Window {
@@ -68,29 +71,60 @@ export async function readSettings(keys: string[]): Promise<Record<string, unkno
   return json<Record<string, unknown>>('/settings?keys=' + encodeURIComponent(keys.join(',')))
 }
 
-/** The Stash as the Swift app keeps it. Only the app has it; a browser keeps the sample world in the Stash area's own store. */
-export interface StashField { id: string; name: string; type: 'text' | 'number'; role?: string }
+/** The Stash. In the app it is the Swift app's, read through alfa://data and written through the main process; in a browser it is the sample world. */
+export interface StashField { id: string; name: string; type: 'text' | 'number' | 'price' | 'link'; role?: string }
 export interface StashStock { at: string; who: string; text: string; delta: number; after: number; reason: string }
 export interface StashItem {
   id: string; values: Record<string, string | number>; origin: string; status: string; imagePath?: string; stock: StashStock[]
+  /** A photo kept by the browser's sample world; the app has imagePath instead. */
+  image?: StoredFile
 }
 export interface StashDataset { id: string; name: string; pack: string; packs: string[]; folder: boolean }
 export interface StashPack { id: string; title: string; fields: { column: string; role: string }[] }
+/** An entry as an import hands it over; an id of '' is a new one. */
+export interface StashRow { id: string; values: Record<string, string | number>; origin: string }
+export interface StashContent {
+  fields: StashField[]; items: StashItem[]; unmapped: string[]
+  /** Deleted entries that can come back, each with the aside file that stashRestoreItem takes. */
+  bin?: { aside: string; item: StashItem }[]
+}
 
-export const stashDatasets = () => json<StashDataset[]>('/stash/datasets')
-export const stashItems = (dataset: string) =>
-  json<{ fields: StashField[]; items: StashItem[]; unmapped: string[] }>('/stash/items?dataset=' + encodeURIComponent(dataset))
-export const stashPacks = () => json<StashPack[]>('/stash/packs')
-export const stashSetValue = (dataset: string, position: number, key: string, value: string | number | null) =>
-  window.alfaShell!.stashSetValue(dataset, position, key, value)
-export const stashSetQuantity = (dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
-  window.alfaShell!.stashSetQuantity(dataset, position, target, who, text, reason)
+// Whole areas, columns, imports and photos are not in the main process yet: in the app they refuse, in a browser the sample world does them.
+const notYet = async (): Promise<StashResult> => ({ error: { key: 'stash.app.notYet', args: [] } })
 
-export const stashUndoStock = (dataset: string, position: number, who: string, undo: string, undoOf: string) =>
-  window.alfaShell!.stashUndoStock(dataset, position, who, undo, undoOf)
-export const stashAddItem = (dataset: string, name: string, preset: StashPreset) => window.alfaShell!.stashAddItem(dataset, name, preset)
-export const stashDeleteItem = (dataset: string, position: number) => window.alfaShell!.stashDeleteItem(dataset, position)
-export const stashRestoreItem = (dataset: string, asideFile: string) => window.alfaShell!.stashRestoreItem(dataset, asideFile)
+export const stashDatasets = (): Promise<StashDataset[]> => (inApp() ? json('/stash/datasets') : sample.datasets())
+export const stashItems = (dataset: string): Promise<StashContent> =>
+  inApp() ? json('/stash/items?dataset=' + encodeURIComponent(dataset)) : sample.items(dataset)
+export const stashPacks = (): Promise<StashPack[]> => (inApp() ? json('/stash/packs') : sample.packs())
+export const stashHints = async (): Promise<ImportHints> => (inApp() ? { aliases: {}, price: [] } : sample.importHints())
+
+export const stashSetValue = (dataset: string, position: number, key: string, value: string | number | null): Promise<StashResult> =>
+  inApp() ? window.alfaShell!.stashSetValue(dataset, position, key, value) : sample.setValue(dataset, position, key, value)
+export const stashSetQuantity = (dataset: string, position: number, target: number, who: string, text: string, reason: string): Promise<StashResult> =>
+  inApp() ? window.alfaShell!.stashSetQuantity(dataset, position, target, who, text, reason) : sample.setQuantity(dataset, position, target, who, text, reason)
+export const stashUndoStock = (dataset: string, position: number, who: string, undo: string, undoOf: string): Promise<StashResult> =>
+  inApp() ? window.alfaShell!.stashUndoStock(dataset, position, who, undo, undoOf) : sample.undoStock(dataset, position, who, undo, undoOf)
+export const stashAddItem = (dataset: string, name: string, preset: StashPreset): Promise<StashResult & { position?: number }> =>
+  inApp() ? window.alfaShell!.stashAddItem(dataset, name, preset) : sample.addItem(dataset, name, preset)
+export const stashDeleteItem = (dataset: string, position: number): Promise<StashResult & { aside?: string }> =>
+  inApp() ? window.alfaShell!.stashDeleteItem(dataset, position) : sample.deleteItem(dataset, position)
+export const stashRestoreItem = (dataset: string, asideFile: string): Promise<StashResult & { position?: number; was?: number }> =>
+  inApp() ? window.alfaShell!.stashRestoreItem(dataset, asideFile) : sample.restoreItem(dataset, asideFile)
+
+/** The area gets the id the caller names. */
+export const stashAddDataset = (id: string, pack: string, name: string): Promise<StashResult & { dataset?: string }> =>
+  inApp() ? notYet() : sample.addDataset(id, pack, name)
+/** Renames an area or changes its columns. The result's aside takes it back with stashRestoreDataset. */
+export const stashChangeDataset = (dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> =>
+  inApp() ? notYet() : sample.changeDataset(dataset, change)
+export const stashImport = (dataset: string, fields: StashField[], rows: StashRow[]): Promise<StashResult & { aside?: string }> =>
+  inApp() ? notYet() : sample.importRows(dataset, fields, rows)
+export const stashRemoveDataset = (dataset: string): Promise<StashResult & { aside?: string }> =>
+  inApp() ? notYet() : sample.removeDataset(dataset)
+export const stashRestoreDataset = (aside: string): Promise<StashResult & { dataset?: string }> =>
+  inApp() ? notYet() : sample.restoreDataset(aside)
+export const stashSetImage = (dataset: string, position: number, file: File | undefined): Promise<StashResult> =>
+  inApp() ? notYet() : sample.setImage(dataset, position, file)
 
 export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
 
