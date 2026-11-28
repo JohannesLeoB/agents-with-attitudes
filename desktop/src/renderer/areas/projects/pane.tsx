@@ -126,7 +126,8 @@ function TaskBoard() {
   return (
     <Board
       move={(key, status) => {
-        const [project, task] = key.split("/");
+        const split = key.lastIndexOf("/");
+        const [project, task] = [key.slice(0, split), key.slice(split + 1)];
         m.moveTask(project, task, status as m.Status);
       }}
       columns={m.STATUS.map(([status, title]) => ({

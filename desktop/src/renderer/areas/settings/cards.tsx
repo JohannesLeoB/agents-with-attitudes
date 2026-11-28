@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { SymbolButton, TextButton } from "../../chrome";
 import {
   AddRow,
@@ -12,6 +12,7 @@ import {
   ValueField,
   ValueText,
 } from "../../chrome";
+import { projectsRoot } from "../../core/bridge";
 import { exportFile } from "../../core/files";
 import { go } from "../../core/navigate";
 import { notify } from "../../core/notices";
@@ -36,6 +37,21 @@ const exportAll = () =>
   );
 
 const later = () => notify(t("settings.imNeuenBauNoch"));
+
+/** The project folder the app resolved from the Swift app's setting. It is chosen in the Swift app; here it is only shown. */
+function ProjectFolder() {
+  const [root, setRoot] = useState<Awaited<ReturnType<typeof projectsRoot>>>();
+  useEffect(() => void projectsRoot().then(setRoot).catch(() => setRoot({ source: "none" })), []);
+  if (!root) return null;
+  return (
+    <>
+      <FieldRow label={t("settings.projectFolder.mac")}>
+        <ValueText>{root.path ?? t("projects.app.noRoot")}</ValueText>
+      </FieldRow>
+      {root.source !== "none" && <BlockNote>{t(`settings.projectFolder.from.${root.source}`)}</BlockNote>}
+    </>
+  );
+}
 
 export function SettingsCard({ id }: { id: string }): ReactNode {
   const s = settings.use();
@@ -203,14 +219,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
     );
   if (id.startsWith("area:")) return <AreaCard datasetId={id.slice(5)} />;
   if (id.startsWith("form:")) return <FormCard part={id.slice(5)} />;
-  if (id === "folder")
-    return (
-      <>
-        <FieldRow label={t("settings.projectFolder.mac")}>
-          <TextButton onClick={later}>{t("settings.projectFolder.choose")}</TextButton>
-        </FieldRow>
-      </>
-    );
+  if (id === "folder") return <ProjectFolder />;
   if (id === "places")
     return (
       <>

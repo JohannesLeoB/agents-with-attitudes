@@ -4,6 +4,7 @@ import { app, BrowserWindow, dialog, ipcMain, protocol, screen } from 'electron'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import * as projects from './projects'
 import * as settings from './settings'
 import * as stash from './stash'
 
@@ -61,6 +62,12 @@ function answer(request: Request): Response {
       return Response.json(stash.items(url.searchParams.get('dataset') ?? ''))
     case '/stash/packs':
       return Response.json(stash.packs())
+    case '/projects':
+      return Response.json(projects.list(JSON.parse(url.searchParams.get('rules') ?? '{}')))
+    case '/projects/root':
+      return Response.json(projects.root())
+    case '/projects/files':
+      return Response.json(projects.files(JSON.parse(url.searchParams.get('rules') ?? '{}'), JSON.parse(url.searchParams.get('ref') ?? '{}')))
     case '/file':
       return send(url.searchParams.get('path') ?? '')
   }
@@ -151,6 +158,9 @@ app.whenReady().then(() => {
     stash.undoStock(dataset, position, who, undo, undoOf))
   ipcMain.handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))
   ipcMain.handle('settingsSetPermission', (_event, name: string, on: boolean) => settings.setPermission(name, on))
+  ipcMain.handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
+    projects.write(rules, ref, old as never, next as never))
+  ipcMain.handle('projectsCreate', (_event, rules: projects.Rules, draft: projects.Draft) => projects.create(rules, draft))
   ipcMain.handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {
     const folder = app.getPath('downloads')
     const wanted = path.basename(name)

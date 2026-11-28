@@ -1154,6 +1154,62 @@
     "one": "%lld task open",
     "other": "%lld tasks open"
    }
+  },
+  "projects.app.noRoot": {
+   "de": "Noch kein Projektordner gewählt",
+   "en": "No project folder chosen yet"
+  },
+  "projects.app.rootUnreadable": {
+   "de": "Der Projektordner ließ sich nicht lesen: {1}",
+   "en": "The project folder could not be read: {1}"
+  },
+  "projects.app.readFailed": {
+   "de": "Die Projekte ließen sich nicht lesen: {1}",
+   "en": "The projects could not be read: {1}"
+  },
+  "projects.app.writeFailed": {
+   "de": "Das Projekt ließ sich nicht schreiben: {1}",
+   "en": "The project could not be written: {1}"
+  },
+  "projects.app.notYet": {
+   "de": "Aufgaben, Termine, Zeiten, Material und neue Dateien sind im neuen Bau noch nicht angeschlossen.",
+   "en": "Tasks, dates, times, material and new files are not connected in the new build yet."
+  },
+  "projects.app.unknown": {
+   "de": "Der Ordner des Projekts wurde nicht gefunden.",
+   "en": "The project's folder was not found."
+  },
+  "projects.app.noFactsFile": {
+   "de": "Im Ordnerschema ist keine Projektdatei eingetragen.",
+   "en": "The folder scheme names no project file."
+  },
+  "projects.app.factsUnreadable": {
+   "de": "Die Projektdatei ist nicht lesbar und wird nicht überschrieben.",
+   "en": "The project file is unreadable and is not overwritten."
+  },
+  "projects.app.noLeadFolder": {
+   "de": "Im Ordnerschema ist kein Lead-Ordner eingetragen.",
+   "en": "The folder scheme names no lead folder."
+  },
+  "projects.app.noPattern": {
+   "de": "Das Namensmuster hat kein Jahr und keine Nummer.",
+   "en": "The name pattern has no year and no serial."
+  },
+  "projects.app.exists": {
+   "de": "Den Ordner gibt es schon.",
+   "en": "That folder exists already."
+  },
+  "projects.app.fromFolder": {
+   "de": "Nummer und Ordnername kommen aus dem Ordner und lassen sich hier nicht ändern.",
+   "en": "Number and folder name come from the folder and cannot be changed here."
+  },
+  "settings.projectFolder.from.bookmark": {
+   "de": "Aus dem Lesezeichen der bisherigen App gelesen. Gewählt wird der Ordner dort.",
+   "en": "Read from the earlier app's bookmark. The folder is chosen there."
+  },
+  "settings.projectFolder.from.path": {
+   "de": "Aus dem eingetragenen Pfad gelesen.",
+   "en": "Read from the stored path."
   }
  }
 }

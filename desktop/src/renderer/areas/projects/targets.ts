@@ -25,7 +25,8 @@ registerTarget({
       price: p.price,
       origin: p.origin,
     }));
-    change(project.id, { material: [...before, ...lines] });
-    notify(t("projects.amProjekt", label(project)), () => change(project.id, { material: before }));
+    void change(project.id, { material: [...before, ...lines] }).then((kept) => {
+      if (kept) notify(t("projects.amProjekt", label(project)), () => void change(project.id, { material: before }));
+    });
   },
 });

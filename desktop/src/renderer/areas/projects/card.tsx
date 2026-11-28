@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cx, Glyph, Mark, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
 import { RichRow } from "../../chrome";
-import { dropFile, keepFile, pickFiles, saveStored } from "../../core/files";
+import { pickFiles } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";
 import { newId, patch } from "../../core/store";
@@ -234,12 +234,7 @@ function Times({ project }: { project: m.Project }) {
 function Files({ project }: { project: m.Project }) {
   const folders = settings.use().folder.folders.map((f) => f.name);
   const known = [...new Set([...folders, ...project.files.map((f) => f.folder)])];
-  const add = async (files: File[], folder: string) => {
-    const kept = await Promise.all(files.map(keepFile));
-    const current = m.find(project.id);
-    if (current) m.change(project.id, { files: [...current.files, ...kept.map((f) => ({ ...f, folder }))] });
-    else kept.forEach((f) => void dropFile(f.id));
-  };
+  const add = (files: File[], folder: string) => m.addFiles(project.id, files, folder);
   return (
     <>
       {known.map((folder) => (
@@ -259,7 +254,7 @@ function Files({ project }: { project: m.Project }) {
         >
           <div className="folder-row">
             <Glyph icon="folder" />
-            <span>{folder}</span>
+            <span>{folder || project.name}</span>
             <SymbolButton
               icon="plus"
               help={t("projects.dateiNach", folder)}
@@ -274,7 +269,7 @@ function Files({ project }: { project: m.Project }) {
                 <Glyph icon="doc" />
                 <span title={file.name}>{file.name}</span>
                 <small>{fileSize(file.size)}</small>
-                <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void saveStored(file)} />
+                <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void m.saveFile(file)} />
                 <SymbolButton
                   icon="close"
                   help={t("draws.menu.remove")}

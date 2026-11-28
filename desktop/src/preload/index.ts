@@ -20,5 +20,8 @@ contextBridge.exposeInMainWorld('alfaShell', {
     ipcRenderer.invoke('settingsWrite', key, value),
   settingsSetPermission: (name: string, on: boolean): Promise<{ error?: { key: string; args: string[] } }> =>
     ipcRenderer.invoke('settingsSetPermission', name, on),
+  projectsWrite: (rules: unknown, ref: unknown, old: unknown, next: unknown): Promise<{ error?: { key: string; args: string[] } }> =>
+    ipcRenderer.invoke('projectsWrite', rules, ref, old, next),
+  projectsCreate: (rules: unknown, draft: unknown): Promise<unknown> => ipcRenderer.invoke('projectsCreate', rules, draft),
   saveDownload: (name: string, bytes: Uint8Array): Promise<string> => ipcRenderer.invoke('saveDownload', name, bytes),
 })

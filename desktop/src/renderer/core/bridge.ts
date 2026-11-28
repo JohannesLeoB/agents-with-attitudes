@@ -2,6 +2,9 @@
 // In a plain browser (previews, checks) the same calls run on the sample world in acceptance/world, kept in the browser's store.
 import { get, set } from 'idb-keyval'
 import type { StoredFile } from './files'
+import type { Facts } from '../../shared/project_facts'
+import type { Failure, FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef } from '../../shared/project_record'
+import * as sampleProjects from './sample/projects'
 import * as sampleSettings from './sample/settings'
 import * as sample from './sample/stash'
 import type { ImportHints } from './stash_import'
@@ -15,6 +18,8 @@ declare global {
       saveDownload: (name: string, bytes: Uint8Array) => Promise<string>
       settingsWrite: (key: string, value: unknown) => Promise<SettingsResult>
       settingsSetPermission: (name: string, on: boolean) => Promise<SettingsResult>
+      projectsWrite: (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts) => Promise<SettingsResult>
+      projectsCreate: (rules: FolderRules, draft: ProjectDraft) => Promise<{ record: ProjectRecord } | Failure>
       stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<StashResult>
       stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
@@ -79,6 +84,34 @@ export const writeSetting = (key: string, value: unknown): Promise<SettingsResul
   inApp() ? window.alfaShell!.settingsWrite(key, value) : sampleSettings.write(key, value)
 export const setPermission = (name: string, on: boolean): Promise<SettingsResult> =>
   inApp() ? window.alfaShell!.settingsSetPermission(name, on) : sampleSettings.setPermission(name, on)
+
+/** The projects. In the app they are the Swift app's folders, read through alfa://data and written through the main process; in a browser the sample world.
+ * Tasks, milestones and times come from ClickUp and Clockodo over the network: the app leaves them out. */
+export type { Facts, FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef }
+export const projectsList = (rules: FolderRules): Promise<{ projects: ProjectRecord[]; problem?: { key: string; args: string[] } }> =>
+  inApp() ? json('/projects?rules=' + encodeURIComponent(JSON.stringify(rules))) : sampleProjects.list(rules)
+/** The project folder the app resolved: from Swift's bookmark or a plain path; `none` when neither gives one. A browser has none. */
+export const projectsRoot = (): Promise<{ path?: string; source: 'bookmark' | 'path' | 'none' }> =>
+  inApp() ? json('/projects/root') : Promise.resolve({ source: 'none' })
+export const projectsFiles = (rules: FolderRules, ref: ProjectRef): Promise<{ files: ProjectFileEntry[] } | Failure> =>
+  inApp() ? json(`/projects/files?rules=${encodeURIComponent(JSON.stringify(rules))}&ref=${encodeURIComponent(JSON.stringify(ref))}`) : sampleProjects.files(ref)
+/** Writes the change from `old` to `next` into the project's facts file, keeping whatever else the file holds. */
+export const projectsWrite = (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts): Promise<SettingsResult> =>
+  inApp() ? window.alfaShell!.projectsWrite(rules, ref, old, next) : sampleProjects.write(ref, old, next)
+export const projectsCreate = (rules: FolderRules, draft: ProjectDraft): Promise<{ record: ProjectRecord } | Failure> =>
+  inApp() ? window.alfaShell!.projectsCreate(rules, draft) : sampleProjects.create(rules, draft)
+// What only the sample world has: the data of the networked services, and files put into a project. The app refuses them until it has those connections.
+const projectsNotYet = async (): Promise<Failure> => ({ error: { key: 'projects.app.notYet', args: [] } })
+export const projectsKeep = (ref: ProjectRef, extras: Record<string, unknown>): Promise<SettingsResult> =>
+  inApp() ? projectsNotYet() : sampleProjects.keep(ref, extras)
+export const projectsAddFiles = (ref: ProjectRef, folder: string, files: File[]): Promise<{ files: ProjectFileEntry[] } | Failure> =>
+  inApp() ? projectsNotYet() : sampleProjects.addFiles(ref, folder, files)
+/** The bytes of a project file: in the app read from its folder, in a browser from the copy the app kept. */
+export async function projectFileBlob(file: ProjectFileEntry): Promise<Blob | undefined> {
+  if (!file.absolute) return sampleProjects.blob(file)
+  const response = await fetch(fileURL(file.absolute))
+  return response.ok ? response.blob() : undefined
+}
 
 /** The Stash. In the app it is the Swift app's, read through alfa://data and written through the main process; in a browser it is the sample world. */
 export interface StashField { id: string; name: string; type: 'text' | 'number' | 'price' | 'link'; role?: string }

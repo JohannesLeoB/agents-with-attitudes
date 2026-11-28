@@ -4,6 +4,7 @@ import { MenuHost } from "./chrome";
 import { drawsArea } from "./areas/draws/pane";
 import { mailArea } from "./areas/mail/pane";
 import { projectsArea } from "./areas/projects/pane";
+import { loadProjects } from "./areas/projects/model";
 import { loadSettings, openSettings, settings } from "./areas/settings/model";
 import { settingsArea } from "./areas/settings/pane";
 import { loadStash } from "./areas/stash/model";
@@ -87,6 +88,7 @@ document.addEventListener("visibilitychange", () => void flush());
 void hydrate()
   .catch((error) => console.error("Gespeicherter Stand nicht lesbar", error))
   .then(() => loadSettings())
+  .then(() => loadProjects())
   .then(() => {
     const start = settings.get().start;
     if (start !== "lastOpen") go(start);
