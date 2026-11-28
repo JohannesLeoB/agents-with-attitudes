@@ -6,7 +6,7 @@ import { fileSize, longDate } from "../../core/format";
 import { t } from "../../core/texts";
 import { projects } from "../projects/model";
 import { settings } from "../settings/model";
-import { ACCOUNT, attach, type Draft, editDraft, mail, type Message } from "./model";
+import { account, attach, type Draft, editDraft, hasRole, mail, type Message } from "./model";
 
 export const Attachment = ({ file, remove }: { file: StoredFile; remove?: () => void }) => (
   <div className="attachment">
@@ -64,7 +64,7 @@ const knownSenders = () => [
   ...new Map(
     mail
       .get()
-      .messages.filter((m) => m.folder !== "Sent")
+      .messages.filter((m) => !hasRole(m, "sent"))
       .map((m) => [m.address, m.from]),
   ),
 ];
@@ -126,7 +126,7 @@ export function DraftBody({ draft }: { draft: Draft }) {
         <span>{t("mail.compose.from")}</span>
         <button
           className="from"
-          onClick={(event) => showMenu(event, [{ label: profile.name, hint: ACCOUNT.account, checked: true }])}
+          onClick={(event) => showMenu(event, [{ label: profile.name, hint: account().account, checked: true }])}
         >
           {profile.name}
           <Glyph icon="chevron" small />

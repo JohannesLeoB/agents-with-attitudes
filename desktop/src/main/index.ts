@@ -4,6 +4,7 @@ import { app, BrowserWindow, dialog, ipcMain, protocol, screen } from 'electron'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import * as mail from './mail'
 import * as projects from './projects'
 import * as settings from './settings'
 import * as stash from './stash'
@@ -68,6 +69,14 @@ function answer(request: Request): Response {
       return Response.json(projects.root())
     case '/projects/files':
       return Response.json(projects.files(JSON.parse(url.searchParams.get('rules') ?? '{}'), JSON.parse(url.searchParams.get('ref') ?? '{}')))
+    case '/mail/accounts':
+      return Response.json(mail.accounts())
+    case '/mail/folders':
+      return Response.json(mail.folders(url.searchParams.get('inlet') ?? ''))
+    case '/mail/messages':
+      return Response.json(mail.messages(url.searchParams.get('inlet') ?? '', url.searchParams.get('folder') ?? '', Number(url.searchParams.get('offset')), Number(url.searchParams.get('limit'))))
+    case '/mail/body':
+      return Response.json(mail.body(url.searchParams.get('inlet') ?? '', url.searchParams.get('id') ?? ''))
     case '/file':
       return send(url.searchParams.get('path') ?? '')
   }

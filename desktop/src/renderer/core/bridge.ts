@@ -4,6 +4,8 @@ import { get, set } from 'idb-keyval'
 import type { StoredFile } from './files'
 import type { Facts } from '../../shared/project_facts'
 import type { Failure, FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef } from '../../shared/project_record'
+import type { MailAccount, MailBody, MailFolder, MailMessage, MailPage } from '../../shared/mail_record'
+import * as sampleMail from './sample/mail'
 import * as sampleProjects from './sample/projects'
 import * as sampleSettings from './sample/settings'
 import * as sample from './sample/stash'
@@ -167,6 +169,27 @@ export const stashRestoreDataset = (aside: string): Promise<StashResult & { data
   inApp() ? notYet() : sample.restoreDataset(aside)
 export const stashSetImage = (dataset: string, position: number, file: File | undefined): Promise<StashResult> =>
   inApp() ? notYet() : sample.setImage(dataset, position, file)
+
+/** The mail. In the app it is the Swift app's cache in alfa.sqlite, read through alfa://data and not written: Swift syncs with IMAP and SMTP, so a local change would be overwritten.
+ * In a browser it is the sample world, which takes writes. */
+export type { MailAccount, MailBody, MailFolder, MailMessage, MailPage }
+export const mailAccounts = (): Promise<{ accounts: MailAccount[]; now: string; missing?: string }> =>
+  inApp() ? json('/mail/accounts') : sampleMail.accounts()
+export const mailFolders = (inlet: string): Promise<MailFolder[]> =>
+  inApp() ? json('/mail/folders?inlet=' + encodeURIComponent(inlet)) : sampleMail.folders(inlet)
+export const mailMessages = (inlet: string, folder: string, offset: number, limit: number): Promise<MailPage> =>
+  inApp() ? json(`/mail/messages?inlet=${encodeURIComponent(inlet)}&folder=${encodeURIComponent(folder)}&offset=${offset}&limit=${limit}`) : sampleMail.messages(inlet, folder, offset, limit)
+export const mailBody = (inlet: string, id: string): Promise<MailBody> =>
+  inApp() ? json(`/mail/body?inlet=${encodeURIComponent(inlet)}&id=${encodeURIComponent(id)}`) : sampleMail.body(inlet, id)
+const mailNotYet = async (): Promise<SettingsResult> => ({ error: { key: 'mail.app.notYet', args: [] } })
+/** Marks a message read or flagged, or moves it to another folder. The app refuses. */
+export const mailChange = (inlet: string, folder: string, id: string, next: { seen?: boolean; flagged?: boolean; folder?: string }): Promise<SettingsResult> =>
+  inApp() ? mailNotYet() : sampleMail.change(inlet, folder, id, next)
+/** Sends a mail; the sample world files it under sent. The app refuses. */
+export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: string; subject: string; text: string; attachments: MailMessage['attachments'] }): Promise<SettingsResult & { sent?: { folder: string; id: string } }> =>
+  inApp() ? mailNotYet() : sampleMail.send(inlet, mail)
+export const mailUnsend = (inlet: string, folder: string, id: string): Promise<SettingsResult> =>
+  inApp() ? mailNotYet() : sampleMail.unsend(inlet, folder, id)
 
 export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
 

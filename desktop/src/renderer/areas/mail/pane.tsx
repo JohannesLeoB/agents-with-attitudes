@@ -1,5 +1,5 @@
-import { type MouseEvent, useEffect, useRef } from "react";
-import { Chip, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome";
+import { Fragment, type MouseEvent, useEffect, useRef } from "react";
+import { Chip, Glyph, Mark, Placeholder, SectionHead, SymbolButton, TextButton } from "../../chrome";
 import { Lane, type StackCard, StackLane } from "../../chrome";
 import { LaneRow, RichRow, Tiles } from "../../chrome";
 import { type MenuEntry, showMenu } from "../../chrome";
@@ -33,56 +33,71 @@ const printMessage = (message: m.Message) =>
 function commands(message: m.Message): MenuEntry[] {
   const { list } = projects.get();
   return [
-    { label: t("mail.action.reply"), run: () => m.reply(message) },
-    { label: t("mail.action.forward"), run: () => m.reply(message, true) },
+    { label: t("mail.action.reply"), run: () => void m.reply(message) },
+    { label: t("mail.action.forward"), run: () => void m.reply(message, true) },
     "separator",
     {
       label: message.unread ? t("mail.action.markRead") : t("mail.action.markUnread"),
-      run: () => m.change(message.id, { unread: !message.unread }),
+      run: () => void m.setRead(message, message.unread),
     },
     {
       label: message.flagged ? t("mail.action.unstar") : t("mail.action.star"),
-      run: () => m.change(message.id, { flagged: !message.flagged }),
+      run: () => void m.setFlagged(message, !message.flagged),
     },
     { label: t("mail.drucken"), run: () => printMessage(message) },
     "separator",
     ...list.slice(0, 6).map((project) => ({
       label: t("mail.zu", project.name),
       checked: message.projectId === project.id,
-      run: () => m.change(message.id, { projectId: message.projectId === project.id ? undefined : project.id }),
+      run: () => m.fileTo(message, message.projectId === project.id ? undefined : project.id),
     })),
     ...(list.length ? ["separator" as const] : []),
-    { label: t("mail.action.archive"), run: () => m.move(message.id, "Archive") },
-    ...(message.folder !== "INBOX" ? [{ label: t("mail.inDenEingang"), run: () => m.move(message.id, "INBOX") }] : []),
-    { label: t("mail.role.spam"), run: () => m.move(message.id, "Junk") },
-    { label: t("mail.action.trash"), signal: true, run: () => m.move(message.id, "Trash") },
+    { label: t("mail.action.archive"), run: () => m.moveToRole(message, "archive") },
+    ...(!m.hasRole(message, "inbox") ? [{ label: t("mail.inDenEingang"), run: () => m.moveToRole(message, "inbox") }] : []),
+    { label: t("mail.role.spam"), run: () => m.moveToRole(message, "spam") },
+    { label: t("mail.action.trash"), signal: true, run: () => m.moveToRole(message, "trash") },
   ];
 }
 
+/** The drafts written here, listed in the drafts folder above the mail the Swift app has there. */
+function DraftRows({ state }: { state: m.MailState }) {
+  return (
+    <>
+      {state.drafts.map((draft) => (
+        <RichRow
+          key={draft.id}
+          mark={<Mark icon="compose" />}
+          title={draft.to || t("mail.row.newMessage")}
+          lines={[draft.subject || t("mail.draft.noSubject"), m.plainText(draft.html).slice(0, 120)]}
+          onClick={() =>
+            state.cards.includes(draft.id) ? m.bring(draft.id) : m.mail.set({ cards: [...state.cards, draft.id] })
+          }
+        />
+      ))}
+    </>
+  );
+}
+
 function MessageList({ state, needle }: { state: m.MailState; needle: string }) {
-  if (state.folder === "Drafts") {
-    if (!state.drafts.length) return <Placeholder text={t("mail.empty.drafts")} />;
-    return (
-      <>
-        {state.drafts.map((draft) => (
-          <RichRow
-            key={draft.id}
-            mark={<Mark icon="compose" />}
-            title={draft.to || t("mail.row.newMessage")}
-            lines={[draft.subject || t("mail.draft.noSubject"), m.plainText(draft.html).slice(0, 120)]}
-            onClick={() =>
-              state.cards.includes(draft.id) ? m.bring(draft.id) : m.mail.set({ cards: [...state.cards, draft.id] })
-            }
-          />
-        ))}
-      </>
-    );
-  }
+  const folder = m.currentFolder(state);
+  const drafts = folder.role === "drafts" && state.drafts.length > 0;
   const list = m.visible(state, needle);
-  if (!list.length) {
-    const folder = m.FOLDERS.find((f) => f.id === state.folder)!;
+  if (!list.length && !drafts)
     return <Placeholder text={needle || state.filter !== "all" ? t("mail.empty.noMatches") : t(`mail.empty.${folder.empty}`)} />;
-  }
+  return (
+    <>
+      {drafts && <DraftRows state={state} />}
+      <Messages state={state} list={list} />
+      {state.more && (
+        <div className="older">
+          <TextButton onClick={() => void m.loadMore()}>{t("mail.app.older")}</TextButton>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Messages({ state, list }: { state: m.MailState; list: m.Message[] }) {
   if (state.tiles)
     return (
       <Tiles
@@ -128,9 +143,9 @@ function MessageList({ state, needle }: { state: m.MailState; needle: string }) 
           ].filter((line) => line !== false)}
           actions={
             <>
-              <SymbolButton icon="archive" help={t("mail.action.archive")} onClick={() => m.move(x.id, "Archive")} />
-              <SymbolButton icon="flag" help={t("mail.action.star")} onClick={() => m.change(x.id, { flagged: !x.flagged })} />
-              <SymbolButton icon="trash" help={t("mail.action.trash")} signal onClick={() => m.move(x.id, "Trash")} />
+              <SymbolButton icon="archive" help={t("mail.action.archive")} onClick={() => m.moveToRole(x, "archive")} />
+              <SymbolButton icon="flag" help={t("mail.action.star")} onClick={() => void m.setFlagged(x, !x.flagged)} />
+              <SymbolButton icon="trash" help={t("mail.action.trash")} signal onClick={() => m.moveToRole(x, "trash")} />
             </>
           }
           onClick={() => m.openMessage(x.id)}
@@ -144,13 +159,13 @@ function MessageList({ state, needle }: { state: m.MailState; needle: string }) 
 function Center({ control }: { control: LaneControl }) {
   const state = m.mail.use();
   const { open, needle } = m.search.use();
-  const folder = m.FOLDERS.find((f) => f.id === state.folder)!;
+  const folder = m.currentFolder(state);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (open) field.current?.focus();
   }, [open]);
   const stop = () => m.search.set({ open: false, needle: "" });
-  const unread = m.unread(state, state.folder);
+  const unread = folder.unseen;
   return (
     <Lane
       name={folder.name}
@@ -244,12 +259,12 @@ function card(state: m.MailState, id: string): StackCard[] {
         body: <MessageBody message={message} />,
         foot: (
           <>
-            <SymbolButton icon="reply" help={t("mail.action.reply")} onClick={() => m.reply(message)} />
-            <SymbolButton icon="forward" help={t("mail.action.forward")} onClick={() => m.reply(message, true)} />
+            <SymbolButton icon="reply" help={t("mail.action.reply")} onClick={() => void m.reply(message)} />
+            <SymbolButton icon="forward" help={t("mail.action.forward")} onClick={() => void m.reply(message, true)} />
             <SymbolButton icon="pin" help={t("assistant.area.pin")} on={pinned} onClick={() => m.togglePin(id)} />
             <span className="spacer" />
             <SymbolButton icon="print" help={t("mail.action.print")} onClick={() => printMessage(message)} />
-            <SymbolButton icon="trash" help={t("mail.action.trash")} signal onClick={() => m.move(id, "Trash")} />
+            <SymbolButton icon="trash" help={t("mail.action.trash")} signal onClick={() => m.moveToRole(message, "trash")} />
           </>
         ),
       },
@@ -288,7 +303,7 @@ function card(state: m.MailState, id: string): StackCard[] {
             help={t("mail.senden")}
             on={!!draft.to.trim()}
             disabled={!draft.to.trim()}
-            onClick={() => m.send(id)}
+            onClick={() => void m.send(id)}
           />
         </>
       ),
@@ -319,7 +334,7 @@ function keys(event: KeyboardEvent) {
     event.preventDefault();
     return void m.compose();
   }
-  if (event.metaKey && event.key === "Enter" && state.drafts.some((d) => d.id === front)) return m.send(front);
+  if (event.metaKey && event.key === "Enter" && state.drafts.some((d) => d.id === front)) return void m.send(front);
   if ((event.target as HTMLElement).closest("input, textarea, [contenteditable=true]")) return;
   const list = m.visible(state, m.search.get().needle);
   const at = list.findIndex((x) => x.id === state.selected);
@@ -328,7 +343,7 @@ function keys(event: KeyboardEvent) {
     const next = list[at + (event.key === "ArrowDown" ? 1 : -1)];
     if (next) m.openMessage(next.id);
   }
-  if (event.key === "Backspace" && at >= 0) m.move(state.selected, "Trash");
+  if (event.key === "Backspace" && at >= 0) m.moveToRole(list[at], "trash");
 }
 
 function useMailPane(): Pane {
@@ -337,14 +352,16 @@ function useMailPane(): Pane {
     addEventListener("keydown", keys);
     return () => removeEventListener("keydown", keys);
   }, []);
-  const folder = m.FOLDERS.find((f) => f.id === state.folder)!;
-  const marks = m.FOLDERS.map((f) => ({
+  const folder = m.currentFolder(state);
+  const marks = m.folderViews(state.inlet).map((f) => ({
     id: f.id,
     icon: f.icon,
     help: f.name,
     on: f.id === state.folder,
-    run: () => m.mail.set({ folder: f.id }),
+    run: () => m.openFolder(f.inlet, f.id),
   }));
+  const account = m.account();
+  const several = state.accounts.length > 1;
   return {
     names: { left: t("area.mail.lane.leading"), center: folder.name, right: t("area.mail.lane.trailing") },
     marks: {
@@ -358,26 +375,35 @@ function useMailPane(): Pane {
       return (
         <Lane
           name={t("mail.lane.title")}
-          title={m.ACCOUNT.title}
+          title={several ? undefined : account.title}
           onFold={control.fold}
           foot={
             <button className="compose-row" onClick={() => m.compose()}>
               <Mark icon="compose" />
               <b>{t("mail.action.compose")}</b>
-              <span>{m.ACCOUNT.title}</span>
+              <span>{account.title}</span>
             </button>
           }
         >
-          {m.FOLDERS.map((f) => (
-            <LaneRow
-              key={f.id}
-              icon={f.icon}
-              label={f.name}
-              selected={f.id === state.folder}
-              count={f.id === "Drafts" ? state.drafts.length : m.unread(state, f.id)}
-              onClick={() => m.mail.set({ folder: f.id })}
-              onDrop={f.id === "Drafts" ? undefined : (event) => m.move(event.dataTransfer.getData("text/plain"), f.id)}
-            />
+          {state.accounts.map((a) => (
+            <Fragment key={a.id}>
+              {several && <SectionHead>{a.title}</SectionHead>}
+              {m.folderViews(a.id).map((f) => (
+                <LaneRow
+                  key={f.id}
+                  icon={f.icon}
+                  label={f.name}
+                  selected={a.id === state.inlet && f.id === state.folder}
+                  count={f.role === "drafts" ? state.drafts.length + f.unseen : f.unseen}
+                  onClick={() => m.openFolder(a.id, f.id)}
+                  onDrop={
+                    m.movable(a.id).some((target) => target.id === f.id)
+                      ? (event) => void m.moveTo(event.dataTransfer.getData("text/plain"), f.id)
+                      : undefined
+                  }
+                />
+              ))}
+            </Fragment>
           ))}
         </Lane>
       );
@@ -401,7 +427,7 @@ export const mailArea: Area = {
   today: () =>
     m.mail
       .get()
-      .messages.filter((x) => x.folder === "INBOX" && x.unread)
+      .messages.filter((x) => m.hasRole(x, "inbox") && x.unread)
       .map((x) => ({
         id: x.id,
         title: x.subject,

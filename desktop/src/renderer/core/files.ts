@@ -1,10 +1,11 @@
-import { saveDownload } from "./bridge";
+import { fileURL, saveDownload } from "./bridge";
 import { del, get, set } from "idb-keyval";
 import { notify } from "./notices";
 import { newId } from "./store";
 import { t } from "./texts";
 
-export type StoredFile = { id: string; name: string; size: number; type: string };
+/** A file the app keeps, or, with `path`, a file the Swift app stored on disk. */
+export type StoredFile = { id: string; name: string; size: number; type: string; path?: string };
 
 /** Keeps the file's bytes in the app, so an attachment survives a restart and the original may move. */
 export async function keepFile(file: File): Promise<StoredFile> {
@@ -37,7 +38,7 @@ export async function exportFile(name: string, content: Blob | string) {
 }
 
 export async function saveStored(file: StoredFile) {
-  const blob = await fileBlob(file.id);
+  const blob = file.path ? await fetch(fileURL(file.path)).then((r) => (r.ok ? r.blob() : undefined)) : await fileBlob(file.id);
   if (!blob) return notify(t("shell.liegtNichtMehrIn", file.name));
   await exportFile(file.name, blob);
 }

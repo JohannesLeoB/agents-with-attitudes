@@ -6,7 +6,7 @@ import type { Area, Pane } from "../../core/area";
 import { matches } from "../../core/format";
 import { notify } from "../../core/notices";
 import { t } from "../../core/texts";
-import { ACCOUNT } from "../mail/model";
+import { account as mailAccount } from "../mail/model";
 import { addDataset, stash } from "../stash/model";
 import { SettingsCard } from "./cards";
 import { CONNECTORS, Entry, GROUPS, groupName } from "./entries";
@@ -19,8 +19,8 @@ type State = ReturnType<typeof settings.get>;
 function entries(s: State): Entry[] {
   const account: Entry = {
     id: "mailaccount",
-    title: ACCOUNT.account,
-    text: ACCOUNT.account,
+    title: mailAccount().account,
+    text: mailAccount().account,
     meta: t("settings.link.connected"),
     section: t("settings.mailboxes.head"),
   };

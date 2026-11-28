@@ -159,3 +159,8 @@
   font: inherit;
   white-space: pre-wrap;
 }
+.older {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-step12);
+}

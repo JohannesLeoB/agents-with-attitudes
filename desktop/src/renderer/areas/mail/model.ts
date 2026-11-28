@@ -1,28 +1,54 @@
-import world from "@world/workshop.json";
+// The mail area's state. The mail is the Swift app's cache (in a plain browser, the sample world); both come through the bridge, read per folder.
+// In the app it is read only: a change would be overwritten by Swift's sync, so every write is refused with a notice and changes nothing.
+// Only what is on screen (folder, open cards, drafts, filter) and which messages were filed to a project is kept by this app itself.
+import type { Icon } from "../../chrome";
+import {
+  mailAccounts,
+  mailBody,
+  mailChange,
+  mailFolders,
+  mailMessages,
+  mailSend,
+  mailUnsend,
+  type MailAccount,
+  type MailBody,
+  type MailFolder,
+  type MailMessage,
+} from "../../core/bridge";
 import type { StoredFile } from "../../core/files";
 import { dropFile, keepFile } from "../../core/files";
 import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
 import { t } from "../../core/texts";
+import { addressOf, type FolderRole } from "../../../shared/mail_record";
 import { settings, undoSeconds } from "../settings/model";
 
 export type Message = {
+  /** Account, folder and the mail's own id: the same mail in two folders is two messages. */
   id: string;
+  inlet: string;
   folder: string;
+  /** The id the Swift app gives the mail (mail_message.id). */
+  uid: string;
   from: string;
   address: string;
   to: string;
+  cc: string;
   subject: string;
   snippet: string;
+  /** The cached body, else the snippet. */
   body: string;
+  /** ISO time of receivedAt; empty when the mail has none. */
   at: string;
   unread: boolean;
   flagged: boolean;
-  attachments: StoredFile[];
+  attachments: (StoredFile & { path?: string })[];
   projectId?: string;
 };
 export type Draft = {
   id: string;
+  /** The account it is written from. */
+  inlet?: string;
   to: string;
   cc?: string;
   bcc?: string;
@@ -32,150 +58,383 @@ export type Draft = {
 };
 export type Filter = "all" | "unread" | "flagged" | "attachments";
 
-export const NOW = new Date(world.now);
-export const ACCOUNT = world.mail.accounts[0];
+/** The time the screen counts from: the real time in the app, the sample world's in a browser. */
+export let NOW = new Date();
 
-export const FOLDERS = [
-  { id: "INBOX", name: t("mail.role.inbox"), icon: "inbox", empty: "inbox" },
-  { id: "Sent", name: t("mail.role.sent"), icon: "sent", empty: "sent" },
-  { id: "Drafts", name: t("mail.role.drafts"), icon: "docText", empty: "drafts" },
-  { id: "Archive", name: t("mail.role.archive"), icon: "archive", empty: "archive" },
-  { id: "Junk", name: t("mail.role.spam"), icon: "junk", empty: "spam" },
-  { id: "Trash", name: t("mail.role.trash"), icon: "trash", empty: "trash" },
-  { id: "Rechnungen", name: t("mail.rechnungen"), icon: "tag", empty: "label" },
-  { id: "Lieferanten", name: t("mail.lieferanten"), icon: "tag", empty: "label" },
-] as const;
+/** A folder as the lanes show it: its name and mark come from its role, except a folder the user made. */
+export type FolderView = { id: string; inlet: string; name: string; icon: Icon; empty: string; role: FolderRole; unseen: number };
 
-type Raw = {
-  id: string;
-  subject: string;
-  from: string;
-  fromRaw: string;
-  toRaw: string;
-  snippet: string;
-  receivedAt: string;
-  flags: string[];
-  attachments?: { id: string; filename: string; mimeType: string; sizeBytes: number }[];
-  body?: { text: string };
+const ICONS: Record<FolderRole, Icon> = {
+  inbox: "inbox",
+  sent: "sent",
+  drafts: "docText",
+  trash: "trash",
+  spam: "junk",
+  archive: "archive",
+  starred: "flag",
+  outbox: "send",
+  later: "clock",
+  all: "allMail",
+  other: "tag",
 };
+const EMPTY: Record<FolderRole, string> = {
+  inbox: "inbox",
+  sent: "sent",
+  drafts: "drafts",
+  trash: "trash",
+  spam: "spam",
+  archive: "archive",
+  starred: "starred",
+  outbox: "outbox",
+  later: "later",
+  all: "all",
+  other: "label",
+};
+const roleName = (folder: MailFolder) =>
+  folder.role === "other"
+    ? folder.name
+    : folder.role === "outbox"
+      ? t("mail.folder.outbox")
+      : folder.role === "later"
+        ? t("mail.later.folder")
+        : t(`mail.role.${folder.role}`);
 
-const sample: Message[] = (world.mail.messages as Raw[]).map((raw) => ({
-  id: raw.id,
-  folder: "INBOX",
-  from: raw.from,
-  address: /<(.*)>/.exec(raw.fromRaw)?.[1] ?? raw.fromRaw,
-  to: raw.toRaw,
-  subject: raw.subject,
-  snippet: raw.snippet,
-  body: raw.body?.text ?? raw.snippet,
-  at: raw.receivedAt,
-  unread: !raw.flags.includes("seen"),
-  flagged: raw.flags.includes("flagged"),
-  attachments: (raw.attachments ?? []).map((a) => ({
-    id: a.id,
-    name: a.filename,
-    size: a.sizeBytes,
-    type: a.mimeType,
-  })),
-}));
+const viewOf = (inlet: string, folder: MailFolder): FolderView => ({
+  id: folder.id,
+  inlet,
+  name: roleName(folder),
+  icon: ICONS[folder.role],
+  empty: EMPTY[folder.role],
+  role: folder.role,
+  unseen: folder.unseen,
+});
 
-export const mail = createStore("mail", {
-  folder: "INBOX",
-  selected: "h1",
-  cards: ["h1"] as string[],
+type List = { messages: MailMessage[]; more: boolean };
+
+/** Where a list sits: one per account and folder. */
+const SEPARATOR = "\u001f";
+const listKey = (inlet: string, folder: string) => inlet + SEPARATOR + folder;
+const messageId = (raw: Pick<MailMessage, "inlet" | "folder" | "id">) => listKey(raw.inlet, raw.folder) + SEPARATOR + raw.id;
+/** What a mail's body and its project are kept under: the same mail in two folders shares them. */
+const mailKey = (inlet: string, uid: string) => inlet + SEPARATOR + uid;
+
+const PAGE = 200;
+
+/** What the screen shows and does: kept by this app. */
+const view = createStore("mail.view", {
+  inlet: "",
+  folder: "",
+  selected: "",
+  cards: [] as string[],
   pinned: [] as string[],
-  messages: sample,
   drafts: [] as Draft[],
   filter: "all" as Filter,
   tiles: false,
+  /** The project a mail was filed to, by mailKey: an annotation of this app, not the mail's. */
+  filed: {} as Record<string, string>,
 });
-export type MailState = ReturnType<typeof mail.get>;
+
+/** What was read: accounts, folders, the lists loaded so far and the bodies opened. */
+const data = createStore(
+  "mail.data",
+  {
+    accounts: [] as MailAccount[],
+    folders: {} as Record<string, MailFolder[]>,
+    lists: {} as Record<string, List>,
+    bodies: {} as Record<string, MailBody>,
+  },
+  false,
+);
+
+const bodyText = (body: MailBody | undefined) => body?.text ?? (body?.html ? plainText(body.html) : undefined);
+
+function toMessage(raw: MailMessage, body: MailBody | undefined, project: string | undefined): Message {
+  return {
+    id: messageId(raw),
+    inlet: raw.inlet,
+    folder: raw.folder,
+    uid: raw.id,
+    from: raw.sender || addressOf(raw.fromRaw) || raw.toRaw,
+    address: addressOf(raw.fromRaw),
+    to: raw.toRaw,
+    cc: raw.ccRaw,
+    subject: raw.subject,
+    snippet: raw.snippet,
+    body: bodyText(body) ?? raw.snippet,
+    at: raw.receivedAt === null ? "" : new Date(raw.receivedAt * 1000).toISOString(),
+    unread: !raw.seen,
+    flagged: raw.flags.includes("flagged"),
+    attachments: raw.attachments.map((a) => ({ id: a.id, name: a.filename, size: a.sizeBytes, type: a.mimeType, path: body?.files[a.id] })),
+    projectId: project,
+  };
+}
+
+let last: { lists: unknown; bodies: unknown; filed: unknown; byId: Map<string, Message> } | undefined;
+/** Every loaded mail once, by id (a mail in the starred list is the one in its own folder). */
+function derived() {
+  const { lists, bodies } = data.get();
+  const { filed } = view.get();
+  if (last && last.lists === lists && last.bodies === bodies && last.filed === filed) return last.byId;
+  const byId = new Map<string, Message>();
+  for (const list of Object.values(lists))
+    for (const raw of list.messages) {
+      const id = messageId(raw);
+      if (!byId.has(id)) byId.set(id, toMessage(raw, bodies[mailKey(raw.inlet, raw.id)], filed[mailKey(raw.inlet, raw.id)]));
+    }
+  last = { lists, bodies, filed, byId };
+  return byId;
+}
+
+const merged = () => {
+  const screen = view.get();
+  const read = data.get();
+  const byId = derived();
+  const list = read.lists[listKey(screen.inlet, screen.folder)];
+  return {
+    ...screen,
+    accounts: read.accounts,
+    folders: read.folders,
+    messages: [...byId.values()],
+    /** The messages of the folder on screen, in the order the Swift app lists them. */
+    shown: (list?.messages ?? []).map((raw) => byId.get(messageId(raw))!),
+    /** The folder on screen has older mail that is not loaded yet. */
+    more: list?.more ?? false,
+  };
+};
+export type MailState = ReturnType<typeof merged>;
+
+/** The same calls as any store (get, use, set). */
+export const mail = {
+  get: merged,
+  use() {
+    view.use();
+    data.use();
+    return merged();
+  },
+  set: view.set,
+};
 
 export const search = createStore("mail-search", { open: false, needle: "" });
+
+const nothing: MailAccount = { id: "", provider: "", title: "", account: "" };
+/** The account on screen, else the first. */
+export const account = (): MailAccount => {
+  const { accounts } = data.get();
+  return accounts.find((a) => a.id === view.get().inlet) ?? accounts[0] ?? nothing;
+};
+
+export const folderViews = (inlet: string): FolderView[] => (data.get().folders[inlet] ?? []).map((f) => viewOf(inlet, f));
+
+const fallback: FolderView = { id: "", inlet: "", name: "", icon: "inbox", empty: "inbox", role: "inbox", unseen: 0 };
+/** The folder on screen. */
+export const currentFolder = (state: Pick<MailState, "inlet" | "folder">): FolderView =>
+  folderViews(state.inlet).find((f) => f.id === state.folder) ?? { ...fallback, name: t("mail.role.inbox") };
+
+const roleOf = (inlet: string, folder: string) => data.get().folders[inlet]?.find((f) => f.id === folder)?.role;
+export const hasRole = (m: Pick<Message, "inlet" | "folder">, role: FolderRole) => roleOf(m.inlet, m.folder) === role;
 
 export function visible(state: MailState, needle = ""): Message[] {
   const wanted = needle.trim().toLowerCase();
   const passes = (m: Message) =>
     state.filter === "all" ||
     (state.filter === "unread" ? m.unread : state.filter === "flagged" ? m.flagged : m.attachments.length > 0);
-  return state.messages
-    .filter((m) => m.folder === state.folder && passes(m))
-    .filter((m) => !wanted || [m.from, m.subject, m.body].some((text) => text.toLowerCase().includes(wanted)))
-    .sort((a, b) => b.at.localeCompare(a.at));
+  return state.shown
+    .filter(passes)
+    .filter((m) => !wanted || [m.from, m.subject, m.body].some((text) => text.toLowerCase().includes(wanted)));
 }
 
-export const unread = (state: MailState, folder: string) =>
-  state.messages.filter((m) => m.folder === folder && m.unread).length;
+const refused = (result: { error?: { key: string; args: string[] } }) => {
+  if (!result.error) return false;
+  notify(t(result.error.key, ...result.error.args));
+  return true;
+};
 
-export const change = (id: string, next: Partial<Message>) =>
-  mail.set((state) => ({ messages: patch(state.messages, id, next) }));
+const failed = (error: unknown) => notify(t("mail.app.readFailed", String(error)));
+
+const fetchList = async (inlet: string, folder: string, count: number, offset = 0) => mailMessages(inlet, folder, offset, count);
+
+/** Reads the first page of a folder, unless it is loaded. */
+async function load(inlet: string, folder: string) {
+  const key = listKey(inlet, folder);
+  if (!inlet || !folder || data.get().lists[key]) return;
+  const page = await fetchList(inlet, folder, PAGE);
+  data.set((s) => ({ lists: { ...s.lists, [key]: page } }));
+}
+
+/** Reads accounts and folders, then the folder on screen and every account's inbox. */
+export async function loadMail() {
+  try {
+    const { accounts, now } = await mailAccounts();
+    NOW = new Date(now);
+    const folders = Object.fromEntries(await Promise.all(accounts.map(async (a) => [a.id, await mailFolders(a.id)] as const)));
+    data.set({ accounts, folders, lists: {}, bodies: {} });
+    const screen = view.get();
+    let { inlet, folder } = screen;
+    if (!folders[inlet]?.some((f) => f.id === folder)) {
+      inlet = accounts[0]?.id ?? "";
+      folder = folders[inlet]?.find((f) => f.role === "inbox")?.id ?? folders[inlet]?.[0]?.id ?? "";
+    }
+    view.set({ inlet, folder, selected: "", cards: screen.drafts.map((d) => d.id) });
+    await Promise.all([load(inlet, folder), ...accounts.map((a) => load(a.id, folders[a.id]?.find((f) => f.role === "inbox")?.id ?? ""))]);
+    const first = merged().shown[0];
+    if (first) openMessage(first.id);
+  } catch (error) {
+    failed(error);
+  }
+}
+
+/** Reads again what is loaded: the folder counts and every list to the length it has. */
+async function refresh() {
+  try {
+    const { accounts, lists } = data.get();
+    const folders = Object.fromEntries(await Promise.all(accounts.map(async (a) => [a.id, await mailFolders(a.id)] as const)));
+    const pages = await Promise.all(
+      Object.entries(lists).map(async ([key, list]) => {
+        const [inlet, folder] = key.split(SEPARATOR);
+        return [key, await fetchList(inlet, folder, Math.max(PAGE, list.messages.length))] as const;
+      }),
+    );
+    data.set({ folders, lists: Object.fromEntries(pages) });
+  } catch (error) {
+    failed(error);
+  }
+}
+
+/** Shows a folder, reading it when it was not loaded. */
+export function openFolder(inlet: string, folder: string) {
+  view.set({ inlet, folder });
+  void load(inlet, folder).catch(failed);
+}
+
+/** Reads the next page of the folder on screen. */
+export async function loadMore() {
+  const { inlet, folder } = view.get();
+  const key = listKey(inlet, folder);
+  const list = data.get().lists[key];
+  if (!list?.more) return;
+  try {
+    const page = await fetchList(inlet, folder, PAGE, list.messages.length);
+    data.set((s) => ({ lists: { ...s.lists, [key]: { messages: [...list.messages, ...page.messages], more: page.more } } }));
+  } catch (error) {
+    failed(error);
+  }
+}
+
+/** Reads the body of a mail once; its stored attachments come with it. */
+async function loadBody(message: Message) {
+  const key = mailKey(message.inlet, message.uid);
+  if (data.get().bodies[key]) return;
+  try {
+    const body = await mailBody(message.inlet, message.uid);
+    data.set((s) => ({ bodies: { ...s.bodies, [key]: body } }));
+  } catch (error) {
+    failed(error);
+  }
+}
+
+/** Marks a mail read or unread, or flags it. The app refuses (with a notice, unless `quiet`) and changes nothing. */
+async function change(message: Message, next: { unread?: boolean; flagged?: boolean }, quiet = false) {
+  const result = await mailChange(message.inlet, message.folder, message.uid, {
+    seen: next.unread === undefined ? undefined : !next.unread,
+    flagged: next.flagged,
+  });
+  if (result.error) return void (quiet || refused(result));
+  await refresh();
+}
+
+export const setRead = (message: Message, read: boolean) => change(message, { unread: !read });
+export const setFlagged = (message: Message, flagged: boolean) => change(message, { flagged });
+
+/** Files a mail under a project, or takes it out: a note of this app on the mail. */
+export const fileTo = (message: Message, projectId: string | undefined) =>
+  view.set((s) => {
+    const filed = { ...s.filed };
+    if (projectId) filed[mailKey(message.inlet, message.uid)] = projectId;
+    else delete filed[mailKey(message.inlet, message.uid)];
+    return { filed };
+  });
 
 /** A newly opened card replaces the unpinned one; drafts and pinned cards stay. */
-const stacked = (state: MailState, id: string) => [
+const stacked = (state: Pick<MailState, "cards" | "pinned" | "drafts">, id: string) => [
   ...state.cards.filter((c) => c !== id && (state.pinned.includes(c) || state.drafts.some((d) => d.id === c))),
   id,
 ];
 
 export function openMessage(id: string) {
-  mail.set((state) => ({ selected: id, cards: stacked(state, id) }));
-  change(id, { unread: false });
+  view.set((state) => ({ selected: id, cards: stacked(state, id) }));
+  const message = mail.get().messages.find((m) => m.id === id);
+  if (!message) return;
+  void loadBody(message);
+  if (message.unread) void change(message, { unread: false }, true);
 }
 
 export function showMessage(id: string) {
   const message = mail.get().messages.find((m) => m.id === id);
   if (!message) return;
-  mail.set({ folder: message.folder, filter: "all" });
+  view.set({ inlet: message.inlet, folder: message.folder, filter: "all" });
   openMessage(id);
 }
 
-export const bring = (id: string) => mail.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id] }));
+export const bring = (id: string) => view.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id] }));
 
 export const closeCard = (id: string) =>
-  mail.set((s) => ({ cards: s.cards.filter((c) => c !== id), pinned: s.pinned.filter((c) => c !== id) }));
+  view.set((s) => ({ cards: s.cards.filter((c) => c !== id), pinned: s.pinned.filter((c) => c !== id) }));
 
 export const togglePin = (id: string) =>
-  mail.set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned.filter((c) => c !== id) : [...s.pinned, id] }));
+  view.set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned.filter((c) => c !== id) : [...s.pinned, id] }));
 
-/** The folders a message can be moved to. */
-export type FolderCode = Exclude<(typeof FOLDERS)[number]["id"], "Drafts">;
-
-export function move(id: string, folder: FolderCode) {
+/** Moves a mail to a folder of its account; the app refuses. */
+export async function moveTo(id: string, to: string) {
   const state = mail.get();
   const message = state.messages.find((m) => m.id === id);
-  if (!message || message.folder === folder) return;
+  if (!message || message.folder === to) return;
   const list = visible(state, search.get().needle);
   const at = list.findIndex((m) => m.id === id);
   const next = list[at + 1] ?? list[at - 1];
-  change(id, { folder });
+  if (refused(await mailChange(message.inlet, message.folder, message.uid, { folder: to }))) return;
   closeCard(id);
+  await refresh();
   if (next && state.selected === id) openMessage(next.id);
-  const said =
-    folder === "Archive" ? "mail.toast.archived" : folder === "Trash" ? "mail.toast.inTrash" : "mail.toast.moved";
-  notify(t(said), () => {
-    change(id, { folder: message.folder });
+  const role = roleOf(message.inlet, to);
+  const said = role === "archive" ? "mail.toast.archived" : role === "trash" ? "mail.toast.inTrash" : "mail.toast.moved";
+  notify(t(said), async () => {
+    await mailChange(message.inlet, to, message.uid, { folder: message.folder });
+    await refresh();
     openMessage(id);
   });
 }
 
+/** Moves a mail to the folder its account has for a role (archive, trash, spam, inbox). */
+export function moveToRole(message: Message, role: FolderRole) {
+  const target = data.get().folders[message.inlet]?.find((f) => f.role === role);
+  if (target) void moveTo(message.id, target.id);
+}
+
+/** The folders a mail can be moved to: the account's own, not the ones Swift only lists. */
+export const movable = (inlet: string) => folderViews(inlet).filter((f) => !f.id.startsWith("local:") && f.role !== "drafts");
+
 export function compose(start: Partial<Draft> = {}) {
-  const draft: Draft = { id: newId(), to: "", subject: "", html: "", attachments: [], ...start };
-  mail.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] }));
+  const draft: Draft = { id: newId(), inlet: account().id, to: "", subject: "", html: "", attachments: [], ...start };
+  view.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] }));
   return draft.id;
 }
 
 export const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function reply(message: Message, forward = false) {
-  const quote = escapeHtml(message.body).replace(/\n/g, "<br>");
+export async function reply(message: Message, forward = false) {
+  await loadBody(message);
+  const full = mail.get().messages.find((m) => m.id === message.id) ?? message;
+  const quote = escapeHtml(full.body).replace(/\n/g, "<br>");
   compose({
-    to: forward ? "" : message.address,
-    subject: `${forward ? t("mail.prefix.forward") : t("mail.prefix.reply")}: ${message.subject.replace(/^(Re|Fwd): /, "")}`,
-    html: `<p><br></p><blockquote>${t("mail.quote.wrote", escapeHtml(message.from))}<br>${quote}</blockquote>`,
-    attachments: forward ? message.attachments : [],
+    inlet: full.inlet,
+    to: forward ? "" : full.address,
+    subject: `${forward ? t("mail.prefix.forward") : t("mail.prefix.reply")}: ${full.subject.replace(/^(Re|Fwd): /, "")}`,
+    html: `<p><br></p><blockquote>${t("mail.quote.wrote", escapeHtml(full.from))}<br>${quote}</blockquote>`,
+    attachments: forward ? full.attachments : [],
   });
 }
 
-export const editDraft = (id: string, next: Partial<Draft>) => mail.set((s) => ({ drafts: patch(s.drafts, id, next) }));
+export const editDraft = (id: string, next: Partial<Draft>) => view.set((s) => ({ drafts: patch(s.drafts, id, next) }));
 
 export async function attach(id: string, files: File[]) {
   const kept = await Promise.all(files.map(keepFile));
@@ -188,8 +447,8 @@ export function discard(id: string) {
   const draft = mail.get().drafts.find((d) => d.id === id);
   if (!draft) return;
   closeCard(id);
-  mail.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id) }));
-  notify(t("mail.entwurfVerworfen"), () => mail.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] })));
+  view.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id) }));
+  notify(t("mail.entwurfVerworfen"), () => view.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] })));
 }
 
 export function plainText(html: string) {
@@ -197,35 +456,32 @@ export function plainText(html: string) {
   return new DOMParser().parseFromString(marked, "text/html").body.textContent?.trim() ?? "";
 }
 
-/** No server is connected yet: sending files the message under „Gesendet“. */
-export function send(id: string) {
+/** Sends a draft. The app refuses and the draft stays open; the sample world files the mail under sent. */
+export async function send(id: string) {
   const draft = mail.get().drafts.find((d) => d.id === id);
   if (!draft) return;
   if (!draft.to.trim()) return void notify(t("mail.toast.recipientMissing"));
-  const body = plainText(draft.html);
-  const sent: Message = {
-    id: newId(),
-    folder: "Sent",
-    from: settings.get().profile.name,
-    address: ACCOUNT.account,
+  const inlet = draft.inlet ?? account().id;
+  const from = `${settings.get().profile.name} <${mail.get().accounts.find((a) => a.id === inlet)?.account ?? ""}>`;
+  const result = await mailSend(inlet, {
+    from,
     to: draft.to,
+    cc: draft.cc,
     subject: draft.subject,
-    snippet: body.slice(0, 120),
-    body,
-    at: new Date().toISOString(),
-    unread: false,
-    flagged: false,
-    attachments: draft.attachments,
-  };
+    text: plainText(draft.html),
+    attachments: draft.attachments.map((a) => ({ id: a.id, filename: a.name, mimeType: a.type, sizeBytes: a.size })),
+  });
+  if (refused(result) || !result.sent) return;
+  const { folder, id: uid } = result.sent;
   closeCard(id);
-  mail.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id), messages: [...s.messages, sent] }));
+  view.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id) }));
+  await refresh();
   const seconds = undoSeconds(settings.get().undoSend);
-  const takeBack = () =>
-    mail.set((s) => ({
-      messages: s.messages.filter((m) => m.id !== sent.id),
-      drafts: [...s.drafts, draft],
-      cards: [...s.cards, draft.id],
-    }));
+  const takeBack = async () => {
+    await mailUnsend(inlet, folder, uid);
+    await refresh();
+    view.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] }));
+  };
   notify(t("mail.inGesendetAbgelegtBeispielpostfach"), seconds ? takeBack : undefined, {
     seconds: seconds || 3,
     action: t("mail.action.undoSend"),

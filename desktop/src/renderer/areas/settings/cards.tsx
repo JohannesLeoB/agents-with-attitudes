@@ -21,7 +21,7 @@ import { mail } from "../mail/model";
 import { projects } from "../projects/model";
 import { stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
-import { ACCOUNT } from "../mail/model";
+import { account } from "../mail/model";
 import { CONNECTORS } from "./entries";
 import { ProjectForm, STARTS, fieldName, required } from "./form";
 import { GAITS, LOCK_DELAYS, STARTS_VIEW, UNDO_SENDS, settings, undoSeconds } from "./model";
@@ -183,7 +183,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
           <ValueText>{t("settings.protocol.imap")}</ValueText>
         </FieldRow>
         <FieldRow label={t("settings.account.email")}>
-          <ValueText>{ACCOUNT.account}</ValueText>
+          <ValueText>{account().account}</ValueText>
         </FieldRow>
         <BlockNote>{t("settings.beispielpostfachEchtePostfacherSind")}</BlockNote>
       </>
