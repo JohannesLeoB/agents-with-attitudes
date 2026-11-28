@@ -204,8 +204,15 @@ export function resolve(spec: KitchenSpec, cab: Cabinet, pack: KitchenSetup): Re
 export class DrawsError extends Error {}
 
 // Variant decoding with the same fallbacks as Variant/Zone/CabinetOverride init(from:).
-export function decodeVariant(raw: any): Variant {
-  const zonesRaw: any[] = Array.isArray(raw?.zones) ? raw.zones : []
+/** What a stored variant may hold: every field optional, as older files lack some. */
+interface RawZone { id?: string; name?: string; segments?: string; compartments?: Compartment[][]; overrides?: (Partial<Omit<CabinetOverride, 'split'>> & { split?: unknown })[] }
+interface RawVariant {
+  id?: string; letter?: string; stage?: string; zones?: RawZone[]; segments?: string; materials?: Record<string, string>
+  plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
+}
+
+export function decodeVariant(raw: RawVariant | null | undefined): Variant {
+  const zonesRaw: RawZone[] = Array.isArray(raw?.zones) ? raw.zones : []
   const zones = zonesRaw.map(decodeZone)
   const sketch = raw?.sketch ?? {}
   return {
@@ -217,20 +224,20 @@ export function decodeVariant(raw: any): Variant {
     plinthLikeFront: raw?.plinthLikeFront ?? true,
     sketch: {
       underlay: sketch.underlay,
-      strokes: (sketch.strokes ?? []).map((s: any) => ({ ...s, layer: s.layer ?? '', certainty: s.certainty ?? 'estimated' })),
+      strokes: (sketch.strokes ?? []).map((s) => ({ ...s, layer: s.layer ?? '', certainty: s.certainty ?? 'estimated' }) as SketchStroke),
       marks: sketch.marks ?? [],
       inks: sketch.inks ?? [],
     },
   }
 }
 
-function decodeZone(raw: any): Zone {
+function decodeZone(raw: RawZone | null | undefined): Zone {
   return {
     id: String(raw?.id ?? crypto.randomUUID()),
     name: raw?.name ?? '',
     segments: raw?.segments ?? '',
     compartments: raw?.compartments ?? [],
-    overrides: (raw?.overrides ?? []).map((o: any) => ({
+    overrides: (raw?.overrides ?? []).map((o) => ({
       kind: o?.kind, height: o?.height, depth: o?.depth, hinge: o?.hinge,
       split: typeof o?.split === 'string' ? splitFromName(o.split) : undefined,
     })),

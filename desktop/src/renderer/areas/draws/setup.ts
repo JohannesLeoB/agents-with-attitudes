@@ -4,26 +4,29 @@ import raw from '@resources/draws_setup.json'
 
 const levels = ['default', 'company', 'workshop', 'user', 'project']
 
-function put(value: unknown, keys: string[], object: Record<string, any>): Record<string, any> {
+type Tree = Record<string, unknown>
+type Layer = { level?: string; values?: Record<string, { status?: string; value?: unknown } | null> } | null
+
+function put(value: unknown, keys: string[], object: Tree): Tree {
   const [first, ...rest] = keys
   if (first === undefined) return object
   const copy = { ...object }
-  copy[first] = rest.length === 0 ? value : put(value, rest, (object[first] as Record<string, any>) ?? {})
+  copy[first] = rest.length === 0 ? value : put(value, rest, (object[first] as Tree) ?? {})
   return copy
 }
 
-function applyLayers(layers: any[], kitchen: Record<string, any>): Record<string, any> {
+function applyLayers(layers: Layer[], kitchen: Tree): Tree {
   const ordered = layers
-    .map((layer, index) => ({ layer, index, rank: levels.indexOf(layer?.level) }))
+    .map((layer, index) => ({ layer, index, rank: levels.indexOf(layer?.level ?? '') }))
     .filter((e) => e.rank >= 0)
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
   let out = kitchen
   for (const { layer } of ordered) {
-    const entries = layer.values
+    const entries = layer?.values
     if (!entries || typeof entries !== 'object') continue
     for (const path of Object.keys(entries).sort()) {
       const entry = entries[path]
-      if (!entry || !['decided', 'proposed', 'open'].includes(entry.status)) continue
+      if (!entry || !['decided', 'proposed', 'open'].includes(entry.status ?? '')) continue
       if (entry.value !== undefined && entry.value !== null) out = put(entry.value, path.split('.'), out)
     }
   }
@@ -70,14 +73,27 @@ export interface Packs {
   perspective: number
 }
 
+/** The parts of Resources/draws_setup.json read here; the file is the source of the values, this only names them. */
+type RawKitchen = { heights: { plinth: number; carcass: number; worktop: number } }
+type RawSetup = {
+  drawing: {
+    kitchen: Tree & { layers?: unknown[] }
+    ci: Omit<CIPack, 'iso' | 'tints' | 'colorDimension' | 'accent'> & { tints?: Record<string, string>; colorDimension?: string; accent?: string; iso?: Partial<IsoStyle> }
+    template: Omit<TemplatePack, 'isoScales' | 'titles'> & { isoScales?: number[]; titles?: Record<string, string> }
+    chain?: { width?: string[]; height?: string[] }
+    layouts: Layout[]
+    perspective?: number
+  }
+  sheet: SheetTemplate
+}
+
 export function loadPacks(): Packs {
-  const setup = raw as any
+  const setup = raw as unknown as RawSetup
   const drawing = setup.drawing
-  const own = drawing.kitchen as Record<string, any>
-  const applied = applyLayers(own.layers ?? [], own)
-  const k = applied
+  const own = drawing.kitchen
+  const k = applyLayers((own.layers ?? []) as Layer[], own) as unknown as RawKitchen
   const kitchen: KitchenSetup = {
-    ...(k as any),
+    ...(k as unknown as KitchenSetup),
     heights: { plinth: k.heights.plinth, cabinet: k.heights.carcass, worktop: k.heights.worktop },
   }
   const c = drawing.ci

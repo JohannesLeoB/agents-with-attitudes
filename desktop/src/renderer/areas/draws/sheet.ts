@@ -8,11 +8,16 @@ import { cabinetFor, kitchenSpec, parseSegments } from './plan'
 import type { IsoStyle, Packs } from './setup'
 import { drawingScale, rowSize } from './scale'
 
-const light = (tokens as any).color.light
+/** The part of tokens.json read here: the light paper colours (each `$value.hex`) and the plan stamp tracking ratio. */
+const readable = tokens as unknown as {
+  color: { light: Record<string, { $value: { hex: string } }> }
+  ratio: { planStampTracking: { $value: number } }
+}
+const light = readable.color.light
 const paperColor = (name: string): string => light[name].$value.hex
 const ink = paperColor('sheetInk'), inkTertiary = paperColor('sheetInkTertiary')
 const pointsPerMillimetre = 72 / 25.4
-const stampTracking = (tokens as any).ratio.planStampTracking.$value as number
+const stampTracking = readable.ratio.planStampTracking.$value
 
 /** SheetDrawing.defaults: the look from the setup, the CI's iso shades, faces and accent from the light paper colours. */
 export function defaultStyle(packs: Packs, look: { azimuth: number; tilt: number }): { view: ViewSpec; iso: IsoStyle } {
