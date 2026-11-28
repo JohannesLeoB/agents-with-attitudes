@@ -1,0 +1,38 @@
+{
+  "name": "Küche, Vorplanung",
+  "note": "Übliche Maße als Vorschlag. Maßgeblich ist die Werkplanung.",
+  "plinth": 100,
+  "carcass": 720,
+  "worktop": 40,
+  "wallBottom": 1450,
+  "tall": 2160,
+  "panel": 19,
+  "gap": 3,
+  "pairFrom": 700,
+  "types": [
+    {"id": "door", "code": "u", "name": "Unterschrank", "mount": "floor", "depth": 560, "fronts": "door"},
+    {"id": "drawers", "code": "s", "name": "Schubkastenschrank", "mount": "floor", "depth": 560, "fronts": "drawers", "count": 3},
+    {"id": "sink", "code": "sp", "name": "Spülenschrank", "mount": "floor", "depth": 560, "fronts": "door", "appliance": "sink"},
+    {"id": "oven", "code": "bo", "name": "Backofenschrank", "mount": "floor", "depth": 560, "fronts": "appliance", "appliance": "oven"},
+    {"id": "dishwasher", "code": "gs", "name": "Geschirrspüler", "mount": "floor", "depth": 560, "fronts": "front"},
+    {"id": "hob", "code": "kf", "name": "Kochfeldschrank", "mount": "floor", "depth": 560, "fronts": "drawers", "count": 2, "appliance": "hob"},
+    {"id": "open", "code": "r", "name": "Regal unten", "mount": "floor", "depth": 560, "fronts": "open"},
+    {"id": "larder", "code": "h", "name": "Hochschrank", "mount": "tall", "depth": 560, "fronts": "door"},
+    {"id": "fridge", "code": "ks", "name": "Kühlschrank", "mount": "tall", "depth": 560, "fronts": "split"},
+    {"id": "tower", "code": "hb", "name": "Geräteschrank", "mount": "tall", "depth": 560, "fronts": "tower", "appliance": "oven"},
+    {"id": "wall", "code": "w", "name": "Wandschrank", "mount": "wall", "depth": 350, "fronts": "door"},
+    {"id": "shelf", "code": "wr", "name": "Wandregal", "mount": "wall", "depth": 300, "fronts": "open"},
+    {"id": "hood", "code": "dh", "name": "Dunsthaube", "mount": "wall", "depth": 350, "fronts": "front"}
+  ],
+  "tints": {
+    "linoleum": "#8b8478",
+    "walnut-veneer": "#6a4a33",
+    "oak-veneer": "#c9a777",
+    "mdf-lacquer": "#e9e7e2",
+    "coloured-mdf": "#4c4c4a",
+    "melamine": "#f4f4f2",
+    "stainless": "#bfc3c6",
+    "solid-wood": "#a87b4f",
+    "stone": "#a9a6a0"
+  }
+}

@@ -1,0 +1,228 @@
+import { useEffect, useState } from "react";
+import { SymbolButton, TextButton } from "../../junior";
+import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../junior";
+import { parseCsv } from "../../core/csv";
+import { fileBlob, keepFile, pickFiles } from "../../core/files";
+import { count, longDate } from "../../core/format";
+import { notify } from "../../core/notices";
+import { newId, patch } from "../../core/store";
+import * as m from "./model";
+
+export function useFileUrl(id: string | undefined) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    let made: string | undefined;
+    setUrl(undefined);
+    if (id)
+      void fileBlob(id).then((blob) => {
+        if (blob) setUrl((made = URL.createObjectURL(blob)));
+      });
+    return () => {
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [id]);
+  return url;
+}
+
+export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }) {
+  const image = useFileUrl(item.image?.id);
+  const amount = m.byRole(dataset, "amount");
+  const unit = m.text(dataset, item, "unit") || "Stk";
+  const have = m.number(dataset, item, "amount");
+  const step = (by: number) => amount && m.setValue(dataset.id, item.id, amount, String((have ?? 0) + by));
+  const takePhoto = async (files: File[]) => {
+    const file = files.find((f) => f.type.startsWith("image/"));
+    if (file) m.setImage(dataset.id, item.id, await keepFile(file));
+  };
+  return (
+    <div
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        void takePhoto(Array.from(e.dataTransfer.files));
+      }}
+    >
+      {image && <img className="item-photo" src={image} alt="" />}
+      {amount && (
+        <FieldRow
+          label={amount.name}
+          sub={m.isLow(dataset, item) ? <span className="flag">Unter Mindestbestand</span> : undefined}
+        >
+          <SymbolButton icon="minus" help="Eins weniger" disabled={have === undefined} onClick={() => step(-1)} />
+          <ValueText>{have === undefined ? "nicht gezählt" : `${have.toLocaleString("de-DE")} ${unit}`}</ValueText>
+          <SymbolButton icon="plus" help="Eins mehr" onClick={() => step(1)} />
+        </FieldRow>
+      )}
+      {dataset.fields.map((field) => {
+        const value = item.values[field.id];
+        const raw = value === undefined ? "" : typeof value === "number" ? value.toLocaleString("de-DE") : value;
+        return (
+          <FieldRow key={field.id} label={field.name}>
+            <ValueField
+              label={field.name}
+              value={raw}
+              prompt="leer"
+              onChange={(v) => m.setValue(dataset.id, item.id, field, v)}
+            />
+            {field.type === "link" && /^https?:\/\//.test(String(value)) && (
+              <SymbolButton
+                icon="openLink"
+                help="Link kopieren"
+                bare
+                onClick={() => void navigator.clipboard.writeText(String(value)).then(() => notify("Link kopiert"))}
+              />
+            )}
+          </FieldRow>
+        );
+      })}
+      <FieldRow label="Herkunft">
+        <ValueText>{item.origin || "unbekannt"}</ValueText>
+      </FieldRow>
+      <Buttons>
+        <TextButton icon="attach" onClick={() => void pickFiles("image/*", false).then(takePhoto)}>
+          {item.image ? "Foto ersetzen" : "Foto wählen"}
+        </TextButton>
+        {item.image && (
+          <TextButton onClick={() => m.setImage(dataset.id, item.id, undefined)}>Foto entfernen</TextButton>
+        )}
+        <TextButton icon="trash" signal onClick={() => m.removeItems([item.id])}>
+          Löschen
+        </TextButton>
+      </Buttons>
+      {item.history.length > 0 && <BlockHead>Verlauf</BlockHead>}
+      {item.history.slice(0, 12).map((entry, i) => (
+        <FieldRow key={i} label={entry.text} sub={longDate(entry.at)} />
+      ))}
+    </div>
+  );
+}
+
+export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
+  const set = (fields: m.Field[]) => m.changeDataset(dataset.id, { fields });
+  const setRole = (id: string, role: m.Role | "") =>
+    set(
+      dataset.fields.map((f) =>
+        f.id === id ? { ...f, role: role || undefined } : role && f.role === role ? { ...f, role: undefined } : f,
+      ),
+    );
+  return (
+    <>
+      <FieldRow label="Name des Bereichs">
+        <ValueField
+          label="Name des Bereichs"
+          value={dataset.name}
+          onChange={(v) => v.trim() && m.changeDataset(dataset.id, { name: v.trim() })}
+        />
+      </FieldRow>
+      <BlockNote>Jede Spalte ist ein Feld. Die Rolle sagt, wofür Tabelle, Suche und Checkout es nutzen.</BlockNote>
+      {dataset.fields.map((field) => (
+        <FieldRow
+          key={field.id}
+          label={
+            <ValueField
+              wide
+              label="Spaltenname"
+              value={field.name}
+              onChange={(v) => v.trim() && set(patch(dataset.fields, field.id, { name: v.trim() }))}
+            />
+          }
+        >
+          <Choice
+            label="Rolle"
+            value={field.role ?? ""}
+            options={m.ROLES}
+            onChange={(role) => setRole(field.id, role)}
+          />
+          <SymbolButton
+            icon="trash"
+            help="Spalte entfernen"
+            bare
+            onClick={() => {
+              const before = dataset.fields;
+              set(before.filter((f) => f.id !== field.id));
+              notify(`Spalte „${field.name}“ entfernt`, () => set(before));
+            }}
+          />
+        </FieldRow>
+      ))}
+      <AddRow prompt="Neue Spalte" add={(name) => set([...dataset.fields, { id: newId(), name, type: "text" }])} />
+      <Buttons>
+        <TextButton icon="trash" signal onClick={() => m.removeDataset(dataset.id)}>
+          Bereich entfernen
+        </TextButton>
+      </Buttons>
+    </>
+  );
+}
+
+export type Pending = { file: string; headers: string[]; rows: string[][]; mapping: m.Mapping[] };
+
+export async function readImport(dataset: m.Dataset): Promise<Pending | undefined> {
+  const [file] = await pickFiles(".csv,.tsv,.txt", false);
+  if (!file) return;
+  const bytes = await file.arrayBuffer();
+  let content = new TextDecoder("utf-8").decode(bytes);
+  // Spreadsheet exports from Windows are often not UTF-8.
+  if (content.includes("�")) content = new TextDecoder("windows-1252").decode(bytes);
+  const [headers, ...rows] = parseCsv(content);
+  if (!headers || !rows.length) return void notify("In der Datei stehen keine Zeilen");
+  return { file: file.name, headers, rows, mapping: m.guessMapping(headers, dataset.fields) };
+}
+
+export function ImportCard({
+  dataset,
+  pending,
+  change,
+  done,
+}: {
+  dataset: m.Dataset;
+  pending: Pending;
+  change: (p: Pending) => void;
+  done: () => void;
+}) {
+  const plan = m.planImport(dataset, pending.rows, pending.mapping, pending.file);
+  const options: [string, string][] = [
+    ["new", "Neue Spalte"],
+    ["skip", "Auslassen"],
+    ...dataset.fields.map((f) => [f.id, f.name] as [string, string]),
+  ];
+  const apply = () => {
+    const before = { fields: dataset.fields, items: dataset.items };
+    m.changeDataset(dataset.id, { fields: plan.next.fields, items: plan.next.items });
+    notify(`${plan.added} neu, ${plan.changed} geändert`, () => m.changeDataset(dataset.id, before));
+    done();
+  };
+  return (
+    <>
+      <FieldRow label={pending.file} sub={count(pending.rows.length, "Zeile", "Zeilen")} />
+      <FieldRow label="Neue Einträge">
+        <ValueText>{plan.added}</ValueText>
+      </FieldRow>
+      <FieldRow label="Geänderte Einträge">
+        <ValueText>{plan.changed}</ValueText>
+      </FieldRow>
+      <FieldRow label="Neue Spalten">
+        <ValueText>{plan.columns}</ValueText>
+      </FieldRow>
+      <BlockHead>Spalten zuordnen</BlockHead>
+      {pending.headers.map((header, i) => (
+        <FieldRow key={i} label={header || "(ohne Name)"} sub={pending.rows.find((r) => r[i]?.trim())?.[i]}>
+          <Choice
+            label={`Ziel für ${header}`}
+            value={pending.mapping[i].field}
+            options={options}
+            onChange={(field) =>
+              change({ ...pending, mapping: pending.mapping.map((x, at) => (at === i ? { ...x, field } : x)) })
+            }
+          />
+        </FieldRow>
+      ))}
+      <Buttons>
+        <TextButton accent disabled={!plan.added && !plan.changed} onClick={apply}>
+          Übernehmen
+        </TextButton>
+        <TextButton onClick={done}>Abbrechen</TextButton>
+      </Buttons>
+    </>
+  );
+}

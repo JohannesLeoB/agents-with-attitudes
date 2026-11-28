@@ -1,0 +1,394 @@
+import { type MouseEvent, useState } from "react";
+import { cx, Mark, Placeholder, SymbolButton } from "../../junior";
+import { Board } from "../../junior";
+import { SectionHead } from "../../junior";
+import { Lane, type StackCard, StackLane } from "../../junior";
+import { LaneRow, RichRow, Tiles } from "../../junior";
+import { type MenuEntry, showMenu } from "../../junior";
+import type { Area, LaneControl, Pane } from "../../core/area";
+import { count, daysBetween, initials, matches, shortDate } from "../../core/format";
+import { go } from "../../core/navigate";
+import { settings } from "../settings/model";
+import { STARTS } from "../settings/form";
+import { ProjectCard } from "./card";
+import * as m from "./model";
+import "./projects.css";
+
+const isLate = (date?: string) => !!date && daysBetween(new Date(date), new Date()) > 0;
+
+const createMenu = (event: MouseEvent) =>
+  showMenu(
+    event,
+    settings.get().form.starts.map((start) => ({
+      label: STARTS[start],
+      disabled: start === "supplement" && !m.projects.get().cards.length,
+      run: () => {
+        const front = m.find(m.projects.get().cards.at(-1) ?? "");
+        m.create(start as "project" | "lead" | "supplement", start === "supplement" ? front : undefined);
+      },
+    })),
+  );
+
+const commands = (project: m.Project): MenuEntry[] => [
+  { label: "Öffnen", run: () => m.openProject(project.id) },
+  "separator",
+  ...settings.get().form.phases.map((phase) => ({
+    label: `Phase: ${phase}`,
+    checked: project.phase === phase,
+    run: () => m.setPhase(project.id, phase),
+  })),
+  "separator",
+  { label: "Nachtrag anlegen", run: () => m.create("supplement", project) },
+  { label: project.archived ? "Aus dem Archiv holen" : "Archivieren", run: () => m.archive(project.id) },
+];
+
+const nextDue = (p: m.Project) =>
+  p.tasks.filter((t) => t.status !== "done" && t.due).sort((a, b) => a.due!.localeCompare(b.due!))[0];
+
+const summary = (p: m.Project) => {
+  const open = p.tasks.filter((t) => t.status !== "done").length;
+  return [p.kind, p.number, open ? count(open, "Aufgabe offen", "Aufgaben offen") : ""].filter(Boolean).join(" · ");
+};
+
+const face = (p: m.Project) => <Mark letters={initials(p.customer || p.title || "N")} />;
+
+function ProjectList({ list, state }: { list: m.Project[]; state: m.ProjectsState }) {
+  const phases = settings.get().form.phases;
+  const front = state.cards.at(-1);
+  if (!list.length) return <Placeholder text="Hier liegt kein Projekt." />;
+  if (state.view === "board") {
+    const columns = [...phases, ...(list.some((p) => !phases.includes(p.phase)) ? [""] : [])];
+    return (
+      <Board
+        current={front}
+        move={(id, phase) => m.setPhase(id, phase)}
+        columns={columns.map((phase) => ({
+          id: phase,
+          title: phase || "Ohne Phase",
+          cards: list
+            .filter((p) => (phase ? p.phase === phase : !phases.includes(p.phase)))
+            .map((p) => ({
+              id: p.id,
+              open: () => m.openProject(p.id),
+              body: (
+                <>
+                  <b>{p.customer || "Ohne Kunde"}</b>
+                  <span>{p.title}</span>
+                  <small className={cx(isLate(nextDue(p)?.due) && "signal")}>{summary(p)}</small>
+                </>
+              ),
+            })),
+        }))}
+      />
+    );
+  }
+  if (state.view === "tiles")
+    return (
+      <Tiles
+        entries={list.map((p) => ({
+          id: p.id,
+          mark: face(p),
+          title: p.customer || "Ohne Kunde",
+          meta: p.phase || "Ohne Phase",
+          text: p.title,
+          current: p.id === front,
+          onClick: () => m.openProject(p.id),
+          onMenu: (event) => showMenu(event, commands(p)),
+        }))}
+      />
+    );
+  return (
+    <>
+      {list.map((p) => (
+        <RichRow
+          key={p.id}
+          mark={face(p)}
+          title={m.label(p)}
+          meta={
+            <>
+              {m.missing(p).length > 0 && <span className="flag">Unvollständig</span>}
+              {p.phase}
+            </>
+          }
+          lines={[summary(p), nextDue(p) && `Als Nächstes: ${nextDue(p)!.title} · ${shortDate(nextDue(p)!.due!)}`]}
+          selected={p.id === front}
+          onClick={() => m.openProject(p.id)}
+          onMenu={(event) => showMenu(event, commands(p))}
+        />
+      ))}
+    </>
+  );
+}
+
+function TaskBoard() {
+  const list = m.projects.use().list.filter((p) => !p.archived);
+  return (
+    <Board
+      move={(key, status) => {
+        const [project, task] = key.split("/");
+        m.moveTask(project, task, status as m.Status);
+      }}
+      columns={m.STATUS.map(([status, title]) => ({
+        id: status,
+        title,
+        cards: list
+          .flatMap((p) => p.tasks.filter((t) => t.status === status).map((t) => ({ p, t })))
+          .sort((a, b) => (a.t.due ?? "9999").localeCompare(b.t.due ?? "9999"))
+          .map(({ p, t }) => ({
+            id: `${p.id}/${t.id}`,
+            open: () => m.openProject(p.id),
+            body: (
+              <>
+                <span>{t.title}</span>
+                <small className={cx(status !== "done" && isLate(t.due) && "signal")}>
+                  {[p.customer, t.due && shortDate(t.due)].filter(Boolean).join(" · ")}
+                </small>
+              </>
+            ),
+          })),
+      }))}
+    />
+  );
+}
+
+function Dates() {
+  const list = m.projects.use().list.filter((p) => !p.archived);
+  const dates = list
+    .flatMap((p) => [
+      ...p.milestones
+        .filter((s) => !s.done)
+        .map((s) => ({ p, id: s.id, title: s.title, date: s.date, kind: "Meilenstein" })),
+      ...p.tasks
+        .filter((t) => t.status !== "done" && t.due)
+        .map((t) => ({ p, id: t.id, title: t.title, date: t.due!, kind: "Aufgabe" })),
+      ...(p.values.followUp
+        ? [{ p, id: `f${p.id}`, title: "Nachfassen", date: p.values.followUp, kind: "Erinnerung" }]
+        : []),
+    ])
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (!dates.length) return <Placeholder text="Keine Termine." />;
+  const months = [...new Set(dates.map((d) => d.date.slice(0, 7)))];
+  return (
+    <>
+      {months.map((month) => (
+        <div key={month} className="group">
+          <SectionHead>
+            {new Date(`${month}-01`).toLocaleDateString("de-DE", { month: "long", year: "numeric" })}
+          </SectionHead>
+          {dates
+            .filter((d) => d.date.startsWith(month))
+            .map((d) => (
+              <RichRow
+                key={d.id}
+                mark={<Mark letters={String(Number(d.date.slice(8)))} signal={isLate(d.date)} />}
+                title={d.title}
+                meta={d.kind}
+                lines={[m.label(d.p)]}
+                onClick={() => m.openProject(d.p.id)}
+              />
+            ))}
+        </div>
+      ))}
+    </>
+  );
+}
+
+const SCOPE_TITLES: Record<string, string> = {
+  all: "Projekte",
+  incomplete: "Unvollständig",
+  tasks: "Aufgaben",
+  dates: "Termine",
+  archive: "Archiv",
+};
+const title = (scope: m.Scope) => (scope.startsWith("phase:") ? scope.slice(6) : SCOPE_TITLES[scope]);
+
+function Center({ control }: { control: LaneControl }) {
+  const state = m.projects.use();
+  settings.use();
+  const [needle, setNeedle] = useState<string | null>(null);
+  const list = state.list.filter(
+    (p) => m.inScope(p, state.scope) && (!needle || matches(needle, p.name, p.title, p.customer, p.kind, p.phase)),
+  );
+  const projectsShown = state.scope !== "tasks" && state.scope !== "dates";
+  return (
+    <Lane
+      name={title(state.scope)}
+      onFold={control.fold}
+      head={
+        needle !== null ? (
+          <input
+            autoFocus
+            className="search"
+            value={needle}
+            placeholder="Suchen"
+            aria-label="Projekte suchen"
+            onChange={(e) => setNeedle(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setNeedle(null)}
+          />
+        ) : (
+          <h2>
+            <span>{title(state.scope)}</span>
+            {projectsShown && <span className="counter">{list.length || ""}</span>}
+          </h2>
+        )
+      }
+      tools={
+        <>
+          {projectsShown && (
+            <>
+              <SymbolButton
+                icon={needle === null ? "search" : "close"}
+                help="Suchen"
+                onClick={() => setNeedle(needle === null ? "" : null)}
+              />
+              <SymbolButton
+                icon={state.view === "board" ? "board" : state.view === "tiles" ? "grid" : "list"}
+                help="Ansicht"
+                onClick={(event) =>
+                  showMenu(
+                    event,
+                    (
+                      [
+                        ["list", "Liste"],
+                        ["tiles", "Kacheln"],
+                        ["board", "Board nach Phase"],
+                      ] as const
+                    ).map(([id, label]) => ({
+                      label,
+                      checked: state.view === id,
+                      run: () => m.projects.set({ view: id }),
+                    })),
+                  )
+                }
+              />
+            </>
+          )}
+          <SymbolButton icon="plus" help="Neu" onClick={createMenu} />
+          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help="Nur diese Bahn" onClick={control.solo} />
+        </>
+      }
+    >
+      {state.scope === "tasks" ? (
+        <TaskBoard />
+      ) : state.scope === "dates" ? (
+        <Dates />
+      ) : (
+        <ProjectList list={list} state={state} />
+      )}
+    </Lane>
+  );
+}
+
+function useProjectsPane(): Pane {
+  const state = m.projects.use();
+  const { form } = settings.use();
+  const count = (scope: m.Scope) => state.list.filter((p) => m.inScope(p, scope)).length;
+  const scopes: { id: m.Scope; icon: "folder" | "alert" | "checkCircle" | "clock" | "archive" }[] = [
+    { id: "all", icon: "folder" },
+    { id: "tasks", icon: "checkCircle" },
+    { id: "dates", icon: "clock" },
+    { id: "incomplete", icon: "alert" },
+    { id: "archive", icon: "archive" },
+  ];
+  const pick = (scope: m.Scope) => m.projects.set({ scope });
+  return {
+    names: { left: "Projekte", center: title(state.scope), right: "Projekt" },
+    marks: {
+      left: scopes.map((s) => ({
+        id: s.id,
+        icon: s.icon,
+        help: title(s.id),
+        on: state.scope === s.id,
+        run: () => pick(s.id),
+      })),
+      center: [],
+      right: [],
+    },
+    render: (side, control) => {
+      if (side === "center") return <Center control={control} />;
+      if (side === "left")
+        return (
+          <Lane name="Projekte" title="Projekte" onFold={control.fold}>
+            {scopes.map((s) => (
+              <LaneRow
+                key={s.id}
+                icon={s.icon}
+                label={s.id === "all" ? "Alle" : title(s.id)}
+                selected={state.scope === s.id}
+                count={s.id === "tasks" ? m.openTasks().length : s.id === "dates" ? 0 : count(s.id)}
+                onClick={() => pick(s.id)}
+              />
+            ))}
+            <SectionHead>Phasen</SectionHead>
+            {form.phases.map((phase) => (
+              <LaneRow
+                key={phase}
+                letters={phase.slice(0, 1)}
+                label={phase}
+                selected={state.scope === `phase:${phase}`}
+                count={count(`phase:${phase}`)}
+                onClick={() => pick(`phase:${phase}`)}
+                onDrop={(event) => m.setPhase(event.dataTransfer.getData("text/plain"), phase)}
+              />
+            ))}
+          </Lane>
+        );
+      const cards: StackCard[] = state.cards.flatMap((id) => {
+        const p = state.list.find((x) => x.id === id);
+        if (!p) return [];
+        return [
+          {
+            id,
+            mark: face(p),
+            title: p.customer || "Ohne Kunde",
+            meta: p.title || p.number,
+            menu: commands(p).slice(2),
+            body: <ProjectCard project={p} />,
+          },
+        ];
+      });
+      return (
+        <StackLane
+          name="Projekt"
+          cards={cards}
+          empty="Ein Projekt wählen, dann öffnet es sich hier."
+          bring={m.openProject}
+          close={m.closeProject}
+          onFold={control.fold}
+        />
+      );
+    },
+  };
+}
+
+export const projectsArea: Area = {
+  id: "projects",
+  title: "Projekte",
+  group: "work",
+  usePane: useProjectsPane,
+  search: (needle) =>
+    m.projects
+      .get()
+      .list.filter((p) => matches(needle, p.name, p.title, p.customer, p.number, p.kind))
+      .map((p) => ({
+        id: p.id,
+        title: m.label(p),
+        detail: [p.phase, p.number].filter(Boolean).join(" · "),
+        open: () => m.openProject(p.id),
+      })),
+  today: () =>
+    m
+      .openTasks()
+      .filter(({ task }) => task.due && daysBetween(new Date(), new Date(task.due)) <= 3)
+      .map(({ project, task }) => ({
+        id: task.id,
+        title: task.title,
+        detail: m.label(project),
+        meta: shortDate(task.due!),
+        signal: isLate(task.due),
+        open: () => {
+          go("projects");
+          m.openProject(project.id);
+        },
+      })),
+};

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "plain",
+    "name": "Leer",
+    "fields": [
+      {"id": "title", "name": "Bezeichnung", "type": "text", "role": "title"},
+      {"id": "group", "name": "Gruppe", "type": "text", "role": "group"},
+      {"id": "note", "name": "Notiz", "type": "text"}
+    ]
+  },
+  {
+    "id": "stock",
+    "name": "Lager",
+    "fields": [
+      {"id": "title", "name": "Bezeichnung", "type": "text", "role": "title"},
+      {"id": "maker", "name": "Hersteller", "type": "text", "role": "subtitle"},
+      {"id": "number", "name": "Artikelnummer", "type": "text"},
+      {"id": "group", "name": "Gruppe", "type": "text", "role": "group"},
+      {"id": "amount", "name": "Bestand", "type": "number", "role": "amount"},
+      {"id": "min", "name": "Mindestbestand", "type": "number", "role": "min"},
+      {"id": "unit", "name": "Einheit", "type": "text", "role": "unit"},
+      {"id": "place", "name": "Ort", "type": "text", "role": "place"},
+      {"id": "price", "name": "Preis", "type": "price", "role": "price"},
+      {"id": "note", "name": "Notiz", "type": "text"}
+    ]
+  },
+  {
+    "id": "catalog",
+    "name": "Katalog",
+    "fields": [
+      {"id": "title", "name": "Bezeichnung", "type": "text", "role": "title"},
+      {"id": "maker", "name": "Hersteller", "type": "text", "role": "subtitle"},
+      {"id": "group", "name": "Gruppe", "type": "text", "role": "group"},
+      {"id": "material", "name": "Material", "type": "text"},
+      {"id": "color", "name": "Farbe", "type": "text"},
+      {"id": "price", "name": "Preis", "type": "price", "role": "price"},
+      {"id": "link", "name": "Link", "type": "link"}
+    ]
+  },
+  {
+    "id": "contacts",
+    "name": "Kontakte",
+    "fields": [
+      {"id": "title", "name": "Name", "type": "text", "role": "title"},
+      {"id": "company", "name": "Firma", "type": "text", "role": "subtitle"},
+      {"id": "group", "name": "Art", "type": "text", "role": "group"},
+      {"id": "mail", "name": "Mail", "type": "text"},
+      {"id": "phone", "name": "Telefon", "type": "text"},
+      {"id": "address", "name": "Anschrift", "type": "text"}
+    ]
+  }
+]

@@ -144,6 +144,16 @@ app.whenReady().then(() => {
     fs.renameSync(temporary, file)
     return true
   })
+  ipcMain.handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {
+    const folder = app.getPath('downloads')
+    const wanted = path.basename(name)
+    const ending = path.extname(wanted)
+    const stem = wanted.slice(0, wanted.length - ending.length)
+    let target = path.join(folder, wanted)
+    for (let number = 2; fs.existsSync(target); number++) target = path.join(folder, `${stem} ${number}${ending}`)
+    fs.writeFileSync(target, bytes)
+    return target
+  })
   ipcMain.handle('pdf', async (event, name: string) => {
     const window = BrowserWindow.fromWebContents(event.sender)
     const target = await dialog.showSaveDialog(window!, { defaultPath: path.join(app.getPath('downloads'), name + '.pdf') })
