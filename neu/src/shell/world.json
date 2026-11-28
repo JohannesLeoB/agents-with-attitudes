@@ -1,0 +1,201 @@
+{
+ "name": "Werkstatt",
+ "file": "werkstatt",
+ "now": "2026-11-19T09:30:00+01:00",
+ "mail": {
+  "selected": "a1",
+  "labels": false,
+  "accounts": [
+   {
+    "id": "a1",
+    "provider": "imap",
+    "title": "Werkstatt",
+    "account": "erika@example.org",
+    "state": "connected",
+    "unread": 2
+   }
+  ],
+  "folders": [
+   {
+    "id": "INBOX",
+    "name": "INBOX",
+    "role": "inbox"
+   },
+   {
+    "id": "Drafts",
+    "name": "Drafts",
+    "role": "drafts"
+   },
+   {
+    "id": "Sent",
+    "name": "Sent",
+    "role": "sent"
+   },
+   {
+    "id": "Archive",
+    "name": "Archive",
+    "role": "archive"
+   },
+   {
+    "id": "Junk",
+    "name": "Junk",
+    "role": "spam"
+   },
+   {
+    "id": "Trash",
+    "name": "Trash",
+    "role": "trash"
+   },
+   {
+    "id": "Rechnungen",
+    "name": "Rechnungen",
+    "role": "other"
+   },
+   {
+    "id": "Lieferanten",
+    "name": "Lieferanten",
+    "role": "other"
+   }
+  ],
+  "outbox": [],
+  "unsaved": 0,
+  "drafts": 0,
+  "messages": [
+   {
+    "id": "h1",
+    "threadID": "th1",
+    "subject": "Küche Huber: neuer Termin und Angebot 4711",
+    "from": "Thomas Huber",
+    "fromRaw": "Thomas Huber <thomas.huber@example.org>",
+    "toRaw": "Erika Muster <erika@example.org>",
+    "snippet": "Die Küche soll zwei Wochen später kommen. Gilt das Angebot 4711 mit der Eichenplatte noch?",
+    "receivedAt": "2026-11-18T16:42:00+01:00",
+    "flags": [],
+    "attachments": [
+     {
+      "id": "h1-a0",
+      "filename": "Skizze_Fensterzeile.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 412000
+     }
+    ],
+    "body": {
+     "text": "Hallo Frau Muster,\n\nwir müssen den Einbau leider um zwei Wochen verschieben. Gilt Ihr Angebot 4711 mit der Eichenplatte noch? Die Skizze zur Fensterzeile hängt an.\n\nViele Grüße\nThomas Huber"
+    }
+   },
+   {
+    "id": "h2",
+    "subject": "Lieferung Arbeitsplatte Eiche",
+    "from": "Holz und Co",
+    "fromRaw": "Holz und Co <info@holz.example.org>",
+    "toRaw": "erika@example.org",
+    "snippet": "Die Platte kommt in sechs Wochen.",
+    "receivedAt": "2026-11-17T08:30:00+01:00",
+    "flags": [
+     "seen"
+    ]
+   },
+   {
+    "id": "h3",
+    "subject": "Termin Aufmaß Bad",
+    "from": "Lena Probe",
+    "fromRaw": "Lena Probe <lena@example.org>",
+    "toRaw": "erika@example.org",
+    "snippet": "Passt Ihnen Donnerstag um 10 Uhr?",
+    "receivedAt": "2026-11-16T15:20:00+01:00",
+    "flags": [
+     "seen",
+     "flagged"
+    ]
+   }
+  ],
+  "cards": [
+   {
+    "message": "h1",
+    "pin": false
+   }
+  ],
+  "compose": []
+ },
+ "settings": {
+  "profile": {
+   "name": "Erika Muster",
+   "role": "Inhaberin",
+   "code": "EM",
+   "phone": "+49 30 1234567",
+   "birthdays": false
+  },
+  "company": {
+   "name": "Muster Werkstatt GmbH",
+   "address": "Hauptstraße 1, 10115 Berlin",
+   "phone": "+49 30 7654321",
+   "web": "https://example.org",
+   "mail": "info@example.org"
+  },
+  "connections": [
+   {
+    "id": "c1",
+    "provider": "claude",
+    "title": "Claude",
+    "account": "",
+    "state": "connected",
+    "keys": {
+     "model": "claude-sonnet-4-5"
+    },
+    "held": [
+     "key"
+    ]
+   }
+  ],
+  "areas": [
+   {
+    "title": "Lager",
+    "mark": "L",
+    "datasets": [
+     {
+      "name": "Material",
+      "mark": "M",
+      "packs": []
+     }
+    ]
+   }
+  ],
+  "folder": {
+   "rootPattern": "JJJJ_NNN_Kunde",
+   "factsFile": "projekt.json",
+   "leadFolder": "_LEADS",
+   "folders": [
+    {
+     "name": "00_Eingang",
+     "children": []
+    },
+    {
+     "name": "01_Angebote",
+     "children": []
+    },
+    {
+     "name": "02_Planung",
+     "children": [
+      {
+       "name": "Pläne",
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "03_Gewerke",
+     "children": []
+    }
+   ],
+   "roles": {
+    "inbox": "00_Eingang",
+    "offersOut": "01_Angebote",
+    "cad": "02_Planung/Pläne",
+    "trades": "03_Gewerke"
+   },
+   "root": [
+    "Projekte"
+   ]
+  }
+ }
+}
