@@ -4,27 +4,13 @@ import { app, BrowserWindow, dialog, ipcMain, protocol, screen } from 'electron'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import * as settings from './settings'
 import * as stash from './stash'
 
 const renderer = path.join(__dirname, '../renderer')
 const support = path.join(os.homedir(), 'Library/Application Support/alfa_os')
 const works = path.join(support, 'Draws/Arbeiten')
 const snapshot = process.env.ALFA_SNAPSHOT
-let store: DatabaseSync | undefined
-
-function settings(keys: string[]) {
-  store ??= new DatabaseSync(path.join(support, 'alfa.sqlite'), { readOnly: true })
-  const read = store.prepare('select value from setting where key = ?')
-  const found: Record<string, unknown> = {}
-  for (const key of keys) {
-    const row = read.get(key) as { value: Uint8Array | string } | undefined
-    if (!row) continue
-    const text = typeof row.value === 'string' ? row.value : Buffer.from(row.value).toString('utf8')
-    try { found[key] = JSON.parse(text) } catch { found[key] = text }
-  }
-  return found
-}
 
 app.setName('alfa_os')
 app.setPath('userData', path.join(support, 'Electron'))
@@ -66,7 +52,9 @@ function answer(request: Request): Response {
       return inside(works, file) ? send(file) : new Response('', { status: 403 })
     }
     case '/settings':
-      return Response.json(settings((url.searchParams.get('keys') ?? '').split(',').filter(Boolean)))
+      return Response.json(settings.read((url.searchParams.get('keys') ?? '').split(',').filter(Boolean)))
+    case '/settings/permissions':
+      return Response.json(settings.permissions())
     case '/stash/datasets':
       return Response.json(stash.listDatasets())
     case '/stash/items':
@@ -161,6 +149,8 @@ app.whenReady().then(() => {
   ipcMain.handle('stashRestoreItem', (_event, dataset: string, asideFile: string) => stash.restoreItem(dataset, asideFile))
   ipcMain.handle('stashUndoStock', (_event, dataset: string, position: number, who: string, undo: string, undoOf: string) =>
     stash.undoStock(dataset, position, who, undo, undoOf))
+  ipcMain.handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))
+  ipcMain.handle('settingsSetPermission', (_event, name: string, on: boolean) => settings.setPermission(name, on))
   ipcMain.handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {
     const folder = app.getPath('downloads')
     const wanted = path.basename(name)

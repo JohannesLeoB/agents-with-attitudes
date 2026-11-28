@@ -21,10 +21,9 @@ import { projects } from "../projects/model";
 import { stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
 import { ACCOUNT } from "../mail/model";
-import { listedAreas } from "../../core/area";
 import { CONNECTORS } from "./entries";
 import { ProjectForm, STARTS, fieldName, required } from "./form";
-import { settings } from "./model";
+import { GAITS, LOCK_DELAYS, STARTS_VIEW, UNDO_SENDS, settings, undoSeconds } from "./model";
 
 const exportAll = () =>
   exportFile(
@@ -94,17 +93,14 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
           <Segmented
             value={s.motion}
             onChange={(v) => set({ motion: v })}
-            options={[
-              ["calm", t("settings.motion.lively")],
-              ["still", t("settings.motion.still")],
-            ]}
+            options={GAITS.map((k) => [k, t(`settings.gait.${k}`)])}
           />
         </FieldRow>
         <FieldRow label={t("settings.start.label")}>
           <Choice
             value={s.start}
             onChange={(v) => set({ start: v })}
-            options={[["last", t("settings.start.lastOpen")], ...listedAreas().map((area) => [area.id, area.title] as [string, string])]}
+            options={STARTS_VIEW.map((k) => [k, t(`settings.start.${k}`)])}
           />
         </FieldRow>
       </>
@@ -120,7 +116,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
             <Choice
               value={s.lockDelay}
               onChange={(v) => set({ lockDelay: v })}
-              options={["immediately", "minute1", "minutes5", "minutes15"].map((k) => [
+              options={LOCK_DELAYS.map((k) => [
                 k,
                 t(`settings.lock.delay.${k}`),
               ])}
@@ -155,10 +151,10 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
           <Choice
             value={s.undoSend}
             onChange={(v) => set({ undoSend: v })}
-            options={[
-              ["0", t("settings.mail.undoOff")],
-              ...["5", "10", "20", "30"].map((n) => [n, t("settings.mail.undoSeconds", n)] as [string, string]),
-            ]}
+            options={UNDO_SENDS.map((k) => [
+              k,
+              k === "off" ? t("settings.mail.undoOff") : t("settings.mail.undoSeconds", undoSeconds(k)),
+            ])}
           />
         </FieldRow>
       </>
@@ -210,7 +206,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
   if (id === "folder")
     return (
       <>
-        <FieldRow label={t("settings.projectFolder.mac")} sub={s.folder.root.join("/")}>
+        <FieldRow label={t("settings.projectFolder.mac")}>
           <TextButton onClick={later}>{t("settings.projectFolder.choose")}</TextButton>
         </FieldRow>
       </>

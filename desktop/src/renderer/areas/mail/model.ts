@@ -4,7 +4,7 @@ import { dropFile, keepFile } from "../../core/files";
 import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
 import { t } from "../../core/texts";
-import { settings } from "../settings/model";
+import { settings, undoSeconds } from "../settings/model";
 
 export type Message = {
   id: string;
@@ -219,7 +219,7 @@ export function send(id: string) {
   };
   closeCard(id);
   mail.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id), messages: [...s.messages, sent] }));
-  const seconds = Number(settings.get().undoSend);
+  const seconds = undoSeconds(settings.get().undoSend);
   const takeBack = () =>
     mail.set((s) => ({
       messages: s.messages.filter((m) => m.id !== sent.id),

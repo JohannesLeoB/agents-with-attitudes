@@ -1,9 +1,24 @@
-import world from "@world/workshop.json";
-import { createStore } from "../../core/store";
+// The settings area's state. What the user set lives in the Swift app's database (alfa.sqlite); in a plain browser the sample world stands in.
+// Both come through the bridge: loaded at start, every change written back under the key Swift uses. Only what is on screen (group, open cards, tiles)
+// is kept by this app itself.
+import { readPermissions, readSettings, setPermission, writeSetting, type SettingsResult } from "../../core/bridge";
 import { go } from "../../core/navigate";
-import { FORM } from "./form";
+import { notify } from "../../core/notices";
+import { createStore } from "../../core/store";
+import { t } from "../../core/texts";
+import { FORM, type ProjectForm } from "./form";
 
-const permissions = [
+/** The vocabularies are Swift's: StartDestination, LockDelay, UndoSend, Gait, AppearanceChoice. */
+export const APPEARANCES = ["system", "light", "dark"] as const;
+export const GAITS = ["playful", "sober"] as const;
+export const STARTS_VIEW = ["lastOpen", "mail", "stash", "settings"] as const;
+export const LOCK_DELAYS = ["immediately", "minute1", "minutes5", "minutes15"] as const;
+export const UNDO_SENDS = ["off", "seconds10", "seconds20", "seconds30"] as const;
+/** The seconds an undo-send value stands for; "off" and anything unknown is none. */
+export const undoSeconds = (value: string) => Number(value.replace("seconds", "")) || 0;
+
+/** The permissions of the assistant, named as PrivacyCategory names them. */
+const PERMISSIONS = [
   "mail",
   "calendar",
   "contacts",
@@ -18,23 +33,171 @@ const permissions = [
   "earth",
 ];
 
-export const settings = createStore("settings", {
-  group: "me",
-  open: [] as string[],
-  tiles: { connections: true, areas: true } as Record<string, boolean>,
-  profile: world.settings.profile,
-  company: world.settings.company,
-  appearance: "system" as "system" | "light" | "dark",
-  motion: "calm" as "calm" | "still",
-  start: "last" as string,
+export type FolderEntry = { id?: string; name: string; children: FolderEntry[] };
+/** FolderScheme as Swift stores it. */
+export type FolderScheme = {
+  rootPattern: string;
+  folders: FolderEntry[];
+  roles: Record<string, string>;
+  factsFile: string;
+  leadFolder: string;
+};
+
+const COMPANY = ["name", "address", "phone", "web", "mail"] as const;
+
+const defaults = {
+  profile: { name: "", role: "", code: "", phone: "", birthdays: false },
+  company: { name: "", address: "", phone: "", web: "", mail: "" },
+  appearance: "system" as string,
+  motion: "playful" as string,
+  start: "mail" as string,
   lock: false,
-  lockDelay: "immediately",
+  lockDelay: "immediately" as string,
   images: false,
-  undoSend: "10",
-  folder: world.settings.folder,
-  permissions: Object.fromEntries(permissions.map((p) => [p, false])) as Record<string, boolean>,
-  form: FORM,
-});
+  undoSend: "seconds10" as string,
+  folder: { rootPattern: "", folders: [], roles: {}, factsFile: "projekt.json", leadFolder: "_LEADS" } as FolderScheme,
+  permissions: Object.fromEntries(PERMISSIONS.map((p) => [p, true])) as Record<string, boolean>,
+  form: FORM as ProjectForm,
+};
+type Data = typeof defaults;
+const DATA_KEYS = Object.keys(defaults) as (keyof Data)[];
+
+const viewDefaults = { group: "me", open: [] as string[], tiles: { connections: true, areas: true } as Record<string, boolean> };
+type View = typeof viewDefaults;
+const VIEW_KEYS = Object.keys(viewDefaults) as (keyof View)[];
+
+export type State = View & Data;
+type Change = Partial<State> | ((state: State) => Partial<State>);
+
+/** The desktop fields as the Swift settings keys hold them. The permissions are not here: they have their own table. */
+function toKeys(d: Data): Record<string, unknown> {
+  return {
+    "settings.identity.name": d.profile.name,
+    "settings.identity.role": d.profile.role,
+    "settings.identity.code": d.profile.code,
+    "settings.identity.phone": d.profile.phone,
+    "settings.identity.birthdays": d.profile.birthdays,
+    ...Object.fromEntries(COMPANY.map((k) => [`settings.company.${k}`, d.company[k]])),
+    appearance: d.appearance,
+    "settings.startView": d.start,
+    "settings.lock.on": d.lock,
+    "settings.lock.delay": d.lockDelay,
+    "settings.privacy.loadImages": d.images,
+    "settings.mail.undoSend": d.undoSend,
+    "settings.gait": d.motion,
+    "projects.folder.scheme": d.folder,
+    "projects.company.form": d.form,
+  };
+}
+const KEYS = Object.keys(toKeys(defaults));
+
+const text = (value: unknown, fallback: string) => (typeof value === "string" ? value : fallback);
+const flag = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
+const oneOf = (value: unknown, allowed: readonly string[], fallback: string) =>
+  typeof value === "string" && allowed.includes(value) ? value : fallback;
+const object = <T extends object>(value: unknown, fallback: T): T =>
+  value && typeof value === "object" && !Array.isArray(value) ? { ...fallback, ...(value as T) } : fallback;
+
+/** What the Swift settings say, with Swift's default wherever a key is missing or holds something else. */
+function fromKeys(found: Record<string, unknown>): Data {
+  const d = defaults;
+  const form = object(found["projects.company.form"], d.form);
+  return {
+    ...d,
+    profile: {
+      name: text(found["settings.identity.name"], d.profile.name),
+      role: text(found["settings.identity.role"], d.profile.role),
+      code: text(found["settings.identity.code"], d.profile.code),
+      phone: text(found["settings.identity.phone"], d.profile.phone),
+      birthdays: flag(found["settings.identity.birthdays"], d.profile.birthdays),
+    },
+    company: Object.fromEntries(COMPANY.map((k) => [k, text(found[`settings.company.${k}`], "")])) as Data["company"],
+    appearance: oneOf(found.appearance, APPEARANCES, d.appearance),
+    start: oneOf(found["settings.startView"], STARTS_VIEW, d.start),
+    lock: flag(found["settings.lock.on"], d.lock),
+    lockDelay: oneOf(found["settings.lock.delay"], LOCK_DELAYS, d.lockDelay),
+    images: flag(found["settings.privacy.loadImages"], d.images),
+    undoSend: oneOf(found["settings.mail.undoSend"], UNDO_SENDS, d.undoSend),
+    motion: oneOf(found["settings.gait"], GAITS, d.motion),
+    folder: object(found["projects.folder.scheme"], d.folder),
+    // Swift's ProjectForm.filling(from:): a stored form without its list of required fields takes the preset's.
+    form: { ...form, complete: Array.isArray(form.complete) ? form.complete : d.form.complete },
+  };
+}
+
+const view = createStore("settings", viewDefaults);
+const values = createStore("settings.values", defaults, false);
+
+let last: { view: View; values: Data; merged: State } | undefined;
+function merged(): State {
+  const v = view.get();
+  const d = values.get();
+  if (last?.view !== v || last.values !== d) last = { view: v, values: d, merged: { ...v, ...d } };
+  return last.merged;
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+function refused(result: SettingsResult) {
+  if (!result.error) return false;
+  notify(t(result.error.key, ...result.error.args));
+  return true;
+}
+
+/** Writes what changed between two states: each changed field under its Swift key, each changed permission into its column. */
+async function persist(before: Data, after: Data) {
+  const was = toKeys(before);
+  const now = toKeys(after);
+  const writes = Object.keys(now)
+    .filter((key) => !same(was[key], now[key]))
+    .map((key) => writeSetting(key, now[key]));
+  const grants = Object.keys(after.permissions)
+    .filter((name) => before.permissions[name] !== after.permissions[name])
+    .map((name) => setPermission(name, after.permissions[name]));
+  try {
+    const results = await Promise.all([...writes, ...grants]);
+    if (results.map(refused).some(Boolean)) void loadSettings(false);
+  } catch (error) {
+    notify(t("settings.app.writeFailed", String(error)));
+    void loadSettings(false);
+  }
+}
+
+/** Reads the settings through the bridge, at start and again after a refused write. */
+export async function loadSettings(announce = true) {
+  try {
+    const [found, granted] = await Promise.all([readSettings(KEYS), readPermissions()]);
+    values.set({ ...fromKeys(found), permissions: { ...defaults.permissions, ...granted.values } });
+    if (announce && granted.missing) notify(t("settings.app.missing", granted.missing));
+  } catch (error) {
+    notify(t("settings.app.readFailed", String(error)));
+  }
+}
+
+const pick = <K extends string>(change: Partial<State>, keys: K[]) =>
+  Object.fromEntries(keys.filter((key) => key in change).map((key) => [key, (change as Record<string, unknown>)[key]]));
+
+/** The same calls as any store (get, use, set); a change to a setting is also written back. */
+export const settings = {
+  get: merged,
+  use() {
+    view.use();
+    values.use();
+    return merged();
+  },
+  set(change: Change) {
+    const state = merged();
+    const next = typeof change === "function" ? change(state) : change;
+    const shown = pick(next, VIEW_KEYS);
+    const kept = pick(next, DATA_KEYS);
+    if (Object.keys(shown).length) view.set(shown);
+    if (Object.keys(kept).length) {
+      const before = values.get();
+      values.set(kept);
+      void persist(before, values.get());
+    }
+  },
+};
 
 export const openSettings = (group: string, card?: string) => {
   settings.set({ group, open: card ? [card] : [] });

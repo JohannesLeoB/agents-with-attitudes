@@ -11,8 +11,9 @@ export const hydrate = () => Promise.all(hydrations.map((load) => load()));
 
 export const flush = () => Promise.all([...flushes].map((write) => write()));
 
-/** A piece of app state that survives a restart. Stored in IndexedDB, so it also holds files and large lists. */
-export function createStore<S extends object>(key: string, initial: S) {
+/** A piece of app state that survives a restart. Stored in IndexedDB, so it also holds files and large lists.
+ * With `persist` false it only lives in memory: the state's truth is elsewhere and is loaded at start. */
+export function createStore<S extends object>(key: string, initial: S, persist = true) {
   let state = initial;
   let timer: number | undefined;
   const listeners = new Set<() => void>();
@@ -23,12 +24,13 @@ export function createStore<S extends object>(key: string, initial: S) {
     timer = undefined;
     await set(key, state);
   };
-  flushes.add(write);
-
-  hydrations.push(async () => {
-    const saved = await get<Partial<S>>(key);
-    if (saved) state = { ...initial, ...saved };
-  });
+  if (persist) {
+    flushes.add(write);
+    hydrations.push(async () => {
+      const saved = await get<Partial<S>>(key);
+      if (saved) state = { ...initial, ...saved };
+    });
+  }
 
   const subscribe = (listener: () => void) => {
     listeners.add(listener);
@@ -39,8 +41,10 @@ export function createStore<S extends object>(key: string, initial: S) {
     get: () => state,
     set(change: Change<S>) {
       state = { ...state, ...(typeof change === "function" ? change(state) : change) };
-      window.clearTimeout(timer);
-      timer = window.setTimeout(write, 150);
+      if (persist) {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(write, 150);
+      }
       listeners.forEach((listener) => listener());
     },
     use: () => useSyncExternalStore(subscribe, () => state),

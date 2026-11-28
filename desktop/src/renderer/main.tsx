@@ -4,7 +4,7 @@ import { MenuHost } from "./chrome";
 import { drawsArea } from "./areas/draws/pane";
 import { mailArea } from "./areas/mail/pane";
 import { projectsArea } from "./areas/projects/pane";
-import { openSettings, settings } from "./areas/settings/model";
+import { loadSettings, openSettings, settings } from "./areas/settings/model";
 import { settingsArea } from "./areas/settings/pane";
 import { loadStash } from "./areas/stash/model";
 import { stashArea } from "./areas/stash/pane";
@@ -42,7 +42,7 @@ function App() {
     const root = document.documentElement;
     if (s.appearance === "system") root.removeAttribute("data-theme");
     else root.dataset.theme = s.appearance;
-    root.classList.toggle("still", s.motion === "still");
+    root.classList.toggle("still", s.motion === "sober");
   }, [s.appearance, s.motion]);
 
   useEffect(() => {
@@ -86,9 +86,10 @@ document.addEventListener("visibilitychange", () => void flush());
 
 void hydrate()
   .catch((error) => console.error("Gespeicherter Stand nicht lesbar", error))
+  .then(() => loadSettings())
   .then(() => {
     const start = settings.get().start;
-    if (start !== "last") go(start);
+    if (start !== "lastOpen") go(start);
     void loadStash();
     createRoot(document.getElementById("root")!).render(<App />);
   });

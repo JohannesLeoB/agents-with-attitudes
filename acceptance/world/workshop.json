@@ -192,10 +192,13 @@
     "offersOut": "01_Angebote",
     "cad": "02_Planung/Pläne",
     "trades": "03_Gewerke"
-   },
-   "root": [
-    "Projekte"
-   ]
-  }
+   }
+  },
+  "appearance": "system",
+  "gait": "playful",
+  "startView": "mail",
+  "lock": { "on": false, "delay": "immediately" },
+  "loadImages": false,
+  "undoSend": "seconds10"
  }
 }

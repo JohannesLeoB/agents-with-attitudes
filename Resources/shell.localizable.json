@@ -1125,6 +1125,18 @@
    "de": "Im neuen Bau noch nicht angeschlossen.",
    "en": "Not connected in the new build yet."
   },
+  "settings.app.readFailed": {
+   "de": "Die Einstellungen ließen sich nicht lesen: {1}",
+   "en": "The settings could not be read: {1}"
+  },
+  "settings.app.writeFailed": {
+   "de": "Die Einstellung ließ sich nicht schreiben: {1}",
+   "en": "The setting could not be written: {1}"
+  },
+  "settings.app.missing": {
+   "de": "In der Datenbank fehlt: {1}. Es gelten die Voreinstellungen.",
+   "en": "Missing in the database: {1}. The defaults apply."
+  },
   "settings.imNeuenBauNoch2": {
    "de": "Im neuen Bau noch ohne Wirkung",
    "en": "No effect in the new build yet"

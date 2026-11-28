@@ -2,6 +2,7 @@
 // In a plain browser (previews, checks) the same calls run on the sample world in acceptance/world, kept in the browser's store.
 import { get, set } from 'idb-keyval'
 import type { StoredFile } from './files'
+import * as sampleSettings from './sample/settings'
 import * as sample from './sample/stash'
 import type { ImportHints } from './stash_import'
 
@@ -12,6 +13,8 @@ declare global {
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
       saveDownload: (name: string, bytes: Uint8Array) => Promise<string>
+      settingsWrite: (key: string, value: unknown) => Promise<SettingsResult>
+      settingsSetPermission: (name: string, on: boolean) => Promise<SettingsResult>
       stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<StashResult>
       stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
@@ -65,11 +68,17 @@ export async function saveWork(name: string, data: unknown) {
   await set('works', { ...kept, [name]: { data, modified: Date.now() } })
 }
 
-/** Settings the Swift app keeps in alfa.sqlite. A browser has none. */
-export async function readSettings(keys: string[]): Promise<Record<string, unknown>> {
-  if (!inApp()) return {}
-  return json<Record<string, unknown>>('/settings?keys=' + encodeURIComponent(keys.join(',')))
-}
+/** The settings, keyed the way the Swift app keeps them in alfa.sqlite (values are the JSON it stores). In the app they are the Swift app's, in a browser the sample world. */
+export type SettingsResult = StashResult
+export const readSettings = (keys: string[]): Promise<Record<string, unknown>> =>
+  inApp() ? json('/settings?keys=' + encodeURIComponent(keys.join(','))) : sampleSettings.read(keys)
+/** What each permission shares; `missing` names a table or column of the Swift database that is not there, the rest are the defaults. */
+export const readPermissions = (): Promise<{ values: Record<string, boolean>; missing?: string }> =>
+  inApp() ? json('/settings/permissions') : sampleSettings.permissions()
+export const writeSetting = (key: string, value: unknown): Promise<SettingsResult> =>
+  inApp() ? window.alfaShell!.settingsWrite(key, value) : sampleSettings.write(key, value)
+export const setPermission = (name: string, on: boolean): Promise<SettingsResult> =>
+  inApp() ? window.alfaShell!.settingsSetPermission(name, on) : sampleSettings.setPermission(name, on)
 
 /** The Stash. In the app it is the Swift app's, read through alfa://data and written through the main process; in a browser it is the sample world. */
 export interface StashField { id: string; name: string; type: 'text' | 'number' | 'price' | 'link'; role?: string }

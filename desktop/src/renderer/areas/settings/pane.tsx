@@ -67,7 +67,7 @@ function entries(s: State): Entry[] {
         .filter((x) => s.form.complete.includes(x.id))
         .map((x) => x.name);
       return [
-        { id: "folder", title: t("settings.section.projectFolder"), text: s.folder.root.join("/"), section: folders },
+        { id: "folder", title: t("settings.section.projectFolder"), text: t("settings.projectFolder.mac"), section: folders },
         { id: "scheme", title: t("settings.section.folderScheme"), text: t("settings.section.folderScheme.detail"), section: folders },
         {
           id: "form:starts",
