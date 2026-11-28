@@ -1,0 +1,22 @@
+.today {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: var(--spacing-step8);
+  align-items: start;
+}
+.today-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--spacing-step4) 0;
+  border-radius: var(--radius-row);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.today-head {
+  display: flex;
+  gap: var(--spacing-step12);
+  padding: var(--spacing-step8) var(--spacing-step16);
+}
+.today-empty {
+  padding: var(--spacing-step4) var(--spacing-step16) var(--spacing-step12);
+}

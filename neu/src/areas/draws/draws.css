@@ -1,0 +1,284 @@
+.canvas-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.view {
+  min-height: 0;
+  display: flex;
+}
+.view.front {
+  flex: 3;
+}
+.view.top {
+  flex: 1.4;
+}
+.drawing {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.drawing rect,
+.drawing line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.drawing .thick {
+  stroke-width: 1.6;
+}
+.drawing .dash {
+  stroke-dasharray: 5 4;
+}
+.drawing rect.pick {
+  pointer-events: all;
+  cursor: pointer;
+}
+.drawing rect.selected {
+  stroke: var(--color-signal);
+  stroke-width: 2.5;
+}
+.drawing text {
+  fill: var(--color-ink);
+  font-size: 62px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.drawing rect + line {
+  pointer-events: none;
+}
+.drawing line {
+  pointer-events: none;
+}
+.drawing .dimension line,
+.drawing .dimension circle,
+.drawing .dimension path {
+  stroke: var(--color-inkSecondary);
+  vector-effect: non-scaling-stroke;
+}
+.drawing .dot {
+  fill: none;
+}
+.drawing .dot.full {
+  fill: var(--color-inkSecondary);
+}
+.short {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  padding: var(--spacing-step8);
+}
+.short input {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-controlHeight);
+  padding: 0 var(--spacing-step12);
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px var(--color-lineStrong);
+}
+.library {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-step4);
+  padding: 0 var(--spacing-step8);
+}
+.library-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--spacing-step8);
+  border-radius: var(--radius-notice);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.library-item:hover {
+  background: var(--color-hover);
+}
+.library-item span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}
+.widths,
+.pages,
+.tool-row,
+.inks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-step4);
+  padding: var(--spacing-step8) var(--spacing-step16);
+}
+.widths button,
+.pages > button:not(.symbol) {
+  min-width: var(--size-symbolSize);
+  height: var(--size-chipHeight);
+  padding: 0 var(--spacing-step8);
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px var(--color-lineStrong);
+  font-size: var(--typography-size-small);
+  text-align: center;
+}
+.widths button.on,
+.pages > button.on:not(.symbol) {
+  background: var(--color-inverse);
+  color: var(--color-onInverse);
+  box-shadow: none;
+}
+.origin {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+.origin.measured {
+  background: var(--color-ink);
+}
+.origin.adopted {
+  background: linear-gradient(90deg, var(--color-ink) 50%, transparent 50%);
+}
+.issue {
+  display: block;
+  width: 100%;
+  padding: var(--spacing-step8) var(--spacing-step16);
+  color: var(--color-signal);
+}
+.issue:hover {
+  background: var(--color-hover);
+}
+.scale {
+  padding-left: var(--spacing-step8);
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  white-space: nowrap;
+}
+
+.sketch {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-row);
+  background: var(--color-well);
+  touch-action: none;
+  cursor: crosshair;
+}
+.sketch.pan {
+  cursor: grab;
+}
+.sketch canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vanishing {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 2px solid #161616;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.zoom {
+  position: absolute;
+  left: var(--spacing-step8);
+  bottom: var(--spacing-step8);
+  border-radius: 99px;
+  background: var(--color-lane);
+}
+.calibrate {
+  position: absolute;
+  top: var(--spacing-step12);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  padding: var(--spacing-step8) var(--spacing-step16);
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: var(--color-menu);
+  box-shadow: var(--shadow-floating);
+  white-space: nowrap;
+}
+.calibrate input {
+  width: 80px;
+  border-bottom: 1px solid var(--color-ink);
+}
+.inks button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-lineStrong);
+}
+.inks button.on {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.layer {
+  display: flex;
+  gap: var(--spacing-step8);
+  width: 100%;
+}
+.layer.on {
+  font-weight: var(--typography-weight-semibold);
+}
+.layer.on::after {
+  content: "•";
+}
+
+.board-canvas {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.board-page {
+  position: relative;
+  display: flex;
+  flex: none;
+  overflow: hidden;
+  background: #ffffff;
+  color: #161616;
+  box-shadow: 0 0 0 1px var(--color-lineStrong);
+}
+.board-item {
+  position: absolute;
+  cursor: move;
+  touch-action: none;
+}
+.board-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.board-item.selected {
+  outline: 1.5px solid var(--color-signal);
+}
+.board-text,
+.board-item textarea {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  line-height: 1.2;
+  white-space: pre-wrap;
+  color: #161616;
+  resize: none;
+}
+.corner {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-signal);
+  cursor: nwse-resize;
+}

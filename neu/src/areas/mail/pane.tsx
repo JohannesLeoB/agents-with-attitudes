@@ -1,0 +1,416 @@
+import { type MouseEvent, useEffect, useRef } from "react";
+import { Chip, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome/basics";
+import { Lane, type StackCard, StackLane } from "../../chrome/lane";
+import { LaneRow, RichRow, Tiles } from "../../chrome/lists";
+import { type MenuEntry, showMenu } from "../../chrome/menu";
+import type { Area, LaneControl, Pane } from "../../core/area";
+import { pickFiles } from "../../core/files";
+import { initials, listDate, longDate, matches } from "../../core/format";
+import { print } from "../../core/print";
+import { place } from "../../core/navigate";
+import { t } from "../../design/text";
+import { projects } from "../projects/model";
+import { DraftBody, MessageBody } from "./cards";
+import * as m from "./model";
+import "./mail.css";
+
+const FILTERS: [m.Filter, string][] = [
+  ["all", "Alle"],
+  ["unread", "Ungelesen"],
+  ["flagged", "Markiert"],
+  ["attachments", "Mit Anhang"],
+];
+
+const printMessage = (message: m.Message) =>
+  print(
+    <article className="printed-mail">
+      <h1>{message.subject}</h1>
+      <p>
+        {message.from} · {longDate(message.at)} · an {message.to}
+      </p>
+      <pre>{message.body}</pre>
+    </article>,
+  );
+
+function commands(message: m.Message): MenuEntry[] {
+  const { list } = projects.get();
+  return [
+    { label: "Antworten", run: () => m.reply(message) },
+    { label: "Weiterleiten", run: () => m.reply(message, true) },
+    "separator",
+    {
+      label: message.unread ? "Als gelesen markieren" : "Als ungelesen markieren",
+      run: () => m.change(message.id, { unread: !message.unread }),
+    },
+    {
+      label: message.flagged ? "Markierung entfernen" : "Markieren",
+      run: () => m.change(message.id, { flagged: !message.flagged }),
+    },
+    { label: "Drucken …", run: () => printMessage(message) },
+    "separator",
+    ...list.slice(0, 6).map((project) => ({
+      label: `Zu „${project.name}“`,
+      checked: message.projectId === project.id,
+      run: () => m.change(message.id, { projectId: message.projectId === project.id ? undefined : project.id }),
+    })),
+    ...(list.length ? ["separator" as const] : []),
+    { label: "Archivieren", run: () => m.move(message.id, "Archive") },
+    ...(message.folder !== "INBOX" ? [{ label: "In den Eingang", run: () => m.move(message.id, "INBOX") }] : []),
+    { label: "Spam", run: () => m.move(message.id, "Junk") },
+    { label: "In den Papierkorb", signal: true, run: () => m.move(message.id, "Trash") },
+  ];
+}
+
+function MessageList({ state, needle }: { state: m.MailState; needle: string }) {
+  if (state.folder === "Drafts") {
+    if (!state.drafts.length) return <Placeholder text={t("mail.empty.drafts")} />;
+    return (
+      <>
+        {state.drafts.map((draft) => (
+          <RichRow
+            key={draft.id}
+            mark={<Mark icon="compose" />}
+            title={draft.to || "Neue Nachricht"}
+            lines={[draft.subject || "Ohne Betreff", m.plainText(draft.html).slice(0, 120)]}
+            onClick={() =>
+              state.cards.includes(draft.id) ? m.bring(draft.id) : m.mail.set({ cards: [...state.cards, draft.id] })
+            }
+          />
+        ))}
+      </>
+    );
+  }
+  const list = m.visible(state, needle);
+  if (!list.length) {
+    const folder = m.FOLDERS.find((f) => f.id === state.folder)!;
+    return <Placeholder text={needle || state.filter !== "all" ? "Keine Treffer." : t(`mail.empty.${folder.empty}`)} />;
+  }
+  if (state.tiles)
+    return (
+      <Tiles
+        entries={list.map((x) => ({
+          id: x.id,
+          mark: <Mark letters={initials(x.from)} />,
+          title: x.from,
+          meta: listDate(x.at, m.NOW),
+          text: x.subject,
+          current: x.id === state.selected,
+          onClick: () => m.openMessage(x.id),
+          onMenu: (event) => showMenu(event, commands(x)),
+        }))}
+      />
+    );
+  return (
+    <>
+      {list.map((x) => (
+        <RichRow
+          key={x.id}
+          drag={x.id}
+          selected={x.id === state.selected}
+          mark={<Mark letters={initials(x.from)} />}
+          title={x.from}
+          meta={
+            <>
+              {x.flagged && <Glyph icon="flag" small />}
+              {listDate(x.at, m.NOW)}
+            </>
+          }
+          lines={[
+            <span className={x.unread ? "subject unread" : "subject"}>{x.subject}</span>,
+            x.snippet,
+            x.attachments.length > 0 && (
+              <span className="chips">
+                {x.attachments.map((a) => (
+                  <Chip key={a.id} icon="doc">
+                    {a.name}
+                  </Chip>
+                ))}
+              </span>
+            ),
+          ].filter((line) => line !== false)}
+          actions={
+            <>
+              <SymbolButton icon="archive" help="Archivieren" onClick={() => m.move(x.id, "Archive")} />
+              <SymbolButton icon="flag" help="Markieren" onClick={() => m.change(x.id, { flagged: !x.flagged })} />
+              <SymbolButton icon="trash" help="In den Papierkorb" signal onClick={() => m.move(x.id, "Trash")} />
+            </>
+          }
+          onClick={() => m.openMessage(x.id)}
+          onMenu={(event) => showMenu(event, commands(x))}
+        />
+      ))}
+    </>
+  );
+}
+
+function Center({ control }: { control: LaneControl }) {
+  const state = m.mail.use();
+  const { open, needle } = m.search.use();
+  const folder = m.FOLDERS.find((f) => f.id === state.folder)!;
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (open) field.current?.focus();
+  }, [open]);
+  const stop = () => m.search.set({ open: false, needle: "" });
+  const unread = m.unread(state, state.folder);
+  return (
+    <Lane
+      name={folder.name}
+      onFold={control.fold}
+      head={
+        open ? (
+          <input
+            ref={field}
+            className="search"
+            value={needle}
+            placeholder="Suchen"
+            aria-label="Suchen"
+            onChange={(event) => m.search.set({ needle: event.target.value })}
+            onKeyDown={(event) => event.key === "Escape" && stop()}
+          />
+        ) : (
+          <h2>
+            <span>{folder.name}</span>
+            {unread > 0 && <span className="counter">{unread}</span>}
+          </h2>
+        )
+      }
+      tools={
+        <>
+          <SymbolButton
+            icon={open ? "close" : "search"}
+            help={open ? "Suche schließen" : "Suchen"}
+            onClick={() => (open ? stop() : m.search.set({ open: true }))}
+          />
+          <SymbolButton
+            icon="filter"
+            help="Filter"
+            on={state.filter !== "all"}
+            onClick={(event) =>
+              showMenu(
+                event,
+                FILTERS.map(([id, label]) => ({
+                  label,
+                  checked: state.filter === id,
+                  run: () => m.mail.set({ filter: id }),
+                })),
+              )
+            }
+          />
+          <SymbolButton
+            icon="grid"
+            help="Kacheln"
+            on={state.tiles}
+            onClick={() => m.mail.set({ tiles: !state.tiles })}
+          />
+          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help="Nur diese Bahn" onClick={control.solo} />
+        </>
+      }
+    >
+      <MessageList state={state} needle={needle} />
+    </Lane>
+  );
+}
+
+const format = (event: MouseEvent) =>
+  showMenu(
+    event,
+    (
+      [
+        ["bold", "Fett"],
+        ["italic", "Kursiv"],
+        ["underline", "Unterstrichen"],
+        ["insertUnorderedList", "Liste"],
+        ["insertOrderedList", "Nummeriert"],
+      ] as const
+    ).map(([command, label]) => ({
+      label,
+      run: () => {
+        document.querySelector<HTMLElement>(".stack-body .editor")?.focus();
+        document.execCommand(command);
+      },
+    })),
+  );
+
+function card(state: m.MailState, id: string): StackCard[] {
+  const message = state.messages.find((x) => x.id === id);
+  if (message) {
+    const pinned = state.pinned.includes(id);
+    return [
+      {
+        id,
+        mark: <Mark letters={initials(message.from)} />,
+        title: message.from,
+        meta: listDate(message.at, m.NOW),
+        menu: [{ label: "Anheften", checked: pinned, run: () => m.togglePin(id) }, "separator", ...commands(message)],
+        body: <MessageBody message={message} />,
+        foot: (
+          <>
+            <SymbolButton icon="reply" help="Antworten" onClick={() => m.reply(message)} />
+            <SymbolButton icon="forward" help="Weiterleiten" onClick={() => m.reply(message, true)} />
+            <SymbolButton icon="pin" help="Anheften" on={pinned} onClick={() => m.togglePin(id)} />
+            <span className="spacer" />
+            <SymbolButton icon="print" help="Drucken" onClick={() => printMessage(message)} />
+            <SymbolButton icon="trash" help="In den Papierkorb" signal onClick={() => m.move(id, "Trash")} />
+          </>
+        ),
+      },
+    ];
+  }
+  const draft = state.drafts.find((x) => x.id === id);
+  if (!draft) return [];
+  const copies = draft.cc !== undefined;
+  return [
+    {
+      id,
+      mark: <Mark icon="compose" />,
+      title: "Neue Nachricht",
+      meta: draft.subject || undefined,
+      menu: [
+        {
+          label: "Cc und Bcc",
+          checked: copies,
+          run: () => m.editDraft(id, copies ? { cc: undefined, bcc: undefined } : { cc: "", bcc: "" }),
+        },
+        { label: "Entwurf verwerfen", signal: true, run: () => m.discard(id) },
+      ],
+      body: <DraftBody draft={draft} />,
+      foot: (
+        <>
+          <SymbolButton
+            icon="attach"
+            help="Datei anhängen"
+            onClick={() => void pickFiles().then((files) => m.attach(id, files))}
+          />
+          <SymbolButton icon="textSize" help="Format" onClick={format} />
+          <SymbolButton icon="trash" help="Entwurf verwerfen" signal onClick={() => m.discard(id)} />
+          <span className="spacer" />
+          <SymbolButton
+            icon="send"
+            help="Senden (⌘↩)"
+            on={!!draft.to.trim()}
+            disabled={!draft.to.trim()}
+            onClick={() => m.send(id)}
+          />
+        </>
+      ),
+    },
+  ];
+}
+
+function Right({ control }: { control: LaneControl }) {
+  const state = m.mail.use();
+  projects.use();
+  return (
+    <StackLane
+      name="Nachricht"
+      cards={state.cards.flatMap((id) => card(state, id))}
+      empty="Eine Nachricht wählen, dann öffnet sie sich hier."
+      bring={m.bring}
+      close={m.closeCard}
+      onFold={control.fold}
+    />
+  );
+}
+
+function keys(event: KeyboardEvent) {
+  if (place.get().area !== "mail") return;
+  const state = m.mail.get();
+  const front = state.cards[state.cards.length - 1];
+  if (event.metaKey && event.key === "n") {
+    event.preventDefault();
+    return void m.compose();
+  }
+  if (event.metaKey && event.key === "Enter" && state.drafts.some((d) => d.id === front)) return m.send(front);
+  if ((event.target as HTMLElement).closest("input, textarea, [contenteditable=true]")) return;
+  const list = m.visible(state, m.search.get().needle);
+  const at = list.findIndex((x) => x.id === state.selected);
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const next = list[at + (event.key === "ArrowDown" ? 1 : -1)];
+    if (next) m.openMessage(next.id);
+  }
+  if (event.key === "Backspace" && at >= 0) m.move(state.selected, "Trash");
+}
+
+function useMailPane(): Pane {
+  const state = m.mail.use();
+  useEffect(() => {
+    addEventListener("keydown", keys);
+    return () => removeEventListener("keydown", keys);
+  }, []);
+  const folder = m.FOLDERS.find((f) => f.id === state.folder)!;
+  const marks = m.FOLDERS.map((f) => ({
+    id: f.id,
+    icon: f.icon,
+    help: f.name,
+    on: f.id === state.folder,
+    run: () => m.mail.set({ folder: f.id }),
+  }));
+  return {
+    names: { left: "Postfach", center: folder.name, right: "Nachricht" },
+    marks: {
+      left: marks,
+      center: [{ id: "compose", icon: "compose", help: "Neue Mail", run: () => void m.compose() }],
+      right: [],
+    },
+    render: (side, control) => {
+      if (side === "center") return <Center control={control} />;
+      if (side === "right") return <Right control={control} />;
+      return (
+        <Lane
+          name="Postfach"
+          title={m.ACCOUNT.title}
+          onFold={control.fold}
+          foot={
+            <button className="compose-row" onClick={() => m.compose()}>
+              <Mark icon="compose" />
+              <b>Neue Mail</b>
+              <span>{m.ACCOUNT.title}</span>
+            </button>
+          }
+        >
+          {m.FOLDERS.map((f) => (
+            <LaneRow
+              key={f.id}
+              icon={f.icon}
+              label={f.name}
+              selected={f.id === state.folder}
+              count={f.id === "Drafts" ? state.drafts.length : m.unread(state, f.id)}
+              onClick={() => m.mail.set({ folder: f.id })}
+              onDrop={f.id === "Drafts" ? undefined : (event) => m.move(event.dataTransfer.getData("text/plain"), f.id)}
+            />
+          ))}
+        </Lane>
+      );
+    },
+  };
+}
+
+export const mailArea: Area = {
+  id: "mail",
+  title: "Mail",
+  group: "communication",
+  usePane: useMailPane,
+  search: (needle) =>
+    m.mail
+      .get()
+      .messages.filter((x) => matches(needle, x.from, x.subject, x.body))
+      .map((x) => ({
+        id: x.id,
+        title: x.subject,
+        detail: `${x.from} · ${listDate(x.at, m.NOW)}`,
+        open: () => m.showMessage(x.id),
+      })),
+  today: () =>
+    m.mail
+      .get()
+      .messages.filter((x) => x.folder === "INBOX" && x.unread)
+      .map((x) => ({
+        id: x.id,
+        title: x.subject,
+        detail: x.from,
+        meta: listDate(x.at, m.NOW),
+        open: () => m.showMessage(x.id),
+      })),
+};

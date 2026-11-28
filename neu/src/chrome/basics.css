@@ -1,0 +1,156 @@
+.glyph {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--size-iconStroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.glyph.small {
+  width: var(--size-iconSmall);
+  height: var(--size-iconSmall);
+  stroke-width: var(--size-iconSmallStroke);
+}
+
+.mark {
+  width: var(--size-symbolSize);
+  height: var(--size-symbolSize);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-lineStrong);
+  color: var(--color-inkSecondary);
+  font: var(--typography-weight-medium) var(--typography-size-small) / 1 var(--typography-family-text);
+  letter-spacing: 0.06em;
+  overflow: hidden;
+}
+.mark.filled {
+  background: var(--color-inverse);
+  color: var(--color-onInverse);
+  box-shadow: none;
+}
+.mark.signal {
+  color: var(--color-signal);
+}
+.mark img {
+  object-fit: contain;
+}
+.mark img.mark {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  box-shadow: none;
+  border-radius: 0;
+}
+.mark img.wide {
+  width: 100%;
+  padding: 0 var(--spacing-step4);
+}
+.mark img.full {
+  width: 100%;
+  height: 100%;
+}
+
+.symbol {
+  width: var(--size-symbolSize);
+  height: var(--size-symbolSize);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-lineStrong);
+  color: var(--color-inkTertiary);
+  transition:
+    transform 0.12s,
+    background 0.12s;
+}
+.symbol:hover {
+  color: var(--color-ink);
+  background: var(--color-hover);
+}
+.symbol:active {
+  transform: scale(0.94);
+}
+.symbol.bare {
+  box-shadow: none;
+}
+.symbol.signal {
+  color: var(--color-signal);
+}
+.symbol.on {
+  background: var(--color-inverse);
+  color: var(--color-onInverse);
+  box-shadow: none;
+}
+.symbol:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  height: var(--size-controlHeight);
+  padding: 0 var(--spacing-step12);
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px var(--color-lineStrong);
+  font-size: var(--typography-size-small);
+  font-weight: var(--typography-weight-medium);
+  white-space: nowrap;
+}
+.text-button:hover {
+  background: var(--color-hover);
+}
+.text-button.accent {
+  background: var(--color-inverse);
+  color: var(--color-onInverse);
+  box-shadow: none;
+}
+.text-button.signal {
+  color: var(--color-signal);
+}
+.text-button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  height: var(--size-chipHeight);
+  max-width: 100%;
+  padding: 0 var(--spacing-step12);
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px var(--color-lineStrong);
+  font-size: var(--typography-size-small);
+  font-weight: var(--typography-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.chip.clickable:hover {
+  background: var(--color-hover);
+}
+.chip.on {
+  background: var(--color-inverse);
+  color: var(--color-onInverse);
+  box-shadow: none;
+}
+
+.placeholder {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-step12);
+  padding: var(--size-edge);
+  max-width: 340px;
+  color: var(--color-inkTertiary);
+  text-align: center;
+}

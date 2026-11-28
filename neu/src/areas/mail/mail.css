@@ -1,0 +1,161 @@
+.subject {
+  color: var(--color-ink);
+}
+.subject.unread {
+  font-weight: var(--typography-weight-semibold);
+}
+.chips {
+  display: flex;
+  gap: var(--spacing-step8);
+  padding-top: var(--spacing-step8);
+}
+.compose-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step20);
+  min-width: 0;
+  padding-left: var(--spacing-step8);
+}
+.compose-row b {
+  white-space: nowrap;
+}
+.compose-row span:last-child {
+  margin-left: calc(var(--spacing-step8) - var(--spacing-step20));
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}
+.message {
+  padding: 0 var(--spacing-step8) var(--spacing-step8);
+}
+.head-line,
+.form-row {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.head-line > span,
+.form-row > span {
+  flex: none;
+  width: 48px;
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}
+.message h3 {
+  margin: var(--spacing-step8) 0 var(--spacing-step32);
+  font-size: var(--typography-size-title);
+  line-height: var(--typography-lineHeight-title);
+  letter-spacing: -0.02em;
+}
+.sender {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--size-headGap);
+  margin-bottom: var(--spacing-step20);
+}
+.sender span {
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  white-space: nowrap;
+}
+.message .body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: var(--typography-lineHeight-mailBody);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step12);
+  min-height: 40px;
+  margin-top: var(--spacing-step16);
+}
+.attachment .file {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-notice);
+  box-shadow: inset 0 0 0 1px var(--color-lineStrong);
+  color: var(--color-inkTertiary);
+}
+.attachment b {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.attachment > span:not(.file) {
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  white-space: nowrap;
+}
+.attachment .symbol {
+  margin-left: auto;
+}
+.draft {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--spacing-step8) var(--spacing-step8);
+}
+.draft.over {
+  box-shadow: inset 0 0 0 var(--size-selectionRingWidth) var(--color-ink);
+}
+.form-row {
+  border-bottom: 1px solid var(--color-line);
+}
+.form-row input {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--spacing-step4);
+}
+.form-row input.subject {
+  font-weight: var(--typography-weight-medium);
+}
+.from {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  min-width: 0;
+  font-weight: var(--typography-weight-medium);
+}
+.editor {
+  flex: 1;
+  min-height: var(--size-composeTextMinHeight);
+  padding-top: var(--spacing-step24);
+  outline: 0;
+  line-height: var(--typography-lineHeight-mailBody);
+  overflow-wrap: anywhere;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.editor blockquote {
+  padding-left: var(--spacing-step12);
+  border-left: var(--size-quoteBarWidth) solid var(--color-lineStrong);
+  color: var(--color-inkTertiary);
+}
+.editor ul,
+.editor ol {
+  padding-left: var(--spacing-step20);
+}
+.printed-mail h1 {
+  font-size: 18pt;
+  margin-bottom: 8pt;
+}
+.printed-mail p {
+  margin-bottom: 16pt;
+  font-size: 9pt;
+}
+.printed-mail pre {
+  font: inherit;
+  white-space: pre-wrap;
+}

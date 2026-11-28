@@ -1,20 +1,22 @@
-import { ReactNode, useEffect, useState } from "react";
-import { Icon } from "../chrome/basics";
+import { useEffect, useState } from "react";
 import { Rail } from "../chrome/lane";
-import { createStore, dismiss, useToasts } from "./store";
+import type { LaneControl, Pane, Side } from "../core/area";
+import { dismiss, useNotices } from "../core/notices";
+import { createStore } from "../core/store";
+import "./frame.css";
 
-export type Side = "left" | "center" | "right";
-export type LaneControl = { fold: () => void; solo: () => void; soloed: boolean };
-export type Pane = {
-  names: Record<Side, string>;
-  render: (side: Side, control: LaneControl) => ReactNode;
-  marks: Record<Side, { id: string; icon: Icon; help: string; on?: boolean; run: () => void }[]>;
-};
+const FOLDED = 56;
+const MIN = 280;
+const GAP = 12;
+const EDGE = 16;
+const SNAP = 112;
+const SIDES: Side[] = ["left", "center", "right"];
 
-const FOLDED = 56, MIN = 280, GAP = 12, EDGE = 16, SNAP = 112;
-const layout = createStore("lanes", { left: 280, right: 280, folded: { left: false, center: false, right: false } });
+type Layout = { left: number; right: number; folded: Record<Side, boolean> };
+const open: Layout = { left: MIN, right: MIN, folded: { left: false, center: false, right: false } };
+export const layouts = createStore("lanes", { areas: {} as Record<string, Layout> });
 
-function useWidth() {
+function useWindowWidth() {
   const [width, setWidth] = useState(innerWidth);
   useEffect(() => {
     const resize = () => setWidth(innerWidth);
@@ -24,57 +26,100 @@ function useWidth() {
   return width;
 }
 
-export function Frame({ pane }: { pane: Pane }) {
-  const { left, right, folded } = layout.use();
-  const room = useWidth() - 2 * EDGE - 2 * GAP;
-  const toasts = useToasts();
+/** Three lanes with drag handles. Widths and folding are remembered per area. */
+export function Frame({ area, pane, wide }: { area: string; pane: Pane; wide?: number }) {
+  const saved = layouts.use().areas[area] ?? (wide ? { ...open, right: wide } : open);
+  const { folded } = saved;
+  const room = useWindowWidth() - 2 * EDGE - 2 * GAP;
   const [dragging, setDragging] = useState<"left" | "right" | null>(null);
 
-  const fold = (side: Side, value: boolean) => layout.set(s => ({ folded: { ...s.folded, [side]: value } }));
+  const change = (next: Partial<Layout>) =>
+    layouts.set((state) => ({ areas: { ...state.areas, [area]: { ...saved, ...next } } }));
+  const fold = (side: Side, value: boolean) => change({ folded: { ...folded, [side]: value } });
   const soloed = folded.left && folded.right && !folded.center;
   const control = (side: Side): LaneControl => ({
     fold: () => fold(side, true),
     soloed,
-    solo: () => layout.set({ folded: { left: !soloed, center: false, right: !soloed } }),
+    solo: () => change({ folded: { left: !soloed, center: false, right: !soloed } }),
   });
 
-  let l = folded.left ? FOLDED : left, r = folded.right ? FOLDED : right;
-  const need = folded.center ? FOLDED : MIN;
-  const over = l + r + need - room;
-  if (over > 0 && !folded.right) r = Math.max(MIN, r - over);
-  if (l + r + need > room && !folded.left) l = Math.max(MIN, room - r - need);
-  const columns = folded.center ? `${l}px ${FOLDED}px minmax(0, 1fr)` : `${l}px minmax(0, 1fr) ${r}px`;
+  let left = folded.left ? FOLDED : saved.left;
+  let right = folded.right ? FOLDED : saved.right;
+  const centerNeeds = folded.center ? FOLDED : MIN;
+  if (left + right + centerNeeds > room && !folded.right) right = Math.max(MIN, room - left - centerNeeds);
+  if (left + right + centerNeeds > room && !folded.left) left = Math.max(MIN, room - right - centerNeeds);
+  const columns = folded.center ? `${left}px ${FOLDED}px minmax(0, 1fr)` : `${left}px minmax(0, 1fr) ${right}px`;
+
+  const resize = (side: "left" | "right", width: number) => {
+    const max = room - (side === "left" ? right : left) - MIN;
+    change({ [side]: Math.max(MIN, Math.min(max, width)), folded: { ...folded, [side]: false } });
+  };
 
   const handle = (side: "left" | "right", at: number) => (
-    <div className={dragging === side ? "handle active" : "handle"} style={{ left: at }} role="separator" aria-orientation="vertical" tabIndex={0}
-         onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setDragging(side); }}
-         onPointerMove={e => {
-           if (dragging !== side) return;
-           const raw = side === "left" ? e.clientX - EDGE - GAP / 2 : innerWidth - e.clientX - EDGE - GAP / 2;
-           if (raw < SNAP) return fold(side, true);
-           const max = room - (side === "left" ? r : l) - MIN;
-           layout.set(s => ({ [side]: Math.max(MIN, Math.min(max, raw)), folded: { ...s.folded, [side]: false } }));
-         }}
-         onPointerUp={() => setDragging(null)}
-         onDoubleClick={() => layout.set({ [side]: MIN })}
-         onKeyDown={e => {
-           const step = e.key === "ArrowLeft" ? -8 : e.key === "ArrowRight" ? 8 : 0;
-           if (step) layout.set(s => ({ [side]: Math.max(MIN, s[side] + (side === "left" ? step : -step)) }));
-         }}><i /></div>
+    <div
+      className={dragging === side ? "handle active" : "handle"}
+      style={{ left: at }}
+      role="separator"
+      aria-orientation="vertical"
+      tabIndex={0}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setDragging(side);
+      }}
+      onPointerMove={(event) => {
+        if (dragging !== side) return;
+        const width = (side === "left" ? event.clientX : innerWidth - event.clientX) - EDGE - GAP / 2;
+        if (width < SNAP) fold(side, true);
+        else resize(side, width);
+      }}
+      onPointerUp={() => setDragging(null)}
+      onDoubleClick={() => resize(side, MIN)}
+      onKeyDown={(event) => {
+        const step = event.key === "ArrowLeft" ? -8 : event.key === "ArrowRight" ? 8 : 0;
+        if (step) resize(side, saved[side] + (side === "left" ? step : -step));
+      }}
+    >
+      <i />
+    </div>
   );
 
-  const sides: Side[] = ["left", "center", "right"];
   return (
     <main className="frame" style={{ gridTemplateColumns: columns }}>
-      {sides.map(side => folded[side]
-        ? <Rail key={side} name={pane.names[side]} marks={pane.marks[side]} onOpen={() => fold(side, false)} />
-        : <div key={side} className="slot">
+      {SIDES.map((side) =>
+        folded[side] ? (
+          <Rail key={side} name={pane.names[side]} marks={pane.marks[side]} onOpen={() => fold(side, false)} />
+        ) : (
+          <div key={side} className="slot" data-side={side}>
             {pane.render(side, control(side))}
-            {side === "center" && <div className="toasts">{toasts.map(x =>
-              <div key={x.id} className="toast">{x.text}{x.undo && <button onClick={() => { x.undo!(); dismiss(x.id); }}>{x.action}</button>}</div>)}</div>}
-          </div>)}
-      {!folded.left && handle("left", EDGE + l)}
-      {!folded.right && !folded.center && handle("right", EDGE + 2 * GAP + room - r - GAP)}
+          </div>
+        ),
+      )}
+      {!folded.left && handle("left", EDGE + left)}
+      {!folded.right && !folded.center && handle("right", EDGE + GAP + room - right)}
+      <Notices />
     </main>
+  );
+}
+
+function Notices() {
+  const notices = useNotices();
+  return (
+    <div className="toasts" role="status">
+      {notices.map((notice) => (
+        <div key={notice.id} className="toast">
+          {notice.text}
+          {notice.undo && (
+            <button
+              onClick={() => {
+                notice.undo!();
+                dismiss(notice.id);
+              }}
+            >
+              {notice.action}
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }

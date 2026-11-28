@@ -1,0 +1,274 @@
+import { Mark, SymbolButton } from "../../chrome/basics";
+import { SectionHead } from "../../chrome/fields";
+import { Lane, StackLane } from "../../chrome/lane";
+import { LaneRow, RichRow, Tiles } from "../../chrome/lists";
+import type { Area, Pane } from "../../core/area";
+import { matches } from "../../core/format";
+import { notify } from "../../core/notices";
+import { t } from "../../design/text";
+import { addDataset, stash } from "../stash/model";
+import { SettingsCard } from "./cards";
+import { CONNECTORS, Entry, GROUPS, groupName } from "./entries";
+import { STARTS, fieldName, required, sectionName } from "./form";
+import { openSettings, settings } from "./model";
+import "./settings.css";
+
+type State = ReturnType<typeof settings.get>;
+
+function entries(s: State): Entry[] {
+  const account: Entry = {
+    id: "mailaccount",
+    title: "erika@example.org",
+    text: "erika@example.org",
+    meta: "Verbunden",
+    section: "Postfächer",
+  };
+  const add: Entry = { id: "addaccount", title: t("settings.accounts.add"), text: "", add: true };
+  switch (s.group) {
+    case "me":
+      return [
+        { id: "profile", title: "Profil", text: "Name, Rolle, Kürzel, Telefon", meta: s.profile.name },
+        {
+          id: "appearance",
+          title: "Darstellung",
+          text: "Erscheinung, Gangart, Beim Öffnen",
+          meta: t(`settings.appearance.${s.appearance}`),
+        },
+        {
+          id: "lock",
+          title: "Sperre",
+          text: "App-Sperre und wann sie greift",
+          meta: s.lock ? "An" : t("settings.lock.off"),
+        },
+        { id: "account", title: "Konto", text: "Daten exportieren, abmelden", meta: "2 Integrationen" },
+      ];
+    case "company":
+      return [{ id: "company", title: s.company.name || "Firma", text: s.company.address }];
+    case "connections":
+      return [
+        ...CONNECTORS.map((c) => ({ ...c, meta: "Nicht verbunden" })),
+        { ...account, section: "Mail-Konten" },
+        { ...add, section: "Mail-Konten" },
+      ];
+    case "mail":
+      return [
+        { id: "mailboxes", title: "Alle Postfächer", text: "Bilder, Senden widerrufen, lokale Ablage" },
+        { id: "templates", title: "Druckvorlagen", text: "Noch keine Vorlage" },
+        account,
+        { ...add, section: "Postfächer" },
+      ];
+    case "projects": {
+      const folders = t("settings.projects.folders");
+      const section = t("projects.form.form");
+      const note = t("settings.projects.form.detail");
+      const on = (n: number, of: number) => t("settings.form.on", n, of);
+      const named = required(s.form)
+        .filter((x) => s.form.complete.includes(x.id))
+        .map((x) => x.name);
+      return [
+        { id: "folder", title: "Projektordner", text: s.folder.root.join("/"), section: folders },
+        { id: "scheme", title: "Ordnerschema", text: "Wurzelname, Angaben, Leads und Ordnerbaum", section: folders },
+        {
+          id: "form:starts",
+          title: "Anlegen",
+          text: s.form.starts.map((x) => STARTS[x]).join(", "),
+          meta: on(s.form.starts.length, 3),
+          section,
+          note,
+        },
+        {
+          id: "form:phases",
+          title: t("projects.form.phases"),
+          text: s.form.phases.join(", "),
+          meta: String(s.form.phases.length),
+          section,
+          note,
+        },
+        {
+          id: "form:kinds",
+          title: t("projects.form.kinds"),
+          text: s.form.kinds.join(", "),
+          meta: String(s.form.kinds.length),
+          section,
+          note,
+        },
+        {
+          id: "form:complete",
+          title: "Vollständig",
+          text: named.join(", "),
+          meta: String(named.length),
+          section,
+          note,
+        },
+        ...s.form.sections.map((x) => ({
+          id: `form:${x.id}`,
+          title: sectionName(x.id),
+          text: x.fields
+            .filter((f) => f.on)
+            .map(fieldName)
+            .join(", "),
+          meta: on(x.fields.filter((f) => f.on).length, x.fields.length),
+          section,
+          note,
+        })),
+      ];
+    }
+    case "areas":
+      return stash
+        .get()
+        .datasets.map((d) => ({ id: `area:${d.id}`, title: d.name, text: `${d.items.length} Einträge` }));
+    default:
+      return [
+        { id: "places", title: "Speicherorte", text: "alfa_earth" },
+        { id: "flows", title: "Datenströme", text: "Was die Datensätze mit ihren Quellen austauschen" },
+        { id: "assistant", title: "Assistent", text: "Was der Assistent sehen darf" },
+        { id: "about", title: "Über alfa_os", text: "Version, Bau" },
+      ];
+  }
+}
+
+const find = (s: State, id: string) => GROUPS.flatMap(([group]) => entries({ ...s, group })).find((e) => e.id === id);
+
+const open = (id: string) => settings.set((s) => ({ open: [...s.open.filter((x) => x !== id), id].slice(-6) }));
+const close = (id: string) => settings.set((s) => ({ open: s.open.filter((x) => x !== id) }));
+const pick = (group: string) => settings.set({ group });
+const face = (e: Entry) => (
+  <Mark icon={e.add ? "plus" : undefined} logo={e.logo} letters={e.title.slice(0, 1).toUpperCase()} />
+);
+
+function useSettingsPane(): Pane {
+  const s = settings.use();
+  stash.use();
+  const list = entries(s);
+  const tiles = s.tiles[s.group] ?? false;
+  const sections = [...new Set(list.map((e) => e.section ?? ""))];
+  const front = s.open[s.open.length - 1];
+  const newArea = () => {
+    addDataset("plain", "Neuer Bereich");
+    open(`area:${stash.get().current}`);
+  };
+  const all: Entry[] =
+    s.group === "areas" ? [...list, { id: "newarea", title: t("stash.area.new"), text: "", add: true }] : list;
+  if (s.group === "areas") sections.splice(0, sections.length, "");
+  const run = (e: Entry) => (e.id === "newarea" ? newArea() : open(e.id));
+
+  return {
+    names: { left: t("area.settings"), center: groupName(s.group), right: "Karten" },
+    marks: {
+      left: GROUPS.map(([id, icon]) => ({ id, icon, help: groupName(id), on: id === s.group, run: () => pick(id) })),
+      center: [],
+      right: [],
+    },
+    render: (side, control) => {
+      if (side === "left")
+        return (
+          <Lane name={t("area.settings")} title={t("area.settings")} onFold={control.fold}>
+            {GROUPS.map(([id, icon]) => (
+              <LaneRow key={id} icon={icon} label={groupName(id)} selected={id === s.group} onClick={() => pick(id)} />
+            ))}
+          </Lane>
+        );
+      if (side === "center")
+        return (
+          <Lane
+            name={groupName(s.group)}
+            onFold={control.fold}
+            head={
+              <>
+                <h2>{groupName(s.group)}</h2>
+                {s.group === "areas" && (
+                  <SymbolButton
+                    icon="save"
+                    help="Aus Kassette"
+                    onClick={() => notify("Im neuen Bau noch nicht angeschlossen.")}
+                  />
+                )}
+              </>
+            }
+            tools={
+              <>
+                <SymbolButton
+                  icon="grid"
+                  help="Kacheln"
+                  on={tiles}
+                  onClick={() => settings.set({ tiles: { ...s.tiles, [s.group]: !tiles } })}
+                />
+                <SymbolButton
+                  icon={control.soloed ? "shrink" : "expand"}
+                  help="Nur diese Bahn"
+                  onClick={control.solo}
+                />
+              </>
+            }
+          >
+            {sections.map((section) => {
+              const part = all.filter((e) => s.group === "areas" || (e.section ?? "") === section);
+              return (
+                <div key={section} className="group">
+                  {section && <SectionHead note={part[0]?.note}>{section}</SectionHead>}
+                  {tiles ? (
+                    <Tiles
+                      entries={part.map((e) => ({
+                        id: e.id,
+                        mark: face(e),
+                        title: e.title,
+                        meta: e.meta ?? (s.group === "areas" ? e.text : undefined),
+                        text: s.group === "areas" ? undefined : e.text,
+                        add: e.add,
+                        current: e.id === front,
+                        onClick: () => run(e),
+                      }))}
+                    />
+                  ) : (
+                    part.map((e) => (
+                      <RichRow
+                        key={e.id}
+                        mark={face(e)}
+                        title={e.title}
+                        meta={e.meta}
+                        lines={e.add || !e.text ? [] : [e.text]}
+                        selected={e.id === front}
+                        onClick={() => run(e)}
+                      />
+                    ))
+                  )}
+                </div>
+              );
+            })}
+          </Lane>
+        );
+      const cards = s.open.flatMap((id) => {
+        const e = find(s, id);
+        return e ? [{ id, mark: face(e), title: e.title, meta: e.meta, body: <SettingsCard id={id} /> }] : [];
+      });
+      return (
+        <StackLane
+          name="Karten"
+          cards={cards}
+          empty={t("settings.detail.none")}
+          bring={open}
+          close={close}
+          onFold={control.fold}
+        />
+      );
+    },
+  };
+}
+
+export const settingsArea: Area = {
+  id: "settings",
+  title: "Einstellungen",
+  group: "core",
+  usePane: useSettingsPane,
+  search: (needle) =>
+    GROUPS.flatMap(([group]) =>
+      entries({ ...settings.get(), group })
+        .filter((e) => !e.add && matches(needle, e.title, e.text))
+        .map((e) => ({
+          id: `${group}:${e.id}`,
+          title: e.title,
+          detail: groupName(group),
+          open: () => openSettings(group, e.id),
+        })),
+    ),
+};

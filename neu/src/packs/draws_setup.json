@@ -1,0 +1,923 @@
+{
+ "name": "Kundensetup Beispiel",
+ "widths": [300, 400, 450, 600, 800, 1200],
+ "materials": [
+  {"id": "linoleum", "name": "Linoleum", "note": "auf Trägerplatte, matt"},
+  {"id": "walnut-veneer", "name": "Nussbaum Furnierspan", "note": "geölt"},
+  {"id": "oak-veneer", "name": "Eiche Furnierspan", "note": "geölt"},
+  {"id": "mdf-lacquer", "name": "MDF lackiert", "note": "Farbton nach NCS oder RAL"},
+  {"id": "coloured-mdf", "name": "Durchgefärbte MDF", "note": "Kanten sichtbar"},
+  {"id": "melamine", "name": "Melamin weiß", "note": "Korpus Standard"},
+  {"id": "stainless", "name": "Edelstahl", "note": "gebürstet"},
+  {"id": "solid-wood", "name": "Massivholz", "note": "Holzart nach Wahl"},
+  {"id": "stone", "name": "Naturstein", "note": "Stärke nach Steinmetz"}
+ ],
+ "look": {"azimuth": 45, "tilt": 35.264},
+ "words": {
+  "pack": "kitchenpack",
+  "columns": {"code": "Kürzel", "fronts": "Fronten", "appliance": "Gerät"},
+  "mounts": {"Unterschrank": "floor", "Eckschrank": "floor", "Gerät": "floor", "Hochschrank": "tall", "Wandschrank": "wall", "Aufsatz": "wall", "Regal": "wall"},
+  "groups": {"Gerät": "appliance", "Abschluss": "finish", "Element": "finish"},
+  "prefixes": {"e": "finish"},
+  "fronts": {"Schub": "drawer", "Schubkasten": "drawer", "Auszug": "drawer", "Tür": "door", "Klappe": "door", "Paar": "door", "offen": "open", "Gerät": "appliance", "Blende": "drawer"}},
+ "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
+ "sheet": {
+  "name": "A3 quer mit Spalte",
+  "format": "A3 quer",
+  "width": 420,
+  "height": 297,
+  "margin": 10,
+  "column": 82,
+  "gap": 6,
+  "logoHeight": 16,
+  "scales": [10, 20, 25, 50],
+  "thin": 0.18,
+  "thick": 0.5,
+  "labelSize": 5.5,
+  "textSize": 7.5,
+  "titleSize": 10,
+  "stampSize": 14,
+  "dateFormat": "dd.MM.yyyy",
+  "logo": "",
+  "fields": [
+   {"id": "title", "label": "Projekt", "source": "titel", "wide": true},
+   {"id": "number", "label": "Projektnummer", "source": "nummer"},
+   {"id": "customer", "label": "Kunde", "source": "kunde"},
+   {"id": "content", "label": "Planinhalt", "text": "Ansichten", "wide": true},
+   {"id": "date", "label": "Datum", "source": "datum"},
+   {"id": "scale", "label": "Maßstab", "source": "massstab"},
+   {"id": "format", "label": "Format", "source": "format"},
+   {"id": "variant", "label": "Variante", "source": "variante"},
+   {"id": "stage", "label": "Stufe", "source": "stufe"},
+   {"id": "revision", "label": "Revision", "source": "revision"},
+   {"id": "drafter", "label": "Zeichner", "source": "zeichner"}
+  ]
+ },
+ "drawing": {
+  "chain": {"width": ["carcass"], "height": ["plinth", "carcass", "front", "worktop"]},
+  "ci": {
+   "platzhalter": true,
+   "quelle": "Werte aus ref/python/render.py (CI-Dict, Linien und Schriften der SVG-Ausgabe). Kein Studio-CI. iso.top/side/front aus render.py (shade). iso.outline, iso.shadow, iso.spread und accent haben keine Vorlage: Testwerte nach dem Anatomy-Stil, accent = signal. Schriften kommen nicht aus diesem Pack: Upload aus den Einstellungen, sonst ALFA-Standardschrift (Johannes 21.10.).",
+   "ink": "#171717",
+   "muted": "#6b6b6b",
+   "signal": "#b3412e",
+   "paper": "#ffffff",
+   "lineFrame": 0.7,
+   "lineBlock": 0.5,
+   "lineEdge": 0.25,
+   "lineDimension": 0.18,
+   "lineExtension": 0.12,
+   "lineTick": 0.3,
+   "textDimension": 2.2,
+   "textTitle": 3.0,
+   "textLabel": 1.8,
+   "textValue": 3.0,
+   "textNote": 2.2,
+   "weightTitle": 500,
+   "tints": {
+    "korpus": "#ececec",
+    "front": "#f7f7f7",
+    "platte": "#c9c2b6",
+    "sockel": "#9a9a9a"
+   },
+   "accent": "#b3412e",
+   "iso": {
+    "top": 1.0,
+    "side": 0.92,
+    "front": 0.84,
+    "edge": 0.25,
+    "outline": 0.5,
+    "shadow": 0.12,
+    "spread": 40
+   }
+  },
+  "template": {
+   "platzhalter": true,
+   "quelle": "Werte aus ref/python/render.py (TPL, BAND, GAP, Plankopf). Plankopf-Maße dort aus PDF-Bild geschätzt.",
+   "format": "A3",
+   "width": 420,
+   "height": 297,
+   "frame": {
+    "left": 15,
+    "top": 2,
+    "right": 103,
+    "bottom": 2.5
+   },
+   "method": "first",
+   "band": 16,
+   "gap": 14,
+   "chainOffset": 5,
+   "chainStep": 7,
+   "minPaperLength": 4,
+   "tick": 1.6,
+   "extensionGap": 1,
+   "titleOffset": 9,
+   "noScale": "o. M.",
+   "scales": [
+    1,
+    2,
+    5,
+    10,
+    20,
+    25,
+    50,
+    100,
+    200
+   ],
+   "isoScales": [
+    10,
+    20,
+    25,
+    50
+   ],
+   "isoMargin": {
+    "left": 15,
+    "top": 20,
+    "right": 15,
+    "bottom": 20
+   },
+   "viewTitles": {
+    "front": "Vorderansicht",
+    "top": "Draufsicht",
+    "right": "Ansicht von rechts",
+    "left": "Ansicht von links",
+    "back": "Rückansicht"
+   },
+   "block": {
+    "inset": 2,
+    "notes": [
+     "Alle Maßangaben in Millimetern",
+     "Maße vor Ort prüfen. Höhen ab OKFF."
+    ],
+    "notesTop": 9,
+    "notesStep": 5,
+    "rowsTop": 25,
+    "rowHeight": 11.5,
+    "labelBaseline": 3.6,
+    "valueBaseline": 8,
+    "rows": [
+     {
+      "label": "Nachname",
+      "key": "lastName"
+     },
+     {
+      "label": "Projektbezeichnung",
+      "key": "project"
+     },
+     {
+      "label": "Straße Hausnr.",
+      "key": "street"
+     },
+     {
+      "label": "PLZ Stadt",
+      "key": "city"
+     },
+     {
+      "label": "Kundennr.",
+      "key": "customer"
+     },
+     {
+      "label": "Datum",
+      "key": "date"
+     },
+     {
+      "label": "Maßstab",
+      "key": "scale"
+     },
+     {
+      "label": "Format",
+      "key": "format"
+     },
+     {
+      "label": "Zeichnung",
+      "key": "drawn"
+     },
+     {
+      "label": "Layout",
+      "key": "layout"
+     }
+    ],
+    "footerHeight": 26,
+    "footer": [
+     "Musterstudio GmbH",
+     "Musterstraße 1, 12345 Musterstadt"
+    ],
+    "footerStep": 5,
+    "stamp": "PLATZHALTER-PACKS · Testlauf"
+   },
+   "titles": {
+    "iso": "Isometrie {az}° / {el}°",
+    "perspective": "Perspektive {az}° / {el}°",
+    "steps": "Schritt {n} von {of}",
+    "customer": "Ansicht",
+    "presentation": "Entwurf",
+    "readout.width": "{w} mm breit",
+    "readout.fronts": "{n} Fronten",
+    "readout.travel": "Hub {now} / {max} mm",
+    "readout.angle": "Winkel {now}° / {max}°"
+   },
+   "interactive": {
+    "fade": 0.26,
+    "lang": "de"
+   },
+   "presentation": {
+    "quelle": "stamp, stampStatuses, stampSize aus packs-entwurf/ci/platzhalter (Stempel VORABZUG, 6 mm); alle Abstaende Annahme bis inputs/4 (Entwurfspraesentation) vorliegt",
+    "columnGap": 14,
+    "titleGap": 9,
+    "labelGap": 6,
+    "labelStep": 4,
+    "blockGap": 8,
+    "blockRow": 5,
+    "swatch": 3.5,
+    "stamp": "VORABZUG",
+    "stampStatuses": [
+     "entwurf",
+     "vorabzug"
+    ],
+    "stampSize": 6,
+    "totalPad": 1
+   }
+  },
+  "material": {
+   "pack": {
+    "id": "material/beispiel-snapshot",
+    "version": "0.0.1",
+    "schema_version": "0.1",
+    "engine_min": "0.1.0",
+    "approved_by": null,
+    "changelog": [
+     "2026-10-21 Gerüst aus Konzept v3"
+    ]
+   },
+   "platzhalter": true,
+   "hinweis": "Platzhalter-Töne aus render.py. Echte Einträge aus Airtable 'Papers' (inputs/7). Herstellertöne bleiben herstellertreu. Zusatz 21.10.: Eintraege 'variante:*' sind Testtoene fuer Varianten (Annahme, kein Hersteller).",
+   "fetched_at": null,
+   "source": "Airtable appQA2RdJN39Zo8HA / Katalogpositionen (noch nicht abgerufen)",
+   "materials": [
+    {
+     "code": "platzhalter:korpus",
+     "name": "Korpus",
+     "tone": {
+      "srgb": "#ececec"
+     },
+     "hatch_bw": "leer",
+     "status": "platzhalter"
+    },
+    {
+     "code": "platzhalter:front",
+     "name": "Front",
+     "tone": {
+      "srgb": "#f7f7f7"
+     },
+     "hatch_bw": "leer",
+     "status": "platzhalter"
+    },
+    {
+     "code": "platzhalter:platte",
+     "name": "Arbeitsplatte",
+     "tone": {
+      "srgb": "#c9c2b6"
+     },
+     "hatch_bw": "punkte",
+     "status": "platzhalter"
+    },
+    {
+     "code": "platzhalter:sockel",
+     "name": "Sockel",
+     "tone": {
+      "srgb": "#9a9a9a"
+     },
+     "hatch_bw": "schraeg",
+     "status": "platzhalter"
+    },
+    {
+     "code": "variante:front-dunkel",
+     "name": "Front dunkel",
+     "tone": {
+      "srgb": "#5b6670"
+     },
+     "hatch_bw": "leer",
+     "status": "platzhalter"
+    },
+    {
+     "code": "variante:platte-hell",
+     "name": "Arbeitsplatte hell",
+     "tone": {
+      "srgb": "#e4dfd6"
+     },
+     "hatch_bw": "punkte",
+     "status": "platzhalter"
+    }
+   ],
+   "slots": {
+    "korpus": "platzhalter:korpus",
+    "front": "platzhalter:front",
+    "platte": "platzhalter:platte",
+    "sockel": "platzhalter:sockel"
+   }
+  },
+  "kitchen": {
+   "shelf": 300,
+   "door": {
+    "angle": 100,
+    "flap": 90,
+    "side": "right"
+   },
+   "drawer": {
+    "split": {
+     "low": 0.2,
+     "mid": 0.3,
+     "high": 0.5
+    },
+    "counts": {
+     "1": [
+      "high"
+     ],
+     "2": [
+      "low",
+      "high"
+     ],
+     "3": [
+      "low",
+      "mid",
+      "high"
+     ],
+     "4": [
+      "low",
+      "low",
+      "mid",
+      "high"
+     ]
+    },
+    "reserve": 150
+   },
+   "kinds": {
+    "base": {
+     "mount": "floor",
+     "worktop": true,
+     "name": "Unterschrank",
+     "front": "door"
+    },
+    "wall": {
+     "mount": "wall",
+     "name": "Oberschrank",
+     "front": "door"
+    },
+    "tall": {
+     "mount": "floor",
+     "carries": true,
+     "name": "Hochschrank",
+     "front": "door"
+    },
+    "housing": {
+     "mount": "floor",
+     "carries": true,
+     "name": "Geräteschrank",
+     "front": "fridge"
+    },
+    "top": {
+     "mount": "stack",
+     "name": "Aufsatzschrank",
+     "front": "door"
+    },
+    "cornerBase": {
+     "mount": "floor",
+     "worktop": true,
+     "name": "Eckunterschrank",
+     "front": "door",
+     "cornerDepths": {
+      "880": 880,
+      "1280": 680
+     }
+    },
+    "cornerWall": {
+     "mount": "wall",
+     "name": "Eckoberschrank",
+     "front": "door",
+     "cornerDepths": {
+      "675": 675
+     }
+    },
+    "open": {
+     "mount": "wall",
+     "name": "Regal",
+     "front": "none"
+    }
+   },
+   "appliance": {
+    "oven": {
+     "name": "Backofen",
+     "material": "ofen",
+     "height": 600,
+     "motion": "flap"
+    },
+    "dishwasher": {
+     "name": "Geschirrspüler",
+     "material": "geschirrspueler",
+     "height": 0,
+     "motion": "flap"
+    },
+    "fridge": {
+     "name": "Kühlschrank",
+     "material": "kuehlschrank",
+     "height": 0,
+     "motion": "door"
+    },
+    "hob": {
+     "name": "Kochfeld",
+     "material": "kochfeld",
+     "height": 0,
+     "motion": "none",
+     "inlay": {
+      "w": 560,
+      "d": 490,
+      "h": 4,
+      "fromFront": 60
+     }
+    },
+    "sink": {
+     "name": "Spüle",
+     "material": "spuele",
+     "height": 0,
+     "motion": "none",
+     "inlay": {
+      "w": 500,
+      "d": 400,
+      "h": 4,
+      "fromFront": 80
+     }
+    }
+   },
+   "materials": {
+    "carcass": "korpus",
+    "front": "front",
+    "worktop": "platte",
+    "plinth": "sockel",
+    "glass": "glas"
+   },
+   "words": {
+    "frame": "Rahmen",
+    "handle": "Griff",
+    "leg": "Fuß",
+    "edge": "Kante",
+    "drawer": "Schublade",
+    "door": "Tür",
+    "glass": "Glastür",
+    "flap": "Klappe",
+    "worktop": "Arbeitsplatte",
+    "plinth": "Sockel",
+    "side": "Seite",
+    "bottom": "Boden",
+    "top": "Deckel",
+    "back": "Rückwand",
+    "shelf": "Einlegeboden"
+   },
+   "roles": {
+    "carcass": "KORPUS",
+    "front": "FRONT",
+    "worktop": "PLATTE",
+    "plinth": "SOCKEL",
+    "inlay": "EINBAU"
+   },
+   "groups": {
+    "floor": "zeile_unten",
+    "wall": "zeile_oben",
+    "stack": "zeile_oben"
+   },
+   "start": {
+    "grip": "push",
+    "style": "flat",
+    "plinth": "panel",
+    "edge": false,
+    "handleLength": 128,
+    "handleWidth": 12,
+    "handleReach": 20,
+    "handleInset": 40,
+    "channel": 20,
+    "rail": 50,
+    "railReach": 4,
+    "leg": 40,
+    "legInset": 30,
+    "edgeWidth": 4
+   },
+   "tints": {
+    "ofen": "#8c9298",
+    "geschirrspueler": "#a3a8ad",
+    "kuehlschrank": "#b4b9bd",
+    "kochfeld": "#3a3d40",
+    "spuele": "#7f858a",
+    "glas": "#cfdde3"
+   },
+   "layers": [
+    {
+     "id": "SET-DRAWS-START",
+     "level": "default",
+     "label": "Startwerte aus cabinetclaude und Küchenwissen",
+     "status": "proposed",
+     "values": {
+      "heights.plinth": {
+       "value": 80,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke stehen auf 8-cm-Füßen mit 8-cm-Sockel; cabinetclaude system.md: Sockel 0 bis 80, Startwert"
+      },
+      "heights.carcass": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke sind 80 cm hoch; cabinetclaude system.md: Korpus 80 bis 880, Startwert"
+      },
+      "heights.worktop": {
+       "value": 40,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude system.md: Arbeitsplatte 880 bis 920, Startwert"
+      },
+      "wallGap": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude system.md: Nische 920 bis 1520, mindestens 560"
+      },
+      "overhang": {
+       "value": 20,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude system.md: Plattenüberstand vorn und am Ende 20"
+      },
+      "plinthSetback": {
+       "value": 50,
+       "status": "open",
+       "evidence": "interpretation",
+       "note": "cabinetclaude README: Sockelrücksprung 50, Claude-Wahl, offen"
+      },
+      "panel": {
+       "value": 19,
+       "status": "proposed",
+       "evidence": "owner",
+       "atom": "ATM-BRD-0001",
+       "note": "Die Standardplatte für den Korpus ist 19 mm Dekorspan oder 19 mm Furnierplatte."
+      },
+      "back": {
+       "value": 8,
+       "status": "proposed",
+       "evidence": "owner",
+       "atom": "ATM-BRD-0002",
+       "note": "Die Rückwand ist meist 8 oder 9 mm stark."
+      },
+      "front.thickness": {
+       "value": 18,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude fronten.md: Dicke 18"
+      },
+      "front.edge": {
+       "value": 2,
+       "status": "proposed",
+       "evidence": "owner",
+       "atom": "ATM-OWN-0001",
+       "note": "Standardfuge ca. 1,5 bis 2 mm je Frontkante."
+      },
+      "front.gap": {
+       "value": 4,
+       "status": "proposed",
+       "evidence": "owner",
+       "atom": "ATM-OWN-0001",
+       "note": "Zwischen den Fronten zweier Korpusse ca. 3 bis 4 mm."
+      },
+      "door.pairFrom": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude fronten.md: Türpaar ab Breite 800"
+      },
+      "drawer.min": {
+       "value": 100,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude fronten.md: Mindesthöhe einer Schublade 100"
+      },
+      "kinds.base.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke: 80 cm hoch, 37 oder 60 cm tief, 20/30/40/60/80 cm breit; cabinetclaude korpus.md: Unter"
+      },
+      "kinds.base.height": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke: 80 cm hoch, 37 oder 60 cm tief, 20/30/40/60/80 cm breit; cabinetclaude korpus.md: Unter"
+      },
+      "kinds.base.depth": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0001",
+       "note": "METOD-Unterschränke: 80 cm hoch, 37 oder 60 cm tief, 20/30/40/60/80 cm breit; cabinetclaude korpus.md: Unter"
+      },
+      "kinds.wall.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hängeschränke: 37 cm tief, 40/60/80/100 cm hoch; cabinetclaude korpus.md: Wand"
+      },
+      "kinds.wall.height": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hängeschränke: 37 cm tief, 40/60/80/100 cm hoch; cabinetclaude korpus.md: Wand"
+      },
+      "kinds.wall.depth": {
+       "value": 370,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hängeschränke: 37 cm tief, 40/60/80/100 cm hoch; cabinetclaude korpus.md: Wand"
+      },
+      "kinds.tall.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch"
+      },
+      "kinds.tall.height": {
+       "value": 2000,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch"
+      },
+      "kinds.tall.depth": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch"
+      },
+      "kinds.housing.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch-Kühl"
+      },
+      "kinds.housing.height": {
+       "value": 2000,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch-Kühl"
+      },
+      "kinds.housing.depth": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "extracted",
+       "atom": "ATM-SYS-0002",
+       "note": "METOD-Hochschränke: 60 (teils 37) cm tief, 140/200/220/240 cm hoch; cabinetclaude korpus.md: Hoch-Kühl"
+      },
+      "kinds.top.width": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Aufsatz, Breite wie der tragende Schrank, Höhe 400"
+      },
+      "kinds.top.height": {
+       "value": 400,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Aufsatz, Breite wie der tragende Schrank, Höhe 400"
+      },
+      "kinds.top.depth": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Aufsatz, Breite wie der tragende Schrank, Höhe 400"
+      },
+      "kinds.cornerBase.width": {
+       "value": 880,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Eck L 880 × 800 × 880"
+      },
+      "kinds.cornerBase.height": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Eck L 880 × 800 × 880"
+      },
+      "kinds.cornerBase.depth": {
+       "value": 880,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Eck L 880 × 800 × 880"
+      },
+      "kinds.cornerWall.width": {
+       "value": 675,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Wand-Eck 675 × 800 × 675"
+      },
+      "kinds.cornerWall.height": {
+       "value": 800,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Wand-Eck 675 × 800 × 675"
+      },
+      "kinds.cornerWall.depth": {
+       "value": 675,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Wand-Eck 675 × 800 × 675"
+      },
+      "kinds.open.width": {
+       "value": 200,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Offen/Regal 200 × 600 × 370"
+      },
+      "kinds.open.height": {
+       "value": 600,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Offen/Regal 200 × 600 × 370"
+      },
+      "kinds.open.depth": {
+       "value": 370,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "cabinetclaude korpus.md: Offen/Regal 200 × 600 × 370"
+      }
+     }
+    },
+    {
+     "id": "SET-STUDIO-EXAMPLE",
+     "level": "company",
+     "parent": "SET-DEFAULT",
+     "label": "Studiowerte vom Bauherrn und aus den Stammdaten",
+     "status": "proposed",
+     "values": {
+      "back": {
+       "value": 8,
+       "status": "proposed",
+       "evidence": "master_data",
+       "note": "Die Bohrraster des Studios nennen „RW8“."
+      },
+      "panel": {
+       "value": null,
+       "status": "open",
+       "evidence": "interpretation",
+       "note": "Noch kein Wert in den Stammdaten gelesen. Die 19 eines früheren Beispiel-Setups hatte keine Quelle."
+      }
+     },
+     "note": "Alle Werte warten auf die Bestätigung des Bauherrn. Ein Projekt-Setup überschreibt ein Werkstatt-Setup."
+    }
+   ]
+  },
+  "perspective": 4.5,
+  "layouts": [
+   {
+    "id": "elevation",
+    "cells": [
+     {
+      "view": "front",
+      "x": 0,
+      "y": 0,
+      "width": 0.62,
+      "height": 1
+     },
+     {
+      "view": "iso",
+      "x": 0.62,
+      "y": 0,
+      "width": 0.38,
+      "height": 1
+     }
+    ]
+   },
+   {
+    "id": "plan",
+    "cells": [
+     {
+      "view": "front",
+      "x": 0,
+      "y": 0,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "right",
+      "x": 0.5,
+      "y": 0,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "top",
+      "x": 0,
+      "y": 0.5,
+      "width": 0.5,
+      "height": 0.5
+     },
+     {
+      "view": "iso",
+      "x": 0.5,
+      "y": 0.5,
+      "width": 0.5,
+      "height": 0.5
+     }
+    ]
+   },
+   {
+    "id": "iso",
+    "cells": [
+     {
+      "view": "iso",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    ]
+   },
+   {
+    "id": "perspective",
+    "cells": [
+     {
+      "view": "perspective",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    ]
+   },
+   {
+    "id": "customer",
+    "cells": [
+     {
+      "view": "iso",
+      "x": 0,
+      "y": 0,
+      "width": 0.64,
+      "height": 1
+     },
+     {
+      "view": "front",
+      "x": 0.64,
+      "y": 0,
+      "width": 0.36,
+      "height": 0.5
+     },
+     {
+      "view": "perspective",
+      "x": 0.64,
+      "y": 0.5,
+      "width": 0.36,
+      "height": 0.5
+     }
+    ]
+   }
+  ]
+ },
+ "sketch": {"angleSteps": [0, 5, 15, 45], "angleStep": 15, "lengthSteps": [0, 1, 5, 10, 50], "lengthStep": 10,
+  "penWidths": [1, 2.5, 5], "penWidth": 2.5, "penPressureFloor": 0.35,
+  "symbolSize": 300,
+  "symbols": [
+   {"id": "socket", "name": "Steckdose", "group": "Steckdosen", "layer": "water", "mount": "wall", "path": "M8 16V12M3 12A5 5 0 0 1 13 12M4 5H12", "height": 300},
+   {"id": "cooker", "name": "Herdanschluss", "group": "Steckdosen", "layer": "water", "mount": "wall", "path": "M8 16V13M3 3H13V13H3ZM7.4 6a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0M4.9 10a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0M9.9 10a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0"},
+   {"id": "outlet", "name": "Geräteanschluss", "group": "Steckdosen", "layer": "water", "mount": "wall", "path": "M8 16V11M4 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M8 3V11"},
+   {"id": "switch", "name": "Schalter", "group": "Schalter", "layer": "water", "mount": "wall", "path": "M8 16V14.5M5.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M9.8 10.2L13 7M13 7L14.4 8.4", "height": 1050},
+   {"id": "button", "name": "Taster", "group": "Schalter", "layer": "water", "mount": "wall", "path": "M8 16V14.5M5.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M7.1 12a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0", "height": 1050},
+   {"id": "thermostat", "name": "Thermostat", "group": "Schalter", "layer": "water", "mount": "wall", "path": "M8 16V13.5M5 10.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M11 9H14V12H11"},
+   {"id": "light", "name": "Leuchte", "group": "Leuchten & Auslässe", "layer": "water", "mount": "free", "path": "M4 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M5.2 5.2L10.8 10.8M10.8 5.2L5.2 10.8"},
+   {"id": "walllight", "name": "Wandleuchte", "group": "Leuchten & Auslässe", "layer": "water", "mount": "wall", "path": "M8 16V12M4 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M5.2 5.2L10.8 10.8M10.8 5.2L5.2 10.8"},
+   {"id": "cold", "name": "Kaltwasser", "group": "Sanitär", "layer": "water", "mount": "wall", "path": "M8 16V11.5M8 4.5L11.5 8L8 11.5L4.5 8ZM8 4.5V11.5M4.5 8H11.5", "color": "#2f6fd0"},
+   {"id": "hot", "name": "Warmwasser", "group": "Sanitär", "layer": "water", "mount": "wall", "path": "M8 16V11.5M8 4.5L11.5 8L8 11.5L4.5 8ZM8 4.5V11.5M4.5 8H11.5", "color": "#d0342c"},
+   {"id": "drain", "name": "Abfluss", "group": "Sanitär", "layer": "water", "mount": "wall", "path": "M5 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M8 3V16M3 8H13"},
+   {"id": "radiator", "name": "Heizkörper", "group": "Heizung", "layer": "water", "mount": "wall", "path": "M2 11H14V15H2ZM5 11V15M8 11V15M11 11V15"},
+   {"id": "vent", "name": "Abluft", "group": "Lüftung", "layer": "water", "mount": "wall", "path": "M8 16V12M3 4H13V12H3ZM8 10V6M6 8L8 6L10 8"},
+   {"id": "gas", "name": "Gasanschluss", "group": "Gas", "layer": "water", "mount": "wall", "path": "M8 16V11.5M4.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M10 6.6A2.2 2.2 0 1 0 10.2 9H8.4"},
+   {"id": "roomheight", "name": "Lichte Raumhöhe", "group": "Höhen", "layer": "total", "mount": "free", "path": "M3 10H13M5 5H11L8 10Z"},
+   {"id": "floor", "name": "OKFF", "group": "Höhen", "layer": "total", "mount": "free", "path": "M3 6H13M5 11H11L8 6Z"},
+   {"id": "sill", "name": "Brüstungshöhe", "group": "Höhen", "layer": "total", "mount": "wall", "path": "M8 16V10M3 10H13M5 5H11L8 10Z"}
+  ]},
+ "board": {"width": 842, "height": 595, "captionSize": 6.8, "captionLine": 9.5, "captionGap": 6, "captionMinWidth": 140, "gridGap": 48,
+  "gridGapDense": 14, "gridDenseFrom": 4, "gridShare": 0.62, "gridRise": 0.42, "snapSteps": 40, "pieceWidth": 0.3, "lines": 3, "captionLines": ["{group}", "{maker} {title}", "{material} {color}"], "cover": "cover",
+  "fonts": {"title": {"family": "system", "weight": 500}, "mark": {"family": "monospaced", "weight": 400}, "sign": {"family": "monospaced", "weight": 700}, "caption": {"family": "monospaced", "weight": 400}}, "fileName": "<JJMMTT>_<Firma>_Moodboard_<Raum>_<Kunde>.pdf",
+  "masters": [
+   {"id": "cover", "name": "Deckblatt", "fields": [{"id": "title", "text": "{room}\n{client}", "x": 14, "y": 14, "width": 560, "role": "title", "size": 24}, {"id": "date", "text": "{date}", "x": 14, "y": 14, "width": 814, "align": "trailing", "role": "mark", "size": 7}, {"id": "sign", "text": "{company}", "x": 14, "y": 528, "width": 814, "align": "trailing", "role": "sign", "size": 44, "upper": true}]},
+   {"id": "page", "name": "Seite", "area": {"x": 14, "y": 80, "width": 814, "height": 481}, "fields": [{"id": "head", "text": "{heading}\n{topic}", "x": 14, "y": 14, "width": 560, "role": "title", "size": 24}, {"id": "number", "text": "{page}", "x": 14, "y": 14, "width": 814, "align": "trailing", "role": "mark", "size": 7}, {"id": "footer", "text": "{footer}", "x": 14, "y": 574, "width": 150, "role": "mark", "size": 7, "upper": true}, {"id": "date", "text": "{date}", "x": 165, "y": 574, "width": 200, "role": "mark", "size": 7}, {"id": "sign", "text": "{company} {year}", "x": 14, "y": 574, "width": 814, "align": "trailing", "role": "mark", "size": 7, "upper": true}]},
+   {"id": "materials", "name": "Materialien", "base": "page", "heading": "Moodboard", "topic": "Materialien", "columns": 0},
+   {"id": "appliances", "name": "Geräte", "base": "page", "heading": "Moodboard", "topic": "Geräte", "columns": 0},
+   {"id": "pictures", "name": "Moodbilder", "base": "page", "heading": "Moodbilder", "topic": "", "columns": 0},
+   {"id": "visual", "name": "Visualisierung", "base": "page", "heading": "Visualisierung", "topic": "Perspektive", "columns": 1}
+  ]}
+}
