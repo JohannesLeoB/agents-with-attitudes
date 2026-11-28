@@ -84,6 +84,13 @@
 .rich-row.selected .rich-line {
   color: var(--color-onInverse);
 }
+/* A line that stands out from the others (a subject over its snippet): ink on the lane, onInverse in a selected row. */
+.rich-emphasis {
+  color: var(--color-ink);
+}
+.rich-row.selected .rich-emphasis {
+  color: var(--color-onInverse);
+}
 .rich-row:not(.selected):has(+ .rich-row:not(.selected)) .rich-body::after {
   content: "";
   position: absolute;

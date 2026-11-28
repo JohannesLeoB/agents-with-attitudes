@@ -129,7 +129,7 @@ function Messages({ state, list }: { state: m.MailState; list: m.Message[] }) {
             </>
           }
           lines={[
-            <span className={x.unread ? "subject unread" : "subject"}>{x.subject}</span>,
+            <span className={x.unread ? "rich-emphasis subject unread" : "rich-emphasis subject"}>{x.subject}</span>,
             x.snippet,
             x.attachments.length > 0 && (
               <span className="chips">
