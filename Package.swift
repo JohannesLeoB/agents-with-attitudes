@@ -133,6 +133,7 @@ let package = Package(
             path: "Sources/Draws",
             swiftSettings: strict
         ),
+        .testTarget(name: "DrawsProbe", dependencies: ["Draws"], path: "Tests/DrawsProbe"),
         .testTarget(name: "CoreTests", dependencies: ["Core"], path: "Tests/CoreTests", swiftSettings: strict),
         .testTarget(name: "StashTests", dependencies: ["Stash", "Core"], path: "Tests/StashTests", swiftSettings: strict),
         .testTarget(name: "DesignTests", dependencies: ["Design"], path: "Tests/DesignTests", swiftSettings: strict),

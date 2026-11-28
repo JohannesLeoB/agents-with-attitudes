@@ -1,0 +1,8 @@
+{
+  "name": "alfa-draws-electron",
+  "private": true,
+  "version": "0.0.0",
+  "main": "main.cjs",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "39.2.3" }
+}
