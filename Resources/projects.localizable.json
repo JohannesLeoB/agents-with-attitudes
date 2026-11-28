@@ -992,6 +992,98 @@
   "projects.time.servicesFailed": {
    "de": "Die Leistungen lassen sich nicht laden.",
    "en": "The services cannot be loaded."
+  },
+  "projects.unvollstandig": {
+   "de": "Unvollständig:",
+   "en": "Incomplete:"
+  },
+  "projects.fallig": {
+   "de": "Fällig: {1}",
+   "en": "Due: {1}"
+  },
+  "projects.aufgabeEntfernen": {
+   "de": "Aufgabe entfernen",
+   "en": "Remove task"
+  },
+  "projects.neueAufgabe": {
+   "de": "Neue Aufgabe",
+   "en": "New task"
+  },
+  "projects.meilensteinEntfernen": {
+   "de": "Meilenstein entfernen",
+   "en": "Remove milestone"
+  },
+  "projects.neuerMeilenstein": {
+   "de": "Neuer Meilenstein",
+   "en": "New milestone"
+  },
+  "projects.zeitEntfernen": {
+   "de": "Zeit entfernen",
+   "en": "Remove time"
+  },
+  "projects.std": {
+   "de": "Std.",
+   "en": "hrs"
+  },
+  "projects.stunden": {
+   "de": "Stunden",
+   "en": "Hours"
+  },
+  "projects.wofur": {
+   "de": "Wofür",
+   "en": "What for"
+  },
+  "projects.dateiNach": {
+   "de": "Datei nach {1}",
+   "en": "File to {1}"
+  },
+  "projects.nochKeinMaterialIm": {
+   "de": "Noch kein Material. Im Stash markieren und „Checkout“ wählen.",
+   "en": "No material yet. Mark items in Stash and choose “Checkout”."
+  },
+  "projects.summeBekannterPreise": {
+   "de": "Summe bekannter Preise",
+   "en": "Total of known prices"
+  },
+  "projects.zeiten": {
+   "de": "Zeiten ·",
+   "en": "Times ·"
+  },
+  "projects.keineMailZuDiesem": {
+   "de": "Keine Mail zu diesem Projekt.",
+   "en": "No mail for this project."
+  },
+  "projects.nachtrag": {
+   "de": "Nachtrag",
+   "en": "Addendum"
+  },
+  "projects.entfernt": {
+   "de": "Entfernt",
+   "en": "Removed"
+  },
+  "projects.phaseOf": {
+   "de": "Phase: {1}",
+   "en": "Phase: {1}"
+  },
+  "projects.hierLiegtKeinProjekt": {
+   "de": "Hier liegt kein Projekt.",
+   "en": "No project here."
+  },
+  "projects.keineTermine": {
+   "de": "Keine Termine.",
+   "en": "No dates."
+  },
+  "projects.projekteSuchen": {
+   "de": "Projekte suchen",
+   "en": "Search projects"
+  },
+  "projects.einProjektWahlenDann": {
+   "de": "Ein Projekt wählen, dann öffnet es sich hier.",
+   "en": "Choose a project and it opens here."
+  },
+  "projects.amProjekt": {
+   "de": "Am Projekt „{1}“",
+   "en": "Added to project “{1}”"
   }
  }
 }

@@ -6,6 +6,7 @@ import type { Area, Pane } from "../../core/area";
 import { matches } from "../../core/format";
 import { notify } from "../../core/notices";
 import { t } from "../../core/texts";
+import { ACCOUNT } from "../mail/model";
 import { addDataset, stash } from "../stash/model";
 import { SettingsCard } from "./cards";
 import { CONNECTORS, Entry, GROUPS, groupName } from "./entries";
@@ -18,44 +19,44 @@ type State = ReturnType<typeof settings.get>;
 function entries(s: State): Entry[] {
   const account: Entry = {
     id: "mailaccount",
-    title: "erika@example.org",
-    text: "erika@example.org",
-    meta: "Verbunden",
-    section: "Postfächer",
+    title: ACCOUNT.account,
+    text: ACCOUNT.account,
+    meta: t("settings.link.connected"),
+    section: t("settings.mailboxes.head"),
   };
   const add: Entry = { id: "addaccount", title: t("settings.accounts.add"), text: "", add: true };
   switch (s.group) {
     case "me":
       return [
-        { id: "profile", title: "Profil", text: "Name, Rolle, Kürzel, Telefon", meta: s.profile.name },
+        { id: "profile", title: t("settings.section.profile"), text: t("settings.section.profile.detail"), meta: s.profile.name },
         {
           id: "appearance",
-          title: "Darstellung",
-          text: "Erscheinung, Gangart, Beim Öffnen",
+          title: t("settings.section.appearance"),
+          text: t("settings.section.appearance.detail"),
           meta: t(`settings.appearance.${s.appearance}`),
         },
         {
           id: "lock",
-          title: "Sperre",
-          text: "App-Sperre und wann sie greift",
+          title: t("settings.section.lock"),
+          text: t("settings.section.lock.detail"),
           meta: s.lock ? "An" : t("settings.lock.off"),
         },
-        { id: "account", title: "Konto", text: "Daten exportieren, abmelden", meta: "2 Integrationen" },
+        { id: "account", title: t("settings.section.account"), text: t("settings.section.account.detail"), meta: t("settings.integrationen") },
       ];
     case "company":
       return [{ id: "company", title: s.company.name || "Firma", text: s.company.address }];
     case "connections":
       return [
-        ...CONNECTORS.map((c) => ({ ...c, meta: "Nicht verbunden" })),
-        { ...account, section: "Mail-Konten" },
-        { ...add, section: "Mail-Konten" },
+        ...CONNECTORS.map((c) => ({ ...c, meta: t("settings.link.notConnected") })),
+        { ...account, section: t("settings.mailAccounts.head") },
+        { ...add, section: t("settings.mailAccounts.head") },
       ];
     case "mail":
       return [
-        { id: "mailboxes", title: "Alle Postfächer", text: "Bilder, Senden widerrufen, lokale Ablage" },
-        { id: "templates", title: "Druckvorlagen", text: "Noch keine Vorlage" },
+        { id: "mailboxes", title: t("settings.section.allMailboxes"), text: t("settings.section.allMailboxes.detail") },
+        { id: "templates", title: t("settings.section.templates"), text: t("settings.section.templates.detail") },
         account,
-        { ...add, section: "Postfächer" },
+        { ...add, section: t("settings.mailboxes.head") },
       ];
     case "projects": {
       const folders = t("settings.projects.folders");
@@ -66,11 +67,11 @@ function entries(s: State): Entry[] {
         .filter((x) => s.form.complete.includes(x.id))
         .map((x) => x.name);
       return [
-        { id: "folder", title: "Projektordner", text: s.folder.root.join("/"), section: folders },
-        { id: "scheme", title: "Ordnerschema", text: "Wurzelname, Angaben, Leads und Ordnerbaum", section: folders },
+        { id: "folder", title: t("settings.section.projectFolder"), text: s.folder.root.join("/"), section: folders },
+        { id: "scheme", title: t("settings.section.folderScheme"), text: t("settings.section.folderScheme.detail"), section: folders },
         {
           id: "form:starts",
-          title: "Anlegen",
+          title: t("settings.section.formStarts"),
           text: s.form.starts.map((x) => STARTS[x]).join(", "),
           meta: on(s.form.starts.length, 3),
           section,
@@ -94,7 +95,7 @@ function entries(s: State): Entry[] {
         },
         {
           id: "form:complete",
-          title: "Vollständig",
+          title: t("settings.section.formComplete"),
           text: named.join(", "),
           meta: String(named.length),
           section,
@@ -116,13 +117,13 @@ function entries(s: State): Entry[] {
     case "areas":
       return stash
         .get()
-        .datasets.map((d) => ({ id: `area:${d.id}`, title: d.name, text: `${d.items.length} Einträge` }));
+        .datasets.map((d) => ({ id: `area:${d.id}`, title: d.name, text: t("settings.eintrage2", d.items.length) }));
     default:
       return [
-        { id: "places", title: "Speicherorte", text: "alfa_earth" },
-        { id: "flows", title: "Datenströme", text: "Was die Datensätze mit ihren Quellen austauschen" },
-        { id: "assistant", title: "Assistent", text: "Was der Assistent sehen darf" },
-        { id: "about", title: "Über alfa_os", text: "Version, Bau" },
+        { id: "places", title: t("settings.section.places"), text: t("settings.places.earth") },
+        { id: "flows", title: t("settings.section.dataFlows"), text: t("settings.section.dataFlows.detail") },
+        { id: "assistant", title: t("settings.section.assistant"), text: t("settings.section.assistant.detail") },
+        { id: "about", title: t("settings.section.about"), text: t("settings.versionBau") },
       ];
   }
 }
@@ -179,8 +180,8 @@ function useSettingsPane(): Pane {
                 {s.group === "areas" && (
                   <SymbolButton
                     icon="save"
-                    help="Aus Kassette"
-                    onClick={() => notify("Im neuen Bau noch nicht angeschlossen.")}
+                    help={t("settings.ausKassette")}
+                    onClick={() => notify(t("settings.imNeuenBauNoch"))}
                   />
                 )}
               </>
@@ -189,13 +190,13 @@ function useSettingsPane(): Pane {
               <>
                 <SymbolButton
                   icon="grid"
-                  help="Kacheln"
+                  help={t("projects.layout.tiles")}
                   on={tiles}
                   onClick={() => settings.set({ tiles: { ...s.tiles, [s.group]: !tiles } })}
                 />
                 <SymbolButton
                   icon={control.soloed ? "shrink" : "expand"}
-                  help="Nur diese Bahn"
+                  help={t("chrome.lane.solo")}
                   onClick={control.solo}
                 />
               </>
@@ -243,7 +244,7 @@ function useSettingsPane(): Pane {
       });
       return (
         <StackLane
-          name="Karten"
+          name={t("settings.karten")}
           cards={cards}
           empty={t("settings.detail.none")}
           bring={open}

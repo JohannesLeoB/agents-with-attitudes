@@ -11,6 +11,7 @@ import { mail } from "../mail/model";
 import { projects } from "../projects/model";
 import { stash } from "../stash/model";
 import "./today.css";
+import { t } from "../../core/texts";
 
 /** Which areas report to the start page, and which the user switched off. */
 export const board = createStore("today", { off: [] as string[] });
@@ -32,12 +33,12 @@ function Center({ control }: { control: LaneControl }) {
   const shown = sources.filter((s) => !off.includes(s.id));
   return (
     <Lane
-      name="Heute"
+      name={t("assistant.area.group.today")}
       title={new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
       onFold={control.fold}
-      tools={<SymbolButton icon={control.soloed ? "shrink" : "expand"} help="Nur diese Bahn" onClick={control.solo} />}
+      tools={<SymbolButton icon={control.soloed ? "shrink" : "expand"} help={t("chrome.lane.solo")} onClick={control.solo} />}
     >
-      {!shown.length && <Placeholder text="Links wählen, was hier stehen soll." />}
+      {!shown.length && <Placeholder text={t("today.linksWahlenWasHier")} />}
       <div className="today">
         {shown.map((source) => {
           const entries = source.today!();
@@ -47,7 +48,7 @@ function Center({ control }: { control: LaneControl }) {
                 <b>{source.title}</b>
                 <span className="counter">{entries.length || ""}</span>
               </button>
-              {!entries.length && <p className="muted today-empty">Nichts offen.</p>}
+              {!entries.length && <p className="muted today-empty">{t("today.nichtsOffen")}</p>}
               {entries.slice(0, MAX).map((entry) => (
                 <RichRow
                   key={entry.id}
@@ -80,8 +81,8 @@ function useTodayPane(): Pane {
       if (side === "center") return <Center control={control} />;
       if (side === "left")
         return (
-          <Lane name="Karten" title="Heute" onFold={control.fold}>
-            <SectionHead>Karten auf der Startseite</SectionHead>
+          <Lane name={t("today.karten")} title={t("assistant.area.group.today")} onFold={control.fold}>
+            <SectionHead>{t("today.kartenAufDerStartseite")}</SectionHead>
             {sources.map((source) => (
               <LaneRow
                 key={source.id}
@@ -95,8 +96,8 @@ function useTodayPane(): Pane {
         );
       const recent = projects.get().cards.slice().reverse();
       return (
-        <Lane name="Zuletzt" title="Zuletzt offen" onFold={control.fold}>
-          {!recent.length && <Placeholder text="Noch kein Projekt geöffnet." />}
+        <Lane name={t("today.zuletzt")} title={t("settings.start.lastOpen")} onFold={control.fold}>
+          {!recent.length && <Placeholder text={t("today.nochKeinProjektGeoffnet")} />}
           {recent.map((id) => {
             const project = projects.get().list.find((p) => p.id === id);
             return project ? (

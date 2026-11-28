@@ -2,7 +2,10 @@ import type { Layer, Measure, Point, Sketch, Stroke } from "./drafts";
 
 export const SHEET_WIDTH = 2000;
 export const BLANK_HEIGHT = 1400;
-export const INKS = ["#161616", "#6b6b6b", "#b5b5b5", "#ffffff", "#c2412d"];
+/** Pen inks, named by colour token; the sketch is paper, so it paints in the sheet's colours. */
+export const INKS = ["sheetInk", "sheetInkTertiary", "sheetLineStrong", "sheet", "signal"];
+/** A colour token's value, for painting on a canvas. */
+export const paint = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
 export const sheetHeight = (sketch: Sketch) =>
   sketch.photo ? Math.round((SHEET_WIDTH * sketch.photo.height) / sketch.photo.width) : BLANK_HEIGHT;
 
@@ -48,8 +51,8 @@ export const touches = (stroke: Stroke, p: Point, radius: number) =>
 export function paintStroke(ctx: CanvasRenderingContext2D, stroke: Stroke) {
   const dim = stroke.layer === "existing" ? 0.65 : 1;
   ctx.globalAlpha = dim;
-  ctx.strokeStyle = stroke.ink;
-  ctx.fillStyle = stroke.ink;
+  ctx.strokeStyle = paint(stroke.ink);
+  ctx.fillStyle = paint(stroke.ink);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.setLineDash(stroke.layer === "remove" ? [14, 10] : []);
@@ -84,7 +87,7 @@ export const measureText = (sketch: Sketch, measure: Measure) => {
 export function paintMeasure(ctx: CanvasRenderingContext2D, sketch: Sketch, measure: Measure) {
   const { a, b } = measure;
   const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
-  ctx.strokeStyle = "#161616";
+  ctx.strokeStyle = paint("sheetInk");
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(...a);
@@ -98,12 +101,12 @@ export function paintMeasure(ctx: CanvasRenderingContext2D, sketch: Sketch, meas
   const text = measureText(sketch, measure);
   ctx.font = "500 30px Geist, sans-serif";
   const w = ctx.measureText(text).width + 52;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = paint("sheet");
   ctx.beginPath();
   ctx.roundRect(mid[0] - w / 2, mid[1] - 24, w, 48, 24);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = "#161616";
+  ctx.fillStyle = paint("sheetInk");
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillText(text, mid[0] - w / 2 + 16, mid[1] + 1);
@@ -121,7 +124,7 @@ export function paintMeasure(ctx: CanvasRenderingContext2D, sketch: Sketch, meas
 
 export function paintGrid(ctx: CanvasRenderingContext2D, sketch: Sketch, height: number) {
   const { a, b } = sketch.vanishing;
-  ctx.strokeStyle = "rgba(80,80,80,0.28)";
+  ctx.strokeStyle = paint("sheetLine");
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(-2000, a[1]);
@@ -142,7 +145,7 @@ export function render(sketch: Sketch, photo: CanvasImageSource | null) {
   const height = sheetHeight(sketch);
   const canvas = Object.assign(document.createElement("canvas"), { width: SHEET_WIDTH, height });
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = paint("sheet");
   ctx.fillRect(0, 0, SHEET_WIDTH, height);
   if (photo) {
     ctx.globalAlpha = sketch.opacity;

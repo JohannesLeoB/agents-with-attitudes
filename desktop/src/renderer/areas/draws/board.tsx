@@ -100,7 +100,7 @@ function Item({ item, scale, selected }: { item: BoardItem; scale: number; selec
         <textarea
           autoFocus
           defaultValue={item.text}
-          aria-label="Text"
+          aria-label={t("mail.compose.body")}
           style={{ fontSize: (item.size ?? 12) * scale }}
           onKeyDown={(e) => {
             e.stopPropagation();
@@ -158,7 +158,7 @@ export function BoardCanvas() {
       >
         {!page.items.length && (
           <div className="placeholder">
-            <p>Bilder hierher ziehen oder links hinzufügen.</p>
+            <p>{t("draws.bilderHierherZiehenOder")}</p>
           </div>
         )}
         {page.items.map((item) => (
@@ -179,21 +179,21 @@ export function BoardLibrary() {
   const go = (page: number) => editBoard((d) => ({ ...d, page }), "page");
   return (
     <>
-      <BlockHead>Seiten</BlockHead>
+      <BlockHead>{t("draws.lane.board")}</BlockHead>
       <div className="pages">
         {board.pages.map((page, i) => (
           <button
             key={page.id}
             className={cx(i === board.page && "on")}
             onClick={() => go(i)}
-            aria-label={`Seite ${i + 1}`}
+            aria-label={t("draws.board.page", i + 1)}
           >
             {i + 1}
           </button>
         ))}
         <SymbolButton
           icon="plus"
-          help="Neue Seite"
+          help={t("draws.neueSeite")}
           onClick={() =>
             editBoard((d) => ({ ...d, pages: [...d.pages, { id: newId(), items: [] }], page: d.pages.length }))
           }
@@ -201,7 +201,7 @@ export function BoardLibrary() {
         {board.pages.length > 1 && (
           <SymbolButton
             icon="trash"
-            help="Seite entfernen"
+            help={t("draws.board.page.remove")}
             onClick={() =>
               editBoard((d) => ({
                 ...d,
@@ -214,18 +214,18 @@ export function BoardLibrary() {
       </div>
       <Buttons>
         <TextButton icon="attach" onClick={() => void addImages()}>
-          Bild
+          {t("draws.board.picture")}
         </TextButton>
         <TextButton
           icon="symbol"
-          onClick={() => addItem({ text: "Überschrift", x: 40, y: 40, w: 300, h: 40, size: 24 })}
+          onClick={() => addItem({ text: t("draws.uberschrift"), x: 40, y: 40, w: 300, h: 40, size: 24 })}
         >
-          Text
+          {t("mail.compose.body")}
         </TextButton>
       </Buttons>
-      <BlockHead>Sammelmappe</BlockHead>
+      <BlockHead>{t("draws.board.collection")}</BlockHead>
       {!board.tray.length && (
-        <BlockNote>Im Stash markieren und „Checkout“ wählen, dann liegt das Material hier.</BlockNote>
+        <BlockNote>{t("draws.imStashMarkierenUnd")}</BlockNote>
       )}
       {board.tray.map((piece, i) => (
         <RichRow
@@ -237,7 +237,7 @@ export function BoardLibrary() {
           actions={
             <SymbolButton
               icon="close"
-              help="Aus der Mappe"
+              help={t("draws.ausDerMappe")}
               onClick={() => editBoard((d) => ({ ...d, tray: d.tray.filter((_, at) => at !== i) }))}
             />
           }
@@ -259,22 +259,22 @@ export function BoardInspector() {
     });
   if (!item)
     return (
-      <BlockNote>Ein Bild oder einen Text wählen. Doppelklick bearbeitet Text, die Ecke ändert die Größe.</BlockNote>
+      <BlockNote>{t("draws.einBildOderEinen")}</BlockNote>
     );
   return (
     <>
-      <FieldRow label="Lage">
+      <FieldRow label={t("draws.lage")}>
         <span className="value-text">
           {Math.round(item.x)} · {Math.round(item.y)}
         </span>
       </FieldRow>
-      <FieldRow label="Größe">
+      <FieldRow label={t("draws.view.size")}>
         <span className="value-text">
           {Math.round(item.w)} × {Math.round(item.h)}
         </span>
       </FieldRow>
       {item.text !== undefined && (
-        <FieldRow label="Schrift">
+        <FieldRow label={t("draws.board.master.role")}>
           <Segmented
             value={String(item.size ?? 12)}
             onChange={(v) => onPage((page) => ({ ...page, items: patch(page.items, item.id, { size: Number(v) }) }))}
@@ -287,10 +287,10 @@ export function BoardInspector() {
         </FieldRow>
       )}
       <Buttons>
-        <TextButton onClick={() => order(true)}>Nach vorn</TextButton>
-        <TextButton onClick={() => order(false)}>Nach hinten</TextButton>
+        <TextButton onClick={() => order(true)}>{t("draws.menu.front")}</TextButton>
+        <TextButton onClick={() => order(false)}>{t("draws.nachHinten")}</TextButton>
         <TextButton icon="trash" signal onClick={() => removeBoardItem(item.id)}>
-          Entfernen
+          {t("draws.menu.remove")}
         </TextButton>
       </Buttons>
     </>
@@ -332,14 +332,14 @@ async function exportBoard() {
   if (missing) notify(t("draws.board.missingCount", missing));
   const saved = await pdf(title, <BoardPaper pages={board.pages} urls={urls} />, `${PAGE.w}pt ${PAGE.h}pt`);
   urls.forEach((url) => URL.revokeObjectURL(url));
-  if (saved) notify(t("draws.saved", saved.split("/").pop() ?? saved));
+  if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }
 
 export const BoardFoot = () => (
   <>
     <span className="spacer" />
     <TextButton accent icon="export" onClick={() => void exportBoard()}>
-      PDF
+      {t("draws.compile.offer.pdf")}
     </TextButton>
   </>
 );

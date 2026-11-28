@@ -2,6 +2,7 @@ import { saveDownload } from "./bridge";
 import { del, get, set } from "idb-keyval";
 import { notify } from "./notices";
 import { newId } from "./store";
+import { t } from "./texts";
 
 export type StoredFile = { id: string; name: string; size: number; type: string };
 
@@ -29,14 +30,14 @@ export async function exportFile(name: string, content: Blob | string) {
   const blob = typeof content === "string" ? new Blob([content], { type: "text/plain;charset=utf-8" }) : content;
   try {
     const path = await saveDownload(name, blob);
-    notify(`Gesichert: ${path.split("/").pop()}`);
+    notify(t("shell.file.saved", path.split("/").pop() ?? path));
   } catch (error) {
-    notify(`Sichern ging nicht: ${error}`);
+    notify(t("shell.sichernGingNicht", String(error)));
   }
 }
 
 export async function saveStored(file: StoredFile) {
   const blob = await fileBlob(file.id);
-  if (!blob) return notify(`„${file.name}“ liegt nicht mehr in der App`);
+  if (!blob) return notify(t("shell.liegtNichtMehrIn", file.name));
   await exportFile(file.name, blob);
 }

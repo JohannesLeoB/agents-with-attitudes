@@ -5,6 +5,7 @@ import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
 import packs from "@resources/stash_packs.json";
 import sample from "@world/sample_stash.csv?raw";
+import { t } from "../../core/texts";
 
 export type FieldType = "text" | "number" | "price" | "link";
 export type Role = "title" | "subtitle" | "group" | "amount" | "min" | "unit" | "place" | "price";
@@ -133,7 +134,7 @@ export function planImport(dataset: Dataset, rows: string[][], mapping: Mapping[
       next.items[at] = {
         ...old,
         values: { ...old.values, ...values },
-        history: [{ at: new Date().toISOString(), text: `Aus ${origin} aktualisiert` }, ...old.history],
+        history: [{ at: new Date().toISOString(), text: t("stash.ausAktualisiert", origin) }, ...old.history],
       };
       changed++;
     }
@@ -143,7 +144,7 @@ export function planImport(dataset: Dataset, rows: string[][], mapping: Mapping[
 
 function sampleDataset(): Dataset {
   const [headers, ...rows] = parseCsv(sample);
-  const empty: Dataset = { id: "d1", name: "Lager", pack: "stock", fields: PACKS[1].fields, items: [], bin: [] };
+  const empty: Dataset = { id: "d1", name: t("estimate.stage.stock"), pack: "stock", fields: PACKS[1].fields, items: [], bin: [] };
   return planImport(empty, rows, guessMapping(headers, empty.fields), "Beispiel").next;
 }
 
@@ -253,7 +254,7 @@ export function removeDataset(id: string) {
   if (!gone || state.datasets.length < 2) return;
   const rest = state.datasets.filter((d) => d.id !== id);
   stash.set({ datasets: rest, current: rest[0].id, group: "all", cards: [], marked: [] });
-  notify(`Bereich „${gone.name}“ entfernt`, () =>
+  notify(t("stash.bereichEntfernt", gone.name), () =>
     stash.set((s) => ({ datasets: [...s.datasets, gone], current: gone.id })),
   );
 }
@@ -296,9 +297,9 @@ export function takeFromStock(pieces: Piece[]) {
       }),
     };
   });
-  if (!taken) return void notify("Nichts Gezähltes dabei");
+  if (!taken) return void notify(t("stash.nichtsGezahltesDabei"));
   stash.set({ datasets });
-  notify(`${taken} aus dem Lager entnommen`, () => stash.set({ datasets: before }));
+  notify(t("stash.ausDemLagerEntnommen", taken), () => stash.set({ datasets: before }));
 }
 
 export const exportRows = (d: Dataset, items: Item[]) =>

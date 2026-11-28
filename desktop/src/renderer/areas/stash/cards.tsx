@@ -7,6 +7,7 @@ import { count, longDate } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
 import * as m from "./model";
+import { t } from "../../core/texts";
 
 export function useFileUrl(id: string | undefined) {
   const [url, setUrl] = useState<string>();
@@ -48,9 +49,9 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           label={amount.name}
           sub={m.isLow(dataset, item) ? <span className="flag">Unter Mindestbestand</span> : undefined}
         >
-          <SymbolButton icon="minus" help="Eins weniger" disabled={have === undefined} onClick={() => step(-1)} />
+          <SymbolButton icon="minus" help={t("stash.item.less")} disabled={have === undefined} onClick={() => step(-1)} />
           <ValueText>{have === undefined ? "nicht gezählt" : `${have.toLocaleString("de-DE")} ${unit}`}</ValueText>
-          <SymbolButton icon="plus" help="Eins mehr" onClick={() => step(1)} />
+          <SymbolButton icon="plus" help={t("stash.item.more")} onClick={() => step(1)} />
         </FieldRow>
       )}
       {dataset.fields.map((field) => {
@@ -67,15 +68,15 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
             {field.type === "link" && /^https?:\/\//.test(String(value)) && (
               <SymbolButton
                 icon="openLink"
-                help="Link kopieren"
+                help={t("stash.linkKopieren")}
                 bare
-                onClick={() => void navigator.clipboard.writeText(String(value)).then(() => notify("Link kopiert"))}
+                onClick={() => void navigator.clipboard.writeText(String(value)).then(() => notify(t("stash.linkKopiert")))}
               />
             )}
           </FieldRow>
         );
       })}
-      <FieldRow label="Herkunft">
+      <FieldRow label={t("stash.fact.group.origin")}>
         <ValueText>{item.origin || "unbekannt"}</ValueText>
       </FieldRow>
       <Buttons>
@@ -83,13 +84,13 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           {item.image ? "Foto ersetzen" : "Foto wählen"}
         </TextButton>
         {item.image && (
-          <TextButton onClick={() => m.setImage(dataset.id, item.id, undefined)}>Foto entfernen</TextButton>
+          <TextButton onClick={() => m.setImage(dataset.id, item.id, undefined)}>{t("shell.photo.remove")}</TextButton>
         )}
         <TextButton icon="trash" signal onClick={() => m.removeItems([item.id])}>
-          Löschen
+          {t("stash.item.delete")}
         </TextButton>
       </Buttons>
-      {item.history.length > 0 && <BlockHead>Verlauf</BlockHead>}
+      {item.history.length > 0 && <BlockHead>{t("stash.history.title")}</BlockHead>}
       {item.history.slice(0, 12).map((entry, i) => (
         <FieldRow key={i} label={entry.text} sub={longDate(entry.at)} />
       ))}
@@ -107,14 +108,14 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
     );
   return (
     <>
-      <FieldRow label="Name des Bereichs">
+      <FieldRow label={t("stash.area.name")}>
         <ValueField
-          label="Name des Bereichs"
+          label={t("stash.area.name")}
           value={dataset.name}
           onChange={(v) => v.trim() && m.changeDataset(dataset.id, { name: v.trim() })}
         />
       </FieldRow>
-      <BlockNote>Jede Spalte ist ein Feld. Die Rolle sagt, wofür Tabelle, Suche und Checkout es nutzen.</BlockNote>
+      <BlockNote>{t("stash.jedeSpalteIstEin")}</BlockNote>
       {dataset.fields.map((field) => (
         <FieldRow
           key={field.id}
@@ -128,27 +129,27 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
           }
         >
           <Choice
-            label="Rolle"
+            label={t("settings.identity.role")}
             value={field.role ?? ""}
             options={m.ROLES}
             onChange={(role) => setRole(field.id, role)}
           />
           <SymbolButton
             icon="trash"
-            help="Spalte entfernen"
+            help={t("stash.spalteEntfernen")}
             bare
             onClick={() => {
               const before = dataset.fields;
               set(before.filter((f) => f.id !== field.id));
-              notify(`Spalte „${field.name}“ entfernt`, () => set(before));
+              notify(t("stash.spalteEntfernt", field.name), () => set(before));
             }}
           />
         </FieldRow>
       ))}
-      <AddRow prompt="Neue Spalte" add={(name) => set([...dataset.fields, { id: newId(), name, type: "text" }])} />
+      <AddRow prompt={t("stash.neueSpalte")} add={(name) => set([...dataset.fields, { id: newId(), name, type: "text" }])} />
       <Buttons>
         <TextButton icon="trash" signal onClick={() => m.removeDataset(dataset.id)}>
-          Bereich entfernen
+          {t("stash.area.remove")}
         </TextButton>
       </Buttons>
     </>
@@ -165,7 +166,7 @@ export async function readImport(dataset: m.Dataset): Promise<Pending | undefine
   // Spreadsheet exports from Windows are often not UTF-8.
   if (content.includes("�")) content = new TextDecoder("windows-1252").decode(bytes);
   const [headers, ...rows] = parseCsv(content);
-  if (!headers || !rows.length) return void notify("In der Datei stehen keine Zeilen");
+  if (!headers || !rows.length) return void notify(t("stash.inDerDateiStehen"));
   return { file: file.name, headers, rows, mapping: m.guessMapping(headers, dataset.fields) };
 }
 
@@ -189,26 +190,26 @@ export function ImportCard({
   const apply = () => {
     const before = { fields: dataset.fields, items: dataset.items };
     m.changeDataset(dataset.id, { fields: plan.next.fields, items: plan.next.items });
-    notify(`${plan.added} neu, ${plan.changed} geändert`, () => m.changeDataset(dataset.id, before));
+    notify(t("stash.neuGeandert", plan.added, plan.changed), () => m.changeDataset(dataset.id, before));
     done();
   };
   return (
     <>
       <FieldRow label={pending.file} sub={count(pending.rows.length, "Zeile", "Zeilen")} />
-      <FieldRow label="Neue Einträge">
+      <FieldRow label={t("stash.neueEintrage")}>
         <ValueText>{plan.added}</ValueText>
       </FieldRow>
-      <FieldRow label="Geänderte Einträge">
+      <FieldRow label={t("stash.geanderteEintrage")}>
         <ValueText>{plan.changed}</ValueText>
       </FieldRow>
-      <FieldRow label="Neue Spalten">
+      <FieldRow label={t("stash.neueSpalten")}>
         <ValueText>{plan.columns}</ValueText>
       </FieldRow>
-      <BlockHead>Spalten zuordnen</BlockHead>
+      <BlockHead>{t("stash.spaltenZuordnen")}</BlockHead>
       {pending.headers.map((header, i) => (
         <FieldRow key={i} label={header || "(ohne Name)"} sub={pending.rows.find((r) => r[i]?.trim())?.[i]}>
           <Choice
-            label={`Ziel für ${header}`}
+            label={t("stash.zielFur", header)}
             value={pending.mapping[i].field}
             options={options}
             onChange={(field) =>
@@ -219,9 +220,9 @@ export function ImportCard({
       ))}
       <Buttons>
         <TextButton accent disabled={!plan.added && !plan.changed} onClick={apply}>
-          Übernehmen
+          {t("stash.syncSheet.apply")}
         </TextButton>
-        <TextButton onClick={done}>Abbrechen</TextButton>
+        <TextButton onClick={done}>{t("shell.assistantCard.cancel")}</TextButton>
       </Buttons>
     </>
   );

@@ -16,9 +16,9 @@ export const Attachment = ({ file, remove }: { file: StoredFile; remove?: () => 
     <b title={file.name}>{file.name}</b>
     <span>{fileSize(file.size)}</span>
     {remove ? (
-      <SymbolButton icon="close" help="Entfernen" bare onClick={remove} />
+      <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={remove} />
     ) : (
-      <SymbolButton icon="export" help="In „Downloads“ sichern" bare onClick={() => void saveStored(file)} />
+      <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void saveStored(file)} />
     )}
   </div>
 );
@@ -33,7 +33,7 @@ export function MessageBody({ message }: { message: Message }) {
           className="from"
           onClick={(event) =>
             showMenu(event, [
-              { label: "Adresse kopieren", hint: message.to, run: () => navigator.clipboard.writeText(message.to) },
+              { label: t("mail.action.copyAddress"), hint: message.to, run: () => navigator.clipboard.writeText(message.to) },
             ])
           }
         >
@@ -43,7 +43,7 @@ export function MessageBody({ message }: { message: Message }) {
       </div>
       {project && (
         <div className="head-line">
-          <span>Projekt</span>
+          <span>{t("assistant.mention.project")}</span>
           <b>{project.name}</b>
         </div>
       )}

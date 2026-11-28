@@ -25,9 +25,7 @@ const printMessage = (message: m.Message) =>
   print(
     <article className="printed-mail">
       <h1>{message.subject}</h1>
-      <p>
-        {message.from} · {longDate(message.at)} · an {message.to}
-      </p>
+      <p>{t("mail.print.line", message.from, longDate(message.at), message.to)}</p>
       <pre>{message.body}</pre>
     </article>,
   );
@@ -35,8 +33,8 @@ const printMessage = (message: m.Message) =>
 function commands(message: m.Message): MenuEntry[] {
   const { list } = projects.get();
   return [
-    { label: "Antworten", run: () => m.reply(message) },
-    { label: "Weiterleiten", run: () => m.reply(message, true) },
+    { label: t("mail.action.reply"), run: () => m.reply(message) },
+    { label: t("mail.action.forward"), run: () => m.reply(message, true) },
     "separator",
     {
       label: message.unread ? "Als gelesen markieren" : "Als ungelesen markieren",
@@ -46,18 +44,18 @@ function commands(message: m.Message): MenuEntry[] {
       label: message.flagged ? "Markierung entfernen" : "Markieren",
       run: () => m.change(message.id, { flagged: !message.flagged }),
     },
-    { label: "Drucken …", run: () => printMessage(message) },
+    { label: t("mail.drucken"), run: () => printMessage(message) },
     "separator",
     ...list.slice(0, 6).map((project) => ({
-      label: `Zu „${project.name}“`,
+      label: t("mail.zu", project.name),
       checked: message.projectId === project.id,
       run: () => m.change(message.id, { projectId: message.projectId === project.id ? undefined : project.id }),
     })),
     ...(list.length ? ["separator" as const] : []),
-    { label: "Archivieren", run: () => m.move(message.id, "Archive") },
-    ...(message.folder !== "INBOX" ? [{ label: "In den Eingang", run: () => m.move(message.id, "INBOX") }] : []),
-    { label: "Spam", run: () => m.move(message.id, "Junk") },
-    { label: "In den Papierkorb", signal: true, run: () => m.move(message.id, "Trash") },
+    { label: t("mail.action.archive"), run: () => m.move(message.id, "Archive") },
+    ...(message.folder !== "INBOX" ? [{ label: t("mail.inDenEingang"), run: () => m.move(message.id, "INBOX") }] : []),
+    { label: t("mail.role.spam"), run: () => m.move(message.id, "Junk") },
+    { label: t("mail.action.trash"), signal: true, run: () => m.move(message.id, "Trash") },
   ];
 }
 
@@ -130,9 +128,9 @@ function MessageList({ state, needle }: { state: m.MailState; needle: string }) 
           ].filter((line) => line !== false)}
           actions={
             <>
-              <SymbolButton icon="archive" help="Archivieren" onClick={() => m.move(x.id, "Archive")} />
-              <SymbolButton icon="flag" help="Markieren" onClick={() => m.change(x.id, { flagged: !x.flagged })} />
-              <SymbolButton icon="trash" help="In den Papierkorb" signal onClick={() => m.move(x.id, "Trash")} />
+              <SymbolButton icon="archive" help={t("mail.action.archive")} onClick={() => m.move(x.id, "Archive")} />
+              <SymbolButton icon="flag" help={t("mail.action.star")} onClick={() => m.change(x.id, { flagged: !x.flagged })} />
+              <SymbolButton icon="trash" help={t("mail.action.trash")} signal onClick={() => m.move(x.id, "Trash")} />
             </>
           }
           onClick={() => m.openMessage(x.id)}
@@ -163,8 +161,8 @@ function Center({ control }: { control: LaneControl }) {
             ref={field}
             className="search"
             value={needle}
-            placeholder="Suchen"
-            aria-label="Suchen"
+            placeholder={t("projects.search")}
+            aria-label={t("projects.search")}
             onChange={(event) => m.search.set({ needle: event.target.value })}
             onKeyDown={(event) => event.key === "Escape" && stop()}
           />
@@ -184,7 +182,7 @@ function Center({ control }: { control: LaneControl }) {
           />
           <SymbolButton
             icon="filter"
-            help="Filter"
+            help={t("mail.filter")}
             on={state.filter !== "all"}
             onClick={(event) =>
               showMenu(
@@ -199,11 +197,11 @@ function Center({ control }: { control: LaneControl }) {
           />
           <SymbolButton
             icon="grid"
-            help="Kacheln"
+            help={t("projects.layout.tiles")}
             on={state.tiles}
             onClick={() => m.mail.set({ tiles: !state.tiles })}
           />
-          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help="Nur diese Bahn" onClick={control.solo} />
+          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help={t("chrome.lane.solo")} onClick={control.solo} />
         </>
       }
     >
@@ -242,16 +240,16 @@ function card(state: m.MailState, id: string): StackCard[] {
         mark: <Mark letters={initials(message.from)} />,
         title: message.from,
         meta: listDate(message.at, m.NOW),
-        menu: [{ label: "Anheften", checked: pinned, run: () => m.togglePin(id) }, "separator", ...commands(message)],
+        menu: [{ label: t("assistant.area.pin"), checked: pinned, run: () => m.togglePin(id) }, "separator", ...commands(message)],
         body: <MessageBody message={message} />,
         foot: (
           <>
-            <SymbolButton icon="reply" help="Antworten" onClick={() => m.reply(message)} />
-            <SymbolButton icon="forward" help="Weiterleiten" onClick={() => m.reply(message, true)} />
-            <SymbolButton icon="pin" help="Anheften" on={pinned} onClick={() => m.togglePin(id)} />
+            <SymbolButton icon="reply" help={t("mail.action.reply")} onClick={() => m.reply(message)} />
+            <SymbolButton icon="forward" help={t("mail.action.forward")} onClick={() => m.reply(message, true)} />
+            <SymbolButton icon="pin" help={t("assistant.area.pin")} on={pinned} onClick={() => m.togglePin(id)} />
             <span className="spacer" />
-            <SymbolButton icon="print" help="Drucken" onClick={() => printMessage(message)} />
-            <SymbolButton icon="trash" help="In den Papierkorb" signal onClick={() => m.move(id, "Trash")} />
+            <SymbolButton icon="print" help={t("mail.action.print")} onClick={() => printMessage(message)} />
+            <SymbolButton icon="trash" help={t("mail.action.trash")} signal onClick={() => m.move(id, "Trash")} />
           </>
         ),
       },
@@ -264,30 +262,30 @@ function card(state: m.MailState, id: string): StackCard[] {
     {
       id,
       mark: <Mark icon="compose" />,
-      title: "Neue Nachricht",
+      title: t("mail.row.newMessage"),
       meta: draft.subject || undefined,
       menu: [
         {
-          label: "Cc und Bcc",
+          label: t("mail.compose.copy"),
           checked: copies,
           run: () => m.editDraft(id, copies ? { cc: undefined, bcc: undefined } : { cc: "", bcc: "" }),
         },
-        { label: "Entwurf verwerfen", signal: true, run: () => m.discard(id) },
+        { label: t("mail.action.discardDraft"), signal: true, run: () => m.discard(id) },
       ],
       body: <DraftBody draft={draft} />,
       foot: (
         <>
           <SymbolButton
             icon="attach"
-            help="Datei anhängen"
+            help={t("mail.action.attachFile")}
             onClick={() => void pickFiles().then((files) => m.attach(id, files))}
           />
-          <SymbolButton icon="textSize" help="Format" onClick={format} />
-          <SymbolButton icon="trash" help="Entwurf verwerfen" signal onClick={() => m.discard(id)} />
+          <SymbolButton icon="textSize" help={t("mail.action.format")} onClick={format} />
+          <SymbolButton icon="trash" help={t("mail.action.discardDraft")} signal onClick={() => m.discard(id)} />
           <span className="spacer" />
           <SymbolButton
             icon="send"
-            help="Senden (⌘↩)"
+            help={t("mail.senden")}
             on={!!draft.to.trim()}
             disabled={!draft.to.trim()}
             onClick={() => m.send(id)}
@@ -303,9 +301,9 @@ function Right({ control }: { control: LaneControl }) {
   projects.use();
   return (
     <StackLane
-      name="Nachricht"
+      name={t("area.mail.lane.trailing")}
       cards={state.cards.flatMap((id) => card(state, id))}
-      empty="Eine Nachricht wählen, dann öffnet sie sich hier."
+      empty={t("mail.eineNachrichtWahlenDann")}
       bring={m.bring}
       close={m.closeCard}
       onFold={control.fold}
@@ -351,7 +349,7 @@ function useMailPane(): Pane {
     names: { left: "Postfach", center: folder.name, right: "Nachricht" },
     marks: {
       left: marks,
-      center: [{ id: "compose", icon: "compose", help: "Neue Mail", run: () => void m.compose() }],
+      center: [{ id: "compose", icon: "compose", help: t("mail.action.compose"), run: () => void m.compose() }],
       right: [],
     },
     render: (side, control) => {
@@ -359,13 +357,13 @@ function useMailPane(): Pane {
       if (side === "right") return <Right control={control} />;
       return (
         <Lane
-          name="Postfach"
+          name={t("mail.lane.title")}
           title={m.ACCOUNT.title}
           onFold={control.fold}
           foot={
             <button className="compose-row" onClick={() => m.compose()}>
               <Mark icon="compose" />
-              <b>Neue Mail</b>
+              <b>{t("mail.action.compose")}</b>
               <span>{m.ACCOUNT.title}</span>
             </button>
           }

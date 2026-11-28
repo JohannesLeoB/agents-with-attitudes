@@ -1,7 +1,7 @@
 .item-photo {
   display: block;
   width: calc(100% - var(--spacing-step16));
-  max-height: 220px;
+  max-height: var(--size-mediaTileEstimate);
   margin: 0 var(--spacing-step8) var(--spacing-step8);
   object-fit: contain;
   border-radius: var(--radius-row);

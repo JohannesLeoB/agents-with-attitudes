@@ -36,14 +36,14 @@ export const NOW = new Date(world.now);
 export const ACCOUNT = world.mail.accounts[0];
 
 export const FOLDERS = [
-  { id: "INBOX", name: "Eingang", icon: "inbox", empty: "inbox" },
-  { id: "Sent", name: "Gesendet", icon: "sent", empty: "sent" },
-  { id: "Drafts", name: "Entwürfe", icon: "docText", empty: "drafts" },
-  { id: "Archive", name: "Archiv", icon: "archive", empty: "archive" },
-  { id: "Junk", name: "Spam", icon: "junk", empty: "spam" },
-  { id: "Trash", name: "Papierkorb", icon: "trash", empty: "trash" },
-  { id: "Rechnungen", name: "Rechnungen", icon: "tag", empty: "label" },
-  { id: "Lieferanten", name: "Lieferanten", icon: "tag", empty: "label" },
+  { id: "INBOX", name: t("mail.role.inbox"), icon: "inbox", empty: "inbox" },
+  { id: "Sent", name: t("mail.role.sent"), icon: "sent", empty: "sent" },
+  { id: "Drafts", name: t("mail.role.drafts"), icon: "docText", empty: "drafts" },
+  { id: "Archive", name: t("mail.role.archive"), icon: "archive", empty: "archive" },
+  { id: "Junk", name: t("mail.role.spam"), icon: "junk", empty: "spam" },
+  { id: "Trash", name: t("mail.role.trash"), icon: "trash", empty: "trash" },
+  { id: "Rechnungen", name: t("mail.rechnungen"), icon: "tag", empty: "label" },
+  { id: "Lieferanten", name: t("mail.lieferanten"), icon: "tag", empty: "label" },
 ] as const;
 
 type Raw = {
@@ -186,7 +186,7 @@ export function discard(id: string) {
   if (!draft) return;
   closeCard(id);
   mail.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id) }));
-  notify("Entwurf verworfen", () => mail.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] })));
+  notify(t("mail.entwurfVerworfen"), () => mail.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] })));
 }
 
 export function plainText(html: string) {
@@ -223,7 +223,7 @@ export function send(id: string) {
       drafts: [...s.drafts, draft],
       cards: [...s.cards, draft.id],
     }));
-  notify("In „Gesendet“ abgelegt (Beispielpostfach)", seconds ? takeBack : undefined, {
+  notify(t("mail.inGesendetAbgelegtBeispielpostfach"), seconds ? takeBack : undefined, {
     seconds: seconds || 3,
     action: "Widerrufen",
   });

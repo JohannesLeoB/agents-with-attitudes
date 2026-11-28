@@ -3006,6 +3006,138 @@
   "stash.item.restoredElsewhere": {
    "de": "Zurückgeholt als Nummer {1}, weil die {2} inzwischen vergeben ist.",
    "en": "Brought back as number {1} because {2} is taken by now."
+  },
+  "stash.linkKopieren": {
+   "de": "Link kopieren",
+   "en": "Copy link"
+  },
+  "stash.linkKopiert": {
+   "de": "Link kopiert",
+   "en": "Link copied"
+  },
+  "stash.jedeSpalteIstEin": {
+   "de": "Jede Spalte ist ein Feld. Die Rolle sagt, wofür Tabelle, Suche und Checkout es nutzen.",
+   "en": "Each column is a field. Its role says what table, search and checkout use it for."
+  },
+  "stash.spalteEntfernen": {
+   "de": "Spalte entfernen",
+   "en": "Remove column"
+  },
+  "stash.spalteEntfernt": {
+   "de": "Spalte „{1}“ entfernt",
+   "en": "Column “{1}” removed"
+  },
+  "stash.neueSpalte": {
+   "de": "Neue Spalte",
+   "en": "New column"
+  },
+  "stash.inDerDateiStehen": {
+   "de": "In der Datei stehen keine Zeilen",
+   "en": "The file has no rows"
+  },
+  "stash.neuGeandert": {
+   "de": "{1} neu, {2} geändert",
+   "en": "{1} new, {2} changed"
+  },
+  "stash.neueEintrage": {
+   "de": "Neue Einträge",
+   "en": "New entries"
+  },
+  "stash.geanderteEintrage": {
+   "de": "Geänderte Einträge",
+   "en": "Changed entries"
+  },
+  "stash.neueSpalten": {
+   "de": "Neue Spalten",
+   "en": "New columns"
+  },
+  "stash.spaltenZuordnen": {
+   "de": "Spalten zuordnen",
+   "en": "Map columns"
+  },
+  "stash.zielFur": {
+   "de": "Ziel für {1}",
+   "en": "Target for {1}"
+  },
+  "stash.ausAktualisiert": {
+   "de": "Aus {1} aktualisiert",
+   "en": "Updated from {1}"
+  },
+  "stash.bereichEntfernt": {
+   "de": "Bereich „{1}“ entfernt",
+   "en": "Area “{1}” removed"
+  },
+  "stash.nichtsGezahltesDabei": {
+   "de": "Nichts Gezähltes dabei",
+   "en": "Nothing counted among them"
+  },
+  "stash.ausDemLagerEntnommen": {
+   "de": "{1} aus dem Lager entnommen",
+   "en": "{1} taken from stock"
+  },
+  "stash.eintragAnlegen": {
+   "de": "Eintrag anlegen",
+   "en": "Create entry"
+  },
+  "stash.imStashSuchen": {
+   "de": "Im Stash suchen",
+   "en": "Search Stash"
+  },
+  "stash.neuerEintrag": {
+   "de": "Neuer Eintrag",
+   "en": "New entry"
+  },
+  "stash.csvEinlesen": {
+   "de": "CSV einlesen …",
+   "en": "Import CSV …"
+  },
+  "stash.alsCsvSichern": {
+   "de": "Als CSV sichern",
+   "en": "Save as CSV"
+  },
+  "stash.spaltenUndBereich": {
+   "de": "Spalten und Bereich …",
+   "en": "Columns and area …"
+  },
+  "stash.markierungAufheben": {
+   "de": "Markierung aufheben",
+   "en": "Clear marks"
+  },
+  "stash.neuerBereich": {
+   "de": "Neuer Bereich: {1}",
+   "en": "New area: {1}"
+  },
+  "stash.nachbestellen": {
+   "de": "Nachbestellen",
+   "en": "Reorder"
+  },
+  "stash.nichtGezahlt": {
+   "de": "Nicht gezählt",
+   "en": "Not counted"
+  },
+  "stash.beiseite": {
+   "de": "Beiseite",
+   "en": "Set aside"
+  },
+  "stash.geloschtes": {
+   "de": "Gelöschtes",
+   "en": "Deleted"
+  },
+  "stash.zuruckholen": {
+   "de": "{1} zurückholen",
+   "en": "Bring back {1}"
+  },
+  "stash.einenEintragWahlenDann": {
+   "de": "Einen Eintrag wählen, dann öffnet er sich hier.",
+   "en": "Choose an entry and it opens here."
+  },
+  "stash.ausDemLagerEntnehmen": {
+   "de": "Aus dem Lager entnehmen",
+   "en": "Take from stock"
+  },
+  "stash.listeAlsCsv": {
+   "de": "Liste als CSV",
+   "en": "List as CSV"
   }
  }
 }

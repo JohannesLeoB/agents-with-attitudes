@@ -2,14 +2,15 @@ import { registerTarget } from "../../core/checkout";
 import { toCsv } from "../../core/csv";
 import { exportFile } from "../../core/files";
 import { takeFromStock } from "./model";
+import { t } from "../../core/texts";
 
 const columns = (names: string[]) => [...new Set(names)];
 
-registerTarget({ id: "take", label: "Aus dem Lager entnehmen", run: takeFromStock });
+registerTarget({ id: "take", label: t("stash.ausDemLagerEntnehmen"), run: takeFromStock });
 
 registerTarget({
   id: "csv",
-  label: "Liste als CSV",
+  label: t("stash.listeAlsCsv"),
   run: (pieces) => {
     const names = columns(pieces.flatMap((p) => p.values.map(([name]) => name)));
     const rows = pieces.map((p) => [

@@ -36,7 +36,7 @@ function Head({ project }: { project: m.Project }) {
     [...new Set(["", ...values, current])].map((v) => [v, v || "—"]);
   return (
     <>
-      {gaps.length > 0 && <BlockNote>Unvollständig: {names.join(", ")}</BlockNote>}
+      {gaps.length > 0 && <BlockNote>{t("projects.unvollstandig")} {names.join(", ")}</BlockNote>}
       <FieldRow label={t("projects.phase")}>
         <Choice
           value={project.phase}
@@ -122,20 +122,20 @@ function Tasks({ project }: { project: m.Project }) {
                 !task.due && "empty",
                 task.status !== "done" && !!task.due && task.due < today() && "late",
               )}
-              aria-label={`Fällig: ${task.title}`}
+              aria-label={t("projects.fallig", task.title)}
               value={task.due ?? ""}
               onChange={(e) => m.setTask(project.id, task.id, { due: e.target.value || undefined })}
             />
           </div>
           <SymbolButton
             icon="close"
-            help="Aufgabe entfernen"
+            help={t("projects.aufgabeEntfernen")}
             bare
             onClick={() => m.remove(project.id, "tasks", task.id)}
           />
         </div>
       ))}
-      <AddRow prompt="Neue Aufgabe" add={(title) => m.addTask(project.id, title)} />
+      <AddRow prompt={t("projects.neueAufgabe")} add={(title) => m.addTask(project.id, title)} />
     </>
   );
 }
@@ -163,21 +163,21 @@ function Milestones({ project }: { project: m.Project }) {
               <input
                 type="date"
                 className="due"
-                aria-label={`Datum: ${stone.title}`}
+                aria-label={t("stash.checkout.date", stone.title)}
                 value={stone.date}
                 onChange={(e) => set(stone.id, { date: e.target.value })}
               />
             </div>
             <SymbolButton
               icon="close"
-              help="Meilenstein entfernen"
+              help={t("projects.meilensteinEntfernen")}
               bare
               onClick={() => m.remove(project.id, "milestones", stone.id)}
             />
           </div>
         ))}
       <AddRow
-        prompt="Neuer Meilenstein"
+        prompt={t("projects.neuerMeilenstein")}
         add={(title) =>
           m.change(project.id, {
             milestones: [...project.milestones, { id: newId(), title, date: today(), done: false }],
@@ -207,7 +207,7 @@ function Times({ project }: { project: m.Project }) {
           <ValueText>{time.hours.toLocaleString("de-DE")} h</ValueText>
           <SymbolButton
             icon="close"
-            help="Zeit entfernen"
+            help={t("projects.zeitEntfernen")}
             bare
             onClick={() => m.remove(project.id, "times", time.id)}
           />
@@ -217,14 +217,14 @@ function Times({ project }: { project: m.Project }) {
         <input
           className="hours"
           inputMode="decimal"
-          placeholder="Std."
-          aria-label="Stunden"
+          placeholder={t("projects.std")}
+          aria-label={t("projects.stunden")}
           value={hours}
           onChange={(e) => setHours(e.target.value)}
         />
-        <input placeholder="Wofür" aria-label="Wofür" value={text} onChange={(e) => setText(e.target.value)} />
+        <input placeholder={t("projects.wofur")} aria-label={t("projects.wofur")} value={text} onChange={(e) => setText(e.target.value)} />
         <TextButton disabled={!(amount > 0)} onClick={book}>
-          Buchen
+          {t("projects.time.book")}
         </TextButton>
       </div>
     </>
@@ -262,7 +262,7 @@ function Files({ project }: { project: m.Project }) {
             <span>{folder}</span>
             <SymbolButton
               icon="plus"
-              help={`Datei nach ${folder}`}
+              help={t("projects.dateiNach", folder)}
               bare
               onClick={() => void pickFiles().then((files) => add(files, folder))}
             />
@@ -274,10 +274,10 @@ function Files({ project }: { project: m.Project }) {
                 <Glyph icon="doc" />
                 <span title={file.name}>{file.name}</span>
                 <small>{fileSize(file.size)}</small>
-                <SymbolButton icon="export" help="In „Downloads“ sichern" bare onClick={() => void saveStored(file)} />
+                <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void saveStored(file)} />
                 <SymbolButton
                   icon="close"
-                  help="Entfernen"
+                  help={t("draws.menu.remove")}
                   bare
                   onClick={() => m.remove(project.id, "files", file.id)}
                 />
@@ -304,7 +304,7 @@ export function mailOf(project: m.Project) {
 
 function Material({ project }: { project: m.Project }) {
   if (!project.material.length)
-    return <BlockNote>Noch kein Material. Im Stash markieren und „Checkout“ wählen.</BlockNote>;
+    return <BlockNote>{t("projects.nochKeinMaterialIm")}</BlockNote>;
   const sum = project.material.reduce((total, line) => total + (line.price ?? 0) * line.amount, 0);
   return (
     <>
@@ -313,11 +313,11 @@ function Material({ project }: { project: m.Project }) {
           <ValueText>
             {line.amount} {line.unit}
           </ValueText>
-          <SymbolButton icon="close" help="Entfernen" bare onClick={() => m.remove(project.id, "material", line.id)} />
+          <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={() => m.remove(project.id, "material", line.id)} />
         </FieldRow>
       ))}
       {sum > 0 && (
-        <FieldRow label="Summe bekannter Preise">
+        <FieldRow label={t("projects.summeBekannterPreise")}>
           <ValueText>{sum.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}</ValueText>
         </FieldRow>
       )}
@@ -331,19 +331,19 @@ export function ProjectCard({ project }: { project: m.Project }) {
   return (
     <>
       <Head project={project} />
-      <BlockHead>Aufgaben</BlockHead>
+      <BlockHead>{t("projects.section.tasks")}</BlockHead>
       <Tasks project={project} />
-      <BlockHead>Meilensteine</BlockHead>
+      <BlockHead>{t("projects.milestones")}</BlockHead>
       <Milestones project={project} />
       <Fields project={project} />
-      <BlockHead>Zeiten · {m.hours(project).toLocaleString("de-DE")} h</BlockHead>
+      <BlockHead>{t("projects.zeiten")} {m.hours(project).toLocaleString("de-DE")} h</BlockHead>
       <Times project={project} />
-      <BlockHead>Dateien</BlockHead>
+      <BlockHead>{t("projects.section.files")}</BlockHead>
       <Files project={project} />
-      <BlockHead>Material</BlockHead>
+      <BlockHead>{t("draws.materials")}</BlockHead>
       <Material project={project} />
-      <BlockHead>Mail</BlockHead>
-      {!messages.length && <BlockNote>Keine Mail zu diesem Projekt.</BlockNote>}
+      <BlockHead>{t("projects.field.mail")}</BlockHead>
+      {!messages.length && <BlockNote>{t("projects.keineMailZuDiesem")}</BlockNote>}
       {messages.slice(0, 6).map((msg) => (
         <RichRow
           key={msg.id}
@@ -359,7 +359,7 @@ export function ProjectCard({ project }: { project: m.Project }) {
       ))}
       <Buttons>
         <TextButton icon="plus" onClick={() => m.create("supplement", project)}>
-          Nachtrag
+          {t("projects.nachtrag")}
         </TextButton>
         <TextButton icon="archive" onClick={() => m.archive(project.id)}>
           {project.archived ? "Aus dem Archiv holen" : "Archivieren"}

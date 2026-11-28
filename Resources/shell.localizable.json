@@ -1096,6 +1096,122 @@
   "shell.avatar.profile": {
    "de": "Mein Profil",
    "en": "My profile"
+  },
+  "shell.sichernGingNicht": {
+   "de": "Sichern ging nicht: {1}",
+   "en": "Could not save: {1}"
+  },
+  "shell.liegtNichtMehrIn": {
+   "de": "„{1}“ liegt nicht mehr in der App",
+   "en": "“{1}” is no longer in the app"
+  },
+  "shell.nichtsRuckgangigZuMachen": {
+   "de": "Nichts rückgängig zu machen",
+   "en": "Nothing to undo"
+  },
+  "shell.photo.remove": {
+   "de": "Foto entfernen",
+   "en": "Remove photo"
+  },
+  "shell.file.saveDownloads": {
+   "de": "In „Downloads“ sichern",
+   "en": "Save to “Downloads”"
+  },
+  "chrome.lane.solo": {
+   "de": "Nur diese Bahn",
+   "en": "Only this lane"
+  },
+  "settings.imNeuenBauNoch": {
+   "de": "Im neuen Bau noch nicht angeschlossen.",
+   "en": "Not connected in the new build yet."
+  },
+  "settings.imNeuenBauNoch2": {
+   "de": "Im neuen Bau noch ohne Wirkung",
+   "en": "No effect in the new build yet"
+  },
+  "settings.integrationen": {
+   "de": "2 Integrationen",
+   "en": "2 integrations"
+  },
+  "settings.daten": {
+   "de": "Daten",
+   "en": "Data"
+  },
+  "settings.beispielpostfachEchtePostfacherSind": {
+   "de": "Beispielpostfach. Echte Postfächer sind noch nicht angeschlossen.",
+   "en": "Sample mailbox. Real mailboxes are not connected yet."
+  },
+  "settings.dasAnschlieenEinesPostfachs": {
+   "de": "Das Anschließen eines Postfachs kommt mit dem Mail-Kern.",
+   "en": "Connecting a mailbox comes with the mail core."
+  },
+  "settings.bau": {
+   "de": "Bau",
+   "en": "Build"
+  },
+  "settings.build.stack": {
+   "de": "Tauri · React",
+   "en": "Electron · React"
+  },
+  "shell.removed": {
+   "de": "„{1}“ entfernt",
+   "en": "“{1}” removed"
+  },
+  "settings.eintrage": {
+   "de": "Einträge",
+   "en": "Entries"
+  },
+  "settings.mailKalenderKontakteDateien": {
+   "de": "Mail, Kalender, Kontakte, Dateien",
+   "en": "Mail, calendar, contacts, files"
+  },
+  "settings.katalogLagerKunden": {
+   "de": "Katalog, Lager, Kunden",
+   "en": "Catalogue, stock, customers"
+  },
+  "settings.eintrage2": {
+   "de": "{1} Einträge",
+   "en": "{1} entries"
+  },
+  "settings.versionBau": {
+   "de": "Version, Bau",
+   "en": "Version, build"
+  },
+  "settings.ausKassette": {
+   "de": "Aus Kassette",
+   "en": "From cassette"
+  },
+  "settings.karten": {
+   "de": "Karten",
+   "en": "Cards"
+  },
+  "today.linksWahlenWasHier": {
+   "de": "Links wählen, was hier stehen soll.",
+   "en": "Choose on the left what should appear here."
+  },
+  "today.nichtsOffen": {
+   "de": "Nichts offen.",
+   "en": "Nothing open."
+  },
+  "today.karten": {
+   "de": "Karten",
+   "en": "Cards"
+  },
+  "today.kartenAufDerStartseite": {
+   "de": "Karten auf der Startseite",
+   "en": "Cards on the start page"
+  },
+  "today.zuletzt": {
+   "de": "Zuletzt",
+   "en": "Recent"
+  },
+  "today.nochKeinProjektGeoffnet": {
+   "de": "Noch kein Projekt geöffnet.",
+   "en": "No project opened yet."
+  },
+  "shell.file.saved": {
+   "de": "Gesichert: {1}",
+   "en": "Saved: {1}"
   }
  }
 }

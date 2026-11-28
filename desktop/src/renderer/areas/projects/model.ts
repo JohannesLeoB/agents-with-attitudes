@@ -3,6 +3,7 @@ import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
 import sample from "@world/sample_projects.json";
 import { settings } from "../settings/model";
+import { t } from "../../core/texts";
 
 export type Status = "open" | "doing" | "done";
 export type Task = { id: string; title: string; status: Status; due?: string };
@@ -168,7 +169,7 @@ export function remove<K extends "tasks" | "milestones" | "times" | "files" | "m
   if (!project) return;
   const before = project[key] as { id: string }[];
   change(projectId, { [key]: before.filter((e) => e.id !== entryId) } as Partial<Project>);
-  notify("Entfernt", () => change(projectId, { [key]: before } as Partial<Project>));
+  notify(t("projects.entfernt"), () => change(projectId, { [key]: before } as Partial<Project>));
 }
 
 export const hours = (p: Project) => p.times.reduce((sum, t) => sum + t.hours, 0);

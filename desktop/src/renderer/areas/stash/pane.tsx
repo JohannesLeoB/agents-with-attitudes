@@ -14,6 +14,7 @@ import { createStore } from "../../core/store";
 import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useFileUrl } from "./cards";
 import * as m from "./model";
 import "./stash.css";
+import { t } from "../../core/texts";
 
 /** What is only on screen: the search text and a file waiting to be imported. */
 const view = createStore("stash-view", { needle: null as string | null });
@@ -60,7 +61,7 @@ const itemMenu = (event: MouseEvent, item: m.Item) => {
   const d = m.dataset(state);
   const pieces = d.items.filter((i) => ids.includes(i.id)).map((i) => m.piece(d, i));
   showMenu(event, [
-    { label: "Öffnen", run: () => m.openItem(item.id) },
+    { label: t("settings.connector.usedBy.go"), run: () => m.openItem(item.id) },
     { label: state.marked.includes(item.id) ? "Nicht mehr markieren" : "Markieren", run: () => m.toggleMark(item.id) },
     "separator",
     ...checkoutTargets()
@@ -103,7 +104,7 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
       <Placeholder
         text={d.items.length ? "Keine Treffer." : "Noch leer. Eintrag anlegen oder eine CSV-Datei einlesen."}
       >
-        {!d.items.length && <TextButton onClick={() => m.addItem()}>Eintrag anlegen</TextButton>}
+        {!d.items.length && <TextButton onClick={() => m.addItem()}>{t("stash.eintragAnlegen")}</TextButton>}
       </Placeholder>
     );
   if (state.view === "tiles")
@@ -206,8 +207,8 @@ function Center({ control }: { control: LaneControl }) {
             autoFocus
             className="search"
             value={needle}
-            placeholder="Suchen"
-            aria-label="Im Stash suchen"
+            placeholder={t("stash.scan.lookup")}
+            aria-label={t("stash.imStashSuchen")}
             onChange={(e) => view.set({ needle: e.target.value })}
             onKeyDown={(e) => e.key === "Escape" && view.set({ needle: null })}
           />
@@ -222,12 +223,12 @@ function Center({ control }: { control: LaneControl }) {
         <>
           <SymbolButton
             icon={needle === null ? "search" : "close"}
-            help="Suchen"
+            help={t("stash.scan.lookup")}
             onClick={() => view.set({ needle: needle === null ? "" : null })}
           />
           <SymbolButton
             icon={state.view === "tiles" ? "grid" : "list"}
-            help="Ansicht"
+            help={t("stash.airtable.view")}
             onClick={(event) =>
               showMenu(
                 event,
@@ -241,20 +242,20 @@ function Center({ control }: { control: LaneControl }) {
               )
             }
           />
-          <SymbolButton icon="plus" help="Neuer Eintrag" onClick={() => m.addItem()} />
+          <SymbolButton icon="plus" help={t("stash.neuerEintrag")} onClick={() => m.addItem()} />
           <SymbolButton
             icon="more"
-            help="Mehr"
+            help={t("chrome.count.more")}
             onClick={(event) =>
               showMenu(event, [
-                { label: "CSV einlesen …", run: () => void startImport() },
-                { label: "Als CSV sichern", run: () => void exportFile(`${d.name}.csv`, m.exportRows(d, list)) },
+                { label: t("stash.csvEinlesen"), run: () => void startImport() },
+                { label: t("stash.alsCsvSichern"), run: () => void exportFile(`${d.name}.csv`, m.exportRows(d, list)) },
                 "separator",
-                { label: "Spalten und Bereich …", run: () => m.openItem(FIELDS) },
+                { label: t("stash.spaltenUndBereich"), run: () => m.openItem(FIELDS) },
               ])
             }
           />
-          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help="Nur diese Bahn" onClick={control.solo} />
+          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help={t("chrome.lane.solo")} onClick={control.solo} />
         </>
       }
       foot={
@@ -263,12 +264,12 @@ function Center({ control }: { control: LaneControl }) {
             <b className="chosen">{count(chosen, "Eintrag markiert", "Einträge markiert")}</b>
             <span className="spacer" />
             <TextButton accent icon="cart" onClick={(event) => showMenu(event, checkoutMenu(marked()))}>
-              Checkout …
+              {t("stash.basket.checkout")}
             </TextButton>
             <TextButton signal onClick={() => m.removeItems(state.marked)}>
-              Löschen
+              {t("stash.item.delete")}
             </TextButton>
-            <SymbolButton icon="close" help="Markierung aufheben" onClick={() => m.stash.set({ marked: [] })} />
+            <SymbolButton icon="close" help={t("stash.markierungAufheben")} onClick={() => m.stash.set({ marked: [] })} />
           </>
         )
       }
@@ -294,13 +295,13 @@ function Left({ control }: { control: LaneControl }) {
       })),
       "separator",
       ...m.PACKS.map((pack) => ({
-        label: `Neuer Bereich: ${pack.name}`,
+        label: t("stash.neuerBereich", pack.name),
         run: () => m.addDataset(pack.id, pack.name === "Leer" ? "Neuer Bereich" : pack.name),
       })),
     ]);
   return (
     <Lane
-      name="Bestand"
+      name={t("stash.editor.stock")}
       onFold={control.fold}
       head={
         <button className="switcher" onClick={switchMenu}>
@@ -313,7 +314,7 @@ function Left({ control }: { control: LaneControl }) {
     >
       <LaneRow
         icon="box"
-        label="Alle"
+        label={t("settings.flows.connector.all")}
         count={d.items.length}
         selected={state.group === "all"}
         onClick={() => pick("all")}
@@ -321,7 +322,7 @@ function Left({ control }: { control: LaneControl }) {
       {m.byRole(d, "min") && (
         <LaneRow
           icon="alert"
-          label="Nachbestellen"
+          label={t("stash.nachbestellen")}
           count={size("low")}
           selected={state.group === "low"}
           onClick={() => pick("low")}
@@ -330,7 +331,7 @@ function Left({ control }: { control: LaneControl }) {
       {m.byRole(d, "amount") && size("uncounted") > 0 && (
         <LaneRow
           icon="question"
-          label="Nicht gezählt"
+          label={t("stash.nichtGezahlt")}
           count={size("uncounted")}
           selected={state.group === "uncounted"}
           onClick={() => pick("uncounted")}
@@ -351,16 +352,16 @@ function Left({ control }: { control: LaneControl }) {
         ))}
       {d.bin.length > 0 && (
         <>
-          <SectionHead>Beiseite</SectionHead>
+          <SectionHead>{t("stash.beiseite")}</SectionHead>
           <LaneRow
             icon="trash"
-            label="Gelöschtes"
+            label={t("stash.geloschtes")}
             count={d.bin.length}
             onClick={(event) =>
               showMenu(
                 event,
                 d.bin.slice(0, 15).map((item) => ({
-                  label: `${m.text(d, item, "title") || "Ohne Bezeichnung"} zurückholen`,
+                  label: t("stash.zuruckholen", m.text(d, item, "title") || "Ohne Bezeichnung"),
                   run: () => m.restore(d.id, [item.id]),
                 })),
               )
@@ -382,15 +383,15 @@ function Right({ control }: { control: LaneControl }) {
   };
   const cards = state.cards.flatMap<StackCard>((id) => {
     if (id === FIELDS)
-      return [{ id, mark: <Mark icon="list" />, title: "Spalten", meta: d.name, body: <FieldsCard dataset={d} /> }];
+      return [{ id, mark: <Mark icon="list" />, title: t("stash.syncSheet.columns"), meta: d.name, body: <FieldsCard dataset={d} /> }];
     if (id === IMPORT)
       return pending
         ? [
             {
               id,
               mark: <Mark icon="save" />,
-              title: "Einlesen",
-              meta: "Vorschau",
+              title: t("stash.source.readNow"),
+              meta: t("stash.source.preview"),
               body: (
                 <ImportCard
                   dataset={d}
@@ -411,13 +412,13 @@ function Right({ control }: { control: LaneControl }) {
         mark: <Photo id={item.image?.id} fallback={title} />,
         title,
         meta: m.text(d, item, "subtitle") || d.name,
-        menu: [{ label: "Löschen", signal: true, run: () => m.removeItems([item.id]) }],
+        menu: [{ label: t("stash.item.delete"), signal: true, run: () => m.removeItems([item.id]) }],
         body: <ItemCard dataset={d} item={item} />,
         foot: (
           <>
             <span className="spacer" />
             <TextButton icon="cart" onClick={(event) => showMenu(event, checkoutMenu([m.piece(d, item)]))}>
-              Checkout …
+              {t("stash.basket.checkout")}
             </TextButton>
           </>
         ),
@@ -426,9 +427,9 @@ function Right({ control }: { control: LaneControl }) {
   });
   return (
     <StackLane
-      name="Artikel"
+      name={t("stash.export.column.name")}
       cards={cards}
-      empty="Einen Eintrag wählen, dann öffnet er sich hier."
+      empty={t("stash.einenEintragWahlenDann")}
       bring={m.openItem}
       close={(id) => (id === IMPORT ? finish() : m.closeItem(id))}
       onFold={control.fold}
@@ -443,16 +444,16 @@ function useStashPane(): Pane {
     names: { left: "Bestand", center: d.name, right: "Artikel" },
     marks: {
       left: [
-        { id: "all", icon: "box", help: "Alle", on: state.group === "all", run: () => m.stash.set({ group: "all" }) },
+        { id: "all", icon: "box", help: t("settings.flows.connector.all"), on: state.group === "all", run: () => m.stash.set({ group: "all" }) },
         {
           id: "low",
           icon: "alert",
-          help: "Nachbestellen",
+          help: t("stash.nachbestellen"),
           on: state.group === "low",
           run: () => m.stash.set({ group: "low" }),
         },
       ],
-      center: [{ id: "new", icon: "plus", help: "Neuer Eintrag", run: () => m.addItem() }],
+      center: [{ id: "new", icon: "plus", help: t("stash.neuerEintrag"), run: () => m.addItem() }],
       right: [],
     },
     render: (side, control) =>
@@ -491,7 +492,7 @@ export const stashArea: Area = {
           id: i.id,
           title: m.text(d, i, "title"),
           detail: d.name,
-          meta: `${m.number(d, i, "amount")} von ${m.number(d, i, "min")}`,
+          meta: t("mail.list.progress", m.number(d, i, "amount") ?? "–", m.number(d, i, "min") ?? "–"),
           signal: true,
           open: () => {
             go("stash");

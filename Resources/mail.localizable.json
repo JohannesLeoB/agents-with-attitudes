@@ -1284,6 +1284,50 @@
   "mail.empty.later": {
    "de": "Nichts zum späteren Senden.",
    "en": "Nothing to send later."
+  },
+  "mail.rechnungen": {
+   "de": "Rechnungen",
+   "en": "Invoices"
+  },
+  "mail.lieferanten": {
+   "de": "Lieferanten",
+   "en": "Suppliers"
+  },
+  "mail.entwurfVerworfen": {
+   "de": "Entwurf verworfen",
+   "en": "Draft discarded"
+  },
+  "mail.inGesendetAbgelegtBeispielpostfach": {
+   "de": "In „Gesendet“ abgelegt (Beispielpostfach)",
+   "en": "Filed in “Sent” (sample mailbox)"
+  },
+  "mail.drucken": {
+   "de": "Drucken …",
+   "en": "Print …"
+  },
+  "mail.zu": {
+   "de": "Zu „{1}“",
+   "en": "To “{1}”"
+  },
+  "mail.inDenEingang": {
+   "de": "In den Eingang",
+   "en": "Back to the inbox"
+  },
+  "mail.senden": {
+   "de": "Senden (⌘↩)",
+   "en": "Send (⌘↩)"
+  },
+  "mail.eineNachrichtWahlenDann": {
+   "de": "Eine Nachricht wählen, dann öffnet sie sich hier.",
+   "en": "Choose a message and it opens here."
+  },
+  "mail.neueMailMitListe": {
+   "de": "Neue Mail mit Liste",
+   "en": "New mail with list"
+  },
+  "mail.print.line": {
+   "de": "{1} · {2} · an {3}",
+   "en": "{1} · {2} · to {3}"
   }
  }
 }

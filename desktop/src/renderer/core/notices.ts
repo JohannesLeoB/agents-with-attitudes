@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { t } from "./texts";
 
 export type Notice = { id: number; text: string; undo?: () => void; action: string };
 
@@ -39,7 +40,7 @@ function run(id: number) {
 export function undoLast() {
   const last = history[history.length - 1];
   if (last) run(last.id);
-  else notify("Nichts rückgängig zu machen");
+  else notify(t("shell.nichtsRuckgangigZuMachen"));
 }
 
 export const useNotices = () =>

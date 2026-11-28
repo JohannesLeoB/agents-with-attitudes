@@ -2231,10 +2231,6 @@
    "de": "{1} Bilder fehlen in der Ausgabe",
    "en": "{1} pictures are missing from the output"
   },
-  "draws.saved": {
-   "de": "Gesichert: {1}",
-   "en": "Saved: {1}"
-  },
   "draws.compile.quantities": {
    "de": "Mengen",
    "en": "Quantities"
@@ -2298,6 +2294,138 @@
   "draws.zone.placeholder": {
    "de": "600 900sp 600",
    "en": "600 900sp 600"
+  },
+  "draws.bilderHierherZiehenOder": {
+   "de": "Bilder hierher ziehen oder links hinzufügen.",
+   "en": "Drag pictures here or add them on the left."
+  },
+  "draws.neueSeite": {
+   "de": "Neue Seite",
+   "en": "New page"
+  },
+  "draws.uberschrift": {
+   "de": "Überschrift",
+   "en": "Heading"
+  },
+  "draws.imStashMarkierenUnd": {
+   "de": "Im Stash markieren und „Checkout“ wählen, dann liegt das Material hier.",
+   "en": "Mark items in Stash and choose “Checkout”; the material then lands here."
+  },
+  "draws.ausDerMappe": {
+   "de": "Aus der Mappe",
+   "en": "Remove from the folder"
+  },
+  "draws.einBildOderEinen": {
+   "de": "Ein Bild oder einen Text wählen. Doppelklick bearbeitet Text, die Ecke ändert die Größe.",
+   "en": "Choose a picture or a text. Double-click edits text, the corner changes the size."
+  },
+  "draws.lage": {
+   "de": "Lage",
+   "en": "Position"
+  },
+  "draws.nachHinten": {
+   "de": "Nach hinten",
+   "en": "Send to back"
+  },
+  "draws.einpassen": {
+   "de": "% · Einpassen",
+   "en": "% · Fit"
+  },
+  "draws.wieLangIstDie": {
+   "de": "Wie lang ist die Strecke?",
+   "en": "How long is this line?"
+  },
+  "draws.langeInMillimetern": {
+   "de": "Länge in Millimetern",
+   "en": "Length in millimetres"
+  },
+  "draws.unterlageKalibriert": {
+   "de": "Unterlage kalibriert",
+   "en": "Underlay calibrated"
+  },
+  "draws.dasFotoLiegtNicht": {
+   "de": "Das Foto liegt nicht mehr in der App",
+   "en": "The photo is no longer in the app"
+  },
+  "draws.zeigenOderVerbergen": {
+   "de": "{1} zeigen oder verbergen",
+   "en": "Show or hide {1}"
+  },
+  "draws.fluchtpunkte": {
+   "de": "Fluchtpunkte",
+   "en": "Vanishing points"
+  },
+  "draws.rasterZeigen": {
+   "de": "Raster zeigen",
+   "en": "Show grid"
+  },
+  "draws.punkteMitDerMaus": {
+   "de": "Punkte mit der Maus ziehen",
+   "en": "Drag the points with the mouse"
+  },
+  "draws.stiftRastetEin": {
+   "de": "Stift rastet ein",
+   "en": "Pen snaps"
+  },
+  "draws.sonstMitGedruckterUmschalttaste": {
+   "de": "Sonst mit gedrückter Umschalttaste",
+   "en": "Otherwise hold Shift"
+  },
+  "draws.deckkraft": {
+   "de": "Deckkraft",
+   "en": "Opacity"
+  },
+  "draws.deckkraftDerUnterlage": {
+   "de": "Deckkraft der Unterlage",
+   "en": "Opacity of the underlay"
+  },
+  "draws.kalibrieren": {
+   "de": "Kalibrieren",
+   "en": "Calibrate"
+  },
+  "draws.nochNichtKalibriertEine": {
+   "de": "Noch nicht kalibriert: eine bekannte Strecke ziehen und ihre Länge eintragen.",
+   "en": "Not calibrated yet: draw a known distance and enter its length."
+  },
+  "draws.ma": {
+   "de": "Maß {1}",
+   "en": "Measure {1}"
+  },
+  "draws.herkunftAndern": {
+   "de": "Herkunft ändern",
+   "en": "Change origin"
+  },
+  "draws.maInMm": {
+   "de": "Maß {1} in mm",
+   "en": "Measure {1} in mm"
+  },
+  "draws.maEntfernen": {
+   "de": "Maß entfernen",
+   "en": "Remove measure"
+  },
+  "draws.sketch.ink": {
+   "de": "Tinte: {1}",
+   "en": "Ink: {1}"
+  },
+  "draws.ink.sheetInk": {
+   "de": "Schwarz",
+   "en": "Black"
+  },
+  "draws.ink.sheetInkTertiary": {
+   "de": "Grau",
+   "en": "Grey"
+  },
+  "draws.ink.sheetLineStrong": {
+   "de": "Hellgrau",
+   "en": "Light grey"
+  },
+  "draws.ink.sheet": {
+   "de": "Weiß",
+   "en": "White"
+  },
+  "draws.ink.signal": {
+   "de": "Rot",
+   "en": "Red"
   }
  }
 }

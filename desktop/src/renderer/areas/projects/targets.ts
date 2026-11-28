@@ -2,10 +2,11 @@ import { registerTarget } from "../../core/checkout";
 import { notify } from "../../core/notices";
 import { newId } from "../../core/store";
 import { change, find, label, projects } from "./model";
+import { t } from "../../core/texts";
 
 registerTarget({
   id: "project",
-  label: "Projekt",
+  label: t("assistant.mention.project"),
   choices: () =>
     projects
       .get()
@@ -25,6 +26,6 @@ registerTarget({
       origin: p.origin,
     }));
     change(project.id, { material: [...before, ...lines] });
-    notify(`Am Projekt „${label(project)}“`, () => change(project.id, { material: before }));
+    notify(t("projects.amProjekt", label(project)), () => change(project.id, { material: before }));
   },
 });

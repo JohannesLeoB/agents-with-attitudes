@@ -20,6 +20,7 @@ import { mail } from "../mail/model";
 import { projects } from "../projects/model";
 import { stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
+import { ACCOUNT } from "../mail/model";
 import { listedAreas } from "../../core/area";
 import { CONNECTORS } from "./entries";
 import { ProjectForm, STARTS, fieldName, required } from "./form";
@@ -35,7 +36,7 @@ const exportAll = () =>
     ),
   );
 
-const later = () => notify("Im neuen Bau noch nicht angeschlossen.");
+const later = () => notify(t("settings.imNeuenBauNoch"));
 
 export function SettingsCard({ id }: { id: string }): ReactNode {
   const s = settings.use();
@@ -89,7 +90,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
             ]}
           />
         </FieldRow>
-        <FieldRow label="Gangart">
+        <FieldRow label={t("settings.gait.label")}>
           <Segmented
             value={s.motion}
             onChange={(v) => set({ motion: v })}
@@ -111,7 +112,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
   if (id === "lock")
     return (
       <>
-        <FieldRow label={t("settings.lock.label")} sub="Im neuen Bau noch ohne Wirkung">
+        <FieldRow label={t("settings.lock.label")} sub={t("settings.imNeuenBauNoch2")}>
           <Toggle label={t("settings.lock.label")} on={s.lock} onChange={(v) => set({ lock: v })} />
         </FieldRow>
         {s.lock && (
@@ -132,9 +133,9 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
     return (
       <>
         <FieldRow label={t("settings.account.connected")}>
-          <ValueText>2 Integrationen</ValueText>
+          <ValueText>{t("settings.integrationen")}</ValueText>
         </FieldRow>
-        <FieldRow label="Daten">
+        <FieldRow label={t("settings.daten")}>
           <TextButton onClick={() => void exportAll()}>{t("settings.account.export")}</TextButton>
         </FieldRow>
       </>
@@ -162,20 +163,20 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
         </FieldRow>
       </>
     );
-  if (id === "templates") return <BlockNote>Noch keine Vorlage</BlockNote>;
+  if (id === "templates") return <BlockNote>{t("settings.section.templates.detail")}</BlockNote>;
   if (id === "mailaccount")
     return (
       <>
         <FieldRow label={t("settings.account.provider")}>
-          <ValueText>IMAP</ValueText>
+          <ValueText>{t("settings.protocol.imap")}</ValueText>
         </FieldRow>
         <FieldRow label={t("settings.account.email")}>
-          <ValueText>erika@example.org</ValueText>
+          <ValueText>{ACCOUNT.account}</ValueText>
         </FieldRow>
-        <BlockNote>Beispielpostfach. Echte Postfächer sind noch nicht angeschlossen.</BlockNote>
+        <BlockNote>{t("settings.beispielpostfachEchtePostfacherSind")}</BlockNote>
       </>
     );
-  if (id === "addaccount") return <BlockNote>Das Anschließen eines Postfachs kommt mit dem Mail-Kern.</BlockNote>;
+  if (id === "addaccount") return <BlockNote>{t("settings.dasAnschlieenEinesPostfachs")}</BlockNote>;
   if (id === "scheme")
     return (
       <>
@@ -242,11 +243,11 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
   if (id === "about")
     return (
       <>
-        <FieldRow label="Version">
+        <FieldRow label={t("settings.label.version")}>
           <ValueText>0.0.1</ValueText>
         </FieldRow>
-        <FieldRow label="Bau">
-          <ValueText>Tauri · React</ValueText>
+        <FieldRow label={t("settings.bau")}>
+          <ValueText>{t("settings.build.stack")}</ValueText>
         </FieldRow>
       </>
     );
@@ -254,16 +255,16 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
   if (!connector) return null;
   return (
     <>
-      <FieldRow label="Zustand">
-        <ValueText>Nicht verbunden</ValueText>
+      <FieldRow label={t("settings.row.state")}>
+        <ValueText>{t("settings.link.notConnected")}</ValueText>
       </FieldRow>
       <FieldRow label={t("settings.row.hosts")} sub={connector.hosts} />
-      <FieldRow label="Liefert">
+      <FieldRow label={t("settings.socket.head")}>
         <ValueText>{connector.text}</ValueText>
       </FieldRow>
-      <FieldRow label="Anmeldung">
+      <FieldRow label={t("settings.row.access")}>
         <TextButton accent onClick={later}>
-          Verbinden
+          {t("settings.action.connect")}
         </TextButton>
       </FieldRow>
     </>
@@ -308,7 +309,7 @@ function FormCard({ part }: { part: string }) {
               onClick={() => {
                 const before = form[part];
                 change({ [part]: before.filter((x) => x !== name) });
-                notify(`„${name}“ entfernt`, () => change({ [part]: before }));
+                notify(t("shell.removed", name), () => change({ [part]: before }));
               }}
             />
           </FieldRow>
@@ -365,10 +366,10 @@ function AreaCard({ datasetId }: { datasetId: string }) {
           }
         />
       </FieldRow>
-      <FieldRow label="Einträge">
+      <FieldRow label={t("settings.eintrage")}>
         <ValueText>{dataset.items.length}</ValueText>
       </FieldRow>
-      <FieldRow label="Spalten" sub={dataset.fields.map((f) => f.name).join(", ")} />
+      <FieldRow label={t("draws.board.columns")} sub={dataset.fields.map((f) => f.name).join(", ")} />
       <Buttons>
         <TextButton
           onClick={() => {
@@ -376,7 +377,7 @@ function AreaCard({ datasetId }: { datasetId: string }) {
             go("stash");
           }}
         >
-          Öffnen
+          {t("settings.connector.usedBy.go")}
         </TextButton>
       </Buttons>
     </>

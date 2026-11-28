@@ -353,7 +353,7 @@ function VariantPanel() {
       </svg>,
       `${sheet.w}mm ${sheet.h}mm`,
     );
-    if (saved) notify(t("draws.saved", saved.split("/").pop() ?? saved));
+    if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
   };
   const modified = open.works.find((entry) => entry.name === view.work)?.modified;
   return (

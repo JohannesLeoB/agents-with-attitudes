@@ -101,7 +101,7 @@ export function SketchCanvas() {
   // Finished work sits on its own canvas; while drawing only the new stroke is painted.
   useEffect(() => {
     const ctx = prepare(base.current!);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = s.paint("sheet");
     ctx.fillRect(0, 0, s.SHEET_WIDTH, height);
     if (photo) {
       ctx.globalAlpha = sketch.opacity;
@@ -239,16 +239,16 @@ export function SketchCanvas() {
             views.set((v) => ({ of: Object.fromEntries(Object.entries(v.of).filter(([id]) => id !== key)) }))
           }
         >
-          {Math.round(view.zoom * 100)} % · Einpassen
+          {Math.round(view.zoom * 100)} {t("draws.einpassen")}
         </TextButton>
       </div>
       {calibrating && (
         <div className="calibrate" onPointerDown={(e) => e.stopPropagation()}>
-          <span>Wie lang ist die Strecke?</span>
+          <span>{t("draws.wieLangIstDie")}</span>
           <input
             autoFocus
             inputMode="decimal"
-            aria-label="Länge in Millimetern"
+            aria-label={t("draws.langeInMillimetern")}
             placeholder="mm"
             onKeyDown={(e) => {
               e.stopPropagation();
@@ -273,7 +273,7 @@ export function SketchCanvas() {
               }));
               pending.set({ calibrate: null });
               brush.set({ tool: "measure" });
-              notify("Unterlage kalibriert");
+              notify(t("draws.unterlageKalibriert"));
             }}
           />
         </div>
@@ -288,7 +288,7 @@ async function exportSketch(as: "png" | "pdf") {
   let photo: ImageBitmap | null = null;
   if (sketch.photo) {
     const blob = await fileBlob(sketch.photo.id);
-    if (!blob) return void notify("Das Foto liegt nicht mehr in der App");
+    if (!blob) return void notify(t("draws.dasFotoLiegtNicht"));
     photo = await createImageBitmap(blob);
   }
   const canvas = s.render(sketch, photo);
@@ -305,7 +305,7 @@ async function exportSketch(as: "png" | "pdf") {
     </figure>,
     "297mm 210mm",
   );
-  if (saved) notify(t("draws.saved", saved.split("/").pop() ?? saved));
+  if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }
 
 export function SketchInspector() {
@@ -330,14 +330,14 @@ export function SketchInspector() {
         {s.INKS.map((ink) => (
           <button
             key={ink}
-            aria-label={`Tinte ${ink}`}
+            aria-label={t("draws.sketch.ink", t("draws.ink." + ink))}
             className={cx(tools.ink === ink && "on")}
-            style={{ background: ink }}
+            style={{ background: `var(--color-${ink})` }}
             onClick={() => brush.set({ ink })}
           />
         ))}
       </div>
-      <FieldRow label="Breite">
+      <FieldRow label={t("draws.field.width")}>
         <Segmented
           value={String(tools.width)}
           onChange={(v) => brush.set({ width: Number(v) })}
@@ -348,7 +348,7 @@ export function SketchInspector() {
           ]}
         />
       </FieldRow>
-      <BlockHead>Ebenen</BlockHead>
+      <BlockHead>{t("draws.layers")}</BlockHead>
       {LAYERS.map((id) => [id, t("draws.layer.draw." + id)] as const).map(([id, name]) => (
         <FieldRow
           key={id}
@@ -362,7 +362,7 @@ export function SketchInspector() {
         >
           <SymbolButton
             icon={sketch.hidden.includes(id) ? "eyeOff" : "eye"}
-            help={`${name} zeigen oder verbergen`}
+            help={t("draws.zeigenOderVerbergen", name)}
             bare
             onClick={() =>
               editSketch((d) => ({
@@ -373,27 +373,27 @@ export function SketchInspector() {
           />
         </FieldRow>
       ))}
-      <BlockHead>Fluchtpunkte</BlockHead>
-      <FieldRow label="Raster zeigen" sub="Punkte mit der Maus ziehen">
+      <BlockHead>{t("draws.fluchtpunkte")}</BlockHead>
+      <FieldRow label={t("draws.rasterZeigen")} sub={t("draws.punkteMitDerMaus")}>
         <Toggle
-          label="Raster zeigen"
+          label={t("draws.rasterZeigen")}
           on={sketch.vanishing.on}
           onChange={(on) => editSketch((d) => ({ ...d, vanishing: { ...d.vanishing, on } }))}
         />
       </FieldRow>
-      <FieldRow label="Stift rastet ein" sub="Sonst mit gedrückter Umschalttaste">
-        <Toggle label="Stift rastet ein" on={tools.snapPen} onChange={(snapPen) => brush.set({ snapPen })} />
+      <FieldRow label={t("draws.stiftRastetEin")} sub={t("draws.sonstMitGedruckterUmschalttaste")}>
+        <Toggle label={t("draws.stiftRastetEin")} on={tools.snapPen} onChange={(snapPen) => brush.set({ snapPen })} />
       </FieldRow>
-      <BlockHead>Unterlage</BlockHead>
+      <BlockHead>{t("draws.underlay")}</BlockHead>
       {sketch.photo && (
-        <FieldRow label="Deckkraft">
+        <FieldRow label={t("draws.deckkraft")}>
           <input
             type="range"
             min={0.1}
             max={1}
             step={0.05}
             value={sketch.opacity}
-            aria-label="Deckkraft der Unterlage"
+            aria-label={t("draws.deckkraftDerUnterlage")}
             onChange={(e) => editSketch((d) => ({ ...d, opacity: Number(e.target.value) }), "opacity")}
           />
         </FieldRow>
@@ -404,28 +404,28 @@ export function SketchInspector() {
         </TextButton>
         {sketch.photo && (
           <TextButton onClick={() => editSketch((d) => ({ ...d, photo: null, scale: null }))}>
-            Foto entfernen
+            {t("shell.photo.remove")}
           </TextButton>
         )}
-        {!sketch.scale && <TextButton onClick={() => brush.set({ tool: "calibrate" })}>Kalibrieren</TextButton>}
+        {!sketch.scale && <TextButton onClick={() => brush.set({ tool: "calibrate" })}>{t("draws.kalibrieren")}</TextButton>}
       </Buttons>
       {!sketch.scale && (
-        <BlockNote>Noch nicht kalibriert: eine bekannte Strecke ziehen und ihre Länge eintragen.</BlockNote>
+        <BlockNote>{t("draws.nochNichtKalibriertEine")}</BlockNote>
       )}
-      {sketch.measures.length > 0 && <BlockHead>Maße</BlockHead>}
+      {sketch.measures.length > 0 && <BlockHead>{t("stash.role.group.measures")}</BlockHead>}
       {sketch.measures.map((measure, i) => (
-        <FieldRow key={measure.id} label={`Maß ${i + 1}`}>
+        <FieldRow key={measure.id} label={t("draws.ma", i + 1)}>
           <button
             className={cx("origin", measure.origin)}
             title={t("draws.certainty." + measure.origin)}
-            aria-label="Herkunft ändern"
+            aria-label={t("draws.herkunftAndern")}
             onClick={() => {
               const next: Origin = ORIGINS[(ORIGINS.indexOf(measure.origin) + 1) % ORIGINS.length];
               editSketch((d) => ({ ...d, measures: patch(d.measures, measure.id, { origin: next }) }));
             }}
           />
           <ValueField
-            label={`Maß ${i + 1} in mm`}
+            label={t("draws.maInMm", i + 1)}
             prompt={s.measureText(sketch, measure)}
             value={measure.value === undefined ? "" : String(Math.round(measure.value))}
             onChange={(v) =>
@@ -440,7 +440,7 @@ export function SketchInspector() {
           />
           <SymbolButton
             icon="close"
-            help="Maß entfernen"
+            help={t("draws.maEntfernen")}
             bare
             onClick={() => editSketch((d) => ({ ...d, measures: d.measures.filter((x) => x.id !== measure.id) }))}
           />
@@ -453,9 +453,9 @@ export function SketchInspector() {
 export const SketchFoot = () => (
   <>
     <span className="spacer" />
-    <TextButton onClick={() => void exportSketch("png")}>Bild</TextButton>
+    <TextButton onClick={() => void exportSketch("png")}>{t("draws.board.picture")}</TextButton>
     <TextButton accent icon="export" onClick={() => void exportSketch("pdf")}>
-      PDF
+      {t("draws.compile.offer.pdf")}
     </TextButton>
   </>
 );

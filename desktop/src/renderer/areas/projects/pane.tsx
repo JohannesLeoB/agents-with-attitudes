@@ -13,6 +13,7 @@ import { STARTS } from "../settings/form";
 import { ProjectCard } from "./card";
 import * as m from "./model";
 import "./projects.css";
+import { t } from "../../core/texts";
 
 const isLate = (date?: string) => !!date && daysBetween(new Date(date), new Date()) > 0;
 
@@ -30,15 +31,15 @@ const createMenu = (event: MouseEvent) =>
   );
 
 const commands = (project: m.Project): MenuEntry[] => [
-  { label: "Öffnen", run: () => m.openProject(project.id) },
+  { label: t("settings.connector.usedBy.go"), run: () => m.openProject(project.id) },
   "separator",
   ...settings.get().form.phases.map((phase) => ({
-    label: `Phase: ${phase}`,
+    label: t("projects.phaseOf", phase),
     checked: project.phase === phase,
     run: () => m.setPhase(project.id, phase),
   })),
   "separator",
-  { label: "Nachtrag anlegen", run: () => m.create("supplement", project) },
+  { label: t("projects.action.supplement"), run: () => m.create("supplement", project) },
   { label: project.archived ? "Aus dem Archiv holen" : "Archivieren", run: () => m.archive(project.id) },
 ];
 
@@ -55,7 +56,7 @@ const face = (p: m.Project) => <Mark letters={initials(p.customer || p.title || 
 function ProjectList({ list, state }: { list: m.Project[]; state: m.ProjectsState }) {
   const phases = settings.get().form.phases;
   const front = state.cards.at(-1);
-  if (!list.length) return <Placeholder text="Hier liegt kein Projekt." />;
+  if (!list.length) return <Placeholder text={t("projects.hierLiegtKeinProjekt")} />;
   if (state.view === "board") {
     const columns = [...phases, ...(list.some((p) => !phases.includes(p.phase)) ? [""] : [])];
     return (
@@ -162,11 +163,11 @@ function Dates() {
         .filter((t) => t.status !== "done" && t.due)
         .map((t) => ({ p, id: t.id, title: t.title, date: t.due!, kind: "Aufgabe" })),
       ...(p.values.followUp
-        ? [{ p, id: `f${p.id}`, title: "Nachfassen", date: p.values.followUp, kind: "Erinnerung" }]
+        ? [{ p, id: `f${p.id}`, title: t("projects.field.followUp"), date: p.values.followUp, kind: "Erinnerung" }]
         : []),
     ])
     .sort((a, b) => a.date.localeCompare(b.date));
-  if (!dates.length) return <Placeholder text="Keine Termine." />;
+  if (!dates.length) return <Placeholder text={t("projects.keineTermine")} />;
   const months = [...new Set(dates.map((d) => d.date.slice(0, 7)))];
   return (
     <>
@@ -220,8 +221,8 @@ function Center({ control }: { control: LaneControl }) {
             autoFocus
             className="search"
             value={needle}
-            placeholder="Suchen"
-            aria-label="Projekte suchen"
+            placeholder={t("projects.search")}
+            aria-label={t("projects.projekteSuchen")}
             onChange={(e) => setNeedle(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setNeedle(null)}
           />
@@ -238,12 +239,12 @@ function Center({ control }: { control: LaneControl }) {
             <>
               <SymbolButton
                 icon={needle === null ? "search" : "close"}
-                help="Suchen"
+                help={t("projects.search")}
                 onClick={() => setNeedle(needle === null ? "" : null)}
               />
               <SymbolButton
                 icon={state.view === "board" ? "board" : state.view === "tiles" ? "grid" : "list"}
-                help="Ansicht"
+                help={t("projects.layout")}
                 onClick={(event) =>
                   showMenu(
                     event,
@@ -263,8 +264,8 @@ function Center({ control }: { control: LaneControl }) {
               />
             </>
           )}
-          <SymbolButton icon="plus" help="Neu" onClick={createMenu} />
-          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help="Nur diese Bahn" onClick={control.solo} />
+          <SymbolButton icon="plus" help={t("draws.layer.draw.new")} onClick={createMenu} />
+          <SymbolButton icon={control.soloed ? "shrink" : "expand"} help={t("chrome.lane.solo")} onClick={control.solo} />
         </>
       }
     >
@@ -308,7 +309,7 @@ function useProjectsPane(): Pane {
       if (side === "center") return <Center control={control} />;
       if (side === "left")
         return (
-          <Lane name="Projekte" title="Projekte" onFold={control.fold}>
+          <Lane name={t("draws.files.projects")} title={t("draws.files.projects")} onFold={control.fold}>
             {scopes.map((s) => (
               <LaneRow
                 key={s.id}
@@ -319,7 +320,7 @@ function useProjectsPane(): Pane {
                 onClick={() => pick(s.id)}
               />
             ))}
-            <SectionHead>Phasen</SectionHead>
+            <SectionHead>{t("projects.form.phases")}</SectionHead>
             {form.phases.map((phase) => (
               <LaneRow
                 key={phase}
@@ -349,9 +350,9 @@ function useProjectsPane(): Pane {
       });
       return (
         <StackLane
-          name="Projekt"
+          name={t("assistant.mention.project")}
           cards={cards}
-          empty="Ein Projekt wählen, dann öffnet es sich hier."
+          empty={t("projects.einProjektWahlenDann")}
           bring={m.openProject}
           close={m.closeProject}
           onFold={control.fold}
