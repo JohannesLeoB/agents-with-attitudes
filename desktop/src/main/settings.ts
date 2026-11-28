@@ -96,11 +96,30 @@ export function permissions(): { values: Record<string, boolean>; missing?: stri
   }
 }
 
-/** Stores one setting the way SettingStore.store does: INSERT OR REPLACE with the value as JSON text. */
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+
+/** Lays `change` over `stored`: objects field by field, everything else (arrays, strings, numbers) replaced. Fields only `stored` has stay as stored. */
+function overlay(stored: unknown, change: unknown): unknown {
+  if (!isObject(stored) || !isObject(change)) return change
+  const merged: Record<string, unknown> = { ...stored }
+  for (const [key, value] of Object.entries(change)) merged[key] = overlay(stored[key], value)
+  return merged
+}
+
+/** Stores one setting the way SettingStore.store does: INSERT OR REPLACE with the value as JSON text.
+ * A JSON object is laid over the stored one, so fields this app does not know (Swift's) are kept. */
 export function write(key: string, value: unknown): Result {
   return refused(() => transaction((db) => {
     if (!hasTable(db, 'setting')) throw new Error('missing table setting')
-    db.prepare('insert or replace into setting (key, value) values (?, ?)').run(key, Buffer.from(JSON.stringify(value), 'utf8'))
+    let result = value
+    if (isObject(value)) {
+      const row = db.prepare('select value from setting where key = ?').get(key) as { value: Uint8Array | string } | undefined
+      if (row) {
+        try { result = overlay(JSON.parse(typeof row.value === 'string' ? row.value : Buffer.from(row.value).toString('utf8')), value) } catch { /* not JSON: replaced */ }
+      }
+    }
+    db.prepare('insert or replace into setting (key, value) values (?, ?)').run(key, Buffer.from(JSON.stringify(result), 'utf8'))
   }))
 }
 

@@ -43,9 +43,20 @@ export async function permissions(): Promise<{ values: Record<string, boolean>; 
   return { values: { ...(await kept()).permissions } };
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+
+/** As main/settings.ts: objects are laid over the stored one field by field, so fields the area does not know stay. */
+function overlay(stored: unknown, change: unknown): unknown {
+  if (!isObject(stored) || !isObject(change)) return change;
+  const merged: Record<string, unknown> = { ...stored };
+  for (const [key, value] of Object.entries(change)) merged[key] = overlay(stored[key], value);
+  return merged;
+}
+
 export async function write(key: string, value: unknown): Promise<SettingsResult> {
   const world = await kept();
-  world.values[key] = structuredClone(value);
+  world.values[key] = structuredClone(overlay(world.values[key], value));
   await set("settings-world", world);
   return {};
 }
