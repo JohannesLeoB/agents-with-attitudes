@@ -1,12 +1,12 @@
 // Zoom and pan over an SVG world in millimetres: pinch or ⌘-scroll zooms around the pointer, scroll and drag pan,
 // double click fits. A click without movement picks the element under the pointer that carries data-pick.
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { token } from '../core/token'
 import './surface.css'
 
 export type Box = { x: number; y: number; w: number; h: number }
 type Pose = { scale: number; x: number; y: number }
 
-const token = (element: Element, name: string) => parseFloat(getComputedStyle(element).getPropertyValue(name)) || 0
 
 /** The dotted well a drawing sits in. */
 export const CanvasWell = ({ children }: { children: ReactNode }) => <div className="canvas-well">{children}</div>
@@ -30,7 +30,7 @@ export function Surface({ world, children, fitKey, onPick }: {
   }, [])
 
   const fit = useCallback(() => {
-    const margin = token(host.current!, '--spacing-step32')
+    const margin = token('--spacing-step32', host.current!)
     const scale = Math.min((size.w - margin * 2) / world.w, (size.h - margin * 2) / world.h)
     setPose({ scale, x: (size.w - world.w * scale) / 2 - world.x * scale, y: (size.h - world.h * scale) / 2 - world.y * scale })
   }, [size.w, size.h, world.x, world.y, world.w, world.h])
@@ -70,7 +70,7 @@ export function Surface({ world, children, fitKey, onPick }: {
       onPointerUp={(event) => {
         const d = drag.current
         drag.current = null
-        const still = token(event.currentTarget, '--size-dragStart')
+        const still = token('--size-dragStart', event.currentTarget)
         if (!d || !onPick || Math.hypot(event.clientX - d.x, event.clientY - d.y) > still) return
         const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-pick]')
         onPick(hit?.getAttribute('data-pick') ?? undefined)

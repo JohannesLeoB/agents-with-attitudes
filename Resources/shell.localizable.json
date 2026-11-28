@@ -1072,6 +1072,30 @@
   "chrome.table.markAll": {
    "de": "Alle markieren",
    "en": "Mark all"
+  },
+  "area.today": {
+   "de": "Heute",
+   "en": "Today"
+  },
+  "shell.blob.areas": {
+   "de": "Bereiche",
+   "en": "Areas"
+  },
+  "shell.search.go": {
+   "de": "Gehe zu …",
+   "en": "Go to …"
+  },
+  "shell.search.none": {
+   "de": "Nichts gefunden.",
+   "en": "Nothing found."
+  },
+  "shell.search.area": {
+   "de": "Bereich",
+   "en": "Area"
+  },
+  "shell.avatar.profile": {
+   "de": "Mein Profil",
+   "en": "My profile"
   }
  }
 }

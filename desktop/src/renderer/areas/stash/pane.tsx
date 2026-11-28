@@ -468,8 +468,6 @@ function useStashPane(): Pane {
 
 export const stashArea: Area = {
   id: "stash",
-  title: "Stash",
-  group: "work",
   usePane: useStashPane,
   search: (needle) =>
     m.stash.get().datasets.flatMap((d) =>

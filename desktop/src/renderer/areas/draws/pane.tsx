@@ -467,6 +467,9 @@ function useDrawsPane(): Pane {
   };
 }
 
+// The work list is read at start, so search finds works before Draws was opened.
+void w.loadWorks();
+
 /** ⌘Z takes back the last change of the editor on screen: sketch and moodboard first, then the work file. */
 const undo = () => {
   const editor = w.view.get().editor;
@@ -476,8 +479,6 @@ const undo = () => {
 
 export const drawsArea: Area = {
   id: "draws",
-  title: t("area.draws"),
-  group: "work",
   usePane: useDrawsPane,
   undo,
   search: (needle) =>

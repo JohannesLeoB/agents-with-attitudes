@@ -257,8 +257,6 @@ function useSettingsPane(): Pane {
 
 export const settingsArea: Area = {
   id: "settings",
-  title: "Einstellungen",
-  group: "core",
   usePane: useSettingsPane,
   search: (needle) =>
     GROUPS.flatMap(([group]) =>

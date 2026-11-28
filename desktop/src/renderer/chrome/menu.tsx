@@ -1,5 +1,6 @@
 // The one menu: a panel of entries, and the host that opens it below a control or at the pointer.
 import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { token } from '../core/token'
 import { cx, Glyph } from './basics'
 import './menu.css'
 
@@ -48,7 +49,7 @@ export function showMenu(event: MouseEvent, entries: MenuEntry[]) {
   event.stopPropagation()
   if (event.type === 'contextmenu') return show({ x: event.clientX, y: event.clientY, entries })
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spacing-step4')) || 0
+  const gap = token('--spacing-step4')
   show({ x: box.left, y: box.bottom + gap, entries })
 }
 
@@ -66,7 +67,7 @@ export function MenuHost() {
 
   useLayoutEffect(() => {
     if (!menu || !node.current) return
-    const edge = parseFloat(getComputedStyle(node.current).getPropertyValue('--size-menuEdge')) || 0
+    const edge = token('--size-menuEdge')
     const { offsetWidth, offsetHeight } = node.current
     setAt({
       x: Math.max(edge, Math.min(menu.x, innerWidth - offsetWidth - edge)),

@@ -363,8 +363,6 @@ function useProjectsPane(): Pane {
 
 export const projectsArea: Area = {
   id: "projects",
-  title: "Projekte",
-  group: "work",
   usePane: useProjectsPane,
   search: (needle) =>
     m.projects

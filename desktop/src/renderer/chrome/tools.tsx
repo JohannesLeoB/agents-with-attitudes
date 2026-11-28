@@ -1,5 +1,6 @@
 // Tools on glass: the glass layer, tool sheet, symbol group, slider, swatches, tick dial, mode bar and tool tray.
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef } from 'react'
+import { token } from '../core/token'
 import { cx, Glyph, type Icon } from './basics'
 import './tools.css'
 
@@ -150,7 +151,7 @@ export type TickDialProps = { value: number; min: number; max: number; step?: nu
 export function TickDial({ value, min, max, step = 1, label, onChange }: TickDialProps) {
   const start = useRef<{ x: number; value: number } | null>(null)
   const set = (v: number) => onChange(clamp(v, min, max, step))
-  const coarse = Number(getComputedStyle(document.documentElement).getPropertyValue('--count-sliderCoarseStep')) || 1
+  const coarse = token('--count-sliderCoarseStep') || 1
   const ticks = []
   for (let v = min; v <= max; v += step) ticks.push(v)
   return (
@@ -170,7 +171,7 @@ export function TickDial({ value, min, max, step = 1, label, onChange }: TickDia
         }}
         onPointerMove={(event) => {
           if (!start.current || event.buttons !== 1) return
-          const pitch = parseFloat(getComputedStyle(event.currentTarget).getPropertyValue('--tick-pitch')) || 1
+          const pitch = token('--tick-pitch', event.currentTarget) || 1
           set(start.current.value - ((event.clientX - start.current.x) / pitch) * step)
         }}
         onPointerUp={() => (start.current = null)}

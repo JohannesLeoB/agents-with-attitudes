@@ -389,8 +389,6 @@ function useMailPane(): Pane {
 
 export const mailArea: Area = {
   id: "mail",
-  title: "Mail",
-  group: "communication",
   usePane: useMailPane,
   search: (needle) =>
     m.mail

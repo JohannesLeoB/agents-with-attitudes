@@ -20,6 +20,7 @@ import { mail } from "../mail/model";
 import { projects } from "../projects/model";
 import { stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
+import { listedAreas } from "../../core/area";
 import { CONNECTORS } from "./entries";
 import { ProjectForm, STARTS, fieldName, required } from "./form";
 import { settings } from "./model";
@@ -102,15 +103,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
           <Choice
             value={s.start}
             onChange={(v) => set({ start: v })}
-            options={[
-              ["last", t("settings.start.lastOpen")],
-              ["today", "Heute"],
-              ["mail", "Mail"],
-              ["projects", "Projekte"],
-              ["draws", "Draws"],
-              ["stash", "Stash"],
-              ["settings", "Einstellungen"],
-            ]}
+            options={[["last", t("settings.start.lastOpen")], ...listedAreas().map((area) => [area.id, area.title] as [string, string])]}
           />
         </FieldRow>
       </>

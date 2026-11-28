@@ -12,7 +12,7 @@ import "./areas/draws/targets";
 import "./areas/mail/targets";
 import "./areas/projects/targets";
 import "./areas/stash/targets";
-import type { Area } from "./core/area";
+import { listAreas, type Listed } from "./core/area";
 import { flush, hydrate } from "./core/store";
 import { go, place } from "./core/navigate";
 import { undoLast } from "./core/notices";
@@ -22,18 +22,14 @@ import { Frame } from "./shell/Frame";
 import { Search } from "./shell/Search";
 import "@resources/tokens.css";
 
-
-/** The whole registry. A new area needs one entry here. */
-const AREAS: Area[] = [todayArea, mailArea, projectsArea, drawsArea, stashArea, settingsArea];
+/** Every surface built here. Names, groups and order come from Resources/areas.json; Today is the start page. */
+const AREAS: Listed[] = listAreas([todayArea], [mailArea, projectsArea, drawsArea, stashArea, settingsArea]);
 reportToToday(AREAS);
 
-/** Areas that want a wider right lane than the default. */
-const WIDE: Record<string, number> = { projects: 360, draws: 320, stash: 320 };
+const current = (id: string) => AREAS.find((a) => a.id === id) ?? AREAS[0];
 
-const current = (id: string) => AREAS.find((a) => a.id === id) ?? mailArea;
-
-function Stage({ area }: { area: Area }) {
-  return <Frame area={area.id} pane={area.usePane()} wide={WIDE[area.id]} />;
+function Stage({ area }: { area: Listed }) {
+  return <Frame area={area.id} pane={area.usePane()} />;
 }
 
 function App() {

@@ -1,9 +1,14 @@
+/* The window: three lanes under the blob row, handles between them, notices at the bottom, the search sheet on top. */
+:root {
+  /* The lanes start under the blob row. */
+  --raster-frameTop: calc(var(--size-edge) + var(--size-blobHeight) + var(--size-gutter));
+}
 .frame {
   height: 100vh;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   column-gap: var(--size-gutter);
-  padding: 68px var(--size-edge) var(--size-edge);
+  padding: var(--raster-frameTop) var(--size-edge) var(--size-edge);
 }
 .slot {
   position: relative;
@@ -13,8 +18,8 @@
 }
 .handle {
   position: fixed;
-  z-index: 1;
-  top: 68px;
+  z-index: var(--layer-handle);
+  top: var(--raster-frameTop);
   bottom: var(--size-edge);
   width: var(--size-gutter);
   display: flex;
@@ -24,13 +29,13 @@
   touch-action: none;
 }
 .handle i {
-  width: 1px;
+  width: var(--size-hairline);
   height: var(--size-handleLength);
   border-radius: var(--radius-stroke);
   background: var(--color-handle);
   transition:
-    height 0.15s,
-    width 0.15s;
+    height var(--motion-duration-short) var(--motion-easing-ease),
+    width var(--motion-duration-short) var(--motion-easing-ease);
 }
 .handle:hover i,
 .handle.active i {
@@ -43,45 +48,28 @@
   left: 0;
   right: 0;
   bottom: calc(var(--size-edge) * 2);
-  z-index: 12;
+  z-index: var(--layer-toast);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--spacing-step8);
   pointer-events: none;
 }
-.toast {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-step12);
-  min-height: var(--size-controlHeight);
-  padding: var(--spacing-step4) var(--spacing-step12);
-  border-radius: 99px;
-  background: var(--color-inverse);
-  color: var(--color-onInverse);
-  box-shadow: var(--shadow-floating);
-  font-size: var(--typography-size-small);
+.toasts > .toast {
   pointer-events: auto;
 }
-.toast button {
-  height: var(--size-controlHeightSmall);
-  margin-right: calc(var(--spacing-step8) * -1);
-  padding: 0 var(--spacing-step8);
-  border-radius: 99px;
-  box-shadow: inset 0 0 0 1px var(--color-onInverse);
-  font-weight: var(--typography-weight-medium);
-}
 
+/* Blob (the areas menu) and avatar: dark pills on the ground */
 .blob,
 .avatar {
   position: fixed;
-  z-index: 2;
+  z-index: var(--layer-blob);
   top: var(--size-edge);
   display: flex;
   align-items: center;
   width: var(--size-blobWidth);
   height: var(--size-blobHeight);
-  padding: 0 6px;
+  padding: 0 calc((var(--size-blobHeight) - var(--size-symbolSize)) / 2);
   border-radius: var(--radius-blob);
   background: var(--color-orb);
   box-shadow: var(--shadow-floating);
@@ -95,37 +83,35 @@
 }
 .blob span,
 .avatar span {
-  width: 28px;
-  height: 28px;
+  width: var(--size-symbolSize);
+  height: var(--size-symbolSize);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--color-orbEye);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-orbEye);
   color: var(--color-orbEye);
-  transition: transform 0.2s;
+  transition: transform var(--motion-duration-toggle) var(--motion-easing-ease);
 }
 .avatar span {
   font-size: var(--typography-size-blobFace);
   font-weight: var(--typography-weight-semibold);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--typography-tracking-mark);
 }
 .blob:hover span {
-  transform: translateX(16px);
+  transform: translateX(var(--spacing-step16));
 }
 .blob i {
-  width: 4px;
-  height: 1.5px;
-  margin: 0 2px;
-  border-radius: 2px;
+  width: var(--size-blobEyeWidth);
+  height: calc(var(--size-blobEyeHeight) * var(--scale-blobEyeShut));
+  margin: 0 calc(var(--size-blobEyeGap) / 2);
+  border-radius: var(--radius-stroke);
   background: var(--color-orbEye);
-  transition: height 0.15s;
+  transition: height var(--motion-duration-short) var(--motion-easing-ease);
+  animation: blink var(--motion-duration-blobBlinkInterval) infinite;
 }
 .blob:hover i {
   height: var(--size-blobEyeHeight);
-}
-.blob i {
-  animation: blink 6s infinite;
 }
 @keyframes blink {
   0%,
@@ -134,17 +120,18 @@
     transform: scaleY(1);
   }
   98% {
-    transform: scaleY(0.2);
+    transform: scaleY(var(--scale-blobBlink));
   }
 }
 
+/* Search sheet */
 .search-sheet {
   position: fixed;
-  top: 68px;
+  top: var(--raster-frameTop);
   left: 50%;
-  z-index: 15;
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 100px);
+  z-index: var(--layer-glassSheet);
+  width: min(var(--size-dialogWidthMedium), calc(100vw - var(--size-edge) * 2));
+  max-height: calc(100vh - var(--raster-frameTop) - var(--size-edge) * 2);
   display: flex;
   flex-direction: column;
   transform: translateX(-50%);
@@ -157,7 +144,7 @@
   flex: none;
   height: var(--size-headerHeight);
   padding: 0 var(--size-edge);
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--size-hairline) solid var(--color-line);
 }
 .search-sheet .results {
   overflow-y: auto;

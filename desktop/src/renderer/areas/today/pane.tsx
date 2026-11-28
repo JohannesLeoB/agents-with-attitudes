@@ -2,7 +2,7 @@ import { cx, Mark, Placeholder, SymbolButton } from "../../chrome";
 import { SectionHead } from "../../chrome";
 import { Lane } from "../../chrome";
 import { LaneRow, RichRow } from "../../chrome";
-import type { Area, LaneControl, Pane } from "../../core/area";
+import type { Area, LaneControl, Listed, Pane } from "../../core/area";
 import { initials } from "../../core/format";
 import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
@@ -14,8 +14,8 @@ import "./today.css";
 
 /** Which areas report to the start page, and which the user switched off. */
 export const board = createStore("today", { off: [] as string[] });
-const sources: Area[] = [];
-export const reportToToday = (areas: Area[]) => sources.push(...areas.filter((a) => a.today));
+const sources: Listed[] = [];
+export const reportToToday = (areas: Listed[]) => sources.push(...areas.filter((a) => a.today));
 
 const MAX = 6;
 
@@ -114,4 +114,4 @@ function useTodayPane(): Pane {
   };
 }
 
-export const todayArea: Area = { id: "today", title: "Heute", group: "start", usePane: useTodayPane };
+export const todayArea: Area = { id: "today", usePane: useTodayPane };

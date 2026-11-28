@@ -1,19 +1,14 @@
 import { useEffect, useState } from "react";
-import { Rail } from "../chrome";
+import { Rail, Toast } from "../chrome";
 import type { LaneControl, Pane, Side } from "../core/area";
 import { dismiss, useNotices } from "../core/notices";
 import { createStore } from "../core/store";
+import { token } from "../core/token";
 import "./frame.css";
 
-const FOLDED = 56;
-const MIN = 280;
-const GAP = 12;
-const EDGE = 16;
-const SNAP = 112;
 const SIDES: Side[] = ["left", "center", "right"];
 
 type Layout = { left: number; right: number; folded: Record<Side, boolean> };
-const open: Layout = { left: MIN, right: MIN, folded: { left: false, center: false, right: false } };
 export const layouts = createStore("lanes", { areas: {} as Record<string, Layout> });
 
 function useWindowWidth() {
@@ -26,9 +21,17 @@ function useWindowWidth() {
   return width;
 }
 
-/** Three lanes with drag handles. Widths and folding are remembered per area. */
-export function Frame({ area, pane, wide }: { area: string; pane: Pane; wide?: number }) {
-  const saved = layouts.use().areas[area] ?? (wide ? { ...open, right: wide } : open);
+/** Three lanes with drag handles. Widths and folding are remembered per area; every measure is a token. */
+export function Frame({ area, pane }: { area: string; pane: Pane }) {
+  const FOLDED = token("--size-foldedWidth");
+  const REST = token("--size-laneRestWidth");
+  const MIN = token("--size-middleMinimumWidth");
+  const GAP = token("--size-gutter");
+  const EDGE = token("--size-edge");
+  const SNAP = token("--size-foldThreshold");
+  const STEP = token("--size-laneShiftStep");
+  const open: Layout = { left: REST, right: REST, folded: { left: false, center: false, right: false } };
+  const saved = layouts.use().areas[area] ?? open;
   const { folded } = saved;
   const room = useWindowWidth() - 2 * EDGE - 2 * GAP;
   const [dragging, setDragging] = useState<"left" | "right" | null>(null);
@@ -45,14 +48,15 @@ export function Frame({ area, pane, wide }: { area: string; pane: Pane; wide?: n
 
   let left = folded.left ? FOLDED : saved.left;
   let right = folded.right ? FOLDED : saved.right;
+  const narrowest = (side: "left" | "right") => token(side === "left" ? "--size-laneMinimumLeft" : "--size-laneMinimumRight");
   const centerNeeds = folded.center ? FOLDED : MIN;
-  if (left + right + centerNeeds > room && !folded.right) right = Math.max(MIN, room - left - centerNeeds);
-  if (left + right + centerNeeds > room && !folded.left) left = Math.max(MIN, room - right - centerNeeds);
+  if (left + right + centerNeeds > room && !folded.right) right = Math.max(narrowest("right"), room - left - centerNeeds);
+  if (left + right + centerNeeds > room && !folded.left) left = Math.max(narrowest("left"), room - right - centerNeeds);
   const columns = folded.center ? `${left}px ${FOLDED}px minmax(0, 1fr)` : `${left}px minmax(0, 1fr) ${right}px`;
 
   const resize = (side: "left" | "right", width: number) => {
     const max = room - (side === "left" ? right : left) - MIN;
-    change({ [side]: Math.max(MIN, Math.min(max, width)), folded: { ...folded, [side]: false } });
+    change({ [side]: Math.max(narrowest(side), Math.min(max, width)), folded: { ...folded, [side]: false } });
   };
 
   const handle = (side: "left" | "right", at: number) => (
@@ -73,9 +77,9 @@ export function Frame({ area, pane, wide }: { area: string; pane: Pane; wide?: n
         else resize(side, width);
       }}
       onPointerUp={() => setDragging(null)}
-      onDoubleClick={() => resize(side, MIN)}
+      onDoubleClick={() => resize(side, REST)}
       onKeyDown={(event) => {
-        const step = event.key === "ArrowLeft" ? -8 : event.key === "ArrowRight" ? 8 : 0;
+        const step = event.key === "ArrowLeft" ? -STEP : event.key === "ArrowRight" ? STEP : 0;
         if (step) resize(side, saved[side] + (side === "left" ? step : -step));
       }}
     >
@@ -104,21 +108,17 @@ export function Frame({ area, pane, wide }: { area: string; pane: Pane; wide?: n
 function Notices() {
   const notices = useNotices();
   return (
-    <div className="toasts" role="status">
+    <div className="toasts">
       {notices.map((notice) => (
-        <div key={notice.id} className="toast">
-          {notice.text}
-          {notice.undo && (
-            <button
-              onClick={() => {
-                notice.undo!();
-                dismiss(notice.id);
-              }}
-            >
-              {notice.action}
-            </button>
-          )}
-        </div>
+        <Toast
+          key={notice.id}
+          text={notice.text}
+          action={notice.undo ? notice.action : undefined}
+          onAction={() => {
+            notice.undo?.();
+            dismiss(notice.id);
+          }}
+        />
       ))}
     </div>
   );
