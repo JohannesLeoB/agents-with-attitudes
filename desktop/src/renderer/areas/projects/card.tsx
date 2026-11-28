@@ -6,7 +6,7 @@ import { pickFiles } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";
 import { newId, patch } from "../../core/store";
-import { locale, t } from "../../core/texts";
+import { locale, money, t } from "../../core/texts";
 import { mail, showMessage } from "../mail/model";
 import { fieldName, required, sectionName } from "../settings/form";
 import { settings } from "../settings/model";
@@ -313,7 +313,7 @@ function Material({ project }: { project: m.Project }) {
       ))}
       {sum > 0 && (
         <FieldRow label={t("projects.summeBekannterPreise")}>
-          <ValueText>{sum.toLocaleString(locale, { style: "currency", currency: "EUR" })}</ValueText>
+          <ValueText>{money(sum)}</ValueText>
         </FieldRow>
       )}
     </>

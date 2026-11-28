@@ -1225,6 +1225,10 @@
    "de": "Gesichert: {1}",
    "en": "Saved: {1}"
   },
+  "app.currency": {
+   "de": "EUR",
+   "en": "EUR"
+  },
   "app.locale": {
    "de": "de-DE",
    "en": "en-US"

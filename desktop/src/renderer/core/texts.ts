@@ -11,6 +11,8 @@ for (const file of Object.values(files)) Object.assign(table, file.keys)
 
 export const language: 'de' | 'en' = navigator.language.slice(0, 2) === 'en' ? 'en' : 'de'
 export const locale = t('app.locale')
+/** An amount in the app's currency (Resources `app.currency`; Swift keeps no currency setting and writes EUR itself). */
+export const money = (value: number) => value.toLocaleString(locale, { style: 'currency', currency: t('app.currency') })
 
 function fill(text: string, values: (string | number)[]) {
   values.forEach((value, index) => { text = text.replaceAll(`{${index + 1}}`, String(value)) })

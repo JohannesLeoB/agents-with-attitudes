@@ -8,7 +8,7 @@ import type { StoredFile } from "../../core/files";
 import { notify } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
 import { createStore, newId, patch } from "../../core/store";
-import { locale, t, tn } from "../../core/texts";
+import { locale, money, t, tn } from "../../core/texts";
 
 export type { Mapping };
 export type FieldType = "text" | "number" | "price" | "link";
@@ -68,7 +68,7 @@ export const isLow = (dataset: Dataset, item: Item) => {
 export function shown(field: Field, value: Value | undefined) {
   if (value === undefined || value === "") return "";
   if (typeof value !== "number") return value;
-  if (field.type === "price") return value.toLocaleString(locale, { style: "currency", currency: "EUR" });
+  if (field.type === "price") return money(value);
   return value.toLocaleString(locale);
 }
 
