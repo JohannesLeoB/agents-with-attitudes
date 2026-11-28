@@ -7,3 +7,5 @@ __pycache__/
 !.claude/skills/
 !.claude/settings.json
 .swiftpm/
+node_modules/
+desktop/out/

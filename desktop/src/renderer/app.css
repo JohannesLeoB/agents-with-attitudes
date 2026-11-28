@@ -1,0 +1,27 @@
+/* Area surfaces that several areas share: the dotted canvas well and the printed sheet. */
+.canvas-well {
+  position: relative; flex: 1; min-height: 0; margin: 0 var(--raster-listInset) var(--raster-listInset);
+  border-radius: calc(var(--radius-lane) - var(--raster-listInset)); overflow: hidden;
+  background-color: var(--color-well);
+  background-image: radial-gradient(circle, var(--color-lineStrong) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+.surface { position: absolute; inset: 0; touch-action: none; }
+.surface svg { display: block; }
+.paper-edge { fill: none; stroke: var(--color-lineStrong); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.sheet-items text { font-family: var(--font-text); }
+.print { display: none; }
+
+@page { size: 420mm 297mm; margin: 0; }
+@media print {
+  #root .frame > *:not(.lane), .lane-head, .lane-scroll, .deck, .surface { display: none !important; }
+  .frame, .lane, .lane-inner, .canvas-well { position: static !important; display: block !important; box-shadow: none !important; background: none !important; margin: 0 !important; width: auto !important; height: auto !important; border-radius: 0 !important; }
+  .print { display: block; }
+  body { background: #fff; }
+}
+
+/* Configurator: the cabinet under the pointer and the picked one */
+.cabinet-pick { fill: transparent; stroke: none; cursor: pointer; }
+.cabinet-pick:hover { fill: var(--color-hover); }
+.cabinet-pick.selected { fill: var(--color-selection); stroke: var(--color-inkTertiary); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.cabinet-name { fill: var(--color-sheetInkSecondary); font-family: var(--font-text); pointer-events: none; }

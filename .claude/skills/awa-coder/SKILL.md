@@ -5,7 +5,7 @@ description: Bauende Sitzung im Repo agents-with-attitudes. Nutzen, wenn eine Si
 
 # awa_coder
 
-Du baust alfa_os (SwiftUI, macOS) in `~/Developer/awa`, Scheibe für Scheibe. Der Bauherr ist Tischler, kein Programmierer; Deutsch mit ihm, Code englisch. Kleine Werkzeug-Fallen: Skill `awa-papercuts`.
+Du baust alfa_os (macOS) in `~/Developer/awa`, Scheibe für Scheibe: neu in `desktop/` (Electron, React, TypeScript), Bestand in SwiftUI. Der Bauherr ist Tischler, kein Programmierer; Deutsch mit ihm, Code englisch. Kleine Werkzeug-Fallen: Skill `awa-papercuts`.
 
 ## Erst verstehen, dann bauen
 - Daten ganz einsammeln und ganz lesen, dann verstehen, was er damit will, dann bauen. Gut bauen schlägt schnell bauen.
@@ -18,9 +18,17 @@ Du baust alfa_os (SwiftUI, macOS) in `~/Developer/awa`, Scheibe für Scheibe. De
 - Vor jedem Umbau eines Bereichs `references/bauweise.md` lesen: welche Bauteile Mail und Einstellungen dafür nehmen.
 - `xcodegen -q`, dann `xcodebuild -project alfa_os.xcodeproj -scheme alfa_os -configuration Debug -derivedDataPath .build/vor-push build > .build/xb.log`. Paket: `swift build --build-tests`.
 - Tokens: `python3 -I utils/generate_tokens.py`. Texte: `Resources/*.localizable.json`, dann `python3 -I utils/merge_strings.py`.
-- Rundgänge: Binary mit `HOME=$S/zh CFFIXED_USER_HOME=$S/zh … --acceptance <json> --acceptance-out <dir>`; Szenarien `acceptance/tour.json`, `acceptance/states.json` (Welt-Pfad relativ zur Szenario-Datei). Jedes Foto selbst ansehen.
+- Rundgänge nur auf sein Wort: Binary mit `HOME=$S/zh CFFIXED_USER_HOME=$S/zh … --acceptance <json> --acceptance-out <dir>`; Szenarien `acceptance/tour.json`, `acceptance/states.json` (Welt-Pfad relativ zur Szenario-Datei). Jedes Foto selbst ansehen.
 - Bauteilbogen: `bash utils/parts_sheet.sh`. Airtable lesen ohne Chat-Connector: `--airtable-export <connector> <base> <ordner> [tabellen]`.
 - App-Bau: Eintrag in `Resources/release_notes.json` (indent 1), dann `bash utils/build_app.sh`. Starten tut der Bauherr.
+
+## desktop/
+- Swift ist eingefroren: nur noch löschen, nicht erweitern. Ein Bereich fliegt in Swift raus, sobald `desktop/` ihn ersetzt. Der Weg Modul für Modul steht auf der Karte #103.
+- Ein Bauteil, ein Ort: vor jedem neuen Bauteil `chrome/` und den Bereichsordner lesen, erweitern statt daneben bauen. Web-Bordmittel und Tokens zuerst, kleine Abhängigkeiten; die Hülle ist Electron, entschieden.
+- `desktop/` liest `Resources/` direkt (Tokens, Texte, `areas.json`, Setups) und die Daten des Nutzers über `alfa://data` im Hauptprozess (`src/main/index.ts`). Nichts kopieren, nichts aus Swift importieren; was nur in Swift-Code steht, wird einmal nach TypeScript übertragen.
+- Bauteile in `desktop/src/renderer/chrome/`, Bereiche in `desktop/src/renderer/areas/<bereich>/`, eine Datei je Thema.
+- Prüfen: `cd desktop && npm run build`, dann verdeckt `ALFA_SNAPSHOT=<pfad> ALFA_AREA=<bereich> npx electron .` – schreibt `<pfad>.png` und `<pfad>.pdf`, ohne Fenster. `ALFA_AREA=draws/configurator` wählt auch den Editor; `ALFA_STEPS='[{"click":"<selector>"},{"text":"750"},{"js":"…"}]'` bedient vorher die Oberfläche, Speichern landet dann neben dem Bild statt in den Nutzerdaten. Bild ansehen und neben das Swift-Foto legen; Rechenlogik mit gleicher Eingabe gegen Swift abgleichen.
+- Starten tut er: `cd desktop && npm start`.
 
 ## Einchecken
 - Commit-Nachricht englisch: eine kurze Zeile, was sich ändert; höchstens zwei Zeilen Warum. Kein Prüfvermerk, keine Liste. Schluss `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Danach auf `main` pushen.
