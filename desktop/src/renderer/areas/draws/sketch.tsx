@@ -24,12 +24,12 @@ import * as s from "./sketching";
 
 export type Tool = "pen" | "line" | "eraser" | "measure" | "calibrate" | "pan";
 export const TOOLS: [Tool, string, "pen" | "line" | "eraser" | "measure" | "calibrate" | "select", string][] = [
-  ["pen", "Stift", "pen", "p"],
-  ["line", "Linie", "line", "l"],
-  ["eraser", "Radierer", "eraser", "e"],
-  ["measure", "Maß", "measure", "m"],
-  ["calibrate", "Kalibrieren", "calibrate", "k"],
-  ["pan", "Verschieben", "select", "v"],
+  ["pen", t("draws.tool.pen"), "pen", "p"],
+  ["line", t("draws.tool.line"), "line", "l"],
+  ["eraser", t("draws.tool.eraser"), "eraser", "e"],
+  ["measure", t("draws.tool.measure"), "measure", "m"],
+  ["calibrate", t("draws.kalibrieren"), "calibrate", "k"],
+  ["pan", t("draws.tool.pan"), "select", "v"],
 ];
 
 export const brush = createStore("brush", {
@@ -342,9 +342,9 @@ export function SketchInspector() {
           value={String(tools.width)}
           onChange={(v) => brush.set({ width: Number(v) })}
           options={[
-            ["2", "Fein"],
-            ["4", "Mittel"],
-            ["10", "Breit"],
+            ["2", t("draws.stroke.fine")],
+            ["4", t("draws.size.medium")],
+            ["10", t("draws.stroke.wide")],
           ]}
         />
       </FieldRow>
@@ -358,7 +358,7 @@ export function SketchInspector() {
               <span className="counter">{count(id) || ""}</span>
             </button>
           }
-          sub={id === "note" ? "wird nie ausgegeben" : undefined}
+          sub={id === "note" ? t("draws.sketch.neverOutput") : undefined}
         >
           <SymbolButton
             icon={sketch.hidden.includes(id) ? "eyeOff" : "eye"}
@@ -400,7 +400,7 @@ export function SketchInspector() {
       )}
       <Buttons>
         <TextButton icon="attach" onClick={() => void choosePhoto()}>
-          {sketch.photo ? "Foto ersetzen" : "Foto wählen"}
+          {sketch.photo ? t("shell.photo.replace") : t("shell.photo.choose")}
         </TextButton>
         {sketch.photo && (
           <TextButton onClick={() => editSketch((d) => ({ ...d, photo: null, scale: null }))}>

@@ -136,7 +136,10 @@ export const closeCard = (id: string) =>
 export const togglePin = (id: string) =>
   mail.set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned.filter((c) => c !== id) : [...s.pinned, id] }));
 
-export function move(id: string, folder: string) {
+/** The folders a message can be moved to. */
+export type FolderCode = Exclude<(typeof FOLDERS)[number]["id"], "Drafts">;
+
+export function move(id: string, folder: FolderCode) {
   const state = mail.get();
   const message = state.messages.find((m) => m.id === id);
   if (!message || message.folder === folder) return;
@@ -166,7 +169,7 @@ export function reply(message: Message, forward = false) {
   const quote = escapeHtml(message.body).replace(/\n/g, "<br>");
   compose({
     to: forward ? "" : message.address,
-    subject: `${forward ? "Fwd" : "Re"}: ${message.subject.replace(/^(Re|Fwd): /, "")}`,
+    subject: `${forward ? t("mail.prefix.forward") : t("mail.prefix.reply")}: ${message.subject.replace(/^(Re|Fwd): /, "")}`,
     html: `<p><br></p><blockquote>${escapeHtml(message.from)} schrieb:<br>${quote}</blockquote>`,
     attachments: forward ? message.attachments : [],
   });
@@ -225,6 +228,6 @@ export function send(id: string) {
     }));
   notify(t("mail.inGesendetAbgelegtBeispielpostfach"), seconds ? takeBack : undefined, {
     seconds: seconds || 3,
-    action: "Widerrufen",
+    action: t("mail.action.undoSend"),
   });
 }

@@ -279,9 +279,9 @@ export function BoardInspector() {
             value={String(item.size ?? 12)}
             onChange={(v) => onPage((page) => ({ ...page, items: patch(page.items, item.id, { size: Number(v) }) }))}
             options={[
-              ["9", "Klein"],
-              ["12", "Mittel"],
-              ["24", "Groß"],
+              ["9", t("draws.size.small")],
+              ["12", t("draws.size.medium")],
+              ["24", t("draws.size.large")],
             ]}
           />
         </FieldRow>

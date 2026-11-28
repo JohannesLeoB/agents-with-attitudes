@@ -9,8 +9,8 @@ type Text = string | { one?: string; other: string }
 const table: Record<string, Record<string, Text>> = {}
 for (const file of Object.values(files)) Object.assign(table, file.keys)
 
-const language = navigator.language.slice(0, 2) === 'en' ? 'en' : 'de'
-export const locale = language === 'en' ? 'en-US' : 'de-DE'
+export const language: 'de' | 'en' = navigator.language.slice(0, 2) === 'en' ? 'en' : 'de'
+export const locale = t('app.locale')
 
 function fill(text: string, values: (string | number)[]) {
   values.forEach((value, index) => { text = text.replaceAll(`{${index + 1}}`, String(value)) })

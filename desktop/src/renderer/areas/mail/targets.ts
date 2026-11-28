@@ -8,7 +8,7 @@ registerTarget({
   label: t("mail.neueMailMitListe"),
   run: (pieces) => {
     const lines = pieces.map((p) => `<li>${escapeHtml(`${p.amount} ${p.unit} · ${p.title}`)}</li>`).join("");
-    compose({ subject: "Materialliste", html: `<p><br></p><ul>${lines}</ul>` });
+    compose({ subject: t("mail.materialList"), html: `<p><br></p><ul>${lines}</ul>` });
     go("mail");
   },
 });

@@ -11,7 +11,7 @@ import { mail } from "../mail/model";
 import { projects } from "../projects/model";
 import { stash } from "../stash/model";
 import "./today.css";
-import { t } from "../../core/texts";
+import { locale, t } from "../../core/texts";
 
 /** Which areas report to the start page, and which the user switched off. */
 export const board = createStore("today", { off: [] as string[] });
@@ -34,7 +34,7 @@ function Center({ control }: { control: LaneControl }) {
   return (
     <Lane
       name={t("assistant.area.group.today")}
-      title={new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
+      title={new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}
       onFold={control.fold}
       tools={<SymbolButton icon={control.soloed ? "shrink" : "expand"} help={t("chrome.lane.solo")} onClick={control.solo} />}
     >
@@ -75,7 +75,7 @@ function useTodayPane(): Pane {
   useEverything();
   const toggle = (id: string) => board.set({ off: off.includes(id) ? off.filter((x) => x !== id) : [...off, id] });
   return {
-    names: { left: "Karten", center: "Heute", right: "Zuletzt" },
+    names: { left: t("today.karten"), center: t("area.today"), right: t("today.zuletzt") },
     marks: { left: [], center: [], right: [] },
     render: (side, control) => {
       if (side === "center") return <Center control={control} />;

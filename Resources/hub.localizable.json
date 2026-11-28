@@ -1792,6 +1792,18 @@
   "settings.section.formComplete": {
    "de": "Vollständig",
    "en": "Complete"
+  },
+  "settings.motion.lively": {
+   "de": "Bewegt",
+   "en": "Lively"
+  },
+  "settings.motion.still": {
+   "de": "Still",
+   "en": "Still"
+  },
+  "settings.lock.on": {
+   "de": "An",
+   "en": "On"
   }
  }
 }

@@ -1328,6 +1328,38 @@
   "mail.print.line": {
    "de": "{1} · {2} · an {3}",
    "en": "{1} · {2} · to {3}"
+  },
+  "mail.empty.noMatches": {
+   "de": "Keine Treffer.",
+   "en": "No matches."
+  },
+  "mail.action.search": {
+   "de": "Suchen",
+   "en": "Search"
+  },
+  "mail.format.plainList": {
+   "de": "Liste",
+   "en": "List"
+  },
+  "mail.format.orderedList": {
+   "de": "Nummeriert",
+   "en": "Numbered"
+  },
+  "mail.prefix.reply": {
+   "de": "Re",
+   "en": "Re"
+  },
+  "mail.prefix.forward": {
+   "de": "Fwd",
+   "en": "Fwd"
+  },
+  "mail.action.undoSend": {
+   "de": "Widerrufen",
+   "en": "Recall"
+  },
+  "mail.materialList": {
+   "de": "Materialliste",
+   "en": "Material list"
   }
  }
 }

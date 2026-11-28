@@ -1,6 +1,6 @@
 // Port of PlanSheet, SheetPaper, TitleBlock, PlanEngine.inventory/facts and DrawsText.lists/cells: one A3 sheet as items in mm.
 import tokens from '@resources/tokens.json'
-import { t, tn } from '../../core/texts'
+import { locale, t, tn } from '../../core/texts'
 import { board, isoElevation, type Cell, type SheetItem, type ViewSpec } from './composer'
 import { generate, make } from './kitchen'
 import type { Front, Part, Variant, Zone } from './model'
@@ -99,7 +99,7 @@ function column(items: SheetItem[], variant: Variant, packs: Packs, library: Par
   let y = s.margin + s.gap + s.logoHeight + s.gap
   for (const list of lists(variant, packs, library)) {
     if (!list.lines.length) continue
-    items.push({ t: 'text', text: list.title.toLocaleUpperCase('de-DE'), x: left, y, size: pt(s.labelSize), anchor: 'start', weight: 500, color: inkTertiary,
+    items.push({ t: 'text', text: list.title.toLocaleUpperCase(locale), x: left, y, size: pt(s.labelSize), anchor: 'start', weight: 500, color: inkTertiary,
       rotation: 0, baseline: 'top' })
     y += pt(s.labelSize) * 1.2 + s.gap / 2
     for (const line of list.lines) {
@@ -120,7 +120,7 @@ function column(items: SheetItem[], variant: Variant, packs: Packs, library: Par
   const pad = s.gap / 2
   const label = pt(s.labelSize) * 1.2, value = pt(s.textSize) * 1.2
   const rowHeight = pad + label + pad / 2 + value + pad
-  const stamp = t('draws.stage.' + variant.stage).toLocaleUpperCase('de-DE')
+  const stamp = t('draws.stage.' + variant.stage).toLocaleUpperCase(locale)
   const stampHeight = stamp ? pad * 2 + pt(s.stampSize) * 1.2 : 0
   const total = rows.length * rowHeight - (rows.length - 1) * s.thin + (stamp ? stampHeight - s.thin : 0)
   let top = s.height - s.margin - s.gap - total

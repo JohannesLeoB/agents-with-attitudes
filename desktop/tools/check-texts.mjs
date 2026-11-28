@@ -1,55 +1,111 @@
 // Build check: what the user reads comes from Resources/*.localizable.json through t() and tn(), never from the code.
-// Fails on text in JSX, on text in the props and fields that are shown (label, title, help, …) and on text handed to notify().
-// A string counts as text when it holds two letters in a row; a key passed to t() or tn() is not text.
-import { readFileSync, readdirSync } from 'node:fs'
+// Fails on every string or template literal in the renderer that holds readable text (two letters in a row),
+// wherever it sits: JSX, props, fallbacks, returns, arrays, variables.
+// Not text, by rule: a key passed to t() or tn(); an identifier or code-shaped word; a string typed as a fixed code
+// (union of literals); import paths; object keys; CSS, DOM and event names by the property or call they sit in;
+// diagnostics handed to an Error or console; markup tags and entities; bare units; <style> content.
 import { join, relative } from 'node:path'
 import ts from 'typescript'
 
 const root = new URL('..', import.meta.url).pathname
 const renderer = join(root, 'src/renderer')
-const shown = new Set(['label', 'title', 'help', 'text', 'detail', 'name', 'empty', 'prompt', 'placeholder', 'action', 'meta', 'hint', 'sub', 'note', 'aria-label', 'alt', 'addHelp', 'foldHelp', 'section', 'group'])
-// An identifier such as "inbox" or "rootPattern" is not text.
-const wordy = (value) => /\p{L}{2,}/u.test(value) && !/^[a-z][A-Za-z0-9]*$/.test(value)
-const problems = []
 
-function textsIn(node, out = []) {
-  if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && /^(t|tn)$/.test(node.expression.text)) return out
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
-    if (wordy(node.text)) out.push(node)
-  } else if (ts.isTemplateExpression(node)) {
-    if (wordy(node.head.text) || node.templateSpans.some((span) => wordy(span.literal.text))) out.push(node)
-    node.templateSpans.forEach((span) => textsIn(span.expression, out))
-    return out
-  }
-  ts.forEachChild(node, (child) => textsIn(child, out))
-  return out
+const letters = (value) => /\p{L}{2,}/u.test(value)
+const units = /^(mm|cm|m|pt|px|em|rem|fr|vh|vw|deg|ms|s|kg|KB|MB|GB|EUR|%)$/
+const markup = (value) => value.replace(/<[^>]*>|&#?\w+;/g, ' ')
+// A word without spaces that looks like code: kebab-case, dotted key, path, MIME type, CSS variable, hex colour, charset, placeholder.
+const symbols = /[#@%&<>{}()/.:_*=?-]/
+const code = (value) => /^[a-z0-9#@%&<>{}()/.:_*=?-][\w#@%&<>{}()/.:*=?+-]*$/.test(value) && symbols.test(value)
+const codeShaped = (value) => code(value) || /^[A-Z][A-Z0-9_]+$/.test(value) || /^[a-z][A-Za-z0-9]*$/.test(value)
+// A locale tag such as de-DE is text-dependent formatting: the language comes from texts.ts, never from a fixed tag.
+const locale = (value) => /^[a-z]{2}-[A-Z]{2}$/.test(value)
+// A CSS value such as "minmax(0, 1fr)" or "297mm 210mm": lowercase ASCII words with digits or brackets.
+const cssValue = (value) => /^[\w\s.,()%#/+*-]+$/.test(value) && !/[A-Z]/.test(value) && /[\d()]/.test(value)
+const wordy = (value) => {
+  if (locale(value)) return true
+  const text = markup(value)
+  if (!letters(text)) return false
+  const trimmed = text.trim()
+  const tokens = trimmed.split(/[\s·,]+/).filter(Boolean)
+  return !(units.test(trimmed) || codeShaped(trimmed) || units.test(trimmed.replace(/^[\d\s.,]+/, '')) || cssValue(trimmed) || tokens.every(code))
 }
 
-function check(file) {
-  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+// Properties, attributes and calls whose string values are class names, CSS, DOM or event names, not text.
+const codeProps = new Set(['className', 'type', 'key', 'role', 'rel', 'target', 'href', 'src', 'id', 'htmlFor', 'viewBox', 'd', 'fill', 'stroke', 'xmlns', 'style', 'accept', 'inputMode', 'autoComplete', 'dominantBaseline', 'textAnchor', 'font', 'fontFamily', 'fontWeight', 'fillStyle', 'strokeStyle', 'textBaseline', 'textAlign', 'cursor', 'display', 'position', 'overflow', 'color', 'background', 'border', 'transform', 'transition', 'gridTemplateColumns', 'gridTemplateRows', 'gridColumn', 'gridRow', 'margin', 'padding', 'width', 'height', 'gap', 'minWidth', 'maxWidth', 'minHeight', 'maxHeight', 'inset', 'top', 'left', 'right', 'bottom', 'zIndex', 'opacity', 'filter', 'boxShadow', 'outline', 'content', 'aspectRatio', 'alignItems', 'justifyContent', 'flex', 'folder', 'effectAllowed', 'dropEffect', 'direction', 'encoding', 'charset'])
+const codeCalls = new Set(['addEventListener', 'removeEventListener', 'dispatchEvent', 'querySelector', 'querySelectorAll', 'getElementById', 'matches', 'closest', 'getPropertyValue', 'setProperty', 'removeProperty', 'getAttribute', 'setAttribute', 'removeAttribute', 'matchMedia', 'createElement', 'getData', 'setData', 'startsWith', 'endsWith', 'import', 'require', 'Event', 'CustomEvent', 'RegExp', 'Blob', 'File', 'toDataURL', 'toBlob', 'getContext', 'DOMParser', 'parseFromString'])
+const isCodeProp = (name) => codeProps.has(name) || name.startsWith('data-') || (name.startsWith('aria-') && name !== 'aria-label') || /^on[A-Z]/.test(name)
+const nameOf = (name) => (name && (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNoSubstitutionTemplateLiteral(name)) ? name.text : '')
+const calleeOf = (call) => {
+  const e = call.expression
+  return ts.isPropertyAccessExpression(e) ? e.name.text : ts.isIdentifier(e) ? e.text : e.kind === ts.SyntaxKind.ImportKeyword ? 'import' : ''
+}
+
+const config = ts.getParsedCommandLineOfConfigFile(join(root, 'tsconfig.json'), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} })
+const program = ts.createProgram(config.fileNames, config.options)
+const checker = program.getTypeChecker()
+const problems = []
+
+// A literal the type system reads as one of a fixed set of codes, such as a folder or a view name.
+function fixedCode(node) {
+  const type = checker.getContextualType(node)
+  if (!type) return false
+  const parts = type.isUnion() ? type.types : [type]
+  const empty = (part) => (part.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) !== 0
+  return parts.every((part) => part.isStringLiteral() || empty(part)) && parts.some((part) => part.isStringLiteral())
+}
+
+// Whether a literal is code by where it sits; climbs through grouping, ternaries, fallbacks and template spans.
+function isCode(literal) {
+  let child = literal
+  for (let up = child.parent; up; child = up, up = up.parent) {
+    if (ts.isParenthesizedExpression(up) || ts.isAsExpression(up) || ts.isNonNullExpression(up) || ts.isTemplateSpan(up) || ts.isTemplateExpression(up) || ts.isSatisfiesExpression(up)) continue
+    if (ts.isConditionalExpression(up) && up.condition !== child) continue
+    if (ts.isBinaryExpression(up)) {
+      const op = up.operatorToken.kind
+      if (op === ts.SyntaxKind.PlusToken || op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.AmpersandAmpersandToken) continue
+      if (op === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(up.left) && isCodeProp(up.left.name.text)) return true
+      return [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken].includes(op)
+    }
+    if (ts.isImportDeclaration(up) || ts.isExportDeclaration(up) || ts.isExternalModuleReference(up) || ts.isLiteralTypeNode(up) || ts.isCaseClause(up)) return true
+    if (ts.isPropertyAssignment(up)) return up.name === child || isCodeProp(nameOf(up.name))
+    if (ts.isJsxExpression(up) && ts.isJsxAttribute(up.parent)) return isCodeProp(up.parent.name.getText())
+    if (ts.isJsxAttribute(up)) return isCodeProp(up.name.getText())
+    if (ts.isElementAccessExpression(up)) return up.argumentExpression === child
+    if (ts.isCallExpression(up) || ts.isNewExpression(up)) {
+      const callee = ts.isNewExpression(up) ? up.expression.getText() : calleeOf(up)
+      if (ts.isCallExpression(up) && ts.isPropertyAccessExpression(up.expression) && up.expression.expression.getText() === 'console') return true
+      return /^(t|tn)$/.test(callee) || /Error$/.test(callee) || codeCalls.has(callee)
+    }
+    return false
+  }
+  return false
+}
+
+function check(source) {
   const report = (node) => {
     const { line } = source.getLineAndCharacterOfPosition(node.getStart())
-    problems.push(`${relative(renderer, file)}:${line + 1}: ${node.getText().slice(0, 80)}`)
+    problems.push(`${relative(renderer, source.fileName)}:${line + 1}: ${node.getText().slice(0, 80)}`)
   }
   const visit = (node) => {
-    if (ts.isJsxText(node) && wordy(node.text)) report(node)
-    else if (ts.isJsxExpression(node) && node.parent && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent)) && node.expression && !(ts.isJsxElement(node.parent) && node.parent.openingElement.tagName.getText() === 'style')) textsIn(node.expression).forEach(report)
-    else if (ts.isJsxAttribute(node) && shown.has(node.name.getText()) && node.initializer) {
-      textsIn(node.initializer).forEach(report)
+    if (ts.isJsxElement(node) && node.openingElement.tagName.getText() === 'style') return
+    if (ts.isJsxText(node)) {
+      if (wordy(node.text)) report(node)
       return
-    } else if (ts.isPropertyAssignment(node) && shown.has(node.name.getText().replace(/['"]/g, ''))) {
-      textsIn(node.initializer).forEach(report)
+    }
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      if (wordy(node.text) && !isCode(node) && !fixedCode(node)) report(node)
       return
-    } else if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'notify') {
-      node.arguments.forEach((argument) => textsIn(argument).forEach(report))
-      return
+    }
+    if (ts.isTemplateExpression(node)) {
+      const parts = [node.head, ...node.templateSpans.map((span) => span.literal)]
+      if (parts.some((part) => wordy(part.text)) && !isCode(node) && !fixedCode(node)) report(node)
     }
     ts.forEachChild(node, visit)
   }
   visit(source)
 }
 
-for (const file of readdirSync(renderer, { recursive: true })) if (/\.tsx?$/.test(file)) check(join(renderer, file))
+for (const source of program.getSourceFiles()) if (source.fileName.startsWith(renderer + '/')) check(source)
 if (problems.length) {
   console.error(problems.join('\n') + `\n${problems.length} texts in code; they belong in Resources/*.localizable.json`)
   process.exit(1)

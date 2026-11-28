@@ -1,52 +1,69 @@
-[
-  {
-    "id": "plain",
-    "name": "Leer",
-    "fields": [
-      {"id": "title", "name": "Bezeichnung", "type": "text", "role": "title"},
-      {"id": "group", "name": "Gruppe", "type": "text", "role": "group"},
-      {"id": "note", "name": "Notiz", "type": "text"}
-    ]
+{
+  "_rule": "Browser sample of the Stash: the packs an area starts from (name and column names in German, with an English reading in \"en\"), and the column names a CSV import recognises. Lowercase.",
+  "packs": [
+    {
+      "id": "plain",
+      "name": "Leer",
+      "en": "Empty",
+      "fields": [
+        {"id": "title", "name": "Bezeichnung", "en": "Name", "type": "text", "role": "title"},
+        {"id": "group", "name": "Gruppe", "en": "Group", "type": "text", "role": "group"},
+        {"id": "note", "name": "Notiz", "en": "Note", "type": "text"}
+      ]
+    },
+    {
+      "id": "stock",
+      "name": "Lager",
+      "en": "Stock",
+      "fields": [
+        {"id": "title", "name": "Bezeichnung", "en": "Name", "type": "text", "role": "title"},
+        {"id": "maker", "name": "Hersteller", "en": "Maker", "type": "text", "role": "maker"},
+        {"id": "number", "name": "Artikelnummer", "en": "Item number", "type": "text"},
+        {"id": "group", "name": "Gruppe", "en": "Group", "type": "text", "role": "group"},
+        {"id": "amount", "name": "Bestand", "en": "Stock", "type": "number", "role": "quantity"},
+        {"id": "min", "name": "Mindestbestand", "en": "Minimum stock", "type": "number", "role": "minimum"},
+        {"id": "unit", "name": "Einheit", "en": "Unit", "type": "text", "role": "unit"},
+        {"id": "place", "name": "Ort", "en": "Place", "type": "text", "role": "place"},
+        {"id": "price", "name": "Preis", "en": "Price", "type": "price"},
+        {"id": "note", "name": "Notiz", "en": "Note", "type": "text"}
+      ]
+    },
+    {
+      "id": "catalog",
+      "name": "Katalog",
+      "en": "Catalog",
+      "fields": [
+        {"id": "title", "name": "Bezeichnung", "en": "Name", "type": "text", "role": "title"},
+        {"id": "maker", "name": "Hersteller", "en": "Maker", "type": "text", "role": "maker"},
+        {"id": "group", "name": "Gruppe", "en": "Group", "type": "text", "role": "group"},
+        {"id": "material", "name": "Material", "en": "Material", "type": "text"},
+        {"id": "color", "name": "Farbe", "en": "Colour", "type": "text"},
+        {"id": "price", "name": "Preis", "en": "Price", "type": "price"},
+        {"id": "link", "name": "Link", "en": "Link", "type": "link"}
+      ]
+    },
+    {
+      "id": "contacts",
+      "name": "Kontakte",
+      "en": "Contacts",
+      "fields": [
+        {"id": "title", "name": "Name", "en": "Name", "type": "text", "role": "title"},
+        {"id": "company", "name": "Firma", "en": "Company", "type": "text", "role": "maker"},
+        {"id": "group", "name": "Art", "en": "Kind", "type": "text", "role": "group"},
+        {"id": "mail", "name": "Mail", "en": "Mail", "type": "text"},
+        {"id": "phone", "name": "Telefon", "en": "Phone", "type": "text"},
+        {"id": "address", "name": "Anschrift", "en": "Address", "type": "text"}
+      ]
+    }
+  ],
+  "aliases": {
+    "title": ["bezeichnung", "name", "titel", "artikel", "title"],
+    "maker": ["hersteller", "marke", "firma", "brand"],
+    "group": ["gruppe", "kategorie", "art", "category", "type"],
+    "quantity": ["bestand", "menge", "anzahl", "qty"],
+    "minimum": ["mindestbestand", "min", "meldebestand"],
+    "unit": ["einheit", "me", "unit"],
+    "place": ["ort", "lagerort", "fach", "location"]
   },
-  {
-    "id": "stock",
-    "name": "Lager",
-    "fields": [
-      {"id": "title", "name": "Bezeichnung", "type": "text", "role": "title"},
-      {"id": "maker", "name": "Hersteller", "type": "text", "role": "maker"},
-      {"id": "number", "name": "Artikelnummer", "type": "text"},
-      {"id": "group", "name": "Gruppe", "type": "text", "role": "group"},
-      {"id": "amount", "name": "Bestand", "type": "number", "role": "quantity"},
-      {"id": "min", "name": "Mindestbestand", "type": "number", "role": "minimum"},
-      {"id": "unit", "name": "Einheit", "type": "text", "role": "unit"},
-      {"id": "place", "name": "Ort", "type": "text", "role": "place"},
-      {"id": "price", "name": "Preis", "type": "price"},
-      {"id": "note", "name": "Notiz", "type": "text"}
-    ]
-  },
-  {
-    "id": "catalog",
-    "name": "Katalog",
-    "fields": [
-      {"id": "title", "name": "Bezeichnung", "type": "text", "role": "title"},
-      {"id": "maker", "name": "Hersteller", "type": "text", "role": "maker"},
-      {"id": "group", "name": "Gruppe", "type": "text", "role": "group"},
-      {"id": "material", "name": "Material", "type": "text"},
-      {"id": "color", "name": "Farbe", "type": "text"},
-      {"id": "price", "name": "Preis", "type": "price"},
-      {"id": "link", "name": "Link", "type": "link"}
-    ]
-  },
-  {
-    "id": "contacts",
-    "name": "Kontakte",
-    "fields": [
-      {"id": "title", "name": "Name", "type": "text", "role": "title"},
-      {"id": "company", "name": "Firma", "type": "text", "role": "maker"},
-      {"id": "group", "name": "Art", "type": "text", "role": "group"},
-      {"id": "mail", "name": "Mail", "type": "text"},
-      {"id": "phone", "name": "Telefon", "type": "text"},
-      {"id": "address", "name": "Anschrift", "type": "text"}
-    ]
-  }
-]
+  "priceAliases": ["preis", "ek", "einzelpreis", "price", "vk"]
+}

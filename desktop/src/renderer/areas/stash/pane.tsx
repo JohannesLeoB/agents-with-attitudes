@@ -8,13 +8,13 @@ import { Table } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { checkoutMenu, checkoutTargets } from "../../core/checkout";
 import { exportFile } from "../../core/files";
-import { count, initials, matches } from "../../core/format";
+import { initials, matches } from "../../core/format";
 import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
 import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useItemImage } from "./cards";
 import * as m from "./model";
 import "./stash.css";
-import { t } from "../../core/texts";
+import { locale, t, tn } from "../../core/texts";
 
 /** What is only on screen: the search text and a file waiting to be imported. */
 const view = createStore("stash-view", { needle: null as string | null });
@@ -62,14 +62,14 @@ const itemMenu = (event: MouseEvent, item: m.Item) => {
   const pieces = d.items.filter((i) => ids.includes(i.id)).map((i) => m.piece(d, i));
   showMenu(event, [
     { label: t("settings.connector.usedBy.go"), run: () => m.openItem(item.id) },
-    { label: state.marked.includes(item.id) ? "Nicht mehr markieren" : "Markieren", run: () => m.toggleMark(item.id) },
+    { label: state.marked.includes(item.id) ? t("stash.unmark") : t("chrome.table.mark"), run: () => m.toggleMark(item.id) },
     "separator",
     ...checkoutTargets()
       .filter((t) => !t.choices)
       .map((t) => ({ label: t.label, run: () => t.run(pieces) })),
     "separator",
     {
-      label: ids.length > 1 ? `${ids.length} Einträge löschen` : "Löschen",
+      label: ids.length > 1 ? tn("stash.item.deleteMany", ids.length) : t("stash.item.delete"),
       signal: true,
       run: () => m.removeItems(ids),
     },
@@ -90,19 +90,19 @@ function Photo({ item, fallback }: { item: m.Item; fallback: string }) {
 function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
   const d = m.dataset(state);
   const front = state.cards.at(-1);
-  const name = (i: m.Item) => m.text(d, i, "title") || "Ohne Bezeichnung";
+  const name = (i: m.Item) => m.text(d, i, "title") || t("stash.noTitle");
   const stock = (i: m.Item) => {
     const have = m.number(d, i, "quantity");
     return m.byRole(d, "quantity")
       ? have === undefined
-        ? "nicht gezählt"
-        : `${have.toLocaleString("de-DE")} ${m.text(d, i, "unit")}`
+        ? t("stash.value.uncounted")
+        : `${have.toLocaleString(locale)} ${m.text(d, i, "unit")}`
       : "";
   };
   if (!list.length)
     return (
       <Placeholder
-        text={d.items.length ? "Keine Treffer." : "Noch leer. Eintrag anlegen oder eine CSV-Datei einlesen."}
+        text={d.items.length ? t("stash.empty.noMatches") : t("stash.empty.hint")}
       >
         {!d.items.length && <TextButton onClick={() => m.addItem()}>{t("stash.eintragAnlegen")}</TextButton>}
       </Placeholder>
@@ -177,12 +177,12 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
 
 const groupTitle = (group: string) =>
   group === "all"
-    ? "Alle"
+    ? t("settings.flows.connector.all")
     : group === "low"
-      ? "Nachbestellen"
+      ? t("stash.nachbestellen")
       : group === "uncounted"
-        ? "Nicht gezählt"
-        : group.slice(2) || "Ohne Gruppe";
+        ? t("stash.nichtGezahlt")
+        : group.slice(2) || t("stash.group.none");
 
 async function startImport() {
   const pending = await readImport(m.dataset());
@@ -234,9 +234,9 @@ function Center({ control }: { control: LaneControl }) {
                 event,
                 (
                   [
-                    ["table", "Tabelle"],
-                    ["list", "Liste"],
-                    ["tiles", "Kacheln"],
+                    ["table", t("stash.view.asTable")],
+                    ["list", t("stash.view.asList")],
+                    ["tiles", t("stash.view.tiles")],
                   ] as const
                 ).map(([id, label]) => ({ label, checked: state.view === id, run: () => m.stash.set({ view: id }) })),
               )
@@ -261,7 +261,7 @@ function Center({ control }: { control: LaneControl }) {
       foot={
         chosen > 0 && (
           <>
-            <b className="chosen">{count(chosen, "Eintrag markiert", "Einträge markiert")}</b>
+            <b className="chosen">{tn("stash.marked", chosen)}</b>
             <span className="spacer" />
             <TextButton accent icon="cart" onClick={(event) => showMenu(event, checkoutMenu(marked()))}>
               {t("stash.basket.checkout")}
@@ -282,7 +282,7 @@ function Center({ control }: { control: LaneControl }) {
 function Left({ control }: { control: LaneControl }) {
   const state = m.stash.use();
   const d = m.dataset(state);
-  const groups = [...new Set(d.items.map((i) => m.text(d, i, "group")))].sort((a, b) => a.localeCompare(b, "de"));
+  const groups = [...new Set(d.items.map((i) => m.text(d, i, "group")))].sort((a, b) => a.localeCompare(b, locale));
   const pick = (group: string) => m.stash.set({ group });
   const size = (group: string) => d.items.filter((i) => inGroup(d, i, group)).length;
   const switchMenu = (event: MouseEvent) =>
@@ -296,7 +296,7 @@ function Left({ control }: { control: LaneControl }) {
       "separator",
       ...m.PACKS.map((pack) => ({
         label: t("stash.neuerBereich", pack.name),
-        run: () => m.addDataset(pack.id, pack.name === "Leer" ? "Neuer Bereich" : pack.name),
+        run: () => m.addDataset(pack.id, pack.id === "plain" ? t("stash.area.new") : pack.name),
       })),
     ]);
   return (
@@ -343,7 +343,7 @@ function Left({ control }: { control: LaneControl }) {
           <LaneRow
             key={g}
             letters={initials(g) || "–"}
-            label={g || "Ohne Gruppe"}
+            label={g || t("stash.group.none")}
             count={size(`g:${g}`)}
             selected={state.group === `g:${g}`}
             onClick={() => pick(`g:${g}`)}
@@ -361,7 +361,7 @@ function Left({ control }: { control: LaneControl }) {
               showMenu(
                 event,
                 d.bin.slice(0, 15).map((item) => ({
-                  label: t("stash.zuruckholen", m.text(d, item, "title") || "Ohne Bezeichnung"),
+                  label: t("stash.zuruckholen", m.text(d, item, "title") || t("stash.noTitle")),
                   run: () => m.restore(d.id, [item.id]),
                 })),
               )
@@ -405,7 +405,7 @@ function Right({ control }: { control: LaneControl }) {
         : [];
     const item = d.items.find((i) => i.id === id);
     if (!item) return [];
-    const title = m.text(d, item, "title") || "Neuer Eintrag";
+    const title = m.text(d, item, "title") || t("stash.neuerEintrag");
     return [
       {
         id,
@@ -476,7 +476,7 @@ export const stashArea: Area = {
         .filter((i) => matches(needle, ...Object.values(i.values).map(String)))
         .map((i) => ({
           id: `${d.id}/${i.id}`,
-          title: m.text(d, i, "title") || "Ohne Bezeichnung",
+          title: m.text(d, i, "title") || t("stash.noTitle"),
           detail: [d.name, m.text(d, i, "place")].filter(Boolean).join(" · "),
           open: () => {
             m.stash.set({ current: d.id, group: "all" });

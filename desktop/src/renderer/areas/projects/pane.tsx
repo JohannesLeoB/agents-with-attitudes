@@ -6,14 +6,14 @@ import { Lane, type StackCard, StackLane } from "../../chrome";
 import { LaneRow, RichRow, Tiles } from "../../chrome";
 import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
-import { count, daysBetween, initials, matches, shortDate } from "../../core/format";
+import { daysBetween, initials, matches, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";
 import { settings } from "../settings/model";
 import { STARTS } from "../settings/form";
 import { ProjectCard } from "./card";
 import * as m from "./model";
 import "./projects.css";
-import { t } from "../../core/texts";
+import { locale, t, tn } from "../../core/texts";
 
 const isLate = (date?: string) => !!date && daysBetween(new Date(date), new Date()) > 0;
 
@@ -40,7 +40,7 @@ const commands = (project: m.Project): MenuEntry[] => [
   })),
   "separator",
   { label: t("projects.action.supplement"), run: () => m.create("supplement", project) },
-  { label: project.archived ? "Aus dem Archiv holen" : "Archivieren", run: () => m.archive(project.id) },
+  { label: project.archived ? t("projects.archive.restore") : t("projects.action.archive"), run: () => m.archive(project.id) },
 ];
 
 const nextDue = (p: m.Project) =>
@@ -48,7 +48,7 @@ const nextDue = (p: m.Project) =>
 
 const summary = (p: m.Project) => {
   const open = p.tasks.filter((t) => t.status !== "done").length;
-  return [p.kind, p.number, open ? count(open, "Aufgabe offen", "Aufgaben offen") : ""].filter(Boolean).join(" · ");
+  return [p.kind, p.number, open ? tn("projects.tasksOpenCount", open) : ""].filter(Boolean).join(" · ");
 };
 
 const face = (p: m.Project) => <Mark letters={initials(p.customer || p.title || "N")} />;
@@ -65,7 +65,7 @@ function ProjectList({ list, state }: { list: m.Project[]; state: m.ProjectsStat
         move={(id, phase) => m.setPhase(id, phase)}
         columns={columns.map((phase) => ({
           id: phase,
-          title: phase || "Ohne Phase",
+          title: phase || t("projects.group.without", t("projects.group.phase")),
           cards: list
             .filter((p) => (phase ? p.phase === phase : !phases.includes(p.phase)))
             .map((p) => ({
@@ -73,7 +73,7 @@ function ProjectList({ list, state }: { list: m.Project[]; state: m.ProjectsStat
               open: () => m.openProject(p.id),
               body: (
                 <>
-                  <b>{p.customer || "Ohne Kunde"}</b>
+                  <b>{p.customer || t("projects.group.without", t("projects.group.customer"))}</b>
                   <span>{p.title}</span>
                   <small className={cx(isLate(nextDue(p)?.due) && "signal")}>{summary(p)}</small>
                 </>
@@ -89,8 +89,8 @@ function ProjectList({ list, state }: { list: m.Project[]; state: m.ProjectsStat
         entries={list.map((p) => ({
           id: p.id,
           mark: face(p),
-          title: p.customer || "Ohne Kunde",
-          meta: p.phase || "Ohne Phase",
+          title: p.customer || t("projects.group.without", t("projects.group.customer")),
+          meta: p.phase || t("projects.group.without", t("projects.group.phase")),
           text: p.title,
           current: p.id === front,
           onClick: () => m.openProject(p.id),
@@ -107,11 +107,11 @@ function ProjectList({ list, state }: { list: m.Project[]; state: m.ProjectsStat
           title={m.label(p)}
           meta={
             <>
-              {m.missing(p).length > 0 && <span className="flag">Unvollständig</span>}
+              {m.missing(p).length > 0 && <span className="flag">{t("projects.category.incomplete")}</span>}
               {p.phase}
             </>
           }
-          lines={[summary(p), nextDue(p) && `Als Nächstes: ${nextDue(p)!.title} · ${shortDate(nextDue(p)!.due!)}`]}
+          lines={[summary(p), nextDue(p) && t("projects.nextUp", nextDue(p)!.title, shortDate(nextDue(p)!.due!))]}
           selected={p.id === front}
           onClick={() => m.openProject(p.id)}
           onMenu={(event) => showMenu(event, commands(p))}
@@ -158,12 +158,12 @@ function Dates() {
     .flatMap((p) => [
       ...p.milestones
         .filter((s) => !s.done)
-        .map((s) => ({ p, id: s.id, title: s.title, date: s.date, kind: "Meilenstein" })),
+        .map((s) => ({ p, id: s.id, title: s.title, date: s.date, kind: t("projects.kind.milestone") })),
       ...p.tasks
-        .filter((t) => t.status !== "done" && t.due)
-        .map((t) => ({ p, id: t.id, title: t.title, date: t.due!, kind: "Aufgabe" })),
+        .filter((task) => task.status !== "done" && task.due)
+        .map((task) => ({ p, id: task.id, title: task.title, date: task.due!, kind: t("shell.assistantCard.kind.task") })),
       ...(p.values.followUp
-        ? [{ p, id: `f${p.id}`, title: t("projects.field.followUp"), date: p.values.followUp, kind: "Erinnerung" }]
+        ? [{ p, id: `f${p.id}`, title: t("projects.field.followUp"), date: p.values.followUp, kind: t("projects.kind.reminder") }]
         : []),
     ])
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -174,7 +174,7 @@ function Dates() {
       {months.map((month) => (
         <div key={month} className="group">
           <SectionHead>
-            {new Date(`${month}-01`).toLocaleDateString("de-DE", { month: "long", year: "numeric" })}
+            {new Date(`${month}-01`).toLocaleDateString(locale, { month: "long", year: "numeric" })}
           </SectionHead>
           {dates
             .filter((d) => d.date.startsWith(month))
@@ -195,11 +195,11 @@ function Dates() {
 }
 
 const SCOPE_TITLES: Record<string, string> = {
-  all: "Projekte",
-  incomplete: "Unvollständig",
-  tasks: "Aufgaben",
-  dates: "Termine",
-  archive: "Archiv",
+  all: t("area.projects"),
+  incomplete: t("projects.category.incomplete"),
+  tasks: t("projects.section.tasks"),
+  dates: t("projects.field.dates"),
+  archive: t("projects.scope.archive"),
 };
 const title = (scope: m.Scope) => (scope.startsWith("phase:") ? scope.slice(6) : SCOPE_TITLES[scope]);
 
@@ -250,9 +250,9 @@ function Center({ control }: { control: LaneControl }) {
                     event,
                     (
                       [
-                        ["list", "Liste"],
-                        ["tiles", "Kacheln"],
-                        ["board", "Board nach Phase"],
+                        ["list", t("projects.layout.list")],
+                        ["tiles", t("projects.layout.tiles")],
+                        ["board", t("projects.layout.board")],
                       ] as const
                     ).map(([id, label]) => ({
                       label,
@@ -314,7 +314,7 @@ function useProjectsPane(): Pane {
               <LaneRow
                 key={s.id}
                 icon={s.icon}
-                label={s.id === "all" ? "Alle" : title(s.id)}
+                label={s.id === "all" ? t("settings.flows.connector.all") : title(s.id)}
                 selected={state.scope === s.id}
                 count={s.id === "tasks" ? m.openTasks().length : s.id === "dates" ? 0 : count(s.id)}
                 onClick={() => pick(s.id)}
@@ -341,7 +341,7 @@ function useProjectsPane(): Pane {
           {
             id,
             mark: face(p),
-            title: p.customer || "Ohne Kunde",
+            title: p.customer || t("projects.group.without", t("projects.group.customer")),
             meta: p.title || p.number,
             menu: commands(p).slice(2),
             body: <ProjectCard project={p} />,

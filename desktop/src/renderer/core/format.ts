@@ -1,13 +1,9 @@
-const particles = new Set("ii iii iv jr jr. sr sr. de la del y von van der den da di du".split(" "));
-const titles = new Set(
-  (
-    "prof prof. dr dr. dr.-ing. dr.-ing dipl.-ing. dipl.-ing dipl. ing. mag. mag med. rer. nat. herr frau " +
-    "mr mr. mrs mrs. ms ms. mme mme."
-  ).split(" "),
-);
-const companyForms = new Set(
-  "gmbh mbh ag kg co co. ohg gbr ug e.k. e.v. se ltd ltd. inc inc. llc plc sa s.a.".split(" "),
-);
+import words from "@resources/name_words.json";
+import { locale, t } from "./texts";
+
+const particles = new Set(words.particles);
+const titles = new Set(words.titles);
+const companyForms = new Set(words.companyForms);
 const face = (word: string) => (word.match(/\p{L}/u)?.[0] ?? "").toUpperCase();
 
 /**
@@ -48,7 +44,7 @@ export const avatar = (code: string, name: string) => (code.trim() ? code.trim()
 
 export const fileSize = (bytes: number) =>
   bytes >= 1_000_000
-    ? `${(bytes / 1_000_000).toFixed(1).replace(".", ",")} MB`
+    ? `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bytes / 1_000_000)} MB`
     : `${Math.max(1, Math.round(bytes / 1000))} KB`;
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
@@ -57,19 +53,17 @@ export const daysBetween = (from: Date, to: Date) => Math.round((startOfDay(to) 
 export function listDate(iso: string, now = new Date()) {
   const date = new Date(iso);
   const days = daysBetween(date, now);
-  if (days === 0) return date.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-  if (days === 1) return "Gestern";
-  if (days === -1) return "Morgen";
-  if (days > 1 && days < 7) return date.toLocaleDateString("de-DE", { weekday: "long" });
-  return date.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" });
+  if (days === 0) return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  if (days === 1) return t("mail.date.yesterday");
+  if (days === -1) return t("shell.date.tomorrow");
+  if (days > 1 && days < 7) return date.toLocaleDateString(locale, { weekday: "long" });
+  return date.toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "2-digit" });
 }
 
 export const longDate = (iso: string) =>
-  new Date(iso).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export const shortDate = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
-
-export const count = (n: number, one: string, many: string) => `${n.toLocaleString("de-DE")} ${n === 1 ? one : many}`;
+export const shortDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
 
 export const matches = (needle: string, ...haystack: (string | undefined)[]) => {
   const words = needle.toLowerCase().split(/\s+/).filter(Boolean);

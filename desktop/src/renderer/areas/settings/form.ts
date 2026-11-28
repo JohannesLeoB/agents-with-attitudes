@@ -12,17 +12,17 @@ export type ProjectForm = {
 
 export const FORM: ProjectForm = defaults;
 const SECTIONS: Record<string, string> = {
-  infos: "Infos",
-  files: "Dateien",
-  tasks: "Aufgaben",
-  times: "Zeiten",
-  money: "Geld",
-  mail: "Mail und Termine",
+  infos: t("projects.role.infos"),
+  files: t("projects.section.files"),
+  tasks: t("projects.section.tasks"),
+  times: t("projects.section.times"),
+  money: t("projects.section.money"),
+  mail: t("projects.section.mail"),
 };
 export const STARTS: Record<string, string> = {
-  project: "Neues Projekt",
-  lead: "Neuer Lead",
-  supplement: "Neuer Nachtrag",
+  project: t("projects.start.project"),
+  lead: t("projects.start.lead"),
+  supplement: t("projects.start.supplement"),
 };
 
 export const sectionName = (id: string) => SECTIONS[id] ?? id;

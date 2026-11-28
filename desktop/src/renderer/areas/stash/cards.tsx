@@ -4,11 +4,11 @@ import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, Va
 import { fileURL, inApp } from "../../core/bridge";
 import { parseCsv } from "../../core/csv";
 import { fileBlob, keepFile, pickFiles } from "../../core/files";
-import { count, longDate } from "../../core/format";
+import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
 import * as m from "./model";
-import { t } from "../../core/texts";
+import { locale, t, tn } from "../../core/texts";
 
 export function useFileUrl(id: string | undefined) {
   const [url, setUrl] = useState<string>();
@@ -54,16 +54,16 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
       {amount && (
         <FieldRow
           label={amount.name}
-          sub={m.isLow(dataset, item) ? <span className="flag">Unter Mindestbestand</span> : undefined}
+          sub={m.isLow(dataset, item) ? <span className="flag">{t("stash.filter.belowMinimum")}</span> : undefined}
         >
           <SymbolButton icon="minus" help={t("stash.item.less")} disabled={have === undefined} onClick={() => step(-1)} />
-          <ValueText>{have === undefined ? "nicht gezählt" : `${have.toLocaleString("de-DE")} ${unit}`}</ValueText>
+          <ValueText>{have === undefined ? t("stash.value.uncounted") : `${have.toLocaleString(locale)} ${unit}`}</ValueText>
           <SymbolButton icon="plus" help={t("stash.item.more")} onClick={() => step(1)} />
         </FieldRow>
       )}
       {dataset.fields.map((field) => {
         const value = item.values[field.id];
-        const raw = value === undefined ? "" : typeof value === "number" ? value.toLocaleString("de-DE") : value;
+        const raw = value === undefined ? "" : typeof value === "number" ? value.toLocaleString(locale) : value;
         return (
           <FieldRow key={field.id} label={field.name}>
             <ValueField
@@ -84,11 +84,11 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
         );
       })}
       <FieldRow label={t("stash.fact.group.origin")}>
-        <ValueText>{item.origin || "unbekannt"}</ValueText>
+        <ValueText>{item.origin || t("stash.origin.unknown")}</ValueText>
       </FieldRow>
       <Buttons>
         <TextButton icon="attach" onClick={() => void pickFiles("image/*", false).then(takePhoto)}>
-          {item.image ? "Foto ersetzen" : "Foto wählen"}
+          {item.image ? t("shell.photo.replace") : t("shell.photo.choose")}
         </TextButton>
         {item.image && (
           <TextButton onClick={() => m.setImage(dataset.id, item.id, undefined)}>{t("shell.photo.remove")}</TextButton>
@@ -129,7 +129,7 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
           label={
             <ValueField
               wide
-              label="Spaltenname"
+              label={t("stash.column.name")}
               value={field.name}
               onChange={(v) => v.trim() && set(patch(dataset.fields, field.id, { name: v.trim() }))}
             />
@@ -191,8 +191,8 @@ export function ImportCard({
 }) {
   const plan = m.planImport(dataset, pending.rows, pending.mapping, pending.file);
   const options: [string, string][] = [
-    ["new", "Neue Spalte"],
-    ["skip", "Auslassen"],
+    ["new", t("stash.neueSpalte")],
+    ["skip", t("stash.import.skip")],
     ...dataset.fields.map((f) => [f.id, f.name] as [string, string]),
   ];
   const apply = () => {
@@ -203,7 +203,7 @@ export function ImportCard({
   };
   return (
     <>
-      <FieldRow label={pending.file} sub={count(pending.rows.length, "Zeile", "Zeilen")} />
+      <FieldRow label={pending.file} sub={tn("stash.import.rows", pending.rows.length)} />
       <FieldRow label={t("stash.neueEintrage")}>
         <ValueText>{plan.added}</ValueText>
       </FieldRow>
@@ -215,7 +215,7 @@ export function ImportCard({
       </FieldRow>
       <BlockHead>{t("stash.spaltenZuordnen")}</BlockHead>
       {pending.headers.map((header, i) => (
-        <FieldRow key={i} label={header || "(ohne Name)"} sub={pending.rows.find((r) => r[i]?.trim())?.[i]}>
+        <FieldRow key={i} label={header || t("stash.import.unnamed")} sub={pending.rows.find((r) => r[i]?.trim())?.[i]}>
           <Choice
             label={t("stash.zielFur", header)}
             value={pending.mapping[i].field}

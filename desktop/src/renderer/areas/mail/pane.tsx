@@ -15,10 +15,10 @@ import * as m from "./model";
 import "./mail.css";
 
 const FILTERS: [m.Filter, string][] = [
-  ["all", "Alle"],
-  ["unread", "Ungelesen"],
-  ["flagged", "Markiert"],
-  ["attachments", "Mit Anhang"],
+  ["all", t("mail.filter.all")],
+  ["unread", t("mail.filter.unread")],
+  ["flagged", t("mail.role.starred")],
+  ["attachments", t("mail.filter.attachments")],
 ];
 
 const printMessage = (message: m.Message) =>
@@ -37,11 +37,11 @@ function commands(message: m.Message): MenuEntry[] {
     { label: t("mail.action.forward"), run: () => m.reply(message, true) },
     "separator",
     {
-      label: message.unread ? "Als gelesen markieren" : "Als ungelesen markieren",
+      label: message.unread ? t("mail.action.markRead") : t("mail.action.markUnread"),
       run: () => m.change(message.id, { unread: !message.unread }),
     },
     {
-      label: message.flagged ? "Markierung entfernen" : "Markieren",
+      label: message.flagged ? t("mail.action.unstar") : t("mail.action.star"),
       run: () => m.change(message.id, { flagged: !message.flagged }),
     },
     { label: t("mail.drucken"), run: () => printMessage(message) },
@@ -68,8 +68,8 @@ function MessageList({ state, needle }: { state: m.MailState; needle: string }) 
           <RichRow
             key={draft.id}
             mark={<Mark icon="compose" />}
-            title={draft.to || "Neue Nachricht"}
-            lines={[draft.subject || "Ohne Betreff", m.plainText(draft.html).slice(0, 120)]}
+            title={draft.to || t("mail.row.newMessage")}
+            lines={[draft.subject || t("mail.draft.noSubject"), m.plainText(draft.html).slice(0, 120)]}
             onClick={() =>
               state.cards.includes(draft.id) ? m.bring(draft.id) : m.mail.set({ cards: [...state.cards, draft.id] })
             }
@@ -81,7 +81,7 @@ function MessageList({ state, needle }: { state: m.MailState; needle: string }) 
   const list = m.visible(state, needle);
   if (!list.length) {
     const folder = m.FOLDERS.find((f) => f.id === state.folder)!;
-    return <Placeholder text={needle || state.filter !== "all" ? "Keine Treffer." : t(`mail.empty.${folder.empty}`)} />;
+    return <Placeholder text={needle || state.filter !== "all" ? t("mail.empty.noMatches") : t(`mail.empty.${folder.empty}`)} />;
   }
   if (state.tiles)
     return (
@@ -177,7 +177,7 @@ function Center({ control }: { control: LaneControl }) {
         <>
           <SymbolButton
             icon={open ? "close" : "search"}
-            help={open ? "Suche schließen" : "Suchen"}
+            help={open ? t("chrome.search.close") : t("mail.action.search")}
             onClick={() => (open ? stop() : m.search.set({ open: true }))}
           />
           <SymbolButton
@@ -215,11 +215,11 @@ const format = (event: MouseEvent) =>
     event,
     (
       [
-        ["bold", "Fett"],
-        ["italic", "Kursiv"],
-        ["underline", "Unterstrichen"],
-        ["insertUnorderedList", "Liste"],
-        ["insertOrderedList", "Nummeriert"],
+        ["bold", t("mail.format.bold")],
+        ["italic", t("mail.format.italic")],
+        ["underline", t("mail.format.underline")],
+        ["insertUnorderedList", t("mail.format.plainList")],
+        ["insertOrderedList", t("mail.format.orderedList")],
       ] as const
     ).map(([command, label]) => ({
       label,
@@ -346,7 +346,7 @@ function useMailPane(): Pane {
     run: () => m.mail.set({ folder: f.id }),
   }));
   return {
-    names: { left: "Postfach", center: folder.name, right: "Nachricht" },
+    names: { left: t("area.mail.lane.leading"), center: folder.name, right: t("area.mail.lane.trailing") },
     marks: {
       left: marks,
       center: [{ id: "compose", icon: "compose", help: t("mail.action.compose"), run: () => void m.compose() }],

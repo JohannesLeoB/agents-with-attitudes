@@ -39,12 +39,12 @@ function entries(s: State): Entry[] {
           id: "lock",
           title: t("settings.section.lock"),
           text: t("settings.section.lock.detail"),
-          meta: s.lock ? "An" : t("settings.lock.off"),
+          meta: s.lock ? t("settings.lock.on") : t("settings.lock.off"),
         },
         { id: "account", title: t("settings.section.account"), text: t("settings.section.account.detail"), meta: t("settings.integrationen") },
       ];
     case "company":
-      return [{ id: "company", title: s.company.name || "Firma", text: s.company.address }];
+      return [{ id: "company", title: s.company.name || t("settings.group.company"), text: s.company.address }];
     case "connections":
       return [
         ...CONNECTORS.map((c) => ({ ...c, meta: t("settings.link.notConnected") })),
@@ -145,7 +145,7 @@ function useSettingsPane(): Pane {
   const sections = [...new Set(list.map((e) => e.section ?? ""))];
   const front = s.open[s.open.length - 1];
   const newArea = () => {
-    addDataset("plain", "Neuer Bereich");
+    addDataset("plain", t("stash.area.new"));
     open(`area:${stash.get().current}`);
   };
   const all: Entry[] =

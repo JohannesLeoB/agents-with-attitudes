@@ -20,6 +20,6 @@ registerTarget({
       ...names.map((name) => p.values.find(([n]) => n === name)?.[1] ?? ""),
       p.origin,
     ]);
-    void exportFile("Liste.csv", toCsv([["Bezeichnung", "Menge", "Einheit", ...names, "Herkunft"], ...rows]));
+    void exportFile(t("stash.list.fileName"), toCsv([[t("stash.list.column.title"), t("stash.export.column.quantity"), t("stash.export.column.unit"), ...names, t("stash.fact.group.origin")], ...rows]));
   },
 });

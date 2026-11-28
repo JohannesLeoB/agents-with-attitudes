@@ -2426,6 +2426,34 @@
   "draws.ink.signal": {
    "de": "Rot",
    "en": "Red"
+  },
+  "draws.size.small": {
+   "de": "Klein",
+   "en": "Small"
+  },
+  "draws.size.medium": {
+   "de": "Mittel",
+   "en": "Medium"
+  },
+  "draws.size.large": {
+   "de": "Groß",
+   "en": "Large"
+  },
+  "draws.tool.pan": {
+   "de": "Verschieben",
+   "en": "Move"
+  },
+  "draws.stroke.fine": {
+   "de": "Fein",
+   "en": "Fine"
+  },
+  "draws.stroke.wide": {
+   "de": "Breit",
+   "en": "Wide"
+  },
+  "draws.sketch.neverOutput": {
+   "de": "wird nie ausgegeben",
+   "en": "never output"
   }
  }
 }

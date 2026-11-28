@@ -4,9 +4,9 @@ import { inApp, type StashDataset, type StashItem, type StashResult, stashDatase
 import type { StoredFile } from "../../core/files";
 import { notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
-import packs from "@resources/stash_packs.json";
+import packFile from "@resources/stash_packs.json";
 import sample from "@world/sample_stash.csv?raw";
-import { t } from "../../core/texts";
+import { language, locale, t, tn } from "../../core/texts";
 
 export type FieldType = "text" | "number" | "price" | "link";
 /** The Swift app's SourceRole, the one vocabulary for what a column is. */
@@ -33,23 +33,23 @@ export type Item = {
 export type Dataset = { id: string; name: string; pack: string; fields: Field[]; items: Item[]; bin: Item[] };
 export type View = "table" | "list" | "tiles";
 
+type RawPack = { id: string; name: string; en?: string; fields: (Field & { en?: string })[] };
+const named = (name: string, en?: string) => (language === "en" ? (en ?? name) : name);
+const localized = (pack: RawPack) => ({
+  id: pack.id,
+  name: named(pack.name, pack.en),
+  fields: pack.fields.map(({ en, ...field }) => ({ ...field, name: named(field.name, en) })),
+});
+
 /** The packs to start an area from: the sample file in a browser, the packs of the Swift app in the app. */
-export let PACKS = (inApp() ? [] : packs) as { id: string; name: string; fields: Field[] }[];
+export let PACKS = (inApp() ? [] : (packFile.packs as RawPack[]).map(localized)) as { id: string; name: string; fields: Field[] }[];
 /** The roles an area's columns can be given in the editor; "" is a column without a role. */
 export const ROLES: [Role | "", string][] = [
   ["", t("stash.role.extra")],
   ...(["title", "maker", "group", "quantity", "minimum", "unit", "place"] as const).map((role): [Role, string] => [role, t("stash.role." + role)]),
 ];
-const ALIASES: Partial<Record<Role, string[]>> = {
-  title: ["bezeichnung", "name", "titel", "artikel", "title"],
-  maker: ["hersteller", "marke", "firma", "brand"],
-  group: ["gruppe", "kategorie", "art", "category", "type"],
-  quantity: ["bestand", "menge", "anzahl", "qty"],
-  minimum: ["mindestbestand", "min", "meldebestand"],
-  unit: ["einheit", "me", "unit"],
-  place: ["ort", "lagerort", "fach", "location"],
-};
-const PRICE_ALIASES = ["preis", "ek", "einzelpreis", "price", "vk"];
+const ALIASES = packFile.aliases as Partial<Record<Role, string[]>>;
+const PRICE_ALIASES = packFile.priceAliases;
 
 export const byRole = (dataset: Dataset, role: Role) => dataset.fields.find((f) => f.role === role);
 export const text = (dataset: Dataset, item: Item, role: Role) => {
@@ -70,8 +70,8 @@ export const isLow = (dataset: Dataset, item: Item) => {
 export function shown(field: Field, value: Value | undefined) {
   if (value === undefined || value === "") return "";
   if (typeof value !== "number") return value;
-  if (field.type === "price") return value.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
-  return value.toLocaleString("de-DE");
+  if (field.type === "price") return value.toLocaleString(locale, { style: "currency", currency: "EUR" });
+  return value.toLocaleString(locale);
 }
 
 const typed = (field: Field, raw: string): Value | undefined => {
@@ -107,7 +107,7 @@ export function planImport(dataset: Dataset, rows: string[][], mapping: Mapping[
     if (known) return known;
     const values = rows.map((r) => r[mapping.indexOf(m)]?.trim()).filter(Boolean);
     const numeric = values.length > 0 && values.every((v) => /^-?[\d.,]+\s*€?$/.test(v!));
-    const field: Field = { id: newId(), name: m.header.trim() || "Spalte", type: numeric ? "number" : "text" };
+    const field: Field = { id: newId(), name: m.header.trim() || t("stash.column.default"), type: numeric ? "number" : "text" };
     fields.push(field);
     return field;
   });
@@ -147,8 +147,11 @@ export function planImport(dataset: Dataset, rows: string[][], mapping: Mapping[
 
 function sampleDataset(): Dataset {
   const [headers, ...rows] = parseCsv(sample);
-  const empty: Dataset = { id: "d1", name: t("estimate.stage.stock"), pack: "stock", fields: PACKS[1].fields, items: [], bin: [] };
-  return planImport(empty, rows, guessMapping(headers, empty.fields), t("stash.sample.origin")).next;
+  // The sample file is German, so its columns are matched against the German names and renamed afterwards.
+  const stock = (packFile.packs as RawPack[])[1];
+  const empty: Dataset = { id: "d1", name: t("estimate.stage.stock"), pack: "stock", fields: stock.fields.map(({ en, ...field }) => field), items: [], bin: [] };
+  const next = planImport(empty, rows, guessMapping(headers, empty.fields), t("stash.sample.origin")).next;
+  return { ...next, fields: next.fields.map((f) => ({ ...f, name: named(f.name, stock.fields.find((x) => x.id === f.id)?.en) })) };
 }
 
 const none: Dataset = { id: "", name: "", pack: "", fields: [], items: [], bin: [] };
@@ -271,7 +274,7 @@ export function addItem(title = "") {
   const item: Item = {
     id: newId(),
     values: field && title ? { [field.id]: title } : {},
-    origin: "Von Hand",
+    origin: t("stash.origin.manual"),
     history: [],
   };
   changeDataset(d.id, { items: [item, ...d.items] });
@@ -290,7 +293,7 @@ export function removeItems(ids: string[]) {
     cards: s.cards.filter((c) => !ids.includes(c)),
     marked: s.marked.filter((m) => !ids.includes(m)),
   }));
-  notify(gone.length === 1 ? "Eintrag gelöscht" : `${gone.length} Einträge gelöscht`, () => restore(d.id, ids, order));
+  notify(tn("stash.deleted", gone.length), () => restore(d.id, ids, order));
 }
 
 export function restore(datasetId: string, ids: string[], order?: string[]) {
@@ -336,7 +339,7 @@ export function piece(d: Dataset, item: Item, amount = 1): Piece {
   const price = priceField && typeof item.values[priceField.id] === "number" ? (item.values[priceField.id] as number) : undefined;
   return {
     id: `${d.id}/${item.id}`,
-    title: text(d, item, "title") || "Ohne Bezeichnung",
+    title: text(d, item, "title") || t("stash.noTitle"),
     amount,
     unit: text(d, item, "unit") || t("stash.unit.Stk"),
     price,
@@ -365,7 +368,7 @@ export function takeFromStock(pieces: Piece[]) {
         return {
           ...item,
           values: { ...item.values, [field.id]: have - wanted.amount },
-          history: logged(item, `Entnommen: ${wanted.amount} ${wanted.unit}`),
+          history: logged(item, t("stash.history.taken", wanted.amount, wanted.unit)),
         };
       }),
     };

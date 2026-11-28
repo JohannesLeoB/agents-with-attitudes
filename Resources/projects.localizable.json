@@ -1084,6 +1084,76 @@
   "projects.amProjekt": {
    "de": "Am Projekt „{1}“",
    "en": "Added to project “{1}”"
+  },
+  "projects.status.open": {
+   "de": "Offen",
+   "en": "Open"
+  },
+  "projects.status.doing": {
+   "de": "In Arbeit",
+   "en": "In progress"
+  },
+  "projects.status.done": {
+   "de": "Erledigt",
+   "en": "Done"
+  },
+  "projects.folder.newCustomer": {
+   "de": "Neu",
+   "en": "New"
+  },
+  "projects.supplementOf": {
+   "de": "Nachtrag zu {1}",
+   "en": "Supplement to {1}"
+  },
+  "projects.created.lead": {
+   "de": "Lead angelegt",
+   "en": "Lead created"
+  },
+  "projects.created.project": {
+   "de": "Projekt angelegt",
+   "en": "Project created"
+  },
+  "projects.archive.restored": {
+   "de": "Aus dem Archiv geholt",
+   "en": "Taken out of the archive"
+  },
+  "projects.archive.filed": {
+   "de": "Ins Archiv gelegt",
+   "en": "Put in the archive"
+  },
+  "projects.archive.restore": {
+   "de": "Aus dem Archiv holen",
+   "en": "Take out of the archive"
+  },
+  "projects.nextUp": {
+   "de": "Als Nächstes: {1} · {2}",
+   "en": "Next: {1} · {2}"
+  },
+  "projects.kind.milestone": {
+   "de": "Meilenstein",
+   "en": "Milestone"
+  },
+  "projects.kind.reminder": {
+   "de": "Erinnerung",
+   "en": "Reminder"
+  },
+  "projects.scope.archive": {
+   "de": "Archiv",
+   "en": "Archive"
+  },
+  "projects.layout.list": {
+   "de": "Liste",
+   "en": "List"
+  },
+  "projects.tasksOpenCount": {
+   "de": {
+    "one": "%lld Aufgabe offen",
+    "other": "%lld Aufgaben offen"
+   },
+   "en": {
+    "one": "%lld task open",
+    "other": "%lld tasks open"
+   }
   }
  }
 }

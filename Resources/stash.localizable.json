@@ -3158,6 +3158,110 @@
   "stash.sample.origin": {
    "de": "Beispiel",
    "en": "Example"
+  },
+  "stash.value.uncounted": {
+   "de": "nicht gezählt",
+   "en": "not counted"
+  },
+  "stash.origin.manual": {
+   "de": "Von Hand",
+   "en": "By hand"
+  },
+  "stash.origin.unknown": {
+   "de": "unbekannt",
+   "en": "unknown"
+  },
+  "stash.deleted": {
+   "de": {
+    "one": "Eintrag gelöscht",
+    "other": "%lld Einträge gelöscht"
+   },
+   "en": {
+    "one": "Entry deleted",
+    "other": "%lld entries deleted"
+   }
+  },
+  "stash.history.taken": {
+   "de": "Entnommen: {1} {2}",
+   "en": "Taken: {1} {2}"
+  },
+  "stash.column.default": {
+   "de": "Spalte",
+   "en": "Column"
+  },
+  "stash.column.name": {
+   "de": "Spaltenname",
+   "en": "Column name"
+  },
+  "stash.import.skip": {
+   "de": "Auslassen",
+   "en": "Skip"
+  },
+  "stash.import.rows": {
+   "de": {
+    "one": "%lld Zeile",
+    "other": "%lld Zeilen"
+   },
+   "en": {
+    "one": "%lld row",
+    "other": "%lld rows"
+   }
+  },
+  "stash.import.unnamed": {
+   "de": "(ohne Name)",
+   "en": "(no name)"
+  },
+  "stash.unmark": {
+   "de": "Nicht mehr markieren",
+   "en": "Unmark"
+  },
+  "stash.item.deleteMany": {
+   "de": {
+    "one": "Eintrag löschen",
+    "other": "%lld Einträge löschen"
+   },
+   "en": {
+    "one": "Delete entry",
+    "other": "Delete %lld entries"
+   }
+  },
+  "stash.empty.noMatches": {
+   "de": "Keine Treffer.",
+   "en": "No matches."
+  },
+  "stash.empty.hint": {
+   "de": "Noch leer. Eintrag anlegen oder eine CSV-Datei einlesen.",
+   "en": "Empty so far. Add an entry or read in a CSV file."
+  },
+  "stash.view.asTable": {
+   "de": "Tabelle",
+   "en": "Table"
+  },
+  "stash.view.asList": {
+   "de": "Liste",
+   "en": "List"
+  },
+  "stash.marked": {
+   "de": {
+    "one": "%lld Eintrag markiert",
+    "other": "%lld Einträge markiert"
+   },
+   "en": {
+    "one": "%lld entry marked",
+    "other": "%lld entries marked"
+   }
+  },
+  "stash.list.fileName": {
+   "de": "Liste.csv",
+   "en": "List.csv"
+  },
+  "stash.list.column.title": {
+   "de": "Bezeichnung",
+   "en": "Name"
+  },
+  "stash.noTitle": {
+   "de": "Ohne Bezeichnung",
+   "en": "Unnamed"
   }
  }
 }

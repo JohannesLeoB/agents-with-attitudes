@@ -1212,6 +1212,22 @@
   "shell.file.saved": {
    "de": "Gesichert: {1}",
    "en": "Saved: {1}"
+  },
+  "app.locale": {
+   "de": "de-DE",
+   "en": "en-US"
+  },
+  "shell.date.tomorrow": {
+   "de": "Morgen",
+   "en": "Tomorrow"
+  },
+  "shell.photo.replace": {
+   "de": "Foto ersetzen",
+   "en": "Replace photo"
+  },
+  "shell.photo.choose": {
+   "de": "Foto wählen",
+   "en": "Choose photo"
   }
  }
 }

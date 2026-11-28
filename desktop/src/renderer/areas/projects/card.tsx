@@ -6,7 +6,7 @@ import { dropFile, keepFile, pickFiles, saveStored } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";
 import { newId, patch } from "../../core/store";
-import { t } from "../../core/texts";
+import { locale, t } from "../../core/texts";
 import { mail, showMessage } from "../mail/model";
 import { fieldName, required, sectionName } from "../settings/form";
 import { settings } from "../settings/model";
@@ -203,8 +203,8 @@ function Times({ project }: { project: m.Project }) {
   return (
     <>
       {project.times.map((time) => (
-        <FieldRow key={time.id} label={time.text || "Zeit"} sub={shortDate(time.date)}>
-          <ValueText>{time.hours.toLocaleString("de-DE")} h</ValueText>
+        <FieldRow key={time.id} label={time.text || t("shell.assistantCard.kind.time")} sub={shortDate(time.date)}>
+          <ValueText>{time.hours.toLocaleString(locale)} h</ValueText>
           <SymbolButton
             icon="close"
             help={t("projects.zeitEntfernen")}
@@ -318,7 +318,7 @@ function Material({ project }: { project: m.Project }) {
       ))}
       {sum > 0 && (
         <FieldRow label={t("projects.summeBekannterPreise")}>
-          <ValueText>{sum.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}</ValueText>
+          <ValueText>{sum.toLocaleString(locale, { style: "currency", currency: "EUR" })}</ValueText>
         </FieldRow>
       )}
     </>
@@ -336,7 +336,7 @@ export function ProjectCard({ project }: { project: m.Project }) {
       <BlockHead>{t("projects.milestones")}</BlockHead>
       <Milestones project={project} />
       <Fields project={project} />
-      <BlockHead>{t("projects.zeiten")} {m.hours(project).toLocaleString("de-DE")} h</BlockHead>
+      <BlockHead>{t("projects.zeiten")} {m.hours(project).toLocaleString(locale)} h</BlockHead>
       <Times project={project} />
       <BlockHead>{t("projects.section.files")}</BlockHead>
       <Files project={project} />
@@ -362,7 +362,7 @@ export function ProjectCard({ project }: { project: m.Project }) {
           {t("projects.nachtrag")}
         </TextButton>
         <TextButton icon="archive" onClick={() => m.archive(project.id)}>
-          {project.archived ? "Aus dem Archiv holen" : "Archivieren"}
+          {project.archived ? t("projects.archive.restore") : t("projects.action.archive")}
         </TextButton>
       </Buttons>
     </>

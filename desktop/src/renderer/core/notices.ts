@@ -19,7 +19,7 @@ export const dismiss = (id: number) => publish(notices.filter((notice) => notice
 /** The one way to report something. With `undo`, the same step is also reachable with ⌘Z after the notice is gone. */
 export function notify(text: string, undo?: () => void, options: { seconds?: number; action?: string } = {}) {
   const id = ++counter;
-  const { seconds = undo ? 6 : 3, action = "Rückgängig" } = options;
+  const { seconds = undo ? 6 : 3, action = t("shell.action.undo") } = options;
   if (undo) {
     history.push({ id, undo });
     if (history.length > UNDO_DEPTH) history.shift();

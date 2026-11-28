@@ -95,8 +95,8 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
             value={s.motion}
             onChange={(v) => set({ motion: v })}
             options={[
-              ["calm", "Bewegt"],
-              ["still", "Still"],
+              ["calm", t("settings.motion.lively")],
+              ["still", t("settings.motion.still")],
             ]}
           />
         </FieldRow>

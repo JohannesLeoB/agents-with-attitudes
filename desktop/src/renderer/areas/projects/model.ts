@@ -34,12 +34,12 @@ export type View = "list" | "tiles" | "board";
 export type Scope = "all" | "incomplete" | "tasks" | "dates" | "archive" | `phase:${string}`;
 
 export const STATUS: [Status, string][] = [
-  ["open", "Offen"],
-  ["doing", "In Arbeit"],
-  ["done", "Erledigt"],
+  ["open", t("projects.status.open")],
+  ["doing", t("projects.status.doing")],
+  ["done", t("projects.status.done")],
 ];
 
-const folderName = (p: Pick<Project, "number" | "customer">) => `${p.number.replace("-", "_")}_${p.customer || "Neu"}`;
+const folderName = (p: Pick<Project, "number" | "customer">) => `${p.number.replace("-", "_")}_${p.customer || t("projects.folder.newCustomer")}`;
 
 const complete = (p: Omit<Project, "name" | "files" | "material">): Project => ({
   ...p,
@@ -103,7 +103,7 @@ export function changeWithUndo(id: string, next: Partial<Project>, said: string)
 export function setPhase(id: string, phase: string) {
   const project = find(id);
   if (!project || project.phase === phase) return;
-  changeWithUndo(id, { phase }, phase ? `Phase auf „${phase}“ gesetzt` : "Phase entfernt");
+  changeWithUndo(id, { phase }, phase ? t("projects.phased", phase) : t("projects.phased.none"));
 }
 
 function nextNumber(list: Project[]) {
@@ -117,8 +117,8 @@ export function create(start: "project" | "lead" | "supplement", parent?: Projec
     id: newId(),
     number: start === "lead" ? "" : nextNumber(projects.get().list),
     customer: parent?.customer ?? "",
-    title: start === "supplement" ? `Nachtrag zu ${parent?.title ?? ""}`.trim() : "",
-    kind: start === "supplement" ? "Nachtrag" : "",
+    title: start === "supplement" ? t("projects.supplementOf", parent?.title ?? "").trim() : "",
+    kind: start === "supplement" ? t("projects.nachtrag") : "",
     phase: settings.get().form.phases[0] ?? "",
     values: {},
     tasks: [],
@@ -128,7 +128,7 @@ export function create(start: "project" | "lead" | "supplement", parent?: Projec
   });
   projects.set((s) => ({ list: [project, ...s.list], scope: "all" }));
   openProject(project.id);
-  notify(start === "lead" ? "Lead angelegt" : "Projekt angelegt", () => {
+  notify(start === "lead" ? t("projects.created.lead") : t("projects.created.project"), () => {
     closeProject(project.id);
     projects.set((s) => ({ list: s.list.filter((p) => p.id !== project.id) }));
   });
@@ -137,7 +137,7 @@ export function create(start: "project" | "lead" | "supplement", parent?: Projec
 export function archive(id: string) {
   const project = find(id);
   if (!project) return;
-  changeWithUndo(id, { archived: !project.archived }, project.archived ? "Aus dem Archiv geholt" : "Ins Archiv gelegt");
+  changeWithUndo(id, { archived: !project.archived }, project.archived ? t("projects.archive.restored") : t("projects.archive.filed"));
 }
 
 export function addTask(id: string, title: string, status: Status = "open") {

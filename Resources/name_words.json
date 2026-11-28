@@ -1,0 +1,6 @@
+{
+ "_rule": "Words that do not count when initials are taken from a name: particles, titles and company forms. Lowercase; read by core/format.ts.",
+ "particles": ["ii", "iii", "iv", "jr", "jr.", "sr", "sr.", "de", "la", "del", "y", "von", "van", "der", "den", "da", "di", "du"],
+ "titles": ["prof", "prof.", "dr", "dr.", "dr.-ing.", "dr.-ing", "dipl.-ing.", "dipl.-ing", "dipl.", "ing.", "mag.", "mag", "med.", "rer.", "nat.", "herr", "frau", "mr", "mr.", "mrs", "mrs.", "ms", "ms.", "mme", "mme."],
+ "companyForms": ["gmbh", "mbh", "ag", "kg", "co", "co.", "ohg", "gbr", "ug", "e.k.", "e.v.", "se", "ltd", "ltd.", "inc", "inc.", "llc", "plc", "sa", "s.a."]
+}
