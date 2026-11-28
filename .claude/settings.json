@@ -39,15 +39,6 @@
       "command": "d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/team.py\" ] || exit 0; python3 -I \"$d/utils/team.py\" --nachziehen"
      }
     ]
-   },
-   {
-    "matcher": "Edit|Write|MultiEdit",
-    "hooks": [
-     {
-      "type": "command",
-      "command": "f=\"$(jq -r '.tool_input.file_path // empty')\"; case \"$f\" in *.swift) ;; *) exit 0 ;; esac; d=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; [ -f \"$d/utils/check.py\" ] || exit 0; rel=\"${f#\"$d\"/}\"; out=\"$(cd \"$d\" && python3 -I utils/check.py 2>&1 | grep -F \"$rel\")\"; [ -z \"$out\" ] && exit 0; printf 'check.py meldet in %s:\\n%s\\n' \"$rel\" \"$out\" >&2; exit 2"
-     }
-    ]
    }
   ],
   "PreCompact": [

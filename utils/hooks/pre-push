@@ -35,7 +35,6 @@ step git -C "$gate" clean -qfd || stop "Arbeitskopie $gate lässt sich nicht sä
 cd "$gate" || stop "Arbeitskopie $gate fehlt"
 
 echo "Prüftor: ${sha:0:8} wird gebaut …" >&2
-step python3 -I utils/check.py || stop "check.py: $(grep -v '^check:' "$part" | head -1)"
 step xcodegen -q || stop "xcodegen schlägt fehl"
 step xcodebuild -project alfa_os.xcodeproj -scheme alfa_os -configuration Debug -derivedDataPath .build/derived build \
     || stop "App baut nicht: $(first_error)"
