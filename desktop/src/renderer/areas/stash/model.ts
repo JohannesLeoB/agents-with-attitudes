@@ -3,9 +3,9 @@ import { plainNumber, toCsv } from "../../core/csv";
 import { readNumber } from "../../../shared/basics";
 import {
   type StashContent, type StashDataset, type StashItem, type StashResult, stashAddDataset, stashAddItem, stashChangeDataset, stashDatasets, stashDeleteItem, stashHints,
-  stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetQuantity, stashSetValue, stashUndoStock,
+  stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetQuantity, stashSetValue, stashUndoStock, saveZip,
 } from "../../core/bridge";
-import { exportFile, type StoredFile } from "../../core/files";
+import { exportFile, fileBlob, type StoredFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
 import { tidy } from "../../../shared/basics";
@@ -431,8 +431,25 @@ export function takeAmount(d: Dataset, item: Item, raw: string) {
 }
 
 /** Checkout to a list: the pieces as a CSV file, one column per value name. */
-export function exportPiecesCsv(pieces: Piece[]) {
+const piecesCsv = (pieces: Piece[]) => {
   const names = [...new Set(pieces.flatMap((p) => p.values.map(([name]) => name)))];
   const rows = pieces.map((p) => [p.title, p.amount, p.unit, ...names.map((name) => p.values.find(([n]) => n === name)?.[1] ?? ""), p.origin]);
-  void exportFile(t("stash.list.fileName"), toCsv([[t("stash.list.column.title"), t("stash.export.column.quantity"), t("stash.export.column.unit"), ...names, t("stash.fact.group.origin")], ...rows]));
+  return toCsv([[t("stash.list.column.title"), t("stash.export.column.quantity"), t("stash.export.column.unit"), ...names, t("stash.fact.group.origin")], ...rows]);
+};
+
+export const exportPiecesCsv = (pieces: Piece[]) => void exportFile(t("stash.list.fileName"), piecesCsv(pieces));
+
+/** Checkout to a zip: the list and the pieces' files in one archive, written into Downloads. */
+export async function exportPiecesZip(pieces: Piece[]) {
+  try {
+    const files = [{ name: t("stash.zip.listName"), blob: new Blob([piecesCsv(pieces)], { type: "text/csv;charset=utf-8" }) }];
+    for (const piece of pieces) {
+      const blob = piece.image ? await fileBlob(piece.image) : undefined;
+      if (blob) files.push({ name: `${piece.title}.${blob.type.split("/")[1] || "bin"}`, blob });
+    }
+    const path = await saveZip(t("stash.zip.fileName"), files);
+    notify(t("shell.file.saved", path.split("/").pop() ?? path));
+  } catch (error) {
+    fail(t("shell.sichernGingNicht", reason(error)));
+  }
 }

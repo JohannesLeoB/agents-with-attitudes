@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Picture, PrintedList, showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
 import { fileURL } from "../../core/bridge";
-import { parseCsv, plainNumber } from "../../core/csv";
+import { parseCsv, plainNumber, toCsv } from "../../core/csv";
 import { exportFile, fileBlob, fileEntries, pickFiles, showFile } from "../../core/files";
 import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
@@ -318,5 +318,21 @@ export async function exportPiecesPdf(pieces: Piece[]) {
   }));
   const saved = await pdf(t("stash.sampleList.title"), <PrintedList title={t("stash.sampleList.title")} rows={rows} />);
   urls.forEach((url) => URL.revokeObjectURL(url));
+  if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
+}
+
+/** Checkout to an appliance list for the joiner: position, maker number, title, maker, group and amount, as a PDF and as a CSV. */
+export async function exportApplianceList(pieces: Piece[]) {
+  const head = [t("projects.appliances.position"), t("stash.role.makerNumber"), t("stash.role.title"), t("stash.role.maker"), t("stash.role.group"), t("projects.appliances.quantity")];
+  const rows = pieces.map((piece, index) => [String(index + 1), piece.roles?.makerNumber ?? "", piece.title, piece.roles?.maker ?? "", piece.roles?.group ?? "", String(piece.amount)]);
+  const title = t("projects.appliances.title");
+  void exportFile(`${title}.csv`, toCsv([head, ...rows]));
+  const saved = await pdf(
+    title,
+    <PrintedList
+      title={title}
+      rows={rows.map((row) => ({ id: row[0], heading: `${row[0]} · ${row[2]}`, lines: [[row[1], row[3], row[4]].filter(Boolean).join(" · "), `${head[5]}: ${row[5]}`].filter(Boolean) }))}
+    />,
+  );
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }

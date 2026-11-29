@@ -3348,6 +3348,22 @@
   "stash.sampleList.line": {
    "de": "{1} {2}",
    "en": "{1} {2}"
+  },
+  "stash.listeAlsZip": {
+   "de": "Liste und Dateien als ZIP",
+   "en": "List and files as ZIP"
+  },
+  "stash.zip.fileName": {
+   "de": "Checkout.zip",
+   "en": "Checkout.zip"
+  },
+  "stash.zip.listName": {
+   "de": "Liste.csv",
+   "en": "List.csv"
+  },
+  "stash.geraeteliste": {
+   "de": "Geräteliste",
+   "en": "Appliance list"
   }
  }
 }

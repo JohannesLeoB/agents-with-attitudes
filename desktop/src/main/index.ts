@@ -10,6 +10,7 @@ import { message } from './settings'
 import { support, within } from './sqlite'
 import * as knowledge from './knowledge'
 import * as stash from './stash'
+import { zip, type ZipEntry } from './zip'
 
 const renderer = path.join(__dirname, '../renderer')
 const works = path.join(support, 'Draws/Arbeiten')
@@ -73,6 +74,16 @@ function handOver(url: string) {
   if (['http:', 'https:', 'mailto:', 'tel:'].includes(target.protocol)) void shell.openExternal(url)
 }
 
+/** Writes into Downloads under a free name (a number is added when the name is taken). */
+const intoDownloads = (wanted: string, bytes: Uint8Array) => {
+  const folder = app.getPath('downloads')
+  const ending = path.extname(wanted)
+  const stem = wanted.slice(0, wanted.length - ending.length)
+  let target = path.join(folder, wanted)
+  for (let number = 2; fs.existsSync(target); number++) target = path.join(folder, `${stem} ${number}${ending}`)
+  fs.writeFileSync(target, bytes)
+  return target
+}
 /** A file name as it is written to disk: a "/" becomes ":", which Finder shows as "/". */
 const diskName = (name: string) => name.replaceAll('/', ':').replaceAll('\0', '')
 
@@ -285,13 +296,10 @@ app.whenReady().then(() => {
       fs.writeFileSync(target.filePath, bytes)
       return target.filePath
     }
-    const ending = path.extname(wanted)
-    const stem = wanted.slice(0, wanted.length - ending.length)
-    let target = path.join(folder, wanted)
-    for (let number = 2; fs.existsSync(target); number++) target = path.join(folder, `${stem} ${number}${ending}`)
-    fs.writeFileSync(target, bytes)
-    return target
+    return intoDownloads(wanted, bytes)
   })
+  // Packs files into one zip, written straight into Downloads.
+  handle('saveZip', (_event, name: string, entries: ZipEntry[]) => intoDownloads(diskName(name), zip(entries)))
   handle('openFile', async (_event, file: string) => {
     const problem = await shell.openPath(file)
     if (problem) throw new Error(problem)

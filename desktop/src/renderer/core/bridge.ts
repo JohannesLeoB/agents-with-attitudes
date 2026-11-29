@@ -22,6 +22,7 @@ declare global {
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
       saveDownload: (name: string, bytes: Uint8Array, ask: boolean) => Promise<string>
+      saveZip: (name: string, entries: { name: string; bytes: Uint8Array }[]) => Promise<string>
       openFile: (path: string) => Promise<boolean>
       revealFile: (path: string) => Promise<boolean>
       previewFile: (path: string) => Promise<boolean>
@@ -231,6 +232,13 @@ export function useSignalReady(ready = true) {
 export const openFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.openFile(path) : Promise.resolve(false))
 export const revealFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.revealFile(path) : Promise.resolve(false))
 export const previewFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.previewFile(path) : Promise.resolve(false))
+
+/** Packs files into one zip in Downloads (the app only). Returns the path. */
+export async function saveZip(name: string, files: { name: string; blob: Blob }[]): Promise<string> {
+  if (!inApp()) throw new Error('zip')
+  const entries = await Promise.all(files.map(async (file) => ({ name: file.name, bytes: new Uint8Array(await file.blob.arrayBuffer()) })))
+  return window.alfaShell!.saveZip(name, entries)
+}
 
 /** Writes a file into Downloads (a number is added when the name is taken); with `ask` the save dialog opens first, starting in Downloads with the full name. Returns the path, or '' when cancelled. In a browser it downloads instead. */
 export async function saveDownload(name: string, blob: Blob, ask = false): Promise<string> {
