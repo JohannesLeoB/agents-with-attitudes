@@ -44,9 +44,9 @@ export const MATERIAL_PARTS: MaterialPart[] = ["sampling", "estimate", "order"];
 export type MaterialLine = { id: string; place: string; position: number; amount: number; part?: MaterialPart };
 
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
-/** CartItem: a text place, a whole position and a whole quantity; any other entry is kept in the file as it is and not shown. */
+/** CartItem: a text place, a whole position and a quantity (decimals included); any other entry is kept in the file as it is and not shown. */
 const readableCart = (entry: unknown): entry is { place: string; position: number; quantity: number; part?: unknown } =>
-  isObject(entry) && typeof entry.place === "string" && Number.isInteger(entry.position) && Number.isInteger(entry.quantity);
+  isObject(entry) && typeof entry.place === "string" && Number.isInteger(entry.position) && typeof entry.quantity === "number" && Number.isFinite(entry.quantity);
 const lineId = (place: string, position: number, part?: string) => `${place}#${position}#${part ?? ""}`;
 const partOf = (value: unknown): MaterialPart | undefined => MATERIAL_PARTS.find((part) => part === value);
 
@@ -560,7 +560,7 @@ export function addMaterial(pieces: Piece[], projectId?: string, part?: Material
   // A piece is an entry of a Stash dataset: its id is "<dataset>/<position>"; the cart names the dataset by its address in the Stash area.
   const added = pieces.flatMap((p) => {
     const [dataset, position] = [p.id.slice(0, p.id.lastIndexOf("/")), Number(p.id.slice(p.id.lastIndexOf("/") + 1))];
-    return dataset && Number.isInteger(position) ? [{ place: `stash/${dataset}`, position, amount: Math.max(1, Math.round(p.amount)) }] : [];
+    return dataset && Number.isInteger(position) ? [{ place: `stash/${dataset}`, position, amount: p.amount }] : [];
   });
   // The same entry in the same part adds up, as the Swift cart does.
   const merged = new Map(before.map((line) => [line.id, line]));
