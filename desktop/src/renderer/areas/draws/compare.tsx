@@ -1,6 +1,6 @@
 // Plan comparison: two variants (of this work or another) laid over each other, the differences as a work list, and an old plan as a PDF behind them.
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { Buttons, CanvasWell, FieldRow, Fold, Hint, LaneRow, SheetLayer, Surface, TextButton, Toggle, type Box } from "../../chrome";
+import { Buttons, CanvasWell, FieldRow, Fold, Hint, LaneRow, NumberField, SheetLayer, Surface, TextButton, Toggle, type Box } from "../../chrome";
 import { readWork } from "../../core/bridge";
 import { keepFile, pickFiles, pictureOf } from "../../core/files";
 import { createStore } from "../../core/store";
@@ -8,14 +8,20 @@ import { t } from "../../core/texts";
 import { useFileUrl } from "../stash/cards";
 import { board, frontWorld, type SheetItem, type ViewSpec } from "./composer";
 import { cabinetFor, cabinetTitle, parseSegments } from "./plan";
-import { rowKitchen, rowsOf, flawColor } from "./sheet";
+import { generate } from "./kitchen";
+import { kitchenSpec, lookOf } from "./plan";
+import { rowsOf, flawColor } from "./sheet";
 import type { RawVariant } from "./edits";
 import { decodeVariant, type LibraryCabinet, type Variant } from "./model";
 import type { IsoStyle, Packs } from "./setup";
 import * as w from "./work";
 
 /** What the user chose to compare against, and which differences are cleared. Remembered across starts. */
-export const compared = createStore("draws-compare", { work: "", letter: "", image: "", cleared: {} as Record<string, boolean> });
+export const compared = createStore("draws-compare", {
+  work: "", letter: "", image: "", cleared: {} as Record<string, boolean>,
+  /** Where the compared state lies over this one, in millimetres of the kitchen, and how far it is turned, in degrees. */
+  dx: 0, dy: 0, turn: 0,
+});
 
 const scale = 20;
 
@@ -34,22 +40,28 @@ export function useOther(raws: RawVariant[]) {
   return { work: work || open, letter, variants, other: variants.find((v) => v.letter === letter) ?? variants[0] };
 }
 
-/** One row of the plan as outlines in one colour, front view at 1:20, stacked one zone under the other. */
+/** The plan as outlines in one colour, front view at 1:20: a row under the row before, the walls of an L-kitchen side by side. */
 function outline(variant: Variant, packs: Packs, library: LibraryCabinet[], style: Style): { items: SheetItem[]; world: Box } {
   const items: SheetItem[] = [];
   let top = 0, width = 0;
   for (const row of rowsOf(variant)) {
-    try {
-      const made = rowKitchen(row, packs, library, variant);
-      if (!made?.parts.length) continue;
-      const { w: ww, h: hh } = frontWorld(made.parts, packs, scale);
-      const drawn = board(made.parts, packs, [{ view: "front", x: 0, y: top, w: ww, h: hh, scale, dims: false }], style.view, style.iso).items;
-      items.push(...drawn.slice(1));
-      top += hh;
-      width = Math.max(width, ww);
-    } catch {
-      /* a row that cannot be drawn is simply not laid over */
+    let left = 0, high = 0;
+    for (const member of row) {
+      try {
+        const spec = kitchenSpec(variant.zones[member], library, packs.kitchen, "z" + member, variant.heights, lookOf(variant));
+        if (!spec) continue;
+        const made = generate(spec, packs.kitchen);
+        if (!made.parts.length) continue;
+        const { w: ww, h: hh } = frontWorld(made.parts, packs, scale);
+        items.push(...board(made.parts, packs, [{ view: "front", x: left, y: top, w: ww, h: hh, scale, dims: false }], style.view, style.iso).items.slice(1));
+        left += ww;
+        high = Math.max(high, hh);
+      } catch {
+        /* a wall that cannot be drawn is simply not laid over */
+      }
     }
+    top += high;
+    width = Math.max(width, left);
   }
   return { items, world: { x: 0, y: 0, w: Math.max(width, 1), h: Math.max(top, 1) } };
 }
@@ -76,7 +88,7 @@ function Lines({ items, color, opacity }: { items: SheetItem[]; color: string; o
 type Style = { view: ViewSpec; iso: IsoStyle };
 
 export function CompareCanvas({ variant, other, packs, library, style }: { variant?: Variant; other?: Variant; packs: Packs; library: LibraryCabinet[]; style: Style }): ReactNode {
-  const { image } = compared.use();
+  const { image, dx, dy, turn } = compared.use();
   const url = useFileUrl(image || undefined);
   const mine = useMemo(() => (variant ? outline(variant, packs, library, style) : undefined), [variant, packs, library, style]);
   const theirs = useMemo(() => (other ? outline(other, packs, library, style) : undefined), [other, packs, library, style]);
@@ -90,7 +102,29 @@ export function CompareCanvas({ variant, other, packs, library, style }: { varia
         <SheetLayer>
           {url && <image href={url} x={0} y={0} width={world.w} height={world.h} opacity={0.35} />}
           <Lines items={mine.items} color="var(--color-sheetInk)" opacity={1} />
-          {theirs && other !== variant && <Lines items={theirs.items} color={flawColor} opacity={0.8} />}
+          {theirs && other !== variant && (
+            <g
+              transform={`translate(${dx / scale} ${dy / scale}) rotate(${turn} ${theirs.world.w / 2} ${theirs.world.h / 2})`}
+              style={{ cursor: "grab" }}
+              onPointerDown={(event) => {
+                event.stopPropagation();
+                const target = event.currentTarget;
+                target.setPointerCapture(event.pointerId);
+                const zoom = target.ownerSVGElement!.getScreenCTM()!.a;
+                const from = { x: event.clientX, y: event.clientY, dx, dy };
+                const move = (e: PointerEvent) => compared.set({ dx: from.dx + ((e.clientX - from.x) / zoom) * scale, dy: from.dy + ((e.clientY - from.y) / zoom) * scale });
+                const up = () => {
+                  removeEventListener("pointermove", move);
+                  removeEventListener("pointerup", up);
+                };
+                addEventListener("pointermove", move);
+                addEventListener("pointerup", up);
+              }}
+            >
+              <rect x={0} y={0} width={theirs.world.w} height={theirs.world.h} fill="transparent" />
+              <Lines items={theirs.items} color={flawColor} opacity={0.8} />
+            </g>
+          )}
         </SheetLayer>
       </Surface>
     </CanvasWell>
@@ -143,7 +177,7 @@ export function CompareList({ raws }: { raws: RawVariant[] }) {
 
 /** Right lane: the differences as a work list, and the old plan as a picture behind. */
 export function CompareDifferences({ variant, other, packs, library }: { variant?: Variant; other?: Variant; packs: Packs; library: LibraryCabinet[] }) {
-  const { cleared, image } = compared.use();
+  const { cleared, image, ...place } = compared.use();
   const list = useMemo(() => (variant && other && other !== variant ? differences(variant, other, packs, library) : []), [variant, other, packs, library]);
   const key = (text: string) => `${variant?.id}|${other?.id}|${text}`;
   const addPlan = async () => {
@@ -163,10 +197,24 @@ export function CompareDifferences({ variant, other, packs, library }: { variant
           </FieldRow>
         ))}
       </Fold>
+      <Fold label={t("draws.compare.place")}>
+        <FieldRow label={t("draws.compare.dx")}>
+          <NumberField label={t("draws.compare.dx")} value={Math.round(place.dx)} unit="mm" onCommit={(value) => compared.set({ dx: value ?? 0 })} />
+        </FieldRow>
+        <FieldRow label={t("draws.compare.dy")}>
+          <NumberField label={t("draws.compare.dy")} value={Math.round(place.dy)} unit="mm" onCommit={(value) => compared.set({ dy: value ?? 0 })} />
+        </FieldRow>
+        <FieldRow label={t("draws.compare.turn")}>
+          <NumberField label={t("draws.compare.turn")} value={place.turn} unit="°" onCommit={(value) => compared.set({ turn: value ?? 0 })} />
+        </FieldRow>
+        <Buttons>
+          <TextButton icon="retry" onClick={() => compared.set({ dx: 0, dy: 0, turn: 0 })}>{t("draws.compare.reset")}</TextButton>
+        </Buttons>
+      </Fold>
       <Fold label={t("draws.compare.plan")}>
         <Buttons>
           <TextButton icon="attach" onClick={() => void addPlan()}>{t("draws.compare.addPlan")}</TextButton>
-          {image && <TextButton onClick={() => compared.set({ image: "" })}>{t("shell.photo.remove")}</TextButton>}
+          {image && <TextButton onClick={() => compared.set({ image: "" })}>{t("draws.compare.removePlan")}</TextButton>}
         </Buttons>
       </Fold>
     </>

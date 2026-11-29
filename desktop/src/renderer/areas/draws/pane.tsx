@@ -44,20 +44,31 @@ import { cabinetGroups, decodeVariant, standardStart, type LibraryCabinet, type 
 import { packLibrary, parseSegments } from "./plan";
 import { type Flaw } from "./problems";
 import { hintsOf } from "./rules";
-import { catalogueTypes } from "./catalogue";
+import { templates, templateZone } from "./archetypes";
+import { catalogueTypes, ownTypes } from "./catalogue";
 import { loadPacks } from "./setup";
 import { defaultStyle, inventory, planSheet, sheetAt } from "./sheet";
 import { escapeSketch, SketchCanvas, SketchFoot, SketchInspector, sketchKeys } from "./sketch";
 import * as w from "./work";
 
 const packs = loadPacks();
-const library = packLibrary(packs.kitchen, catalogueTypes(language));
+const catalogue = catalogueTypes(language);
+const zoneTemplates = templates(language);
+/** The library: the pack's kinds and devices, the catalogue and the types the user defined. It is rebuilt when a type is added. */
+let library = packLibrary(packs.kitchen, catalogue);
 const number = new Intl.NumberFormat(locale);
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 const style = defaultStyle(packs, (raw as { look: { azimuth: number; tilt: number } }).look);
 const layouts = packs.layouts.map((layout) => layout.id);
 const widths: number[] = ((raw as { widths?: number[] }).widths ?? []).filter((width) => width > 0);
 const stages = ["planning", "proof", "final"];
+/** The sizes of the pack's kinds and the usual widths, for dragged corners to snap to. */
+const snaps = {
+  width: [...new Set([...widths, ...Object.values(packs.kitchen.kinds).map((k) => Math.round(k.width))])],
+  height: [...new Set(Object.values(packs.kitchen.kinds).map((k) => Math.round(k.height)))],
+  depth: [...new Set(Object.values(packs.kitchen.kinds).map((k) => Math.round(k.depth)))],
+};
+
 const sheetBox = (format: string): Box => {
   const at = sheetAt(packs, format);
   return { x: 0, y: 0, w: at.width, h: at.height };
@@ -81,6 +92,8 @@ const deckEntry = (id: w.Editor): DeckEntry => {
 
 /** Everything the lanes need about the open work, worked out once per render. */
 function useOpen() {
+  const mine = ownTypes.use();
+  library = useMemo(() => packLibrary(packs.kitchen, catalogue, mine.types), [mine.types]);
   const open = w.useWork();
   const stored = w.view.use();
   const view = useMemo(() => ({ ...stored, editor: known(stored.editor) }), [stored]);
@@ -90,10 +103,10 @@ function useOpen() {
   const layout = layouts.includes(view.layout) ? view.layout : layouts[0];
   const drawn = useMemo(
     () => (variant ? planSheet(variant, { ...packs, sheet: sheetAt(packs, view.format) }, library, { layout, scale: view.scale, style, dimensions: true, date: new Date() }) : { items: [] as SheetItem[], problems: [] as string[], flaws: [] as Flaw[], scale: undefined }),
-    [variant, layout, view.scale, view.format],
+    [variant, layout, view.scale, view.format, library],
   );
   const editing: Editing = { raws: open.raws, index, apply: w.apply };
-  const hints = useMemo(() => (variant ? hintsOf(variant, packs, library, language) : []), [variant]);
+  const hints = useMemo(() => (variant ? hintsOf(variant, packs, library, language) : []), [variant, library]);
   return { open, view, variants, index, variant, layout, drawn, editing, hints };
 }
 
@@ -209,6 +222,16 @@ function Library({ variant, raws, index }: { variant?: Variant; raws: RawVariant
   const groups = cabinetGroups.map((kind) => ({ kind, items: library.filter((cabinet) => cabinet.group === kind) })).filter((g) => g.items.length);
   return (
     <>
+      <Fold label={t("draws.group.templates")} note={zoneTemplates.length} open={!!open.templates} onToggle={() => setOpen({ ...open, templates: !open.templates })}>
+        {zoneTemplates.map((template) => (
+          <LaneRow
+            key={template.id}
+            letters={String(template.count)}
+            label={template.title}
+            onClick={() => variant && w.apply(edit.addZoneFrom(raws, index, templateZone(template, library)), { zone: variant.zones.length, segment: 0 })}
+          />
+        ))}
+      </Fold>
       {groups.map(({ kind, items }) => (
         <Fold key={kind} label={t("draws.group." + kind)} note={items.length} open={!!open[kind]} onToggle={() => setOpen({ ...open, [kind]: !open[kind] })}>
           {items.map((cabinet) => (
@@ -289,7 +312,7 @@ function Left({ control }: { control: LaneControl }) {
 }
 
 function Center({ control }: { control: LaneControl }) {
-  const { view, variant, drawn, open } = useOpen();
+  const { view, variant, drawn, open, editing } = useOpen();
   const { other } = useOther(open.raws);
   const [stored, setStored] = useState(false);
   const editor = view.editor === "files" ? "plan" : view.editor;
@@ -311,7 +334,7 @@ function Center({ control }: { control: LaneControl }) {
       <CompareCanvas variant={variant} other={other} packs={packs} library={library} style={style} />
     ) : editor === "carcass" ? (
       <CanvasWell>
-        <CarcassCanvas variant={variant} packs={packs} library={library} style={style} selection={view.selection} mode={view.carcassView} render={(items) => <SheetItems items={items} />} />
+        <CarcassCanvas variant={variant} packs={packs} library={library} style={style} selection={view.selection} mode={view.carcassView} render={(items) => <SheetItems items={items} />} editing={editing} snaps={snaps} />
       </CanvasWell>
     ) : editor === "configurator" ? (
       <CanvasWell>
@@ -473,6 +496,7 @@ function VariantPanel() {
           onSelect={(selection) => w.view.set({ selection })}
           editing={editing}
           widths={widths}
+          snaps={snaps}
         />
       )}
       {variant && (view.editor === "configurator" || view.editor === "plan") && <Look variant={variant} editing={editing} />}

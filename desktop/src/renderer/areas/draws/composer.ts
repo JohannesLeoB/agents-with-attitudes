@@ -370,6 +370,30 @@ export interface Cell { view: ViewKind; x: number; y: number; w: number; h: numb
 
 export interface Composed { items: SheetItem[]; scales: number[] }
 
+/** Where a point of the kitchen's space falls on the paper in an iso cell, as `board` draws it; for handles laid over the picture. `undefined` when nothing is drawn. */
+export function isoProjector(parts: Part[], packs: Packs, look: ViewSpec, style: IsoStyle, cell: Cell): ((point: [number, number, number]) => [number, number]) | undefined {
+  const t = packs.template
+  const spec = { ...look, kind: 'iso' as const, distance: undefined }
+  const all = faces(parts, spec, style.shadow > 0 ? style.spread : undefined)
+  const xs = all.flatMap((f) => f.poly.map((p) => p[0])), ys = all.flatMap((f) => f.poly.map((p) => p[1]))
+  if (!xs.length) return undefined
+  const room = { x: cell.x, y: cell.y + 2 * t.titleOffset, w: cell.w, h: cell.h - 2 * t.titleOffset }
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+  const sorted = (cell.scale ? [cell.scale] : t.isoScales).slice().sort((a, b) => a - b)
+  const n = sorted.find((step) => (x1 - x0) / step <= room.w && (y1 - y0) / step <= room.h) ?? sorted[sorted.length - 1]
+  const cx = room.x + room.w / 2, cy = room.y + room.h / 2, mx = (x0 + x1) / 2, my = (y0 + y1) / 2
+  const a = spec.azimuth * Math.PI / 180, e = spec.elevation * Math.PI / 180
+  const c: Vec = [hubCenter(parts, 0), hubCenter(parts, 1), hubCenter(parts, 2)]
+  const right: Vec = [Math.cos(a), -Math.sin(a), 0]
+  const up: Vec = [Math.sin(a) * Math.sin(e), Math.cos(a) * Math.sin(e), Math.cos(e)]
+  const k = 1 / Math.cos(e)
+  return ([x, y, z]) => {
+    const dx = x - c[0], dy = y - c[1], dz = z - c[2]
+    const r = (dx * right[0] + dy * right[1] + dz * right[2]) * k, u = (dx * up[0] + dy * up[1] + dz * up[2]) * k
+    return [cx + (r - mx) / n, cy - (u - my) / n]
+  }
+}
+
 /** Composer.board: draws every cell of a layout for one zone's parts. */
 export function board(parts: Part[], packs: Packs, cells: Cell[], look: ViewSpec, style: IsoStyle): Composed {
   const items: SheetItem[] = [], scales: number[] = []

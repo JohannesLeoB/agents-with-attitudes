@@ -87,10 +87,14 @@ export interface CabinetOverride {
   hinge?: HingeSide
   /** Typed visible height of each front, top to bottom; `null` leaves that front to the pack's shares. */
   frontHeights?: (number | null)[]
+  /** The look of this cabinet's fronts where it differs from the kitchen's. */
+  features?: Features
+  materials?: Materials
 }
 
-export type CompartmentKind = 'drawer' | 'open' | 'shelves' | 'appliance'
-export interface Compartment { kind: CompartmentKind; count: number }
+export type CompartmentKind = 'drawer' | 'open' | 'shelves' | 'appliance' | 'panel'
+/** One Fach of a cabinet: drawers (count), an appliance of the pack, a door with shelves, an open shelf or a panel. `height` is the Fach's own height; empty shares what is left. */
+export interface Compartment { kind: CompartmentKind; count: number; height?: number; appliance?: string }
 
 export interface Zone {
   id: string
@@ -226,6 +230,8 @@ export interface LibraryCabinet {
   kind: CabinetKind
   group: CabinetGroup
   tags?: string[]
+  /** Fächer the type brings with it (a type the user defined in the Konfigurator). */
+  fits?: Compartment[]
 }
 
 export type CabinetGroup = 'base' | 'tall' | 'wall' | 'appliance' | 'finish'
@@ -323,7 +329,7 @@ function decodeZone(raw: RawZone | null | undefined): Zone {
     compartments: raw?.compartments ?? [],
     join: raw?.join === true,
     overrides: (raw?.overrides ?? []).map((o) => ({
-      kind: o?.kind, height: o?.height, depth: o?.depth, frontHeights: Array.isArray(o?.frontHeights) ? o.frontHeights : undefined, shelves: typeof o?.shelves === 'number' && Number.isInteger(o.shelves) && o.shelves >= 0 ? o.shelves : undefined, hinge: o?.hinge, origin: o?.origin,
+      kind: o?.kind, features: o?.features, materials: o?.materials, height: o?.height, depth: o?.depth, frontHeights: Array.isArray(o?.frontHeights) ? o.frontHeights : undefined, shelves: typeof o?.shelves === 'number' && Number.isInteger(o.shelves) && o.shelves >= 0 ? o.shelves : undefined, hinge: o?.hinge, origin: o?.origin,
       split: typeof o?.split === 'string' ? splitFromName(o.split) : undefined,
     })),
   }

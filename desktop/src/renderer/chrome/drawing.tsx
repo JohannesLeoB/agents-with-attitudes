@@ -40,7 +40,7 @@ export const StageNotice = ({ children }: { children: ReactNode }) => (
 export const SheetLayer = ({ children }: { children: ReactNode }) => <g className="sheet-layer">{children}</g>
 
 /** The area of one cabinet on a plan, to pick it; `selected` is the one picked. Hover shows it. */
-export const PickBox = ({ id, box, selected }: { id: number; box: Box; selected: boolean }) => (
+export const PickBox = ({ id, box, selected }: { id: number | string; box: Box; selected: boolean }) => (
   <rect data-pick={id} x={box.x} y={box.y} width={box.w} height={box.h} className={cx('pick-box', selected && 'selected')} />
 )
 

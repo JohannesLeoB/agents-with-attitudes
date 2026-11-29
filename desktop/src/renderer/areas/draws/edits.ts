@@ -6,7 +6,7 @@ import { constructionKeys, isDrawerCount, positiveKeys, type CabinetKind, type C
 export type RawVariant = Record<string, any>
 type RawZone = Record<string, any>
 type RawOverride = Record<string, any>
-type RawFit = { kind: CompartmentKind; count: number }
+type RawFit = { kind: CompartmentKind; count: number; height?: number; appliance?: string }
 
 const separates = (c: string) => /[\s,;]/.test(c)
 const grouping = new Set(['.', ' ', ' ', "'"])
@@ -123,6 +123,11 @@ export function setPlanFact(variants: RawVariant[], v: number, key: 'revision' |
   }), v)
 }
 
+/** A new zone from a template: its cabinets with their Fächer and measures, as stored. */
+export function addZoneFrom(variants: RawVariant[], v: number, zone: RawZone) {
+  return variants.map((variant, i) => (i === v ? withZones(variant, [...zonesOf(variant), zone]) : variant))
+}
+
 export function addZone(variants: RawVariant[], v: number) {
   return variants.map((variant, i) => (i === v
     ? withZones(variant, [...zonesOf(variant), { id: crypto.randomUUID().toUpperCase(), name: '', segments: '', compartments: [], overrides: [] }])
@@ -225,6 +230,21 @@ export function duplicateCabinet(variants: RawVariant[], v: number, z: number, i
     pieces.splice(index + 1, 0, { ...pieces[index] })
     return index + 1
   })
+}
+
+/** Moves a cabinet one place earlier (`-1`) or later (`1`) in its zone; its Fächer and measures go with it. */
+export function moveCabinet(variants: RawVariant[], v: number, z: number, index: number, by: number) {
+  return reshape(variants, v, z, (pieces) => {
+    const to = index + by
+    if (!pieces[index] || to < 0 || to >= pieces.length) return undefined
+    const [piece] = pieces.splice(index, 1)
+    pieces.splice(to, 0, piece)
+    return to
+  })
+}
+
+export function setZoneName(variants: RawVariant[], v: number, z: number, name: string) {
+  return unless(variants, withZone(variants, v, z, (zone) => ({ ...zone, name })), v)
 }
 
 export function removeCabinet(variants: RawVariant[], v: number, z: number, index: number) {
@@ -349,6 +369,20 @@ export function setMaterial(variants: RawVariant[], v: number, part: 'front' | '
   }), v)
 }
 
+/** The look of one cabinet's fronts (grip, style, plinth, edge); `undefined` lets it follow the kitchen again. */
+export function setCabinetFeature(variants: RawVariant[], v: number, z: number, index: number, key: 'grip' | 'style' | 'plinth' | 'edge', value: string | boolean | undefined) {
+  return tailor(variants, v, z, index, false, (o) => {
+    const features = { ...(o.features ?? {}) }
+    if (value === undefined) delete features[key]; else features[key] = value
+    return { ...o, features: Object.keys(features).length ? features : undefined }
+  })
+}
+
+/** The front material of one cabinet; `undefined` lets it follow the kitchen again. */
+export function setCabinetMaterial(variants: RawVariant[], v: number, z: number, index: number, value: string | undefined) {
+  return tailor(variants, v, z, index, false, (o) => ({ ...o, materials: value ? { ...(o.materials ?? {}), front: value } : undefined }))
+}
+
 export function resetCabinet(variants: RawVariant[], v: number, z: number, index: number) {
   return tailor(variants, v, z, index, true, (o) => ({ origin: keepWidthOrigin(o) }))
 }
@@ -364,8 +398,20 @@ function fit(variants: RawVariant[], v: number, z: number, index: number, edit: 
   })
 }
 
-export const addCompartment = (variants: RawVariant[], v: number, z: number, index: number, kind: CompartmentKind) =>
-  fit(variants, v, z, index, (fits) => [...fits, { kind, count: 1 }])
+export const addCompartment = (variants: RawVariant[], v: number, z: number, index: number, kind: CompartmentKind, appliance?: string) =>
+  fit(variants, v, z, index, (fits) => [...fits, { kind, count: 1, ...(appliance ? { appliance } : {}) }])
+/** The height of one Fach in mm; empty lets it share what the others leave. */
+export const setFitHeight = (variants: RawVariant[], v: number, z: number, index: number, position: number, value: number | undefined) =>
+  value !== undefined && !(Number.isFinite(value) && value > 0)
+    ? variants
+    : fit(variants, v, z, index, (fits) => fits.map((f, k) => {
+        if (k !== position) return f
+        const { height: _drop, ...rest } = f
+        return value === undefined ? rest : { ...rest, height: Math.round(value) }
+      }))
+/** Which appliance of the pack a Fach holds. */
+export const setFitAppliance = (variants: RawVariant[], v: number, z: number, index: number, position: number, appliance: string) =>
+  fit(variants, v, z, index, (fits) => fits.map((f, k) => (k === position ? { ...f, appliance } : f)))
 export const removeCompartment = (variants: RawVariant[], v: number, z: number, index: number, position: number) =>
   fit(variants, v, z, index, (fits) => fits.filter((_, k) => k !== position))
 export const stepCompartment = (variants: RawVariant[], v: number, z: number, index: number, position: number, delta: number) =>

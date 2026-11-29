@@ -461,7 +461,12 @@
       "h": 4,
       "fromFront": 80
      }
-    }
+    }    ,"microwave": {"name": "Mikrowelle", "material": "ofen", "height": 0, "motion": "flap"},
+    "warming": {"name": "Wärmeschublade", "material": "ofen", "height": 0, "motion": "slide"},
+    "coffee": {"name": "Kaffeevollautomat", "material": "ofen", "height": 0, "motion": "flap"},
+    "wine": {"name": "Weinschrank", "material": "kuehlschrank", "height": 0, "motion": "door"},
+    "extractor": {"name": "Dunstabzug", "material": "geschirrspueler", "height": 0, "motion": "none"}
+
    },
    "materials": {
     "carcass": "korpus",

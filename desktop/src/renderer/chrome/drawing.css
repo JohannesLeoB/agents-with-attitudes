@@ -170,9 +170,15 @@
   align-items: center;
   gap: var(--size-8);
   padding: var(--size-40);
+  box-sizing: border-box;
+  height: 100vh;
+  margin: 0;
 }
 .printed-sketch img {
+  flex: 1 1 auto;
+  min-height: 0;
   max-width: 100%;
+  object-fit: contain;
 }
 .printed-sketch figcaption {
   font-size: var(--typography-size-small);
@@ -223,4 +229,20 @@
 .printed-measures .total td {
   font-weight: var(--typography-weight-medium);
   border-bottom: none;
+}
+
+/* Handles on the corners and edges of a carcass's box */
+.carcass-handle {
+  fill: var(--color-sheetInk);
+  stroke: var(--color-sheet);
+  stroke-width: var(--size-1p5);
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+.carcass-handle:hover {
+  fill: var(--color-signal);
+}
+.carcass-handle-value {
+  fill: var(--color-sheetInk);
+  pointer-events: none;
 }

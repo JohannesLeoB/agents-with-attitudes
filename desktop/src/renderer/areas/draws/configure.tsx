@@ -1,11 +1,12 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
-import { type ReactNode, useMemo } from 'react'
-import { Buttons, Choice, Toggle, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
-import { t, tn } from '../../core/texts'
+import { Fragment, type ReactNode, useMemo } from 'react'
+import { Buttons, Choice, Slider, Toggle, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
+import { named, t, tn } from '../../core/texts'
 import { board, frontWorld, onPaper, type SheetItem } from './composer'
 import * as edit from './edits'
 import { cabinetSize, frontLeaves, generate, make, shelfLimit, shelvesFor } from './kitchen'
-import { runnerFor } from './catalogue'
+import { ownTypes, runnerFor } from './catalogue'
+import { notify } from '../../core/notices'
 import { flawsOf, markFlaws } from './problems'
 import { flawColor } from './sheet'
 import { splitFromName, type Cabinet, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type KitchenSetup, type Variant, type VariantHeights } from './model'
@@ -35,17 +36,20 @@ export function measuresOf(cab: Cabinet, width: number, setup: KitchenSetup, own
 }
 
 /** A field row with the value in force. Emptying it takes the inherited value over; something invalid brings the shown value back. */
-export function MeasureField({ label, value, field, open, onCommit }: {
+export function MeasureField({ label, value, field, open, travel, onCommit }: {
   label: string
   /** Empty where the pack does not know the value yet. */
   value: number | undefined
   /** Shown in the empty field. */
   open?: string
+  /** With a travel the value also has a slider over it; the field still takes any value above 0. */
+  travel?: { min: number; max: number }
   /** What is typed: any value above 0, or from 0 where 0 means none (plinth, worktop, groove). */
   field: string
   onCommit: (value: number | undefined) => void
 }) {
   const positive = edit.isPositive(field)
+  if (travel && value !== undefined) return <Slider label={label} min={travel.min} max={travel.max} value={value} unit="mm" onChange={(next) => onCommit(Math.round(next))} />
   return (
     <FieldRow label={label}>
       <NumberField label={label} value={value} placeholder={open} unit="mm" above={positive ? 0 : undefined} min={positive ? undefined : 0} onCommit={onCommit} />
@@ -55,58 +59,111 @@ export function MeasureField({ label, value, field, open, onCommit }: {
 
 export interface Selection { zone: number; segment: number }
 
+/** One click: the cabinet as it is defined (type, measures, Fächer) becomes a type of the catalogue, listed in the library. */
+function addType(cabinet: Cabinet, width: number, measures: CabinetMeasures | undefined, fits: Compartment[], pack: KitchenSetup) {
+  const fromFronts = (cabinet.fronts ?? []).flatMap((front): Compartment[] => {
+    const height = front.height
+    switch (front.type) {
+      case 'drawers': return [{ kind: 'drawer', count: front.count ?? 1, height }]
+      case 'door': case 'glass': return [{ kind: 'shelves', count: cabinet.shelves ?? 1, height }]
+      case 'appliance': return [{ kind: 'appliance', count: 1, appliance: front.appliance, height }]
+      default: return [{ kind: 'open', count: 1, height }]
+    }
+  })
+  const name = `${cabinetTitle(cabinet, pack)} ${Math.round(width)}`
+  ownTypes.set((state) => ({
+    types: [...state.types, { id: crypto.randomUUID(), name, kind: cabinet.kind, width, height: measures?.height, depth: measures?.depth, fits: fits.length ? fits : fromFronts }],
+  }))
+  notify(t('draws.catalogue.added', name))
+}
+
+/** The travel of a slider over a measure: from half the smallest size the pack knows to twice the largest. Only the gesture's reach; the field takes any value. */
+const reach = (sizes: number[]) => ({ min: Math.max(1, Math.round(Math.min(...sizes) / 2)), max: Math.round(Math.max(...sizes) * 2) })
+
 /** A stepper's upper end; none where nothing physical stops the count. */
 const finite = (limit: number) => (Number.isFinite(limit) ? limit : undefined)
 
 const scale = 10
 
-/** Draws one zone's front view at 1:10 with a transparent pick area over every cabinet. */
+/** The zones that form one kitchen with the zone picked: itself, or the chain of zones joined round corners (an L-kitchen) it belongs to. */
+function jointZones(variant: Variant, zone: number): number[] {
+  let first = zone
+  while (first > 0 && variant.zones[first].join) first--
+  const members = [first]
+  for (let next = first + 1; next < variant.zones.length && variant.zones[next].join; next++) members.push(next)
+  return members
+}
+
+/** Draws the front view of the picked zone at 1:10 with a transparent pick area over every cabinet. Zones joined into an L-kitchen are drawn side by side, each its own wall. */
 export function ConfiguratorCanvas({ variant, packs, library, style, selection, onSelect, render }: {
   variant: Variant; packs: Packs; library: LibraryCabinet[]; style: { view: ViewSpec; iso: IsoStyle }; selection: Selection
   onSelect: (selection: Selection) => void; render: (items: SheetItem[]) => ReactNode
 }) {
   const zone = variant.zones[selection.zone]
+  const members = zone ? jointZones(variant, selection.zone) : []
   const drawn = useMemo(() => {
     if (!zone) return undefined
     try {
-      const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + selection.zone, variant.heights, lookOf(variant))
-      if (!spec) return { items: [], picks: [], names: [] as string[], world: { x: 0, y: 0, w: 400, h: 300 } }
-      const made = generate(spec, packs.kitchen)
-      const parts = made.parts
-      const { w, h } = frontWorld(parts, packs, scale)
-      const composed = board(parts, packs, [{ view: 'front', x: 0, y: 0, w, h, scale, dims: true }], style.view, style.iso)
-      // A cabinet with a problem stays drawn, with a frame in the signal colour; the drawing sits on the same paper card as Korpus.
-      const flaws = flawsOf(made.problems, zone, selection.zone, packs, library)
-      const card = onPaper([...composed.items, ...markFlaws(composed.items, flaws, 'z' + selection.zone, flawColor, packs.sheet.thick)], packs)
-      const pattern = new RegExp('^z' + selection.zone + 'r\\d+c(\\d+)')
-      const boxes = new Map<number, Box>()
-      for (const item of composed.items) {
-        if (item.t !== 'rect' || !item.id) continue
-        const found = pattern.exec(item.id)
-        if (!found) continue
-        const index = Number(found[1]), now = boxes.get(index)
-        const x0 = Math.min(item.x, now?.x ?? Infinity), y0 = Math.min(item.y, now?.y ?? Infinity)
-        const x1 = Math.max(item.x + item.w, now ? now.x + now.w : -Infinity), y1 = Math.max(item.y + item.h, now ? now.y + now.h : -Infinity)
-        boxes.set(index, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
+      const items: SheetItem[] = []
+      const picks: { zone: number; index: number; box: Box }[] = []
+      const names = new Map<string, string>()
+      const flawed = new Set<string>()
+      let left = 0, height = 0
+      for (const member of members) {
+        const own = variant.zones[member]
+        const spec = kitchenSpec(own, library, packs.kitchen, 'z' + member, variant.heights, lookOf(variant))
+        if (!spec) continue
+        const made = generate(spec, packs.kitchen)
+        const { w, h } = frontWorld(made.parts, packs, scale)
+        const composed = board(made.parts, packs, [{ view: 'front', x: left, y: 0, w, h, scale, dims: true }], style.view, style.iso)
+        // A cabinet with a problem stays drawn, with a frame in the signal colour.
+        const flaws = flawsOf(made.problems, own, member, packs, library)
+        items.push(...composed.items, ...markFlaws(composed.items, flaws, 'z' + member, flawColor, packs.sheet.thick))
+        flaws.forEach((f) => flawed.add(`${member}-${f.segment}`))
+        const pattern = new RegExp('^z' + member + 'r\\d+c(\\d+)')
+        const boxes = new Map<number, Box>()
+        for (const item of composed.items) {
+          if (item.t !== 'rect' || !item.id) continue
+          const found = pattern.exec(item.id)
+          if (!found) continue
+          const index = Number(found[1]), now = boxes.get(index)
+          const x0 = Math.min(item.x, now?.x ?? Infinity), y0 = Math.min(item.y, now?.y ?? Infinity)
+          const x1 = Math.max(item.x + item.w, now ? now.x + now.w : -Infinity), y1 = Math.max(item.y + item.h, now ? now.y + now.h : -Infinity)
+          boxes.set(index, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
+        }
+        boxes.forEach((box, index) => {
+          picks.push({ zone: member, index, box })
+          names.set(`${member}-${index}`, cabinetTitle(cabinetFor(own, index, library, packs.kitchen), packs.kitchen))
+        })
+        left += w
+        height = Math.max(height, h)
       }
-      const names = parseSegments(zone.segments).map((_, index) => cabinetTitle(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen))
-      return { items: card.items, picks: [...boxes.entries()], names, world: card.world, flawed: new Set(flaws.map((f) => f.segment)) }
+      if (!items.length) return { items: [], picks, names, flawed, world: { x: 0, y: 0, w: 400, h: 300 } }
+      // The drawing sits on the same paper card as Korpus.
+      const card = onPaper([{ t: 'rect', x: 0, y: 0, w: left, h: height, fill: packs.ci.paper }, ...items], packs)
+      return { items: card.items, picks, names, world: card.world, flawed }
     } catch (error) {
       return { error: t('draws.plan.drawingFailed', (error as Error).message) }
     }
-  }, [zone, selection.zone, packs, library, style])
+  }, [variant, selection.zone, packs, library, style])
   if (!drawn) return null
   if ('error' in drawn) return <Hint>{drawn.error}</Hint>
   return (
-    <Surface world={drawn.world} fitKey={`${variant.id}-${selection.zone}-${drawn.world.w}`} poseKey={`configurator-${variant.id}-${selection.zone}`}
-      onPick={(pick) => { if (pick !== undefined) onSelect({ zone: selection.zone, segment: Number(pick) }) }}>
+    <Surface world={drawn.world} fitKey={`${variant.id}-${members.join('+')}-${drawn.world.w}`} poseKey={`configurator-${variant.id}-${members.join('+')}`}
+      onPick={(pick) => {
+        const [z, i] = (pick ?? '').split('-').map(Number)
+        if (pick !== undefined && Number.isFinite(z) && Number.isFinite(i)) onSelect({ zone: z, segment: i })
+      }}>
       {render(drawn.items)}
-      {drawn.picks.map(([index, box]) => (
-        <g key={index}>
-          <PickBox id={index} box={box} selected={index === selection.segment} />
-          <PickName box={box}>{drawn.flawed?.has(index) ? t('draws.problem.name', drawn.names[index]) : drawn.names[index]}</PickName>
-        </g>
-      ))}
+      {drawn.picks.map(({ zone: z, index, box }) => {
+        const key = `${z}-${index}`
+        return (
+          <g key={key}>
+            <PickBox id={key} box={box} selected={z === selection.zone && index === selection.segment} />
+            <PickName box={box}>{drawn.flawed.has(key) ? t('draws.problem.name', drawn.names.get(key) ?? '') : drawn.names.get(key) ?? ''}</PickName>
+          </g>
+        )
+      })}
     </Surface>
   )
 }
@@ -126,9 +183,9 @@ export interface Editing {
 }
 
 /** SegmentPanel and the zone controls: everything about the picked cabinet and its zone. */
-export function SegmentPanel({ variant, packs, library, selection, onSelect, editing, widths }: {
+export function SegmentPanel({ variant, packs, library, selection, onSelect, editing, widths, snaps }: {
   variant: Variant; packs: Packs; library: LibraryCabinet[]; selection: Selection; onSelect: (selection: Selection) => void
-  editing: Editing; widths: number[]
+  editing: Editing; widths: number[]; snaps: { width: number[]; height: number[]; depth: number[] }
 }) {
   const { raws, index: v, apply } = editing
   const z = selection.zone
@@ -146,7 +203,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const fronts = cabinet ? cabinet.fronts ?? (make(kindSetup?.front ?? '', pack) ? [make(kindSetup?.front ?? '', pack)!] : []) : []
   const hinged = fronts.some((f) => f.type === 'door' || f.type === 'glass')
   const fits = zone?.compartments[i] ?? []
-  const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance']
+  const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance', 'panel']
+  const applianceKeys = Object.keys(pack.appliance)
   const measures = cabinet ? measuresOf(cabinet, segment.width, pack, variant.heights) : undefined
   const kitchen = kitchenHeights(variant.heights, pack)
   const leaves = cabinet ? frontLeaves(cabinet, pack, variant.heights) : []
@@ -154,6 +212,18 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const drawered = leaves.some((leaf) => leaf.type === 'drawers')
   const inside = (measures?.depth ?? 0) - (variant.heights.back ?? pack.back)
   const runner = drawered ? runnerFor(inside) : undefined
+  // The drawer count that follows the Fach's height: the most drawers whose smallest front still has the pack's smallest drawer height.
+  const drawerCount = (() => {
+    if (!measures) return undefined
+    const room = fits.find((f) => f.kind === 'drawer')?.height ?? measures.height
+    const best = Object.keys(pack.drawer.counts).map(Number).filter((n) => {
+      const names = pack.drawer.counts[String(n)]
+      const total = names.reduce((sum, name) => sum + (pack.drawer.split[name] ?? 0), 0)
+      const least = Math.min(...names.map((name) => pack.drawer.split[name] ?? 0))
+      return total > 0 && (room * least) / total >= pack.drawer.min
+    }).sort((a, b) => b - a)[0]
+    return best
+  })()
   const hingeNow = override.hinge ?? fronts.find((f) => f.side)?.side ?? (segment && segment.width >= pack.door.pairFrom ? 'pair' : pack.door.side)
   /** The stepper of a counted compartment: shelves follow the cabinet's one shelf count, drawers their own. */
   const counted = (fit: Compartment, k: number) => {
@@ -179,14 +249,12 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           </FieldRow>
         ) : null}
         <FieldStack>
-          <small className="muted">{zone?.name || t('draws.zone.default', z + 1)}</small>
+          <TextField label={t('draws.zone.name')} value={zone?.name ?? ''} placeholder={t('draws.zone.default', z + 1)} onCommit={(text) => apply(edit.setZoneName(raws, v, z, text.trim()))} />
           {z > 0 && (
             <FieldRow label={t('draws.zone.join')} sub={t('draws.zone.join.sub')}>
               <Toggle on={!!zone?.join} label={t('draws.zone.join')} onChange={(on) => apply(edit.setJoin(raws, v, z, on))} />
             </FieldRow>
           )}
-          <TextField label={t('draws.zone')} value={zone?.segments ?? ''} placeholder={t('draws.zone.placeholder')}
-            onCommit={(text) => apply(edit.retype(raws, v, z, text))} />
         </FieldStack>
         <Buttons>
           <TextButton icon="plus" onClick={() => apply(edit.addZone(raws, v), { zone: variant.zones.length, segment: 0 })}>{t('draws.zone.add')}</TextButton>
@@ -202,9 +270,9 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       </Fold>
       {segment && cabinet ? (
         <Fold label={t('draws.inspector.segment', i + 1)}>
-          <FieldRow label={t('draws.field.width')}>
-            <NumberField label={t('draws.field.width')} value={segment.width} unit="mm" above={0} onCommit={(value) => value && apply(edit.setWidth(raws, v, z, i, value))} />
-            <Choice value={String(segment.width)} text="" label={t('draws.field.width')} onChange={(id) => apply(edit.setWidth(raws, v, z, i, Number(id)))}
+          <Slider label={t('draws.field.width')} min={reach(snaps.width).min} max={reach(snaps.width).max} value={segment.width} unit="mm" onChange={(value) => apply(edit.setWidth(raws, v, z, i, Math.round(value)))} />
+          <FieldRow label={t('draws.field.width.usual')}>
+            <Choice value={String(segment.width)} text="" label={t('draws.field.width.usual')} onChange={(id) => apply(edit.setWidth(raws, v, z, i, Number(id)))}
               options={widths.map((w) => [String(w), `${w} mm`] as [string, string])} />
           </FieldRow>
           <FieldRow label={t('draws.field.type')}>
@@ -213,8 +281,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           </FieldRow>
           {measures && (
             <>
-              <MeasureField label={t('draws.field.height')} value={measures.height} field="height" onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
-              <MeasureField label={t('draws.field.depth')} value={measures.depth} field="depth" onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
+              <MeasureField label={t('draws.field.height')} value={measures.height} field="height" travel={reach(snaps.height)} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
+              <MeasureField label={t('draws.field.depth')} value={measures.depth} field="depth" travel={reach(snaps.depth)} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
             </>
           )}
           <FieldRow label={t('draws.field.split')}>
@@ -230,10 +298,32 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
             </FieldRow>
           ) : null}
           <Buttons>
+            <SymbolButton help={t('draws.menu.earlier')} icon="previous" onClick={() => { const r = edit.moveCabinet(raws, v, z, i, -1); apply(r.variants, { zone: z, segment: r.selected ?? i }) }} />
+            <SymbolButton help={t('draws.menu.later')} icon="next" onClick={() => { const r = edit.moveCabinet(raws, v, z, i, 1); apply(r.variants, { zone: z, segment: r.selected ?? i }) }} />
+            <TextButton icon="plus" onClick={() => addType(cabinet, segment.width, measures, fits, pack)}>{t('draws.menu.catalogue')}</TextButton>
             <TextButton icon="copy" onClick={() => { const r = edit.duplicateCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? i }) }}>{t('draws.menu.duplicate')}</TextButton>
             <TextButton icon="retry" onClick={() => apply(edit.resetCabinet(raws, v, z, i))}>{t('draws.menu.reset')}</TextButton>
             <TextButton icon="trash" onClick={() => { const r = edit.removeCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? 0 }) }}>{t('draws.menu.remove')}</TextButton>
           </Buttons>
+        </Fold>
+      ) : null}
+      {segment && cabinet ? (
+        <Fold label={t('draws.cabinet.look')}>
+          <FieldRow label={t('draws.look.material.front')}>
+            <Choice value={override.materials?.front ?? ''} onChange={(id) => apply(edit.setCabinetMaterial(raws, v, z, i, id || undefined))}
+              options={[['', t('draws.look.kitchen')], ...Object.keys(packs.ci.tints).map((key) => [key, named('draws.material.' + key, key)] as [string, string])]} />
+          </FieldRow>
+          <FieldRow label={t('draws.look.grip')}>
+            <Choice value={override.features?.grip ?? ''} onChange={(id) => apply(edit.setCabinetFeature(raws, v, z, i, 'grip', id || undefined))}
+              options={[['', t('draws.look.kitchen')], ...(['handle', 'channel', 'push'] as const).map((id) => [id, t('draws.look.grip.' + id)] as [string, string])]} />
+          </FieldRow>
+          <FieldRow label={t('draws.look.style')}>
+            <Choice value={override.features?.style ?? ''} onChange={(id) => apply(edit.setCabinetFeature(raws, v, z, i, 'style', id || undefined))}
+              options={[['', t('draws.look.kitchen')], ...(['flat', 'frame', 'glass'] as const).map((id) => [id, t('draws.look.style.' + id)] as [string, string])]} />
+          </FieldRow>
+          {drawerCount !== undefined && (
+            <TextButton icon="retry" onClick={() => apply(edit.setSplit(raws, v, z, i, { t: 'drawers', n: drawerCount }))}>{tn('draws.drawers.smart', drawerCount)}</TextButton>
+          )}
         </Fold>
       ) : null}
       {segment && leaves.length > 0 ? (
@@ -249,14 +339,23 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       {segment ? (
         <Fold label={t('draws.fits')} note={fits.length || undefined}>
           {fits.map((fit, k) => (
-            <FieldRow key={k} label={fit.kind === 'drawer' || fit.kind === 'shelves' ? t('draws.fit.' + fit.kind + '.name') : t('draws.fit.' + fit.kind)}>
-              {counted(fit, k)}
-              <SymbolButton help={t('draws.fit.remove')} icon="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
-            </FieldRow>
+            <Fragment key={k}>
+              <FieldRow label={fit.kind === 'appliance' ? t('draws.fit.appliance.name') : t('draws.fit.' + fit.kind + '.name')}>
+                {fit.kind === 'appliance' && (
+                  <Choice value={fit.appliance ?? ''} text={t('draws.fit.choose')} options={applianceKeys.map((key) => [key, pack.appliance[key].name] as [string, string])}
+                    onChange={(key) => apply(edit.setFitAppliance(raws, v, z, i, k, key))} />
+                )}
+                {counted(fit, k)}
+                <SymbolButton help={t('draws.fit.remove')} icon="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
+              </FieldRow>
+              <FieldRow label={t('draws.fit.height')}>
+                <NumberField label={t('draws.fit.height')} value={fit.height} unit="mm" above={0} onCommit={(value) => apply(edit.setFitHeight(raws, v, z, i, k, value))} />
+              </FieldRow>
+            </Fragment>
           ))}
           <FieldRow label={t('draws.fit.add')}>
             <Choice value={'' as string} text={t('draws.fit.choose')} options={fitKinds.map((kind) => [kind, t('draws.fit.' + kind + '.name')] as [string, string])}
-              onChange={(kind) => apply(edit.addCompartment(raws, v, z, i, kind as CompartmentKind))} />
+              onChange={(kind) => apply(edit.addCompartment(raws, v, z, i, kind as CompartmentKind, kind === 'appliance' ? applianceKeys[0] : undefined))} />
           </FieldRow>
         </Fold>
       ) : null}

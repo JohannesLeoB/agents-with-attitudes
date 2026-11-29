@@ -1,0 +1,440 @@
+{
+ "_rule": "Zone templates for the Draws library, taken from the Konfigurator archetypes (KonfigArchetypen). Each cabinet is a width and what it holds: a catalogue type (`type`), a shorthand (`short`) or compartments (`fits`, each with its own height). All values are start values.",
+ "source": "mykilos-alphabet/Sources/MykilosKit/Domain/Konfigurator/KonfigArchetypen.swift",
+ "archetypes": [
+  {
+   "id": "tall-wall",
+   "de": "Hochschrankwand mit Geräteblock",
+   "en": "Tall wall with appliance block",
+   "name": {
+    "de": "Hochschränke",
+    "en": "Tall cabinets"
+   },
+   "cabinets": [
+    {
+     "width": 600,
+     "kind": "tall",
+     "height": 2620,
+     "depth": 650,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 2,
+       "height": 800
+      },
+      {
+       "kind": "shelves",
+       "height": 1260
+      },
+      {
+       "kind": "open",
+       "height": 560
+      }
+     ]
+    },
+    {
+     "width": 600,
+     "kind": "tall",
+     "height": 2620,
+     "depth": 650,
+     "fits": [
+      {
+       "kind": "appliance",
+       "appliance": "warming",
+       "height": 800
+      },
+      {
+       "kind": "appliance",
+       "appliance": "oven",
+       "height": 600
+      },
+      {
+       "kind": "appliance",
+       "appliance": "coffee",
+       "height": 660
+      },
+      {
+       "kind": "open",
+       "height": 560
+      }
+     ]
+    },
+    {
+     "width": 759,
+     "kind": "tall",
+     "height": 2620,
+     "depth": 650,
+     "fits": [
+      {
+       "kind": "appliance",
+       "appliance": "fridge",
+       "height": 2060
+      },
+      {
+       "kind": "open",
+       "height": 560
+      }
+     ]
+    },
+    {
+     "width": 1200,
+     "kind": "tall",
+     "height": 2620,
+     "depth": 650,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 2,
+       "height": 800
+      },
+      {
+       "kind": "open",
+       "height": 1260
+      },
+      {
+       "kind": "open",
+       "height": 560
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sink-run",
+   "de": "Spülenzeile",
+   "en": "Sink run",
+   "name": {
+    "de": "Spülenzeile",
+    "en": "Sink run"
+   },
+   "cabinets": [
+    {
+     "width": 600,
+     "short": "gs"
+    },
+    {
+     "width": 600,
+     "short": "sp"
+    },
+    {
+     "width": 600,
+     "type": "US-MA"
+    },
+    {
+     "width": 600,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "width": 450,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hob-run",
+   "de": "Kochzeile",
+   "en": "Hob run",
+   "name": {
+    "de": "Kochzeile",
+    "en": "Hob run"
+   },
+   "cabinets": [
+    {
+     "width": 600,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "width": 600,
+     "fits": [
+      {
+       "kind": "appliance",
+       "appliance": "oven"
+      }
+     ]
+    },
+    {
+     "width": 600,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "island-counter",
+   "de": "Insel mit Tresen",
+   "en": "Island with counter",
+   "name": {
+    "de": "Insel",
+    "en": "Island"
+   },
+   "cabinets": [
+    {
+     "width": 825,
+     "depth": 1160,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "width": 825,
+     "depth": 1160,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "island-compact",
+   "de": "Insel kompakt",
+   "en": "Compact island",
+   "name": {
+    "de": "Insel",
+    "en": "Island"
+   },
+   "cabinets": [
+    {
+     "width": 725,
+     "depth": 950,
+     "fits": [
+      {
+       "kind": "shelves"
+      }
+     ]
+    },
+    {
+     "width": 725,
+     "depth": 950,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "width": 725,
+     "depth": 950,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "width": 725,
+     "depth": 950,
+     "fits": [
+      {
+       "kind": "shelves"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wall-run",
+   "de": "Wandschränke",
+   "en": "Wall cabinets",
+   "name": {
+    "de": "Wandschränke",
+    "en": "Wall cabinets"
+   },
+   "cabinets": [
+    {
+     "width": 600,
+     "kind": "wall",
+     "height": 800,
+     "depth": 350,
+     "fits": [
+      {
+       "kind": "shelves"
+      }
+     ]
+    },
+    {
+     "width": 600,
+     "kind": "wall",
+     "height": 800,
+     "depth": 350,
+     "fits": [
+      {
+       "kind": "shelves"
+      }
+     ]
+    },
+    {
+     "width": 600,
+     "kind": "wall",
+     "height": 800,
+     "depth": 350,
+     "fits": [
+      {
+       "kind": "open"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sideboard",
+   "de": "Sideboard",
+   "en": "Sideboard",
+   "name": {
+    "de": "Sideboard",
+    "en": "Sideboard"
+   },
+   "cabinets": [
+    {
+     "width": 800,
+     "height": 700,
+     "depth": 450,
+     "fits": [
+      {
+       "kind": "shelves"
+      }
+     ]
+    },
+    {
+     "width": 800,
+     "height": 700,
+     "depth": 450,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 2
+      }
+     ]
+    },
+    {
+     "width": 800,
+     "height": 700,
+     "depth": 450,
+     "fits": [
+      {
+       "kind": "shelves"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "renovation-tall",
+   "de": "Renovierung: Hochschränke mit neuen Fronten",
+   "en": "Renovation: tall cabinets with new fronts",
+   "name": {
+    "de": "Hochschränke (Bestand, neue Fronten)",
+    "en": "Tall cabinets (existing, new fronts)"
+   },
+   "cabinets": [
+    {
+     "width": 600,
+     "kind": "tall",
+     "height": 2620,
+     "depth": 650,
+     "fits": [
+      {
+       "kind": "shelves",
+       "height": 2060
+      },
+      {
+       "kind": "panel",
+       "height": 560
+      }
+     ]
+    },
+    {
+     "width": 600,
+     "kind": "tall",
+     "height": 2620,
+     "depth": 650,
+     "fits": [
+      {
+       "kind": "shelves",
+       "height": 2060
+      },
+      {
+       "kind": "panel",
+       "height": 560
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "renovation-island",
+   "de": "Renovierung: Insel-Korpusse unter Bestands-Platte",
+   "en": "Renovation: island carcasses under the existing worktop",
+   "name": {
+    "de": "Insel (neue Korpusse unter Bestands-Platte)",
+    "en": "Island (new carcasses under the existing worktop)"
+   },
+   "cabinets": [
+    {
+     "width": 725,
+     "depth": 1200,
+     "fits": [
+      {
+       "kind": "shelves"
+      }
+     ]
+    },
+    {
+     "width": 725,
+     "depth": 1200,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "width": 725,
+     "depth": 1200,
+     "fits": [
+      {
+       "kind": "drawer",
+       "count": 3
+      }
+     ]
+    },
+    {
+     "width": 725,
+     "depth": 1200,
+     "fits": [
+      {
+       "kind": "shelves"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
