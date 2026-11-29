@@ -3,10 +3,23 @@ set -u
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 zero=0000000000000000000000000000000000000000
 sha=""
-while read -r _ local_sha remote_ref _; do
-    if [ "$remote_ref" = "refs/heads/main" ] && [ "$local_sha" != "$zero" ]; then sha="$local_sha"; fi
+desk=""
+# A push that changes desktop/, Resources/ or acceptance/world/ gets the desktop build, whatever branch it goes to.
+touches_desktop() {
+    local local_sha="$1" remote_sha="$2" base
+    if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+        base="$(git merge-base "$local_sha" refs/remotes/origin/main 2>/dev/null)" || return 0
+    else
+        base="$remote_sha"
+    fi
+    git diff --name-only "$base" "$local_sha" -- desktop Resources acceptance/world | grep -q .
+}
+while read -r _ local_sha remote_ref remote_sha; do
+    [ "$local_sha" != "$zero" ] || continue
+    if [ "$remote_ref" = "refs/heads/main" ]; then sha="$local_sha"; fi
+    if touches_desktop "$local_sha" "$remote_sha"; then desk="$local_sha"; fi
 done
-[ -n "$sha" ] || exit 0
+[ -n "$sha" ] || [ -n "$desk" ] || exit 0
 
 root="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
 gate="$root/.build/gate"
@@ -22,14 +35,29 @@ step() {
 first_error() {
     local plain
     plain="$(sed $'s/\x1b\\[[0-9;]*m//g' "$part")"
-    { grep -m1 -E '\.swift:[0-9]+:[0-9]+: error:' <<< "$plain" || grep -m1 'error:' <<< "$plain"; } | sed 's/^ *//'
+    { grep -m1 -E '\.swift:[0-9]+:[0-9]+: error:' <<< "$plain" || grep -m1 -E 'error|literal|is not|not in Resources' <<< "$plain" || tail -n1 <<< "$plain"; } | sed 's/^ *//'
 }
 
 mkdir -p "$root/.build"
 : > "$log"
 if [ ! -e "$gate/.git" ]; then
-    step git -C "$root" worktree add --detach -q "$gate" "$sha" || stop "Arbeitskopie $gate lässt sich nicht anlegen"
+    step git -C "$root" worktree add --detach -q "$gate" "${sha:-$desk}" || stop "Arbeitskopie $gate lässt sich nicht anlegen"
 fi
+
+if [ -n "$desk" ]; then
+    step git -C "$gate" checkout -q --detach --force "$desk" || stop "Stand $desk lässt sich nicht auschecken"
+    step git -C "$gate" clean -qfd || stop "Arbeitskopie $gate lässt sich nicht säubern"
+    echo "Prüftor: ${desk:0:8} Desktop wird gebaut …" >&2
+    lock="$(git -C "$gate" hash-object desktop/package-lock.json)"
+    if [ ! -d "$gate/desktop/node_modules" ] || [ "$(cat "$gate/desktop/node_modules/.lockhash" 2>/dev/null)" != "$lock" ]; then
+        step npm --prefix "$gate/desktop" ci --no-audit --no-fund || stop "npm ci schlägt fehl: $(first_error)"
+        echo "$lock" > "$gate/desktop/node_modules/.lockhash"
+    fi
+    step npm --prefix "$gate/desktop" run build || stop "Desktop baut nicht: $(first_error)"
+    echo "Prüftor: ${desk:0:8} Desktop grün" >&2
+fi
+[ -n "$sha" ] || exit 0
+
 step git -C "$gate" checkout -q --detach --force "$sha" || stop "Stand $sha lässt sich nicht auschecken"
 step git -C "$gate" clean -qfd || stop "Arbeitskopie $gate lässt sich nicht säubern"
 cd "$gate" || stop "Arbeitskopie $gate fehlt"
