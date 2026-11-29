@@ -1204,8 +1204,8 @@
    "en": "Invalid year: {1}"
   },
   "settings.projectFolder.from.bookmark": {
-   "de": "Aus dem Lesezeichen der bisherigen App gelesen. Gewählt wird der Ordner dort.",
-   "en": "Read from the earlier app's bookmark. The folder is chosen there."
+   "de": "Aus dem Lesezeichen der bisherigen App gelesen. Wählst du hier einen Ordner, gilt er stattdessen.",
+   "en": "Read from the earlier app's bookmark. If you choose a folder here, it is used instead."
   },
   "projects.field.empty": {
    "de": "leer",
@@ -1258,8 +1258,8 @@
    "en": "The project file could not be read: set aside as {1}, the change is in a new file."
   },
   "settings.projectFolder.from.setting": {
-   "de": "In dieser App gewählt. Das Lesezeichen der bisherigen App gab keinen vorhandenen Ordner.",
-   "en": "Chosen in this app. The earlier app's bookmark gave no existing folder."
+   "de": "In dieser App gewählt; es gilt vor dem Lesezeichen der bisherigen App.",
+   "en": "Chosen in this app; it takes precedence over the earlier app's bookmark."
   },
   "settings.today.days": {
    "de": "Heute: Tage im Voraus",

@@ -63,7 +63,7 @@ function ProjectFolder() {
       <FieldRow label={t("settings.today.days")} sub={t("settings.today.days.sub")}>
         <ValueField
           label={t("settings.today.days")}
-          value={String(days)}
+          value={days === undefined ? "" : String(days)}
           onChange={(v) => /^-?\d+$/.test(v.trim()) && settings.set({ todayDays: Number(v.trim()) })}
         />
       </FieldRow>

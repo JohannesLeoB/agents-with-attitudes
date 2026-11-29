@@ -1,6 +1,7 @@
 {
  "phases": ["Briefing", "Vorplanungsangebot", "Planung", "Bestellung", "Ausführung", "Abschluss", "Service"],
  "kinds": ["Küche", "Licht", "Nachtrag", "Angebot", "Intern"],
+ "todayDays": 3,
  "starts": ["project", "lead", "supplement"],
  "complete": ["phase", "kind", "customer"],
  "sections": [

@@ -8,6 +8,7 @@ export type ProjectForm = {
   kinds: string[];
   starts: string[];
   complete: string[];
+  todayDays?: number;
   sections: { id: string; fields: Field[] }[];
 };
 

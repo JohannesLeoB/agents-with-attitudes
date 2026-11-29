@@ -380,7 +380,10 @@ export const projectsArea: Area = {
   today: () =>
     m
       .openTasks()
-      .filter(({ task }) => task.due && daysBetween(new Date(), new Date(task.due)) <= settings.get().todayDays)
+      .filter(({ task }) => {
+        const days = settings.get().todayDays;
+        return task.due && (days === undefined || daysBetween(new Date(), new Date(task.due)) <= days);
+      })
       .map(({ project, task }) => ({
         id: task.id,
         title: task.title,

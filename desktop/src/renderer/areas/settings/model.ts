@@ -59,8 +59,8 @@ const defaults = {
   folder: { rootPattern: "", folders: [], roles: {}, factsFile: "projekt.json", leadFolder: "_LEADS" } as FolderScheme,
   permissions: Object.fromEntries(PERMISSIONS.map((p) => [p, true])) as Record<string, boolean>,
   form: FORM as ProjectForm,
-  /** How many days ahead the start page lists the tasks of the projects. */
-  todayDays: 3,
+  /** How many days ahead the start page lists the tasks of the projects; the preset (project_form.json) says, none means all dated tasks. */
+  todayDays: FORM.todayDays as number | undefined,
   /** The projects folder chosen in this app: used when Swift's bookmark gives no folder. Written by the main process, shown here. */
   projectPath: "",
 };

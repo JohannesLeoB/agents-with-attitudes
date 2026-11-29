@@ -13,21 +13,19 @@ import * as settings from './settings'
 export type { FolderRules as Rules, ProjectDraft as Draft, ProjectRef as Ref }
 
 const rootKey = 'projects.folder.root'
-/** The folder the user chose in this app: used when Swift's bookmark gives no folder that exists. */
+/** The folder the user chose in this app: it wins over Swift's bookmark. */
 const pathKey = 'projects.folder.path'
 
 const fail = (key: string, ...args: string[]): Failure => ({ error: { key, args } })
 
-/** The root folder: the path inside Swift's bookmark; when that gives no folder that exists, the folder chosen in this app. `none` when neither gives a path. */
+/** The root folder: the folder chosen in this app; when none is chosen, the path inside Swift's bookmark. `none` when neither gives a path. */
 export function root(): { path?: string; source: 'bookmark' | 'setting' | 'none' } {
   const found = settings.read([rootKey, pathKey])
   const bookmark = found[rootKey]
   const resolved = typeof bookmark === 'string' ? bookmarkPath(Buffer.from(bookmark, 'base64')) : undefined
   const chosen = typeof found[pathKey] === 'string' && found[pathKey] ? (found[pathKey] as string) : undefined
-  if (resolved && isFolder(resolved)) return { path: resolved, source: 'bookmark' }
-  if (chosen && isFolder(chosen)) return { path: chosen, source: 'setting' }
-  if (resolved) return { path: resolved, source: 'bookmark' }
-  return chosen ? { path: chosen, source: 'setting' } : { source: 'none' }
+  if (chosen) return { path: chosen, source: 'setting' }
+  return resolved ? { path: resolved, source: 'bookmark' } : { source: 'none' }
 }
 
 /** Stores the folder the user chose as the projects folder. */
@@ -236,6 +234,7 @@ export function write(rules: FolderRules, ref: ProjectRef, old: Facts, next: Fac
 export function rename(rules: FolderRules, ref: ProjectRef, change: ProjectRename): { record: ProjectRecord } | Result {
   return guarded(() => {
     const folder = folderOf(ref, rules)
+    const before = record({ name: ref.name, url: folder, folder: true, size: 0, modified: 0 }, ref.lead, rules)
     let name = ref.name
     if (change.name !== undefined) name = checkSegment(change.name)
     else if (change.number !== undefined) {
@@ -252,8 +251,21 @@ export function rename(rules: FolderRules, ref: ProjectRef, change: ProjectRenam
       if (fs.existsSync(target) && target.toLowerCase() !== folder.toLowerCase()) throw new Error('projects.app.exists')
       fs.renameSync(folder, target)
     }
-    return { record: record({ name, url: target, folder: true, size: 0, modified: fs.statSync(target).mtimeMs }, ref.lead, rules) }
+    const renamed = record({ name, url: target, folder: true, size: 0, modified: fs.statSync(target).mtimeMs }, ref.lead, rules)
+    if (renamed.id !== before.id) pointAt(rules, before.id, renamed.id, target)
+    return { record: renamed }
   })
+}
+
+/** Every other project whose facts say it is an addendum to `from` now says `to`. */
+function pointAt(rules: FolderRules, from: string, to: string, except: string) {
+  const file = clean(rules.factsFile)
+  const base = root().path
+  if (!file || !base) return
+  for (const item of located(base, rules)) {
+    if (item.url === except || item.record.facts.supplementTo !== from) continue
+    store(item.url, file, item.record.facts, { ...item.record.facts, supplementTo: to })
+  }
 }
 
 /** FolderProjectAdapter.create: a lead is a folder in the lead folder; a project gets the next serial of its year, the scheme's folders and its facts. */
