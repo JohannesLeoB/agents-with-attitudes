@@ -1,6 +1,6 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { CanvasStage, GlassPanel, LayerButton, OriginDot, PrintedSketch, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, NumberField, Toggle, ValueField } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, Slider, Toggle, ValueField } from "../../chrome";
 import { readNumber } from "../../../shared/basics";
 import { exportFile, fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { fail, notify } from "../../core/notices";
@@ -328,9 +328,7 @@ export function SketchInspector() {
     sketch.strokes.filter((x) => x.layer === layer).length + sketch.measures.filter((x) => x.layer === layer).length;
   return (
     <>
-      <FieldRow label={t("draws.field.width")}>
-        <NumberField label={t("draws.field.width")} value={tools.width} unit="pt" above={0} onCommit={(width) => width !== undefined && brush.set({ width })} />
-      </FieldRow>
+      <Slider label={t("draws.field.width")} min={1} max={16} value={tools.width} unit="pt" onChange={(width) => brush.set({ width })} />
       <BlockHead>{t("draws.layers")}</BlockHead>
       {LAYERS.map((id) => [id, t("draws.layer.draw." + id)] as const).map(([id, name]) => (
         <FieldRow
@@ -366,15 +364,15 @@ export function SketchInspector() {
       </FieldRow>
       <BlockHead>{t("draws.underlay")}</BlockHead>
       {sketch.photo && (
-        <FieldRow label={t("draws.deckkraft")}>
-          <NumberField
-            label={t("draws.deckkraftDerUnterlage")}
-            value={Math.round(sketch.opacity * 1000) / 10}
-            unit="%"
-            above={0}
-            onCommit={(percent) => percent !== undefined && editSketch((d) => ({ ...d, opacity: percent / 100 }), "opacity")}
-          />
-        </FieldRow>
+        <Slider
+          label={t("draws.deckkraftDerUnterlage")}
+          min={10}
+          max={100}
+          step={5}
+          unit="%"
+          value={Math.round(sketch.opacity * 1000) / 10}
+          onChange={(percent) => editSketch((d) => ({ ...d, opacity: percent / 100 }), "opacity")}
+        />
       )}
       <Buttons>
         <TextButton icon="attach" onClick={() => void choosePhoto()}>

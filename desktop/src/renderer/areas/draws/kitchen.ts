@@ -50,11 +50,11 @@ export function cabinetSize(cab: Cabinet, kind: KindSetup, width: number, carcas
   return { h: cab.height ?? (kind.worktop === true && carcass !== undefined ? carcass : kind.height), d: cab.depth ?? table ?? kind.depth }
 }
 
-/** The most shelves that physically fit: evenly spaced, no shelf overlaps another or the top or bottom panel. Without a plate thickness nothing stops them. */
+/** The most shelves that physically fit: n shelves of the plate thickness between the top and bottom panel, n·panel ≤ height − 2·panel. Without a plate thickness nothing stops them. */
 export function shelfLimit(height: number, pack: KitchenSetup): number {
   const p = pack.panel
   if (!(p > 0)) return Infinity
-  return Math.max(0, Math.floor(height / (1.5 * p)) - 1)
+  return Math.max(0, Math.floor(height / p) - 2)
 }
 
 const frontsOf = (cab: Cabinet, pack: KitchenSetup): Front[] => {
@@ -328,7 +328,9 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
       )
       const shelves = shelvesAt(cab, slot.h, pack)
       for (let k = 0; k < shelves; k++) {
-        const z = slot.z0 + (slot.h * (k + 1)) / (shelves + 1) - p / 2
+        // The free height between the panels is shared evenly in the gaps, so shelves never overlap each other or a panel.
+        const gap = (slot.h - 2 * p - shelves * p) / (shelves + 1)
+        const z = slot.z0 + p + gap * (k + 1) + p * k
         out.parts.push({ ...box(id + `s${k}`, w('shelf'), res.cabinet, role, group, slot.u0 + p + play, slot.u1 - p - play, vb + setback, rear, z, z + p), kind: 'shelf' })
       }
     } else {

@@ -122,16 +122,10 @@ function answer(request: Request): Response {
       return Response.json(mail.body(url.searchParams.get('inlet') ?? '', url.searchParams.get('id') ?? ''))
     case '/file':
     {
-      // A relative path is one a Draws work stored: the Swift app keeps it relative to the work's project folder, so that folder is looked in first, then the work files.
+      // A relative path is one a Draws work stored. The works in this folder are the Swift app's drafts: a draft has no project, and Swift reads a relative path only inside a project's folder, so nothing links these works to one. They resolve against the folder of the work files.
       const wanted = url.searchParams.get('path') ?? ''
-      if (path.isAbsolute(wanted)) return fs.existsSync(wanted) && fs.statSync(wanted).isFile() ? send(wanted) : new Response('', { status: 404 })
-      const folder = projects.folderOfWork(url.searchParams.get('work') ?? '')
-      for (const base of [folder, works]) {
-        if (!base) continue
-        const file = path.resolve(base, wanted)
-        if (within(base, file) && fs.existsSync(file) && fs.statSync(file).isFile()) return send(file)
-      }
-      return new Response('', { status: 404 })
+      const file = path.resolve(works, wanted)
+      return fs.existsSync(file) && fs.statSync(file).isFile() ? send(file) : new Response('', { status: 404 })
     }
   }
   return new Response('', { status: 404 })

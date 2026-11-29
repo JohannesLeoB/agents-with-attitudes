@@ -144,8 +144,8 @@ function useImageSize(url: string | undefined) {
 }
 
 /** The sketch the Swift app stored in the variant, shown as it is. */
-function StoredSketch({ sketch, work }: { sketch: Sketch; work: string }) {
-  const url = sketch.underlay?.path ? fileURL(sketch.underlay.path, work) : undefined;
+function StoredSketch({ sketch }: { sketch: Sketch }) {
+  const url = sketch.underlay?.path ? fileURL(sketch.underlay.path) : undefined;
   const image = useImageSize(url);
   const scale = sketch.underlay?.scale;
   const points = [...sketch.strokes.flatMap((s) => [s.from, s.to]), ...sketch.marks.map((m) => m.at), ...sketch.inks.flatMap((ink) => ink.points)];
@@ -271,7 +271,7 @@ function Center({ control }: { control: LaneControl }) {
     editor === "draw" ? (
       stored && hasStoredSketch(variant) ? (
         <CanvasWell>
-          <StoredSketch sketch={variant!.sketch} work={view.work} />
+          <StoredSketch sketch={variant!.sketch} />
         </CanvasWell>
       ) : (
         <SketchCanvas />

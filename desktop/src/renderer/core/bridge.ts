@@ -223,8 +223,7 @@ export const mailUnsend = (inlet: string, folder: string, id: string): Promise<S
 export type { KnowledgeSet }
 export const knowledgeRead = (): Promise<KnowledgeSet[]> => (inApp() ? json('/knowledge') : sampleKnowledge.read())
 
-/** A file the app can show. `work` names the Draws work a relative path belongs to: its project folder is where that path starts. */
-export const fileURL = (path: string, work?: string) => 'alfa://data/file?path=' + encodeURIComponent(path) + (work ? '&work=' + encodeURIComponent(work) : '')
+export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
 
 /** Saves the page's print form as a PDF where the user chooses; returns the path, or '' when cancelled. A browser prints instead. */
 export async function savePDF(name: string): Promise<string> {
