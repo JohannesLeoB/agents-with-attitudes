@@ -513,6 +513,7 @@ public enum Tokens {
         public static let glassSaturate = 1.8
     }
     public enum Ratio {
+        public static let quarterTurn = 0.25
         public static let imageTile = 1.3333
         public static let fieldValueMax = 0.6
         public static let dragTether = 0.3

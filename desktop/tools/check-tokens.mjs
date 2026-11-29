@@ -21,7 +21,7 @@ for (const name of styles) for (const variable of declared(read(name))) known.ad
 
 // --- literals in a style value
 const units = 'px|ms|s|rem|em|vh|vw|vmin|vmax|pt|deg|turn|rad|ch|cm|mm'
-// Not literals: the window itself (100vh, 100vw: read from the system) and the unit a unitless token is multiplied by (`* 1em`).
+// Not literals: the window itself (100vh, 100vw: read from the system) and the unit a unitless token is multiplied by (`* 1em`, `* -1turn`).
 const lengthRule = new RegExp(`(?:(?<![\\w.#])-|(?<![\\w.#-]))(?!100v[hw]\\b)(?:\\d*\\.\\d+|\\d+)(?:${units})\\b|(?<![\\w.#-])(?!100v[hw]\\b)(?:\\d*\\.\\d+|\\d+)(?:${units})\\b`, 'g')
 const hexRule = /(?<![\w&])#[0-9a-fA-F]{3,8}\b/g
 const functionRule = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/g
@@ -29,7 +29,7 @@ const names = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black b
 const nameRule = new RegExp(`(?<![\\w-])(?:${names.split(' ').join('|')})(?![\\w-])`, 'gi')
 // Properties whose values are names or text, not colours.
 const nameProps = /^(font|font-?family|grid-?area|grid-?template-?areas?|grid-?(row|column)(-?(start|end))?|animation(-?name)?|will-?change|transition-?property|content|counter-?\w*|quotes|list-?style-?type)$/i
-const unit = (text) => text.replace(/\*\s*1r?em\b/g, ' ')
+const unit = (text) => text.replace(/\*\s*-?1(?:r?em|turn)\b/g, ' ')
 const bare = (text) => unit(text).replace(/url\([^)]*\)/g, ' ').replace(/(["'])(?:\\.|(?!\1).)*\1/g, ' ')
 
 /** Literals found in one style value. `property` is the CSS name, `text` the value. */

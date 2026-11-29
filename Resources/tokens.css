@@ -605,6 +605,7 @@
     --scale-blobWink: 0.08;
     --scale-blobPulse: 2.0;
     --scale-glassSaturate: 1.8;
+    --ratio-quarterTurn: 0.25;
     --ratio-imageTile: 1.3333;
     --ratio-fieldValueMax: 0.6;
     --ratio-dragTether: 0.3;
