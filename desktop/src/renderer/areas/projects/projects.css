@@ -71,12 +71,12 @@
   padding: 0 var(--spacing-step16);
   padding-left: calc(var(--spacing-step16) * (var(--depth, 0) + 1));
 }
+/* A name wraps (a file name has no spaces, so anywhere) instead of being cut. */
 .folder-row span {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  padding-block: var(--spacing-step4);
+  overflow-wrap: anywhere;
 }
 .folder-row small {
   color: var(--color-inkTertiary);

@@ -17,6 +17,7 @@ import { exportFile } from "../../core/files";
 import { listedAreas } from "../../core/area";
 import { go } from "../../core/navigate";
 import { fail, notify } from "../../core/notices";
+import { parseNumber } from "../../core/csv";
 import { t } from "../../core/texts";
 import { mail } from "../mail/model";
 import { loadProjects, projects } from "../projects/model";
@@ -82,7 +83,11 @@ function ProjectFolder() {
         <ValueField
           label={t("settings.today.days")}
           value={days === undefined ? "" : String(days)}
-          onChange={(v) => /^-?\d+$/.test(v.trim()) && settings.set({ todayDays: Number(v.trim()) })}
+          onChange={(v) => {
+            // Empty means none; any number is taken, decimals included.
+            const days = v.trim() ? parseNumber(v) : undefined;
+            if (!v.trim() || days !== undefined) settings.set({ todayDays: days });
+          }}
         />
       </FieldRow>
     </>
@@ -95,6 +100,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
   const field = (scope: "profile" | "company", key: string, label: string, prompt?: string) => (
     <FieldRow label={label}>
       <ValueField
+        label={label}
         value={String((s[scope] as Record<string, unknown>)[key] ?? "")}
         prompt={prompt}
         onChange={(v) => set({ [scope]: { ...s[scope], [key]: v } })}
@@ -314,6 +320,8 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
 function FormCard({ part }: { part: string }) {
   const form = settings.use().form;
   const change = (next: Partial<ProjectForm>) => settings.set((s) => ({ form: { ...s.form, ...next } }));
+  // A removal with its own notice files its own step; the notice's undo and redo change without filing another.
+  const apply = (next: Partial<ProjectForm>) => settings.apply((s) => ({ form: { ...s.form, ...next } }));
   const flip = (list: string[], id: string, on: boolean) => (on ? [...list, id] : list.filter((x) => x !== id));
   const note = <BlockNote>{t("projects.form.note")}</BlockNote>;
   const toggles = (items: { id: string; name: string }[], key: "starts" | "complete") => (
@@ -348,9 +356,9 @@ function FormCard({ part }: { part: string }) {
               help={t("shell.action.remove")}
               onClick={() => {
                 const before = form[part];
-                change({ [part]: before.filter((x) => x !== name) });
-                notify(t("shell.removed", name), () => change({ [part]: before }), {
-                  redo: () => change({ [part]: before.filter((x) => x !== name) }),
+                apply({ [part]: before.filter((x) => x !== name) });
+                notify(t("shell.removed", name), () => apply({ [part]: before }), {
+                  redo: () => apply({ [part]: before.filter((x) => x !== name) }),
                 });
               }}
             />
@@ -462,9 +470,9 @@ function SchemeTree() {
               icon="trash"
               help={t("shell.action.remove")}
               onClick={() => {
-                set(removeFolder(scheme, folder.id));
-                notify(t("shell.removed", folder.name), () => settings.set({ folder: scheme }), {
-                  redo: () => settings.set({ folder: removeFolder(scheme, folder.id) }),
+                settings.apply({ folder: removeFolder(scheme, folder.id) });
+                notify(t("shell.removed", folder.name), () => settings.apply({ folder: scheme }), {
+                  redo: () => settings.apply({ folder: removeFolder(scheme, folder.id) }),
                 });
               }}
             />

@@ -2,7 +2,7 @@
 // mail program through the main process, `cid:` images show from what the Swift app stored, and remote images load only when the user allows them.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fileURL } from "../../core/bridge";
-import type { Message } from "./model";
+import { type Message, withoutHandlers } from "./model";
 
 const contentId = (cid: string) => {
   let id = cid.trim();
@@ -28,11 +28,35 @@ function resolver(message: Message) {
 
 type Look = { color: string; background: string; family: string; size: string };
 
+/** The attributes that hold an address; a `javascript:` address in one of them is removed. */
+const ADDRESSES = ["href", "src", "xlink:href", "action", "formaction", "background", "poster", "data", "srcset"];
+/** The attributes whose value can name an inline image by `cid:`. */
+const IMAGES = ["src", "srcset", "background", "poster", "data", "href", "xlink:href"];
+
 /** The document the frame shows: the mail's own HTML with the app's reading colours and type underneath, links opening outside, a policy that
  *  lets nothing but images in (remote ones only with `remote`), and `cid:` references resolved. */
 export function framedHtml(message: Message, remote: boolean, look: Look) {
-  const doc = new DOMParser().parseFromString(message.html ?? "", "text/html");
+  const doc = new DOMParser().parseFromString(withoutHandlers(message.html ?? ""), "text/html");
   doc.querySelectorAll("script, base, object, embed, iframe, link, form, meta[http-equiv]").forEach((element) => element.remove());
+  // Nothing in the mail runs, so what could run is taken out: event attributes and `javascript:` addresses (the sandbox and the policy stop them too).
+  const resolve = resolver(message);
+  const inCss = (css: string) =>
+    css.replace(/url\(\s*(["']?)cid:([^"')\s]+)\1\s*\)/gi, (whole, _quote: string, cid: string) => {
+      const found = resolve(cid);
+      return found ? "url(" + JSON.stringify(found) + ")" : whole;
+    });
+  doc.querySelectorAll("*").forEach((element) => {
+    for (const attribute of [...element.attributes]) {
+      const name = attribute.name.toLowerCase();
+      // Whitespace and control characters inside the scheme do not stop a browser from reading it.
+      const value = attribute.value.replace(/[\u0000-\u0020\u007f-\u009f]+/g, "");
+      if (name.startsWith("on") || (ADDRESSES.includes(name) && /^javascript:/i.test(value))) element.removeAttribute(attribute.name);
+      else if (name === "style") element.setAttribute(attribute.name, inCss(attribute.value));
+      else if (IMAGES.includes(name))
+        element.setAttribute(attribute.name, attribute.value.replace(/(^|[\s,])cid:([^\s,"']+)/gi, (whole, lead: string, cid: string) => { const found = resolve(cid); return found ? lead + found : whole; }));
+    }
+    if (element.localName === "style") element.textContent = inCss(element.textContent ?? "");
+  });
   doc.querySelectorAll("a[href], area[href]").forEach((link) => {
     link.setAttribute("target", "_blank");
     link.setAttribute("rel", "noopener noreferrer");
@@ -44,12 +68,13 @@ export function framedHtml(message: Message, remote: boolean, look: Look) {
   const rules: [string, [string, string][]][] = [
     ["body", [["margin", "0"], ["overflow-wrap", "anywhere"], ["color", look.color], ["background", look.background], ["font-family", look.family], ["font-size", look.size]]],
     ["img", [["max-width", "100%"], ["height", "auto"]]],
+    ["svg", [["max-width", "100%"], ["height", "auto"]]],
+    ["a:link, a:visited", [["color", look.color], ["text-decoration", "underline"]]],
   ];
   const style = doc.createElement("style");
   style.textContent = rules.map(([selector, list]) => `${selector} { ${list.map(([name, value]) => `${name}: ${value}`).join("; ")} }`).join(" ");
   doc.head.prepend(meta, style);
-  const resolve = resolver(message);
-  return ("<!doctype html>" + doc.documentElement.outerHTML).replace(/cid:([^"'()\s<>]+)/gi, (whole, cid: string) => resolve(cid) ?? whole);
+  return "<!doctype html>" + doc.documentElement.outerHTML;
 }
 
 /** The reading colours and type, read from the page, whose body takes them from the tokens. */
@@ -82,11 +107,14 @@ export function MailFrame({ message, remote }: { message: Message; remote: boole
   const watch = useRef<ResizeObserver>(undefined);
   const [height, setHeight] = useState<number>();
   const theme = useTheme();
+  // The store hands out new objects on every update; the frame is built again only when what it shows from them changed.
+  const imagesKey = Object.entries(message.images).map(([cid, url]) => `${cid}=${url.length}:${url.slice(-32)}`).join("|");
+  const attachmentsKey = message.attachments.map((a) => [a.id, a.name, a.path].join("/")).join("|");
   const source = useMemo(
     () => framedHtml(message, remote, lookOf()),
     // The colours change with light and dark; the frame is built again then.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [message.html, message.images, message.attachments, remote, theme],
+    [message.html, imagesKey, attachmentsKey, remote, theme],
   );
   useEffect(() => () => watch.current?.disconnect(), []);
   const fit = () => {

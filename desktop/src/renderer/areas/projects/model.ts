@@ -17,7 +17,7 @@ import {
   type ProjectRef,
 } from "../../core/bridge";
 import { exportFile } from "../../core/files";
-import { fail, notify } from "../../core/notices";
+import { fail, notify, reason, record } from "../../core/notices";
 import { createStore, joinStores, newId, patch } from "../../core/store";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts, fieldText } from "../../../shared/project_facts";
@@ -141,7 +141,7 @@ export async function loadProjects() {
     if (problem) fail(t(problem.key, ...problem.args));
     await Promise.all(shown.get().cards.map(loadFiles));
   } catch (error) {
-    fail(t("projects.app.readFailed", String(error)));
+    fail(t("projects.app.readFailed", reason(error)));
   }
 }
 
@@ -198,8 +198,51 @@ function factsAfter(before: Facts, next: Partial<Project>): Facts {
   return facts;
 }
 
-/** Shows the change at once and writes it; a refused write puts the old values back. Resolves to whether it was kept. */
+/** What a committed edit of the card puts in the undo line: only the keys that differ, and of the form values only the fields that differ. */
+function stepOf(before: Project, next: Partial<Project>): { old: Partial<Project>; now: Partial<Project> } | undefined {
+  const old: Record<string, unknown> = {};
+  const now: Record<string, unknown> = {};
+  for (const key of Object.keys(next) as (keyof Project)[]) {
+    if (key === "values") continue;
+    if (JSON.stringify(before[key]) !== JSON.stringify(next[key])) {
+      old[key] = before[key];
+      now[key] = next[key];
+    }
+  }
+  if (next.values) {
+    const names = new Set([...Object.keys(before.values), ...Object.keys(next.values)]);
+    const differ = [...names].filter((name) => before.values[name] !== next.values![name]);
+    if (differ.length) {
+      old.values = Object.fromEntries(differ.map((name) => [name, before.values[name]]));
+      now.values = Object.fromEntries(differ.map((name) => [name, next.values![name]]));
+    }
+  }
+  return Object.keys(now).length ? { old: old as Partial<Project>, now: now as Partial<Project> } : undefined;
+}
+
+/** Applies a step's keys onto the project as it is now: of the form values only the fields the step names, the others stay. */
+const applied = (id: string, part: Partial<Project>): Partial<Project> => {
+  if (!part.values) return part;
+  const values = { ...(find(id)?.values ?? {}) };
+  for (const [name, value] of Object.entries(part.values as Record<string, string | undefined>)) {
+    if (value === undefined) delete values[name];
+    else values[name] = value;
+  }
+  return { ...part, values };
+};
+
+/** A committed edit of the card: written, and filed as one step of the area's undo line, without a notice. Resolves to whether it was kept. */
 export async function change(id: string, next: Partial<Project>): Promise<boolean> {
+  const before = find(id);
+  const step = before && !("number" in next || "name" in next) ? stepOf(before, next) : undefined;
+  const kept = await write(id, next);
+  if (kept && step)
+    record({ undo: () => write(id, applied(id, step.old)), redo: () => write(id, applied(id, step.now)) });
+  return kept;
+}
+
+/** Shows the change at once and writes it; a refused write puts the old values back. Resolves to whether it was kept. */
+async function write(id: string, next: Partial<Project>): Promise<boolean> {
   const before = find(id);
   if (!before) return false;
   if ("number" in next || "name" in next) return renameFolder(before, next);
@@ -214,13 +257,13 @@ export async function change(id: string, next: Partial<Project>): Promise<boolea
     if (!results.map(refused).some(Boolean)) {
       const aside = (results[0] as { aside?: string }).aside;
       if (aside) {
+        // The card says it once, in its own note; no notice repeats it.
         setProject(id, { unreadable: false, aside });
-        notify(t("projects.app.setAside", aside));
       }
       return true;
     }
   } catch (error) {
-    fail(t("projects.app.writeFailed", String(error)));
+    fail(t("projects.app.writeFailed", reason(error)));
   }
   const old = Object.fromEntries(Object.keys(next).map((key) => [key, before[key as keyof Project]]));
   setProject(id, { ...old, facts: before.facts });
@@ -237,7 +280,7 @@ async function rename(ref: ProjectRef, change: { name?: string; number?: string 
     await loadProjects();
     return result.record;
   } catch (error) {
-    fail(t("projects.app.writeFailed", String(error)));
+    fail(t("projects.app.writeFailed", reason(error)));
   }
 }
 
@@ -257,7 +300,7 @@ export async function changeWithUndo(id: string, next: Partial<Project>, said: s
   const before = find(id);
   if (!before) return;
   const old = Object.fromEntries(Object.keys(next).map((key) => [key, before[key as keyof Project]]));
-  if (await change(id, next)) notify(said, () => change(id, old), { redo: () => change(id, next) });
+  if (await write(id, next)) notify(said, () => write(id, old), { redo: () => write(id, next) });
 }
 
 export function setPhase(id: string, phase: string) {
@@ -272,7 +315,8 @@ export async function create(start: "project" | "lead" | "supplement", parent?: 
     ...emptyFacts(),
     // A lead is named by its customer, so it gets a first one to rename.
     customer: parent?.customer || (start === "lead" ? t("projects.folder.newCustomer") : ""),
-    title: start === "supplement" ? t("projects.supplementOf", parent?.title ?? "").trim() : "",
+    // A parent without a title is named by its number; with neither the title stays empty.
+    title: start === "supplement" && (parent?.title || parent?.number) ? t("projects.supplementOf", parent?.title || parent?.number || "").trim() : "",
     kind: start === "supplement" ? t("projects.nachtrag") : "",
     phase: settings.get().form.phases[0] ?? "",
     lead: start === "lead",
@@ -287,7 +331,7 @@ export async function create(start: "project" | "lead" | "supplement", parent?: 
     openProject(project.id);
     notify(start === "lead" ? t("projects.created.lead") : t("projects.created.project"));
   } catch (error) {
-    fail(t("projects.app.writeFailed", String(error)));
+    fail(t("projects.app.writeFailed", reason(error)));
   }
 }
 
@@ -299,12 +343,12 @@ export function archive(id: string) {
 
 export function addTask(id: string, title: string, status: Status = "open") {
   const project = find(id);
-  if (project) void change(id, { tasks: [...project.tasks, { id: newId(), title, status }] });
+  if (project) void write(id, { tasks: [...project.tasks, { id: newId(), title, status }] });
 }
 
 export function setTask(projectId: string, taskId: string, next: Partial<Task>) {
   const project = find(projectId);
-  return project ? change(projectId, { tasks: patch(project.tasks, taskId, next) }) : Promise.resolve(false);
+  return project ? write(projectId, { tasks: patch(project.tasks, taskId, next) }) : Promise.resolve(false);
 }
 
 export async function moveTask(projectId: string, taskId: string, status: Status) {
@@ -325,9 +369,9 @@ export async function remove<K extends "tasks" | "milestones" | "times" | "files
   const project = find(projectId);
   if (!project) return;
   const before = project[key] as { id: string }[];
-  if (await change(projectId, { [key]: before.filter((e) => e.id !== entryId) } as Partial<Project>))
-    notify(t("projects.entfernt"), () => change(projectId, { [key]: before } as Partial<Project>), {
-      redo: () => change(projectId, { [key]: before.filter((e) => e.id !== entryId) } as Partial<Project>),
+  if (await write(projectId, { [key]: before.filter((e) => e.id !== entryId) } as Partial<Project>))
+    notify(t("projects.entfernt"), () => write(projectId, { [key]: before } as Partial<Project>), {
+      redo: () => write(projectId, { [key]: before.filter((e) => e.id !== entryId) } as Partial<Project>),
     });
 }
 

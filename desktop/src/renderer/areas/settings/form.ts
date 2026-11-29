@@ -8,11 +8,13 @@ export type ProjectForm = {
   kinds: string[];
   starts: string[];
   complete: string[];
-  todayDays?: number;
   sections: { id: string; fields: Field[] }[];
 };
 
-export const FORM: ProjectForm = defaults;
+// The preset of how many days ahead the start page looks lives here only; the settings model reads it as the default of its own key.
+const { todayDays, ...preset } = defaults as typeof defaults & { todayDays?: number };
+export const FORM: ProjectForm = preset;
+export const TODAY_DAYS: number | undefined = todayDays;
 const SECTIONS: Record<string, string> = {
   infos: t("projects.role.infos"),
   files: t("projects.section.files"),

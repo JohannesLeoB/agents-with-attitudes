@@ -1,7 +1,7 @@
 import { fileURL, openFile, previewFile, revealFile, saveDownload } from "./bridge";
 import type { MenuEntry } from "../chrome";
 import { del, get, set } from "idb-keyval";
-import { fail, notify } from "./notices";
+import { fail, notify, reason } from "./notices";
 import { newId } from "./store";
 import { t } from "./texts";
 
@@ -35,7 +35,7 @@ export async function exportFile(name: string, content: Blob | string, ask = fal
     if (!path) return;
     notify(t("shell.file.saved", path.split("/").pop() ?? path));
   } catch (error) {
-    fail(t("shell.sichernGingNicht", String(error)));
+    fail(t("shell.sichernGingNicht", reason(error)));
   }
 }
 
@@ -44,7 +44,7 @@ export async function showFile(how: "open" | "preview" | "reveal", path: string)
   try {
     await { open: openFile, preview: previewFile, reveal: revealFile }[how](path);
   } catch (error) {
-    fail(t("shell.file.openFailed", path.split("/").pop() ?? path, String((error as Error)?.message ?? error).replace(/^Error invoking remote method '[^']*': (Error: )?/, "")));
+    fail(t("shell.file.openFailed", path.split("/").pop() ?? path, reason(error)));
   }
 }
 

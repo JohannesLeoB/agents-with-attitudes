@@ -3,13 +3,23 @@ import { place } from "./navigate";
 import { t } from "./texts";
 import { token } from "./token";
 
-export type Notice = { id: number; text: string; undo?: () => void; action: string; fail?: boolean };
+/** What one notice on screen stands for: identical ones in a row merge into one with a count; `ids` are all of them, the newest `id` last. */
+export type Notice = { id: number; ids: number[]; count: number; text: string; undo?: () => void; action: string; fail?: boolean };
+
+type Single = { id: number; text: string; undo?: () => void; action: string; fail?: boolean };
 
 /** What one undoable gesture carries: the way back and the way forward again. A redo that returns false has put its own step in place. */
 export type Step = { undo: () => unknown; redo?: () => unknown };
 
 type Entry = Step & { id: number; area: string };
 
+/** What went wrong, as a sentence: without Electron's "Error invoking remote method …:" wrapper and the "Error:" prefixes of the main process. */
+export const reason = (error: unknown) =>
+  (error instanceof Error ? error.message : String(error))
+    .replace(/^(\w*Error: )?Error invoking remote method '[^']*': /, "")
+    .replace(/^(\w*Error: )+/, "");
+
+let singles: Single[] = [];
 let notices: Notice[] = [];
 // Every area has its own steps: ⌘Z in one area never touches another's. No depth is capped.
 const done: Entry[] = [];
@@ -19,12 +29,32 @@ let counter = 0;
 // While a step is undone or redone, the notices its own code files do not cut the redo line.
 let replaying = 0;
 
-const publish = (next: Notice[]) => {
-  notices = next;
+/** Every notice stays; only the ones that read the same, one after the other, are shown as one with their number. */
+const publish = (next: Single[]) => {
+  singles = next;
+  const merged: Notice[] = [];
+  for (const single of next) {
+    const last = merged[merged.length - 1];
+    if (last && last.text === single.text && last.action === single.action && !!last.fail === !!single.fail) {
+      last.ids.push(single.id);
+      last.count++;
+      last.id = single.id;
+      last.undo = single.undo;
+    } else merged.push({ ...single, ids: [single.id], count: 1 });
+  }
+  notices = merged;
   listeners.forEach((listener) => listener());
 };
 
-export const dismiss = (id: number) => publish(notices.filter((notice) => notice.id !== id));
+export const dismiss = (id: number) => publish(singles.filter((notice) => notice.id !== id));
+
+/** Files a step in the area's undo line without a notice: a committed edit that is reachable with ⌘Z and ⌘⇧Z only. */
+export function record(step: Step) {
+  const id = ++counter;
+  const area = place.get().area;
+  if (!replaying) for (let at = undone.length - 1; at >= 0; at--) if (undone[at].area === area) undone.splice(at, 1);
+  done.push({ ...step, id, area });
+}
 
 const seconds = (name: string) => token(`--motion-duration-${name}`) / 1000;
 
@@ -45,7 +75,7 @@ export function notify(text: string, undo?: () => unknown, options: Options = {}
     if (!replaying) for (let at = undone.length - 1; at >= 0; at--) if (undone[at].area === area) undone.splice(at, 1);
     done.push({ id, area, undo, redo: options.redo });
   }
-  publish([...notices, { id, text, undo: undo && (options.own ? () => void undo() : () => run(id)), action }]);
+  publish([...singles, { id, text, undo: undo && (options.own ? () => void undo() : () => run(id)), action }]);
   window.setTimeout(() => dismiss(id), lasts * 1000);
   return id;
 }
@@ -53,7 +83,7 @@ export function notify(text: string, undo?: () => unknown, options: Options = {}
 /** A failure stays on screen until the user closes it. */
 export function fail(text: string) {
   const id = ++counter;
-  publish([...notices, { id, text, action: t("shell.action.dismiss"), fail: true }]);
+  publish([...singles, { id, text, action: t("shell.action.dismiss"), fail: true }]);
   return id;
 }
 
@@ -68,7 +98,7 @@ function run(id: number) {
     const kept = undone.indexOf(step);
     if (kept >= 0) undone.splice(kept, 1);
     done.splice(Math.min(at, done.length), 0, step);
-    fail(t("shell.undoFailed", String(error)));
+    fail(t("shell.undoFailed", reason(error)));
   };
   replaying++;
   try {
@@ -98,7 +128,7 @@ export function redoLast(area = place.get().area) {
   const [step] = undone.splice(at, 1);
   const back = (error: unknown) => {
     undone.splice(Math.min(at, undone.length), 0, step);
-    fail(t("shell.redoFailed", String(error)));
+    fail(t("shell.redoFailed", reason(error)));
   };
   replaying++;
   let result: Promise<unknown>;
