@@ -243,8 +243,8 @@ app.whenReady().then(() => {
     fs.renameSync(temporary, file)
     return true
   })
-  handle('stashSetValue', (_event, dataset: string, position: number, key: string, value: string | number | null) =>
-    stash.setValue(dataset, position, key, value))
+  handle('stashSetValue', (_event, dataset: string, position: number, key: string, value: string | number | null, label?: string) =>
+    stash.setValue(dataset, position, key, value, label))
   handle('stashSetQuantity', (_event, dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
     stash.setQuantity(dataset, position, target, who, text, reason))
   handle('stashAddItem', (_event, dataset: string, name: string, preset: { group?: string; subgroup?: string; place?: string }) =>

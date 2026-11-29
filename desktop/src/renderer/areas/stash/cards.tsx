@@ -45,6 +45,8 @@ const TYPES: m.FieldType[] = ["text", "number", "price", "link"];
 
 export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }) {
   const image = useItemImage(item);
+  // A value that was not taken as typed (text in a number field) shows what the store holds again.
+  const [again, setAgain] = useState(0);
   const amount = m.byRole(dataset, "quantity");
   const unit = m.text(dataset, item, "unit");
   const have = m.number(dataset, item, "quantity");
@@ -89,10 +91,11 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
         return (
           <FieldRow key={field.id} label={field.name}>
             <ValueField
+              key={`${field.id}:${again}`}
               label={field.name}
               value={raw}
               prompt="leer"
-              onChange={(v) => m.setValue(dataset.id, item.id, field, v)}
+              onChange={(v) => { m.setValue(dataset.id, item.id, field, v); setAgain((n) => n + 1); }}
             />
             {field.type === "link" && /^https?:\/\//.test(String(value)) && (
               <SymbolButton

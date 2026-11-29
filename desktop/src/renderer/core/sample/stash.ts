@@ -90,7 +90,7 @@ export const packs = async (): Promise<StashPack[]> =>
 
 export const importHints = async () => hints;
 
-export const setValue = (datasetId: string, position: number, key: string, value: string | number | null) =>
+export const setValue = (datasetId: string, position: number, key: string, value: string | number | null, label?: string) =>
   change((w) => {
     const table = tableOf(w, datasetId);
     const row = rowOf(table, position);
@@ -104,6 +104,13 @@ export const setValue = (datasetId: string, position: number, key: string, value
     if (key.startsWith("extra:") && !table.fields.some((f) => f.id === key)) table.fields.push({ id: key, name: key.slice(6), type: "text" });
     const field = table.fields.find((f) => f.id === key);
     if (!field) throw new Error("not writable: " + key);
+    // Text that is no number stays out of a number field: the number stays, the text goes to the extra field "<name> (Originaltext)".
+    if ((field.type === "number" || field.type === "price") && typeof value === "string" && value.trim() && parseNumber(value) === undefined) {
+      const name = t("stash.import.original", label || field.name);
+      if (!table.fields.some((f) => f.id === `extra:${name}`)) table.fields.push({ id: `extra:${name}`, name, type: "text" });
+      row.values[`extra:${name}`] = value;
+      return { kept: { text: value, field: name } };
+    }
     if (field.role === "quantity") throw new Error("quantity goes through setQuantity");
     if (value === null || (value === "" && !key.startsWith("extra:"))) delete row.values[key];
     else if (field.type === "number" || field.type === "price") {

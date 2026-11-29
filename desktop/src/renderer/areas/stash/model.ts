@@ -164,6 +164,7 @@ async function written<R extends StashResult>(datasetId: string, writes: Promise
   const failed = (error: unknown) => ({ error: { key: "stash.app.writeFailed", args: [String(error)] } }) as R;
   const results = await Promise.all(writes.map((write) => write.catch(failed)));
   results.forEach(refusal);
+  results.forEach((r) => r.kept && notify(t("stash.field.textKept", r.kept.text, r.kept.field)));
   const info = (await stashDatasets()).find((d) => d.id === datasetId);
   if (!info) {
     stash.set((s) => {
@@ -196,11 +197,13 @@ const omit = (values: Record<string, Value>, id: string) => Object.fromEntries(O
 export function setValue(datasetId: string, itemId: string, field: Field, raw: string, reason = "") {
   const value = typed(field, raw);
   const counted = field.role === "quantity";
-  if (counted && typeof value !== "number") return void (value !== undefined && fail(t("stash.error.fieldNumber", field.name)));
-  const write = counted
+  // Text typed into a number field is no number: the number stays and the store keeps the text in its own field.
+  const text = typeof value === "string" && (field.type === "number" || field.type === "price");
+  const write = counted && !text && value !== undefined
     ? stashSetQuantity(datasetId, Number(itemId), value as number, t("stash.history.me"), "", reason)
-    : stashSetValue(datasetId, Number(itemId), field.id, value ?? null);
-  changeItem(datasetId, itemId, (item) => ({ ...item, values: value === undefined ? omit(item.values, field.id) : { ...item.values, [field.id]: value } }));
+    : stashSetValue(datasetId, Number(itemId), field.id, value ?? null, field.name);
+  if (counted && value === undefined) return;
+  if (!text) changeItem(datasetId, itemId, (item) => ({ ...item, values: value === undefined ? omit(item.values, field.id) : { ...item.values, [field.id]: value } }));
   void written(datasetId, [write]);
 }
 

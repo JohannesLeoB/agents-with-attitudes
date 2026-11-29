@@ -285,33 +285,36 @@ function itemColumn(db: DatabaseSync, key: string) {
   return column
 }
 
-/** A number the person typed, as NumberText.parse reads it (a comma is a decimal point), decimals included. An empty value is 0 for a count and none for a measure. */
-function numberOf(name: string, kind: 'count' | 'real', value: string | number | null): number | null {
+/** A number the person typed, as NumberText.parse reads it (a comma is a decimal point), decimals included. An empty value is 0 for a count and none for a measure; text that is no number is undefined. */
+function numberOf(kind: 'count' | 'real', value: string | number | null): number | null | undefined {
   if (value === null || (typeof value === 'string' && !value.trim())) return kind === 'count' ? 0 : null
   const number = typeof value === 'number' ? value : /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(value.trim()) ? Number(value.trim().replace(',', '.')) : NaN
-  if (!Number.isFinite(number)) throw new Refusal('stash.error.fieldNumber', [name])
-  return number
+  return Number.isFinite(number) ? number : undefined
 }
 
 /** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
 const tidy = (value: number) => Number(value.toPrecision(15))
 
 /** Changes one field of an item and counts the row's version (Z_OPT) up. `key` is an Item property, or `extra:<column>`. */
-export function setValue(datasetId: string, position: number, key: string, value: string | number | null): Result {
+/** Text typed into a number field is no number: the number stays, and the text is kept in the extra field "<label> (Originaltext)", which the result names. */
+export type Kept = { text: string; field: string }
+
+/** Sets one extra field of an item (null takes it away from this item; an empty text keeps the field with no value). An unreadable text is an extra field of its own and stays. */
+function setExtra(db: DatabaseSync, position: number, name: string, value: string | null) {
+  const where = itemColumn(db, 'position')
+  const column = itemColumn(db, 'extraFieldsJSON')
+  const row = db.prepare(`select ${column} as json from ZITEM where ${where} = ?`).get(position) as { json: string } | undefined
+  const extra: Record<string, unknown> = extrasOf(row?.json)
+  if (value === null) delete extra[name]
+  else extra[name] = value
+  db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(extrasJSON(extra), position)
+}
+
+/** Changes one field of an item and counts the row's version (Z_OPT) up. `key` is an Item property, or `extra:<column>`; `label` is the name the field has on screen. */
+export function setValue(datasetId: string, position: number, key: string, value: string | number | null, label?: string): Result & { kept?: Kept } {
   return refused(() => transaction(find(datasetId), (db) => {
     const where = itemColumn(db, 'position')
-    if (key.startsWith('extra:')) {
-      const column = itemColumn(db, 'extraFieldsJSON')
-      const row = db.prepare(`select ${column} as json from ZITEM where ${where} = ?`).get(position) as { json: string } | undefined
-      // An unreadable text is already an extra field of its own here, so the edit writes next to it and loses nothing.
-      const extra: Record<string, unknown> = extrasOf(row?.json)
-      // null takes the field away from this item; an empty text keeps the field (a field just added) with no value.
-      if (value === null) delete extra[key.slice(6)]
-      else extra[key.slice(6)] = String(value)
-      const json = extrasJSON(extra)
-      db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(json, position)
-      return
-    }
+    if (key.startsWith('extra:')) return void setExtra(db, position, key.slice(6), value === null ? null : String(value))
     if (key === 'statusRaw') {
       const status = STATUS[String(value ?? '')]
       if (!status) throw new Refusal('stash.error.statusUnknown', [String(value ?? '')])
@@ -319,8 +322,13 @@ export function setValue(datasetId: string, position: number, key: string, value
     }
     const prop = PROPS.find((p) => p.key === key)
     if (!prop || key === 'position') throw new Error('not writable: ' + key)
+    const stored = prop.kind === 'text' ? String(value ?? '') : numberOf(prop.kind, value)
+    if (stored === undefined) {
+      const field = message('stash.import.original', label || prop.column.replaceAll('_', ' '))
+      setExtra(db, position, field, String(value))
+      return { kept: { text: String(value), field } }
+    }
     if (key === 'quantity') throw new Error('quantity goes through setQuantity')
-    const stored = prop.kind === 'text' ? String(value ?? '') : numberOf(prop.column.replaceAll('_', ' '), prop.kind, value)
     db.prepare(`update ZITEM set ${itemColumn(db, key)} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(stored as string | number | null, position)
   }))
 }

@@ -32,7 +32,7 @@ declare global {
       projectsRename: (rules: FolderRules, ref: ProjectRef, change: ProjectRename) => Promise<{ record: ProjectRecord } | Failure>
       projectsChooseFolder: () => Promise<SettingsResult & { path?: string }>
       stashRenameDataset: (dataset: string, name: string) => Promise<StashResult>
-      stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<StashResult>
+      stashSetValue: (dataset: string, position: number, key: string, value: string | number | null, label?: string) => Promise<StashResult>
       stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
       stashAddItem: (dataset: string, name: string, preset: StashPreset) => Promise<StashResult & { position?: number }>
@@ -44,7 +44,7 @@ declare global {
 }
 
 /** A refusal from the Stash writes: a text key and its values, shown with t(). */
-export type StashResult = Result
+export type StashResult = Result & { kept?: { text: string; field: string } }
 /** What the current filter hands a new item: its group, subgroup and place. */
 export interface StashPreset { group?: string; subgroup?: string; place?: string }
 
@@ -159,8 +159,9 @@ export const stashItems = (dataset: string): Promise<StashContent> =>
 export const stashPacks = (): Promise<StashPack[]> => (inApp() ? json('/stash/packs') : sample.packs())
 export const stashHints = async (): Promise<ImportHints> => (inApp() ? { aliases: {}, price: [] } : sample.importHints())
 
-export const stashSetValue = (dataset: string, position: number, key: string, value: string | number | null): Promise<StashResult> =>
-  inApp() ? window.alfaShell!.stashSetValue(dataset, position, key, value) : sample.setValue(dataset, position, key, value)
+/** Text typed into a number field is not a number: the result's `kept` names the extra field "<label> (Originaltext)" that holds it. */
+export const stashSetValue = (dataset: string, position: number, key: string, value: string | number | null, label?: string): Promise<StashResult> =>
+  inApp() ? window.alfaShell!.stashSetValue(dataset, position, key, value, label) : sample.setValue(dataset, position, key, value, label)
 export const stashSetQuantity = (dataset: string, position: number, target: number, who: string, text: string, reason: string): Promise<StashResult> =>
   inApp() ? window.alfaShell!.stashSetQuantity(dataset, position, target, who, text, reason) : sample.setQuantity(dataset, position, target, who, text, reason)
 export const stashUndoStock = (dataset: string, position: number, who: string, undo: string, undoOf: string): Promise<StashResult> =>
