@@ -1,5 +1,5 @@
 import type { StoredFile } from "../../shared/stash_record";
-import { fileURL, openFile, previewFile, revealFile, saveDownload } from "./bridge";
+import { fileURL, openFile, pdfFirstPage, previewFile, revealFile, saveDownload } from "./bridge";
 import type { MenuEntry } from "../chrome";
 import { del, get, set } from "idb-keyval";
 import { fail, notify, reason } from "./notices";
@@ -17,6 +17,19 @@ export async function keepFile(file: File): Promise<StoredFile> {
 
 export const fileBlob = (id: string) => get<Blob>(`file:${id}`);
 export const dropFile = (id: string) => del(`file:${id}`);
+
+/** A picture for a sketch or a moodboard: an image as it is, a PDF as its first page. `undefined` when it is neither, or the page cannot be drawn (a notice says so). */
+export async function pictureOf(file: File): Promise<File | undefined> {
+  if (file.type.startsWith("image/")) return file;
+  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return undefined;
+  try {
+    const page = await pdfFirstPage(file);
+    return new File([page], file.name.replace(/\.pdf$/i, "") + ".png", { type: "image/png" });
+  } catch (error) {
+    fail(t("draws.pdf.failed", file.name, reason(error)));
+    return undefined;
+  }
+}
 
 export function pickFiles(accept = "", multiple = true): Promise<File[]> {
   return new Promise((resolve) => {

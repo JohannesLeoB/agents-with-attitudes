@@ -1,8 +1,8 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { CanvasStage, GlassPanel, LayerButton, OriginDot, PrintedSketch, Slider, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, Toggle, ValueField } from "../../chrome";
+import { CanvasStage, GlassPanel, LayerButton, OriginDot, PrintedSketch, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, NumberField, Toggle, ValueField } from "../../chrome";
 import { readNumber } from "../../../shared/basics";
-import { exportFile, fileBlob, keepFile, pickFiles } from "../../core/files";
+import { exportFile, fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { fail, notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
 import { useFileUrl } from "../stash/cards";
@@ -56,8 +56,9 @@ function useImage(url: string | undefined) {
 }
 
 async function choosePhoto(files?: File[]) {
-  const [file] = files ?? (await pickFiles("image/*", false));
-  if (!file?.type.startsWith("image/")) return;
+  const [chosen] = files ?? (await pickFiles("image/*,application/pdf", false));
+  const file = chosen && (await pictureOf(chosen));
+  if (!file) return;
   const bitmap = await createImageBitmap(file);
   const stored = await keepFile(file);
   editSketch((d) => ({ ...d, photo: { ...stored, width: bitmap.width, height: bitmap.height } }));
@@ -200,7 +201,7 @@ export function SketchCanvas() {
       const at = screen(event);
       if (!event.ctrlKey && !event.metaKey)
         return setView({ zoom: view.zoom, x: view.x - event.deltaX, y: view.y - event.deltaY });
-      const zoom = Math.max(0.1, Math.min(6, view.zoom * Math.exp(-event.deltaY / 100)));
+      const zoom = view.zoom * Math.exp(-event.deltaY / 100);
       const point = sheet(at);
       setView({ zoom, x: at[0] - point[0] * zoom, y: at[1] - point[1] * zoom });
     };
@@ -327,14 +328,9 @@ export function SketchInspector() {
     sketch.strokes.filter((x) => x.layer === layer).length + sketch.measures.filter((x) => x.layer === layer).length;
   return (
     <>
-      <Slider
-        label={t("draws.field.width")}
-        min={1}
-        max={16}
-        step={1}
-        value={tools.width}
-        onChange={(width) => brush.set({ width })}
-      />
+      <FieldRow label={t("draws.field.width")}>
+        <NumberField label={t("draws.field.width")} value={tools.width} unit="pt" above={0} onCommit={(width) => width !== undefined && brush.set({ width })} />
+      </FieldRow>
       <BlockHead>{t("draws.layers")}</BlockHead>
       {LAYERS.map((id) => [id, t("draws.layer.draw." + id)] as const).map(([id, name]) => (
         <FieldRow
@@ -371,14 +367,12 @@ export function SketchInspector() {
       <BlockHead>{t("draws.underlay")}</BlockHead>
       {sketch.photo && (
         <FieldRow label={t("draws.deckkraft")}>
-          <input
-            type="range"
-            min={0.1}
-            max={1}
-            step={0.05}
-            value={sketch.opacity}
-            aria-label={t("draws.deckkraftDerUnterlage")}
-            onChange={(e) => editSketch((d) => ({ ...d, opacity: Number(e.target.value) }), "opacity")}
+          <NumberField
+            label={t("draws.deckkraftDerUnterlage")}
+            value={Math.round(sketch.opacity * 1000) / 10}
+            unit="%"
+            above={0}
+            onCommit={(percent) => percent !== undefined && editSketch((d) => ({ ...d, opacity: percent / 100 }), "opacity")}
           />
         </FieldRow>
       )}

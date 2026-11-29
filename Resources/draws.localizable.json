@@ -2646,6 +2646,10 @@
   "draws.front.glass": {
    "de": "Glas",
    "en": "Glass"
+  },
+  "draws.pdf.failed": {
+   "de": "Die erste Seite von {1} lässt sich nicht lesen: {2}",
+   "en": "The first page of {1} cannot be read: {2}"
   }
  }
 }

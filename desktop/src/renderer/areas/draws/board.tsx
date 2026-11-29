@@ -1,8 +1,8 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { Mark, PageHandle, PageItem, PagePicture, PageSheet, PageStage, PageTabs, PageText, PageTextArea, PrintedPage, SymbolButton, TextButton } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, Slider } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, NumberField } from "../../chrome";
 import { RichRow } from "../../chrome";
-import { fileBlob, keepFile, pickFiles } from "../../core/files";
+import { fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { initials } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
@@ -31,7 +31,7 @@ async function imageSize(blob: Blob) {
 }
 
 async function addImages(files?: File[], at?: { x: number; y: number }) {
-  const images = (files ?? (await pickFiles("image/*"))).filter((f) => f.type.startsWith("image/"));
+  const images = (await Promise.all((files ?? (await pickFiles("image/*,application/pdf"))).map(pictureOf))).filter((f): f is File => !!f);
   let offset = 0;
   for (const file of images) {
     const ratio = await imageSize(file);
@@ -262,15 +262,15 @@ export function BoardInspector() {
         </span>
       </FieldRow>
       {item.text !== undefined && (
-        <Slider
-          label={t("draws.board.master.role")}
-          min={6}
-          max={48}
-          step={1}
-          value={item.size ?? 12}
-          format={(v) => `${v} pt`}
-          onChange={(size) => onPage((page) => ({ ...page, items: patch(page.items, item.id, { size }) }))}
-        />
+        <FieldRow label={t("draws.board.master.role")}>
+          <NumberField
+            label={t("draws.board.master.role")}
+            value={item.size ?? 12}
+            unit="pt"
+            above={0}
+            onCommit={(size) => size !== undefined && onPage((page) => ({ ...page, items: patch(page.items, item.id, { size }) }))}
+          />
+        </FieldRow>
       )}
       <Buttons>
         <TextButton onClick={() => order(true)}>{t("draws.menu.front")}</TextButton>

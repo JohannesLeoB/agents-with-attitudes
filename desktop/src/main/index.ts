@@ -137,6 +137,27 @@ function answer(request: Request): Response {
   return new Response('', { status: 404 })
 }
 
+/** The viewer shows the page on a dark ground with a scrollbar beside it: keep the widest run of columns and the longest run of rows that differ from the ground. */
+function pageOnly(picture: Electron.NativeImage) {
+  const { width, height } = picture.getSize()
+  const data = picture.toBitmap()
+  const at = (x: number, y: number) => (y * width + x) * 4
+  const ground = [data[at(2, 2)], data[at(2, 2) + 1], data[at(2, 2) + 2]]
+  const differs = (x: number, y: number) => Math.abs(data[at(x, y)] - ground[0]) + Math.abs(data[at(x, y) + 1] - ground[1]) + Math.abs(data[at(x, y) + 2] - ground[2]) > 24
+  const longest = (length: number, any: (i: number) => boolean) => {
+    let best = { from: 0, to: length }, from = -1
+    for (let i = 0; i <= length; i++) {
+      const on = i < length && any(i)
+      if (on && from < 0) from = i
+      if (!on && from >= 0) { if (i - from > best.to - best.from || best.to - best.from === length) best = { from, to: i }; from = -1 }
+    }
+    return best
+  }
+  const columns = longest(width, (x) => { for (let y = Math.floor(height * 0.1); y < height * 0.9; y += 3) if (differs(x, y)) return true; return false })
+  const rows = longest(height, (y) => { for (let x = columns.from; x < columns.to; x += 3) if (differs(x, y)) return true; return false })
+  return picture.crop({ x: columns.from, y: rows.from, width: Math.max(1, columns.to - columns.from), height: Math.max(1, rows.to - rows.from) })
+}
+
 const pdfOptions = { preferCSSPageSize: true, printBackground: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }
 
 /** Snapshot steps from ALFA_STEPS: clicks by selector through real mouse events, key presses and waits. Saves go next to the snapshot. */
@@ -248,6 +269,21 @@ app.whenReady().then(() => {
     return true
   }
   handle('saveWork', (_event, name: string, text: string) => writeWork(name, text))
+  // The first page of a PDF as a picture: the system's own PDF viewer shows it in a window nobody sees, and the page is captured.
+  handle('pdfPage', async (_event, bytes: Uint8Array) => {
+    const file = path.join(app.getPath('temp'), 'alfa-page-' + process.pid + '-' + Date.now() + '.pdf')
+    fs.writeFileSync(file, bytes)
+    const hidden = new BrowserWindow({ show: false, width: 1240, height: 1754, useContentSize: true, webPreferences: { plugins: true, sandbox: true, backgroundThrottling: false } })
+    try {
+      await hidden.loadURL('file://' + file + '#toolbar=0&navpanes=0&scrollbar=0&view=Fit&page=1')
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      const picture = await hidden.webContents.capturePage()
+      return new Uint8Array(pageOnly(picture).toPNG())
+    } finally {
+      hidden.destroy()
+      fs.rmSync(file, { force: true })
+    }
+  })
   // The window is closing: the last edit has to be on disk before the page is gone, so this one answers only when it is written.
   ipcMain.on('saveWorkSync', (event, name: string, text: string) => {
     try {
