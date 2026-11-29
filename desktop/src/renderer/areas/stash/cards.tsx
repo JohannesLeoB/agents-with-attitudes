@@ -27,9 +27,9 @@ export function useFileUrl(id: string | undefined) {
 }
 
 /** Saves a photo under its own file name. */
-async function saveImage(url: string, path: string | undefined) {
+async function saveImage(url: string, path: string | undefined, ask: boolean) {
   const blob = await fetch(url).then((r) => r.blob());
-  await exportFile(path?.split("/").pop() ?? "image", blob);
+  await exportFile(path?.split("/").pop() ?? "image", blob, ask);
 }
 
 /** The photo of an entry: a file kept in the area, or the file of the Swift app's Images folder. */
@@ -65,7 +65,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           src={image}
           alt=""
           onClick={() => item.imagePath && void openFile(item.imagePath)}
-          onContextMenu={(e) => showMenu(e, fileEntries(item.imagePath, () => void saveImage(image, item.imagePath)))}
+          onContextMenu={(e) => showMenu(e, fileEntries(item.imagePath, (ask) => void saveImage(image, item.imagePath, ask)))}
         />
       )}
       {amount && (

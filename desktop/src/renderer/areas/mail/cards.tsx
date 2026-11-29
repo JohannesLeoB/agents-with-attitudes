@@ -10,7 +10,7 @@ import { settings } from "../settings/model";
 import { account, attach, type Draft, editDraft, hasRole, mail, type Message } from "./model";
 
 export const Attachment = ({ file, remove }: { file: StoredFile; remove?: () => void }) => (
-  <div className="attachment" onContextMenu={(e) => showMenu(e, fileEntries(file.path, () => void saveStored(file)))}>
+  <div className="attachment" onContextMenu={(e) => showMenu(e, fileEntries(file.path, (ask) => void saveStored(file, ask)))}>
     <span className="file">
       <Glyph icon="doc" />
     </span>

@@ -27,5 +27,5 @@ contextBridge.exposeInMainWorld('alfaShell', {
   openFile: (file: string): Promise<boolean> => ipcRenderer.invoke('openFile', file),
   revealFile: (file: string): Promise<boolean> => ipcRenderer.invoke('revealFile', file),
   previewFile: (file: string): Promise<boolean> => ipcRenderer.invoke('previewFile', file),
-  saveDownload: (name: string, bytes: Uint8Array): Promise<string> => ipcRenderer.invoke('saveDownload', name, bytes),
+  saveDownload: (name: string, bytes: Uint8Array, ask: boolean): Promise<string> => ipcRenderer.invoke('saveDownload', name, bytes, ask),
 })

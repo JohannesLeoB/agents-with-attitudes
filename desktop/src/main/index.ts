@@ -258,12 +258,23 @@ app.whenReady().then(() => {
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
     projects.write(rules, ref, old as never, next as never))
   handle('projectsCreate', (_event, rules: projects.Rules, draft: projects.Draft) => projects.create(rules, draft))
-  handle('saveDownload', async (event, name: string, bytes: Uint8Array) => {
-    const window = BrowserWindow.fromWebContents(event.sender)
-    const target = await dialog.showSaveDialog(window!, { defaultPath: path.join(app.getPath('downloads'), diskName(name)) })
-    if (target.canceled || !target.filePath) return ''
-    fs.writeFileSync(target.filePath, bytes)
-    return target.filePath
+  // Saves straight into Downloads (a number is added when the name is taken), or, with `ask`, where the user chooses.
+  handle('saveDownload', async (event, name: string, bytes: Uint8Array, ask: boolean) => {
+    const folder = app.getPath('downloads')
+    const wanted = diskName(name)
+    if (ask) {
+      const window = BrowserWindow.fromWebContents(event.sender)
+      const target = await dialog.showSaveDialog(window!, { defaultPath: path.join(folder, wanted) })
+      if (target.canceled || !target.filePath) return ''
+      fs.writeFileSync(target.filePath, bytes)
+      return target.filePath
+    }
+    const ending = path.extname(wanted)
+    const stem = wanted.slice(0, wanted.length - ending.length)
+    let target = path.join(folder, wanted)
+    for (let number = 2; fs.existsSync(target); number++) target = path.join(folder, `${stem} ${number}${ending}`)
+    fs.writeFileSync(target, bytes)
+    return target
   })
   handle('openFile', async (_event, file: string) => {
     const problem = await shell.openPath(file)

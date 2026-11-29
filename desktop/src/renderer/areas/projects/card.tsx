@@ -269,7 +269,7 @@ function Files({ project }: { project: m.Project }) {
               <div
                 key={file.id}
                 className="folder-row file"
-                onContextMenu={(e) => showMenu(e, fileEntries(file.absolute, () => void m.saveFile(file)))}
+                onContextMenu={(e) => showMenu(e, fileEntries(file.absolute, (ask) => void m.saveFile(file, ask)))}
               >
                 <Glyph icon="doc" />
                 <span title={file.name} onClick={() => file.absolute && void openFile(file.absolute)}>{file.name}</span>

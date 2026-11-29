@@ -27,11 +27,11 @@ export function pickFiles(accept = "", multiple = true): Promise<File[]> {
   });
 }
 
-/** Opens the save dialog in the app, or downloads in a browser. */
-export async function exportFile(name: string, content: Blob | string) {
+/** Writes into Downloads without a question; with `ask` the save dialog opens. */
+export async function exportFile(name: string, content: Blob | string, ask = false) {
   const blob = typeof content === "string" ? new Blob([content], { type: "text/plain;charset=utf-8" }) : content;
   try {
-    const path = await saveDownload(name, blob);
+    const path = await saveDownload(name, blob, ask);
     if (!path) return;
     notify(t("shell.file.saved", path.split("/").pop() ?? path));
   } catch (error) {
@@ -40,20 +40,23 @@ export async function exportFile(name: string, content: Blob | string) {
 }
 
 /** The entries every file offers: open in its program, preview, show in Finder, save as. `save` is the file's own save. A file without a place on disk offers only saving. */
-export function fileEntries(path: string | undefined, save: () => void): MenuEntry[] {
-  const save_ = { label: t("shell.file.saveAs"), run: save };
-  if (!path) return [save_];
+export function fileEntries(path: string | undefined, save: (ask: boolean) => void): MenuEntry[] {
+  const saves: MenuEntry[] = [
+    { label: t("shell.file.saveDownloads"), run: () => save(false) },
+    { label: t("shell.file.saveAs"), run: () => save(true) },
+  ];
+  if (!path) return saves;
   return [
     { label: t("shell.action.open"), run: () => void openFile(path) },
     { label: t("projects.file.preview"), run: () => void previewFile(path) },
     { label: t("projects.file.finder"), run: () => void revealFile(path) },
     "separator",
-    save_,
+    ...saves,
   ];
 }
 
-export async function saveStored(file: StoredFile) {
+export async function saveStored(file: StoredFile, ask = false) {
   const blob = file.path ? await fetch(fileURL(file.path)).then((r) => (r.ok ? r.blob() : undefined)) : await fileBlob(file.id);
   if (!blob) return notify(t("shell.liegtNichtMehrIn", file.name));
-  await exportFile(file.name, blob);
+  await exportFile(file.name, blob, ask);
 }

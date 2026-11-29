@@ -284,11 +284,11 @@ export async function addFiles(id: string, files: File[], folder: string) {
   if ("files" in result) setProject(id, { files: result.files });
 }
 
-/** Saves a project file into Downloads (a browser downloads it). */
-export async function saveFile(file: ProjectFile) {
+/** Saves a project file into Downloads, or where the user chooses with `ask` (a browser downloads it). */
+export async function saveFile(file: ProjectFile, ask = false) {
   const blob = await projectFileBlob(file);
   if (!blob) return notify(t("shell.liegtNichtMehrIn", file.name));
-  await exportFile(file.name, blob);
+  await exportFile(file.name, blob, ask);
 }
 
 export const hours = (p: Project) => p.times.reduce((sum, t) => sum + t.hours, 0);

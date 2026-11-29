@@ -21,7 +21,7 @@ declare global {
       pdf: (name: string) => Promise<string>
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
-      saveDownload: (name: string, bytes: Uint8Array) => Promise<string>
+      saveDownload: (name: string, bytes: Uint8Array, ask: boolean) => Promise<string>
       openFile: (path: string) => Promise<boolean>
       revealFile: (path: string) => Promise<boolean>
       previewFile: (path: string) => Promise<boolean>
@@ -225,9 +225,9 @@ export const openFile = (path: string): Promise<boolean> => (inApp() ? window.al
 export const revealFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.revealFile(path) : Promise.resolve(false))
 export const previewFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.previewFile(path) : Promise.resolve(false))
 
-/** Saves a file where the user chooses (the dialog starts in Downloads with the full name) and returns its path, or '' when cancelled. In a browser it downloads instead. */
-export async function saveDownload(name: string, blob: Blob): Promise<string> {
-  if (inApp()) return window.alfaShell!.saveDownload(name, new Uint8Array(await blob.arrayBuffer()))
+/** Writes a file into Downloads (a number is added when the name is taken); with `ask` the save dialog opens first, starting in Downloads with the full name. Returns the path, or '' when cancelled. In a browser it downloads instead. */
+export async function saveDownload(name: string, blob: Blob, ask = false): Promise<string> {
+  if (inApp()) return window.alfaShell!.saveDownload(name, new Uint8Array(await blob.arrayBuffer()), ask)
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name })
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
