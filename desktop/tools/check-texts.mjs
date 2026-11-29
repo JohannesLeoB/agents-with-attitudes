@@ -62,7 +62,7 @@ const calleeOf = (call) => {
   return ts.isPropertyAccessExpression(e) ? e.name.text : ts.isIdentifier(e) ? e.text : e.kind === ts.SyntaxKind.ImportKeyword ? 'import' : ''
 }
 
-const config = ts.getParsedCommandLineOfConfigFile(join(root, 'tsconfig.json'), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} })
+const config = ts.getParsedCommandLineOfConfigFile(join(root, 'tsconfig.web.json'), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} })
 const program = ts.createProgram(config.fileNames, config.options)
 const checker = program.getTypeChecker()
 const problems = []

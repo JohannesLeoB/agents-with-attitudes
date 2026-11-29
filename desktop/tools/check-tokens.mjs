@@ -62,7 +62,7 @@ function checkStyleText(shown, raw) {
 }
 
 // --- TS and TSX
-const config = ts.getParsedCommandLineOfConfigFile(join(root, 'tsconfig.json'), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} })
+const config = ts.getParsedCommandLineOfConfigFile(join(root, 'tsconfig.web.json'), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} })
 const program = ts.createProgram(config.fileNames, config.options)
 const checker = program.getTypeChecker()
 const sources = program.getSourceFiles().filter((source) => source.fileName.startsWith(renderer + '/'))
