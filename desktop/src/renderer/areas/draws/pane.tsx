@@ -41,6 +41,7 @@ import { insertCabinet, type RawVariant, setStage } from "./edits";
 import { cabinetGroups, decodeVariant, standardStart, type LibraryCabinet, type Sketch, type Variant } from "./model";
 import { packLibrary, parseSegments } from "./plan";
 import { type Flaw } from "./problems";
+import { hintsOf } from "./rules";
 import { catalogueTypes } from "./catalogue";
 import { loadPacks } from "./setup";
 import { defaultStyle, inventory, planSheet } from "./sheet";
@@ -86,7 +87,8 @@ function useOpen() {
     [variant, layout, view.scale],
   );
   const editing: Editing = { raws: open.raws, index, apply: w.apply };
-  return { open, view, variants, index, variant, layout, drawn, editing };
+  const hints = useMemo(() => (variant ? hintsOf(variant, packs, library, language) : []), [variant]);
+  return { open, view, variants, index, variant, layout, drawn, editing, hints };
 }
 
 function SheetItems({ items }: { items: SheetItem[] }) {
@@ -343,9 +345,14 @@ function Center({ control }: { control: LaneControl }) {
 function pieces(variant: Variant): Piece[] {
   const inv = inventory(variant, packs, library);
   const origin = t("draws.piece.origin", variant.letter);
-  return (Object.entries(inv) as [keyof typeof inv, number][])
-    .filter(([, amount]) => amount > 0)
-    .map(([kind, amount]) => ({ id: kind, title: t("draws.piece." + kind), amount, unit: t("draws.piece.unit"), values: [], origin }));
+  const own = (id: string, title: string, amount: number): Piece => ({ id, title, amount, unit: t("draws.piece.unit"), values: [], origin });
+  return [
+    own("cabinets", t("draws.piece.cabinets"), inv.cabinets),
+    ...Object.entries(inv.devices).map(([key, amount]) => own(key, packs.kitchen.appliance[key]?.name ?? key, amount)),
+    own("drawers", t("draws.piece.drawers"), inv.drawers),
+    own("open", t("draws.piece.open"), inv.open),
+    own("shelves", t("draws.piece.shelves"), inv.shelves),
+  ].filter((piece) => piece.amount > 0);
 }
 
 const tints = Object.keys(packs.ci.tints);
@@ -385,7 +392,8 @@ function Look({ variant, editing }: { variant: Variant; editing: Editing }) {
 }
 
 function VariantPanel() {
-  const { open, view, variants, index, variant, layout, drawn, editing } = useOpen();
+  const { open, view, variants, index, variant, layout, drawn, editing, hints } = useOpen();
+  const listed = [...drawn.flaws, ...hints];
   const [folds, setFolds] = useState({ variants: true, sheet: true, checkout: true });
   const fold = (key: keyof typeof folds) => () => setFolds({ ...folds, [key]: !folds[key] });
   const variantMenu = (event: MouseEvent) =>
@@ -410,11 +418,11 @@ function VariantPanel() {
   return (
     <>
       {open.note && <Hint>{open.note}</Hint>}
-      {drawn.flaws.length > 0 && view.editor !== "carcass" && (
-        <Fold label={t("draws.problems")} note={drawn.flaws.length}>
-          {drawn.flaws.map((flaw, k) => (
+      {listed.length > 0 && view.editor !== "carcass" && (
+        <Fold label={t("draws.problems")} note={listed.length}>
+          {listed.map((flaw, k) => (
             <Fragment key={k}>
-              <LaneRow icon="alert" attention label={flaw.title} onClick={() => w.view.set({ selection: { zone: flaw.zone, segment: flaw.segment } })} />
+              <LaneRow icon={flaw.hint ? "lightbulb" : "alert"} attention={!flaw.hint} label={flaw.title} onClick={() => w.view.set({ selection: { zone: flaw.zone, segment: flaw.segment } })} />
               <Hint>{flaw.text}</Hint>
             </Fragment>
           ))}

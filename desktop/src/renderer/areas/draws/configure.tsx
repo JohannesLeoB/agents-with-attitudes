@@ -8,7 +8,7 @@ import { cabinetSize, frontLeaves, generate, make, shelfLimit, shelvesFor } from
 import { runnerFor } from './catalogue'
 import { flawsOf, markFlaws } from './problems'
 import { flawColor } from './sheet'
-import { cabinetKinds, splitFromName, type Cabinet, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type KitchenSetup, type Variant, type VariantHeights } from './model'
+import { splitFromName, type Cabinet, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type KitchenSetup, type Variant, type VariantHeights } from './model'
 import { cabinetFor, cabinetTitle, kitchenSpec, lookOf, parseSegments, shelfFallback } from './plan'
 import type { IsoStyle, Packs } from './setup'
 import type { ViewSpec } from './composer'
@@ -139,11 +139,11 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const pack = packs.kitchen
   const cabinet = segment ? cabinetFor(zone, i, library, pack) : undefined
   const override = zone?.overrides[i] ?? {}
-  const stockKind = segment ? cabinetFor({ ...zone, overrides: [] }, i, library, pack).kind : 'base'
+  const stockKind = segment ? cabinetFor({ ...zone, overrides: [] }, i, library, pack).kind : pack.defaultKind
   const kindSetup = cabinet ? pack.kinds[cabinet.kind] : undefined
   const splits: Split[] = [{ t: 'door' }, { t: 'pair' }, { t: 'glass' }, { t: 'drawerDoor' },
     ...Object.keys(pack.drawer.counts).map(Number).filter((n) => n > 0).sort((a, b) => a - b).map((n) => ({ t: 'drawers', n }) as Split)]
-  const fronts = cabinet ? cabinet.fronts ?? (make(kindSetup?.front ?? '') ? [make(kindSetup?.front ?? '')!] : []) : []
+  const fronts = cabinet ? cabinet.fronts ?? (make(kindSetup?.front ?? '', pack) ? [make(kindSetup?.front ?? '', pack)!] : []) : []
   const hinged = fronts.some((f) => f.type === 'door' || f.type === 'glass')
   const fits = zone?.compartments[i] ?? []
   const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance']
@@ -167,7 +167,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       <Stepper value={fit.count} min={1} label={label} onChange={(count) => apply(edit.stepCompartment(raws, v, z, i, k, count - fit.count))} />
     )
   }
-  const choices = cabinetKinds.filter((kind) => pack.kinds[kind]).map((kind) => [kind, pack.kinds[kind].name] as [string, string])
+  const choices = Object.keys(pack.kinds).map((kind) => [kind, pack.kinds[kind].name] as [string, string])
 
   return (
     <>

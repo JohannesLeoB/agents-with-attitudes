@@ -699,18 +699,6 @@
     "other": "%lld carcasses"
    }
   },
-  "draws.plan.device.sink": {
-   "de": "{1} × Spüle",
-   "en": "{1} × sink"
-  },
-  "draws.plan.device.dishwasher": {
-   "de": "{1} × Geschirrspüler",
-   "en": "{1} × dishwasher"
-  },
-  "draws.plan.device.appliance": {
-   "de": "{1} × Geräteplatz",
-   "en": "{1} × appliance slot"
-  },
   "draws.plan.accessory.drawer": {
    "de": "{1} × Schubkasten",
    "en": "{1} × drawer"
@@ -2251,18 +2239,6 @@
    "de": "Korpusse",
    "en": "Cabinets"
   },
-  "draws.piece.sinks": {
-   "de": "Spülen",
-   "en": "Sinks"
-  },
-  "draws.piece.dishwashers": {
-   "de": "Geschirrspüler",
-   "en": "Dishwashers"
-  },
-  "draws.piece.appliances": {
-   "de": "Geräte",
-   "en": "Appliances"
-  },
   "draws.piece.drawers": {
    "de": "Schubkästen",
    "en": "Drawers"
@@ -2780,6 +2756,10 @@
   "draws.chain.sum": {
    "de": "Summe der Maße",
    "en": "Sum of measures"
+  },
+  "draws.plan.device": {
+   "de": "{1} × {2}",
+   "en": "{1} × {2}"
   }
  }
 }

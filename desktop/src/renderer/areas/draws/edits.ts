@@ -1,5 +1,6 @@
 // Port of DrawsState+Edits and SegmentParser.groups/replacingWidth. Edits work on the stored JSON of a work file,
 // so fields this app does not know stay as they came. Every value the user types carries origin "typed".
+import { loadPacks } from './setup'
 import { constructionKeys, isDrawerCount, positiveKeys, type CabinetKind, type CompartmentKind, type HingeSide, type LibraryCabinet, type OwnKey, type Split } from './model'
 
 export type RawVariant = Record<string, any>
@@ -21,10 +22,11 @@ const runNumber = (run: string) => {
   return digits ? Number(digits) : undefined
 }
 const lettersOf = (token: string, run: string) => [...token.slice(run.length).toLowerCase()].filter((c) => /\p{L}/u.test(c)).join('')
+const counted = () => Object.entries(loadPacks().kitchen.shorthand).filter(([, v]) => v.counted).map(([k]) => k)
 /** Whether a token opens a cabinet: a width above zero, unless it is the drawer count `3s` of the cabinet before it. */
 const opensGroup = (token: string, found: number) => {
   const run = numberRun(token), n = runNumber(run)
-  return n !== undefined && n > 0 && !(found > 0 && isDrawerCount(n, lettersOf(token, run)))
+  return n !== undefined && n > 0 && !(found > 0 && isDrawerCount(n, lettersOf(token, run), counted()))
 }
 
 function tokens(text: string) {

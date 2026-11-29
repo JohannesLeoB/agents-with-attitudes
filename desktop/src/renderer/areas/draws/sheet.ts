@@ -190,52 +190,35 @@ function formatDate(date: Date, format: string) {
 
 // MARK: Inventory and lists
 
-interface Inventory { cabinets: number; sinks: number; dishwashers: number; appliances: number; drawers: number; open: number; shelves: number }
+interface Inventory { cabinets: number; devices: Record<string, number>; drawers: number; open: number; shelves: number }
 
 function tally(fronts: Front[], inv: Inventory) {
   for (const front of fronts) {
     switch (front.type) {
       case 'drawers': inv.drawers += front.count ?? 1; break
       case 'open': inv.open++; break
-      case 'appliance':
-        if (front.appliance === 'sink') inv.sinks++
-        else if (front.appliance === 'dishwasher') inv.dishwashers++
-        else inv.appliances++
+      case 'appliance': if (front.appliance) inv.devices[front.appliance] = (inv.devices[front.appliance] ?? 0) + 1
     }
   }
 }
 
 export function inventory(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1]): Inventory {
-  const inv: Inventory = { cabinets: 0, sinks: 0, dishwashers: 0, appliances: 0, drawers: 0, open: 0, shelves: 0 }
+  const inv: Inventory = { cabinets: 0, devices: {}, drawers: 0, open: 0, shelves: 0 }
   for (const zone of variant.zones) {
-    parseSegments(zone.segments).forEach((segment, index) => {
-      const override = zone.overrides[index] ?? {}
+    parseSegments(zone.segments).forEach((_, index) => {
+      const made = cabinetFor(zone, index, library, packs.kitchen)
       // A shelf is a shelf in every list: the shelf parts the cabinet's construction has, the ones Korpus draws.
       // A carcass is a cabinet whose generated parts have sides; a cabinet an appliance fills completely has none. A sink cabinet is a carcass.
       try {
-        const parts = cabinetParts(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen, variant.heights)
+        const parts = cabinetParts(made, packs.kitchen, variant.heights)
         inv.shelves += parts.filter((p) => p.kind === 'shelf').length
         if (parts.some((p) => p.name === packs.kitchen.words['side'])) inv.cabinets++
       } catch (error) {
         if (!(error instanceof DrawsError)) throw error
         inv.cabinets++ /* too small to build is still a carcass; it has no shelves to count */
       }
-      const own = !!segment.code && library.some((cabinet) => cabinet.code === segment.code)
-      if (override.split !== undefined || override.kind !== undefined || own) {
-        const made = cabinetFor(zone, index, library, packs.kitchen)
-        const fallback = make(packs.kitchen.kinds[made.kind]?.front ?? '')
-        tally(made.fronts ?? (fallback ? [fallback] : []), inv)
-        return
-      }
-      if (segment.kind === 'sink') inv.sinks++
-      if (segment.kind === 'dishwasher') inv.dishwashers++
-      const fits = zone.compartments[index] ?? []
-      if (!fits.length && segment.kind === 'drawers') inv.drawers += segment.count
-      for (const fit of fits) {
-        if (fit.kind === 'drawer') inv.drawers += fit.count
-        else if (fit.kind === 'open') inv.open++
-        else if (fit.kind === 'appliance') inv.appliances++
-      }
+      const fallback = make(packs.kitchen.kinds[made.kind]?.front ?? '', packs.kitchen)
+      tally(made.fronts ?? (fallback ? [fallback] : []), inv)
     })
   }
   return inv
@@ -243,8 +226,7 @@ export function inventory(variant: Variant, packs: Packs, library: Parameters<ty
 
 function lists(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1]) {
   const inv = inventory(variant, packs, library)
-  const devices = ([['sink', inv.sinks], ['dishwasher', inv.dishwashers], ['appliance', inv.appliances]] as const)
-    .filter(([, count]) => count > 0).map(([key, count]) => t('draws.plan.device.' + key, count))
+  const devices = Object.entries(inv.devices).filter(([, count]) => count > 0).map(([key, count]) => t('draws.plan.device', count, packs.kitchen.appliance[key]?.name ?? key))
   const accessories = [tn('draws.plan.cabinets', inv.cabinets), ...([['drawer', inv.drawers], ['open', inv.open], ['shelves', inv.shelves]] as const)
     .filter(([, count]) => count > 0).map(([key, count]) => t('draws.plan.accessory.' + key, count))]
   return [

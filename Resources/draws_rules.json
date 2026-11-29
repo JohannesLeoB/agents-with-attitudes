@@ -1,0 +1,91 @@
+{
+ "_rule": "Hints of the pack, taken from the studio rules of the Konfigurator (KonfigRegeln). A hint is shown in the problem list, never a refusal. What a cabinet \"has\" is an appliance of the pack or a tag of its catalogue type. kinds: beside (a neighbour has `other`), near (the cabinet or a neighbour has `other`), inside (the same cabinet has `other`), needs (some cabinet of the variant has `other`), minWidth, fitsRoom.",
+ "rules": [
+  {
+   "id": "dishwasher-beside-sink",
+   "kind": "beside",
+   "has": "dishwasher",
+   "other": "sink",
+   "title": {
+    "de": "Geschirrspüler neben Spüle",
+    "en": "Dishwasher beside sink"
+   },
+   "text": {
+    "de": "Geschirrspüler ohne Spülen-Nachbarschaft: neben die Spüle rücken?",
+    "en": "Dishwasher not beside the sink: move it next to the sink?"
+   },
+   "textNone": {
+    "de": "Geschirrspüler in {1}, aber keine Spüle in dieser Zeile.",
+    "en": "Dishwasher in {1}, but no sink in this zone."
+   }
+  },
+  {
+   "id": "waste-near-sink",
+   "kind": "near",
+   "has": "waste",
+   "other": "sink",
+   "title": {
+    "de": "Müll in Spülen-Nähe",
+    "en": "Waste near the sink"
+   },
+   "text": {
+    "de": "Müll-Auszug ohne Spülen-Nähe: üblich ist unter oder neben der Spüle.",
+    "en": "Waste drawer not near the sink: it usually sits under or beside the sink."
+   }
+  },
+  {
+   "id": "warming-under-oven",
+   "kind": "inside",
+   "has": "warming",
+   "other": "oven",
+   "title": {
+    "de": "Wärmeschublade unter Backofen",
+    "en": "Warming drawer under oven"
+   },
+   "text": {
+    "de": "Wärmeschublade ohne Backofen darüber: üblich ist der Backofen über der Wärmeschublade.",
+    "en": "Warming drawer without an oven above it: the oven usually sits above the warming drawer."
+   }
+  },
+  {
+   "id": "hob-extractor",
+   "kind": "needs",
+   "has": "hob",
+   "other": "extractor",
+   "title": {
+    "de": "Kochfeld braucht Dunstabzug",
+    "en": "Hob needs an extractor"
+   },
+   "text": {
+    "de": "Kochfeld ohne Dunstabzug im Entwurf: Muldenlüfter oder Haube ergänzen?",
+    "en": "Hob without an extractor in the design: add a downdraft or a hood?"
+   }
+  },
+  {
+   "id": "sink-width",
+   "kind": "minWidth",
+   "has": "sink",
+   "mm": 450,
+   "title": {
+    "de": "Spülen-Korpus ab 450 mm",
+    "en": "Sink cabinet from 450 mm"
+   },
+   "text": {
+    "de": "Spülen-Korpus nur {1} mm: unter 450 mm wird ein Becken eng.",
+    "en": "Sink cabinet only {1} mm: under 450 mm a basin gets tight."
+   }
+  },
+  {
+   "id": "zone-fits-room",
+   "kind": "fitsRoom",
+   "title": {
+    "de": "Zeile passt in den Raum",
+    "en": "Zone fits the room"
+   },
+   "text": {
+    "de": "{1} ist {2} mm breit: länger als die längste Raumwand ({3} mm).",
+    "en": "{1} is {2} mm wide: longer than the longest wall of the room ({3} mm)."
+   }
+  }
+ ]
+}

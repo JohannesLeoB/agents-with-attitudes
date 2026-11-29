@@ -8,7 +8,7 @@ import { cabinetFor, cabinetTitle, parseSegments } from './plan'
 import type { Packs } from './setup'
 
 /** One cabinet that needs a look: where it is and what to read. */
-export interface Flaw { zone: number; segment: number; title: string; text: string }
+export interface Flaw { zone: number; segment: number; title: string; text: string; /** A hint of the pack: it is listed, not marked in the drawing. */ hint?: boolean }
 
 export function flawsOf(problems: Problem[], zone: Zone, zoneIndex: number, packs: Packs, library: LibraryCabinet[]): Flaw[] {
   const segments = parseSegments(zone.segments)

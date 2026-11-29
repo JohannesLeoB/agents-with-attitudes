@@ -105,6 +105,10 @@
      "kind": "drawers",
      "share": 1.0
     }
+   ],
+   "tags": [
+    "waste",
+    "sink"
    ]
   },
   {
@@ -114,7 +118,10 @@
    "kind": "base",
    "group": "base",
    "width": 600,
-   "fronts": []
+   "fronts": [],
+   "tags": [
+    "waste"
+   ]
   },
   {
    "id": "US-GSP",
@@ -145,6 +152,9 @@
      "kind": "drawers",
      "share": 0.4074
     }
+   ],
+   "tags": [
+    "hob"
    ]
   },
   {
@@ -167,6 +177,10 @@
      "kind": "drawers",
      "share": 0.2222
     }
+   ],
+   "tags": [
+    "hob",
+    "oven"
    ]
   },
   {
@@ -185,6 +199,9 @@
      "kind": "drawers",
      "share": 0.263
     }
+   ],
+   "tags": [
+    "oven"
    ]
   },
   {
@@ -203,7 +220,10 @@
    "kind": "base",
    "group": "base",
    "width": 270,
-   "fronts": []
+   "fronts": [],
+   "tags": [
+    "hob-side"
+   ]
   },
   {
    "id": "US-OF",
@@ -302,7 +322,10 @@
    "kind": "tall",
    "group": "tall",
    "width": 600,
-   "fronts": []
+   "fronts": [],
+   "tags": [
+    "oven"
+   ]
   },
   {
    "id": "HS-GN",

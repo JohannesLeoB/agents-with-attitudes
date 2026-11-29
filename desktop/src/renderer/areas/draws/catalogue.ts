@@ -7,12 +7,13 @@ import type { CabinetGroup, CabinetKind, FrontType } from './model'
 interface CatalogueType {
   id: string; de: string; en: string; kind: CabinetKind; group: CabinetGroup; width: number; height?: number
   fronts: { kind: FrontType; share: number }[]
+  tags?: string[]
 }
 
 /** The catalogue's types in the language of the texts. */
 export function catalogueTypes(language: 'de' | 'en') {
   return (catalogue as { types: CatalogueType[] }).types.map((type) => ({
-    id: type.id, name: type[language] || type.de, kind: type.kind, group: type.group, width: type.width, height: type.height, fronts: type.fronts,
+    id: type.id, name: type[language] || type.de, kind: type.kind, group: type.group, width: type.width, height: type.height, fronts: type.fronts, tags: type.tags,
   }))
 }
 export type CatalogueEntry = ReturnType<typeof catalogueTypes>[number]

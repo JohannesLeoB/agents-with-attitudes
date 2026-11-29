@@ -1,15 +1,15 @@
 // Port of Sources/Draws: Segment, Zone, Variant, Cabinet, Front, Part, KitchenSetup, KitchenSpec.
 
-export type SegmentKind = 'plain' | 'door' | 'sink' | 'dishwasher' | 'drawers'
-export interface Segment { width: number; kind: SegmentKind; count: number; code: string }
+/** One cabinet of the zone text: its width, the shorthand letters after it and the count a counted shorthand (drawers) carries. */
+export interface Segment { width: number; count: number; code: string }
 
-export type CabinetKind = 'base' | 'wall' | 'tall' | 'top' | 'cornerBase' | 'cornerWall' | 'open' | 'housing'
-export const cabinetKinds: CabinetKind[] = ['base', 'wall', 'tall', 'top', 'cornerBase', 'cornerWall', 'open', 'housing']
+/** What a cabinet is: a key of the pack's kinds. */
+export type CabinetKind = string
 export type CabinetMount = 'floor' | 'tall' | 'wall' | 'stack'
 export type FrontType = 'door' | 'drawers' | 'appliance' | 'open' | 'glass'
 export type HingeSide = 'left' | 'right' | 'pair'
-export type Appliance = 'oven' | 'dishwasher' | 'fridge' | 'hob' | 'sink'
-export const appliances: Appliance[] = ['oven', 'dishwasher', 'fridge', 'hob', 'sink']
+/** A key of the pack's appliances. */
+export type Appliance = string
 export type GripStyle = 'handle' | 'channel' | 'push'
 export type FrontStyle = 'flat' | 'frame' | 'glass'
 export type PlinthStyle = 'panel' | 'legs'
@@ -24,8 +24,8 @@ export interface Front {
   material?: string
 }
 
-/** What the drawer shorthand `3s` means: a count for the segment before it. Every other number is a width, whatever its size. */
-export const isDrawerCount = (number: number, letters: string): boolean => letters === 's' && number > 0 && number < 10
+/** What a counted shorthand such as `3s` means: a count for the segment before it. Every other number is a width, whatever its size. */
+export const isDrawerCount = (number: number, letters: string, counted: string[]): boolean => counted.includes(letters) && number > 0 && number < 10
 
 export interface Features { grip?: GripStyle; style?: FrontStyle; plinth?: PlinthStyle; edge?: boolean }
 export interface Materials { front?: string; cabinet?: string; worktop?: string; plinth?: string }
@@ -40,6 +40,8 @@ export interface Cabinet {
   fronts?: Front[]
   /** Typed visible height of each front in the order they are drawn, top to bottom; empty means the pack's shares. */
   frontHeights?: (number | undefined)[]
+  /** What the cabinet's catalogue type says it is, for the pack's hints. */
+  tags?: string[]
   name?: string
   features?: Features
   materials?: Materials
@@ -71,8 +73,8 @@ export function splitFromName(name: string): Split | undefined {
     const n = Number(key.slice(7))
     if (Number.isInteger(n) && key.length > 7) return { t: 'drawers', n }
   }
-  if ((appliances as string[]).includes(key)) return { t: 'appliance', a: key as Appliance }
-  return undefined
+  // Any other name is an appliance of the pack; the plan ignores a name the pack does not know.
+  return key ? { t: 'appliance', a: key } : undefined
 }
 
 export interface CabinetOverride {
@@ -128,11 +130,19 @@ export interface Variant {
   materials: Record<string, string>
   /** The look the user chose for the whole kitchen: grip, front style, plinth, edge. Empty means the pack's start. */
   features: Features
+  /** The room of the work, when its measures are known. */
+  room: { width?: number; depth?: number; height?: number }
   plinthLikeFront: boolean
   sketch: Sketch
 }
 
+/** A shorthand after a width in the zone text: the fronts it stands for; a counted one (drawers) takes its count from the text. */
+export interface Shorthand { fronts: Front[]; counted?: boolean }
+
 export interface KitchenSetup {
+  /** The kind a plain width stands for, and the one that sets the wall line. */
+  defaultKind: string
+  shorthand: Record<string, Shorthand>
   heights: { plinth: number; cabinet: number; worktop: number }
   front: { thickness: number; edge: number; gap: number }
   panel: number
@@ -211,6 +221,7 @@ export interface LibraryCabinet {
   appliance: string
   kind: CabinetKind
   group: CabinetGroup
+  tags?: string[]
 }
 
 export type CabinetGroup = 'base' | 'tall' | 'wall' | 'appliance' | 'finish'
@@ -243,7 +254,7 @@ export class DrawsError extends Error {}
 interface RawZone { id?: string; name?: string; segments?: string; compartments?: Compartment[][]; overrides?: (Partial<Omit<CabinetOverride, 'split'>> & { split?: unknown })[] }
 interface RawVariant {
   id?: string; letter?: string; stage?: string; heights?: VariantHeights; construction?: VariantHeights; zones?: RawZone[]; segments?: string; materials?: Record<string, string>
-  features?: Features; plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
+  features?: Features; room?: { width?: unknown; depth?: unknown; height?: unknown }; plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
 }
 
 export function decodeVariant(raw: RawVariant | null | undefined): Variant {
@@ -258,6 +269,7 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
     zones: zones.length ? zones : [decodeZone({ segments: raw?.segments ?? '' })],
     materials: raw?.materials ?? {},
     features: decodeFeatures(raw?.features),
+    room: decodeRoom(raw?.room),
     plinthLikeFront: raw?.plinthLikeFront ?? true,
     sketch: {
       underlay: sketch.underlay,
@@ -266,6 +278,11 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
       inks: sketch.inks ?? [],
     },
   }
+}
+
+function decodeRoom(raw: { width?: unknown; depth?: unknown; height?: unknown } | undefined): Variant['room'] {
+  const positive = (n: unknown) => (typeof n === 'number' && n > 0 ? n : undefined)
+  return { width: positive(raw?.width), depth: positive(raw?.depth), height: positive(raw?.height) }
 }
 
 const grips: GripStyle[] = ['handle', 'channel', 'push'], styles: FrontStyle[] = ['flat', 'frame', 'glass'], plinths: PlinthStyle[] = ['panel', 'legs']

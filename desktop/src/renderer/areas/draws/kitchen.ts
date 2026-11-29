@@ -29,9 +29,10 @@ const isCorner = (s: Slot) => s.kind.cornerDepths !== undefined
 
 interface Leaf { front: Front; side: HingeSide; height: number; top: number; index: number }
 
-export function make(f: string): Front | undefined {
+/** The front a kind names: one of the generator's front types, or an appliance of the pack. */
+export function make(f: string, pack: KitchenSetup): Front | undefined {
   if (['door', 'drawers', 'appliance', 'open', 'glass'].includes(f)) return { type: f as Front['type'] }
-  if (['oven', 'dishwasher', 'fridge', 'hob', 'sink'].includes(f)) return { type: 'appliance', appliance: f as Front['appliance'] }
+  if (pack.appliance[f]) return { type: 'appliance', appliance: f }
   return undefined
 }
 
@@ -58,7 +59,7 @@ export function shelfLimit(height: number, pack: KitchenSetup): number {
 }
 
 const frontsOf = (cab: Cabinet, pack: KitchenSetup): Front[] => {
-  const fallback = make(pack.kinds[cab.kind]?.front ?? '')
+  const fallback = make(pack.kinds[cab.kind]?.front ?? '', pack)
   return cab.fronts ?? (fallback ? [fallback] : [])
 }
 
@@ -165,8 +166,8 @@ export function generate(spec: KitchenSpec, setup: KitchenSetup, options: Genera
   if (!runs.length || runs.some((r) => !r.items.length)) throw new DrawsError('empty')
   const prefix = spec.prefix ?? ''
   const ft = pack.front.thickness
-  const base = pack.kinds['base']
-  if (!base) throw new DrawsError('pack: base')
+  const base = pack.kinds[pack.defaultKind]
+  if (!base) throw new DrawsError('pack: default kind')
   const wallLine = ft + base.depth
   const out: Kitchen = { parts: [], materials: [], problems: [] }
   const frames: Frame[] = [], layouts: Slot[][] = []
@@ -304,7 +305,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
     const vb = V - slot.d, vf = vb - ft
     const z1 = slot.z0 + slot.h
     const res = resolve(spec, cab, pack)
-    const fallback = make(slot.kind.front)
+    const fallback = make(slot.kind.front, pack)
     const split = splitInlays(cab.fronts ?? (fallback ? [fallback] : []), pack)
     const inlays = construct ? [] : split.inlays
     const stack = split.rest
