@@ -89,8 +89,9 @@ export interface CabinetOverride {
   frontHeights?: (number | null)[]
 }
 
-export type CompartmentKind = 'drawer' | 'open' | 'shelves' | 'appliance'
-export interface Compartment { kind: CompartmentKind; count: number }
+export type CompartmentKind = 'drawer' | 'open' | 'shelves' | 'appliance' | 'panel'
+/** One Fach of a cabinet: drawers (count), an appliance of the pack, a door with shelves, an open shelf or a panel. `height` is the Fach's own height; empty shares what is left. */
+export interface Compartment { kind: CompartmentKind; count: number; height?: number; appliance?: string }
 
 export interface Zone {
   id: string
@@ -226,6 +227,8 @@ export interface LibraryCabinet {
   kind: CabinetKind
   group: CabinetGroup
   tags?: string[]
+  /** Fächer the type brings with it (a type the user defined in the Konfigurator). */
+  fits?: Compartment[]
 }
 
 export type CabinetGroup = 'base' | 'tall' | 'wall' | 'appliance' | 'finish'

@@ -44,7 +44,10 @@ const typeCode = (n: number): string => {
   return 'k' + code
 }
 
-export function packLibrary(pack: KitchenSetup, types: CatalogueEntry[] = []): LibraryCabinet[] {
+/** A type the user defined from a cabinet of a design: kept in the app, listed with the catalogue. */
+export interface OwnType { id: string; name: string; kind: string; width: number; height?: number; depth?: number; fits: Compartment[] }
+
+export function packLibrary(pack: KitchenSetup, types: CatalogueEntry[] = [], mine: OwnType[] = []): LibraryCabinet[] {
   const kinds = Object.keys(pack.kinds).flatMap((kind): LibraryCabinet[] => {
     const own = pack.kinds[kind]
     if (!own) return []
@@ -65,7 +68,13 @@ export function packLibrary(pack: KitchenSetup, types: CatalogueEntry[] = []): L
     const mount = own.mount === 'floor' ? (own.carries === true ? 'tall' : 'floor') : 'wall'
     return [{ id: 'catalogue/' + type.id, name: type.name, code: typeCode(n), mount, width: type.width, height: type.height, fronts: type.fronts, appliance: '', kind: type.kind, group: type.group, tags: type.tags }]
   })
-  return [...kinds, ...devices, ...typed]
+  const own = mine.flatMap((type, n): LibraryCabinet[] => {
+    const kind = pack.kinds[type.kind]
+    if (!kind) return []
+    const mount = kind.mount === 'floor' ? (kind.carries === true ? 'tall' : 'floor') : 'wall'
+    return [{ id: 'own/' + type.id, name: type.name, code: typeCode(n + types.length).replace(/^k/, 'x'), mount, width: type.width, height: type.height, depth: type.depth, fronts: [], appliance: '', kind: type.kind, group: groupOf(mount), fits: type.fits }]
+  })
+  return [...kinds, ...devices, ...typed, ...own]
 }
 
 function splitFronts(split: Split, pack: KitchenSetup): Front[] | undefined {
@@ -190,7 +199,10 @@ function stock(segment: Segment, fits: Compartment[], wanted: number | undefined
         fronts = [{ type: 'appliance', appliance: device }, ...((fixed?.height ?? 0) > 0 ? [{ type: 'door' as const }] : [])]
       }
     }
-    return { kind: own.kind, width, height, depth: own.depth, fronts: fronts.length ? fronts : undefined, name: own.name, tags: own.tags }
+    // Fächer the user (or a template) set on a cabinet of this type win over the type's own fronts.
+    const own_fits = fits.length ? fits : own.fits ?? []
+    const set = own_fits.length ? segmentFronts(segment, own_fits, pack) : undefined
+    return { kind: own.kind, width, height, depth: own.depth, fronts: set ?? (fronts.length ? fronts : undefined), name: own.name, tags: own.tags }
   }
   return { kind: pack.defaultKind, width, fronts: segmentFronts(segment, fits, pack) }
 }
@@ -198,10 +210,12 @@ function stock(segment: Segment, fits: Compartment[], wanted: number | undefined
 function segmentFronts(segment: Segment, fits: Compartment[], pack: KitchenSetup): Front[] | undefined {
   if (fits.length) {
     return fits.map((fit): Front => {
+      const height = fit.height && fit.height > 0 ? fit.height : undefined
       switch (fit.kind) {
-        case 'drawer': return { type: 'drawers', count: Math.max(1, fit.count) }
-        case 'shelves': return { type: 'door' }
-        default: return { type: 'open' }
+        case 'drawer': return { type: 'drawers', count: Math.max(1, fit.count), height }
+        case 'shelves': case 'panel': return { type: 'door', height }
+        case 'appliance': return fit.appliance && pack.appliance[fit.appliance] ? { type: 'appliance', appliance: fit.appliance, height } : { type: 'open', height }
+        default: return { type: 'open', height }
       }
     })
   }

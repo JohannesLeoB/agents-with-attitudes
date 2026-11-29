@@ -188,8 +188,8 @@
    "en": "Appliance slot"
   },
   "draws.fit.appliance.name": {
-   "de": "Geräteplatz",
-   "en": "Appliance slot"
+   "de": "Gerät",
+   "en": "Appliance"
   },
   "draws.fit.add": {
    "de": "Fach ergänzen",
@@ -2842,6 +2842,42 @@
   "draws.compare.removePlan": {
    "de": "Alten Plan entfernen",
    "en": "Remove old plan"
+  },
+  "draws.fit.panel": {
+   "de": "Blende",
+   "en": "Panel"
+  },
+  "draws.fit.panel.name": {
+   "de": "Blende",
+   "en": "Panel"
+  },
+  "draws.fit.height": {
+   "de": "Höhe des Fachs",
+   "en": "Height of the Fach"
+  },
+  "draws.zone.name": {
+   "de": "Name der Zeile",
+   "en": "Name of the zone"
+  },
+  "draws.menu.earlier": {
+   "de": "Nach links",
+   "en": "Move left"
+  },
+  "draws.menu.later": {
+   "de": "Nach rechts",
+   "en": "Move right"
+  },
+  "draws.group.templates": {
+   "de": "Vorlagen (Zeilen)",
+   "en": "Templates (zones)"
+  },
+  "draws.menu.catalogue": {
+   "de": "Zum Katalog",
+   "en": "To the catalogue"
+  },
+  "draws.catalogue.added": {
+   "de": "{1} steht jetzt im Katalog.",
+   "en": "{1} is now in the catalogue."
   }
  }
 }

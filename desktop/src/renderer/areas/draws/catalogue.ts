@@ -2,7 +2,9 @@
 // Both are data in Resources; the code knows no cabinet and no maker by name. Rules here only hint, they never refuse.
 import catalogue from '@resources/draws_catalogue.json'
 import runners from '@resources/draws_runners.json'
+import { createStore } from '../../core/store'
 import type { CabinetGroup, CabinetKind, FrontType } from './model'
+import type { OwnType } from './plan'
 
 interface CatalogueType {
   id: string; de: string; en: string; kind: CabinetKind; group: CabinetGroup; width: number; height?: number
@@ -32,3 +34,6 @@ export function runnerFor(insideDepth: number): { name: string; length: number; 
   }
   return best
 }
+
+/** The cabinet types the user defined, one click each from a cabinet of a design. Kept in the app, listed in the library next to the catalogue. */
+export const ownTypes = createStore('draws-own-types', { types: [] as OwnType[] })

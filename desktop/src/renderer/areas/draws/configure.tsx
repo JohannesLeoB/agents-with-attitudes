@@ -1,11 +1,12 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
-import { type ReactNode, useMemo } from 'react'
+import { Fragment, type ReactNode, useMemo } from 'react'
 import { Buttons, Choice, Toggle, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { t, tn } from '../../core/texts'
 import { board, frontWorld, onPaper, type SheetItem } from './composer'
 import * as edit from './edits'
 import { cabinetSize, frontLeaves, generate, make, shelfLimit, shelvesFor } from './kitchen'
-import { runnerFor } from './catalogue'
+import { ownTypes, runnerFor } from './catalogue'
+import { notify } from '../../core/notices'
 import { flawsOf, markFlaws } from './problems'
 import { flawColor } from './sheet'
 import { splitFromName, type Cabinet, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type KitchenSetup, type Variant, type VariantHeights } from './model'
@@ -54,6 +55,24 @@ export function MeasureField({ label, value, field, open, onCommit }: {
 }
 
 export interface Selection { zone: number; segment: number }
+
+/** One click: the cabinet as it is defined (type, measures, Fächer) becomes a type of the catalogue, listed in the library. */
+function addType(cabinet: Cabinet, width: number, measures: CabinetMeasures | undefined, fits: Compartment[], pack: KitchenSetup) {
+  const fromFronts = (cabinet.fronts ?? []).flatMap((front): Compartment[] => {
+    const height = front.height
+    switch (front.type) {
+      case 'drawers': return [{ kind: 'drawer', count: front.count ?? 1, height }]
+      case 'door': case 'glass': return [{ kind: 'shelves', count: cabinet.shelves ?? 1, height }]
+      case 'appliance': return [{ kind: 'appliance', count: 1, appliance: front.appliance, height }]
+      default: return [{ kind: 'open', count: 1, height }]
+    }
+  })
+  const name = `${cabinetTitle(cabinet, pack)} ${Math.round(width)}`
+  ownTypes.set((state) => ({
+    types: [...state.types, { id: crypto.randomUUID(), name, kind: cabinet.kind, width, height: measures?.height, depth: measures?.depth, fits: fits.length ? fits : fromFronts }],
+  }))
+  notify(t('draws.catalogue.added', name))
+}
 
 /** A stepper's upper end; none where nothing physical stops the count. */
 const finite = (limit: number) => (Number.isFinite(limit) ? limit : undefined)
@@ -146,7 +165,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const fronts = cabinet ? cabinet.fronts ?? (make(kindSetup?.front ?? '', pack) ? [make(kindSetup?.front ?? '', pack)!] : []) : []
   const hinged = fronts.some((f) => f.type === 'door' || f.type === 'glass')
   const fits = zone?.compartments[i] ?? []
-  const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance']
+  const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance', 'panel']
+  const applianceKeys = Object.keys(pack.appliance)
   const measures = cabinet ? measuresOf(cabinet, segment.width, pack, variant.heights) : undefined
   const kitchen = kitchenHeights(variant.heights, pack)
   const leaves = cabinet ? frontLeaves(cabinet, pack, variant.heights) : []
@@ -179,14 +199,12 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           </FieldRow>
         ) : null}
         <FieldStack>
-          <small className="muted">{zone?.name || t('draws.zone.default', z + 1)}</small>
+          <TextField label={t('draws.zone.name')} value={zone?.name ?? ''} placeholder={t('draws.zone.default', z + 1)} onCommit={(text) => apply(edit.setZoneName(raws, v, z, text.trim()))} />
           {z > 0 && (
             <FieldRow label={t('draws.zone.join')} sub={t('draws.zone.join.sub')}>
               <Toggle on={!!zone?.join} label={t('draws.zone.join')} onChange={(on) => apply(edit.setJoin(raws, v, z, on))} />
             </FieldRow>
           )}
-          <TextField label={t('draws.zone')} value={zone?.segments ?? ''} placeholder={t('draws.zone.placeholder')}
-            onCommit={(text) => apply(edit.retype(raws, v, z, text))} />
         </FieldStack>
         <Buttons>
           <TextButton icon="plus" onClick={() => apply(edit.addZone(raws, v), { zone: variant.zones.length, segment: 0 })}>{t('draws.zone.add')}</TextButton>
@@ -230,6 +248,9 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
             </FieldRow>
           ) : null}
           <Buttons>
+            <SymbolButton help={t('draws.menu.earlier')} icon="previous" onClick={() => { const r = edit.moveCabinet(raws, v, z, i, -1); apply(r.variants, { zone: z, segment: r.selected ?? i }) }} />
+            <SymbolButton help={t('draws.menu.later')} icon="next" onClick={() => { const r = edit.moveCabinet(raws, v, z, i, 1); apply(r.variants, { zone: z, segment: r.selected ?? i }) }} />
+            <TextButton icon="plus" onClick={() => addType(cabinet, segment.width, measures, fits, pack)}>{t('draws.menu.catalogue')}</TextButton>
             <TextButton icon="copy" onClick={() => { const r = edit.duplicateCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? i }) }}>{t('draws.menu.duplicate')}</TextButton>
             <TextButton icon="retry" onClick={() => apply(edit.resetCabinet(raws, v, z, i))}>{t('draws.menu.reset')}</TextButton>
             <TextButton icon="trash" onClick={() => { const r = edit.removeCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? 0 }) }}>{t('draws.menu.remove')}</TextButton>
@@ -249,14 +270,23 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       {segment ? (
         <Fold label={t('draws.fits')} note={fits.length || undefined}>
           {fits.map((fit, k) => (
-            <FieldRow key={k} label={fit.kind === 'drawer' || fit.kind === 'shelves' ? t('draws.fit.' + fit.kind + '.name') : t('draws.fit.' + fit.kind)}>
-              {counted(fit, k)}
-              <SymbolButton help={t('draws.fit.remove')} icon="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
-            </FieldRow>
+            <Fragment key={k}>
+              <FieldRow label={fit.kind === 'appliance' ? t('draws.fit.appliance.name') : t('draws.fit.' + fit.kind + '.name')}>
+                {fit.kind === 'appliance' && (
+                  <Choice value={fit.appliance ?? ''} text={t('draws.fit.choose')} options={applianceKeys.map((key) => [key, pack.appliance[key].name] as [string, string])}
+                    onChange={(key) => apply(edit.setFitAppliance(raws, v, z, i, k, key))} />
+                )}
+                {counted(fit, k)}
+                <SymbolButton help={t('draws.fit.remove')} icon="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
+              </FieldRow>
+              <FieldRow label={t('draws.fit.height')}>
+                <NumberField label={t('draws.fit.height')} value={fit.height} unit="mm" above={0} onCommit={(value) => apply(edit.setFitHeight(raws, v, z, i, k, value))} />
+              </FieldRow>
+            </Fragment>
           ))}
           <FieldRow label={t('draws.fit.add')}>
             <Choice value={'' as string} text={t('draws.fit.choose')} options={fitKinds.map((kind) => [kind, t('draws.fit.' + kind + '.name')] as [string, string])}
-              onChange={(kind) => apply(edit.addCompartment(raws, v, z, i, kind as CompartmentKind))} />
+              onChange={(kind) => apply(edit.addCompartment(raws, v, z, i, kind as CompartmentKind, kind === 'appliance' ? applianceKeys[0] : undefined))} />
           </FieldRow>
         </Fold>
       ) : null}
