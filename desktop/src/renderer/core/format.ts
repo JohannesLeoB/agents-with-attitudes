@@ -65,6 +65,27 @@ export const longDate = (iso: string) =>
 
 export const shortDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
 
+/**
+ * Fills "{name}" places of a template from `values`. A line is kept only when it names nothing or at least one of its places has a value;
+ * blank lines are dropped and each line is trimmed. A template that names places and finds none gives "".
+ */
+export function fillTemplate(template: string, values: Record<string, string | undefined>) {
+  let named = 0;
+  let filled = 0;
+  const text = template.replace(/\{([^{}]*)\}/g, (_, key: string) => {
+    const value = values[key] ?? "";
+    named++;
+    if (value.trim()) filled++;
+    return value;
+  });
+  if (named && !filled) return "";
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
 /** Case, diacritics and decimal notation set aside: "muller" meets "Müller", "18,5" meets "18.5". */
 export const fold = (text: string) =>
   text

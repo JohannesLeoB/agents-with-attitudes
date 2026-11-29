@@ -140,3 +140,31 @@
   font: inherit;
   white-space: pre-wrap;
 }
+
+.printed-list {
+  padding: var(--size-40);
+}
+.printed-list h1 {
+  font-size: var(--typography-size-title);
+  margin-bottom: var(--size-16);
+}
+.printed-list section {
+  display: grid;
+  grid-template-columns: var(--size-96) 1fr;
+  gap: var(--size-16);
+  margin-bottom: var(--size-16);
+  break-inside: avoid;
+}
+.printed-list img {
+  width: var(--size-96);
+  height: var(--size-96);
+  object-fit: cover;
+}
+.printed-list h2 {
+  font-size: var(--typography-size-compact);
+  font-weight: var(--typography-weight-semibold);
+}
+.printed-list p {
+  font-size: var(--typography-size-small);
+  color: var(--color-sheetInkSecondary);
+}

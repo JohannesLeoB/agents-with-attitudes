@@ -49,7 +49,7 @@ let hints: ImportHints = { aliases: {}, price: [] };
 /** The roles an area's columns can be given in the editor; "" is a column without a role. */
 export const ROLES: [Role | "", string][] = [
   ["", t("stash.role.extra")],
-  ...(["title", "maker", "group", "quantity", "minimum", "unit", "place"] as const).map((role): [Role, string] => [role, t("stash.role." + role)]),
+  ...(["title", "maker", "group", "material", "color", "quantity", "minimum", "unit", "place"] as const).map((role): [Role, string] => [role, t("stash.role." + role)]),
 ];
 
 export const byRole = (dataset: Dataset, role: Role) => dataset.fields.find((f) => f.role === role);
@@ -368,6 +368,9 @@ export function piece(d: Dataset, item: Item, amount = 1): Piece {
     unit: text(d, item, "unit"),
     price,
     image: item.image?.id,
+    roles: Object.fromEntries(
+      d.fields.flatMap((f) => (f.role && item.values[f.id] !== undefined ? [[f.role, String(shown(f, item.values[f.id]))]] : [])).reverse(),
+    ),
     values: d.fields
       .filter((f) => f.role !== "title" && f.role !== "quantity" && f.role !== "minimum" && item.values[f.id] !== undefined)
       .map((f) => [f.name, String(shown(f, item.values[f.id]))]),

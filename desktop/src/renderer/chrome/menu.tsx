@@ -99,9 +99,20 @@ export function MenuHost() {
     ;(node.current.querySelector<HTMLElement>('.menu-filter') ?? node.current).focus()
   }, [menu])
 
+  // While a menu is open, everything beside it is out of the accessibility tree and out of the tab order: a click or a key
+  // from assistive technology can only reach the menu.
+  useEffect(() => {
+    if (!menu || !node.current) return
+    const aside = [...(node.current.parentElement?.children ?? [])].filter(
+      (element): element is HTMLElement => element instanceof HTMLElement && element !== node.current && !element.classList.contains('veil'),
+    )
+    aside.forEach((element) => (element.inert = true))
+    return () => aside.forEach((element) => (element.inert = false))
+  }, [menu])
+
   useEffect(() => {
     if (!menu) return
-    const key = (event: KeyboardEvent) => {
+    const key =(event: KeyboardEvent) => {
       // The filter field keeps its own typing; Escape and the arrows still belong to the menu.
       const filtering = (event.target as HTMLElement).classList.contains('menu-filter')
       if (filtering && event.key !== 'Escape' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return

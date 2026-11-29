@@ -267,6 +267,10 @@
   "group": "Mail",
   "height": 200
  },
+ "PrintedList": {
+  "group": "Mail",
+  "height": 240
+ },
  "CanvasStage": {
   "group": "Zeichnen",
   "height": 320

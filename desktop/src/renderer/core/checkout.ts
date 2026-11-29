@@ -9,6 +9,8 @@ export type Piece = {
   price?: number;
   image?: string;
   values: [name: string, value: string][];
+  /** What the columns mean, by role (title, maker, group, material, color …): the first column of each role. Templates fill from these. */
+  roles?: Record<string, string>;
   origin: string;
 };
 

@@ -3336,6 +3336,18 @@
   "stash.error.fieldExists": {
    "de": "Ein Feld „{1}“ gibt es schon.",
    "en": "A field “{1}” already exists."
+  },
+  "stash.musterlisteAlsPdf": {
+   "de": "Musterliste als PDF",
+   "en": "Sample list as PDF"
+  },
+  "stash.sampleList.title": {
+   "de": "Musterliste",
+   "en": "Sample list"
+  },
+  "stash.sampleList.line": {
+   "de": "{1} {2}",
+   "en": "{1} {2}"
   }
  }
 }

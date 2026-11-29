@@ -5,6 +5,7 @@ import { t } from "./core/texts";
 import { addPiecesToBoard, boardChoices } from "./areas/draws/drafts";
 import { composeMaterialList } from "./areas/mail/model";
 import { addMaterial, projectChoices } from "./areas/projects/model";
+import { exportPiecesPdf } from "./areas/stash/cards";
 import { exportPiecesCsv, takeFromStock } from "./areas/stash/model";
 
 registerTarget({ id: "board", label: t("draws.editor.board"), choices: boardChoices, run: addPiecesToBoard });
@@ -12,3 +13,4 @@ registerTarget({ id: "mail", label: t("mail.neueMailMitListe"), run: composeMate
 registerTarget({ id: "project", label: t("assistant.mention.project"), choices: projectChoices, run: addMaterial });
 registerTarget({ id: "take", label: t("stash.ausDemLagerEntnehmen"), run: takeFromStock });
 registerTarget({ id: "csv", label: t("stash.listeAlsCsv"), run: exportPiecesCsv });
+registerTarget({ id: "samples", label: t("stash.musterlisteAlsPdf"), run: exportPiecesPdf });

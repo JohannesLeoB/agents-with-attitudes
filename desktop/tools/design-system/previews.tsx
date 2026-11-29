@@ -76,6 +76,7 @@ import {
   PickName,
   Picture,
   PrintedLetter,
+  PrintedList,
   PrintedPage,
   PrintedSketch,
   Quiet,
@@ -819,6 +820,18 @@ scenes.LoadMore = () => (
 scenes.PrintedLetter = () => (
   <Plate>
     <PrintedLetter title="Angebot Arbeitsplatte" line="Karin Holzer, 29. November 2026, an post@pruefwerkstatt.example" body="Anbei das Angebot." />
+  </Plate>
+)
+
+scenes.PrintedList = () => (
+  <Plate>
+    <PrintedList
+      title="Musterliste"
+      rows={[
+        { id: "1", heading: "Eiche geölt", lines: ["Eiche · Natur", "2 Stück"] },
+        { id: "2", heading: "Linoleum Forbo", lines: ["Grün · 2,5 mm", "1 Stück"] },
+      ]}
+    />
   </Plate>
 )
 

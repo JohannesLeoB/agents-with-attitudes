@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Picture, showMenu, SymbolButton, TextButton } from "../../chrome";
+import { Picture, PrintedList, showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
 import { fileURL } from "../../core/bridge";
 import { parseCsv, plainNumber } from "../../core/csv";
 import { exportFile, fileBlob, fileEntries, pickFiles, showFile } from "../../core/files";
 import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
+import { pdf } from "../../core/print";
+import type { Piece } from "../../core/checkout";
 import { newId, patch } from "../../core/store";
 import * as m from "./model";
 import { locale, statusLabel, t, tn } from "../../core/texts";
@@ -299,4 +301,22 @@ export function ImportCard({
       </Buttons>
     </>
   );
+}
+
+/** Checkout to a sample list: the pieces as a PDF, each with its picture, its values and its amount. */
+export async function exportPiecesPdf(pieces: Piece[]) {
+  const urls = new Map<string, string>();
+  for (const piece of pieces) {
+    const blob = piece.image ? await fileBlob(piece.image) : undefined;
+    if (blob) urls.set(piece.id, URL.createObjectURL(blob));
+  }
+  const rows = pieces.map((piece) => ({
+    id: piece.id,
+    picture: urls.get(piece.id),
+    heading: piece.title,
+    lines: [t("stash.sampleList.line", piece.amount, piece.unit).trim(), piece.values.map(([, value]) => value).join(" · "), piece.origin].filter(Boolean),
+  }));
+  const saved = await pdf(t("stash.sampleList.title"), <PrintedList title={t("stash.sampleList.title")} rows={rows} />);
+  urls.forEach((url) => URL.revokeObjectURL(url));
+  if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }

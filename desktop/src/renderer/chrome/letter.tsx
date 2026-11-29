@@ -102,3 +102,21 @@ export const PrintedLetter = ({ title, line, body }: { title: string; line: stri
     <pre>{body}</pre>
   </article>
 )
+
+/** A list as it goes to paper: a title, then one row per entry with its picture, a heading and lines under it. */
+export const PrintedList = ({ title, rows }: { title: string; rows: { id: string; picture?: string; heading: string; lines: string[] }[] }) => (
+  <article className="printed-list">
+    <h1>{title}</h1>
+    {rows.map((row) => (
+      <section key={row.id}>
+        {row.picture ? <img src={row.picture} alt="" /> : <span />}
+        <div>
+          <h2>{row.heading}</h2>
+          {row.lines.map((line, index) => (
+            <p key={index}>{line}</p>
+          ))}
+        </div>
+      </section>
+    ))}
+  </article>
+)

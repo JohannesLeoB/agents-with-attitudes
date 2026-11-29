@@ -53,7 +53,7 @@ async function addFromTray(index: number, at?: { x: number; y: number }) {
   const h = blob ? w * (await imageSize(blob)) : 0;
   if (blob) addItem({ file: piece.image, x, y, w, h });
   addItem({
-    text: [piece.title, ...piece.values.slice(0, 2).map(([, value]) => value)].join("\n"),
+    text: (piece.lines ?? [piece.title, ...piece.values.slice(0, 2).map(([, value]) => value)]).join("\n"),
     x,
     y: y + h + 6,
     w,
@@ -221,7 +221,7 @@ export function BoardLibrary() {
           drag={`tray:${i}`}
           mark={<Mark letters={initials(piece.title)} />}
           title={piece.title}
-          lines={[piece.values.map(([, value]) => value).join(" · ")]}
+          lines={[(piece.lines ?? piece.values.map(([, value]) => value)).join(" · ")]}
           actions={
             <SymbolButton
               icon="close"
