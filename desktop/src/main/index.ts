@@ -251,6 +251,8 @@ app.whenReady().then(() => {
     stash.addItem(dataset, name, preset))
   handle('stashDeleteItem', (_event, dataset: string, position: number) => stash.deleteItem(dataset, position))
   handle('stashRestoreItem', (_event, dataset: string, asideFile: string) => stash.restoreItem(dataset, asideFile))
+  handle('stashImport', (_event, dataset: string, fields: { id: string; name: string }[], rows: { id: string; values: Record<string, string | number>; origin: string }[]) =>
+    stash.importRows(dataset, fields, rows))
   handle('stashUndoStock', (_event, dataset: string, position: number, who: string, undo: string, undoOf: string) =>
     stash.undoStock(dataset, position, who, undo, undoOf))
   handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))

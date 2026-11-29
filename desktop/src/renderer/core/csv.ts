@@ -36,13 +36,31 @@ export const toCsv = (rows: (string | number)[][]) =>
     )
     .join("\r\n");
 
-/** German and English notation: "1.234,50 €", "1,234.50", "12". Empty or unreadable stays undefined. */
+/**
+ * A number as it is written, in German or English notation: "1.234,50 €", "1,234.50", "2,5", "12".
+ * Only a currency sign may stand around it. Anything else ("600x400", "ca. 5", "1/2") is no number and stays undefined;
+ * the caller keeps the text as typed.
+ */
 export function parseNumber(text: string): number | undefined {
-  let value = text.replace(/[^\d,.-]/g, "");
-  if (!/\d/.test(value)) return undefined;
-  if (value.lastIndexOf(",") > value.lastIndexOf(".")) value = value.replace(/\./g, "").replace(",", ".");
-  else if (/^-?\d{1,3}(\.\d{3})+$/.test(value)) value = value.replace(/\./g, "");
-  else value = value.replace(/,/g, "");
-  const number = Number(value);
+  const value = text.trim().replace(/^(€|\$|£|EUR)\s*/, "").replace(/\s*(€|\$|£|EUR)$/, "");
+  const plain = /^[+-]?\d+$/;
+  const comma = /^[+-]?\d*,\d+$/;
+  const dot = /^[+-]?\d*\.\d+$/;
+  const dots = /^[+-]?\d{1,3}(\.\d{3})+$/;
+  const german = /^[+-]?\d{1,3}(\.\d{3})+,\d+$/;
+  const english = /^[+-]?\d{1,3}(,\d{3})+\.\d+$/;
+  let clean: string;
+  if (plain.test(value)) clean = value;
+  else if (comma.test(value)) clean = value.replace(",", ".");
+  else if (dots.test(value)) clean = value.replace(/\./g, "");
+  else if (dot.test(value)) clean = value;
+  else if (german.test(value)) clean = value.replace(/\./g, "").replace(",", ".");
+  else if (english.test(value)) clean = value.replace(/,/g, "");
+  else return undefined;
+  const number = Number(clean);
   return Number.isFinite(number) ? number : undefined;
 }
+
+/** A number the way the locale writes it, with every decimal and without digit grouping. */
+export const plainNumber = (value: number, locale: string) =>
+  value.toLocaleString(locale, { maximumFractionDigits: 20, useGrouping: false });

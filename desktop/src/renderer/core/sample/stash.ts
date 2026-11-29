@@ -1,11 +1,11 @@
 // The Stash in a plain browser: the same calls as desktop/src/main/stash.ts, run on the sample world in acceptance/world, kept in IndexedDB.
-// Only the bridge imports this. Positions are the ids, a new entry is a draft, only draft and archived entries can be deleted,
+// Only the bridge imports this. Positions are the ids, a new entry is a draft, the status is only a marking (any entry can be deleted, stock books on any),
 // the default reason of a stock change is a correction, and an undo marks the entry it books back as reverted.
 import { get, set } from "idb-keyval";
 import packFile from "@resources/stash_packs.json";
 import sample from "@world/sample_stash.csv?raw";
 import type { StashDataset, StashField, StashItem, StashPack, StashPreset, StashResult, StashRow, StashStock } from "../bridge";
-import { parseCsv } from "../csv";
+import { parseCsv, parseNumber } from "../csv";
 import { keepFile, type StoredFile } from "../files";
 import { guessMapping, type ImportHints, planImport } from "../stash_import";
 import { language, t } from "../texts";
@@ -26,8 +26,9 @@ class Refusal extends Error {
 }
 
 const STATUSES = ["draft", "active", "locked", "archived"];
-const BLOCKING = ["locked", "archived"];
 const hints: ImportHints = { aliases: packFile.aliases, price: packFile.priceAliases };
+/** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
+const tidy = (value: number) => Number(value.toPrecision(15));
 const roleField = (table: Table, role: string) => table.fields.find((f) => f.role === role);
 const highest = (table: Table) => table.items.reduce((max, item) => Math.max(max, Number(item.id)), 0);
 const numbered = (list: Row[]) => list.sort((a, b) => Number(a.id) - Number(b.id));
@@ -37,7 +38,7 @@ function seed(): World {
   const [headers, ...rows] = parseCsv(sample);
   const stock = rawPacks.find((p) => p.id === "stock")!;
   const fields = stock.fields.map(({ en, ...field }) => field);
-  const plan = planImport(fields, [], rows, guessMapping(headers, fields, hints), t("stash.sample.origin"));
+  const plan = planImport(fields, rows, guessMapping(headers, fields, hints), t("stash.sample.origin"));
   const items = plan.rows.map((row, at): Row => ({ id: String(at + 1), values: row.values, origin: row.origin, status: "active", stock: [] }));
   const names = plan.fields.map((f) => ({ ...f, name: named(f.name, stock.fields.find((x) => x.id === f.id)?.en) }));
   return { tables: [{ id: "d1", name: t("estimate.stage.stock"), pack: "stock", fields: names, items, bin: [] }], asides: {} };
@@ -96,34 +97,31 @@ export const setValue = (datasetId: string, position: number, key: string, value
     if (key === "statusRaw") {
       const status = String(value ?? "");
       if (!STATUSES.includes(status)) throw new Refusal("stash.error.statusUnknown", [status]);
-      // ItemStore.accepts: an item becomes active only with a name.
-      const title = roleField(table, "title");
-      if (status === "active" && !String((title && row.values[title.id]) ?? "").trim()) throw new Refusal("stash.item.nameRequired");
       row.status = status;
       return;
     }
+    // An extra field is a column of its own here: `extra:<name>` makes it when the area has none by that name; an empty text keeps it with no value.
+    if (key.startsWith("extra:") && !table.fields.some((f) => f.id === key)) table.fields.push({ id: key, name: key.slice(6), type: "text" });
     const field = table.fields.find((f) => f.id === key);
     if (!field) throw new Error("not writable: " + key);
     if (field.role === "quantity") throw new Error("quantity goes through setQuantity");
-    if (value === null || value === "") delete row.values[key];
-    else if (field.type === "number") {
-      // NumberText.parse: a comma is a decimal point; the sample world does not know whole-number columns.
-      const number = typeof value === "number" ? value : /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(value.trim()) ? Number(value.trim().replace(",", ".")) : NaN;
-      if (!Number.isFinite(number)) throw new Refusal("stash.error.fieldNumber", [key]);
+    if (value === null || (value === "" && !key.startsWith("extra:"))) delete row.values[key];
+    else if (field.type === "number" || field.type === "price") {
+      // NumberText.parse: a comma is a decimal point; decimals are kept.
+      const number = typeof value === "number" ? value : value.trim() ? parseNumber(value) : undefined;
+      if (number === undefined) throw new Refusal("stash.error.fieldNumber", [field.name]);
       row.values[key] = number;
     } else row.values[key] = value;
   });
 
 /** Moves an entry to `target` and books the StockEntry, the way StockEngine.apply does. */
 function apply(table: Table, row: Row, now: number, target: number, entry: { who: string; text: string; reason: string; isUndo: boolean }) {
-  if (target < 0) throw new Refusal("stash.error.belowZero", [row.id, `${now} ${String((roleField(table, "unit") && row.values[roleField(table, "unit")!.id]) ?? "")}`.trim()]);
   row.values[roleField(table, "quantity")!.id] = target;
-  row.stock.unshift({ at: new Date().toISOString(), who: entry.who, text: entry.text, delta: target - now, after: target, reason: entry.reason, reverted: false, isUndo: entry.isUndo });
+  row.stock.unshift({ at: new Date().toISOString(), who: entry.who, text: entry.text, delta: tidy(target - now), after: target, reason: entry.reason, reverted: false, isUndo: entry.isUndo });
 }
 
-/** The entry's current count, refusing stock changes on locked and archived entries as StockEngine.check does. */
+/** The entry's current count. The status is a marking only: stock books on locked and archived entries too. */
 function counted(table: Table, row: Row) {
-  if (BLOCKING.includes(row.status)) throw new Refusal("stash.error.stockLocked." + row.status, [row.id]);
   const field = roleField(table, "quantity");
   if (!field) throw new Error("no quantity column");
   const value = row.values[field.id];
@@ -134,7 +132,7 @@ export const setQuantity = (datasetId: string, position: number, target: number,
   change((w) => {
     const table = tableOf(w, datasetId);
     const row = rowOf(table, position);
-    if (!Number.isInteger(target) || target < 0) throw new Refusal("stash.error.negativeTarget");
+    if (!Number.isFinite(target)) throw new Refusal("stash.error.fieldNumber", ["quantity"]);
     const now = counted(table, row);
     if (target === now) return;
     apply(table, row, now, target, { who, text, reason: reason || "correction", isUndo: false });
@@ -147,7 +145,7 @@ export const undoStock = (datasetId: string, position: number, who: string, undo
     const last = row.stock.find((e) => !e.reverted && !e.isUndo);
     if (!last) throw new Refusal("stash.error.nothingToUndo");
     const now = counted(table, row);
-    apply(table, row, now, now - last.delta, { who, text: last.text ? undoOf.replace("{1}", last.text) : undo, reason: "correction", isUndo: true });
+    apply(table, row, now, tidy(now - last.delta), { who, text: last.text ? undoOf.replace("{1}", last.text) : undo, reason: "correction", isUndo: true });
     last.reverted = true;
   });
 
@@ -165,12 +163,11 @@ export const addItem = (datasetId: string, name: string, preset: StashPreset) =>
     return { position };
   });
 
-/** ItemStore.delete: refuses unless the status allows it; the entry goes aside with its history. */
+/** ItemStore.delete: whatever the status; the entry goes aside with its history. */
 export const deleteItem = (datasetId: string, position: number) =>
   change((w) => {
     const table = tableOf(w, datasetId);
     const row = rowOf(table, position);
-    if (row.status !== "draft" && row.status !== "archived") throw new Refusal("stash.error.deleteBlocked." + row.status, [row.id]);
     const aside = `pos_${position}_${new Date().toISOString()}`;
     table.items = table.items.filter((i) => i !== row);
     table.bin.unshift({ file: aside, item: row });
@@ -214,18 +211,17 @@ export const changeDataset = (id: string, next: { name?: string; fields?: StashF
     return { aside };
   });
 
-/** Applies a planned import: entries with a known position take the planned values, the others are added as active entries. */
+/** Applies a planned import: every row becomes its own active entry at the next position. Returns the positions made, which an undo deletes again. */
 export const importRows = (id: string, fields: StashField[], rows: StashRow[]) =>
   change((w) => {
     const table = tableOf(w, id);
-    const aside = keep(w, table);
     table.fields = fields;
-    for (const row of rows) {
-      const known = table.items.find((i) => i.id === row.id);
-      if (known) known.values = row.values;
-      else table.items.push({ id: String(highest(table) + 1), values: row.values, origin: row.origin, status: "active", stock: [] });
-    }
-    return { aside };
+    const positions = rows.map((row) => {
+      const position = highest(table) + 1;
+      table.items.push({ id: String(position), values: row.values, origin: row.origin, status: "active", stock: [] });
+      return position;
+    });
+    return { positions };
   });
 
 export const removeDataset = (id: string) =>

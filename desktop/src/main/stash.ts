@@ -14,16 +14,17 @@ const mainDataset = { id: 'main', name: 'DIY Stash', mark: 'DS', store: 'DIYStas
 /** Core Data counts seconds from 2001-01-01. */
 const coreDataEpoch = 978307200
 
-type Kind = 'text' | 'int' | 'real'
+/** text; count (a number every item has, decimals allowed, 0 when empty); real (a number an item may leave empty). */
+type Kind = 'text' | 'count' | 'real'
 /** One Item property: the Swift name, its German originalName, the export column and the pack role (SourceRole). */
 type Prop = { key: string; original?: string; column: string; role?: string; kind: Kind }
 const PROPS: Prop[] = [
-  { key: 'position', original: 'pos', column: 'Pos', kind: 'int' },
+  { key: 'position', original: 'pos', column: 'Pos', kind: 'count' },
   { key: 'container', column: 'Container', role: 'place', kind: 'text' },
   { key: 'mainCategory', original: 'hauptkategorie', column: 'Hauptkategorie', role: 'group', kind: 'text' },
   { key: 'subcategory', original: 'unterkategorie', column: 'Unterkategorie', role: 'subgroup', kind: 'text' },
   { key: 'name', original: 'bezeichnung', column: 'Artikelbezeichnung', role: 'title', kind: 'text' },
-  { key: 'quantity', original: 'menge', column: 'Menge', role: 'quantity', kind: 'int' },
+  { key: 'quantity', original: 'menge', column: 'Menge', role: 'quantity', kind: 'count' },
   { key: 'quantityConfirmed', original: 'mengeGesichert', column: 'Menge_gesichert', role: 'counted', kind: 'text' },
   { key: 'dimensionsNote', original: 'bauformMasse', column: 'Bauform_Masse', role: 'dimensions', kind: 'text' },
   { key: 'electricalParameters', original: 'elektrischeParameter', column: 'Elektrische_Parameter', role: 'electrical', kind: 'text' },
@@ -48,19 +49,19 @@ const PROPS: Prop[] = [
   { key: 'sfSymbol', column: 'SF_Symbol', role: 'symbol', kind: 'text' },
   { key: 'referenceLink', original: 'referenzlink', column: 'Referenzlink', role: 'referenceLink', kind: 'text' },
   { key: 'imageFile', original: 'bilddatei', column: 'Bilddatei', kind: 'text' },
-  { key: 'minQuantity', original: 'minMenge', column: 'Mindestbestand', role: 'minimum', kind: 'int' },
+  { key: 'minQuantity', original: 'minMenge', column: 'Mindestbestand', role: 'minimum', kind: 'count' },
   { key: 'statusRaw', column: 'Status', kind: 'text' },
   { key: 'extraImages', original: 'weitereBilder', column: 'Weitere_Bilder', kind: 'text' },
-  { key: 'targetQuantity', column: 'Sollbestand', kind: 'int' },
+  { key: 'targetQuantity', column: 'Sollbestand', kind: 'count' },
   { key: 'extraFieldsJSON', column: 'extraFieldsJSON', kind: 'text' },
   { key: 'originJSON', column: 'originJSON', kind: 'text' },
   { key: 'material', column: 'Material', role: 'material', kind: 'text' },
   { key: 'color', column: 'Farbe', role: 'color', kind: 'text' },
-  { key: 'customRank', column: 'customRank', kind: 'int' },
+  { key: 'customRank', column: 'customRank', kind: 'count' },
   { key: 'sourceKey', column: 'sourceKey', kind: 'text' },
 ]
-/** What the table shows when no pack names the columns: the Item properties a person reads. */
-const HIDDEN = new Set(['position', 'statusRaw', 'extraImages', 'extraFieldsJSON', 'originJSON', 'imageFile', 'sfSymbol', 'customRank', 'sourceKey'])
+/** What is no column: the position (the item's number), the status and the photo files (their own controls) and the bookkeeping of the sync. Every other property is a column. */
+const HIDDEN = new Set(['position', 'statusRaw', 'extraImages', 'extraFieldsJSON', 'originJSON', 'imageFile', 'customRank', 'sourceKey'])
 
 type Field = { id: string; name: string; type: 'text' | 'number'; role?: string }
 type Dataset = { id: string; name: string; mark: string; store: string; packs: string[]; images: string; attachments: string; folder: boolean }
@@ -77,8 +78,6 @@ const refused = <T extends object = object>(work: () => T | void): Result & Part
 /** ItemStatus(stored:), with the German forms an older store may still hold; an unreadable value counts as active, as Item.status does. */
 const STATUS: Record<string, string> = { draft: 'draft', entwurf: 'draft', active: 'active', aktiv: 'active', locked: 'locked', gesperrt: 'locked', archived: 'archived', archiviert: 'archived' }
 const statusOf = (raw: unknown) => STATUS[String(raw ?? '')] ?? 'active'
-/** ItemStatus.blocksStock, with the German forms an older store may still hold. */
-const BLOCKING: Record<string, string> = { locked: 'locked', gesperrt: 'locked', archived: 'archived', archiviert: 'archived' }
 
 const upper = (name: string) => 'Z' + name.toUpperCase()
 
@@ -140,25 +139,42 @@ const fieldOf = (prop: Prop, name = prop.column.replaceAll('_', ' ')): Field => 
   id: prop.key, name, type: prop.kind === 'text' ? 'text' : 'number', role: prop.role,
 })
 
-/** The columns of a dataset: the pack's `felder` where it names them, otherwise the Item properties. */
+/** Reads an item's extra fields; a text that is no JSON object is unreadable (undefined) and stays as stored. */
+function extrasOf(json: unknown): Record<string, string> | undefined {
+  if (!json) return {}
+  try {
+    const object = JSON.parse(String(json))
+    if (!object || typeof object !== 'object' || Array.isArray(object)) return undefined
+    return Object.fromEntries(Object.entries(object).map(([key, value]) => [key, typeof value === 'string' ? value : String(value)]))
+  } catch { return undefined }
+}
+
+/**
+ * The columns of a dataset: every Item property and every extra field. The pack's `felder` decide the order and the names, never whether a column shows;
+ * what the pack does not name follows in the order of the properties, then the extra fields some item holds.
+ */
 function fieldsFor(dataset: Dataset, rows: Row[]): Field[] {
   const named = packs().find((p) => dataset.packs.includes(p.id) && p.fields.length)
-  if (named) {
-    const used = new Set<string>()
-    const list: Field[] = []
-    for (const entry of named.fields) {
-      if (entry.role === 'skip' || entry.role === 'image') continue
-      const prop = PROPS.find((p) => !used.has(p.key) && p.column.toLowerCase() === entry.column.toLowerCase())
-        ?? PROPS.find((p) => !used.has(p.key) && p.role === entry.role)
-      if (prop) {
-        used.add(prop.key)
-        list.push(fieldOf(prop, entry.column))
-      } else list.push({ id: 'extra:' + entry.column, name: entry.column, type: 'text' })
-    }
-    return list
+  const used = new Set<string>()
+  const list: Field[] = []
+  const seen = new Set<string>()
+  const extra = (name: string) => {
+    if (seen.has(name)) return
+    seen.add(name)
+    list.push({ id: 'extra:' + name, name, type: 'text' })
   }
-  const filled = (prop: Prop) => rows.some((r) => r[prop.key] !== undefined)
-  return PROPS.filter((p) => !HIDDEN.has(p.key) && (p.role === 'title' || p.role === 'quantity' || filled(p))).map((p) => fieldOf(p))
+  for (const entry of named?.fields ?? []) {
+    if (entry.role === 'image') continue
+    const prop = PROPS.find((p) => !used.has(p.key) && p.column.toLowerCase() === entry.column.toLowerCase())
+      ?? PROPS.find((p) => !used.has(p.key) && p.role && p.role === entry.role)
+    if (prop) {
+      used.add(prop.key)
+      if (!HIDDEN.has(prop.key)) list.push(fieldOf(prop, entry.column))
+    } else extra(entry.column)
+  }
+  for (const prop of PROPS) if (!used.has(prop.key) && !HIDDEN.has(prop.key)) list.push(fieldOf(prop))
+  for (const row of rows) for (const key of Object.keys(extrasOf(row.extraFieldsJSON) ?? {})) extra(key)
+  return list
 }
 
 export function items(id: string) {
@@ -192,8 +208,7 @@ export function items(id: string) {
       unmapped,
       items: clean.map((row, index) => {
         const values: Record<string, string | number> = {}
-        let extra: Record<string, string> = {}
-        try { extra = row.extraFieldsJSON ? JSON.parse(row.extraFieldsJSON as string) : {} } catch { /* extra values stay as stored */ }
+        const extra = extrasOf(row.extraFieldsJSON) ?? {}
         for (const field of fields) {
           const value = field.id.startsWith('extra:') ? extra[field.id.slice(6)] : row[field.id]
           if (value !== undefined) values[field.id] = value as string | number
@@ -238,14 +253,16 @@ function itemColumn(db: DatabaseSync, key: string) {
   return column
 }
 
-/** A number the person typed, as NumberText.parse reads it (a comma is a decimal point). An empty value is 0 for a whole number and none for a measure. */
-function numberOf(key: string, kind: 'int' | 'real', value: string | number | null): number | null {
-  if (value === null || (typeof value === 'string' && !value.trim())) return kind === 'int' ? 0 : null
+/** A number the person typed, as NumberText.parse reads it (a comma is a decimal point), decimals included. An empty value is 0 for a count and none for a measure. */
+function numberOf(name: string, kind: 'count' | 'real', value: string | number | null): number | null {
+  if (value === null || (typeof value === 'string' && !value.trim())) return kind === 'count' ? 0 : null
   const number = typeof value === 'number' ? value : /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(value.trim()) ? Number(value.trim().replace(',', '.')) : NaN
-  if (!Number.isFinite(number)) throw new Refusal('stash.error.fieldNumber', [key])
-  if (kind === 'int' && !Number.isInteger(number)) throw new Refusal('stash.error.fieldWhole', [key])
+  if (!Number.isFinite(number)) throw new Refusal('stash.error.fieldNumber', [name])
   return number
 }
+
+/** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
+const tidy = (value: number) => Number(value.toPrecision(15))
 
 /** Changes one field of an item and counts the row's version (Z_OPT) up. `key` is an Item property, or `extra:<column>`. */
 export function setValue(datasetId: string, position: number, key: string, value: string | number | null): Result {
@@ -254,9 +271,11 @@ export function setValue(datasetId: string, position: number, key: string, value
     if (key.startsWith('extra:')) {
       const column = itemColumn(db, 'extraFieldsJSON')
       const row = db.prepare(`select ${column} as json from ZITEM where ${where} = ?`).get(position) as { json: string } | undefined
-      let extra: Record<string, unknown> = {}
-      try { extra = row?.json ? JSON.parse(row.json) : {} } catch { /* rewritten below */ }
-      if (value === null || value === '') delete extra[key.slice(6)]
+      // The stored text stays as it is when it cannot be read: an edit never overwrites it.
+      const extra: Record<string, unknown> | undefined = extrasOf(row?.json)
+      if (!extra) throw new Refusal('stash.error.extraUnreadable', [String(position)])
+      // null takes the field away from this item; an empty text keeps the field (a field just added) with no value.
+      if (value === null) delete extra[key.slice(6)]
       else extra[key.slice(6)] = String(value)
       const json = Object.keys(extra).length ? JSON.stringify(extra, Object.keys(extra).sort()) : ''
       db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(json, position)
@@ -265,36 +284,28 @@ export function setValue(datasetId: string, position: number, key: string, value
     if (key === 'statusRaw') {
       const status = STATUS[String(value ?? '')]
       if (!status) throw new Refusal('stash.error.statusUnknown', [String(value ?? '')])
-      // ItemStore.accepts: an item becomes active only with a name.
-      if (status === 'active') {
-        const row = db.prepare(`select ${itemColumn(db, 'name')} as name from ZITEM where ${where} = ?`).get(position) as { name: string } | undefined
-        if (!row) throw new Refusal('stash.error.positionGone', [String(position)])
-        if (!String(row.name ?? '').trim()) throw new Refusal('stash.item.nameRequired')
-      }
       value = status
     }
     const prop = PROPS.find((p) => p.key === key)
     if (!prop || key === 'position') throw new Error('not writable: ' + key)
     if (key === 'quantity') throw new Error('quantity goes through setQuantity')
-    const stored = prop.kind === 'text' ? String(value ?? '') : numberOf(key, prop.kind, value)
+    const stored = prop.kind === 'text' ? String(value ?? '') : numberOf(prop.column.replaceAll('_', ' '), prop.kind, value)
     db.prepare(`update ZITEM set ${itemColumn(db, key)} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(stored as string | number | null, position)
   }))
 }
 
 type Stocked = { where: string; quantity: string; quantityNow: number; unit: string }
 
-/** The item's current quantity, refusing stock changes on locked and archived items as StockEngine.check does. */
+/** The item's current quantity. The status is a marking only: stock books on locked and archived items too. */
 function stocked(db: DatabaseSync, position: number): Stocked {
   const mapped = resolve(db, 'ZITEM').mapped
   const where = itemColumn(db, 'position')
   const quantity = itemColumn(db, 'quantity')
-  const extra = ['statusRaw', 'unit'].filter((k) => mapped[k]).map((k) => `${mapped[k]} as ${k}`).join(', ')
+  const extra = ['unit'].filter((k) => mapped[k]).map((k) => `${mapped[k]} as ${k}`).join(', ')
   const row = db.prepare(`select ${quantity} as quantity${extra ? ', ' + extra : ''} from ZITEM where ${where} = ?`).get(position) as
-    { quantity: number; statusRaw?: string; unit?: string } | undefined
+    { quantity: number; unit?: string } | undefined
   if (!row) throw new Error('no item ' + position)
-  const blocked = BLOCKING[row.statusRaw ?? '']
-  if (blocked) throw new Refusal('stash.error.stockLocked.' + blocked, [String(position)])
-  return { where, quantity, quantityNow: row.quantity, unit: row.unit ?? '' }
+  return { where, quantity, quantityNow: row.quantity ?? 0, unit: row.unit ?? '' }
 }
 
 /** The next primary key of an entity, the way Core Data counts: Z_PRIMARYKEY holds the entity number and the highest key given out. */
@@ -313,8 +324,7 @@ function insert(db: DatabaseSync, table: string, key: { pk: number; ent: number 
 
 /** Moves an item to `target` and adds the StockEntry in the same transaction, the way StockEngine.apply does. */
 function apply(db: DatabaseSync, position: number, now: Stocked, target: number, entry: { who: string; text: string; reason: string; isUndo: boolean }) {
-  const delta = target - now.quantityNow
-  if (target < 0) throw new Refusal('stash.error.belowZero', [String(position), `${now.quantityNow} ${now.unit}`.trim()])
+  const delta = tidy(target - now.quantityNow)
   db.prepare(`update ZITEM set ${now.quantity} = ?, Z_OPT = Z_OPT + 1 where ${now.where} = ?`).run(target, position)
   const columns = stockColumns(db)
   const key = claimKey(db, 'StockEntry')
@@ -328,7 +338,7 @@ function apply(db: DatabaseSync, position: number, now: Stocked, target: number,
 /** StockEngine.set: the target is a count, the default reason a correction. */
 export function setQuantity(datasetId: string, position: number, target: number, who: string, text: string, reason: string): Result {
   return refused(() => transaction(find(datasetId), (db) => {
-    if (!Number.isInteger(target) || target < 0) throw new Refusal('stash.error.negativeTarget')
+    if (!Number.isFinite(target)) throw new Refusal('stash.error.fieldNumber', ['quantity'])
     const now = stocked(db, position)
     if (target === now.quantityNow) return
     apply(db, position, now, target, { who, text, reason: reason || 'correction', isUndo: false })
@@ -344,7 +354,7 @@ export function undoStock(datasetId: string, position: number, who: string, undo
     ).get(position) as { pk: number; delta: number; text: string } | undefined
     if (!last) throw new Refusal('stash.error.nothingToUndo')
     const now = stocked(db, position)
-    apply(db, position, now, now.quantityNow - last.delta, { who, text: last.text ? undoOf.replace('{1}', last.text) : undo, reason: 'correction', isUndo: true })
+    apply(db, position, now, tidy(now.quantityNow - last.delta), { who, text: last.text ? undoOf.replace('{1}', last.text) : undo, reason: 'correction', isUndo: true })
     db.prepare(`update ZSTOCKENTRY set ${columns.reverted} = 1, Z_OPT = Z_OPT + 1 where Z_PK = ?`).run(last.pk)
   }))
 }
@@ -453,7 +463,7 @@ function rowOf(found: Resolved[], stored: Row): Record<string, string> {
 function cellOf(piece: Piece, row: Record<string, string>): string | number | Uint8Array | null {
   const text = row[piece.out]
   switch (piece.cell) {
-    case 'int': return whole(text) ?? 0
+    case 'int': return whole(text) ?? decimal(text) ?? 0
     case 'bool': return text === 'true' ? 1 : 0
     case 'date': return parseDay(text) ?? Date.now() / 1000 - coreDataEpoch
     case 'optdate': return parseDay(text) ?? null
@@ -469,14 +479,17 @@ function itemRow(db: DatabaseSync, position: number): Record<string, string> | u
   const stored = db.prepare(`select ${select} from ZITEM where ${mapped.position} = ?`).get(position) as Row | undefined
   if (!stored) return undefined
   let extra: Record<string, string> = {}
-  try { extra = stored.extraFieldsJSON ? JSON.parse(stored.extraFieldsJSON as string) : {} } catch { /* unreadable extras stay out, as in Item.extraFields */ }
+  const readable = extrasOf(stored.extraFieldsJSON)
+  if (readable) extra = readable
+  // An unreadable text goes aside as it is, under its own name, so that nothing of it is lost.
+  else extra = { extraFieldsJSON: String(stored.extraFieldsJSON) }
   const row: Record<string, string> = { ...extra }
   for (const prop of PROPS) {
     if (prop.key === 'extraFieldsJSON') continue
     const value = stored[prop.key]
     row[asideKey(prop)] = prop.key === 'statusRaw' ? statusOf(value)
       : prop.kind === 'text' ? String(value ?? '')
-      : value === null || value === undefined ? (prop.kind === 'int' ? '0' : '') : String(value)
+      : value === null || value === undefined ? (prop.kind === 'count' ? '0' : '') : String(value)
   }
   return row
 }
@@ -520,13 +533,51 @@ export function addItem(datasetId: string, name: string, preset: Preset = {}): R
   return refused(() => transaction(find(datasetId), (db) => {
     const position = (highest(db) ?? 0) + 1
     const values: Record<string, string | number | null> = {}
-    for (const prop of PROPS) values[prop.key] = prop.kind === 'text' ? '' : prop.kind === 'int' ? 0 : null
+    for (const prop of PROPS) values[prop.key] = prop.kind === 'text' ? '' : prop.kind === 'count' ? 0 : null
     Object.assign(values, {
       position, name, statusRaw: 'draft',
       mainCategory: preset.group ?? '', subcategory: preset.subgroup ?? '', container: preset.place ?? '',
     })
     insertItem(db, values)
     return { position }
+  }))
+}
+
+/** An entry as an import hands it over, and the columns it fills; a column that is no Item property is an extra field named like the column. */
+type Imported = { id: string; values: Record<string, string | number>; origin: string }
+type ImportField = { id: string; name: string }
+
+/**
+ * Import creates: every row becomes its own item at the next position, active, with its origin. Values keep their text;
+ * a number goes only into a number column, and text that is no number there is kept in an extra field named like the column.
+ * Returns the positions it made, so that the import can be undone by deleting them.
+ */
+export function importRows(datasetId: string, fields: ImportField[], rows: Imported[]): Result & { positions?: number[] } {
+  return refused(() => transaction(find(datasetId), (db) => {
+    const positions: number[] = []
+    let position = highest(db) ?? 0
+    for (const row of rows) {
+      const values: Record<string, string | number | null> = {}
+      for (const prop of PROPS) values[prop.key] = prop.kind === 'text' ? '' : prop.kind === 'count' ? 0 : null
+      const extra: Record<string, string> = {}
+      for (const field of fields) {
+        const value = row.values[field.id]
+        if (value === undefined) continue
+        const prop = PROPS.find((p) => p.key === field.id && !HIDDEN.has(p.key))
+        if (!prop) extra[field.id.startsWith('extra:') ? field.id.slice(6) : field.name] = String(value)
+        else if (prop.kind === 'text') values[prop.key] = String(value)
+        else if (typeof value === 'number') values[prop.key] = value
+        else extra[field.name] = value
+      }
+      position += 1
+      positions.push(position)
+      Object.assign(values, {
+        position, statusRaw: 'active', originJSON: JSON.stringify({ src: row.origin }),
+        extraFieldsJSON: Object.keys(extra).length ? JSON.stringify(extra, Object.keys(extra).sort()) : '',
+      })
+      insertItem(db, values)
+    }
+    return { positions }
   }))
 }
 
@@ -547,7 +598,7 @@ function moveFiles(files: string[], from: string, to: string) {
 }
 
 /**
- * ItemStore.delete: refuses unless the status allows it, keeps the rows that touch the position as aside/pos_<n>_<iso>.json,
+ * ItemStore.delete: whatever the status, keeps the rows that touch the position as aside/pos_<n>_<iso>.json,
  * deletes the item with its relations, parts, basket lines, stock entries, project lines and attachments in one transaction,
  * and moves the attachment files into aside/. The aside file is written before the commit, so a failed write rolls the delete back.
  */
@@ -563,8 +614,6 @@ export function deleteItem(datasetId: string, position: number): Result & { asid
       const kept = touching(db, position)
       const item = kept.items?.[0]
       if (!item) throw new Refusal('stash.error.positionGone', [String(position)])
-      const status = item.Status
-      if (status !== 'draft' && status !== 'archived') throw new Refusal('stash.error.deleteBlocked.' + status, [String(position)])
       files = (kept.attachments ?? []).map((r) => r.file).filter(Boolean)
       for (const spec of RELATED) {
         const have = related(db, spec)
@@ -589,8 +638,7 @@ function itemValues(row: Record<string, string>): Record<string, string | number
     if (prop.key === 'extraFieldsJSON') continue
     const text = row[asideKey(prop)]
     if (prop.key === 'statusRaw') values[prop.key] = text ?? 'active'
-    else if (prop.key === 'quantity') values[prop.key] = whole(text) ?? Math.max(0, Math.round(decimal(text) ?? 0))
-    else values[prop.key] = prop.kind === 'text' ? (text ?? '') : prop.kind === 'int' ? (whole(text) ?? 0) : decimal(text)
+    else values[prop.key] = prop.kind === 'text' ? (text ?? '') : prop.kind === 'count' ? (whole(text) ?? decimal(text) ?? 0) : decimal(text)
   }
   const extra = Object.fromEntries(Object.entries(row).filter(([key]) => !reserved.has(key)))
   values.extraFieldsJSON = Object.keys(extra).length ? JSON.stringify(sortedJSON(extra)) : ''
@@ -615,7 +663,7 @@ function moving(rows: Rows, from: number, to: number): Rows {
  * ItemStore.restore: takes an aside file back. The item keeps its position, or gets the highest plus one when that is taken by now.
  * Rows come back with fresh keys, the attachment files move back and the aside file goes. Returns the position it has now and the one it had.
  */
-export function restoreItem(datasetId: string, asideFile: string): Result & { position?: number; was?: number } {
+export function restoreItem(datasetId: string, asideFile: string): Result & { position?: number; was?: number; unmoved?: string[] } {
   const dataset = find(datasetId)
   const folder = asideFolder(dataset)
   const note = path.join(folder, path.basename(asideFile))
@@ -641,9 +689,9 @@ export function restoreItem(datasetId: string, asideFile: string): Result & { po
       }
       return { free, files: (out.attachments ?? []).map((r) => r.file).filter(Boolean) }
     })
-    const failed = moveFiles(placed.files, folder, path.join(root, dataset.attachments))
+    // The item is back whatever happens to its files: one that cannot move stays in aside/ and is named.
+    const unmoved = moveFiles(placed.files, folder, path.join(root, dataset.attachments))
     fs.rmSync(note, { force: true })
-    if (failed.length) throw new Refusal('stash.item.unrestored')
-    return { position: placed.free, was }
+    return { position: placed.free, was, unmoved }
   })
 }

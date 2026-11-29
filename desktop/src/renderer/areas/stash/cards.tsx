@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
 import { fileURL, openFile } from "../../core/bridge";
-import { parseCsv } from "../../core/csv";
+import { parseCsv, plainNumber } from "../../core/csv";
 import { exportFile, fileBlob, fileEntries, pickFiles } from "../../core/files";
 import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
@@ -40,13 +40,15 @@ export function useItemImage(item: m.Item) {
 
 /** ItemStatus.allCases. */
 const STATUSES = ["draft", "active", "locked", "archived"];
+/** What a new column from an import can be; text unless the user picks another. */
+const TYPES: m.FieldType[] = ["text", "number", "price", "link"];
 
 export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }) {
   const image = useItemImage(item);
   const amount = m.byRole(dataset, "quantity");
-  const unit = m.text(dataset, item, "unit") || t("stash.unit.Stk");
+  const unit = m.text(dataset, item, "unit");
   const have = m.number(dataset, item, "quantity");
-  const step = (by: number) => amount && m.setValue(dataset.id, item.id, amount, String((have ?? 0) + by), by > 0 ? "incoming" : "outgoing");
+  const step = (by: number) => amount && m.setValue(dataset.id, item.id, amount, String(m.tidy((have ?? 0) + by)), by > 0 ? "incoming" : "outgoing");
   const takePhoto = async (files: File[]) => {
     const file = files.find((f) => f.type.startsWith("image/"));
     if (file) m.setImage(dataset.id, item.id, file);
@@ -74,13 +76,16 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           sub={m.isLow(dataset, item) ? <span className="flag">{t("stash.filter.belowMinimum")}</span> : undefined}
         >
           <SymbolButton icon="minus" help={t("stash.item.less")} disabled={have === undefined} onClick={() => step(-1)} />
-          <ValueText>{have === undefined ? t("stash.value.uncounted") : `${have.toLocaleString(locale)} ${unit}`}</ValueText>
+          <ValueText>{have === undefined ? t("stash.value.uncounted") : [m.full(have), unit].filter(Boolean).join(" ")}</ValueText>
           <SymbolButton icon="plus" help={t("stash.item.more")} onClick={() => step(1)} />
         </FieldRow>
       )}
+      {amount && have !== undefined && (
+        <AddRow prompt={t("stash.item.takeAmount")} action={t("stash.item.take")} add={(raw) => m.takeAmount(dataset, item, raw)} />
+      )}
       {dataset.fields.map((field) => {
         const value = item.values[field.id];
-        const raw = value === undefined ? "" : typeof value === "number" ? value.toLocaleString(locale) : value;
+        const raw = value === undefined ? "" : typeof value === "number" ? plainNumber(value, locale) : value;
         return (
           <FieldRow key={field.id} label={field.name}>
             <ValueField
@@ -100,6 +105,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           </FieldRow>
         );
       })}
+      <AddRow prompt={t("stash.item.newField")} add={(name) => m.addField(dataset.id, item.id, name)} />
       {item.status && (
         <FieldRow label={t("stash.item.status")}>
           <Choice
@@ -228,15 +234,13 @@ export function ImportCard({
     ...dataset.fields.map((f) => [f.id, f.name] as [string, string]),
   ];
   const apply = () => {
-    void m.applyImport(dataset.id, plan).then(
-      (first) => {
-        let aside = first;
-        if (aside)
-          notify(t("stash.neuGeandert", plan.added, plan.changed), () => m.restoreDataset(aside!), {
-            redo: async () => void (aside = await m.applyImport(dataset.id, plan)),
-          });
-      },
-    );
+    void m.applyImport(dataset.id, plan).then((made) => {
+      if (!made.length) return;
+      let asides: string[] = [];
+      notify(tn("stash.import.added", made.length), async () => void (asides = await m.takeBackImport(dataset.id, made)), {
+        redo: () => m.restore(dataset.id, asides),
+      });
+    });
     done();
   };
   return (
@@ -245,12 +249,14 @@ export function ImportCard({
       <FieldRow label={t("stash.neueEintrage")}>
         <ValueText>{plan.added}</ValueText>
       </FieldRow>
-      <FieldRow label={t("stash.geanderteEintrage")}>
-        <ValueText>{plan.changed}</ValueText>
-      </FieldRow>
       <FieldRow label={t("stash.neueSpalten")}>
         <ValueText>{plan.columns}</ValueText>
       </FieldRow>
+      {plan.unreadable > 0 && (
+        <FieldRow label={t("stash.import.noNumberCells")} sub={t("stash.import.noNumberKept")}>
+          <ValueText>{plan.unreadable}</ValueText>
+        </FieldRow>
+      )}
       <BlockHead>{t("stash.spaltenZuordnen")}</BlockHead>
       {pending.headers.map((header, i) => (
         <FieldRow key={i} label={header || t("stash.import.unnamed")} sub={pending.rows.find((r) => r[i]?.trim())?.[i]}>
@@ -262,10 +268,20 @@ export function ImportCard({
               change({ ...pending, mapping: pending.mapping.map((x, at) => (at === i ? { ...x, field } : x)) })
             }
           />
+          {pending.mapping[i].field === "new" && (
+            <Choice
+              label={t("stash.import.columnType")}
+              value={pending.mapping[i].type ?? "text"}
+              options={TYPES.map((type): [m.FieldType, string] => [type, t("stash.import.type." + type)])}
+              onChange={(type) =>
+                change({ ...pending, mapping: pending.mapping.map((x, at) => (at === i ? { ...x, type } : x)) })
+              }
+            />
+          )}
         </FieldRow>
       ))}
       <Buttons>
-        <TextButton accent disabled={!plan.added && !plan.changed} onClick={apply}>
+        <TextButton accent disabled={!plan.added} onClick={apply}>
           {t("stash.syncSheet.apply")}
         </TextButton>
         <TextButton onClick={done}>{t("shell.assistantCard.cancel")}</TextButton>

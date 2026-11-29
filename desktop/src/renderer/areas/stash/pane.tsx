@@ -30,17 +30,32 @@ const marked = () => {
   return d.items.filter((i) => state.marked.includes(i.id)).map((i) => m.piece(d, i));
 };
 
+/** SidebarFilter.matches: the filter keys are all, low, uncounted, defect, nopic, st:<status>, c:<place>, u:<group>\u0001<subgroup> and g:<group>. */
+const BROKEN = ["defekt", "defect", "broken"];
+const split = (key: string) => key.slice(2).split("\u0001");
+
 function inGroup(d: m.Dataset, item: m.Item, group: string) {
   if (group === "all") return true;
   if (group === "low") return m.isLow(d, item);
   if (group === "uncounted") return m.number(d, item, "quantity") === undefined;
+  if (group === "defect") return BROKEN.includes(m.text(d, item, "condition").trim().toLowerCase());
+  if (group === "nopic") return !item.image && !item.imagePath;
+  if (group.startsWith("st:")) return item.status === group.slice(3);
+  if (group.startsWith("c:")) return m.text(d, item, "place") === group.slice(2);
+  if (group.startsWith("u:")) {
+    const [main, sub] = split(group);
+    return m.text(d, item, "group") === main && m.text(d, item, "subgroup") === sub;
+  }
   return m.text(d, item, "group") === group.slice(2);
 }
+
+/** ItemStatus.allCases. */
+const STATUSES = ["draft", "active", "locked", "archived"];
 
 function visible(state: m.StashState, needle: string) {
   const d = m.dataset(state);
   const list = d.items.filter(
-    (item) => inGroup(d, item, state.group) && (!needle || matches(needle, ...Object.values(item.values).map(String))),
+    (item) => inGroup(d, item, state.group) && (!needle || matches(needle, ...m.haystack(item))),
   );
   const { field, down } = state.sort;
   if (field)
@@ -92,14 +107,8 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
   const d = m.dataset(state);
   const front = state.cards.at(-1);
   const name = (i: m.Item) => m.text(d, i, "title") || t("stash.noTitle");
-  const stock = (i: m.Item) => {
-    const have = m.number(d, i, "quantity");
-    return m.byRole(d, "quantity")
-      ? have === undefined
-        ? t("stash.value.uncounted")
-        : `${have.toLocaleString(locale)} ${m.text(d, i, "unit")}`
-      : "";
-  };
+  const stock = (i: m.Item) =>
+    m.byRole(d, "quantity") ? (m.number(d, i, "quantity") === undefined ? t("stash.value.uncounted") : m.stockText(d, i)) : "";
   if (!list.length)
     return (
       <Placeholder
@@ -183,7 +192,15 @@ const groupTitle = (group: string) =>
       ? t("stash.nachbestellen")
       : group === "uncounted"
         ? t("stash.nichtGezahlt")
-        : group.slice(2) || t("stash.group.none");
+        : group === "defect"
+          ? t("stash.filter.defect")
+          : group === "nopic"
+            ? t("stash.filter.withoutPicture")
+            : group.startsWith("st:")
+              ? t("stash.status." + group.slice(3))
+              : group.startsWith("u:")
+                ? split(group)[1] || t("stash.group.none")
+                : group.slice(2) || t("stash.group.none");
 
 async function startImport() {
   const pending = await readImport(m.dataset());
@@ -284,6 +301,11 @@ function Left({ control }: { control: LaneControl }) {
   const state = m.stash.use();
   const d = m.dataset(state);
   const groups = [...new Set(d.items.map((i) => m.text(d, i, "group")))].sort((a, b) => a.localeCompare(b, locale));
+  const places = [...new Set(d.items.map((i) => m.text(d, i, "place")).filter(Boolean))].sort((a, b) => a.localeCompare(b, locale));
+  const inside = state.group.startsWith("u:") ? split(state.group)[0] : state.group.startsWith("g:") ? state.group.slice(2) : undefined;
+  const subgroups = inside === undefined || !m.byRole(d, "subgroup")
+    ? []
+    : [...new Set(d.items.filter((i) => m.text(d, i, "group") === inside).map((i) => m.text(d, i, "subgroup")).filter(Boolean))].sort((a, b) => a.localeCompare(b, locale));
   const pick = (group: string) => m.stash.set({ group });
   const size = (group: string) => d.items.filter((i) => inGroup(d, i, group)).length;
   const switchMenu = (event: MouseEvent) =>
@@ -338,6 +360,20 @@ function Left({ control }: { control: LaneControl }) {
           onClick={() => pick("uncounted")}
         />
       )}
+      <LaneRow icon="attach" label={t("stash.filter.withoutPicture")} count={size("nopic")} selected={state.group === "nopic"} onClick={() => pick("nopic")} />
+      {m.byRole(d, "condition") && (
+        <LaneRow icon="alert" label={t("stash.filter.defect")} count={size("defect")} selected={state.group === "defect"} onClick={() => pick("defect")} />
+      )}
+      {STATUSES.map((status) => (
+        <LaneRow
+          key={status}
+          letters={initials(t("stash.status." + status)) || "–"}
+          label={t("stash.status." + status)}
+          count={size(`st:${status}`)}
+          selected={state.group === `st:${status}`}
+          onClick={() => pick(`st:${status}`)}
+        />
+      ))}
       {m.byRole(d, "group") && groups.length > 0 && <SectionHead>{m.byRole(d, "group")!.name}</SectionHead>}
       {m.byRole(d, "group") &&
         groups.map((g) => (
@@ -351,6 +387,28 @@ function Left({ control }: { control: LaneControl }) {
             onDrop={(event) => m.setValue(d.id, event.dataTransfer.getData("text/plain"), m.byRole(d, "group")!, g)}
           />
         ))}
+      {subgroups.length > 0 && <SectionHead>{m.byRole(d, "subgroup")!.name}</SectionHead>}
+      {subgroups.map((sub) => (
+        <LaneRow
+          key={sub}
+          letters={initials(sub) || "–"}
+          label={sub}
+          count={size(`u:${inside}\u0001${sub}`)}
+          selected={state.group === `u:${inside}\u0001${sub}`}
+          onClick={() => pick(`u:${inside}\u0001${sub}`)}
+        />
+      ))}
+      {places.length > 0 && <SectionHead>{m.byRole(d, "place")!.name}</SectionHead>}
+      {places.map((place) => (
+        <LaneRow
+          key={place}
+          icon="box"
+          label={place}
+          count={size(`c:${place}`)}
+          selected={state.group === `c:${place}`}
+          onClick={() => pick(`c:${place}`)}
+        />
+      ))}
       {d.bin.length > 0 && (
         <>
           <SectionHead>{t("stash.beiseite")}</SectionHead>
@@ -476,7 +534,7 @@ export const stashArea: Area = {
   search: (needle) =>
     m.stash.get().datasets.flatMap((d) =>
       d.items
-        .filter((i) => matches(needle, ...Object.values(i.values).map(String)))
+        .filter((i) => matches(needle, ...m.haystack(i)))
         .map((i) => ({
           id: `${d.id}/${i.id}`,
           title: m.text(d, i, "title") || t("stash.noTitle"),

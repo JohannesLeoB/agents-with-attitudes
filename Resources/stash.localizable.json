@@ -3262,6 +3262,72 @@
   "stash.noTitle": {
    "de": "Ohne Bezeichnung",
    "en": "Unnamed"
+  },
+  "stash.error.extraUnreadable": {
+   "de": "Pos {1}: Die Zusatzfelder lassen sich nicht lesen. Sie bleiben, wie sie sind.",
+   "en": "Pos {1}: The extra fields cannot be read. They stay as they are."
+  },
+  "stash.item.filesNotMoved": {
+   "de": "Zurückgeholt als Nummer {1}. Diese Dateien blieben im Beiseite-Ordner: {2}",
+   "en": "Brought back as number {1}. These files stayed in the aside folder: {2}"
+  },
+  "stash.item.takeAmount": {
+   "de": "Menge entnehmen",
+   "en": "Amount to take"
+  },
+  "stash.item.take": {
+   "de": "Entnehmen",
+   "en": "Take"
+  },
+  "stash.item.newField": {
+   "de": "Neues Feld",
+   "en": "New field"
+  },
+  "stash.import.original": {
+   "de": "{1} (Originaltext)",
+   "en": "{1} (original text)"
+  },
+  "stash.import.noNumber": {
+   "de": "„{1}“ ist kein Zahlwert.",
+   "en": "“{1}” is not a number."
+  },
+  "stash.import.noNumberCells": {
+   "de": "Kein Zahlwert",
+   "en": "Not a number"
+  },
+  "stash.import.noNumberKept": {
+   "de": "Der Text bleibt, wie er ist, in einem eigenen Feld.",
+   "en": "The text stays as it is, in a field of its own."
+  },
+  "stash.import.columnType": {
+   "de": "Typ der neuen Spalte",
+   "en": "Type of the new column"
+  },
+  "stash.import.type.text": {
+   "de": "Text",
+   "en": "Text"
+  },
+  "stash.import.type.number": {
+   "de": "Zahl",
+   "en": "Number"
+  },
+  "stash.import.type.price": {
+   "de": "Preis",
+   "en": "Price"
+  },
+  "stash.import.type.link": {
+   "de": "Link",
+   "en": "Link"
+  },
+  "stash.import.added": {
+   "de": {
+    "one": "%lld Eintrag angelegt",
+    "other": "%lld Einträge angelegt"
+   },
+   "en": {
+    "one": "%lld entry created",
+    "other": "%lld entries created"
+   }
   }
  }
 }

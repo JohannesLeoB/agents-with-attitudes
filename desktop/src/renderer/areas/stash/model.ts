@@ -1,5 +1,5 @@
 import type { Piece } from "../../core/checkout";
-import { toCsv } from "../../core/csv";
+import { parseNumber, plainNumber, toCsv } from "../../core/csv";
 import {
   type StashContent, type StashDataset, type StashItem, type StashResult, stashAddDataset, stashAddItem, stashChangeDataset, stashDatasets, stashDeleteItem, stashHints,
   stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetQuantity, stashSetValue, stashUndoStock,
@@ -11,6 +11,8 @@ import { createStore, newId, patch } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
 
 export type { Mapping };
+/** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
+export const tidy = (value: number) => Number(value.toPrecision(15));
 export type FieldType = "text" | "number" | "price" | "link";
 /** The Swift app's SourceRole, the one vocabulary for what a column is. */
 export type Role =
@@ -65,18 +67,30 @@ export const isLow = (dataset: Dataset, item: Item) => {
   return amount !== undefined && min !== undefined && amount < min;
 };
 
+/** A number with all its decimals, in the locale's notation. */
+export const full = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 20 });
+
 export function shown(field: Field, value: Value | undefined) {
   if (value === undefined || value === "") return "";
   if (typeof value !== "number") return value;
   if (field.type === "price") return money(value);
-  return value.toLocaleString(locale);
+  return full(value);
 }
+
+/** What search looks at: the number of the entry and every value of every column. */
+export const haystack = (item: Item) => [item.id, ...Object.values(item.values).map(String)];
+
+/** The stock of an entry as text: the count with all decimals and the unit as it is, none invented. */
+export const stockText = (dataset: Dataset, item: Item) => {
+  const have = number(dataset, item, "quantity");
+  return have === undefined ? "" : [full(have), text(dataset, item, "unit")].filter(Boolean).join(" ");
+};
 
 export const guessMapping = (headers: string[], fields: Field[]) => guess(headers, fields, hints);
 
 /** What an import would produce, without applying it. */
 export const planImport = (dataset: Dataset, table: string[][], mapping: Mapping[], origin: string) =>
-  plan(dataset.fields, dataset.items, table, mapping, origin);
+  plan(dataset.fields, table, mapping, origin);
 
 const none: Dataset = { id: "", name: "", pack: "", fields: [], items: [], bin: [] };
 
@@ -133,7 +147,7 @@ export async function loadStash() {
     const [list, found, known] = await Promise.all([stashDatasets(), stashPacks(), stashHints()]);
     PACKS = found.map((p) => ({ id: p.id, name: p.title }));
     hints = known;
-    const datasets = await Promise.all(list.filter((d) => !d.folder).map(loadDataset));
+    const datasets = await Promise.all(list.map(loadDataset));
     stash.set((s) => ({ datasets, current: datasets.some((d) => d.id === s.current) ? s.current : (datasets[0]?.id ?? "") }));
   } catch (error) {
     fail(t("stash.app.readFailed", String(error)));
@@ -146,13 +160,10 @@ const refusal = (result: StashResult) => result.error && fail(t(result.error.key
 
 /** Waits for the writes, tells the user what was refused, and reads the dataset again. */
 async function written<R extends StashResult>(datasetId: string, writes: Promise<R>[]): Promise<R[]> {
-  let results: R[] = [];
-  try {
-    results = await Promise.all(writes);
-    results.forEach(refusal);
-  } catch (error) {
-    fail(t("stash.app.writeFailed", String(error)));
-  }
+  // A write that fails outright is a refusal of its own, so the others still report what they did.
+  const failed = (error: unknown) => ({ error: { key: "stash.app.writeFailed", args: [String(error)] } }) as R;
+  const results = await Promise.all(writes.map((write) => write.catch(failed)));
+  results.forEach(refusal);
   const info = (await stashDatasets()).find((d) => d.id === datasetId);
   if (!info) {
     stash.set((s) => {
@@ -185,12 +196,17 @@ const omit = (values: Record<string, Value>, id: string) => Object.fromEntries(O
 export function setValue(datasetId: string, itemId: string, field: Field, raw: string, reason = "") {
   const value = typed(field, raw);
   const counted = field.role === "quantity";
-  if (counted && typeof value !== "number") return;
+  if (counted && typeof value !== "number") return void (value !== undefined && fail(t("stash.error.fieldNumber", field.name)));
   const write = counted
-    ? stashSetQuantity(datasetId, Number(itemId), Math.round(value as number), t("stash.history.me"), "", reason)
+    ? stashSetQuantity(datasetId, Number(itemId), value as number, t("stash.history.me"), "", reason)
     : stashSetValue(datasetId, Number(itemId), field.id, value ?? null);
   changeItem(datasetId, itemId, (item) => ({ ...item, values: value === undefined ? omit(item.values, field.id) : { ...item.values, [field.id]: value } }));
   void written(datasetId, [write]);
+}
+
+/** A new extra field on an entry: the name with no value yet. The field shows on every entry of the area. */
+export function addField(datasetId: string, itemId: string, name: string) {
+  void written(datasetId, [stashSetValue(datasetId, Number(itemId), `extra:${name}`, "")]);
 }
 
 export function setImage(datasetId: string, itemId: string, file: File | undefined) {
@@ -244,7 +260,10 @@ export async function restore(datasetId: string, files: string[]) {
   const results = await Promise.all(files.map((file) => stashRestoreItem(datasetId, file)));
   for (const result of results) {
     if (result.error) refusal(result);
-    else if (result.position !== result.was) notify(t("stash.item.restoredElsewhere", String(result.position), String(result.was)));
+    else {
+      if (result.position !== result.was) notify(t("stash.item.restoredElsewhere", String(result.position), String(result.was)));
+      if (result.unmoved?.length) notify(t("stash.item.filesNotMoved", String(result.position), result.unmoved.join(", ")));
+    }
   }
   await written(datasetId, []);
 }
@@ -255,11 +274,21 @@ export async function changeDataset(id: string, change: { name?: string; fields?
   return result?.aside;
 }
 
-/** Applies what planImport made. Returns what takes the import back with restoreDataset. */
+/** Applies what planImport made: one new entry per row. Returns the positions made; deleting them takes the import back. */
 export async function applyImport(id: string, made: ReturnType<typeof planImport>) {
   const rows = made.rows.map(({ id: at, values, origin }) => ({ id: at, values, origin }));
   const [result] = await written(id, [stashImport(id, made.fields, rows)]);
-  return result?.aside;
+  return result?.positions ?? [];
+}
+
+/** Takes an import back: the entries it made go aside, and the aside files bring them back with restore. */
+export async function takeBackImport(datasetId: string, positions: number[]) {
+  const results = await Promise.all(positions.map((position) => stashDeleteItem(datasetId, position)));
+  results.forEach(refusal);
+  const gone = positions.map(String);
+  stash.set((s) => ({ cards: s.cards.filter((c) => !gone.includes(c)), marked: s.marked.filter((c) => !gone.includes(c)) }));
+  await written(datasetId, []);
+  return results.flatMap((r) => (r.aside ? [r.aside] : []));
 }
 
 export async function restoreDataset(aside: string) {
@@ -314,7 +343,7 @@ export function piece(d: Dataset, item: Item, amount = 1): Piece {
     id: `${d.id}/${item.id}`,
     title: text(d, item, "title") || t("stash.noTitle"),
     amount,
-    unit: text(d, item, "unit") || t("stash.unit.Stk"),
+    unit: text(d, item, "unit"),
     price,
     image: item.image?.id,
     values: d.fields
@@ -324,11 +353,19 @@ export function piece(d: Dataset, item: Item, amount = 1): Piece {
   };
 }
 
+/** Every column and extra field of the entries; numbers with all their decimals in the locale's notation. */
 export const exportRows = (d: Dataset, items: Item[]) =>
-  toCsv([d.fields.map((f) => f.name), ...items.map((i) => d.fields.map((f) => i.values[f.id] ?? ""))]);
+  toCsv([
+    d.fields.map((f) => f.name),
+    ...items.map((i) => d.fields.map((f) => {
+      const value = i.values[f.id];
+      return typeof value === "number" ? plainNumber(value, locale) : (value ?? "");
+    })),
+  ]);
 
-/** Takes pieces out of stock with a StockEntry per item (reason project); undo is StockEngine.undoLast for each of them. Entries without a counted amount stay untouched. */
-export function takeFromStock(pieces: Piece[]) {
+/** Takes the amount of each piece out of stock with a StockEntry per entry (reason project); an amount typed on the entry card comes in the same way.
+ * Undo is StockEngine.undoLast for each entry that was booked, and for those only. Entries without a counted amount stay untouched. */
+export async function takeFromStock(pieces: Piece[]) {
   const who = t("stash.history.me");
   const changes = stash.get().datasets.flatMap((d) => {
     const field = byRole(d, "quantity");
@@ -336,18 +373,34 @@ export function takeFromStock(pieces: Piece[]) {
       const wanted = pieces.find((p) => p.id === `${d.id}/${item.id}`);
       const have = field && item.values[field.id];
       if (!wanted || typeof have !== "number" || !wanted.amount) return [];
-      return [{ dataset: d.id, position: Number(item.id), target: have - wanted.amount }];
+      return [{ dataset: d.id, position: Number(item.id), target: tidy(have - wanted.amount) }];
     });
   });
   if (!changes.length) return void notify(t("stash.nichtsGezahltesDabei"));
-  const touched = [...new Set(changes.map((c) => c.dataset))];
-  const run = (write: (c: (typeof changes)[number]) => Promise<StashResult>) =>
-    Promise.all(touched.map((id) => written(id, changes.filter((c) => c.dataset === id).map(write))));
-  void run((c) => stashSetQuantity(c.dataset, c.position, c.target, who, "", "project"));
-  const take = () => run((c) => stashSetQuantity(c.dataset, c.position, c.target, who, "", "project"));
+  type Change = (typeof changes)[number];
+  /** Runs one write per entry and returns the entries it booked: a refused write books nothing. */
+  const run = async (list: Change[], write: (c: Change) => Promise<StashResult>) => {
+    const done: Change[] = [];
+    for (const id of new Set(list.map((c) => c.dataset))) {
+      const own = list.filter((c) => c.dataset === id);
+      const results = await written(id, own.map(write));
+      own.forEach((c, at) => results[at] && !results[at].error && done.push(c));
+    }
+    return done;
+  };
+  const take = (list: Change[]) => run(list, (c) => stashSetQuantity(c.dataset, c.position, c.target, who, "", "project"));
+  let booked = await take(changes);
+  if (!booked.length) return;
   notify(
-    t("stash.ausDemLagerEntnommen", changes.length),
-    () => run((c) => stashUndoStock(c.dataset, c.position, who, t("stash.history.undo"), t("stash.history.undoOf", "{1}"))),
-    { redo: take },
+    t("stash.ausDemLagerEntnommen", booked.length),
+    () => void run(booked, (c) => stashUndoStock(c.dataset, c.position, who, t("stash.history.undo"), t("stash.history.undoOf", "{1}"))),
+    { redo: async () => void (booked = await take(booked)) },
   );
+}
+
+/** Takes the amount the user typed on an entry's card out of its stock: any number, decimals included. */
+export function takeAmount(d: Dataset, item: Item, raw: string) {
+  const amount = parseNumber(raw);
+  if (amount === undefined) return void fail(t("stash.import.noNumber", raw.trim()));
+  void takeFromStock([piece(d, item, amount)]);
 }

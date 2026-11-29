@@ -34,7 +34,8 @@ declare global {
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
       stashAddItem: (dataset: string, name: string, preset: StashPreset) => Promise<StashResult & { position?: number }>
       stashDeleteItem: (dataset: string, position: number) => Promise<StashResult & { aside?: string }>
-      stashRestoreItem: (dataset: string, asideFile: string) => Promise<StashResult & { position?: number; was?: number }>
+      stashRestoreItem: (dataset: string, asideFile: string) => Promise<StashResult & { position?: number; was?: number; unmoved?: string[] }>
+      stashImport: (dataset: string, fields: { id: string; name: string }[], rows: StashRow[]) => Promise<StashResult & { positions?: number[] }>
     }
   }
 }
@@ -159,7 +160,7 @@ export const stashAddItem = (dataset: string, name: string, preset: StashPreset)
   inApp() ? window.alfaShell!.stashAddItem(dataset, name, preset) : sample.addItem(dataset, name, preset)
 export const stashDeleteItem = (dataset: string, position: number): Promise<StashResult & { aside?: string }> =>
   inApp() ? window.alfaShell!.stashDeleteItem(dataset, position) : sample.deleteItem(dataset, position)
-export const stashRestoreItem = (dataset: string, asideFile: string): Promise<StashResult & { position?: number; was?: number }> =>
+export const stashRestoreItem = (dataset: string, asideFile: string): Promise<StashResult & { position?: number; was?: number; unmoved?: string[] }> =>
   inApp() ? window.alfaShell!.stashRestoreItem(dataset, asideFile) : sample.restoreItem(dataset, asideFile)
 
 /** The area gets the id the caller names. */
@@ -168,8 +169,9 @@ export const stashAddDataset = (id: string, pack: string, name: string): Promise
 /** Renames an area or changes its columns. The result's aside takes it back with stashRestoreDataset. */
 export const stashChangeDataset = (dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> =>
   inApp() ? notYet() : sample.changeDataset(dataset, change)
-export const stashImport = (dataset: string, fields: StashField[], rows: StashRow[]): Promise<StashResult & { aside?: string }> =>
-  inApp() ? notYet() : sample.importRows(dataset, fields, rows)
+/** Every row becomes its own item; the result's positions are the items made, which an undo deletes again. */
+export const stashImport = (dataset: string, fields: StashField[], rows: StashRow[]): Promise<StashResult & { positions?: number[] }> =>
+  inApp() ? window.alfaShell!.stashImport(dataset, fields, rows) : sample.importRows(dataset, fields, rows)
 export const stashRemoveDataset = (dataset: string): Promise<StashResult & { aside?: string }> =>
   inApp() ? notYet() : sample.removeDataset(dataset)
 export const stashRestoreDataset = (aside: string): Promise<StashResult & { dataset?: string }> =>

@@ -15,8 +15,10 @@ contextBridge.exposeInMainWorld('alfaShell', {
     ipcRenderer.invoke('stashAddItem', dataset, name, preset),
   stashDeleteItem: (dataset: string, position: number): Promise<Result & { aside?: string }> =>
     ipcRenderer.invoke('stashDeleteItem', dataset, position),
-  stashRestoreItem: (dataset: string, asideFile: string): Promise<Result & { position?: number; was?: number }> =>
+  stashRestoreItem: (dataset: string, asideFile: string): Promise<Result & { position?: number; was?: number; unmoved?: string[] }> =>
     ipcRenderer.invoke('stashRestoreItem', dataset, asideFile),
+  stashImport: (dataset: string, fields: { id: string; name: string }[], rows: { id: string; values: Record<string, string | number>; origin: string }[]): Promise<Result & { positions?: number[] }> =>
+    ipcRenderer.invoke('stashImport', dataset, fields, rows),
   settingsWrite: (key: string, value: unknown): Promise<Result> =>
     ipcRenderer.invoke('settingsWrite', key, value),
   settingsSetPermission: (name: string, on: boolean): Promise<Result> =>
