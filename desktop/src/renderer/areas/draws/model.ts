@@ -87,6 +87,9 @@ export interface CabinetOverride {
   hinge?: HingeSide
   /** Typed visible height of each front, top to bottom; `null` leaves that front to the pack's shares. */
   frontHeights?: (number | null)[]
+  /** The look of this cabinet's fronts where it differs from the kitchen's. */
+  features?: Features
+  materials?: Materials
 }
 
 export type CompartmentKind = 'drawer' | 'open' | 'shelves' | 'appliance' | 'panel'
@@ -326,7 +329,7 @@ function decodeZone(raw: RawZone | null | undefined): Zone {
     compartments: raw?.compartments ?? [],
     join: raw?.join === true,
     overrides: (raw?.overrides ?? []).map((o) => ({
-      kind: o?.kind, height: o?.height, depth: o?.depth, frontHeights: Array.isArray(o?.frontHeights) ? o.frontHeights : undefined, shelves: typeof o?.shelves === 'number' && Number.isInteger(o.shelves) && o.shelves >= 0 ? o.shelves : undefined, hinge: o?.hinge, origin: o?.origin,
+      kind: o?.kind, features: o?.features, materials: o?.materials, height: o?.height, depth: o?.depth, frontHeights: Array.isArray(o?.frontHeights) ? o.frontHeights : undefined, shelves: typeof o?.shelves === 'number' && Number.isInteger(o.shelves) && o.shelves >= 0 ? o.shelves : undefined, hinge: o?.hinge, origin: o?.origin,
       split: typeof o?.split === 'string' ? splitFromName(o.split) : undefined,
     })),
   }

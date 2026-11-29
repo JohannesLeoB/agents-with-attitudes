@@ -1,7 +1,7 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
 import { Fragment, type ReactNode, useMemo } from 'react'
 import { Buttons, Choice, Toggle, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
-import { t, tn } from '../../core/texts'
+import { named, t, tn } from '../../core/texts'
 import { board, frontWorld, onPaper, type SheetItem } from './composer'
 import * as edit from './edits'
 import { cabinetSize, frontLeaves, generate, make, shelfLimit, shelvesFor } from './kitchen'
@@ -174,6 +174,18 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const drawered = leaves.some((leaf) => leaf.type === 'drawers')
   const inside = (measures?.depth ?? 0) - (variant.heights.back ?? pack.back)
   const runner = drawered ? runnerFor(inside) : undefined
+  // The drawer count that follows the Fach's height: the most drawers whose smallest front still has the pack's smallest drawer height.
+  const drawerCount = (() => {
+    if (!measures) return undefined
+    const room = fits.find((f) => f.kind === 'drawer')?.height ?? measures.height
+    const best = Object.keys(pack.drawer.counts).map(Number).filter((n) => {
+      const names = pack.drawer.counts[String(n)]
+      const total = names.reduce((sum, name) => sum + (pack.drawer.split[name] ?? 0), 0)
+      const least = Math.min(...names.map((name) => pack.drawer.split[name] ?? 0))
+      return total > 0 && (room * least) / total >= pack.drawer.min
+    }).sort((a, b) => b - a)[0]
+    return best
+  })()
   const hingeNow = override.hinge ?? fronts.find((f) => f.side)?.side ?? (segment && segment.width >= pack.door.pairFrom ? 'pair' : pack.door.side)
   /** The stepper of a counted compartment: shelves follow the cabinet's one shelf count, drawers their own. */
   const counted = (fit: Compartment, k: number) => {
@@ -255,6 +267,25 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
             <TextButton icon="retry" onClick={() => apply(edit.resetCabinet(raws, v, z, i))}>{t('draws.menu.reset')}</TextButton>
             <TextButton icon="trash" onClick={() => { const r = edit.removeCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? 0 }) }}>{t('draws.menu.remove')}</TextButton>
           </Buttons>
+        </Fold>
+      ) : null}
+      {segment && cabinet ? (
+        <Fold label={t('draws.cabinet.look')}>
+          <FieldRow label={t('draws.look.material.front')}>
+            <Choice value={override.materials?.front ?? ''} onChange={(id) => apply(edit.setCabinetMaterial(raws, v, z, i, id || undefined))}
+              options={[['', t('draws.look.kitchen')], ...Object.keys(packs.ci.tints).map((key) => [key, named('draws.material.' + key, key)] as [string, string])]} />
+          </FieldRow>
+          <FieldRow label={t('draws.look.grip')}>
+            <Choice value={override.features?.grip ?? ''} onChange={(id) => apply(edit.setCabinetFeature(raws, v, z, i, 'grip', id || undefined))}
+              options={[['', t('draws.look.kitchen')], ...(['handle', 'channel', 'push'] as const).map((id) => [id, t('draws.look.grip.' + id)] as [string, string])]} />
+          </FieldRow>
+          <FieldRow label={t('draws.look.style')}>
+            <Choice value={override.features?.style ?? ''} onChange={(id) => apply(edit.setCabinetFeature(raws, v, z, i, 'style', id || undefined))}
+              options={[['', t('draws.look.kitchen')], ...(['flat', 'frame', 'glass'] as const).map((id) => [id, t('draws.look.style.' + id)] as [string, string])]} />
+          </FieldRow>
+          {drawerCount !== undefined && (
+            <TextButton icon="retry" onClick={() => apply(edit.setSplit(raws, v, z, i, { t: 'drawers', n: drawerCount }))}>{tn('draws.drawers.smart', drawerCount)}</TextButton>
+          )}
         </Fold>
       ) : null}
       {segment && leaves.length > 0 ? (

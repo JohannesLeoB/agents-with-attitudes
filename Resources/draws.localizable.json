@@ -2878,6 +2878,24 @@
   "draws.catalogue.added": {
    "de": "{1} steht jetzt im Katalog.",
    "en": "{1} is now in the catalogue."
+  },
+  "draws.cabinet.look": {
+   "de": "Front dieses Schranks",
+   "en": "Front of this cabinet"
+  },
+  "draws.look.kitchen": {
+   "de": "wie Küche",
+   "en": "as kitchen"
+  },
+  "draws.drawers.smart": {
+   "de": {
+    "one": "Schubkasten passend zum Fach",
+    "other": "%lld Schubkästen passend zum Fach"
+   },
+   "en": {
+    "one": "Drawer to fit the Fach",
+    "other": "%lld drawers to fit the Fach"
+   }
   }
  }
 }

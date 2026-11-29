@@ -369,6 +369,20 @@ export function setMaterial(variants: RawVariant[], v: number, part: 'front' | '
   }), v)
 }
 
+/** The look of one cabinet's fronts (grip, style, plinth, edge); `undefined` lets it follow the kitchen again. */
+export function setCabinetFeature(variants: RawVariant[], v: number, z: number, index: number, key: 'grip' | 'style' | 'plinth' | 'edge', value: string | boolean | undefined) {
+  return tailor(variants, v, z, index, false, (o) => {
+    const features = { ...(o.features ?? {}) }
+    if (value === undefined) delete features[key]; else features[key] = value
+    return { ...o, features: Object.keys(features).length ? features : undefined }
+  })
+}
+
+/** The front material of one cabinet; `undefined` lets it follow the kitchen again. */
+export function setCabinetMaterial(variants: RawVariant[], v: number, z: number, index: number, value: string | undefined) {
+  return tailor(variants, v, z, index, false, (o) => ({ ...o, materials: value ? { ...(o.materials ?? {}), front: value } : undefined }))
+}
+
 export function resetCabinet(variants: RawVariant[], v: number, z: number, index: number) {
   return tailor(variants, v, z, index, true, (o) => ({ origin: keepWidthOrigin(o) }))
 }

@@ -156,6 +156,8 @@ function cabinet(segment: Segment, fits: Compartment[], override: CabinetOverrid
     const fronts = splitFronts(override.split, pack)
     if (fronts) made.fronts = fronts
   }
+  if (override.features) made.features = override.features
+  if (override.materials) made.materials = override.materials
   if (override.frontHeights?.some((h) => h !== null && h !== undefined)) made.frontHeights = override.frontHeights.map((h) => h ?? undefined)
   // The hinge the user chose wins, also over the pair a wide door would get.
   if (override.hinge) {
