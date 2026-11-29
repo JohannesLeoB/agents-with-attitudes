@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import * as folderName from '../shared/folder_name'
 import { appleJSON, emptyFacts, mergeFacts, readFacts, type Facts } from '../shared/project_facts'
-import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, SchemeFolder } from '../shared/project_record'
+import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename, SchemeFolder } from '../shared/project_record'
 import type { Failure, Result } from '../shared/result'
 import { bookmarkPath } from './bookmark'
 import * as settings from './settings'
@@ -13,18 +13,30 @@ import * as settings from './settings'
 export type { FolderRules as Rules, ProjectDraft as Draft, ProjectRef as Ref }
 
 const rootKey = 'projects.folder.root'
+/** The folder the user chose in this app: used when Swift's bookmark gives no folder that exists. */
+const pathKey = 'projects.folder.path'
 
 const fail = (key: string, ...args: string[]): Failure => ({ error: { key, args } })
 
-/** The root folder: the path inside Swift's bookmark. `none` when there is no bookmark or it gives no path. */
-export function root(): { path?: string; source: 'bookmark' | 'none' } {
-  const bookmark = settings.read([rootKey])[rootKey]
+/** The root folder: the path inside Swift's bookmark; when that gives no folder that exists, the folder chosen in this app. `none` when neither gives a path. */
+export function root(): { path?: string; source: 'bookmark' | 'setting' | 'none' } {
+  const found = settings.read([rootKey, pathKey])
+  const bookmark = found[rootKey]
   const resolved = typeof bookmark === 'string' ? bookmarkPath(Buffer.from(bookmark, 'base64')) : undefined
-  return resolved ? { path: resolved, source: 'bookmark' } : { source: 'none' }
+  const chosen = typeof found[pathKey] === 'string' && found[pathKey] ? (found[pathKey] as string) : undefined
+  if (resolved && isFolder(resolved)) return { path: resolved, source: 'bookmark' }
+  if (chosen && isFolder(chosen)) return { path: chosen, source: 'setting' }
+  if (resolved) return { path: resolved, source: 'bookmark' }
+  return chosen ? { path: chosen, source: 'setting' } : { source: 'none' }
 }
 
-/** One folder or file name as a single path segment: not empty, no separator or NUL, and not `.` or `..`. */
-const segment = (value: string) => !!value.trim() && !/[/\\\0]/.test(value) && value.trim() !== '.' && value.trim() !== '..'
+/** Stores the folder the user chose as the projects folder. */
+export function choose(folder: string): Result {
+  return settings.write(pathKey, folder)
+}
+
+/** One folder or file name as a single path segment: not empty, no `/` or NUL (the file system cannot hold them), and not `.` or `..`. A backslash is a letter like any other. */
+const segment = (value: string) => !!value.trim() && !/[/\0]/.test(value) && value.trim() !== '.' && value.trim() !== '..'
 
 const clean = (value: string) => {
   const trimmed = value.trim()
@@ -65,10 +77,13 @@ function entries(folder: string): Node[] {
 
 const isFolder = (url: string) => { try { return fs.statSync(url).isDirectory() } catch { return false } }
 
+/** A UTF-8 byte order mark in front of the text is not part of it. */
+const withoutMark = (text: string) => (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text)
+
 function readFile(file: string): { facts?: Record<string, unknown>; status: 'loaded' | 'unreadable' } {
   if (!fs.existsSync(file)) return { status: 'loaded' }
   try {
-    const parsed: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const parsed: unknown = JSON.parse(withoutMark(fs.readFileSync(file, 'utf8')))
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { facts: parsed as Record<string, unknown>, status: 'loaded' } : { status: 'unreadable' }
   } catch {
     return { status: 'unreadable' }
@@ -89,7 +104,7 @@ function record(node: Node, lead: boolean, rules: FolderRules): ProjectRecord {
     lead,
     year: numbered ? parsed.year : undefined,
     serial: numbered ? parsed.serial : undefined,
-    customer: parsed?.customer || facts.customer,
+    customer: facts.customer || parsed?.customer || '',
     code: parsed?.code || facts.code,
     modified: node.modified,
     facts,
@@ -118,7 +133,7 @@ export function list(rules: FolderRules): { projects: ProjectRecord[]; problem?:
   const base = root().path
   if (!base) return { projects: [], problem: { key: 'projects.app.noRoot', args: [] } }
   try {
-    return { projects: located(base, rules).map((item) => item.record) }
+    return { projects: folderName.newestFirst(located(base, rules).map((item) => item.record)) }
   } catch {
     return { projects: [], problem: { key: 'projects.app.rootUnreadable', args: [base] } }
   }
@@ -129,7 +144,7 @@ function folderOf(ref: ProjectRef, rules: FolderRules): string {
   const base = root().path
   if (!base) throw new Error('projects.app.noRoot')
   const leads = clean(rules.leadFolder)
-  if (!ref.name || ref.name.includes('/') || ref.name.startsWith('.')) throw new Error('projects.app.unknown')
+  if (!segment(ref.name) || ref.name.startsWith('.')) throw new Error('projects.app.unknown')
   const bases = ref.lead ? [leads && path.join(base, leads), base] : [base, leads && path.join(base, leads)]
   const direct = bases.flatMap((candidate) => (candidate ? [path.join(candidate, ref.name)] : [])).find(isFolder)
   if (!direct) throw new Error('projects.app.unknown')
@@ -146,21 +161,28 @@ const guarded = <T extends object>(work: () => T): T | Result => {
   }
 }
 
-/** The files of a project folder: its top level, and the files one level down in each of its folders. The facts file is left out. */
+/** The whole tree of a project folder, every level and the empty folders too: a folder row, then what lies in it (folders first, as Finder sorts). The facts file is left out. */
 export function files(rules: FolderRules, ref: ProjectRef): { files: ProjectFileEntry[] } | Result {
   return guarded(() => {
     const folder = folderOf(ref, rules)
     const facts = clean(rules.factsFile)
-    const entry = (node: Node, group: string, relative: string): ProjectFileEntry =>
-      ({ id: relative, name: node.name, size: node.size, type: '', folder: group, absolute: node.url })
     const found: ProjectFileEntry[] = []
-    for (const node of entries(folder)) {
-      if (!node.folder) {
-        if (node.name !== facts) found.push(entry(node, '', node.name))
-        continue
+    const walk = (directory: string, relative: string, above: string[]) => {
+      let listed: Node[]
+      try { listed = entries(directory) } catch (error) { if (!relative) throw error; return }
+      for (const node of listed) {
+        const id = relative ? relative + '/' + node.name : node.name
+        if (!node.folder) {
+          if (relative || node.name !== facts) found.push({ id, name: node.name, size: node.size, type: '', folder: relative, absolute: node.url })
+          continue
+        }
+        found.push({ id, name: node.name, size: 0, type: '', folder: relative, absolute: node.url, directory: true })
+        let real = node.url
+        try { real = fs.realpathSync(node.url) } catch { /* shown, not entered */ }
+        if (!above.includes(real)) walk(node.url, id, [...above, real])
       }
-      for (const inner of entries(node.url)) if (!inner.folder) found.push(entry(inner, node.name, node.name + '/' + inner.name))
     }
+    walk(folder, '', [fs.realpathSync(folder)])
     return { files: found }
   })
 }
@@ -171,27 +193,66 @@ const folderPaths = (folders: SchemeFolder[], prefix = ''): string[] =>
     return [here, ...folderPaths(folder.children ?? [], here)]
   })
 
-/** FolderProjectAdapter.store: lays what changed between `old` and `next` over the stored facts, atomically, and keeps the folder's date. */
-function store(folder: string, file: string, old: Facts, next: Facts) {
-  const target = path.join(folder, file)
-  const read = readFile(target)
-  if (read.status !== 'loaded') throw new Error('projects.app.factsUnreadable')
-  const { merged, changed } = mergeFacts(read.facts ?? {}, old, next)
-  if (!changed) return
-  const dated = fs.statSync(folder)
-  const temporary = path.join(folder, '.' + file + '.saving')
-  fs.writeFileSync(temporary, appleJSON(merged))
-  fs.renameSync(temporary, target)
-  fs.utimesSync(folder, dated.atime, dated.mtime)
+/** Where a facts file that cannot be read goes: next to itself, with `.unreadable` (and a number when that is taken). */
+function asideName(folder: string, file: string) {
+  let name = file + '.unreadable'
+  for (let number = 2; fs.existsSync(path.join(folder, name)); number++) name = `${file}.unreadable ${number}`
+  return name
 }
 
-/** Writes the facts of one project: the change from `old` (what was read) to `next`. A project whose facts file cannot be read is never written. */
-export function write(rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts): Result {
+/** FolderProjectAdapter.store: lays what changed between `old` and `next` over the stored facts, atomically, and keeps the folder's date.
+ * A file that cannot be read is moved aside first and the change is written as a new file; the aside name is returned. */
+function store(folder: string, file: string, old: Facts, next: Facts): string | undefined {
+  const target = path.join(folder, file)
+  const read = readFile(target)
+  const { merged, changed } = mergeFacts(read.facts ?? {}, old, next)
+  if (!changed) return undefined
+  const dated = fs.statSync(folder)
+  const aside = read.status === 'unreadable' ? asideName(folder, file) : undefined
+  if (aside) fs.renameSync(target, path.join(folder, aside))
+  try {
+    const temporary = path.join(folder, '.' + file + '.saving')
+    fs.writeFileSync(temporary, appleJSON(merged))
+    fs.renameSync(temporary, target)
+  } catch (error) {
+    if (aside) fs.renameSync(path.join(folder, aside), target)
+    throw error
+  }
+  fs.utimesSync(folder, dated.atime, dated.mtime)
+  return aside
+}
+
+/** Writes the facts of one project: the change from `old` (what was read) to `next`. `aside` names the file that could not be read and was moved aside. */
+export function write(rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts): Result & { aside?: string } {
   return guarded(() => {
     const file = clean(rules.factsFile)
     if (!file) throw new Error('projects.app.noFactsFile')
-    store(folderOf(ref, rules), file, readFacts(old), readFacts(next))
-    return {}
+    const aside = store(folderOf(ref, rules), file, readFacts(old), readFacts(next))
+    return aside ? { aside } : {}
+  })
+}
+
+/** Renames the project's folder on disk: to `name`, or with the year and serial of `number` (2026-014) put where the old ones stand. The facts file stays as it is. */
+export function rename(rules: FolderRules, ref: ProjectRef, change: ProjectRename): { record: ProjectRecord } | Result {
+  return guarded(() => {
+    const folder = folderOf(ref, rules)
+    let name = ref.name
+    if (change.name !== undefined) name = checkSegment(change.name)
+    else if (change.number !== undefined) {
+      const typed = /^\s*(\d{4})\D+(\d+)\s*$/.exec(change.number)
+      if (!typed) throw new Refusal('projects.error.number', [change.number])
+      const [year, serial] = [Number(typed[1]), Number(typed[2])]
+      const here = folderName.read(ref.name, rules.rootPattern)
+      name = checkSegment(folderName.renumber(ref.name, rules.rootPattern, year, serial)
+        ?? (folderName.numbered(rules.rootPattern) ? folderName.name(rules.rootPattern, year, serial, here?.customer ?? '', here?.code ?? '') : (() => { throw new Error('projects.app.noPattern') })()))
+    }
+    const target = path.join(path.dirname(folder), name)
+    if (target !== folder) {
+      // Finder lets a name change only in its capitals; the file system then reports the target as taken.
+      if (fs.existsSync(target) && target.toLowerCase() !== folder.toLowerCase()) throw new Error('projects.app.exists')
+      fs.renameSync(folder, target)
+    }
+    return { record: record({ name, url: target, folder: true, size: 0, modified: fs.statSync(target).mtimeMs }, ref.lead, rules) }
   })
 }
 

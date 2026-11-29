@@ -19,7 +19,7 @@ export type ProjectRecord = {
   code: string
   modified?: number
   facts: Facts
-  /** `unreadable` when the facts file exists but is not JSON the app can read: it is then never written over. */
+  /** `unreadable` when the facts file exists but is not JSON the app can read: a change sets it aside next to itself and writes a new one. */
   factsStatus: 'loaded' | 'unreadable'
   /** The browser's sample world keeps what only ClickUp and Clockodo know (tasks, times) here; the app leaves it out. */
   extras?: Record<string, unknown>
@@ -28,8 +28,12 @@ export type ProjectRecord = {
 /** Which folder a record lives in. */
 export type ProjectRef = { name: string; lead: boolean }
 
-/** A file of a project folder, shaped like the area's stored files. `absolute` is where the app serves it from; the sample world has none. */
-export type ProjectFileEntry = { id: string; name: string; size: number; type: string; folder: string; absolute?: string }
+/** A file or folder of a project folder, shaped like the area's stored files. `folder` is the path of the folder it lies in, below the project folder (empty at the top).
+ * `directory` marks a folder row, also an empty one. `absolute` is where the app serves it from; the sample world has none. */
+export type ProjectFileEntry = { id: string; name: string; size: number; type: string; folder: string; absolute?: string; directory?: boolean }
+
+/** What a rename changes: the folder name, or the number (year-serial) inside it. */
+export type ProjectRename = { name?: string; number?: string }
 
 /** What a new folder starts from, as ProjectDraft.facts. */
 export type ProjectDraft = { start: 'project' | 'lead' | 'supplement'; year: number; facts: Facts }

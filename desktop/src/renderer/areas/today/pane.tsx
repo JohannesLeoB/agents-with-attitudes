@@ -9,7 +9,7 @@ import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
 import { drafts } from "../draws/drafts";
 import { mail } from "../mail/model";
-import { projects } from "../projects/model";
+import { openProject, projects } from "../projects/model";
 import { stash } from "../stash/model";
 import "./today.css";
 import { locale, t } from "../../core/texts";
@@ -105,7 +105,10 @@ function useTodayPane(): Pane {
                 key={id}
                 letters={initials(project.customer || project.title)}
                 label={project.customer || project.title || project.name}
-                onClick={() => go("projects")}
+                onClick={() => {
+                  go("projects");
+                  openProject(id);
+                }}
               />
             ) : null;
           })}

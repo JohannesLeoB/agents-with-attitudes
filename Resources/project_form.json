@@ -6,12 +6,12 @@
  "sections": [
   {"id": "infos", "fields": [
    {"id": "number", "on": true}, {"id": "customer", "on": true}, {"id": "title", "on": true}, {"id": "supplementTo", "on": true},
-   {"id": "origin", "on": true}, {"id": "chance", "on": true}, {"id": "followUp", "on": true}
+   {"id": "origin", "on": true}, {"id": "chance", "on": true}, {"id": "followUp", "on": true, "type": "date"}
   ]},
   {"id": "files", "fields": [{"id": "folders", "on": true}]},
   {"id": "tasks", "fields": [{"id": "tasks", "on": true}]},
   {"id": "times", "fields": [{"id": "time", "on": true}, {"id": "focus", "on": true}]},
-  {"id": "money", "fields": [{"id": "budget", "on": true}, {"id": "offerDate", "on": true}, {"id": "orderDate", "on": true}]},
+  {"id": "money", "fields": [{"id": "budget", "on": true}, {"id": "offerDate", "on": true, "type": "date"}, {"id": "orderDate", "on": true, "type": "date"}]},
   {"id": "mail", "fields": [{"id": "mail", "on": true}, {"id": "dates", "on": true}]}
  ]
 }

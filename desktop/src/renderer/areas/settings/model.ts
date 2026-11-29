@@ -59,6 +59,10 @@ const defaults = {
   folder: { rootPattern: "", folders: [], roles: {}, factsFile: "projekt.json", leadFolder: "_LEADS" } as FolderScheme,
   permissions: Object.fromEntries(PERMISSIONS.map((p) => [p, true])) as Record<string, boolean>,
   form: FORM as ProjectForm,
+  /** How many days ahead the start page lists the tasks of the projects. */
+  todayDays: 3,
+  /** The projects folder chosen in this app: used when Swift's bookmark gives no folder. Written by the main process, shown here. */
+  projectPath: "",
 };
 type Data = typeof defaults;
 const DATA_KEYS = Object.keys(defaults) as (keyof Data)[];
@@ -91,6 +95,8 @@ function toKeys(d: Data): Record<SettingKey, unknown> {
     "settings.gait": d.motion,
     "projects.folder.scheme": d.folder,
     "projects.company.form": d.form,
+    "projects.folder.path": d.projectPath,
+    "projects.today.days": d.todayDays,
   };
 }
 const KEYS = [...SETTING_KEYS];
@@ -125,7 +131,17 @@ function fromKeys(found: Record<string, unknown>): Data {
     motion: oneOf(found["settings.gait"], GAITS, d.motion),
     folder: object(found["projects.folder.scheme"], d.folder),
     // Swift's ProjectForm.filling(from:): a stored form without its list of required fields takes the preset's.
-    form: { ...form, complete: Array.isArray(form.complete) ? form.complete : d.form.complete },
+    form: {
+      ...form,
+      complete: Array.isArray(form.complete) ? form.complete : d.form.complete,
+      sections: (form.sections ?? []).map((section) => ({
+        ...section,
+        // A form stored without the field types takes them from the preset, as it does for the list of required fields.
+        fields: section.fields.map((field) => ({ ...field, type: field.type ?? d.form.sections.flatMap((s) => s.fields).find((f) => f.id === field.id)?.type })),
+      })),
+    },
+    projectPath: text(found["projects.folder.path"], d.projectPath),
+    todayDays: typeof found["projects.today.days"] === "number" && Number.isInteger(found["projects.today.days"]) ? found["projects.today.days"] : d.todayDays,
   };
 }
 

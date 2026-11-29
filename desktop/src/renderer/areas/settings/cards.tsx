@@ -12,19 +12,19 @@ import {
   ValueField,
   ValueText,
 } from "../../chrome";
-import { projectsRoot } from "../../core/bridge";
+import { projectsChooseFolder, projectsRoot } from "../../core/bridge";
 import { exportFile } from "../../core/files";
 import { go } from "../../core/navigate";
-import { notify } from "../../core/notices";
+import { fail, notify } from "../../core/notices";
 import { t } from "../../core/texts";
 import { mail } from "../mail/model";
-import { projects } from "../projects/model";
+import { loadProjects, projects } from "../projects/model";
 import { stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
 import { account } from "../mail/model";
 import { CONNECTORS } from "./entries";
 import { ProjectForm, STARTS, fieldName, required } from "./form";
-import { GAITS, LOCK_DELAYS, STARTS_VIEW, UNDO_SENDS, settings, undoSeconds } from "./model";
+import { GAITS, LOCK_DELAYS, STARTS_VIEW, UNDO_SENDS, loadSettings, settings, undoSeconds } from "./model";
 
 const exportAll = () =>
   exportFile(
@@ -38,17 +38,35 @@ const exportAll = () =>
 
 const later = () => notify(t("settings.imNeuenBauNoch"));
 
-/** The project folder the app resolved from the Swift app's setting. It is chosen in the Swift app; here it is only shown. */
+/** The project folder the app resolved: from the Swift app's bookmark, else the folder chosen here. It can be chosen here with the folder dialog. */
 function ProjectFolder() {
   const [root, setRoot] = useState<Awaited<ReturnType<typeof projectsRoot>>>();
-  useEffect(() => void projectsRoot().then(setRoot).catch(() => setRoot({ source: "none" })), []);
+  const days = settings.use().todayDays;
+  const read = () => void projectsRoot().then(setRoot).catch(() => setRoot({ source: "none" }));
+  useEffect(read, []);
+  const choose = async () => {
+    const result = await projectsChooseFolder();
+    if (result.error) return void fail(t(result.error.key, ...result.error.args));
+    if (!result.path) return;
+    await loadSettings(false);
+    await loadProjects();
+    read();
+  };
   if (!root) return null;
   return (
     <>
       <FieldRow label={t("settings.projectFolder.mac")}>
         <ValueText>{root.path ?? t("projects.app.noRoot")}</ValueText>
+        <TextButton onClick={() => void choose()}>{t("settings.projectFolder.choose")}</TextButton>
       </FieldRow>
       {root.source !== "none" && <BlockNote>{t(`settings.projectFolder.from.${root.source}`)}</BlockNote>}
+      <FieldRow label={t("settings.today.days")} sub={t("settings.today.days.sub")}>
+        <ValueField
+          label={t("settings.today.days")}
+          value={String(days)}
+          onChange={(v) => /^-?\d+$/.test(v.trim()) && settings.set({ todayDays: Number(v.trim()) })}
+        />
+      </FieldRow>
     </>
   );
 }

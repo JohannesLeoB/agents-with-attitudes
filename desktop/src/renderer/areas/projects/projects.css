@@ -69,6 +69,7 @@
   gap: var(--spacing-step12);
   min-height: var(--size-rowHeight);
   padding: 0 var(--spacing-step16);
+  padding-left: calc(var(--spacing-step16) * (var(--depth, 0) + 1));
 }
 .folder-row span {
   flex: 1;
@@ -82,6 +83,4 @@
   font-size: var(--typography-size-small);
   white-space: nowrap;
 }
-.folder-row.file {
-  padding-left: var(--spacing-step32);
-}
+

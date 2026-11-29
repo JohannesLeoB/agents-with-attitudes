@@ -24,6 +24,8 @@ contextBridge.exposeInMainWorld('alfaShell', {
   projectsWrite: (rules: unknown, ref: unknown, old: unknown, next: unknown): Promise<Result> =>
     ipcRenderer.invoke('projectsWrite', rules, ref, old, next),
   projectsCreate: (rules: unknown, draft: unknown): Promise<unknown> => ipcRenderer.invoke('projectsCreate', rules, draft),
+  projectsRename: (rules: unknown, ref: unknown, change: unknown): Promise<unknown> => ipcRenderer.invoke('projectsRename', rules, ref, change),
+  projectsChooseFolder: (): Promise<unknown> => ipcRenderer.invoke('projectsChooseFolder'),
   openFile: (file: string): Promise<boolean> => ipcRenderer.invoke('openFile', file),
   revealFile: (file: string): Promise<boolean> => ipcRenderer.invoke('revealFile', file),
   previewFile: (file: string): Promise<boolean> => ipcRenderer.invoke('previewFile', file),

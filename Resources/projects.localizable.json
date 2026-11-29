@@ -1183,10 +1183,6 @@
    "de": "Im Ordnerschema ist keine Projektdatei eingetragen.",
    "en": "The folder scheme names no project file."
   },
-  "projects.app.factsUnreadable": {
-   "de": "Die Projektdatei ist nicht lesbar und wird nicht überschrieben.",
-   "en": "The project file is unreadable and is not overwritten."
-  },
   "projects.app.noLeadFolder": {
    "de": "Im Ordnerschema ist kein Lead-Ordner eingetragen.",
    "en": "The folder scheme names no lead folder."
@@ -1207,13 +1203,71 @@
    "de": "Ungültiges Jahr: {1}",
    "en": "Invalid year: {1}"
   },
-  "projects.app.fromFolder": {
-   "de": "Nummer und Ordnername kommen aus dem Ordner und lassen sich hier nicht ändern.",
-   "en": "Number and folder name come from the folder and cannot be changed here."
-  },
   "settings.projectFolder.from.bookmark": {
    "de": "Aus dem Lesezeichen der bisherigen App gelesen. Gewählt wird der Ordner dort.",
    "en": "Read from the earlier app's bookmark. The folder is chosen there."
+  },
+  "projects.field.empty": {
+   "de": "leer",
+   "en": "empty"
+  },
+  "projects.field.favorite": {
+   "de": "Favorit",
+   "en": "Favorite"
+  },
+  "projects.field.links": {
+   "de": "Verknüpfungen",
+   "en": "Links"
+  },
+  "projects.field.folderName": {
+   "de": "Ordnername",
+   "en": "Folder name"
+  },
+  "projects.links.unread": {
+   "de": {
+    "one": "%lld Eintrag, den die App nicht lesen kann, bleibt unverändert in der Datei.",
+    "other": "%lld Einträge, die die App nicht lesen kann, bleiben unverändert in der Datei."
+   },
+   "en": {
+    "one": "%lld entry this app cannot read stays unchanged in the file.",
+    "other": "%lld entries this app cannot read stay unchanged in the file."
+   }
+  },
+  "projects.supplementTo": {
+   "de": "Nachtrag zu {1}",
+   "en": "Addendum to {1}"
+  },
+  "projects.renamed": {
+   "de": "Umbenannt in {1}",
+   "en": "Renamed to {1}"
+  },
+  "projects.error.number": {
+   "de": "Ungültige Nummer: {1}. Gebraucht werden Jahr und Nummer, etwa 2026-014.",
+   "en": "Invalid number: {1}. A year and a number are needed, such as 2026-014."
+  },
+  "projects.app.unreadableNote": {
+   "de": "Die Projektdatei ist nicht lesbar. Bei der nächsten Änderung wird sie zur Seite gelegt und neu geschrieben.",
+   "en": "The project file cannot be read. The next change sets it aside and writes a new one."
+  },
+  "projects.app.setAsideNote": {
+   "de": "Die Projektdatei war nicht lesbar und liegt jetzt als {1} daneben.",
+   "en": "The project file could not be read and now lies next to it as {1}."
+  },
+  "projects.app.setAside": {
+   "de": "Die Projektdatei war nicht lesbar: zur Seite gelegt als {1}, die Änderung steht in einer neuen Datei.",
+   "en": "The project file could not be read: set aside as {1}, the change is in a new file."
+  },
+  "settings.projectFolder.from.setting": {
+   "de": "In dieser App gewählt. Das Lesezeichen der bisherigen App gab keinen vorhandenen Ordner.",
+   "en": "Chosen in this app. The earlier app's bookmark gave no existing folder."
+  },
+  "settings.today.days": {
+   "de": "Heute: Tage im Voraus",
+   "en": "Today: days ahead"
+  },
+  "settings.today.days.sub": {
+   "de": "Aufgaben der Projekte, die in so vielen Tagen fällig sind, erscheinen auf Heute.",
+   "en": "Tasks of the projects due within this many days appear on Today."
   }
  }
 }

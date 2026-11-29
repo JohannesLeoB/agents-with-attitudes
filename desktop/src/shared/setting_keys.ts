@@ -4,6 +4,7 @@ export const SETTING_KEYS = [
   'settings.company.name', 'settings.company.address', 'settings.company.phone', 'settings.company.web', 'settings.company.mail',
   'appearance', 'settings.startView', 'settings.lock.on', 'settings.lock.delay', 'settings.privacy.loadImages', 'settings.mail.undoSend', 'settings.gait',
   'projects.folder.scheme', 'projects.company.form',
+  'projects.folder.path', 'projects.today.days',
 ] as const
 
 export type SettingKey = (typeof SETTING_KEYS)[number]

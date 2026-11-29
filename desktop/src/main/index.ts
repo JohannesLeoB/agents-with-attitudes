@@ -258,6 +258,15 @@ app.whenReady().then(() => {
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
     projects.write(rules, ref, old as never, next as never))
   handle('projectsCreate', (_event, rules: projects.Rules, draft: projects.Draft) => projects.create(rules, draft))
+  handle('projectsRename', (_event, rules: projects.Rules, ref: projects.Ref, change: { name?: string; number?: string }) => projects.rename(rules, ref, change))
+  // The folder dialog: the chosen folder becomes the projects folder (the setting); nothing happens when the dialog is cancelled.
+  handle('projectsChooseFolder', async (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const answer = await dialog.showOpenDialog(window!, { defaultPath: projects.root().path, properties: ['openDirectory', 'createDirectory'] })
+    if (answer.canceled || !answer.filePaths[0]) return {}
+    const stored = projects.choose(answer.filePaths[0])
+    return stored.error ? stored : { path: answer.filePaths[0] }
+  })
   // Saves straight into Downloads (a number is added when the name is taken), or, with `ask`, where the user chooses.
   handle('saveDownload', async (event, name: string, bytes: Uint8Array, ask: boolean) => {
     const folder = app.getPath('downloads')

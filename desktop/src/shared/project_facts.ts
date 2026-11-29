@@ -5,7 +5,9 @@
 export type Facts = {
   title: string; customer: string; code: string; phase: string; kind: string
   favorite: boolean; lead: boolean; archived: boolean; supplementTo: string
-  fields: Record<string, string>; note: string
+  /** Every value the file holds under `fields`, as it is: a number or a list stays one until someone types over it (see `fieldText`). */
+  fields: Record<string, unknown>; note: string
+  /** Entries as stored, also those this app cannot read: they are kept and written back as they are. */
   cart: unknown[]; links: unknown[]
 }
 
@@ -16,7 +18,14 @@ export const emptyFacts = (): Facts => ({
 
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
 
-/** ProjectFacts.init(from:): a key that is missing or holds something else reads as its empty value; fields keep only their string values. */
+/** How a stored field value reads on screen: text as it is, a number or flag as typed, anything else as JSON, null as empty. */
+export function fieldText(value: unknown): string {
+  if (typeof value === 'string') return value
+  if (value === null || value === undefined) return ''
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
+/** ProjectFacts.init(from:): a key that is missing or holds something else reads as its empty value; fields, cart and links keep every entry they hold. */
 export function readFacts(raw: unknown): Facts {
   const facts = emptyFacts()
   if (!isObject(raw)) return facts
@@ -26,11 +35,9 @@ export function readFacts(raw: unknown): Facts {
   for (const key of ['favorite', 'lead', 'archived'] as const) {
     if (typeof raw[key] === 'boolean') facts[key] = raw[key]
   }
-  if (isObject(raw.fields)) {
-    for (const [name, value] of Object.entries(raw.fields)) if (typeof value === 'string') facts.fields[name] = value
-  }
-  if (Array.isArray(raw.cart)) facts.cart = raw.cart.filter(isObject)
-  if (Array.isArray(raw.links)) facts.links = raw.links.filter(isObject)
+  if (isObject(raw.fields)) facts.fields = { ...raw.fields }
+  if (Array.isArray(raw.cart)) facts.cart = [...raw.cart]
+  if (Array.isArray(raw.links)) facts.links = [...raw.links]
   return facts
 }
 

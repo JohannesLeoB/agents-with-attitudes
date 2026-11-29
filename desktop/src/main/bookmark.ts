@@ -4,7 +4,7 @@
 //   at the header's end: u32 offset of the first TOC; a TOC is size u32, magic 0xFFFFFFFE, id u32, next TOC u32, count u32, then count x (key u32, value offset u32, u32)
 //   an item is length u32, type/subtype u32, then the bytes; strings are UTF-8, an array holds u32 item offsets
 //   key 0x1004 is the array of path components below the volume, key 0x2002 the volume's mount path ("/" for the startup volume)
-// A blob that does not follow this reads as nothing: the caller falls back to a plain path setting.
+// A blob that does not follow this reads as nothing: the caller (projects.ts root) then uses the folder chosen in the app, kept as a plain path setting.
 
 const keyPath = 0x1004
 const keyVolumePath = 0x2002
