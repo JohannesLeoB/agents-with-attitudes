@@ -1194,7 +1194,7 @@
    "en": "Build"
   },
   "settings.build.stack": {
-   "de": "Tauri · React",
+   "de": "Electron · React",
    "en": "Electron · React"
   },
   "shell.removed": {
@@ -1330,8 +1330,8 @@
    "en": "No atom chosen"
   },
   "knowledge.problems": {
-   "de": "Übersprungen: {1}",
-   "en": "Skipped: {1}"
+   "de": "Auffälligkeiten: {1}",
+   "en": "Findings: {1}"
   },
   "knowledge.problem.json": {
    "de": "{1}, Zeile {2}: kein JSON",
@@ -1644,6 +1644,10 @@
   "knowledge.problem.read": {
    "de": "{1}: Datei nicht lesbar",
    "en": "{1}: file cannot be read"
+  },
+  "knowledge.problem.type": {
+   "de": "{1}, Zeile {2}: Feld {3} hat nicht den erwarteten Typ; der Eintrag bleibt",
+   "en": "{1}, line {2}: field {3} is not of the expected type; the record stays"
   },
   "knowledge.field.locator": {
    "de": "Fundstelle",

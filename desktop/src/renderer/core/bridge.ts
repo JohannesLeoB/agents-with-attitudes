@@ -29,6 +29,7 @@ declare global {
       settingsSetPermission: (name: string, on: boolean) => Promise<SettingsResult>
       projectsWrite: (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts) => Promise<SettingsResult>
       projectsCreate: (rules: FolderRules, draft: ProjectDraft) => Promise<{ record: ProjectRecord } | Failure>
+      stashRenameDataset: (dataset: string, name: string) => Promise<StashResult>
       stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<StashResult>
       stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
@@ -165,9 +166,9 @@ export const stashRestoreItem = (dataset: string, asideFile: string): Promise<St
 /** The area gets the id the caller names. */
 export const stashAddDataset = (id: string, pack: string, name: string): Promise<StashResult & { dataset?: string }> =>
   inApp() ? notYet() : sample.addDataset(id, pack, name)
-/** Renames an area or changes its columns. The result's aside takes it back with stashRestoreDataset. */
+/** Renames an area or changes its columns; in the app only the rename is there. The result's aside takes it back with stashRestoreDataset. */
 export const stashChangeDataset = (dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> =>
-  inApp() ? notYet() : sample.changeDataset(dataset, change)
+  inApp() ? (change.name !== undefined && !change.fields ? window.alfaShell!.stashRenameDataset(dataset, change.name) : notYet()) : sample.changeDataset(dataset, change)
 export const stashImport = (dataset: string, fields: StashField[], rows: StashRow[]): Promise<StashResult & { aside?: string }> =>
   inApp() ? notYet() : sample.importRows(dataset, fields, rows)
 export const stashRemoveDataset = (dataset: string): Promise<StashResult & { aside?: string }> =>

@@ -2,7 +2,6 @@
 // kept in IndexedDB. Only the bridge imports this. Values sit under the Swift app's keys, as JSON values, like the `setting` table.
 import { get, set } from "idb-keyval";
 import world from "@world/workshop.json";
-import { SETTING_KEYS } from "../../../shared/setting_keys";
 import type { SettingsResult } from "../bridge";
 
 type Kept = { values: Record<string, unknown>; permissions: Record<string, boolean> };
@@ -45,7 +44,6 @@ export async function permissions(): Promise<{ values: Record<string, boolean>; 
 }
 
 export async function write(key: string, value: unknown): Promise<SettingsResult> {
-  if (!(SETTING_KEYS as readonly string[]).includes(key)) return { error: { key: "settings.app.writeFailed", args: [key] } };
   const world = await kept();
   world.values[key] = structuredClone(value);
   await set("settings-world", world);
