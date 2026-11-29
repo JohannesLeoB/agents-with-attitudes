@@ -1,0 +1,1820 @@
+{
+ "_rule": "Material des Skizzen-Editors: Markerfarben, Papiere, Formate. Formate und Papiere sind Fremdgrößen und gehören hierher, nicht in den Code.",
+ "markers": {
+  "name": "Copic Sketch",
+  "source": "Farbwerte aus der Liste rgb-codes.blogspot.com (2016); G46 ohne gültigen Wert, nicht enthalten",
+  "families": [
+   "0",
+   "BV",
+   "V",
+   "RV",
+   "R",
+   "YR",
+   "Y",
+   "YG",
+   "G",
+   "BG",
+   "B",
+   "E",
+   "C",
+   "N",
+   "T",
+   "W",
+   "F"
+  ],
+  "colors": [
+   {
+    "code": "0",
+    "hex": "#ffffff",
+    "family": "0"
+   },
+   {
+    "code": "100",
+    "hex": "#312b2b",
+    "family": "0"
+   },
+   {
+    "code": "110",
+    "hex": "#030708",
+    "family": "0"
+   },
+   {
+    "code": "B0000",
+    "hex": "#f0f9fe",
+    "family": "B"
+   },
+   {
+    "code": "B000",
+    "hex": "#e6f4f5",
+    "family": "B"
+   },
+   {
+    "code": "B00",
+    "hex": "#ddf0f4",
+    "family": "B"
+   },
+   {
+    "code": "B01",
+    "hex": "#d6eef2",
+    "family": "B"
+   },
+   {
+    "code": "B02",
+    "hex": "#b3e3f1",
+    "family": "B"
+   },
+   {
+    "code": "B04",
+    "hex": "#73cfe6",
+    "family": "B"
+   },
+   {
+    "code": "B05",
+    "hex": "#40c5e6",
+    "family": "B"
+   },
+   {
+    "code": "B06",
+    "hex": "#00b3e6",
+    "family": "B"
+   },
+   {
+    "code": "B12",
+    "hex": "#c8e6f0",
+    "family": "B"
+   },
+   {
+    "code": "B14",
+    "hex": "#71cfeb",
+    "family": "B"
+   },
+   {
+    "code": "B16",
+    "hex": "#00bcea",
+    "family": "B"
+   },
+   {
+    "code": "B18",
+    "hex": "#1d8acb",
+    "family": "B"
+   },
+   {
+    "code": "B21",
+    "hex": "#dbedf9",
+    "family": "B"
+   },
+   {
+    "code": "B23",
+    "hex": "#92c2e8",
+    "family": "B"
+   },
+   {
+    "code": "B24",
+    "hex": "#8acef3",
+    "family": "B"
+   },
+   {
+    "code": "B26",
+    "hex": "#65b3e3",
+    "family": "B"
+   },
+   {
+    "code": "B28",
+    "hex": "#196db6",
+    "family": "B"
+   },
+   {
+    "code": "B29",
+    "hex": "#0177c1",
+    "family": "B"
+   },
+   {
+    "code": "B32",
+    "hex": "#e2eff7",
+    "family": "B"
+   },
+   {
+    "code": "B34",
+    "hex": "#82c3ed",
+    "family": "B"
+   },
+   {
+    "code": "B37",
+    "hex": "#156fa4",
+    "family": "B"
+   },
+   {
+    "code": "B39",
+    "hex": "#2b64a9",
+    "family": "B"
+   },
+   {
+    "code": "B41",
+    "hex": "#e2f0fb",
+    "family": "B"
+   },
+   {
+    "code": "B45",
+    "hex": "#75c0ea",
+    "family": "B"
+   },
+   {
+    "code": "B52",
+    "hex": "#adcddc",
+    "family": "B"
+   },
+   {
+    "code": "B60",
+    "hex": "#dae1f3",
+    "family": "B"
+   },
+   {
+    "code": "B63",
+    "hex": "#a7bbe0",
+    "family": "B"
+   },
+   {
+    "code": "B66",
+    "hex": "#6888c5",
+    "family": "B"
+   },
+   {
+    "code": "B69",
+    "hex": "#2165ae",
+    "family": "B"
+   },
+   {
+    "code": "B79",
+    "hex": "#3b479d",
+    "family": "B"
+   },
+   {
+    "code": "B91",
+    "hex": "#d5e2eb",
+    "family": "B"
+   },
+   {
+    "code": "B93",
+    "hex": "#95c1da",
+    "family": "B"
+   },
+   {
+    "code": "B95",
+    "hex": "#60c5cf",
+    "family": "B"
+   },
+   {
+    "code": "B97",
+    "hex": "#457a9a",
+    "family": "B"
+   },
+   {
+    "code": "B99",
+    "hex": "#0f547e",
+    "family": "B"
+   },
+   {
+    "code": "BG0000",
+    "hex": "#eff8f3",
+    "family": "BG"
+   },
+   {
+    "code": "BG000",
+    "hex": "#e5f4ed",
+    "family": "BG"
+   },
+   {
+    "code": "BG01",
+    "hex": "#c7e6fa",
+    "family": "BG"
+   },
+   {
+    "code": "BG02",
+    "hex": "#c6e8ea",
+    "family": "BG"
+   },
+   {
+    "code": "BG05",
+    "hex": "#1db8ce",
+    "family": "BG"
+   },
+   {
+    "code": "BG07",
+    "hex": "#1db8ce",
+    "family": "BG"
+   },
+   {
+    "code": "BG09",
+    "hex": "#dcf0ef",
+    "family": "BG"
+   },
+   {
+    "code": "BG10",
+    "hex": "#dcf0ef",
+    "family": "BG"
+   },
+   {
+    "code": "BG11",
+    "hex": "#ceebf1",
+    "family": "BG"
+   },
+   {
+    "code": "BG13",
+    "hex": "#c4e7e9",
+    "family": "BG"
+   },
+   {
+    "code": "BG15",
+    "hex": "#a0d9d2",
+    "family": "BG"
+   },
+   {
+    "code": "BG18",
+    "hex": "#37c0b0",
+    "family": "BG"
+   },
+   {
+    "code": "BG23",
+    "hex": "#bde5dd",
+    "family": "BG"
+   },
+   {
+    "code": "BG32",
+    "hex": "#bce2d7",
+    "family": "BG"
+   },
+   {
+    "code": "BG34",
+    "hex": "#a3dad7",
+    "family": "BG"
+   },
+   {
+    "code": "BG45",
+    "hex": "#afdfdf",
+    "family": "BG"
+   },
+   {
+    "code": "BG49",
+    "hex": "#00b6b9",
+    "family": "BG"
+   },
+   {
+    "code": "BG53",
+    "hex": "#accfd1",
+    "family": "BG"
+   },
+   {
+    "code": "BG57",
+    "hex": "#64bebe",
+    "family": "BG"
+   },
+   {
+    "code": "BG70",
+    "hex": "#daecee",
+    "family": "BG"
+   },
+   {
+    "code": "BG72",
+    "hex": "#74b8bb",
+    "family": "BG"
+   },
+   {
+    "code": "BG75",
+    "hex": "#59918e",
+    "family": "BG"
+   },
+   {
+    "code": "BG78",
+    "hex": "#49706b",
+    "family": "BG"
+   },
+   {
+    "code": "BG90",
+    "hex": "#bac1b9",
+    "family": "BG"
+   },
+   {
+    "code": "BG93",
+    "hex": "#bac1b9",
+    "family": "BG"
+   },
+   {
+    "code": "BG96",
+    "hex": "#81a291",
+    "family": "BG"
+   },
+   {
+    "code": "BG99",
+    "hex": "#6e9b87",
+    "family": "BG"
+   },
+   {
+    "code": "BV0000",
+    "hex": "#eae7f2",
+    "family": "BV"
+   },
+   {
+    "code": "BV000",
+    "hex": "#eae7f2",
+    "family": "BV"
+   },
+   {
+    "code": "BV00",
+    "hex": "#e0dced",
+    "family": "BV"
+   },
+   {
+    "code": "BV01",
+    "hex": "#c4c9e6",
+    "family": "BV"
+   },
+   {
+    "code": "BV02",
+    "hex": "#aab8db",
+    "family": "BV"
+   },
+   {
+    "code": "BV04",
+    "hex": "#7c97ce",
+    "family": "BV"
+   },
+   {
+    "code": "BV08",
+    "hex": "#eae7f2",
+    "family": "BV"
+   },
+   {
+    "code": "BV11",
+    "hex": "#d4d2e8",
+    "family": "BV"
+   },
+   {
+    "code": "BV13",
+    "hex": "#8491c8",
+    "family": "BV"
+   },
+   {
+    "code": "BV17",
+    "hex": "#6e84bd",
+    "family": "BV"
+   },
+   {
+    "code": "BV20",
+    "hex": "#cfdbf1",
+    "family": "BV"
+   },
+   {
+    "code": "BV23",
+    "hex": "#b1c0dd",
+    "family": "BV"
+   },
+   {
+    "code": "BV25",
+    "hex": "#8184a7",
+    "family": "BV"
+   },
+   {
+    "code": "BV29",
+    "hex": "#384558",
+    "family": "BV"
+   },
+   {
+    "code": "BV31",
+    "hex": "#eae7f2",
+    "family": "BV"
+   },
+   {
+    "code": "BV34",
+    "hex": "#9fa7bc",
+    "family": "BV"
+   },
+   {
+    "code": "C00",
+    "hex": "#e0e7ed",
+    "family": "C"
+   },
+   {
+    "code": "C0",
+    "hex": "#e0e7ed",
+    "family": "C"
+   },
+   {
+    "code": "C1",
+    "hex": "#dae3e8",
+    "family": "C"
+   },
+   {
+    "code": "C2",
+    "hex": "#ccd7dd",
+    "family": "C"
+   },
+   {
+    "code": "C3",
+    "hex": "#c1ccd2",
+    "family": "C"
+   },
+   {
+    "code": "C4",
+    "hex": "#92a0ab",
+    "family": "C"
+   },
+   {
+    "code": "C5",
+    "hex": "#92a0ab",
+    "family": "C"
+   },
+   {
+    "code": "C6",
+    "hex": "#637079",
+    "family": "C"
+   },
+   {
+    "code": "C7",
+    "hex": "#637079",
+    "family": "C"
+   },
+   {
+    "code": "C8",
+    "hex": "#535d66",
+    "family": "C"
+   },
+   {
+    "code": "C9",
+    "hex": "#3c474d",
+    "family": "C"
+   },
+   {
+    "code": "C10",
+    "hex": "#202b31",
+    "family": "C"
+   },
+   {
+    "code": "E0000",
+    "hex": "#fffaf4",
+    "family": "E"
+   },
+   {
+    "code": "E000",
+    "hex": "#fef5ee",
+    "family": "E"
+   },
+   {
+    "code": "E00",
+    "hex": "#fdf3ea",
+    "family": "E"
+   },
+   {
+    "code": "E01",
+    "hex": "#ffeee4",
+    "family": "E"
+   },
+   {
+    "code": "E02",
+    "hex": "#feece0",
+    "family": "E"
+   },
+   {
+    "code": "E04",
+    "hex": "#e4bcc4",
+    "family": "E"
+   },
+   {
+    "code": "E07",
+    "hex": "#cc816a",
+    "family": "E"
+   },
+   {
+    "code": "E08",
+    "hex": "#ca6553",
+    "family": "E"
+   },
+   {
+    "code": "E09",
+    "hex": "#d96a4f",
+    "family": "E"
+   },
+   {
+    "code": "E11",
+    "hex": "#fee9d6",
+    "family": "E"
+   },
+   {
+    "code": "E13",
+    "hex": "#e9c5af",
+    "family": "E"
+   },
+   {
+    "code": "E15",
+    "hex": "#fbbb8d",
+    "family": "E"
+   },
+   {
+    "code": "E17",
+    "hex": "#b85f57",
+    "family": "E"
+   },
+   {
+    "code": "E18",
+    "hex": "#88534d",
+    "family": "E"
+   },
+   {
+    "code": "E19",
+    "hex": "#c45238",
+    "family": "E"
+   },
+   {
+    "code": "E21",
+    "hex": "#fde2c7",
+    "family": "E"
+   },
+   {
+    "code": "E23",
+    "hex": "#eccab1",
+    "family": "E"
+   },
+   {
+    "code": "E25",
+    "hex": "#d2a482",
+    "family": "E"
+   },
+   {
+    "code": "E27",
+    "hex": "#997663",
+    "family": "E"
+   },
+   {
+    "code": "E29",
+    "hex": "#884636",
+    "family": "E"
+   },
+   {
+    "code": "E30",
+    "hex": "#f7f0d6",
+    "family": "E"
+   },
+   {
+    "code": "E31",
+    "hex": "#f2e6ce",
+    "family": "E"
+   },
+   {
+    "code": "E33",
+    "hex": "#f3d2b1",
+    "family": "E"
+   },
+   {
+    "code": "E34",
+    "hex": "#f0caa6",
+    "family": "E"
+   },
+   {
+    "code": "E35",
+    "hex": "#e6c3a3",
+    "family": "E"
+   },
+   {
+    "code": "E37",
+    "hex": "#cc9159",
+    "family": "E"
+   },
+   {
+    "code": "E39",
+    "hex": "#c5743f",
+    "family": "E"
+   },
+   {
+    "code": "E40",
+    "hex": "#f2e8dc",
+    "family": "E"
+   },
+   {
+    "code": "E41",
+    "hex": "#fef1e1",
+    "family": "E"
+   },
+   {
+    "code": "E42",
+    "hex": "#f3ead9",
+    "family": "E"
+   },
+   {
+    "code": "E43",
+    "hex": "#e8dabd",
+    "family": "E"
+   },
+   {
+    "code": "E44",
+    "hex": "#8a6e59",
+    "family": "E"
+   },
+   {
+    "code": "E47",
+    "hex": "#8a6e59",
+    "family": "E"
+   },
+   {
+    "code": "E49",
+    "hex": "#634c3c",
+    "family": "E"
+   },
+   {
+    "code": "E50",
+    "hex": "#f4ebf0",
+    "family": "E"
+   },
+   {
+    "code": "E51",
+    "hex": "#feecd6",
+    "family": "E"
+   },
+   {
+    "code": "E53",
+    "hex": "#f1dfb9",
+    "family": "E"
+   },
+   {
+    "code": "E55",
+    "hex": "#f1dfb9",
+    "family": "E"
+   },
+   {
+    "code": "E57",
+    "hex": "#b18558",
+    "family": "E"
+   },
+   {
+    "code": "E59",
+    "hex": "#9a7f6c",
+    "family": "E"
+   },
+   {
+    "code": "E70",
+    "hex": "#efeae6",
+    "family": "E"
+   },
+   {
+    "code": "E71",
+    "hex": "#a1847c",
+    "family": "E"
+   },
+   {
+    "code": "E74",
+    "hex": "#a1847c",
+    "family": "E"
+   },
+   {
+    "code": "E77",
+    "hex": "#7f604e",
+    "family": "E"
+   },
+   {
+    "code": "E79",
+    "hex": "#4a2c22",
+    "family": "E"
+   },
+   {
+    "code": "E81",
+    "hex": "#f0e6c2",
+    "family": "E"
+   },
+   {
+    "code": "E84",
+    "hex": "#ae9f80",
+    "family": "E"
+   },
+   {
+    "code": "E87",
+    "hex": "#6f604d",
+    "family": "E"
+   },
+   {
+    "code": "E89",
+    "hex": "#5a4939",
+    "family": "E"
+   },
+   {
+    "code": "E93",
+    "hex": "#fed2b9",
+    "family": "E"
+   },
+   {
+    "code": "E95",
+    "hex": "#fcbc7e",
+    "family": "E"
+   },
+   {
+    "code": "E97",
+    "hex": "#b46034",
+    "family": "E"
+   },
+   {
+    "code": "E99",
+    "hex": "#b46034",
+    "family": "E"
+   },
+   {
+    "code": "FRV1",
+    "hex": "#f5a3c7",
+    "family": "F"
+   },
+   {
+    "code": "FV2",
+    "hex": "#7f74b6",
+    "family": "F"
+   },
+   {
+    "code": "FY1",
+    "hex": "#fff697",
+    "family": "F"
+   },
+   {
+    "code": "FYR1",
+    "hex": "#fecc99",
+    "family": "F"
+   },
+   {
+    "code": "G0000",
+    "hex": "#f1f7f3",
+    "family": "G"
+   },
+   {
+    "code": "G000",
+    "hex": "#eaf5ed",
+    "family": "G"
+   },
+   {
+    "code": "G00",
+    "hex": "#e3f2ed",
+    "family": "G"
+   },
+   {
+    "code": "G02",
+    "hex": "#cfe8d3",
+    "family": "G"
+   },
+   {
+    "code": "G03",
+    "hex": "#b6da9c",
+    "family": "G"
+   },
+   {
+    "code": "G05",
+    "hex": "#69c07b",
+    "family": "G"
+   },
+   {
+    "code": "G07",
+    "hex": "#7bc576",
+    "family": "G"
+   },
+   {
+    "code": "G09",
+    "hex": "#7ac465",
+    "family": "G"
+   },
+   {
+    "code": "G12",
+    "hex": "#d2e8c4",
+    "family": "G"
+   },
+   {
+    "code": "G14",
+    "hex": "#97cf90",
+    "family": "G"
+   },
+   {
+    "code": "G16",
+    "hex": "#60c198",
+    "family": "G"
+   },
+   {
+    "code": "G17",
+    "hex": "#14b37d",
+    "family": "G"
+   },
+   {
+    "code": "G19",
+    "hex": "#2db98a",
+    "family": "G"
+   },
+   {
+    "code": "G20",
+    "hex": "#edf6db",
+    "family": "G"
+   },
+   {
+    "code": "G21",
+    "hex": "#c4e4cd",
+    "family": "G"
+   },
+   {
+    "code": "G24",
+    "hex": "#c3e0b4",
+    "family": "G"
+   },
+   {
+    "code": "G28",
+    "hex": "#119462",
+    "family": "G"
+   },
+   {
+    "code": "G29",
+    "hex": "#197c5d",
+    "family": "G"
+   },
+   {
+    "code": "G40",
+    "hex": "#e4f1df",
+    "family": "G"
+   },
+   {
+    "code": "G43",
+    "hex": "#d7e7a8",
+    "family": "G"
+   },
+   {
+    "code": "G82",
+    "hex": "#ccdab9",
+    "family": "G"
+   },
+   {
+    "code": "G85",
+    "hex": "#9dc3aa",
+    "family": "G"
+   },
+   {
+    "code": "G94",
+    "hex": "#98a786",
+    "family": "G"
+   },
+   {
+    "code": "G99",
+    "hex": "#5f7e3a",
+    "family": "G"
+   },
+   {
+    "code": "N0",
+    "hex": "#eceeed",
+    "family": "N"
+   },
+   {
+    "code": "N1",
+    "hex": "#e2e3e5",
+    "family": "N"
+   },
+   {
+    "code": "N2",
+    "hex": "#dadbdd",
+    "family": "N"
+   },
+   {
+    "code": "N3",
+    "hex": "#d1d2d4",
+    "family": "N"
+   },
+   {
+    "code": "N4",
+    "hex": "#bcbdc1",
+    "family": "N"
+   },
+   {
+    "code": "N5",
+    "hex": "#a8a9ad",
+    "family": "N"
+   },
+   {
+    "code": "N6",
+    "hex": "#949599",
+    "family": "N"
+   },
+   {
+    "code": "N7",
+    "hex": "#77787c",
+    "family": "N"
+   },
+   {
+    "code": "N8",
+    "hex": "#636466",
+    "family": "N"
+   },
+   {
+    "code": "N9",
+    "hex": "#4c4d4f",
+    "family": "N"
+   },
+   {
+    "code": "N10",
+    "hex": "#312f30",
+    "family": "N"
+   },
+   {
+    "code": "R0000",
+    "hex": "#fef3ef",
+    "family": "R"
+   },
+   {
+    "code": "R000",
+    "hex": "#fef0e7",
+    "family": "R"
+   },
+   {
+    "code": "R00",
+    "hex": "#feeae1",
+    "family": "R"
+   },
+   {
+    "code": "R01",
+    "hex": "#fde0d8",
+    "family": "R"
+   },
+   {
+    "code": "R02",
+    "hex": "#fdd3c7",
+    "family": "R"
+   },
+   {
+    "code": "R05",
+    "hex": "#f6917b",
+    "family": "R"
+   },
+   {
+    "code": "R07",
+    "hex": "#f26f39",
+    "family": "R"
+   },
+   {
+    "code": "R08",
+    "hex": "#f26754",
+    "family": "R"
+   },
+   {
+    "code": "R11",
+    "hex": "#fde1d5",
+    "family": "R"
+   },
+   {
+    "code": "R12",
+    "hex": "#fcd3c1",
+    "family": "R"
+   },
+   {
+    "code": "R14",
+    "hex": "#f59b92",
+    "family": "R"
+   },
+   {
+    "code": "R17",
+    "hex": "#f4846c",
+    "family": "R"
+   },
+   {
+    "code": "R20",
+    "hex": "#fcd7cf",
+    "family": "R"
+   },
+   {
+    "code": "R21",
+    "hex": "#fac1b6",
+    "family": "R"
+   },
+   {
+    "code": "R22",
+    "hex": "#f8b7b1",
+    "family": "R"
+   },
+   {
+    "code": "R24",
+    "hex": "#f27579",
+    "family": "R"
+   },
+   {
+    "code": "R27",
+    "hex": "#f15062",
+    "family": "R"
+   },
+   {
+    "code": "R29",
+    "hex": "#ed174b",
+    "family": "R"
+   },
+   {
+    "code": "R30",
+    "hex": "#fce3df",
+    "family": "R"
+   },
+   {
+    "code": "R32",
+    "hex": "#fac1ba",
+    "family": "R"
+   },
+   {
+    "code": "R35",
+    "hex": "#f27185",
+    "family": "R"
+   },
+   {
+    "code": "R37",
+    "hex": "#e86c74",
+    "family": "R"
+   },
+   {
+    "code": "R39",
+    "hex": "#cb487a",
+    "family": "R"
+   },
+   {
+    "code": "R43",
+    "hex": "#ee848e",
+    "family": "R"
+   },
+   {
+    "code": "R46",
+    "hex": "#e04d69",
+    "family": "R"
+   },
+   {
+    "code": "R56",
+    "hex": "#d27c95",
+    "family": "R"
+   },
+   {
+    "code": "R59",
+    "hex": "#b74f70",
+    "family": "R"
+   },
+   {
+    "code": "R81",
+    "hex": "#f1c8d6",
+    "family": "R"
+   },
+   {
+    "code": "R83",
+    "hex": "#f19cb9",
+    "family": "R"
+   },
+   {
+    "code": "R85",
+    "hex": "#d36a93",
+    "family": "R"
+   },
+   {
+    "code": "R89",
+    "hex": "#7d2b42",
+    "family": "R"
+   },
+   {
+    "code": "RV0000",
+    "hex": "#f2eaf5",
+    "family": "RV"
+   },
+   {
+    "code": "RV000",
+    "hex": "#f4e2ee",
+    "family": "RV"
+   },
+   {
+    "code": "RV00",
+    "hex": "#f1daea",
+    "family": "RV"
+   },
+   {
+    "code": "RV02",
+    "hex": "#fad5e6",
+    "family": "RV"
+   },
+   {
+    "code": "RV04",
+    "hex": "#f6a3bf",
+    "family": "RV"
+   },
+   {
+    "code": "RV06",
+    "hex": "#f386af",
+    "family": "RV"
+   },
+   {
+    "code": "RV10",
+    "hex": "#fdecf4",
+    "family": "RV"
+   },
+   {
+    "code": "RV11",
+    "hex": "#fbd6dd",
+    "family": "RV"
+   },
+   {
+    "code": "RV13",
+    "hex": "#f9c9d7",
+    "family": "RV"
+   },
+   {
+    "code": "RV14",
+    "hex": "#f495b7",
+    "family": "RV"
+   },
+   {
+    "code": "RV17",
+    "hex": "#db7eb3",
+    "family": "RV"
+   },
+   {
+    "code": "RV19",
+    "hex": "#d268aa",
+    "family": "RV"
+   },
+   {
+    "code": "RV21",
+    "hex": "#fde8e7",
+    "family": "RV"
+   },
+   {
+    "code": "RV23",
+    "hex": "#f8bac9",
+    "family": "RV"
+   },
+   {
+    "code": "RV25",
+    "hex": "#f493be",
+    "family": "RV"
+   },
+   {
+    "code": "RV29",
+    "hex": "#ef4880",
+    "family": "RV"
+   },
+   {
+    "code": "RV32",
+    "hex": "#fad3ce",
+    "family": "RV"
+   },
+   {
+    "code": "RV34",
+    "hex": "#f9afae",
+    "family": "RV"
+   },
+   {
+    "code": "RV42",
+    "hex": "#f8bbb6",
+    "family": "RV"
+   },
+   {
+    "code": "RV52",
+    "hex": "#f9cade",
+    "family": "RV"
+   },
+   {
+    "code": "RV55",
+    "hex": "#e9a5ca",
+    "family": "RV"
+   },
+   {
+    "code": "RV63",
+    "hex": "#d09dae",
+    "family": "RV"
+   },
+   {
+    "code": "RV66",
+    "hex": "#b86a84",
+    "family": "RV"
+   },
+   {
+    "code": "RV69",
+    "hex": "#8b576e",
+    "family": "RV"
+   },
+   {
+    "code": "RV95",
+    "hex": "#b684a1",
+    "family": "RV"
+   },
+   {
+    "code": "RV99",
+    "hex": "#5a4858",
+    "family": "RV"
+   },
+   {
+    "code": "T0",
+    "hex": "#eceeed",
+    "family": "T"
+   },
+   {
+    "code": "T1",
+    "hex": "#eaeae8",
+    "family": "T"
+   },
+   {
+    "code": "T2",
+    "hex": "#e0e0de",
+    "family": "T"
+   },
+   {
+    "code": "T3",
+    "hex": "#d1d2cc",
+    "family": "T"
+   },
+   {
+    "code": "T4",
+    "hex": "#bcbbb9",
+    "family": "T"
+   },
+   {
+    "code": "T5",
+    "hex": "#a8a7a3",
+    "family": "T"
+   },
+   {
+    "code": "T6",
+    "hex": "#949590",
+    "family": "T"
+   },
+   {
+    "code": "T7",
+    "hex": "#777674",
+    "family": "T"
+   },
+   {
+    "code": "T8",
+    "hex": "#63645f",
+    "family": "T"
+   },
+   {
+    "code": "T9",
+    "hex": "#4c4b49",
+    "family": "T"
+   },
+   {
+    "code": "T10",
+    "hex": "#322e2d",
+    "family": "T"
+   },
+   {
+    "code": "TG13",
+    "hex": "#d4e59f",
+    "family": "T"
+   },
+   {
+    "code": "V0000",
+    "hex": "#f0edf6",
+    "family": "V"
+   },
+   {
+    "code": "V000",
+    "hex": "#e9e5f3",
+    "family": "V"
+   },
+   {
+    "code": "V01",
+    "hex": "#e4c1d9",
+    "family": "V"
+   },
+   {
+    "code": "V04",
+    "hex": "#e6aace",
+    "family": "V"
+   },
+   {
+    "code": "V05",
+    "hex": "#e2a6ca",
+    "family": "V"
+   },
+   {
+    "code": "V06",
+    "hex": "#ce95c2",
+    "family": "V"
+   },
+   {
+    "code": "V09",
+    "hex": "#8754a1",
+    "family": "V"
+   },
+   {
+    "code": "V12",
+    "hex": "#eed7e9",
+    "family": "V"
+   },
+   {
+    "code": "V15",
+    "hex": "#d3a6cd",
+    "family": "V"
+   },
+   {
+    "code": "V17",
+    "hex": "#a092c7",
+    "family": "V"
+   },
+   {
+    "code": "V20",
+    "hex": "#e2e0ed",
+    "family": "V"
+   },
+   {
+    "code": "V22",
+    "hex": "#b2b1d0",
+    "family": "V"
+   },
+   {
+    "code": "V25",
+    "hex": "#857fad",
+    "family": "V"
+   },
+   {
+    "code": "V28",
+    "hex": "#6b668e",
+    "family": "V"
+   },
+   {
+    "code": "V91",
+    "hex": "#e8c4d0",
+    "family": "V"
+   },
+   {
+    "code": "V93",
+    "hex": "#e5c1db",
+    "family": "V"
+   },
+   {
+    "code": "V95",
+    "hex": "#b77ca8",
+    "family": "V"
+   },
+   {
+    "code": "V99",
+    "hex": "#524358",
+    "family": "V"
+   },
+   {
+    "code": "W00",
+    "hex": "#f3f3eb",
+    "family": "W"
+   },
+   {
+    "code": "W0",
+    "hex": "#ecece4",
+    "family": "W"
+   },
+   {
+    "code": "W1",
+    "hex": "#e7e7df",
+    "family": "W"
+   },
+   {
+    "code": "W2",
+    "hex": "#ddddd5",
+    "family": "W"
+   },
+   {
+    "code": "W3",
+    "hex": "#d2d2ca",
+    "family": "W"
+   },
+   {
+    "code": "W4",
+    "hex": "#bcbdb7",
+    "family": "W"
+   },
+   {
+    "code": "W5",
+    "hex": "#a8a9a4",
+    "family": "W"
+   },
+   {
+    "code": "W6",
+    "hex": "#94958f",
+    "family": "W"
+   },
+   {
+    "code": "W7",
+    "hex": "#777873",
+    "family": "W"
+   },
+   {
+    "code": "W8",
+    "hex": "#63645f",
+    "family": "W"
+   },
+   {
+    "code": "W9",
+    "hex": "#4c4d48",
+    "family": "W"
+   },
+   {
+    "code": "W10",
+    "hex": "#302f2b",
+    "family": "W"
+   },
+   {
+    "code": "Y0000",
+    "hex": "#fefef4",
+    "family": "Y"
+   },
+   {
+    "code": "Y000",
+    "hex": "#fffce9",
+    "family": "Y"
+   },
+   {
+    "code": "Y00",
+    "hex": "#fefddf",
+    "family": "Y"
+   },
+   {
+    "code": "Y02",
+    "hex": "#f6f396",
+    "family": "Y"
+   },
+   {
+    "code": "Y04",
+    "hex": "#ede556",
+    "family": "Y"
+   },
+   {
+    "code": "Y06",
+    "hex": "#fef56c",
+    "family": "Y"
+   },
+   {
+    "code": "Y08",
+    "hex": "#fef200",
+    "family": "Y"
+   },
+   {
+    "code": "Y11",
+    "hex": "#fffbcc",
+    "family": "Y"
+   },
+   {
+    "code": "Y13",
+    "hex": "#fbf7ae",
+    "family": "Y"
+   },
+   {
+    "code": "Y15",
+    "hex": "#fee96c",
+    "family": "Y"
+   },
+   {
+    "code": "Y17",
+    "hex": "#ffe455",
+    "family": "Y"
+   },
+   {
+    "code": "Y18",
+    "hex": "#feed55",
+    "family": "Y"
+   },
+   {
+    "code": "Y19",
+    "hex": "#ffe93e",
+    "family": "Y"
+   },
+   {
+    "code": "Y21",
+    "hex": "#ffeec2",
+    "family": "Y"
+   },
+   {
+    "code": "Y23",
+    "hex": "#fbe3b3",
+    "family": "Y"
+   },
+   {
+    "code": "Y26",
+    "hex": "#f0dd67",
+    "family": "Y"
+   },
+   {
+    "code": "Y28",
+    "hex": "#caa869",
+    "family": "Y"
+   },
+   {
+    "code": "Y32",
+    "hex": "#f9dec0",
+    "family": "Y"
+   },
+   {
+    "code": "Y35",
+    "hex": "#ffd879",
+    "family": "Y"
+   },
+   {
+    "code": "Y38",
+    "hex": "#ffd274",
+    "family": "Y"
+   },
+   {
+    "code": "YG0000",
+    "hex": "#f2f7e0",
+    "family": "YG"
+   },
+   {
+    "code": "YG00",
+    "hex": "#e6e69e",
+    "family": "YG"
+   },
+   {
+    "code": "YG01",
+    "hex": "#e2ebb2",
+    "family": "YG"
+   },
+   {
+    "code": "YG03",
+    "hex": "#deeaaa",
+    "family": "YG"
+   },
+   {
+    "code": "YG05",
+    "hex": "#d6e592",
+    "family": "YG"
+   },
+   {
+    "code": "YG06",
+    "hex": "#c4df92",
+    "family": "YG"
+   },
+   {
+    "code": "YG07",
+    "hex": "#a5cf4f",
+    "family": "YG"
+   },
+   {
+    "code": "YG09",
+    "hex": "#82c566",
+    "family": "YG"
+   },
+   {
+    "code": "YG11",
+    "hex": "#e5f0d0",
+    "family": "YG"
+   },
+   {
+    "code": "YG17",
+    "hex": "#72c156",
+    "family": "YG"
+   },
+   {
+    "code": "YG21",
+    "hex": "#f7f6be",
+    "family": "YG"
+   },
+   {
+    "code": "YG23",
+    "hex": "#e6eb8f",
+    "family": "YG"
+   },
+   {
+    "code": "YG25",
+    "hex": "#d0e17b",
+    "family": "YG"
+   },
+   {
+    "code": "YG41",
+    "hex": "#d5ebd4",
+    "family": "YG"
+   },
+   {
+    "code": "YG45",
+    "hex": "#b4dcb7",
+    "family": "YG"
+   },
+   {
+    "code": "YG61",
+    "hex": "#d6e9d6",
+    "family": "YG"
+   },
+   {
+    "code": "YG63",
+    "hex": "#a0caa2",
+    "family": "YG"
+   },
+   {
+    "code": "YG67",
+    "hex": "#81bf8c",
+    "family": "YG"
+   },
+   {
+    "code": "YG91",
+    "hex": "#dad7ae",
+    "family": "YG"
+   },
+   {
+    "code": "YG93",
+    "hex": "#d2d29c",
+    "family": "YG"
+   },
+   {
+    "code": "YG95",
+    "hex": "#cbc65e",
+    "family": "YG"
+   },
+   {
+    "code": "YG97",
+    "hex": "#958f03",
+    "family": "YG"
+   },
+   {
+    "code": "YG99",
+    "hex": "#4e6a15",
+    "family": "YG"
+   },
+   {
+    "code": "YR0000",
+    "hex": "#fff3e5",
+    "family": "YR"
+   },
+   {
+    "code": "YR00",
+    "hex": "#fed6bd",
+    "family": "YR"
+   },
+   {
+    "code": "YR01",
+    "hex": "#fedac2",
+    "family": "YR"
+   },
+   {
+    "code": "YR02",
+    "hex": "#fcdcc5",
+    "family": "YR"
+   },
+   {
+    "code": "YR04",
+    "hex": "#fec369",
+    "family": "YR"
+   },
+   {
+    "code": "YR07",
+    "hex": "#f26f39",
+    "family": "YR"
+   },
+   {
+    "code": "YR09",
+    "hex": "#f15524",
+    "family": "YR"
+   },
+   {
+    "code": "YR12",
+    "hex": "#ffe2a6",
+    "family": "YR"
+   },
+   {
+    "code": "YR14",
+    "hex": "#fec84e",
+    "family": "YR"
+   },
+   {
+    "code": "YR15",
+    "hex": "#fbb884",
+    "family": "YR"
+   },
+   {
+    "code": "YR16",
+    "hex": "#feb729",
+    "family": "YR"
+   },
+   {
+    "code": "YR18",
+    "hex": "#f26b3c",
+    "family": "YR"
+   },
+   {
+    "code": "YR20",
+    "hex": "#ffe1bf",
+    "family": "YR"
+   },
+   {
+    "code": "YR21",
+    "hex": "#f5ddb1",
+    "family": "YR"
+   },
+   {
+    "code": "YR23",
+    "hex": "#eccf8b",
+    "family": "YR"
+   },
+   {
+    "code": "YR24",
+    "hex": "#f0cf64",
+    "family": "YR"
+   },
+   {
+    "code": "YR30",
+    "hex": "#fef2da",
+    "family": "YR"
+   },
+   {
+    "code": "YR31",
+    "hex": "#ffdea8",
+    "family": "YR"
+   },
+   {
+    "code": "YR61",
+    "hex": "#fddac4",
+    "family": "YR"
+   },
+   {
+    "code": "YR65",
+    "hex": "#faae60",
+    "family": "YR"
+   },
+   {
+    "code": "YR68",
+    "hex": "#f37022",
+    "family": "YR"
+   },
+   {
+    "code": "YR82",
+    "hex": "#fdc68d",
+    "family": "YR"
+   }
+  ]
+ },
+ "start": {
+  "color": "E000",
+  "format": "A4",
+  "landscape": true,
+  "paper": "marker"
+ },
+ "papers": [
+  {
+   "id": "marker",
+   "color": "#fbfbf8"
+  },
+  {
+   "id": "drawing",
+   "color": "#f7f3ea"
+  },
+  {
+   "id": "grey",
+   "color": "#cfccc5"
+  },
+  {
+   "id": "kraft",
+   "color": "#c9a982"
+  }
+ ],
+ "formats": [
+  {
+   "id": "A5",
+   "width": 210,
+   "height": 148
+  },
+  {
+   "id": "A4",
+   "width": 297,
+   "height": 210
+  },
+  {
+   "id": "A3",
+   "width": 420,
+   "height": 297
+  },
+  {
+   "id": "square",
+   "width": 250,
+   "height": 250
+  }
+ ],
+ "pixelsPerMillimetre": 4
+}

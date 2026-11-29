@@ -99,6 +99,18 @@ export function TextField({ value, onCommit, label, placeholder }: { value: stri
   )
 }
 
+/** A range slider with its value shown at the right, for a FieldRow. */
+export function Slider({ value, min, max, step, onChange, label, format }: {
+  value: number; min: number; max: number; step: number; onChange: (value: number) => void; label: string; format: (value: number) => string
+}) {
+  return (
+    <span className="slider">
+      <input type="range" aria-label={label} min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+      <span className="text-caption tone-tertiary slider-value">{format(value)}</span>
+    </span>
+  )
+}
+
 export interface DeckEntry { id: string; glyph: IconName; name: string; help?: string }
 
 /** The stack at a lane's foot: the current entry on top, the others fan out above it on demand. */

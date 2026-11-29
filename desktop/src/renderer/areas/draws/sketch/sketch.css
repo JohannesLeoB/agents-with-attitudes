@@ -1,0 +1,8 @@
+/* Sketch editor: the sheet lies in the canvas well; paint multiplies onto the paper like real ink. */
+.sketch-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.sketch-paper { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-shadow: var(--shadow-lane); }
+.sketch-paint { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
+.sketch-overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
+.sketch-color { display: flex; align-items: center; gap: var(--spacing-step8); }
+.sketch-dot { width: var(--size-symbolSize); height: var(--size-symbolSize); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--color-lineStrong); }
+.sketch-color-input { width: 28px; height: 20px; padding: 0; border: 0; background: none; }

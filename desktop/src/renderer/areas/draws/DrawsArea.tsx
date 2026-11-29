@@ -14,6 +14,7 @@ import { cabinetGroups, decodeVariant, type LibraryCabinet, type Sketch } from '
 import { packLibrary, parseSegments } from './plan'
 import { loadPacks } from './setup'
 import { defaultStyle, planSheet } from './sheet'
+import { useSketch } from './sketch/useSketch'
 
 const packs = loadPacks()
 const library = packLibrary(packs.kitchen)
@@ -21,11 +22,12 @@ const number = new Intl.NumberFormat(locale)
 const style = defaultStyle(packs, (raw as { look: { azimuth: number; tilt: number } }).look)
 const layoutIDs = packs.layouts.map((layout) => layout.id)
 
-type Editor = 'configurator' | 'plan' | 'draw' | 'files'
+type Editor = 'configurator' | 'plan' | 'draw' | 'sketch' | 'files'
 const editors: { id: Editor; glyph: DeckEntry['glyph'] }[] = [
   { id: 'configurator', glyph: 'configurator' },
   { id: 'plan', glyph: 'plan' },
   { id: 'draw', glyph: 'sketch' },
+  { id: 'sketch', glyph: 'marker' },
   { id: 'files', glyph: 'folder' },
 ]
 const deckEntry = (id: Editor): DeckEntry => ({
@@ -178,6 +180,7 @@ export function useDraws(): AreaLanes {
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
+      if (editor === 'sketch') return                       // the sketch sheet keeps its own history
       if (!(event.metaKey && event.key.toLowerCase() === 'z')) return
       if ((event.target as HTMLElement)?.closest('input, textarea')) return
       event.preventDefault()
@@ -196,7 +199,7 @@ export function useDraws(): AreaLanes {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [raws, store])
+  }, [raws, store, editor])
 
   const variants = useMemo(() => raws.map(decodeVariant), [raws])
   const vIndex = Math.max(0, variants.findIndex((v) => v.letter === letter))
@@ -243,6 +246,15 @@ export function useDraws(): AreaLanes {
           <rect x={0} y={0} width={sheet.w} height={sheet.h} className="paper-edge" />
         </Surface>
   const shownEditor = editor === 'files' ? 'plan' : editor
+  const sketch = useSketch(editor === 'sketch')
+  if (editor === 'sketch') {
+    return {
+      leading: { title: t('draws.lane.sketch'), body: <>{sketch.leading}<CardDeck current={deckEntry(editor)} entries={editors.map((e) => deckEntry(e.id))}
+        onPick={(id) => setEditor(id as Editor)} help={(open) => t(open ? 'draws.deck.hide' : 'draws.deck.show')} /></> },
+      center: { title: t('draws.editor.sketch'), detail: sketch.detail, body: sketch.center },
+      trailing: { title: t('draws.sketch.colors'), body: sketch.trailing },
+    }
+  }
 
   return {
     leading: {

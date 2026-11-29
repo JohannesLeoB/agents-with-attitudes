@@ -2218,6 +2218,240 @@
   "draws.board.broken": {
    "de": "Bild beschädigt: {1}",
    "en": "Picture damaged: {1}"
+  },
+  "draws.editor.sketch": {
+   "de": "Skizze",
+   "en": "Sketch"
+  },
+  "draws.editor.sub.sketch": {
+   "de": "Marker, Tusche, Perspektive",
+   "en": "Markers, ink, perspective"
+  },
+  "draws.lane.sketch": {
+   "de": "Werkzeuge",
+   "en": "Tools"
+  },
+  "draws.sketch.tool.marker": {
+   "de": "Marker",
+   "en": "Marker"
+  },
+  "draws.sketch.tool.fineliner": {
+   "de": "Fineliner",
+   "en": "Fineliner"
+  },
+  "draws.sketch.tool.ink": {
+   "de": "Tusche",
+   "en": "Ink"
+  },
+  "draws.sketch.tool.pencil": {
+   "de": "Bleistift",
+   "en": "Pencil"
+  },
+  "draws.sketch.tool.watercolor": {
+   "de": "Aquarell",
+   "en": "Watercolour"
+  },
+  "draws.sketch.tool.smudge": {
+   "de": "Verwischen",
+   "en": "Smudge"
+  },
+  "draws.sketch.tool.eraser": {
+   "de": "Radierer",
+   "en": "Eraser"
+  },
+  "draws.sketch.tool.bearing": {
+   "de": "Peilung",
+   "en": "Bearing"
+  },
+  "draws.sketch.size": {
+   "de": "Größe",
+   "en": "Size"
+  },
+  "draws.sketch.opacity": {
+   "de": "Deckkraft",
+   "en": "Opacity"
+  },
+  "draws.sketch.flow": {
+   "de": "Fluss",
+   "en": "Flow"
+  },
+  "draws.sketch.colors": {
+   "de": "Farben",
+   "en": "Colours"
+  },
+  "draws.sketch.family": {
+   "de": "Familie",
+   "en": "Family"
+  },
+  "draws.sketch.family.all": {
+   "de": "alle",
+   "en": "all"
+  },
+  "draws.sketch.recent": {
+   "de": "Zuletzt",
+   "en": "Recent"
+  },
+  "draws.sketch.perspective": {
+   "de": "Perspektive",
+   "en": "Perspective"
+  },
+  "draws.sketch.points": {
+   "de": "Fluchtpunkte",
+   "en": "Vanishing points"
+  },
+  "draws.sketch.points.more": {
+   "de": "mehr",
+   "en": "more"
+  },
+  "draws.sketch.visible": {
+   "de": "Sichtbar",
+   "en": "Visible"
+  },
+  "draws.sketch.magnetic": {
+   "de": "Magnetisch",
+   "en": "Magnetic"
+  },
+  "draws.sketch.locked": {
+   "de": "Gesperrt",
+   "en": "Locked"
+  },
+  "draws.sketch.density": {
+   "de": "Dichte",
+   "en": "Density"
+  },
+  "draws.sketch.strength": {
+   "de": "Stärke",
+   "en": "Strength"
+  },
+  "draws.sketch.guideColor": {
+   "de": "Farbe der Linien",
+   "en": "Line colour"
+  },
+  "draws.sketch.addPoint": {
+   "de": "Punkt hinzufügen",
+   "en": "Add point"
+  },
+  "draws.sketch.bearing.hint": {
+   "de": "Werkzeug Peilung: je zwei Klicks entlang einer Kante, dann den Fluchtpunkt berechnen.",
+   "en": "Bearing tool: two clicks along each edge, then compute the vanishing point."
+  },
+  "draws.sketch.bearing.set": {
+   "de": "Fluchtpunkt aus Peilung",
+   "en": "Point from bearings"
+  },
+  "draws.sketch.bearing.clear": {
+   "de": "Peilung leeren",
+   "en": "Clear bearings"
+  },
+  "draws.sketch.bearing.count": {
+   "de": {
+    "one": "%lld Peillinie",
+    "other": "%lld Peillinien"
+   },
+   "en": {
+    "one": "%lld bearing line",
+    "other": "%lld bearing lines"
+   }
+  },
+  "draws.sketch.bearing.parallel": {
+   "de": "Mindestens zwei nicht parallele Peillinien nötig.",
+   "en": "At least two non-parallel bearing lines needed."
+  },
+  "draws.sketch.bearing.done": {
+   "de": "Fluchtpunkt {1} gesetzt, Abweichung {2} mm",
+   "en": "Vanishing point {1} set, deviation {2} mm"
+  },
+  "draws.sketch.third": {
+   "de": "3. Fluchtpunkt vorschlagen",
+   "en": "Suggest third point"
+  },
+  "draws.sketch.third.none": {
+   "de": "Mit diesen zwei Punkten gibt es keinen rechtwinkligen dritten.",
+   "en": "These two points allow no right-angled third."
+  },
+  "draws.sketch.third.done": {
+   "de": "3. Fluchtpunkt gesetzt, Brennweite ≈ {1} mm",
+   "en": "Third point set, focal length ≈ {1} mm"
+  },
+  "draws.sketch.paper": {
+   "de": "Papier",
+   "en": "Paper"
+  },
+  "draws.sketch.paper.marker": {
+   "de": "Marker",
+   "en": "Marker"
+  },
+  "draws.sketch.paper.drawing": {
+   "de": "Zeichen",
+   "en": "Drawing"
+  },
+  "draws.sketch.paper.grey": {
+   "de": "Ton grau",
+   "en": "Grey"
+  },
+  "draws.sketch.paper.kraft": {
+   "de": "Kraft",
+   "en": "Kraft"
+  },
+  "draws.sketch.format": {
+   "de": "Format",
+   "en": "Format"
+  },
+  "draws.sketch.format.square": {
+   "de": "Quadrat",
+   "en": "Square"
+  },
+  "draws.sketch.orientation": {
+   "de": "Lage",
+   "en": "Orientation"
+  },
+  "draws.sketch.landscape": {
+   "de": "quer",
+   "en": "landscape"
+  },
+  "draws.sketch.portrait": {
+   "de": "hoch",
+   "en": "portrait"
+  },
+  "draws.sketch.newSheet": {
+   "de": "Neues Blatt",
+   "en": "New sheet"
+  },
+  "draws.sketch.newSheet.ask": {
+   "de": "Blatt leeren?",
+   "en": "Clear the sheet?"
+  },
+  "draws.sketch.newSheet.yes": {
+   "de": "Ja, neues Blatt",
+   "en": "Yes, new sheet"
+  },
+  "draws.sketch.cancel": {
+   "de": "Abbrechen",
+   "en": "Cancel"
+  },
+  "draws.sketch.undo": {
+   "de": "Rückgängig",
+   "en": "Undo"
+  },
+  "draws.sketch.redo": {
+   "de": "Wiederholen",
+   "en": "Redo"
+  },
+  "draws.sketch.pen": {
+   "de": "Stift: {1} · Druck {2} · Neigung {3}/{4}",
+   "en": "Pen: {1} · pressure {2} · tilt {3}/{4}"
+  },
+  "draws.sketch.tip": {
+   "de": "Spitze {1} mm",
+   "en": "Tip {1} mm"
+  },
+  "draws.sketch.keys": {
+   "de": "Leertaste ziehen schiebt das Blatt, ⌘ und Rad zoomen, Shift beim Zeichnen kehrt das Einrasten um.",
+   "en": "Space-drag moves the sheet, ⌘ and wheel zoom, Shift while drawing inverts snapping."
+  },
+  "draws.sketch.on": {
+   "de": "an",
+   "en": "on"
   }
  }
 }
