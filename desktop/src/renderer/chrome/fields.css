@@ -37,6 +37,15 @@
   border-bottom: var(--size-hairline) solid transparent;
   text-align: right;
 }
+textarea.value-field {
+  display: block;
+  box-sizing: border-box;
+  height: auto;
+  min-height: var(--size-controlHeight);
+  padding-block: calc((var(--size-controlHeight) - 1em * var(--typography-lineHeight-body)) / 2);
+  overflow: hidden;
+  resize: none;
+}
 .value-field.wide {
   width: 100%;
   text-align: left;

@@ -19,8 +19,6 @@ export const board = createStore("today", { off: [] as string[] });
 const sources: Listed[] = [];
 export const reportToToday = (areas: Listed[]) => sources.push(...areas.filter((a) => a.today));
 
-const MAX = 6;
-
 function useEverything() {
   mail.use();
   projects.use();
@@ -50,7 +48,7 @@ function Center({ control }: { control: LaneControl }) {
                 <span className="counter">{entries.length || ""}</span>
               </button>
               {!entries.length && <p className="muted today-empty">{t("today.nichtsOffen")}</p>}
-              {entries.slice(0, MAX).map((entry) => (
+              {entries.map((entry) => (
                 <RichRow
                   key={entry.id}
                   mark={<Mark letters={initials(entry.detail || entry.title)} signal={entry.signal} />}

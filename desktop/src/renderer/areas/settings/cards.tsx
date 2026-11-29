@@ -314,7 +314,9 @@ function FormCard({ part }: { part: string }) {
               onClick={() => {
                 const before = form[part];
                 change({ [part]: before.filter((x) => x !== name) });
-                notify(t("shell.removed", name), () => change({ [part]: before }));
+                notify(t("shell.removed", name), () => change({ [part]: before }), {
+                  redo: () => change({ [part]: before.filter((x) => x !== name) }),
+                });
               }}
             />
           </FieldRow>

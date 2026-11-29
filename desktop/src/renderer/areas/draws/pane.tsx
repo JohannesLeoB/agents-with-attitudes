@@ -33,7 +33,7 @@ import { BoardCanvas, BoardFoot, BoardInspector, BoardLibrary } from "./board";
 import type { SheetItem } from "./composer";
 import { CarcassCanvas, CarcassFoot, CarcassList, CarcassPanel } from "./carcass";
 import { ConfiguratorCanvas, SegmentPanel, type Editing } from "./configure";
-import { drafts, showDraft, undoDraft } from "./drafts";
+import { drafts, redoDraft, showDraft, undoDraft } from "./drafts";
 import { insertCabinet, type RawVariant, setStage } from "./edits";
 import { cabinetGroups, decodeVariant, type LibraryCabinet, type Sketch, type Variant } from "./model";
 import { packLibrary, parseSegments } from "./plan";
@@ -473,7 +473,6 @@ function useDrawsPane(): Pane {
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement)?.closest("input, textarea")) return;
-      if (event.metaKey && event.shiftKey && event.key.toLowerCase() === "z" && w.redoWork()) event.preventDefault();
       if (!event.metaKey && w.view.get().editor === "draw") sketchKeys(event);
     };
     addEventListener("keydown", keys);
@@ -505,11 +504,18 @@ const undo = () => {
   return w.undoWork();
 };
 
+const redo = () => {
+  const editor = known(w.view.get().editor);
+  if ((editor === "draw" || editor === "board") && drafts.get().current) return redoDraft();
+  return w.redoWork();
+};
+
 export const drawsArea: Area = {
   id: "draws",
   icon: "sketch",
   usePane: useDrawsPane,
   undo,
+  redo,
   search: (needle) =>
     w
       .workState()

@@ -1,39 +1,61 @@
 // The one menu: a panel of entries, and the host that opens it below a control or at the pointer.
-import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { matches } from '../core/format'
+import { t } from '../core/texts'
 import { token } from '../core/token'
 import { cx, Glyph } from './basics'
 import { GlassPanel } from './tools'
 import './menu.css'
 
 export type MenuEntry =
-  | { label: string; run?: () => void; checked?: boolean; signal?: boolean; disabled?: boolean; hint?: string }
+  | { label: string; run?: () => void; checked?: boolean; signal?: boolean; disabled?: boolean; hint?: string; find?: boolean }
   | 'separator'
 
-/** The panel alone: entries, separators, ticks and hints. `onDone` runs before an entry's action. */
-export const Menu = ({ entries, onDone }: { entries: MenuEntry[]; onDone?: () => void }) => (
-  <>
-    {entries.map((entry, index) =>
-      entry === 'separator' ? (
-        <hr key={index} />
-      ) : (
-        <button
-          key={index}
-          role="menuitem"
-          className={cx(entry.signal && 'signal')}
-          disabled={entry.disabled}
-          onClick={() => {
-            onDone?.()
-            entry.run?.()
-          }}
-        >
-          <span>{entry.label}</span>
-          {entry.hint && <small>{entry.hint}</small>}
-          {entry.checked && <Glyph icon="check" small />}
-        </button>
-      ),
-    )}
-  </>
-)
+/**
+ * The panel alone: entries, separators, ticks and hints. `onDone` runs before an entry's action.
+ * Entries marked `find` are a long list: a filter field stands before the first of them and narrows only those.
+ */
+export function Menu({ entries, onDone }: { entries: MenuEntry[]; onDone?: () => void }) {
+  const [needle, setNeedle] = useState('')
+  const first = entries.findIndex((entry) => entry !== 'separator' && entry.find)
+  return (
+    <>
+      {entries.map((entry, index) => (
+        <Fragment key={index}>
+          {index === first && (
+            <input
+              className="menu-filter"
+              value={needle}
+              placeholder={t('chrome.filter')}
+              aria-label={t('chrome.filter')}
+              spellCheck={false}
+              onChange={(event) => setNeedle(event.target.value)}
+            />
+          )}
+          {entry === 'separator' ? (
+            <hr />
+          ) : (
+            (!entry.find || matches(needle, entry.label)) && (
+              <button
+                role="menuitem"
+                className={cx(entry.signal && 'signal')}
+                disabled={entry.disabled}
+                onClick={() => {
+                  onDone?.()
+                  entry.run?.()
+                }}
+              >
+                <span>{entry.label}</span>
+                {entry.hint && <small>{entry.hint}</small>}
+                {entry.checked && <Glyph icon="check" small />}
+              </button>
+            )
+          )}
+        </Fragment>
+      ))}
+    </>
+  )
+}
 
 type Open = { x: number; y: number; entries: MenuEntry[] } | null
 let current: Open = null
@@ -74,12 +96,15 @@ export function MenuHost() {
       x: Math.max(edge, Math.min(menu.x, innerWidth - offsetWidth - edge)),
       y: Math.max(edge, Math.min(menu.y, innerHeight - offsetHeight - edge)),
     })
-    node.current.focus()
+    ;(node.current.querySelector<HTMLElement>('.menu-filter') ?? node.current).focus()
   }, [menu])
 
   useEffect(() => {
     if (!menu) return
     const key = (event: KeyboardEvent) => {
+      // The filter field keeps its own typing; Escape and the arrows still belong to the menu.
+      const filtering = (event.target as HTMLElement).classList.contains('menu-filter')
+      if (filtering && event.key !== 'Escape' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
       event.stopPropagation()
       if (event.key === 'Escape') return show(null)
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return

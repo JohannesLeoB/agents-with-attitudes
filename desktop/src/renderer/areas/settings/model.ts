@@ -3,7 +3,7 @@
 // is kept by this app itself.
 import { readPermissions, readSettings, setPermission, writeSetting, type SettingsResult } from "../../core/bridge";
 import { go } from "../../core/navigate";
-import { notify } from "../../core/notices";
+import { fail } from "../../core/notices";
 import { SETTING_KEYS, type SettingKey } from "../../../shared/setting_keys";
 import { createStore, joinStores } from "../../core/store";
 import { t } from "../../core/texts";
@@ -138,7 +138,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 function refused(result: SettingsResult) {
   if (!result.error) return false;
-  notify(t(result.error.key, ...result.error.args));
+  fail(t(result.error.key, ...result.error.args));
   return true;
 }
 
@@ -156,7 +156,7 @@ async function persist(before: Data, after: Data) {
     const results = await Promise.all([...writes, ...grants]);
     if (results.map(refused).some(Boolean)) void loadSettings(false);
   } catch (error) {
-    notify(t("settings.app.writeFailed", String(error)));
+    fail(t("settings.app.writeFailed", String(error)));
     void loadSettings(false);
   }
 }
@@ -166,9 +166,9 @@ export async function loadSettings(announce = true) {
   try {
     const [found, granted] = await Promise.all([readSettings(KEYS), readPermissions()]);
     values.set({ ...fromKeys(found), permissions: { ...defaults.permissions, ...granted.values } });
-    if (announce && granted.missing) notify(t("settings.app.missing", granted.missing));
+    if (announce && granted.missing) fail(t("settings.app.missing", granted.missing));
   } catch (error) {
-    notify(t("settings.app.readFailed", String(error)));
+    fail(t("settings.app.readFailed", String(error)));
   }
 }
 

@@ -1,5 +1,7 @@
 /* CanvasWell and Surface: the dotted well a drawing sits in, and the zoomable SVG inside it. */
 .canvas-well {
+  user-select: none;
+  -webkit-user-select: none;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -11,6 +13,8 @@
   background-size: var(--size-dotGridStep) var(--size-dotGridStep);
 }
 .surface {
+  user-select: none;
+  -webkit-user-select: none;
   position: absolute;
   inset: 0;
   touch-action: none;

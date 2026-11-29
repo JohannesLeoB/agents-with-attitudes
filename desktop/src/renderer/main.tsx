@@ -21,7 +21,7 @@ import { listAreas, type Listed } from "./core/area";
 import { flush, hydrate } from "./core/store";
 import { go, place } from "./core/navigate";
 import { view, type Editor } from "./areas/draws/work";
-import { undoLast } from "./core/notices";
+import { redoLast, undoLast } from "./core/notices";
 import { Paper } from "./core/print";
 import { Avatar, Blob } from "./shell/Blob";
 import { Frame } from "./shell/Frame";
@@ -64,10 +64,19 @@ function App() {
       }
       if (!event.metaKey) return;
       const target = AREAS[Number(event.key) - 1];
-      if (event.key === ",") go("settings");
-      else if (target) go(target.id);
-      else if (event.key === "z" && !event.shiftKey && !typing) {
-        if (!current(place.get().area).undo?.()) undoLast();
+      // Switching area first commits the field being typed in.
+      const leave = (area: string) => {
+        (document.activeElement as HTMLElement | null)?.blur();
+        go(area);
+      };
+      if (event.key === ",") leave("settings");
+      else if (target) leave(target.id);
+      else if (event.key.toLowerCase() === "z" && !typing) {
+        // Each area takes back its own steps: ⌘Z and ⌘⇧Z.
+        const own = current(place.get().area);
+        if (event.shiftKey) {
+          if (!own.redo?.()) redoLast(own.id);
+        } else if (!own.undo?.()) undoLast(own.id);
       } else return;
       event.preventDefault();
     };

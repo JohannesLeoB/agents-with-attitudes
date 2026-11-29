@@ -16,7 +16,7 @@ import {
   type ProjectRef,
 } from "../../core/bridge";
 import { exportFile } from "../../core/files";
-import { notify } from "../../core/notices";
+import { fail, notify } from "../../core/notices";
 import { createStore, joinStores, newId, patch } from "../../core/store";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts } from "../../../shared/project_facts";
@@ -105,7 +105,7 @@ const rules = (): FolderRules => {
 const refOf = (p: Pick<Project, "name" | "lead">): ProjectRef => ({ name: p.name, lead: !!p.lead });
 const refused = (result: Result) => {
   if (!result.error) return false;
-  notify(t(result.error.key, ...result.error.args));
+  fail(t(result.error.key, ...result.error.args));
   return true;
 };
 const setProject = (id: string, next: Partial<Project>) => kept.set((s) => ({ list: patch(s.list, id, next) }));
@@ -124,10 +124,10 @@ export async function loadProjects() {
   try {
     const { projects: records, problem } = await projectsList(rules());
     kept.set({ list: records.map(toProject) });
-    if (problem) notify(t(problem.key, ...problem.args));
+    if (problem) fail(t(problem.key, ...problem.args));
     await Promise.all(shown.get().cards.map(loadFiles));
   } catch (error) {
-    notify(t("projects.app.readFailed", String(error)));
+    fail(t("projects.app.readFailed", String(error)));
   }
 }
 
@@ -154,7 +154,7 @@ export function inScope(p: Project, scope: Scope) {
 }
 
 export const openProject = (id: string) => {
-  shown.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id].slice(-6) }));
+  shown.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id] }));
   void loadFiles(id);
 };
 export const closeProject = (id: string) => shown.set((s) => ({ cards: s.cards.filter((c) => c !== id) }));
@@ -193,7 +193,7 @@ export async function change(id: string, next: Partial<Project>): Promise<boolea
     ]);
     if (!results.map(refused).some(Boolean)) return true;
   } catch (error) {
-    notify(t("projects.app.writeFailed", String(error)));
+    fail(t("projects.app.writeFailed", String(error)));
   }
   const old = Object.fromEntries(Object.keys(next).map((key) => [key, before[key as keyof Project]]));
   setProject(id, { ...old, facts: before.facts });
@@ -205,7 +205,7 @@ export async function changeWithUndo(id: string, next: Partial<Project>, said: s
   const before = find(id);
   if (!before) return;
   const old = Object.fromEntries(Object.keys(next).map((key) => [key, before[key as keyof Project]]));
-  if (await change(id, next)) notify(said, () => void change(id, old));
+  if (await change(id, next)) notify(said, () => change(id, old), { redo: () => change(id, next) });
 }
 
 export function setPhase(id: string, phase: string) {
@@ -235,7 +235,7 @@ export async function create(start: "project" | "lead" | "supplement", parent?: 
     openProject(project.id);
     notify(start === "lead" ? t("projects.created.lead") : t("projects.created.project"));
   } catch (error) {
-    notify(t("projects.app.writeFailed", String(error)));
+    fail(t("projects.app.writeFailed", String(error)));
   }
 }
 
@@ -260,7 +260,9 @@ export async function moveTask(projectId: string, taskId: string, status: Status
   const task = project?.tasks.find((t) => t.id === taskId);
   if (!project || !task || task.status === status) return;
   if (await setTask(projectId, taskId, { status }))
-    notify(`„${task.title}“: ${STATUS.find(([s]) => s === status)![1]}`, () => void setTask(projectId, taskId, { status: task.status }));
+    notify(`„${task.title}“: ${STATUS.find(([s]) => s === status)![1]}`, () => setTask(projectId, taskId, { status: task.status }), {
+      redo: () => setTask(projectId, taskId, { status }),
+    });
 }
 
 export async function remove<K extends "tasks" | "milestones" | "times" | "files" | "material">(
@@ -272,7 +274,9 @@ export async function remove<K extends "tasks" | "milestones" | "times" | "files
   if (!project) return;
   const before = project[key] as { id: string }[];
   if (await change(projectId, { [key]: before.filter((e) => e.id !== entryId) } as Partial<Project>))
-    notify(t("projects.entfernt"), () => void change(projectId, { [key]: before } as Partial<Project>));
+    notify(t("projects.entfernt"), () => change(projectId, { [key]: before } as Partial<Project>), {
+      redo: () => change(projectId, { [key]: before.filter((e) => e.id !== entryId) } as Partial<Project>),
+    });
 }
 
 /** Puts files into a folder of the project. The app does not copy into the real folders yet: it says so. */
@@ -287,7 +291,7 @@ export async function addFiles(id: string, files: File[], folder: string) {
 /** Saves a project file into Downloads (a browser downloads it). */
 export async function saveFile(file: ProjectFile) {
   const blob = await projectFileBlob(file);
-  if (!blob) return notify(t("shell.liegtNichtMehrIn", file.name));
+  if (!blob) return fail(t("shell.liegtNichtMehrIn", file.name));
   await exportFile(file.name, blob);
 }
 

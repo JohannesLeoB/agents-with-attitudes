@@ -49,7 +49,7 @@ function Left({ control }: { control: LaneControl }) {
       {issues.length > 0 && (
         <div>
           <SectionHead>{t("knowledge.problems", issues.length)}</SectionHead>
-          {issues.slice(0, 5).map(({ set, problem }) => (
+          {issues.map(({ set, problem }) => (
             <Hint key={`${set}/${problem.file}/${problem.line}`}>{t("knowledge.problem." + problem.reason, set + "/" + problem.file, problem.line)}</Hint>
           ))}
         </div>

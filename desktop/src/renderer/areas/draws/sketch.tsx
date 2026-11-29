@@ -3,7 +3,7 @@ import { cx, SymbolButton, TextButton, GlassPanel, Slider, Swatches, ToolTray } 
 import { BlockHead, BlockNote, Buttons, FieldRow, Toggle, ValueField } from "../../chrome";
 import { parseNumber } from "../../core/csv";
 import { exportFile, fileBlob, keepFile, pickFiles } from "../../core/files";
-import { notify } from "../../core/notices";
+import { fail, notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
 import { useFileUrl } from "../stash/cards";
 import { t } from "../../core/texts";
@@ -308,7 +308,7 @@ async function exportSketch(as: "png" | "pdf") {
   let photo: ImageBitmap | null = null;
   if (sketch.photo) {
     const blob = await fileBlob(sketch.photo.id);
-    if (!blob) return void notify(t("draws.dasFotoLiegtNicht"));
+    if (!blob) return void fail(t("draws.dasFotoLiegtNicht"));
     photo = await createImageBitmap(blob);
   }
   const canvas = s.render(sketch, photo);

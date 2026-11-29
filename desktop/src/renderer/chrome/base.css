@@ -29,6 +29,10 @@ body {
   color: var(--color-ink);
   font: var(--typography-weight-regular) var(--typography-size-body) / var(--typography-lineHeight-body) var(--typography-family-text);
   cursor: default;
+}
+/* Only where dragging is the gesture: sliders and drag handles (canvases and lane handles say so in their own files). */
+[role="slider"],
+[draggable="true"] {
   user-select: none;
   -webkit-user-select: none;
 }

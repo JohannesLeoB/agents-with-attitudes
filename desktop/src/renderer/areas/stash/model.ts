@@ -5,7 +5,7 @@ import {
   stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetQuantity, stashSetValue, stashUndoStock,
 } from "../../core/bridge";
 import type { StoredFile } from "../../core/files";
-import { notify } from "../../core/notices";
+import { fail, notify } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
 import { createStore, newId, patch } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
@@ -136,13 +136,13 @@ export async function loadStash() {
     const datasets = await Promise.all(list.filter((d) => !d.folder).map(loadDataset));
     stash.set((s) => ({ datasets, current: datasets.some((d) => d.id === s.current) ? s.current : (datasets[0]?.id ?? "") }));
   } catch (error) {
-    notify(t("stash.app.readFailed", String(error)));
+    fail(t("stash.app.readFailed", String(error)));
   } finally {
     stashLoaded.set({ done: true });
   }
 }
 
-const refusal = (result: StashResult) => result.error && notify(t(result.error.key, ...result.error.args));
+const refusal = (result: StashResult) => result.error && fail(t(result.error.key, ...result.error.args));
 
 /** Waits for the writes, tells the user what was refused, and reads the dataset again. */
 async function written<R extends StashResult>(datasetId: string, writes: Promise<R>[]): Promise<R[]> {
@@ -151,7 +151,7 @@ async function written<R extends StashResult>(datasetId: string, writes: Promise
     results = await Promise.all(writes);
     results.forEach(refusal);
   } catch (error) {
-    notify(t("stash.app.writeFailed", String(error)));
+    fail(t("stash.app.writeFailed", String(error)));
   }
   const info = (await stashDatasets()).find((d) => d.id === datasetId);
   if (!info) {
@@ -167,7 +167,7 @@ async function written<R extends StashResult>(datasetId: string, writes: Promise
 }
 
 export const openItem = (id: string) =>
-  stash.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id].slice(-6) }));
+  stash.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id] }));
 export const closeItem = (id: string) => stash.set((s) => ({ cards: s.cards.filter((c) => c !== id) }));
 export const toggleMark = (id: string) =>
   stash.set((s) => ({ marked: s.marked.includes(id) ? s.marked.filter((m) => m !== id) : [...s.marked, id] }));
@@ -223,9 +223,19 @@ export async function removeItems(ids: string[]) {
   await written(d.id, []);
   if (!kept.length) return;
   const first = kept[0].item;
+  let asides = kept.map((k) => k.aside);
   notify(
     kept.length === 1 ? t("stash.item.deleted", text(d, first, "title") || first.id) : tn("stash.deleted", kept.length),
-    () => void restore(d.id, kept.map((k) => k.aside)),
+    () => restore(d.id, asides),
+    {
+      redo: async () => {
+        const again = await Promise.all(kept.map((k) => stashDeleteItem(d.id, Number(k.item.id))));
+        again.forEach(refusal);
+        asides = again.flatMap((r) => (r.aside ? [r.aside] : []));
+        stash.set((s) => ({ cards: s.cards.filter((c) => !removed.includes(c)), marked: s.marked.filter((c) => !removed.includes(c)) }));
+        await written(d.id, []);
+      },
+    },
   );
 }
 
@@ -284,7 +294,17 @@ export async function removeDataset(id: string) {
   if (result.error) return void refusal(result);
   await loadStash();
   stash.set((s) => ({ current: s.datasets[0]?.id ?? "", group: "all", cards: [], marked: [] }));
-  if (result.aside) notify(t("stash.bereichEntfernt", gone.name), () => void restoreDataset(result.aside!));
+  let aside = result.aside;
+  if (aside)
+    notify(t("stash.bereichEntfernt", gone.name), () => restoreDataset(aside!), {
+      redo: async () => {
+        const again = await stashRemoveDataset(id);
+        if (again.error) return void refusal(again);
+        aside = again.aside;
+        await loadStash();
+        stash.set((s) => ({ current: s.datasets[0]?.id ?? "", group: "all", cards: [], marked: [] }));
+      },
+    });
 }
 
 export function piece(d: Dataset, item: Item, amount = 1): Piece {
@@ -324,7 +344,10 @@ export function takeFromStock(pieces: Piece[]) {
   const run = (write: (c: (typeof changes)[number]) => Promise<StashResult>) =>
     Promise.all(touched.map((id) => written(id, changes.filter((c) => c.dataset === id).map(write))));
   void run((c) => stashSetQuantity(c.dataset, c.position, c.target, who, "", "project"));
-  notify(t("stash.ausDemLagerEntnommen", changes.length), () =>
-    void run((c) => stashUndoStock(c.dataset, c.position, who, t("stash.history.undo"), t("stash.history.undoOf", "{1}"))),
+  const take = () => run((c) => stashSetQuantity(c.dataset, c.position, c.target, who, "", "project"));
+  notify(
+    t("stash.ausDemLagerEntnommen", changes.length),
+    () => run((c) => stashUndoStock(c.dataset, c.position, who, t("stash.history.undo"), t("stash.history.undoOf", "{1}"))),
+    { redo: take },
   );
 }

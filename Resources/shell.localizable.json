@@ -1005,6 +1005,14 @@
    "de": "Rückgängig",
    "en": "Undo"
   },
+  "shell.action.redo": {
+   "de": "Wiederholen",
+   "en": "Redo"
+  },
+  "shell.action.dismiss": {
+   "de": "Schließen",
+   "en": "Close"
+  },
   "shell.action.remove": {
    "de": "Entfernen",
    "en": "Remove"
@@ -1061,6 +1069,10 @@
    "de": "Schließen",
    "en": "Close"
   },
+  "chrome.filter": {
+   "de": "Filtern",
+   "en": "Filter"
+  },
   "chrome.add": {
    "de": "Hinzufügen",
    "en": "Add"
@@ -1112,6 +1124,10 @@
   "shell.liegtNichtMehrIn": {
    "de": "„{1}“ liegt nicht mehr in der App",
    "en": "“{1}” is no longer in the app"
+  },
+  "shell.nothingToRedo": {
+   "de": "Nichts zu wiederholen",
+   "en": "Nothing to redo"
   },
   "shell.nichtsRuckgangigZuMachen": {
    "de": "Nichts rückgängig zu machen",
