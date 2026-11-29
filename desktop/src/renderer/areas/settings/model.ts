@@ -4,6 +4,7 @@
 import { readPermissions, readSettings, setPermission, writeSetting, type SettingsResult } from "../../core/bridge";
 import { go } from "../../core/navigate";
 import { notify } from "../../core/notices";
+import { SETTING_KEYS, type SettingKey } from "../../../shared/setting_keys";
 import { createStore, joinStores } from "../../core/store";
 import { t } from "../../core/texts";
 import { FORM, type ProjectForm } from "./form";
@@ -69,14 +70,18 @@ export type State = View & Data;
 type Change = Partial<State> | ((state: State) => Partial<State>);
 
 /** The desktop fields as the Swift settings keys hold them. The permissions are not here: they have their own table. */
-function toKeys(d: Data): Record<string, unknown> {
+function toKeys(d: Data): Record<SettingKey, unknown> {
   return {
     "settings.identity.name": d.profile.name,
     "settings.identity.role": d.profile.role,
     "settings.identity.code": d.profile.code,
     "settings.identity.phone": d.profile.phone,
     "settings.identity.birthdays": d.profile.birthdays,
-    ...Object.fromEntries(COMPANY.map((k) => [`settings.company.${k}`, d.company[k]])),
+    "settings.company.name": d.company.name,
+    "settings.company.address": d.company.address,
+    "settings.company.phone": d.company.phone,
+    "settings.company.web": d.company.web,
+    "settings.company.mail": d.company.mail,
     appearance: d.appearance,
     "settings.startView": d.start,
     "settings.lock.on": d.lock,
@@ -88,7 +93,7 @@ function toKeys(d: Data): Record<string, unknown> {
     "projects.company.form": d.form,
   };
 }
-const KEYS = Object.keys(toKeys(defaults));
+const KEYS = [...SETTING_KEYS];
 
 const text = (value: unknown, fallback: string) => (typeof value === "string" ? value : fallback);
 const flag = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
@@ -141,7 +146,7 @@ function refused(result: SettingsResult) {
 async function persist(before: Data, after: Data) {
   const was = toKeys(before);
   const now = toKeys(after);
-  const writes = Object.keys(now)
+  const writes = SETTING_KEYS
     .filter((key) => !same(was[key], now[key]))
     .map((key) => writeSetting(key, now[key]));
   const grants = Object.keys(after.permissions)

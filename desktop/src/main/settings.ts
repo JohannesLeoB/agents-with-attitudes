@@ -3,6 +3,7 @@
 // It never runs migrations and never creates a table or the file: what is missing is reported and reads as the defaults.
 import path from 'node:path'
 import type { Result } from '../shared/result'
+import { SETTING_KEYS } from '../shared/setting_keys'
 import { columns, hasTable, open, support, text, transaction } from './sqlite'
 
 const file = () => path.join(support, 'alfa.sqlite')
@@ -64,30 +65,12 @@ export function permissions(): { values: Record<string, boolean>; missing?: stri
   }
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === 'object' && !Array.isArray(value)
-
-/** Lays `change` over `stored`: objects field by field, everything else (arrays, strings, numbers) replaced. Fields only `stored` has stay as stored. */
-function overlay(stored: unknown, change: unknown): unknown {
-  if (!isObject(stored) || !isObject(change)) return change
-  const merged: Record<string, unknown> = { ...stored }
-  for (const [key, value] of Object.entries(change)) merged[key] = overlay(stored[key], value)
-  return merged
-}
-
-/** Stores one setting the way SettingStore.store does: INSERT OR REPLACE with the value as JSON text.
- * A JSON object is laid over the stored one, so fields this app does not know (Swift's) are kept. */
+/** Stores one setting the way SettingStore.store does: INSERT OR REPLACE with the whole value as JSON text. Only the keys the settings area writes are accepted. */
 export function write(key: string, value: unknown): Result {
   return refused(() => transaction(file(), (db) => {
+    if (!(SETTING_KEYS as readonly string[]).includes(key)) throw new Error('unknown setting ' + key)
     if (!hasTable(db, 'setting')) throw new Error('missing table setting')
-    let result = value
-    if (isObject(value)) {
-      const row = db.prepare('select value from setting where key = ?').get(key) as { value: Uint8Array | string } | undefined
-      if (row) {
-        try { result = overlay(JSON.parse(text(row.value)), value) } catch { /* not JSON: replaced */ }
-      }
-    }
-    db.prepare('insert or replace into setting (key, value) values (?, ?)').run(key, Buffer.from(JSON.stringify(result), 'utf8'))
+    db.prepare('insert or replace into setting (key, value) values (?, ?)').run(key, Buffer.from(JSON.stringify(value), 'utf8'))
   }))
 }
 
