@@ -62,7 +62,7 @@
   padding-top: var(--spacing-step8);
 }
 .lane.rail > .symbol:first-child .glyph {
-  transform: rotate(-90deg);
+  transform: matrix(0, -1, 1, 0, 0, 0); /* a quarter turn to the left */
 }
 .lane-head:has(.stack-title) {
   padding-left: var(--spacing-step8);

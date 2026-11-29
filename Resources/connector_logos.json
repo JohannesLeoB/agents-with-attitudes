@@ -1,0 +1,6 @@
+{
+  "clockodo": { "kind": "full", "ground": "#3657f7" },
+  "claude": { "kind": "full", "ground": "#d77655" },
+  "sevdesk": { "kind": "full", "ground": "#fb523b" },
+  "dhl": { "kind": "wide", "ground": "#ffcb01" }
+}

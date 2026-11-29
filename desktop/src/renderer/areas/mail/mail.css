@@ -44,7 +44,7 @@
   margin: var(--spacing-step8) 0 var(--spacing-step32);
   font-size: var(--typography-size-title);
   line-height: var(--typography-lineHeight-title);
-  letter-spacing: -0.02em;
+  letter-spacing: calc(var(--typography-tracking-title) * 1em);
 }
 .sender {
   display: flex;
@@ -146,12 +146,12 @@
   padding-left: var(--spacing-step20);
 }
 .printed-mail h1 {
-  font-size: 18pt;
-  margin-bottom: 8pt;
+  font-size: var(--typography-size-title);
+  margin-bottom: var(--spacing-step8);
 }
 .printed-mail p {
-  margin-bottom: 16pt;
-  font-size: 9pt;
+  margin-bottom: var(--spacing-step16);
+  font-size: var(--typography-size-compact);
 }
 .printed-mail pre {
   font: inherit;

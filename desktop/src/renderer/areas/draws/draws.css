@@ -148,7 +148,7 @@
   background: var(--color-ink);
 }
 .origin.adopted {
-  background: linear-gradient(90deg, var(--color-ink) 50%, transparent 50%);
+  background: linear-gradient(to right, var(--color-ink) 50%, transparent 50%);
 }
 
 /* Moodboard */

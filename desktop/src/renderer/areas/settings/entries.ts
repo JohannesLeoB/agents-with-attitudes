@@ -7,6 +7,7 @@ import dhl from "@resources/Assets.xcassets/dhl.imageset/dhl.svg";
 import clockodo from "@resources/Assets.xcassets/clockodo.imageset/clockodo-kreis.png";
 import airtable from "@resources/Assets.xcassets/airtable.imageset/airtable-farbe.png";
 import sevdesk from "@resources/Assets.xcassets/sevdesk.imageset/sevdesk.png";
+import grounds from "@resources/connector_logos.json";
 
 export const GROUPS: [string, Icon][] = [
   ["me", "person"],
@@ -50,7 +51,7 @@ export const CONNECTORS = [
   {
     id: "clockodo",
     title: t("settings.service.clockodo.name"),
-    logo: { src: clockodo, kind: "full", ground: "#3657f7" } as Logo,
+    logo: { src: clockodo, ...grounds.clockodo } as Logo,
     text: t("settings.socket.time"),
     section: t("settings.service.group.personal"),
     hosts: "my.clockodo.com",
@@ -58,7 +59,7 @@ export const CONNECTORS = [
   {
     id: "claude",
     title: t("settings.service.claude.name"),
-    logo: { src: claude, kind: "full", ground: "#d77655" } as Logo,
+    logo: { src: claude, ...grounds.claude } as Logo,
     text: t("settings.section.assistant"),
     section: t("settings.service.group.personal"),
     hosts: "api.anthropic.com",
@@ -74,7 +75,7 @@ export const CONNECTORS = [
   {
     id: "sevdesk",
     title: "sevDesk",
-    logo: { src: sevdesk, kind: "full", ground: "#fb523b" } as Logo,
+    logo: { src: sevdesk, ...grounds.sevdesk } as Logo,
     text: t("settings.socket.documents"),
     section: t("settings.service.group.company"),
     hosts: "my.sevdesk.de",
@@ -82,7 +83,7 @@ export const CONNECTORS = [
   {
     id: "dhl",
     title: t("settings.service.dhl.name"),
-    logo: { src: dhl, kind: "wide", ground: "#ffcb01" } as Logo,
+    logo: { src: dhl, ...grounds.dhl } as Logo,
     text: t("settings.socket.shipping"),
     section: t("settings.service.group.company"),
     hosts: "api-eu.dhl.com",

@@ -196,7 +196,7 @@
   transition: transform var(--motion-duration-hover) var(--motion-easing-ease);
 }
 .fold-chevron.open {
-  transform: rotate(180deg);
+  transform: scaleY(-1);
 }
 .section-head.foldable:hover .fold-chevron {
   color: var(--color-ink);
