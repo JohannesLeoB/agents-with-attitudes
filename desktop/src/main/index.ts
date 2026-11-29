@@ -79,8 +79,8 @@ function answer(request: Request): Response {
       return Response.json(mail.body(url.searchParams.get('inlet') ?? '', url.searchParams.get('id') ?? ''))
     case '/file':
     {
-      const file = url.searchParams.get('path') ?? ''
-      return allowed(file, inside) ? send(file) : new Response('', { status: 403 })
+      const file = allowed(url.searchParams.get('path') ?? '', inside)
+      return file ? send(file) : new Response('', { status: 403 })
     }
   }
   return new Response('', { status: 404 })
