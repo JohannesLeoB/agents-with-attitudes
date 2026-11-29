@@ -2,7 +2,7 @@
 import {
   appliances, cabinetKinds, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KitchenSetup, type KitchenSpec, type VariantHeights, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Zone, groupOf,
 } from './model'
-import { make } from './kitchen'
+import { defaultShelves, make } from './kitchen'
 
 const segmentMinimum = 100
 const grouping = new Set(['.', ' ', ' ', "'"])
@@ -80,6 +80,13 @@ export function kitchenSpec(zone: Zone, library: LibraryCabinet[], pack: Kitchen
   return { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items }], worktop: true, plinth: true, wall: true, prefix: prefix || undefined, heights: specHeights(heights) }
 }
 
+/** The count of the cabinet's `shelves` compartment: what older files hold as the user's shelf count. */
+export const shelvesBase = (fits: Compartment[]): number | undefined => fits.find((f) => f.kind === 'shelves')?.count
+
+/** The shelf count a cabinet has without its own override: the compartment's count, else the pack's default for the height. */
+export const shelfFallback = (zone: Zone, index: number, cab: Cabinet, height: number, pack: KitchenSetup): number =>
+  shelvesBase(zone.compartments[index] ?? []) ?? defaultShelves(cab, height, pack)
+
 /** The variant's heights as the generator takes them. */
 export const specHeights = (h?: VariantHeights): KitchenSpec['heights'] =>
   h && (h.plinth !== undefined || h.carcass !== undefined || h.worktop !== undefined) ? { plinth: h.plinth, cabinet: h.carcass, worktop: h.worktop } : undefined
@@ -100,7 +107,9 @@ function cabinet(segment: Segment, fits: Compartment[], override: CabinetOverrid
   }
   if (override.height !== undefined) made.height = override.height
   if (override.depth !== undefined) made.depth = override.depth
+  const set = shelvesBase(fits)
   if (override.shelves !== undefined) made.shelves = override.shelves
+  else if (set !== undefined) made.shelves = set
   if (override.split) {
     const fronts = splitFronts(override.split, pack)
     if (fronts) made.fronts = fronts

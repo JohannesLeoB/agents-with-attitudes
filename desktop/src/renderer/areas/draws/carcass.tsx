@@ -5,10 +5,10 @@ import { Chip, FieldRow, Fold, Hint, LaneRow, Placeholder, Stepper, Surface, Val
 import { t } from '../../core/texts'
 import { board, extent, type SheetItem, type ViewSpec } from './composer'
 import * as edit from './edits'
-import { defaultShelves, generate, isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
-import { type CabinetMeasures, MeasureField, measuresOf, limits } from './measure'
+import { generate, isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
+import { type CabinetMeasures, MeasureField, measuresOf } from './measure'
 import type { Cabinet, KindSetup, KitchenSpec, LibraryCabinet, Part, Variant } from './model'
-import { cabinetFor, parseSegments, specHeights } from './plan'
+import { cabinetFor, parseSegments, shelfFallback, specHeights } from './plan'
 import { atomOf, type IsoStyle, type Packs } from './setup'
 import type { Editing } from './configure'
 import type { Selection } from './work'
@@ -38,10 +38,9 @@ export function pickedOf(variant: Variant | undefined, selection: Selection, lib
   const segment = zone && parseSegments(zone.segments)[selection.segment]
   if (!variant || !zone || !segment) return undefined
   const cabinet = cabinetFor(zone, selection.segment, library, packs.kitchen)
-  const override = zone.overrides[selection.segment] ?? {}
   return {
     cabinet, kind: packs.kitchen.kinds[cabinet.kind], title: titleOf(cabinet, packs), z: selection.zone, i: selection.segment,
-    measures: measuresOf(cabinet, override, segment.width, packs.kitchen, variant.heights),
+    measures: measuresOf(cabinet, segment.width, packs.kitchen, variant.heights),
   }
 }
 
@@ -59,7 +58,7 @@ export function carcassParts(variant: Variant, picked: Picked, packs: Packs): Pa
     const low = Math.min(...parts.map((p) => p.z))
     return parts.map((p) => ({ ...p, z: p.z - low }))
   } catch (error) {
-    return { error: error instanceof SizeError ? error.message : t('draws.carcass.unsupported') }
+    return { error: error instanceof SizeError ? t('draws.carcass.' + error.code) : t('draws.carcass.unsupported') }
   }
 }
 
@@ -122,7 +121,7 @@ export function CarcassCanvas({ variant, packs, library, style, selection, mode,
   )
 }
 
-/** Foot of the center lane: the measures as quiet chips, each with where it comes from. */
+/** Foot of the center lane: the measures in force as quiet chips; empty where unknown. */
 export function CarcassFoot({ variant, packs, library, selection }: { variant: Variant | undefined; packs: Packs; library: LibraryCabinet[]; selection: Selection }) {
   const picked = useMemo(() => pickedOf(variant, selection, library, packs), [variant, selection, library, packs])
   const m = picked?.measures
@@ -189,13 +188,13 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
       <Fold label={t('draws.carcass.measures')}>
         {picked && m ? (
           <>
-            <MeasureField label={t('draws.field.width')} value={m.width} range={limits.width} onCommit={(n) => n !== undefined && apply(edit.setWidth(raws, v, z, i, n))} />
-            <MeasureField label={t('draws.field.height')} value={m.height} range={limits.height} onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'height', n))} />
-            <MeasureField label={t('draws.field.depth')} value={m.depth} range={limits.depth} onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'depth', n))} />
+            <MeasureField label={t('draws.field.width')} value={m.width} least={edit.least.width} onCommit={(n) => n !== undefined && apply(edit.setWidth(raws, v, z, i, n))} />
+            <MeasureField label={t('draws.field.height')} value={m.height} least={edit.least.height} onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'height', n))} />
+            <MeasureField label={t('draws.field.depth')} value={m.depth} least={edit.least.depth} onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'depth', n))} />
             {shelved && (
               <FieldRow label={t('draws.carcass.shelves')}>
                 <Stepper value={shelvesFor(picked.cabinet, pack, variant?.heights.carcass)} min={0} max={limit} label={t('draws.carcass.shelves')} unit={t('draws.carcass.shelves.unit')}
-                  onChange={(n) => apply(edit.setShelves(raws, v, z, i, n, defaultShelves(picked.cabinet, m.height, pack)))} />
+                  onChange={(n) => apply(edit.setShelves(raws, v, z, i, n, shelfFallback(variant!.zones[z], i, picked.cabinet, m.height, pack)))} />
               </FieldRow>
             )}
           </>

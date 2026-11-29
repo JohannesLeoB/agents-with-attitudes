@@ -147,7 +147,7 @@ export function retype(variants: RawVariant[], v: number, z: number, text: strin
 const widthOf = (group: string | undefined) => (group ? runNumber(numberRun(group)) : undefined)
 
 export function setWidth(variants: RawVariant[], v: number, z: number, index: number, width: number) {
-  if (!(Number.isFinite(width) && width >= limits.width[0] && width <= limits.width[1])) return variants
+  if (!(Number.isFinite(width) && width >= least.width)) return variants
   return withZone(variants, v, z, (zone) => {
     const overrides = [...(zone.overrides ?? [])]
     while (overrides.length <= index) overrides.push({})
@@ -245,7 +245,7 @@ export function setHinge(variants: RawVariant[], v: number, z: number, index: nu
 }
 
 export function setMeasure(variants: RawVariant[], v: number, z: number, index: number, key: 'height' | 'depth', value: number | undefined) {
-  if (value !== undefined && !(Number.isFinite(value) && value >= limits[key][0] && value <= limits[key][1])) return variants
+  if (value !== undefined && !(Number.isFinite(value) && value >= least[key])) return variants
   return tailor(variants, v, z, index, false, (o) => {
     const kept = value && value > 0 ? Math.round(value) : undefined
     const origin = { ...(o.origin ?? {}) }
@@ -254,10 +254,8 @@ export function setMeasure(variants: RawVariant[], v: number, z: number, index: 
   })
 }
 
-/** Sane bounds of a typed measure in mm; anything outside is refused and stores nothing. */
-export const limits = {
-  width: [segmentMinimum, 3000], height: [100, 3000], depth: [100, 1500], plinth: [1, 300], carcass: [100, 3000], worktop: [1, 200],
-} as const
+/** The least a typed measure may be, in mm. Plinth and worktop may be 0 (none); there are no upper bounds. */
+export const least = { width: segmentMinimum, height: 1, depth: 1, plinth: 0, carcass: 1, worktop: 0 } as const
 
 /** Shelf count of one cabinet, from 0 up; stored as `shelves` in the override. The count the height would give stores nothing. */
 export function setShelves(variants: RawVariant[], v: number, z: number, index: number, count: number, fallback: number) {
@@ -273,8 +271,7 @@ export function setShelves(variants: RawVariant[], v: number, z: number, index: 
 
 /** One of the kitchen heights of a variant (Sockel, Korpushöhe, Arbeitsplatte); empty puts the pack's value back. */
 export function setHeight(variants: RawVariant[], v: number, key: 'plinth' | 'carcass' | 'worktop', value: number | undefined) {
-  const [low, high] = limits[key]
-  if (value !== undefined && !(Number.isFinite(value) && value >= low && value <= high)) return variants
+  if (value !== undefined && !(Number.isFinite(value) && value >= least[key])) return variants
   return variants.map((variant, i) => {
     if (i !== v) return variant
     const heights = { ...(variant.heights ?? {}) }

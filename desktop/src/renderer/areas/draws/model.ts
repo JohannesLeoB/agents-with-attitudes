@@ -233,7 +233,7 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
   return {
     id: String(raw?.id ?? crypto.randomUUID()),
     letter: String(raw?.letter ?? ''),
-    heights: Object.fromEntries((['plinth', 'carcass', 'worktop'] as const).flatMap((k) => (typeof raw?.heights?.[k] === 'number' && raw.heights[k]! > 0 ? [[k, raw.heights[k]]] : []))),
+    heights: Object.fromEntries((['plinth', 'carcass', 'worktop'] as const).flatMap((k) => (typeof raw?.heights?.[k] === 'number' && raw.heights[k]! >= 0 ? [[k, raw.heights[k]]] : []))),
     stage: String(raw?.stage ?? 'planning'),
     zones: zones.length ? zones : [decodeZone({ segments: raw?.segments ?? '' })],
     materials: raw?.materials ?? {},

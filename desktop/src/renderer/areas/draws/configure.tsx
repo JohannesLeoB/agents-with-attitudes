@@ -4,11 +4,10 @@ import { Buttons, Choice, FieldRow, Fold, Hint, NumberField, Segmented, Stepper,
 import { t, tn } from '../../core/texts'
 import { board, extent, type SheetItem } from './composer'
 import * as edit from './edits'
-import { generate, make } from './kitchen'
+import { generate, make, shelfLimit, shelvesFor } from './kitchen'
 import { cabinetKinds, splitFromName, type CabinetKind, type CompartmentKind, type LibraryCabinet, type Split, type Variant } from './model'
-import { cabinetFor, kitchenSpec, parseSegments } from './plan'
-import { defaultShelves, shelfLimit, shelvesFor } from './kitchen'
-import { kitchenHeights, limits, MeasureField, measuresOf } from './measure'
+import { cabinetFor, kitchenSpec, parseSegments, shelfFallback } from './plan'
+import { kitchenHeights, MeasureField, measuresOf } from './measure'
 import type { IsoStyle, Packs } from './setup'
 import type { ViewSpec } from './composer'
 
@@ -102,7 +101,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const hinged = fronts.some((f) => f.type === 'door' || f.type === 'glass')
   const fits = zone?.compartments[i] ?? []
   const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance']
-  const measures = cabinet ? measuresOf(cabinet, override, segment.width, pack, variant.heights) : undefined
+  const measures = cabinet ? measuresOf(cabinet, segment.width, pack, variant.heights) : undefined
   const kitchen = kitchenHeights(variant.heights, pack)
   const choices = cabinetKinds.filter((kind) => pack.kinds[kind]).map((kind) => [kind, pack.kinds[kind].name] as [string, string])
 
@@ -129,13 +128,13 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       </Fold>
       <Fold label={t('draws.kitchen.heights')}>
         {(['plinth', 'carcass', 'worktop'] as const).map((key) => (
-          <MeasureField key={key} label={t('draws.kitchen.' + key)} value={kitchen[key]} range={limits[key]} onCommit={(value) => apply(edit.setHeight(raws, v, key, value))} />
+          <MeasureField key={key} label={t('draws.kitchen.' + key)} value={kitchen[key]} least={edit.least[key]} onCommit={(value) => apply(edit.setHeight(raws, v, key, value))} />
         ))}
       </Fold>
       {segment && cabinet ? (
         <Fold label={t('draws.inspector.segment', i + 1)}>
           <FieldRow label={t('draws.field.width')}>
-            <NumberField label={t('draws.field.width')} value={segment.width} unit="mm" min={limits.width[0]} max={limits.width[1]} onCommit={(value) => value && apply(edit.setWidth(raws, v, z, i, value))} />
+            <NumberField label={t('draws.field.width')} value={segment.width} unit="mm" min={edit.least.width} onCommit={(value) => value && apply(edit.setWidth(raws, v, z, i, value))} />
             <Choice value={String(segment.width)} text="" label={t('draws.field.width')} onChange={(id) => apply(edit.setWidth(raws, v, z, i, Number(id)))}
               options={widths.map((w) => [String(w), `${w} mm`] as [string, string])} />
           </FieldRow>
@@ -145,8 +144,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           </FieldRow>
           {measures && (
             <>
-              <MeasureField label={t('draws.field.height')} value={measures.height} range={limits.height} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
-              <MeasureField label={t('draws.field.depth')} value={measures.depth} range={limits.depth} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
+              <MeasureField label={t('draws.field.height')} value={measures.height} least={edit.least.height} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
+              <MeasureField label={t('draws.field.depth')} value={measures.depth} least={edit.least.depth} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
             </>
           )}
           <FieldRow label={t('draws.field.split')}>
@@ -175,7 +174,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
               {fit.kind === 'drawer' || fit.kind === 'shelves' ? (
                 fit.kind === 'shelves' && cabinet && measures ? (
                   <Stepper value={shelvesFor(cabinet, pack, variant.heights.carcass)} min={0} max={shelfLimit(measures.height, pack)} label={t('draws.fit.shelves.name')} unit={t('draws.carcass.shelves.unit')}
-                    onChange={(count) => apply(edit.setShelves(raws, v, z, i, count, defaultShelves(cabinet, measures.height, pack)))} />
+                    onChange={(count) => apply(edit.setShelves(raws, v, z, i, count, shelfFallback(zone, i, cabinet, measures.height, pack)))} />
                 ) : (
                   <Stepper value={fit.count} min={1} label={t('draws.fit.drawer.name')}
                     onChange={(count) => apply(edit.stepCompartment(raws, v, z, i, k, count - fit.count))} />

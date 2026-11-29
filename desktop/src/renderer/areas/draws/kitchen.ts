@@ -1,12 +1,13 @@
 // Port of Logic/Kitchen.swift (parts only; door and drawer motion units are left out of the prototype).
-import { t } from '../../core/texts'
 import {
   DrawsError, resolve, standardStart, type Cabinet, type CabinetMount, type Front, type HingeSide, type KindSetup,
   type KitchenRun, type KitchenSetup, type KitchenSpec, type Part, type Resolved,
 } from './model'
 
-/** A size that cannot be built; its message is a sentence for the user. */
-export class SizeError extends DrawsError {}
+/** A size that cannot be built; `code` names why, the caller words it for the user. */
+export class SizeError extends DrawsError {
+  constructor(readonly code: 'tooSmall') { super(code) }
+}
 
 export interface Kitchen { parts: Part[]; materials: string[] }
 
@@ -238,7 +239,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
       const c = construct ? pack.construction ?? {} : {}
       const groove = c.grooveOffset ?? 0, reach = c.backAllowance ?? 0, play = c.shelfPlay ?? 0, setback = c.shelfSetback ?? 0
       const rear = V - groove - pack.back
-      if (construct && (slotWidth(slot) <= 2 * p || slot.h <= 2 * p || rear <= vb)) throw new SizeError(t('draws.carcass.tooSmall'))
+      if (construct && (slotWidth(slot) <= 2 * p || slot.h <= 2 * p || rear <= vb)) throw new SizeError('tooSmall')
       out.parts.push(
         box(id + 'p0', w('side'), res.cabinet, role, group, slot.u0, slot.u0 + p, vb, V, slot.z0, z1),
         box(id + 'p1', w('side'), res.cabinet, role, group, slot.u1 - p, slot.u1, vb, V, slot.z0, z1),
@@ -282,7 +283,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
     const vf = V - first.d - ft
     const res = resolve(spec, first.cab, pack)
     const st = pack.start ?? standardStart
-    if (first.kind.worktop === true && spec.worktop) {
+    if (first.kind.worktop === true && spec.worktop && h.worktop > 0) {
       const near = isBase && !joined && !isCorner(first) ? pack.overhang : 0
       const far = isEnd && !isCorner(last) ? pack.overhang : 0
       const fr = isCorner(first) ? 0 : pack.overhang
@@ -295,7 +296,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
       }
       worktops++
     }
-    if (spec.plinth && first.kind.mount === 'floor') {
+    if (spec.plinth && first.kind.mount === 'floor' && h.plinth > 0) {
       if (res.plinth === 'legs') {
         const legSize = st.leg
         const xs = [first.u0 + st.legInset, ...group.slice(0, -1).map((s) => s.u1 - legSize / 2), last.u1 - st.legInset - legSize]
