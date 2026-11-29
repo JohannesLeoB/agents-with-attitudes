@@ -38,6 +38,11 @@ declare global {
       stashAddItem: (dataset: string, name: string, preset: StashPreset) => Promise<StashResult & { position?: number }>
       stashDeleteItem: (dataset: string, position: number) => Promise<StashResult & { aside?: string }>
       stashRestoreItem: (dataset: string, asideFile: string) => Promise<StashResult & { position?: number; was?: number; unmoved?: string[] }>
+      stashAddDataset: (id: string, pack: string, name: string) => Promise<StashResult & { dataset?: string }>
+      stashChangeColumns: (dataset: string, fields: { id: string; name: string }[]) => Promise<StashResult & { aside?: string }>
+      stashRemoveDataset: (dataset: string) => Promise<StashResult & { aside?: string }>
+      stashRestoreDataset: (aside: string) => Promise<StashResult & { dataset?: string }>
+      stashSetImage: (dataset: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined) => Promise<StashResult>
       stashImport: (dataset: string, fields: { id: string; name: string }[], rows: StashRow[]) => Promise<StashResult & { positions?: number[] }>
     }
   }
@@ -133,7 +138,7 @@ export async function projectFileBlob(file: ProjectFileEntry): Promise<Blob | un
 }
 
 /** The Stash. In the app it is the Swift app's, read through alfa://data and written through the main process; in a browser it is the sample world. */
-export interface StashField { id: string; name: string; type: 'text' | 'number' | 'price' | 'link'; role?: string }
+export interface StashField { id: string; name: string; type: 'text' | 'number' | 'price' | 'link'; role?: string; fixed?: boolean }
 export interface StashStock { at: string; who: string; text: string; delta: number; after: number; reason: string }
 export interface StashItem {
   id: string; values: Record<string, string | number>; origin: string; status: string; imagePath?: string; stock: StashStock[]
@@ -150,8 +155,12 @@ export interface StashContent {
   bin?: { aside: string; item: StashItem }[]
 }
 
-// Whole areas, columns, imports and photos are not in the main process yet: in the app they refuse, in a browser the sample world does them.
-const notYet = async (): Promise<StashResult> => ({ error: { key: 'stash.app.notYet', args: [] } })
+/** In the app a rename and a change of columns are two writes; the columns' result is the one that can be undone. */
+async function changeInApp(dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> {
+  const renamed = change.name !== undefined ? await window.alfaShell!.stashRenameDataset(dataset, change.name) : {}
+  if (renamed.error || !change.fields) return renamed
+  return window.alfaShell!.stashChangeColumns(dataset, change.fields.map(({ id, name }) => ({ id, name })))
+}
 
 export const stashDatasets = (): Promise<StashDataset[]> => (inApp() ? json('/stash/datasets') : sample.datasets())
 export const stashItems = (dataset: string): Promise<StashContent> =>
@@ -175,19 +184,21 @@ export const stashRestoreItem = (dataset: string, asideFile: string): Promise<St
 
 /** The area gets the id the caller names. */
 export const stashAddDataset = (id: string, pack: string, name: string): Promise<StashResult & { dataset?: string }> =>
-  inApp() ? notYet() : sample.addDataset(id, pack, name)
+  inApp() ? window.alfaShell!.stashAddDataset(id, pack, name) : sample.addDataset(id, pack, name)
 /** Renames an area or changes its columns; in the app only the rename is there. The result's aside takes it back with stashRestoreDataset. */
 export const stashChangeDataset = (dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> =>
-  inApp() ? (change.name !== undefined && !change.fields ? window.alfaShell!.stashRenameDataset(dataset, change.name) : notYet()) : sample.changeDataset(dataset, change)
+  inApp() ? changeInApp(dataset, change) : sample.changeDataset(dataset, change)
 /** Every row becomes its own item; the result's positions are the items made, which an undo deletes again. */
 export const stashImport = (dataset: string, fields: StashField[], rows: StashRow[]): Promise<StashResult & { positions?: number[] }> =>
   inApp() ? window.alfaShell!.stashImport(dataset, fields, rows) : sample.importRows(dataset, fields, rows)
 export const stashRemoveDataset = (dataset: string): Promise<StashResult & { aside?: string }> =>
-  inApp() ? notYet() : sample.removeDataset(dataset)
+  inApp() ? window.alfaShell!.stashRemoveDataset(dataset) : sample.removeDataset(dataset)
 export const stashRestoreDataset = (aside: string): Promise<StashResult & { dataset?: string }> =>
-  inApp() ? notYet() : sample.restoreDataset(aside)
-export const stashSetImage = (dataset: string, position: number, file: File | undefined): Promise<StashResult> =>
-  inApp() ? notYet() : sample.setImage(dataset, position, file)
+  inApp() ? window.alfaShell!.stashRestoreDataset(aside) : sample.restoreDataset(aside)
+export const stashSetImage = async (dataset: string, position: number, file: File | undefined): Promise<StashResult> =>
+  inApp()
+    ? window.alfaShell!.stashSetImage(dataset, position, file && { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })
+    : sample.setImage(dataset, position, file)
 
 /** The mail. In the app it is the Swift app's cache in alfa.sqlite, read through alfa://data and not written: Swift syncs with IMAP and SMTP, so a local change would be overwritten.
  * In a browser it is the sample world, which takes writes. */

@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
-import type { DatabaseSync } from 'node:sqlite'
+import { DatabaseSync } from 'node:sqlite'
 import type { Result } from '../shared/result'
 import { columns, open as openFile, stashSupport, support, text as storedText, transaction as inTransaction } from './sqlite'
 import { text as message } from './texts'
@@ -64,7 +64,8 @@ const PROPS: Prop[] = [
 /** What is no column: the position (the item's number), the status and the photo files (their own controls) and the bookkeeping of the sync. Every other property is a column. */
 const HIDDEN = new Set(['position', 'statusRaw', 'extraImages', 'extraFieldsJSON', 'originJSON', 'imageFile', 'customRank', 'sourceKey'])
 
-type Field = { id: string; name: string; type: 'text' | 'number'; role?: string }
+/** A column. `fixed` is an Item property: the model gives its name and role, so a person cannot rename or remove it. */
+type Field = { id: string; name: string; type: 'text' | 'number'; role?: string; fixed?: boolean }
 type Dataset = { id: string; name: string; mark: string; store: string; packs: string[]; images: string; attachments: string; folder: boolean }
 type Row = Record<string, unknown>
 class Refusal extends Error {
@@ -163,7 +164,7 @@ export function renameDataset(id: string, name: string): Result {
 }
 
 const fieldOf = (prop: Prop, name = prop.column.replaceAll('_', ' ')): Field => ({
-  id: prop.key, name, type: prop.kind === 'text' ? 'text' : 'number', role: prop.role,
+  id: prop.key, name, type: prop.kind === 'text' ? 'text' : 'number', role: prop.role, fixed: true,
 })
 
 /** Reads an item's extra fields. A text that is no JSON object is kept whole as the extra field "Zusatzfelder (unlesbar)", so that nothing of it is lost or refused. */
@@ -767,5 +768,206 @@ export function restoreItem(datasetId: string, asideFile: string): Result & { po
     const unmoved = moveFiles(placed.files, folder, path.join(root, dataset.attachments))
     fs.rmSync(note, { force: true })
     return { position: placed.free, was, unmoved }
+  })
+}
+
+// Whole areas and the photo: DatasetShelf.create, remove and restore, the columns an area shows, and ImageStore.
+
+const datasetsFile = () => path.join(root, 'datasets.json')
+const readSaved = (): Row[] => (fs.existsSync(datasetsFile()) ? JSON.parse(fs.readFileSync(datasetsFile(), 'utf8')) : [])
+function writeSaved(saved: Row[]) {
+  fs.mkdirSync(root, { recursive: true })
+  const temporary = datasetsFile() + '.tmp'
+  fs.writeFileSync(temporary, JSON.stringify(saved, null, 2))
+  fs.renameSync(temporary, datasetsFile())
+}
+const stampNow = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z').replaceAll(':', '-')
+const asideRoot = () => path.join(root, 'aside')
+
+/**
+ * DatasetShelf.create: a new area gets the id's first eight characters, a store of its own (Datensatz-<id>.store) and its entry in datasets.json.
+ * The store takes its layout from the first area's store (tables, indexes and the model's metadata; no rows), the way SwiftData lays out the same model.
+ */
+export function addDataset(_requested: string, pack: string, name: string): Result & { dataset?: string } {
+  return refused(() => {
+    const template = path.join(root, mainDataset.store)
+    if (!fs.existsSync(template)) throw new Refusal('stash.error.noTemplate')
+    const id = randomUUID().slice(0, 8).toLowerCase()
+    const store = `Datensatz-${id}.store`
+    const target = path.join(root, store)
+    if (fs.existsSync(target)) throw new Error('store exists: ' + store)
+    const from = new DatabaseSync(template, { readOnly: true })
+    let to: DatabaseSync | undefined
+    try {
+      to = new DatabaseSync(target)
+      to.exec('PRAGMA journal_mode=WAL')
+      const made = from.prepare("select sql from sqlite_master where sql is not null and name not like 'sqlite_%' order by case type when 'table' then 0 else 1 end, rowid").all() as { sql: string }[]
+      for (const { sql } of made) to.exec(sql)
+      for (const table of ['Z_PRIMARYKEY', 'Z_METADATA', 'Z_MODELCACHE']) {
+        if (!columns(from, table).size) continue
+        for (const row of from.prepare(`select * from ${table}`).all() as Row[]) {
+          if (table === 'Z_PRIMARYKEY') row.Z_MAX = 0
+          const names = Object.keys(row)
+          to.prepare(`insert into ${table} (${names.join(', ')}) values (${names.map(() => '?').join(', ')})`).run(...(Object.values(row) as (string | number | Uint8Array | null)[]))
+        }
+      }
+    } catch (error) {
+      to?.close()
+      to = undefined
+      for (const suffix of ['', '-wal', '-shm']) fs.rmSync(target + suffix, { force: true })
+      throw error
+    } finally {
+      to?.close()
+      from.close()
+    }
+    try {
+      writeSaved([...readSaved(), { id, name, mark: markOf(name), store, packs: pack ? [pack] : [] }])
+    } catch (error) {
+      for (const suffix of ['', '-wal', '-shm']) fs.rmSync(target + suffix, { force: true })
+      throw error
+    }
+    return { dataset: id }
+  })
+}
+
+/** What an area owns next to datasets.json, relative to the support folder: its store, its pictures and files, its profile and its sync folder. */
+const owned = (dataset: Dataset) => [dataset.store, dataset.store + '-shm', dataset.store + '-wal', dataset.images, dataset.attachments, `Profile/${dataset.id}.json`, `Abgleich/${dataset.id}`]
+
+/** DatasetShelf.remove, but aside instead of the Trash: everything the area owns moves into aside/area_<id>_<time>/, with its entry in area.json, so restoreDataset takes it back. */
+export function removeDataset(id: string): Result & { aside?: string } {
+  return refused(() => {
+    if (id === mainDataset.id) throw new Refusal('stash.error.firstArea')
+    const dataset = find(id)
+    const saved = readSaved()
+    const entry = saved.find((d) => d.id === id)
+    if (!entry) throw new Error('no dataset ' + id)
+    const name = `area_${id}_${stampNow()}`
+    const folder = path.join(asideRoot(), name)
+    const moved: string[] = []
+    const back = () => { for (const rel of moved.reverse()) fs.renameSync(path.join(folder, rel), path.join(root, rel)) }
+    fs.mkdirSync(folder, { recursive: true })
+    fs.writeFileSync(path.join(folder, 'area.json'), JSON.stringify(entry, null, 2))
+    try {
+      for (const rel of owned(dataset)) {
+        if (!fs.existsSync(path.join(root, rel))) continue
+        fs.mkdirSync(path.dirname(path.join(folder, rel)), { recursive: true })
+        fs.renameSync(path.join(root, rel), path.join(folder, rel))
+        moved.push(rel)
+      }
+      writeSaved(saved.filter((d) => d.id !== id))
+    } catch (error) {
+      back()
+      throw error
+    }
+    return { aside: name }
+  })
+}
+
+/** Takes back what removeDataset or changeColumns put aside: an area with everything it owned, or the extra fields of every item as they were. */
+export function restoreDataset(aside: string): Result & { dataset?: string } {
+  return refused(() => {
+    const name = path.basename(aside)
+    const note = path.join(asideRoot(), name)
+    if (name.startsWith('columns_') && name.endsWith('.json')) {
+      let kept: { dataset: string; items: Record<string, string> }
+      try { kept = JSON.parse(fs.readFileSync(note, 'utf8')) } catch { throw new Refusal('stash.item.unrestored') }
+      transaction(find(kept.dataset), (db) => {
+        const where = itemColumn(db, 'position')
+        const column = itemColumn(db, 'extraFieldsJSON')
+        for (const [position, raw] of Object.entries(kept.items)) db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(raw, Number(position))
+      })
+      fs.rmSync(note, { force: true })
+      return { dataset: kept.dataset }
+    }
+    let entry: Row
+    try { entry = JSON.parse(fs.readFileSync(path.join(note, 'area.json'), 'utf8')) } catch { throw new Refusal('stash.item.unrestored') }
+    const saved = readSaved()
+    const id = String(entry.id)
+    if (saved.some((d) => d.id === id || d.store === entry.store)) throw new Refusal('stash.item.unrestored')
+    const dataset = { id, store: String(entry.store), images: id === mainDataset.id ? 'Images' : `Images-${id}`, attachments: id === mainDataset.id ? 'Attachments' : `Attachments-${id}` } as Dataset
+    const moved: string[] = []
+    try {
+      for (const rel of owned(dataset)) {
+        if (!fs.existsSync(path.join(note, rel))) continue
+        fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true })
+        fs.renameSync(path.join(note, rel), path.join(root, rel))
+        moved.push(rel)
+      }
+      writeSaved([...saved, entry])
+    } catch (error) {
+      for (const rel of moved.reverse()) fs.renameSync(path.join(root, rel), path.join(note, rel))
+      throw error
+    }
+    fs.rmSync(note, { recursive: true, force: true })
+    return { dataset: id }
+  })
+}
+
+/**
+ * Changes the columns an area shows. The Item properties are the model's and stay as they are; the extra fields are the area's own:
+ * a column that is gone is taken from every item, a renamed one is renamed on every item, a new one is made on every item (empty).
+ * What the items held before goes into aside/columns_<id>_<time>.json, which restoreDataset puts back.
+ */
+export function changeColumns(datasetId: string, fields: { id: string; name: string }[]): Result & { aside?: string } {
+  return refused(() => {
+    const dataset = find(datasetId)
+    return transaction(dataset, (db) => {
+      const where = itemColumn(db, 'position')
+      const column = itemColumn(db, 'extraFieldsJSON')
+      const items = (db.prepare(`select ${where} as pos, ${column} as json from ZITEM`).all() as { pos: number; json: unknown }[])
+        .map((r) => ({ pos: r.pos, raw: storedText(r.json), extra: extrasOf(r.json) }))
+      const keys = new Set(items.flatMap((i) => Object.keys(i.extra)))
+      const wanted = new Map<string, string>()
+      const added: string[] = []
+      for (const f of fields) {
+        if (f.id.startsWith('extra:')) wanted.set(f.id.slice(6), f.name.trim())
+        else if (!PROPS.some((p) => p.key === f.id)) added.push(f.name.trim())
+      }
+      const renamed = new Map([...wanted].filter(([old, next]) => keys.has(old) && next && next !== old))
+      const removed = new Set([...keys].filter((k) => !wanted.has(k)))
+      const staying = new Set([...keys].filter((k) => !removed.has(k) && !renamed.has(k)))
+      for (const next of [...renamed.values(), ...added]) if (staying.has(next) && !added.includes(next)) throw new Refusal('stash.error.fieldExists', [next])
+      const adding = added.filter((name) => name && !keys.has(name))
+      if (!removed.size && !renamed.size && !adding.length) return {}
+      const aside = `columns_${datasetId}_${stampNow()}.json`
+      fs.mkdirSync(asideRoot(), { recursive: true })
+      fs.writeFileSync(path.join(asideRoot(), aside), JSON.stringify({ dataset: datasetId, items: Object.fromEntries(items.map((i) => [i.pos, i.raw])) }, null, 2))
+      for (const item of items) {
+        const next: Record<string, string> = {}
+        for (const [key, value] of Object.entries(item.extra)) {
+          if (removed.has(key)) continue
+          next[renamed.get(key) ?? key] = value
+        }
+        for (const name of adding) next[name] = ''
+        const json = extrasJSON(next)
+        if (json !== item.raw) db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(json, item.pos)
+      }
+      return { aside }
+    })
+  })
+}
+
+/** ImageStore.importImage(position:tag:) with the tag "custom", or, without a picture, an empty imageFile as ItemEditorView does; the old file stays in Images. */
+export function setImage(datasetId: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined): Result {
+  return refused(() => {
+    const dataset = find(datasetId)
+    const images = path.join(root, dataset.images)
+    let file = ''
+    if (picture) {
+      const suffix = path.extname(picture.name).slice(1).toLowerCase().replace(/[^a-z0-9]/g, '') || 'png'
+      file = `pos_${position}_custom_${Math.floor(Date.now() / 1000)}_${randomUUID().slice(0, 4)}.${suffix}`
+      fs.mkdirSync(images, { recursive: true })
+      fs.writeFileSync(path.join(images, file), picture.bytes)
+    }
+    try {
+      transaction(dataset, (db) => {
+        const where = itemColumn(db, 'position')
+        const done = db.prepare(`update ZITEM set ${itemColumn(db, 'imageFile')} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(file, position)
+        if (!done.changes) throw new Refusal('stash.error.positionGone', [String(position)])
+      })
+    } catch (error) {
+      if (file) fs.rmSync(path.join(images, file), { force: true })
+      throw error
+    }
   })
 }

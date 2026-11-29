@@ -21,7 +21,7 @@ export type Role =
   | "condition" | "confidence" | "counted" | "voltage" | "current" | "pitch" | "width" | "height" | "depth" | "length"
   | "electrical" | "dimensions" | "extra" | "skip";
 /** A column is data. Table, editor, search, filters, export and checkout all read from it. */
-export type Field = { id: string; name: string; type: FieldType; role?: Role };
+export type Field = { id: string; name: string; type: FieldType; role?: Role; /** An Item property of the app's store: it keeps its name and role. */ fixed?: boolean };
 export type Value = string | number;
 export type Change = { at: string; text: string };
 export type Item = {
@@ -315,6 +315,8 @@ export function addDataset(packId: string, name: string) {
   void stashAddDataset(id, packId, name).then(async (result) => {
     refusal(result);
     await loadStash();
+    // The store gives the area its own id; open that one.
+    if (result.dataset) stash.set({ current: result.dataset, group: "all", cards: [], marked: [] });
   });
 }
 

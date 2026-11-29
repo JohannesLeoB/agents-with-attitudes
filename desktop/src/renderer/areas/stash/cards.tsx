@@ -124,9 +124,9 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
       </FieldRow>
       <Buttons>
         <TextButton icon="attach" onClick={() => void pickFiles("image/*", false).then(takePhoto)}>
-          {item.image ? t("shell.photo.replace") : t("shell.photo.choose")}
+          {item.image || item.imagePath ? t("shell.photo.replace") : t("shell.photo.choose")}
         </TextButton>
-        {item.image && (
+        {(item.image || item.imagePath) && (
           <TextButton onClick={() => m.setImage(dataset.id, item.id, undefined)}>{t("shell.photo.remove")}</TextButton>
         )}
         <TextButton icon="trash" signal onClick={() => m.removeItems([item.id])}>
@@ -164,21 +164,27 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
         <FieldRow
           key={field.id}
           label={
-            <ValueField
-              wide
-              label={t("stash.column.name")}
-              value={field.name}
-              onChange={(v) => v.trim() && set(patch(dataset.fields, field.id, { name: v.trim() }))}
-            />
+            field.fixed ? (
+              field.name
+            ) : (
+              <ValueField
+                wide
+                label={t("stash.column.name")}
+                value={field.name}
+                onChange={(v) => v.trim() && set(patch(dataset.fields, field.id, { name: v.trim() }))}
+              />
+            )
           }
         >
-          <Choice
-            label={t("settings.identity.role")}
-            value={field.role ?? ""}
-            options={m.ROLES}
-            onChange={(role) => setRole(field.id, role)}
-          />
-          <SymbolButton
+          {!field.fixed && !field.id.startsWith("extra:") && (
+            <Choice
+              label={t("settings.identity.role")}
+              value={field.role ?? ""}
+              options={m.ROLES}
+              onChange={(role) => setRole(field.id, role)}
+            />
+          )}
+          {!field.fixed && <SymbolButton
             icon="trash"
             help={t("stash.spalteEntfernen")}
             bare
@@ -193,7 +199,7 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
                 },
               );
             }}
-          />
+          />}
         </FieldRow>
       ))}
       <AddRow prompt={t("stash.neueSpalte")} add={(name) => set([...dataset.fields, { id: newId(), name, type: "text" }])} />

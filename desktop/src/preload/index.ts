@@ -17,6 +17,14 @@ contextBridge.exposeInMainWorld('alfaShell', {
     ipcRenderer.invoke('stashDeleteItem', dataset, position),
   stashRestoreItem: (dataset: string, asideFile: string): Promise<Result & { position?: number; was?: number; unmoved?: string[] }> =>
     ipcRenderer.invoke('stashRestoreItem', dataset, asideFile),
+  stashAddDataset: (id: string, pack: string, name: string): Promise<Result & { dataset?: string }> =>
+    ipcRenderer.invoke('stashAddDataset', id, pack, name),
+  stashChangeColumns: (dataset: string, fields: { id: string; name: string }[]): Promise<Result & { aside?: string }> =>
+    ipcRenderer.invoke('stashChangeColumns', dataset, fields),
+  stashRemoveDataset: (dataset: string): Promise<Result & { aside?: string }> => ipcRenderer.invoke('stashRemoveDataset', dataset),
+  stashRestoreDataset: (aside: string): Promise<Result & { dataset?: string }> => ipcRenderer.invoke('stashRestoreDataset', aside),
+  stashSetImage: (dataset: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined): Promise<Result> =>
+    ipcRenderer.invoke('stashSetImage', dataset, position, picture),
   stashImport: (dataset: string, fields: { id: string; name: string }[], rows: { id: string; values: Record<string, string | number>; origin: string }[]): Promise<Result & { positions?: number[] }> =>
     ipcRenderer.invoke('stashImport', dataset, fields, rows),
   stashRenameDataset: (dataset: string, name: string): Promise<Result> =>
