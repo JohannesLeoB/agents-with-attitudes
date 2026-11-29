@@ -23,9 +23,20 @@ export function root(): { path?: string; source: 'bookmark' | 'none' } {
   return resolved ? { path: resolved, source: 'bookmark' } : { source: 'none' }
 }
 
+/** One folder or file name as a single path segment: not empty, no separator or NUL, and not `.` or `..`. */
+const segment = (value: string) => !!value.trim() && !/[/\\\0]/.test(value) && value.trim() !== '.' && value.trim() !== '..'
+
 const clean = (value: string) => {
   const trimmed = value.trim()
-  return !trimmed || trimmed.includes('/') ? undefined : trimmed
+  return segment(trimmed) ? trimmed : undefined
+}
+
+const within = (base: string, target: string) => target === base || target.startsWith(base + path.sep)
+
+/** Refuses a name that is not one segment (checked in the main process: the renderer's rules are only what it was told). */
+function checkSegment(value: string) {
+  if (!segment(value)) throw new Error('invalid folder name: ' + JSON.stringify(value))
+  return value.trim()
 }
 
 type Node = { name: string; url: string; folder: boolean; size: number; modified: number }
@@ -150,7 +161,7 @@ export function files(rules: FolderRules, ref: ProjectRef): { files: ProjectFile
 
 const folderPaths = (folders: SchemeFolder[], prefix = ''): string[] =>
   folders.flatMap((folder) => {
-    const here = prefix ? prefix + '/' + folder.name : folder.name
+    const here = prefix ? prefix + '/' + checkSegment(folder.name) : checkSegment(folder.name)
     return [here, ...folderPaths(folder.children ?? [], here)]
   })
 
@@ -183,22 +194,26 @@ export function create(rules: FolderRules, draft: ProjectDraft): { record: Proje
   return guarded(() => {
     const base = root().path
     if (!base) throw new Error('projects.app.noRoot')
-    const leads = clean(rules.leadFolder)
     const lead = draft.start === 'lead'
     const facts = readFacts(draft.facts)
     let name: string
+    let parent = base
     if (lead) {
-      if (!leads) throw new Error('projects.app.noLeadFolder')
-      name = leads + '/' + [facts.customer, facts.title].map(folderName.safeName).filter(Boolean).join(' ')
+      if (!rules.leadFolder.trim()) throw new Error('projects.app.noLeadFolder')
+      parent = path.join(base, checkSegment(rules.leadFolder))
+      name = checkSegment([facts.customer, facts.title].map(folderName.safeName).filter(Boolean).join(' '))
     } else {
       if (!folderName.numbered(rules.rootPattern)) throw new Error('projects.app.noPattern')
+      if (!Number.isInteger(draft.year) || draft.year < 1000 || draft.year > 9999) throw new Error('invalid year: ' + String(draft.year))
       const serial = folderName.nextSerial(draft.year, located(base, rules).map((item) => item.record))
-      name = folderName.name(rules.rootPattern, draft.year, serial, facts.customer, facts.code)
+      name = checkSegment(folderName.name(rules.rootPattern, draft.year, serial, facts.customer, facts.code))
     }
-    const folder = path.join(base, name)
+    const folder = path.join(parent, name)
+    const inner = lead ? [] : folderPaths(rules.folders).map((here) => path.join(folder, here))
+    if (!within(parent, folder) || !within(base, parent) || folder === base || inner.some((target) => !within(folder, target))) throw new Error('outside the projects folder')
     if (fs.existsSync(folder)) throw new Error('projects.app.exists')
     fs.mkdirSync(folder, { recursive: lead })
-    if (!lead) for (const inner of folderPaths(rules.folders)) fs.mkdirSync(path.join(folder, inner), { recursive: true })
+    for (const target of inner) fs.mkdirSync(target, { recursive: true })
     const file = clean(rules.factsFile)
     if (file) store(folder, file, emptyFacts(), facts)
     return { record: record({ name: path.basename(folder), url: folder, folder: true, size: 0, modified: fs.statSync(folder).mtimeMs }, lead, rules) }
