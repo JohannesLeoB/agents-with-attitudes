@@ -5,7 +5,7 @@ import world from "@world/workshop.json";
 import type { MailBody, MailFolder, MailMessage, MailPage } from "../../../shared/mail_record";
 import { newId } from "../store";
 
-type Kept = { messages: MailMessage[]; bodies: Record<string, string> };
+type Kept = { messages: MailMessage[]; bodies: Record<string, string>; html?: Record<string, string> };
 
 type Raw = {
   id: string;
@@ -13,11 +13,14 @@ type Raw = {
   from: string;
   fromRaw: string;
   toRaw: string;
+  ccRaw?: string;
+  bccRaw?: string;
+  replyToRaw?: string;
   snippet: string;
   receivedAt: string;
   flags: string[];
   attachments?: { id: string; filename: string; mimeType: string; sizeBytes: number }[];
-  body?: { text: string };
+  body?: { text: string; html?: string };
 };
 
 const inlet = world.mail.accounts[0].id;
@@ -32,7 +35,9 @@ const seed = (): Kept => ({
     sender: raw.from,
     fromRaw: raw.fromRaw,
     toRaw: raw.toRaw,
-    ccRaw: "",
+    ccRaw: raw.ccRaw ?? "",
+    bccRaw: raw.bccRaw ?? "",
+    replyToRaw: raw.replyToRaw ?? "",
     snippet: raw.snippet,
     receivedAt: Date.parse(raw.receivedAt) / 1000,
     flags: raw.flags,
@@ -40,6 +45,7 @@ const seed = (): Kept => ({
     attachments: raw.attachments ?? [],
   })),
   bodies: Object.fromEntries((world.mail.messages as Raw[]).flatMap((raw) => (raw.body ? [[raw.id, raw.body.text]] : []))),
+  html: Object.fromEntries((world.mail.messages as Raw[]).flatMap((raw) => (raw.body?.html ? [[raw.id, raw.body.html]] : []))),
 });
 
 let loaded: Promise<Kept> | undefined;
@@ -48,7 +54,7 @@ const save = async (held: Kept) => void (await set("mail-world", held));
 
 export async function accounts() {
   const { id, provider, title, account } = world.mail.accounts[0];
-  return { accounts: [{ id, provider, title, account }], now: world.now };
+  return { accounts: [{ id, provider, title, account, chosen: "" }], now: world.now };
 }
 
 export async function folders(wanted: string): Promise<MailFolder[]> {
@@ -73,7 +79,8 @@ export async function messages(wanted: string, folder: string, offset: number, l
 }
 
 export async function body(_wanted: string, id: string): Promise<MailBody> {
-  return { text: (await kept()).bodies[id] ?? null, html: null, files: {} };
+  const held = await kept();
+  return { text: held.bodies[id] ?? null, html: held.html?.[id] ?? null, images: {}, attachments: [], files: {} };
 }
 
 /** Marks a message read or flagged, or moves it to another folder. */
@@ -93,7 +100,7 @@ export async function change(wanted: string, folder: string, id: string, next: {
 }
 
 /** Files a sent message under the sent folder: no server is connected. */
-export async function send(wanted: string, mail: { from: string; to: string; cc?: string; subject: string; text: string; attachments: MailMessage["attachments"] }) {
+export async function send(wanted: string, mail: { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; attachments: MailMessage["attachments"] }) {
   const held = await kept();
   const id = newId();
   const sent = world.mail.folders.find((f) => f.role === "sent")!;
@@ -106,6 +113,8 @@ export async function send(wanted: string, mail: { from: string; to: string; cc?
     fromRaw: mail.from,
     toRaw: mail.to,
     ccRaw: mail.cc ?? "",
+    bccRaw: mail.bcc ?? "",
+    replyToRaw: "",
     snippet: mail.text.slice(0, 120),
     receivedAt: Date.now() / 1000,
     flags: ["seen"],

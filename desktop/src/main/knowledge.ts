@@ -1,5 +1,5 @@
-// Reads the knowledge sets: every folder under the packs folder that holds atoms/*.jsonl (the layout of the knowledge branch,
-// so the branch can be cloned into such a folder). Read only; a file that cannot be read counts as missing, a bad line is reported by the shared reader.
+// Reads the knowledge sets: every folder under the packs folder that holds atoms/**.jsonl (the layout of the knowledge branch,
+// so the branch can be cloned into such a folder); every .jsonl in atoms/ (nested), sources/ and concepts/ is read. Read only; a file that cannot be read is reported, a bad line is reported by the shared reader.
 import fs from 'node:fs'
 import path from 'node:path'
 import { assembleKnowledge, knowledgeFiles, type KnowledgeSet } from '../shared/knowledge_record'
@@ -16,20 +16,34 @@ const text = (file: string): string | null | undefined => {
   }
 }
 
+/** Every `.jsonl` below a folder, nested ones too, as paths relative to the pack folder with "/" (a folder that is not there has none). */
+function jsonlBelow(folder: string, relative: string): string[] {
+  let entries: fs.Dirent[] = []
+  try {
+    entries = fs.readdirSync(path.join(folder, relative), { withFileTypes: true })
+  } catch {
+    return []
+  }
+  return entries.flatMap((entry) => {
+    const next = relative + entry.name
+    if (entry.isDirectory() || (entry.isSymbolicLink() && isDirectory(path.join(folder, next)))) return jsonlBelow(folder, next + '/')
+    return entry.name.endsWith('.jsonl') ? [next] : []
+  })
+}
+
+const isDirectory = (file: string) => {
+  try {
+    return fs.statSync(file).isDirectory()
+  } catch {
+    return false
+  }
+}
+
 /** The files of one pack folder that belong to a knowledge set, keyed by their path inside it. */
 function filesOf(folder: string): Record<string, string | null> {
   const found: Record<string, string | null> = {}
-  let names: string[] = []
-  try {
-    names = fs.readdirSync(path.join(folder, 'atoms')).filter((name) => name.endsWith('.jsonl'))
-  } catch {
-    /* no atoms folder: not a knowledge set */
-  }
-  for (const name of names) found[knowledgeFiles.atomsFolder + name] = text(path.join(folder, 'atoms', name)) ?? null
-  for (const relative of [knowledgeFiles.sources, knowledgeFiles.concepts]) {
-    const content = text(path.join(folder, relative))
-    if (content !== undefined) found[relative] = content
-  }
+  for (const root of [knowledgeFiles.atomsFolder, knowledgeFiles.sourcesFolder, knowledgeFiles.conceptsFolder])
+    for (const relative of jsonlBelow(folder, root)) found[relative] = text(path.join(folder, relative)) ?? null
   return found
 }
 

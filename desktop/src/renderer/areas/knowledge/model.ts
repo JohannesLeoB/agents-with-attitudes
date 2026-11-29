@@ -1,5 +1,5 @@
 import { knowledgeRead } from "../../core/bridge";
-import { matches } from "../../core/format";
+import { matchesItem } from "../../core/format";
 import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
 import { language, t } from "../../core/texts";
@@ -33,6 +33,16 @@ export const view = createStore("knowledge-view", { facets: {} as Facets, needle
 const keyOf = (set: string, id: string) => `${set}/${id}`;
 const label = (concept: Concept) => (language === "en" ? concept.label_en || concept.label_de : concept.label_de || concept.label_en) || concept.id;
 
+const plain = (value: unknown) => value === null || ["string", "number", "boolean"].includes(typeof value);
+/** A stored field as text: the raw value of a field of the wrong type is shown as it is. */
+export const str = (value: unknown) => (plain(value) && value !== null ? String(value) : "");
+/** A stored list of texts; a single plain value counts as a list of one. */
+export const list = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((entry) => plain(entry) && entry !== null).map(String) : str(value) ? [str(value)] : [];
+/** A stored list of records; whatever is no record is left out. */
+export const records = <T extends object>(value: unknown): T[] =>
+  Array.isArray(value) ? (value.filter((entry) => typeof entry === "object" && entry !== null && !Array.isArray(entry)) as T[]) : [];
+
 function build(sets: KnowledgeSet[]): Data {
   const concepts = new Map<string, Concept>();
   const sources = new Map<string, Source>();
@@ -41,11 +51,20 @@ function build(sets: KnowledgeSet[]): Data {
     for (const concept of set.concepts) concepts.set(keyOf(set.id, concept.id), concept);
     for (const source of set.sources) sources.set(keyOf(set.id, source.id), source);
     for (const atom of set.atoms) {
-      const words = (atom.concepts ?? []).flatMap((id) => {
+      const words = list(atom.concepts).flatMap((id) => {
         const concept = concepts.get(keyOf(set.id, id));
         return concept ? [concept.label_de, concept.label_en, ...(concept.synonyms_de ?? []), ...(concept.synonyms_en ?? [])] : [];
       });
-      const haystack = [atom.id, atom.statement_de, atom.statement_en, atom.formula, atom.condition, atom.note, ...(atom.applies_to ?? []), ...words].filter(Boolean).join("\n");
+      const value = atom.value && typeof atom.value === "object" ? atom.value : {};
+      const cited = records<NonNullable<Atom["sources"]>[number]>(atom.sources).flatMap((entry) => {
+        const source = sources.get(keyOf(set.id, str(entry.id)));
+        return [entry.id, entry.locator, source?.title, source?.publisher, source?.edition, source?.location].map(str);
+      });
+      const linked = records<NonNullable<Atom["links"]>[number]>(atom.links).flatMap((link) => [link.rel, link.to].map(str));
+      const haystack = [
+        atom.id, atom.statement_de, atom.statement_en, atom.formula, atom.condition, atom.rule, atom.note, atom.proposed_by, atom.decided_by,
+        ...list(atom.applies_to), ...words, valueText(atom.value), value.start, value.min, value.max, value.unit, ...cited, ...linked,
+      ].map(str).filter(Boolean).join("\n");
       items.push({ key: keyOf(set.id, atom.id), set: set.id, atom, haystack });
     }
   }
@@ -67,7 +86,7 @@ const valueOf = (item: Item, facet: Facet) => String(item.atom[facet] ?? "");
 /** The atoms that pass every facet but `except`, and the search text. */
 export function passing(items: Item[], facets: Facets, needle: string | null, except?: Facet) {
   return items.filter(
-    (item) => FACETS.every((facet) => facet === except || !facets[facet] || valueOf(item, facet) === facets[facet]) && (!needle?.trim() || matches(needle, item.haystack)),
+    (item) => FACETS.every((facet) => facet === except || !facets[facet] || valueOf(item, facet) === facets[facet]) && (!needle?.trim() || matchesItem(needle, item, item.haystack)),
   );
 }
 
@@ -82,7 +101,10 @@ export function facetValues(items: Item[], facets: Facets, needle: string | null
 }
 
 /** The text for a facet value, or the value itself when no text names it. */
-export const valueLabel = (facet: Facet, value: string | undefined) => (value ? named(["knowledge", facet, value].join("."), value) : "");
+export const valueLabel = (facet: Facet, value: unknown) => {
+  const text = str(value);
+  return text ? named(["knowledge", facet, text].join("."), text) : "";
+};
 
 /** The text of a key, or `fallback` when no text names it (a value the data has and the texts do not know). */
 export function named(key: string, fallback: string) {
@@ -90,8 +112,8 @@ export function named(key: string, fallback: string) {
   return text === key ? fallback : text;
 }
 
-export const shown = (item: Item) => (language === "en" ? item.atom.statement_en || item.atom.statement_de : item.atom.statement_de || item.atom.statement_en) ?? "";
-export const other = (item: Item) => (language === "en" ? item.atom.statement_de : item.atom.statement_en) ?? "";
+export const shown = (item: Item) => str(language === "en" ? item.atom.statement_en || item.atom.statement_de : item.atom.statement_de || item.atom.statement_en);
+export const other = (item: Item) => str(language === "en" ? item.atom.statement_de : item.atom.statement_en);
 
 export const conceptLabel = (item: Item, id: string) => {
   const concept = knowledge.get().concepts.get(keyOf(item.set, id));
@@ -109,13 +131,13 @@ export const unitText = (unit: string | undefined) => (unit ? named("knowledge.u
 
 /** The value as a person reads it: "19 mm", "8 bis 9 mm". */
 export function valueText(value: Atom["value"]): string {
-  if (!value) return "";
-  const unit = unitText(value.unit);
-  const { start, min, max } = value;
-  if (min !== undefined && max !== undefined) return t("knowledge.value.range", min, max, unit).trim();
-  if (min !== undefined) return t("knowledge.value.atLeast", min, unit).trim();
-  if (max !== undefined) return t("knowledge.value.atMost", max, unit).trim();
-  return start !== undefined ? t("knowledge.value.single", start, unit).trim() : "";
+  if (!value || typeof value !== "object") return "";
+  const unit = unitText(str(value.unit));
+  const [start, min, max] = [value.start, value.min, value.max].map(str);
+  if (min && max) return t("knowledge.value.range", min, max, unit).trim();
+  if (min) return t("knowledge.value.atLeast", min, unit).trim();
+  if (max) return t("knowledge.value.atMost", max, unit).trim();
+  return start ? t("knowledge.value.single", start, unit).trim() : "";
 }
 
 /** Chooses an atom. One the facets or the search hide clears them, so the row is there to be seen. */

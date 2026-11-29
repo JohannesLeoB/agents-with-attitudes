@@ -6,7 +6,7 @@ import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { pickFiles } from "../../core/files";
-import { initials, listDate, longDate, matches } from "../../core/format";
+import { initials, listDate, longDate, matchesItem } from "../../core/format";
 import { print } from "../../core/print";
 import { place } from "../../core/navigate";
 import { t } from "../../core/texts";
@@ -39,7 +39,8 @@ function commands(message: m.Message): MenuEntry[] {
   const { list } = projects.get();
   return [
     { label: t("mail.action.reply"), run: () => void m.reply(message) },
-    { label: t("mail.action.forward"), run: () => void m.reply(message, true) },
+    { label: t("mail.action.replyAll"), run: () => void m.reply(message, "all") },
+    { label: t("mail.action.forward"), run: () => void m.reply(message, "forward") },
     "separator",
     {
       label: message.unread ? t("mail.action.markRead") : t("mail.action.markUnread"),
@@ -266,7 +267,8 @@ function card(state: m.MailState, id: string): StackCard[] {
         foot: (
           <>
             <SymbolButton icon="reply" help={t("mail.action.reply")} onClick={() => void m.reply(message)} />
-            <SymbolButton icon="forward" help={t("mail.action.forward")} onClick={() => void m.reply(message, true)} />
+            <SymbolButton icon="replyAll" help={t("mail.action.replyAll")} onClick={() => void m.reply(message, "all")} />
+            <SymbolButton icon="forward" help={t("mail.action.forward")} onClick={() => void m.reply(message, "forward")} />
             <SymbolButton icon="pin" help={t("assistant.area.pin")} on={pinned} onClick={() => m.togglePin(id)} />
             <span className="spacer" />
             <SymbolButton icon="print" help={t("mail.action.print")} onClick={() => printMessage(message)} />
@@ -307,8 +309,8 @@ function card(state: m.MailState, id: string): StackCard[] {
           <SymbolButton
             icon="send"
             help={t("mail.senden")}
-            on={!!draft.to.trim()}
-            disabled={!draft.to.trim()}
+            on={m.hasRecipient(draft)}
+            disabled={!m.hasRecipient(draft)}
             onClick={() => void m.send(id)}
           />
         </>
@@ -425,7 +427,7 @@ export const mailArea: Area = {
   search: (needle) =>
     m.mail
       .get()
-      .messages.filter((x) => matches(needle, x.from, x.subject, x.body))
+      .messages.filter((x) => matchesItem(needle, x, x.from, x.subject, x.body))
       .map((x) => ({
         id: x.id,
         title: x.subject,

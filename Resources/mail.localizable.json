@@ -1353,6 +1353,14 @@
    "de": "Fwd",
    "en": "Fwd"
   },
+  "mail.prefix.reply.known": {
+   "de": "Re|AW|SV|Antw|RE",
+   "en": "Re|AW|SV|Antw|RE"
+  },
+  "mail.prefix.forward.known": {
+   "de": "Fwd|Fw|WG|WT",
+   "en": "Fwd|Fw|WG|WT"
+  },
   "mail.action.undoSend": {
    "de": "Widerrufen",
    "en": "Recall"

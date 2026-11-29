@@ -2,8 +2,7 @@ import { type CSSProperties, Fragment, useState } from "react";
 import { cx, Glyph, Mark, showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, Toggle, ValueField, ValueText } from "../../chrome";
 import { RichRow } from "../../chrome";
-import { openFile } from "../../core/bridge";
-import { fileEntries, pickFiles } from "../../core/files";
+import { fileEntries, pickFiles, showFile } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";
 import { newId, patch } from "../../core/store";
@@ -86,6 +85,7 @@ function Fields({ project }: { project: m.Project }) {
                   {!(key === "number" && project.lead) && (
                     <FieldRow label={label}>
                       <ValueField
+                        single={key !== "title"}
                         label={label}
                         value={project[key as "number" | "customer" | "title"]}
                         prompt={t("projects.field.empty")}
@@ -96,6 +96,7 @@ function Fields({ project }: { project: m.Project }) {
                   {key === "number" && (
                     <FieldRow label={t("projects.field.folderName")}>
                       <ValueField
+                        single
                         label={t("projects.field.folderName")}
                         value={project.name}
                         prompt={t("projects.field.empty")}
@@ -333,7 +334,7 @@ function Files({ project }: { project: m.Project }) {
       }}
     >
       <Glyph icon="folder" />
-      <span title={name} onClick={() => absolute && void openFile(absolute)}>{name}</span>
+      <span title={name} onClick={() => absolute && void showFile("open", absolute)}>{name}</span>
       <SymbolButton
         icon="plus"
         help={t("projects.dateiNach", name)}
@@ -356,7 +357,7 @@ function Files({ project }: { project: m.Project }) {
             onContextMenu={(e) => showMenu(e, fileEntries(entry.absolute, (ask) => void m.saveFile(entry, ask)))}
           >
             <Glyph icon="doc" />
-            <span title={entry.name} onClick={() => entry.absolute && void openFile(entry.absolute)}>{entry.name}</span>
+            <span title={entry.name} onClick={() => entry.absolute && void showFile("open", entry.absolute)}>{entry.name}</span>
             <small>{fileSize(entry.size)}</small>
             <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void m.saveFile(entry)} />
             <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={() => m.remove(project.id, "files", entry.id)} />

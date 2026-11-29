@@ -22,6 +22,8 @@ export type ValueFieldProps = {
   label?: string
   type?: 'text' | 'date' | 'number'
   wide?: boolean
+  /** One line only: for values that become a file or folder name. */
+  single?: boolean
   onChange: (value: string) => void
 }
 
@@ -29,7 +31,7 @@ export type ValueFieldProps = {
  * Commits when leaving the field or on Return; Escape puts the shown value back and writes nothing.
  * Text keeps its line breaks: it edits in a textarea that grows with its lines (Shift+Return starts a new line).
  */
-export function ValueField({ value, prompt, label, type = 'text', wide, onChange }: ValueFieldProps) {
+export function ValueField({ value, prompt, label, type = 'text', wide, single, onChange }: ValueFieldProps) {
   const cancelled = useRef(false)
   const area = useRef<HTMLTextAreaElement>(null)
   const grow = () => {
@@ -51,7 +53,7 @@ export function ValueField({ value, prompt, label, type = 'text', wide, onChange
     else if (field.value !== value) onChange(field.value)
     cancelled.current = false
   }
-  if (type !== 'text')
+  if (type !== 'text' || single)
     return (
       <input
         {...common}
@@ -216,6 +218,7 @@ export const Hint = ({ children }: { children: ReactNode }) => <p className="hin
 const marks = new Intl.NumberFormat(locale).formatToParts(11111.1)
 const group = marks.find((p) => p.type === 'group')?.value ?? ''
 const decimal = marks.find((p) => p.type === 'decimal')?.value ?? '.'
+const written = new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 })
 
 /** Reads a number the way the language writes it: "720,5" and "1.200" in German, "720.5" and "1,200" in English. */
 function readNumber(text: string): number {
@@ -237,7 +240,7 @@ export function NumberField({ value, placeholder, unit, label, min, max, onCommi
   max?: number
   onCommit: (value: number | undefined) => void
 }) {
-  const shown = value === undefined ? '' : String(value)
+  const shown = value === undefined ? '' : written.format(value)
   const [text, setText] = useState(shown)
   const picked = useRef(false)
   const cancelled = useRef(false)
@@ -247,6 +250,7 @@ export function NumberField({ value, placeholder, unit, label, min, max, onCommi
       cancelled.current = false
       return setText(shown)
     }
+    if (text === shown) return
     const parsed = text.trim() === '' ? undefined : readNumber(text)
     const valid = parsed === undefined || (Number.isFinite(parsed) && (min === undefined || parsed >= min) && (max === undefined || parsed <= max))
     if (!valid) return setText(shown)

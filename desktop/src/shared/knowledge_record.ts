@@ -1,6 +1,7 @@
 // What the main process (and the browser's sample adapter) hand the Knowledge area: a knowledge set is a pack folder
-// in the layout of the knowledge branch: atoms/*.jsonl, sources/sources.jsonl, concepts/concepts.jsonl.
-// Records are kept as they are: a field the schema does not know stays on the record. A bad line is skipped and reported.
+// in the layout of the knowledge branch: atoms/**.jsonl, sources/*.jsonl, concepts/*.jsonl.
+// Records are kept as they are: a field the schema does not know stays on the record, a field of the wrong type keeps its raw value (or stays empty when it
+// is no plain value) and is reported with its name. Only a line that is no JSON object with an id is left out.
 
 export type AtomValue = { start?: number; min?: number; max?: number; unit?: string }
 export type AtomSource = { id: string; locator?: string }
@@ -59,36 +60,87 @@ export type Concept = {
   [unknown: string]: unknown
 }
 
-/** A line that was not taken: the file it was in (relative to the set), its number from 1 (0 for a whole file), and why: not JSON, not the shape of its record type, an id seen before in the set, or a file that could not be read. */
-export type Problem = { file: string; line: number; reason: 'json' | 'shape' | 'duplicate' | 'read' }
+/** What was found in a line. `json`, `shape` (no object with an id), `duplicate` and `read` leave the line out; `type` is a field of the wrong type: the record stays and `field` names it (nested ones as "value.start", "sources.0.id"). A file that could not be read has line 0. */
+export type Problem = { file: string; line: number; reason: 'json' | 'shape' | 'duplicate' | 'read' | 'type'; field?: string }
 
 /** One pack folder with knowledge in it. */
 export type KnowledgeSet = { id: string; atoms: Atom[]; sources: Source[]; concepts: Concept[]; problems: Problem[] }
 
 type Json = Record<string, unknown>
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
-const absent = (value: unknown) => value === undefined
-const text = (value: unknown) => absent(value) || typeof value === 'string'
-const texts = (value: unknown) => absent(value) || (Array.isArray(value) && value.every((entry) => typeof entry === 'string'))
-const number = (value: unknown) => absent(value) || typeof value === 'number'
-const objects = (value: unknown, each: (entry: Json) => boolean) => absent(value) || (Array.isArray(value) && value.every((entry) => isObject(entry) && each(entry)))
-const allText = (record: Json, keys: string[]) => keys.every((key) => text(record[key]))
+/** A plain value that can be shown as it is: text, number, flag or null. */
+const plain = (value: unknown) => value === null || ['string', 'number', 'boolean'].includes(typeof value)
 
-/** Whether a line has the shape of its record type: the fields the area reads are of the type it reads them as. Unknown fields are not looked at. */
-export const shapes = {
-  atom: (r: Json) =>
-    allText(r, ['kind', 'domain', 'statement_en', 'statement_de', 'condition', 'formula', 'rule', 'stage', 'status', 'evidence', 'proposed_by', 'decided_by', 'added', 'checked', 'note']) &&
-    texts(r.concepts) &&
-    texts(r.applies_to) &&
-    objects(r.sources, (source) => typeof source.id === 'string' && text(source.locator)) &&
-    objects(r.links, (link) => typeof link.rel === 'string' && typeof link.to === 'string') &&
-    (absent(r.value) || (isObject(r.value) && number(r.value.start) && number(r.value.min) && number(r.value.max) && text(r.value.unit))),
-  source: (r: Json) => allText(r, ['kind', 'publisher', 'title', 'edition', 'location', 'trust', 'added', 'note']),
-  concept: (r: Json) => allText(r, ['label_en', 'label_de', 'broader', 'definition_en', 'definition_de']) && texts(r.synonyms_en) && texts(r.synonyms_de),
+/** The type a field is read as. `list` is a list of objects, `object` one object, each with its own fields. */
+type Spec = 'text' | 'texts' | 'number' | { list: Record<string, Spec> } | { object: Record<string, Spec> }
+const texts = (keys: string[]): Record<string, Spec> => Object.fromEntries(keys.map((key) => [key, 'text' as Spec]))
+
+/** The fields each record type is read as; fields not named here are not looked at. */
+export const specs: Record<'atom' | 'source' | 'concept', Record<string, Spec>> = {
+  atom: {
+    ...texts(['kind', 'domain', 'statement_en', 'statement_de', 'condition', 'formula', 'rule', 'stage', 'status', 'evidence', 'proposed_by', 'decided_by', 'added', 'checked', 'note']),
+    concepts: 'texts',
+    applies_to: 'texts',
+    sources: { list: { id: 'text', locator: 'text' } },
+    links: { list: { rel: 'text', to: 'text' } },
+    value: { object: { start: 'number', min: 'number', max: 'number', unit: 'text' } },
+  },
+  source: texts(['kind', 'publisher', 'title', 'edition', 'location', 'trust', 'added', 'note']),
+  concept: { ...texts(['label_en', 'label_de', 'broader', 'definition_en', 'definition_de']), synonyms_en: 'texts', synonyms_de: 'texts' },
 }
 
-/** Reads one jsonl text. A line that is not JSON, not an object with a string id, not of the record's shape, or whose id came before is reported and left out; blank lines are no lines. A leading BOM is dropped. `seen` holds the ids taken so far in the set. */
-export function parseJsonl<T extends { id: string }>(content: string, file: string, shape: (record: Json) => boolean, seen: Set<string> = new Set()): { records: T[]; problems: Problem[] } {
+/** Checks one value against its spec. Returns what stays (`undefined` removes the field) and reports each field that is of the wrong type. */
+function fit(value: unknown, spec: Spec, field: string, report: (field: string) => void): unknown {
+  if (value === undefined) return undefined
+  if (spec === 'text') {
+    if (typeof value === 'string') return value
+    report(field)
+    return plain(value) ? value : undefined
+  }
+  if (spec === 'number') {
+    if (typeof value === 'number') return value
+    report(field)
+    return plain(value) ? value : undefined
+  }
+  if (spec === 'texts') {
+    if (Array.isArray(value)) {
+      const kept = value.flatMap((entry, index) => {
+        if (typeof entry === 'string') return [entry]
+        report(`${field}.${index}`)
+        return plain(entry) ? [entry] : []
+      })
+      return kept
+    }
+    report(field)
+    return plain(value) ? value : undefined
+  }
+  const fields = 'list' in spec ? spec.list : spec.object
+  const record = (entry: unknown, at: string) => {
+    if (!isObject(entry)) {
+      report(at)
+      return undefined
+    }
+    const next: Json = { ...entry }
+    for (const [key, kind] of Object.entries(fields)) {
+      const fitted = fit(entry[key], kind, `${at}.${key}`, report)
+      if (fitted === undefined) delete next[key]
+      else next[key] = fitted
+    }
+    return next
+  }
+  if ('object' in spec) return record(value, field)
+  if (!Array.isArray(value)) {
+    report(field)
+    return undefined
+  }
+  return value.flatMap((entry, index) => {
+    const kept = record(entry, `${field}.${index}`)
+    return kept ? [kept] : []
+  })
+}
+
+/** Reads one jsonl text. A line that is not JSON, not an object with an id (text or number), or whose id came before is reported and left out; blank lines are no lines. A leading BOM is dropped. A field of the wrong type is reported with its name and the record stays. `seen` holds the ids taken so far in the set. */
+export function parseJsonl<T extends { id: string }>(content: string, file: string, spec: Record<string, Spec>, seen: Set<string> = new Set()): { records: T[]; problems: Problem[] } {
   const records: T[] = []
   const problems: Problem[] = []
   content.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((raw, index) => {
@@ -100,32 +152,43 @@ export function parseJsonl<T extends { id: string }>(content: string, file: stri
       problems.push({ file, line: index + 1, reason: 'json' })
       return
     }
-    if (!isObject(value) || typeof value.id !== 'string' || !value.id || !shape(value)) {
+    const named = isObject(value) && (typeof value.id === 'number' || (typeof value.id === 'string' && value.id !== ''))
+    if (!isObject(value) || !named) {
       problems.push({ file, line: index + 1, reason: 'shape' })
       return
     }
-    if (seen.has(value.id)) {
+    const key = String(value.id)
+    if (seen.has(key)) {
       problems.push({ file, line: index + 1, reason: 'duplicate' })
       return
     }
-    seen.add(value.id)
-    records.push(value as T)
+    seen.add(key)
+    const record: Json = { ...value }
+    const report = (field: string) => problems.push({ file, line: index + 1, reason: 'type', field })
+    if (typeof value.id !== 'string') report('id')
+    for (const [name, kind] of Object.entries(spec)) {
+      const fitted = fit(value[name], kind, name, report)
+      if (fitted === undefined) delete record[name]
+      else record[name] = fitted
+    }
+    records.push(record as T)
   })
   return { records, problems }
 }
 
-const sourcesFile = 'sources/sources.jsonl'
-const conceptsFile = 'concepts/concepts.jsonl'
 const atomsFolder = 'atoms/'
-/** The files of a set that are read, relative to its folder: every `atoms/*.jsonl`, then these two. */
-export const knowledgeFiles = { sources: sourcesFile, concepts: conceptsFile, atomsFolder }
+const sourcesFolder = 'sources/'
+const conceptsFolder = 'concepts/'
+/** The files of a set that are read, relative to its folder: every `.jsonl` below `atoms/` (nested too), `sources/` and `concepts/`. */
+export const knowledgeFiles = { atomsFolder, sourcesFolder, conceptsFolder }
 
-/** Builds a set from the texts of its files, keyed by path relative to the set ("atoms/board.jsonl"); `null` marks a file that exists but could not be read. Main and the sample share this. Without an atoms file there is no set. */
+/** Builds a set from the texts of its files, keyed by path relative to the set ("atoms/board.jsonl", "atoms/kitchen/board.jsonl"); `null` marks a file that exists but could not be read. Main and the sample share this. Without an atoms file there is no set. */
 export function assembleKnowledge(id: string, files: Record<string, string | null>): KnowledgeSet | undefined {
-  const atomFiles = Object.keys(files).filter((path) => path.startsWith(atomsFolder) && path.endsWith('.jsonl')).sort()
+  const under = (folder: string) => Object.keys(files).filter((path) => path.startsWith(folder) && path.endsWith('.jsonl')).sort()
+  const atomFiles = under(atomsFolder)
   if (!atomFiles.length) return undefined
   const problems: Problem[] = []
-  const take = <T extends { id: string }>(paths: string[], shape: (record: Json) => boolean) => {
+  const take = <T extends { id: string }>(paths: string[], spec: Record<string, Spec>) => {
     const seen = new Set<string>()
     return paths.flatMap((path) => {
       const content = files[path]
@@ -133,13 +196,13 @@ export function assembleKnowledge(id: string, files: Record<string, string | nul
         problems.push({ file: path, line: 0, reason: 'read' })
         return []
       }
-      const parsed = parseJsonl<T>(content ?? '', path, shape, seen)
+      const parsed = parseJsonl<T>(content ?? '', path, spec, seen)
       problems.push(...parsed.problems)
       return parsed.records
     })
   }
-  const atoms = take<Atom>(atomFiles, shapes.atom)
-  const sources = take<Source>([sourcesFile], shapes.source)
-  const concepts = take<Concept>([conceptsFile], shapes.concept)
+  const atoms = take<Atom>(atomFiles, specs.atom)
+  const sources = take<Source>(under(sourcesFolder), specs.source)
+  const concepts = take<Concept>(under(conceptsFolder), specs.concept)
   return { id, atoms, sources, concepts, problems }
 }

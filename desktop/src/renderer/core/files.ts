@@ -39,6 +39,15 @@ export async function exportFile(name: string, content: Blob | string, ask = fal
   }
 }
 
+/** Opens, previews or reveals a file; a refusal of the system shows as a notice that stays. */
+export async function showFile(how: "open" | "preview" | "reveal", path: string) {
+  try {
+    await { open: openFile, preview: previewFile, reveal: revealFile }[how](path);
+  } catch (error) {
+    fail(t("shell.file.openFailed", path.split("/").pop() ?? path, String((error as Error)?.message ?? error).replace(/^Error invoking remote method '[^']*': (Error: )?/, "")));
+  }
+}
+
 /** The entries every file offers: open in its program, preview, show in Finder, save as. `save` is the file's own save. A file without a place on disk offers only saving. */
 export function fileEntries(path: string | undefined, save: (ask: boolean) => void): MenuEntry[] {
   const saves: MenuEntry[] = [
@@ -47,9 +56,9 @@ export function fileEntries(path: string | undefined, save: (ask: boolean) => vo
   ];
   if (!path) return saves;
   return [
-    { label: t("shell.action.open"), run: () => void openFile(path) },
-    { label: t("projects.file.preview"), run: () => void previewFile(path) },
-    { label: t("projects.file.finder"), run: () => void revealFile(path) },
+    { label: t("shell.action.open"), run: () => void showFile("open", path) },
+    { label: t("projects.file.preview"), run: () => void showFile("preview", path) },
+    { label: t("projects.file.finder"), run: () => void showFile("reveal", path) },
     "separator",
     ...saves,
   ];

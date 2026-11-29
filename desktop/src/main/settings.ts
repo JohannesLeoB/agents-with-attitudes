@@ -1,9 +1,8 @@
 // Reads and writes the settings the Swift app keeps in alfa.sqlite: table `setting` (key, JSON text as BLOB, written by SettingStore)
 // and the single row 'local' of `privacyPreferences` (PrivacyStore). Only one app runs at a time, so this one may write what Swift writes.
-// It never runs migrations and never creates a table or the file: what is missing is reported and reads as the defaults.
+// A write makes what it needs when it is missing, the file, the tables and the columns, in the schema of Swift's migrations; a read of what is missing gives the defaults.
 import path from 'node:path'
 import type { Result } from '../shared/result'
-import { SETTING_KEYS } from '../shared/setting_keys'
 import { columns, hasTable, open, support, text, transaction } from './sqlite'
 
 const file = () => path.join(support, 'alfa.sqlite')
@@ -15,6 +14,9 @@ const permissionColumns: Record<string, string> = {
   notes: 'shareNotes', todos: 'shareTasks', catalogEstimate: 'shareCatalogCalculation', projects: 'shareStudioKnowledge',
   chat: 'shareChat', time: 'shareClockodo', earth: 'shareEarth',
 }
+
+/** The columns of Swift's `privacyPreferences` (migration `notes`, then `privacyEarth`), as definitions. */
+const privacyColumns = [...Object.values(permissionColumns).map((name) => `${name} BOOLEAN NOT NULL DEFAULT 1`), 'assistantDisabled BOOLEAN NOT NULL DEFAULT 0']
 
 function refused(work: () => void): Result {
   try {
@@ -45,33 +47,28 @@ export function read(keys: string[]): Record<string, unknown> {
   }
 }
 
-/** What each permission shares; a missing row shares everything, like PrivacyStore.load. `missing` names a table or column that is not there. */
-export function permissions(): { values: Record<string, boolean>; missing?: string } {
+/** What each permission shares; a missing row, table or column shares everything, like PrivacyStore.load. */
+export function permissions(): { values: Record<string, boolean> } {
   const values = Object.fromEntries(Object.keys(permissionColumns).map((name) => [name, true]))
   const db = open(file())
-  if (!db) return { values, missing: 'alfa.sqlite' }
+  if (!db) return { values }
   try {
-    if (!hasTable(db, 'privacyPreferences')) return { values, missing: 'privacyPreferences' }
+    if (!hasTable(db, 'privacyPreferences')) return { values }
     const row = db.prepare('select * from privacyPreferences where id = ?').get(privacyRow) as Record<string, unknown> | undefined
-    const gaps: string[] = []
-    for (const [name, column] of Object.entries(permissionColumns)) {
-      if (!row) break
-      if (column in row) values[name] = Boolean(row[column])
-      else gaps.push(column)
-    }
-    return gaps.length ? { values, missing: gaps.join(', ') } : { values }
+    if (!row) return { values }
+    for (const [name, column] of Object.entries(permissionColumns)) if (column in row) values[name] = Boolean(row[column])
+    return { values }
   } finally {
     db.close()
   }
 }
 
-/** Stores one setting the way SettingStore.store does: INSERT OR REPLACE with the whole value as JSON text. Only the keys the settings area writes are accepted. */
+/** Stores one setting the way SettingStore.store does: INSERT OR REPLACE with the whole value as JSON text. Any key is written; the file and the table are made when missing. */
 export function write(key: string, value: unknown): Result {
   return refused(() => transaction(file(), (db) => {
-    if (!(SETTING_KEYS as readonly string[]).includes(key)) throw new Error('unknown setting ' + key)
-    if (!hasTable(db, 'setting')) throw new Error('missing table setting')
+    db.exec('CREATE TABLE IF NOT EXISTS setting (key TEXT PRIMARY KEY, value BLOB NOT NULL)')
     db.prepare('insert or replace into setting (key, value) values (?, ?)').run(key, Buffer.from(JSON.stringify(value), 'utf8'))
-  }))
+  }, true))
 }
 
 /** Sets one permission's column and the row's updatedAt (seconds since 1970, as PrivacyStore.save). A missing row is made the way save makes it: everything shared. */
@@ -79,13 +76,12 @@ export function setPermission(name: string, on: boolean): Result {
   return refused(() => transaction(file(), (db) => {
     const column = permissionColumns[name]
     if (!column) throw new Error('unknown permission ' + name)
-    if (!hasTable(db, 'privacyPreferences')) throw new Error('missing table privacyPreferences')
-    const have = columns(db, 'privacyPreferences')
-    if (!have.has(column)) throw new Error('missing column ' + column)
+    if (!hasTable(db, 'privacyPreferences')) db.exec(`CREATE TABLE privacyPreferences (id TEXT PRIMARY KEY, ${privacyColumns.join(', ')}, updatedAt DOUBLE NOT NULL)`)
+    if (!columns(db, 'privacyPreferences').has(column)) db.exec(`ALTER TABLE privacyPreferences ADD COLUMN ${column} BOOLEAN NOT NULL DEFAULT 1`)
     const now = Date.now() / 1000
     if (!db.prepare('select 1 from privacyPreferences where id = ?').get(privacyRow)) {
       db.prepare('insert into privacyPreferences (id, updatedAt) values (?, ?)').run(privacyRow, now)
     }
     db.prepare(`update privacyPreferences set ${column} = ?, updatedAt = ? where id = ?`).run(on ? 1 : 0, now, privacyRow)
-  }))
+  }, true))
 }

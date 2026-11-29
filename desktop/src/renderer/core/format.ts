@@ -74,8 +74,21 @@ export const fold = (text: string) =>
     .replace(/ß/g, "ss")
     .replace(/(\d),(?=\d)/g, "$1.");
 
+const folded = new WeakMap<object, string>();
+
+/**
+ * Whether the needle's words all occur in the item's text. With `item` (an object that stays the same while its text does)
+ * the text is folded once and kept with it, so typing folds only the needle.
+ */
 export const matches = (needle: string, ...haystack: (string | undefined)[]) => {
   const words = fold(needle).split(/\s+/).filter(Boolean);
   const text = fold(haystack.join("\n"));
   return words.every((word) => text.includes(word));
+};
+
+export const matchesItem = (needle: string, item: object, ...haystack: (string | undefined)[]) => {
+  let text = folded.get(item);
+  if (text === undefined) folded.set(item, (text = fold(haystack.join("\n"))));
+  const kept = text;
+  return fold(needle).split(/\s+/).filter(Boolean).every((word) => kept.includes(word));
 };

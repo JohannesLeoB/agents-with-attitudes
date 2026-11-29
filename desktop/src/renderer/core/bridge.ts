@@ -31,6 +31,7 @@ declare global {
       projectsCreate: (rules: FolderRules, draft: ProjectDraft) => Promise<{ record: ProjectRecord } | Failure>
       projectsRename: (rules: FolderRules, ref: ProjectRef, change: ProjectRename) => Promise<{ record: ProjectRecord } | Failure>
       projectsChooseFolder: () => Promise<SettingsResult & { path?: string }>
+      stashRenameDataset: (dataset: string, name: string) => Promise<StashResult>
       stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<StashResult>
       stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
@@ -173,9 +174,9 @@ export const stashRestoreItem = (dataset: string, asideFile: string): Promise<St
 /** The area gets the id the caller names. */
 export const stashAddDataset = (id: string, pack: string, name: string): Promise<StashResult & { dataset?: string }> =>
   inApp() ? notYet() : sample.addDataset(id, pack, name)
-/** Renames an area or changes its columns. The result's aside takes it back with stashRestoreDataset. */
+/** Renames an area or changes its columns; in the app only the rename is there. The result's aside takes it back with stashRestoreDataset. */
 export const stashChangeDataset = (dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> =>
-  inApp() ? notYet() : sample.changeDataset(dataset, change)
+  inApp() ? (change.name !== undefined && !change.fields ? window.alfaShell!.stashRenameDataset(dataset, change.name) : notYet()) : sample.changeDataset(dataset, change)
 export const stashImport = (dataset: string, fields: StashField[], rows: StashRow[]): Promise<StashResult & { aside?: string }> =>
   inApp() ? notYet() : sample.importRows(dataset, fields, rows)
 export const stashRemoveDataset = (dataset: string): Promise<StashResult & { aside?: string }> =>
@@ -201,7 +202,7 @@ const mailNotYet = async (): Promise<SettingsResult> => ({ error: { key: 'mail.a
 export const mailChange = (inlet: string, folder: string, id: string, next: { seen?: boolean; flagged?: boolean; folder?: string }): Promise<SettingsResult> =>
   inApp() ? mailNotYet() : sampleMail.change(inlet, folder, id, next)
 /** Sends a mail; the sample world files it under sent. The app refuses. */
-export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: string; subject: string; text: string; attachments: MailMessage['attachments'] }): Promise<SettingsResult & { sent?: { folder: string; id: string } }> =>
+export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; attachments: MailMessage['attachments'] }): Promise<SettingsResult & { sent?: { folder: string; id: string } }> =>
   inApp() ? mailNotYet() : sampleMail.send(inlet, mail)
 export const mailUnsend = (inlet: string, folder: string, id: string): Promise<SettingsResult> =>
   inApp() ? mailNotYet() : sampleMail.unsend(inlet, folder, id)
