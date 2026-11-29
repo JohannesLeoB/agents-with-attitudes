@@ -3263,10 +3263,6 @@
    "de": "Ohne Bezeichnung",
    "en": "Unnamed"
   },
-  "stash.error.extraUnreadable": {
-   "de": "Pos {1}: Die Zusatzfelder lassen sich nicht lesen. Sie bleiben, wie sie sind.",
-   "en": "Pos {1}: The extra fields cannot be read. They stay as they are."
-  },
   "stash.item.filesNotMoved": {
    "de": "Zurückgeholt als Nummer {1}. Diese Dateien blieben im Beiseite-Ordner: {2}",
    "en": "Brought back as number {1}. These files stayed in the aside folder: {2}"
@@ -3340,14 +3336,6 @@
   "stash.error.fieldExists": {
    "de": "Ein Feld „{1}“ gibt es schon.",
    "en": "A field “{1}” already exists."
-  },
-  "stash.error.firstArea": {
-   "de": "Der erste Bereich bleibt.",
-   "en": "The first area stays."
-  },
-  "stash.error.noTemplate": {
-   "de": "Es gibt noch keinen Stash, nach dessen Aufbau ein Bereich entstehen könnte.",
-   "en": "There is no Stash yet whose layout a new area could follow."
   }
  }
 }
