@@ -10,6 +10,8 @@ import * as settings from './settings'
 const domain = 'com.johannesleoberger.alfaos'
 const earthKey = 'alfa.earth.path'
 const mailFolderKey = 'settings.mailStore.folder'
+/** AppIdentity.mailAttachmentFolder */
+const mailAttachmentFolder = 'mail-attachments'
 
 export const support = path.join(os.homedir(), 'Library/Application Support/alfa_os')
 
@@ -22,11 +24,12 @@ function earth(): string {
   return path.join(os.homedir(), 'alfa_earth')
 }
 
-/** The mail attachment folder: the path inside the stored bookmark, else alfa_os/mail-attachments (AppIdentity.mailAttachmentFolder). */
-function mailAttachments(): string {
+/** AttachmentFileStore.root(for:): `mail-attachments` inside the stored bookmark's folder, or in the support folder when no bookmark is set. A bookmark that cannot be read gives none. */
+function mailAttachments(): string | undefined {
   const stored = settings.read([mailFolderKey])[mailFolderKey]
+  if (stored === undefined || stored === null) return path.join(support, mailAttachmentFolder)
   const resolved = typeof stored === 'string' ? bookmarkPath(Buffer.from(stored, 'base64')) : undefined
-  return resolved ?? path.join(support, 'mail-attachments')
+  return resolved && path.join(resolved, mailAttachmentFolder)
 }
 
 const real = (file: string) => { try { return fs.realpathSync(file) } catch { return undefined } }
