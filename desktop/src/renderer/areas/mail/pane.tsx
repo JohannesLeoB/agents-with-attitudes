@@ -31,6 +31,10 @@ const printMessage = (message: m.Message) =>
     </article>,
   );
 
+/** Leads (no number yet) first, then the highest folder number down. */
+const newestFirst = <T extends { number: string }>(projects: T[]) =>
+  [...projects].sort((a, b) => (a.number && b.number ? b.number.localeCompare(a.number, undefined, { numeric: true }) : a.number ? 1 : b.number ? -1 : 0));
+
 function commands(message: m.Message): MenuEntry[] {
   const { list } = projects.get();
   return [
@@ -47,7 +51,8 @@ function commands(message: m.Message): MenuEntry[] {
     },
     { label: t("mail.drucken"), run: () => printMessage(message) },
     "separator",
-    ...list.slice(0, 6).map((project) => ({
+    ...newestFirst(list).map((project) => ({
+      find: true,
       label: t("mail.zu", project.name),
       checked: message.projectId === project.id,
       run: () => m.fileTo(message, message.projectId === project.id ? undefined : project.id),

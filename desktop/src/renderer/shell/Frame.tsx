@@ -113,7 +113,7 @@ function Notices() {
         <Toast
           key={notice.id}
           text={notice.text}
-          action={notice.undo ? notice.action : undefined}
+          action={notice.undo || notice.fail ? notice.action : undefined}
           onAction={() => {
             notice.undo?.();
             dismiss(notice.id);

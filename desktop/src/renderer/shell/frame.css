@@ -17,6 +17,8 @@
   min-height: 0;
 }
 .handle {
+  user-select: none;
+  -webkit-user-select: none;
   position: fixed;
   z-index: var(--layer-handle);
   top: var(--raster-frameTop);

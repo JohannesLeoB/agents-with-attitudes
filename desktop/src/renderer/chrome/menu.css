@@ -53,6 +53,15 @@
   margin: var(--size-menuSeparatorSpace) var(--size-menuSeparatorInset);
 }
 
+.menu-filter {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--size-menuRowHeight);
+  padding: 0 var(--size-menuRowPadding);
+  border-bottom: var(--size-hairline) solid var(--color-line);
+}
+
 /* MenuHost: the menu floats over everything but the lock screen. */
 .veil {
   position: fixed;

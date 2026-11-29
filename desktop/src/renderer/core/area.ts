@@ -35,6 +35,8 @@ export type Area = {
   usePane: () => Pane;
   /** An area with its own history takes ⌘Z first; false hands it on. */
   undo?: () => boolean;
+  /** The same for ⌘⇧Z. */
+  redo?: () => boolean;
   search?: (needle: string) => Hit[];
   today?: () => TodayEntry[];
 };

@@ -60,6 +60,7 @@ export const useBoard = () => boardOf(drafts.use());
 type Kind = "sketches" | "boards";
 type Step = { kind: Kind; key: string; data: unknown; tag?: string; at: number };
 const history: Step[] = [];
+const future: Step[] = [];
 
 /** The one way to change a draft, so each change can be taken back. Changes with the same tag in quick succession count as one step. */
 function edit<T>(kind: Kind, read: () => T, change: (data: T) => T, tag?: string) {
@@ -73,24 +74,39 @@ function edit<T>(kind: Kind, read: () => T, change: (data: T) => T, tag?: string
   if (tag && last?.tag === tag && last.key === key && now - last.at < 800) last.at = now;
   else {
     history.push({ kind, key, data: drafts.get()[kind][key], tag, at: now });
-    if (history.length > 100) history.shift();
   }
+  future.length = 0;
   drafts.set((s) => ({ [kind]: { ...s[kind], [key]: next } }));
 }
 
 export const editSketch = (change: (sketch: Sketch) => Sketch, tag?: string) => edit("sketches", () => sketchOf(), change, tag);
 export const editBoard = (change: (board: Moodboard) => Moodboard, tag?: string) => edit("boards", () => boardOf(), change, tag);
 
-/** Takes back the last change to a sketch or moodboard; false when there is none. */
-export function undoDraft() {
-  const step = history.pop();
-  if (!step) return false;
+/** Puts a step's data back and returns the step that undoes that again. */
+function swap(step: Step): Step {
+  const now = drafts.get()[step.kind][step.key];
   drafts.set((s) => {
     const kept = { ...s[step.kind] } as Record<string, unknown>;
     if (step.data === undefined) delete kept[step.key];
     else kept[step.key] = step.data;
     return { [step.kind]: kept, current: step.key };
   });
+  return { ...step, data: now };
+}
+
+/** Takes back the last change to a sketch or moodboard; false when there is none. */
+export function undoDraft() {
+  const step = history.pop();
+  if (!step) return false;
+  future.push(swap(step));
+  return true;
+}
+
+/** Does a taken-back change again; false when there is none. */
+export function redoDraft() {
+  const step = future.pop();
+  if (!step) return false;
+  history.push(swap(step));
   return true;
 }
 
@@ -100,8 +116,9 @@ export const boardChoices = () => Object.keys(drafts.get().boards).map((key) => 
 export function addToBoard(key: string, pieces: Piece[]) {
   const before = drafts.get().boards;
   const board = before[key] ?? emptyBoard();
-  drafts.set({ boards: { ...before, [key]: { ...board, tray: [...board.tray, ...pieces] } } });
-  return () => drafts.set({ boards: before });
+  const after = { ...before, [key]: { ...board, tray: [...board.tray, ...pieces] } };
+  drafts.set({ boards: after });
+  return { undo: () => drafts.set({ boards: before }), redo: () => drafts.set({ boards: after }) };
 }
 
 export const releaseFile = (id: string) => void dropFile(id);

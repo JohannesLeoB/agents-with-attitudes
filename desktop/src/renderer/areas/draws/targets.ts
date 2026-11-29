@@ -9,6 +9,7 @@ registerTarget({
   choices: boardChoices,
   run: (pieces, choice) => {
     if (!choice) return;
-    notify(t("draws.checkout.board", choice.replace("/", " · ")), addToBoard(choice, pieces));
+    const { undo, redo } = addToBoard(choice, pieces);
+    notify(t("draws.checkout.board", choice.replace("/", " · ")), undo, { redo });
   },
 });

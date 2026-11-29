@@ -1,7 +1,7 @@
 import { fileURL, openFile, previewFile, revealFile, saveDownload } from "./bridge";
 import type { MenuEntry } from "../chrome";
 import { del, get, set } from "idb-keyval";
-import { notify } from "./notices";
+import { fail, notify } from "./notices";
 import { newId } from "./store";
 import { t } from "./texts";
 
@@ -35,7 +35,7 @@ export async function exportFile(name: string, content: Blob | string, ask = fal
     if (!path) return;
     notify(t("shell.file.saved", path.split("/").pop() ?? path));
   } catch (error) {
-    notify(t("shell.sichernGingNicht", String(error)));
+    fail(t("shell.sichernGingNicht", String(error)));
   }
 }
 
@@ -57,6 +57,6 @@ export function fileEntries(path: string | undefined, save: (ask: boolean) => vo
 
 export async function saveStored(file: StoredFile, ask = false) {
   const blob = file.path ? await fetch(fileURL(file.path)).then((r) => (r.ok ? r.blob() : undefined)) : await fileBlob(file.id);
-  if (!blob) return notify(t("shell.liegtNichtMehrIn", file.name));
+  if (!blob) return fail(t("shell.liegtNichtMehrIn", file.name));
   await exportFile(file.name, blob, ask);
 }

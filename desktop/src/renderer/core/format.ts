@@ -65,8 +65,17 @@ export const longDate = (iso: string) =>
 
 export const shortDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
 
+/** Case, diacritics and decimal notation set aside: "muller" meets "Müller", "18,5" meets "18.5". */
+export const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/ß/g, "ss")
+    .replace(/(\d),(?=\d)/g, "$1.");
+
 export const matches = (needle: string, ...haystack: (string | undefined)[]) => {
-  const words = needle.toLowerCase().split(/\s+/).filter(Boolean);
-  const text = haystack.join("\n").toLowerCase();
+  const words = fold(needle).split(/\s+/).filter(Boolean);
+  const text = fold(haystack.join("\n"));
   return words.every((word) => text.includes(word));
 };

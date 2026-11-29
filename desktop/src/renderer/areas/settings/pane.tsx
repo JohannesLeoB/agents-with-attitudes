@@ -131,7 +131,7 @@ function entries(s: State): Entry[] {
 
 const find = (s: State, id: string) => GROUPS.flatMap(([group]) => entries({ ...s, group })).find((e) => e.id === id);
 
-const open = (id: string) => settings.set((s) => ({ open: [...s.open.filter((x) => x !== id), id].slice(-6) }));
+const open = (id: string) => settings.set((s) => ({ open: [...s.open.filter((x) => x !== id), id] }));
 const close = (id: string) => settings.set((s) => ({ open: s.open.filter((x) => x !== id) }));
 const pick = (group: string) => settings.set({ group });
 const face = (e: Entry) => (

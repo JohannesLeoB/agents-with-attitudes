@@ -361,7 +361,7 @@ function Left({ control }: { control: LaneControl }) {
             onClick={(event) =>
               showMenu(
                 event,
-                d.bin.slice(0, 15).map((item) => ({
+                d.bin.map((item) => ({
                   label: t("stash.zuruckholen", m.text(d, item, "title") || t("stash.noTitle")),
                   run: () => void m.restore(d.id, [item.aside]),
                 })),

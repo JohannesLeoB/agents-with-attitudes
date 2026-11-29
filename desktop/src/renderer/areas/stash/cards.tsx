@@ -125,7 +125,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
         </TextButton>
       </Buttons>
       {item.history.length > 0 && <BlockHead>{t("stash.history.title")}</BlockHead>}
-      {item.history.slice(0, 12).map((entry, i) => (
+      {item.history.map((entry, i) => (
         <FieldRow key={i} label={entry.text} sub={longDate(entry.at)} />
       ))}
     </div>
@@ -174,7 +174,13 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
             bare
             onClick={() => {
               void set(dataset.fields.filter((f) => f.id !== field.id)).then(
-                (aside) => aside && notify(t("stash.spalteEntfernt", field.name), () => void m.restoreDataset(aside)),
+                (first) => {
+                  let aside = first;
+                  if (aside)
+                    notify(t("stash.spalteEntfernt", field.name), () => m.restoreDataset(aside!), {
+                      redo: async () => void (aside = await set(dataset.fields.filter((f) => f.id !== field.id))),
+                    });
+                },
               );
             }}
           />
@@ -223,7 +229,13 @@ export function ImportCard({
   ];
   const apply = () => {
     void m.applyImport(dataset.id, plan).then(
-      (aside) => aside && notify(t("stash.neuGeandert", plan.added, plan.changed), () => void m.restoreDataset(aside)),
+      (first) => {
+        let aside = first;
+        if (aside)
+          notify(t("stash.neuGeandert", plan.added, plan.changed), () => m.restoreDataset(aside!), {
+            redo: async () => void (aside = await m.applyImport(dataset.id, plan)),
+          });
+      },
     );
     done();
   };

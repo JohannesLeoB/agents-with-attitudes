@@ -25,23 +25,64 @@ export type ValueFieldProps = {
   onChange: (value: string) => void
 }
 
-/** Commits on Return or when leaving the field; Escape puts the old value back. */
-export const ValueField = ({ value, prompt, label, type = 'text', wide, onChange }: ValueFieldProps) => (
-  <input
-    key={value}
-    type={type}
-    className={cx('value-field', wide && 'wide', !value && 'empty')}
-    defaultValue={value}
-    placeholder={prompt}
-    aria-label={label ?? prompt}
-    spellCheck={false}
-    onKeyDown={(event) => {
-      if (event.key === 'Escape') event.currentTarget.value = value
-      if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur()
-    }}
-    onBlur={(event) => event.target.value !== value && onChange(event.target.value)}
-  />
-)
+/**
+ * Commits when leaving the field or on Return; Escape puts the shown value back and writes nothing.
+ * Text keeps its line breaks: it edits in a textarea that grows with its lines (Shift+Return starts a new line).
+ */
+export function ValueField({ value, prompt, label, type = 'text', wide, onChange }: ValueFieldProps) {
+  const cancelled = useRef(false)
+  const area = useRef<HTMLTextAreaElement>(null)
+  const grow = () => {
+    const box = area.current
+    if (!box) return
+    box.style.height = 'auto'
+    box.style.height = `${box.scrollHeight}px`
+  }
+  useEffect(grow, [value])
+  const common = {
+    className: cx('value-field', wide && 'wide', !value && 'empty'),
+    defaultValue: value,
+    placeholder: prompt,
+    'aria-label': label ?? prompt,
+    spellCheck: type === 'text',
+  }
+  const leave = (field: HTMLInputElement | HTMLTextAreaElement) => {
+    if (cancelled.current) field.value = value
+    else if (field.value !== value) onChange(field.value)
+    cancelled.current = false
+  }
+  if (type !== 'text')
+    return (
+      <input
+        {...common}
+        key={value}
+        type={type}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') cancelled.current = true
+          if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur()
+        }}
+        onBlur={(event) => leave(event.target)}
+      />
+    )
+  return (
+    <textarea
+      {...common}
+      key={value}
+      ref={area}
+      rows={1}
+      onInput={grow}
+      onFocus={grow}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') cancelled.current = true
+        if (event.key === 'Escape' || (event.key === 'Enter' && !event.shiftKey)) {
+          event.preventDefault()
+          event.currentTarget.blur()
+        }
+      }}
+      onBlur={(event) => leave(event.target)}
+    />
+  )
+}
 
 /** A value that is only read, on the right of a field row. */
 export const ValueText = ({ children }: { children: ReactNode }) => <span className="value-text">{children}</span>
@@ -199,8 +240,13 @@ export function NumberField({ value, placeholder, unit, label, min, max, onCommi
   const shown = value === undefined ? '' : String(value)
   const [text, setText] = useState(shown)
   const picked = useRef(false)
+  const cancelled = useRef(false)
   useEffect(() => setText(shown), [shown])
   const commit = () => {
+    if (cancelled.current) {
+      cancelled.current = false
+      return setText(shown)
+    }
     const parsed = text.trim() === '' ? undefined : readNumber(text)
     const valid = parsed === undefined || (Number.isFinite(parsed) && (min === undefined || parsed >= min) && (max === undefined || parsed <= max))
     if (!valid) return setText(shown)
@@ -211,6 +257,7 @@ export function NumberField({ value, placeholder, unit, label, min, max, onCommi
     <span className="number-field">
       <input
         inputMode="numeric"
+        spellCheck={false}
         aria-label={label}
         value={text}
         placeholder={placeholder === undefined ? '' : String(placeholder)}
@@ -225,7 +272,7 @@ export function NumberField({ value, placeholder, unit, label, min, max, onCommi
           picked.current = false
         }}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setText(shown)
+          if (event.key === 'Escape') cancelled.current = true
           if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur()
         }}
       />
@@ -280,6 +327,7 @@ export function Stepper({ value, min = 0, max = Number.MAX_SAFE_INTEGER, label, 
 /** A line of text edited in place; Return or leaving commits, Escape restores. */
 export function TextField({ value, label, placeholder, onCommit }: { value: string; label: string; placeholder?: string; onCommit: (value: string) => void }) {
   const [text, setText] = useState(value)
+  const cancelled = useRef(false)
   useEffect(() => setText(value), [value])
   return (
     <input
@@ -287,11 +335,15 @@ export function TextField({ value, label, placeholder, onCommit }: { value: stri
       aria-label={label}
       value={text}
       placeholder={placeholder}
-      spellCheck={false}
+      spellCheck
       onChange={(event) => setText(event.target.value)}
-      onBlur={() => text !== value && onCommit(text)}
+      onBlur={() => {
+        if (cancelled.current) setText(value)
+        else if (text !== value) onCommit(text)
+        cancelled.current = false
+      }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setText(value)
+        if (event.key === 'Escape') cancelled.current = true
         if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur()
       }}
     />

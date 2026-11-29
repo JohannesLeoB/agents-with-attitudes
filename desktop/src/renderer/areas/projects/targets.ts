@@ -11,7 +11,6 @@ registerTarget({
     projects
       .get()
       .list.filter((p) => !p.archived)
-      .slice(0, 8)
       .map((p) => ({ id: p.id, label: label(p) })),
   run: (pieces, choice) => {
     const project = find(choice ?? "");
@@ -26,7 +25,10 @@ registerTarget({
       origin: p.origin,
     }));
     void change(project.id, { material: [...before, ...lines] }).then((kept) => {
-      if (kept) notify(t("projects.amProjekt", label(project)), () => void change(project.id, { material: before }));
+      if (kept)
+        notify(t("projects.amProjekt", label(project)), () => change(project.id, { material: before }), {
+          redo: () => change(project.id, { material: [...before, ...lines] }),
+        });
     });
   },
 });

@@ -344,7 +344,7 @@ export function ProjectCard({ project }: { project: m.Project }) {
       <Material project={project} />
       <BlockHead>{t("projects.field.mail")}</BlockHead>
       {!messages.length && <BlockNote>{t("projects.keineMailZuDiesem")}</BlockNote>}
-      {messages.slice(0, 6).map((msg) => (
+      {messages.map((msg) => (
         <RichRow
           key={msg.id}
           mark={<Mark letters={initials(msg.from)} />}

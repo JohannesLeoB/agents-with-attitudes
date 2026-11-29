@@ -51,6 +51,8 @@
 
 /* Sketch editor */
 .sketch {
+  user-select: none;
+  -webkit-user-select: none;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -153,6 +155,8 @@
 
 /* Moodboard */
 .board-canvas {
+  user-select: none;
+  -webkit-user-select: none;
   flex: 1;
   min-height: 0;
   display: flex;

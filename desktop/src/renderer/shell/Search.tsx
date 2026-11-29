@@ -2,16 +2,15 @@ import { useState } from "react";
 import { CommandMenu } from "../chrome";
 import type { Listed } from "../core/area";
 import { t } from "../core/texts";
+import { fold } from "../core/format";
 import { go } from "../core/navigate";
-
-const PER_AREA = 6;
 
 /** One search over everything; every area answers for itself. */
 export function Search({ areas, close }: { areas: Listed[]; close: () => void }) {
   const [needle, setNeedle] = useState("");
   const groups = areas.map((area) => {
-    const named = needle && area.title.toLowerCase().includes(needle.toLowerCase());
-    const hits = needle.trim() ? (area.search?.(needle).slice(0, PER_AREA) ?? []) : [];
+    const named = needle && fold(area.title).includes(fold(needle));
+    const hits = needle.trim() ? (area.search?.(needle) ?? []) : [];
     const jump = !needle || named ? [{ id: area.id, title: area.title, detail: t("shell.search.area"), open: () => {} }] : [];
     return {
       heading: needle ? area.title : undefined,

@@ -18,7 +18,8 @@ import {
 } from "../../core/bridge";
 import type { StoredFile } from "../../core/files";
 import { dropFile, keepFile } from "../../core/files";
-import { notify } from "../../core/notices";
+import { matches } from "../../core/format";
+import { fail, notify } from "../../core/notices";
 import { createStore, joinStores, newId, patch } from "../../core/store";
 import { t } from "../../core/texts";
 import { addressOf, type FolderRole } from "../../../shared/mail_record";
@@ -224,22 +225,21 @@ const roleOf = (inlet: string, folder: string) => data.get().folders[inlet]?.fin
 export const hasRole = (m: Pick<Message, "inlet" | "folder">, role: FolderRole) => roleOf(m.inlet, m.folder) === role;
 
 export function visible(state: MailState, needle = ""): Message[] {
-  const wanted = needle.trim().toLowerCase();
   const passes = (m: Message) =>
     state.filter === "all" ||
     (state.filter === "unread" ? m.unread : state.filter === "flagged" ? m.flagged : m.attachments.length > 0);
   return state.shown
     .filter(passes)
-    .filter((m) => !wanted || [m.from, m.subject, m.body].some((text) => text.toLowerCase().includes(wanted)));
+    .filter((m) => !needle.trim() || matches(needle, m.from, m.subject, m.body));
 }
 
 const refused = (result: Result) => {
   if (!result.error) return false;
-  notify(t(result.error.key, ...result.error.args));
+  fail(t(result.error.key, ...result.error.args));
   return true;
 };
 
-const failed = (error: unknown) => notify(t("mail.app.readFailed", String(error)));
+const failed = (error: unknown) => fail(t("mail.app.readFailed", String(error)));
 
 const fetchList = async (inlet: string, folder: string, count: number, offset = 0) => mailMessages(inlet, folder, offset, count);
 
@@ -256,7 +256,7 @@ export async function loadMail() {
   try {
     const { accounts, now, missing } = await mailAccounts();
     NOW = new Date(now);
-    if (missing) notify(t("mail.app.noDatabase", missing));
+    if (missing) fail(t("mail.app.noDatabase", missing));
     const folders = Object.fromEntries(await Promise.all(accounts.map(async (a) => [a.id, await mailFolders(a.id)] as const)));
     data.set({ accounts, folders, lists: {}, bodies: {} });
     const screen = view.get();
@@ -389,11 +389,21 @@ export async function moveTo(id: string, to: string) {
   if (next && state.selected === id) openMessage(next.id);
   const role = roleOf(message.inlet, to);
   const said = role === "archive" ? "mail.toast.archived" : role === "trash" ? "mail.toast.inTrash" : "mail.toast.moved";
-  notify(t(said), async () => {
-    await mailChange(message.inlet, to, message.uid, { folder: message.folder });
-    await refresh();
-    openMessage(id);
-  });
+  notify(
+    t(said),
+    async () => {
+      await mailChange(message.inlet, to, message.uid, { folder: message.folder });
+      await refresh();
+      openMessage(id);
+    },
+    {
+      redo: async () => {
+        await mailChange(message.inlet, message.folder, message.uid, { folder: to });
+        closeCard(id);
+        await refresh();
+      },
+    },
+  );
 }
 
 /** Moves a mail to the folder its account has for a role (archive, trash, spam, inbox). */
@@ -440,7 +450,12 @@ export function discard(id: string) {
   if (!draft) return;
   closeCard(id);
   view.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id) }));
-  notify(t("mail.entwurfVerworfen"), () => view.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] })));
+  notify(t("mail.entwurfVerworfen"), () => view.set((s) => ({ drafts: [...s.drafts, draft], cards: [...s.cards, draft.id] })), {
+    redo: () => {
+      closeCard(id);
+      view.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id) }));
+    },
+  });
 }
 
 export function plainText(html: string) {
@@ -480,5 +495,7 @@ export async function send(id: string) {
   notify(t("mail.inGesendetAbgelegtBeispielpostfach"), seconds ? takeBack : undefined, {
     seconds: seconds || 3,
     action: t("mail.action.undoSend"),
+    // Sending again files its own step, so this one is not kept.
+    redo: async () => (await send(id), false),
   });
 }
