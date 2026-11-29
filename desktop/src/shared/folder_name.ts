@@ -40,7 +40,8 @@ export const numbered = (pattern: string) => {
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const padded = (serial: number, width: number) => String(serial).padStart(width, '0')
 
-export function parse(name: string, pattern: string): RootName | undefined {
+/** The expression a name pattern stands for, and which part each capture group holds. */
+function matcher(pattern: string) {
   const list = pieces(pattern)
   if (!list.some((piece) => 'part' in piece)) return undefined
   const order: RootNamePart[] = []
@@ -52,7 +53,14 @@ export function parse(name: string, pattern: string): RootName | undefined {
       expression += piece.part === 'JJJJ' ? '(\\d{4})' : piece.part === 'NNN' ? '(\\d+)' : '(.*?)'
     }
   }
-  const match = new RegExp(expression + '$').exec(name)
+  return { order, expression: expression + '$' }
+}
+
+export function parse(name: string, pattern: string): RootName | undefined {
+  const found = matcher(pattern)
+  if (!found) return undefined
+  const { order } = found
+  const match = new RegExp(found.expression).exec(name)
   if (!match) return undefined
   const values: Partial<Record<RootNamePart, string>> = {}
   order.forEach((part, index) => { if (match[index + 1] !== undefined) values[part] = match[index + 1] })
@@ -67,6 +75,40 @@ export function read(name: string, pattern: string): RootName | undefined {
   const lead = /^(\d{4})[\s_.-]+(\d+)/.exec(name)
   if (!lead) return parsed
   return { year: Number(lead[1]), serial: Number(lead[2]), customer: parsed?.customer ?? '', code: parsed?.code ?? '' }
+}
+
+/** The folder name with another year and serial put where the old ones stand, the rest untouched. Undefined when the name carries no number. */
+export function renumber(name: string, pattern: string, year: number, serial: number): string | undefined {
+  const found = matcher(pattern)
+  const match = found && new RegExp(found.expression, 'd').exec(name)
+  if (found && match?.indices) {
+    const spans: { from: number; to: number; text: (width: number) => string }[] = []
+    found.order.forEach((part, index) => {
+      const span = match.indices![index + 1]
+      if (!span) return
+      if (part === 'JJJJ') spans.push({ from: span[0], to: span[1], text: () => String(year) })
+      if (part === 'NNN') spans.push({ from: span[0], to: span[1], text: (width) => padded(serial, width) })
+    })
+    if (spans.length === 2) {
+      let result = name
+      for (const span of spans.sort((left, right) => right.from - left.from)) result = result.slice(0, span.from) + span.text(span.to - span.from) + result.slice(span.to)
+      return result
+    }
+  }
+  const lead = /^(\d{4})([\s_.-]+)(\d+)/.exec(name)
+  return lead ? `${year}${lead[2]}${padded(serial, lead[3].length)}${name.slice(lead[0].length)}` : undefined
+}
+
+/** ProjectListEngine.sorted: newest first by year, then serial; what has no year comes last, equal numbers by name, descending. */
+export function newestFirst<T extends { year?: number; serial?: number; name: string }>(list: T[]): T[] {
+  const names = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+  return [...list].sort((left, right) => {
+    if (left.year !== undefined && right.year !== undefined && left.year !== right.year) return right.year - left.year
+    if (left.year === undefined && right.year !== undefined) return 1
+    if (left.year !== undefined && right.year === undefined) return -1
+    if (left.serial !== undefined && right.serial !== undefined && left.serial !== right.serial) return right.serial - left.serial
+    return names.compare(right.name, left.name)
+  })
 }
 
 /** What goes into a folder name: no path separators (FolderSchemeEngine.safeName). */

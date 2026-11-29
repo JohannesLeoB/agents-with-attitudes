@@ -420,6 +420,7 @@ export function SketchInspector() {
             }}
           />
           <ValueField
+            single
             label={t("draws.maInMm", i + 1)}
             prompt={s.measureText(sketch, measure)}
             value={measure.value === undefined ? "" : String(Math.round(measure.value))}

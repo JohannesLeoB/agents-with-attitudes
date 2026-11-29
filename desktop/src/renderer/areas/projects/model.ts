@@ -8,6 +8,7 @@ import {
   projectsFiles,
   projectsKeep,
   projectsList,
+  projectsRename,
   projectsWrite,
   type Facts,
   type FolderRules,
@@ -19,8 +20,9 @@ import { exportFile } from "../../core/files";
 import { fail, notify } from "../../core/notices";
 import { createStore, joinStores, newId, patch } from "../../core/store";
 import * as folderName from "../../../shared/folder_name";
-import { emptyFacts } from "../../../shared/project_facts";
+import { emptyFacts, fieldText } from "../../../shared/project_facts";
 import { settings } from "../settings/model";
+import { fieldName } from "../settings/form";
 import { t } from "../../core/texts";
 
 export type Status = "open" | "doing" | "done";
@@ -49,6 +51,14 @@ export type Project = {
   archived?: boolean;
   supplementTo?: string;
   lead?: boolean;
+  note: string;
+  favorite: boolean;
+  /** The links as stored: those the area can read and those it cannot, which stay as they are. */
+  links: unknown[];
+  /** The facts file exists but cannot be read; the next change sets it aside. */
+  unreadable?: boolean;
+  /** The name the unreadable facts file was moved to, after a change set it aside. */
+  aside?: string;
   /** The facts as read from the facts file: what a write is measured against, and what the area does not show (note, links, cart). */
   facts: Facts;
 };
@@ -75,7 +85,7 @@ function toProject(record: ProjectRecord): Project {
     kind: record.facts.kind,
     phase: record.facts.phase,
     name: record.name,
-    values: record.facts.fields,
+    values: Object.fromEntries(Object.entries(record.facts.fields).map(([key, value]) => [key, fieldText(value)])),
     tasks: list(extras.tasks),
     milestones: list(extras.milestones),
     times: list(extras.times),
@@ -84,6 +94,10 @@ function toProject(record: ProjectRecord): Project {
     archived: record.facts.archived,
     supplementTo: record.facts.supplementTo || undefined,
     lead: record.lead,
+    note: record.facts.note,
+    favorite: record.facts.favorite,
+    links: record.facts.links,
+    unreadable: record.factsStatus === "unreadable",
     facts: record.facts,
   };
 }
@@ -160,7 +174,7 @@ export const openProject = (id: string) => {
 export const closeProject = (id: string) => shown.set((s) => ({ cards: s.cards.filter((c) => c !== id) }));
 
 /** The fields the facts file holds (values are its `fields`), and what only the sample world keeps or the services deliver. */
-const FACT_KEYS = ["title", "customer", "kind", "phase", "archived", "supplementTo", "values"] as const;
+const FACT_KEYS = ["title", "customer", "kind", "phase", "archived", "supplementTo", "values", "note", "favorite", "links"] as const;
 const EXTRA_KEYS = ["tasks", "milestones", "times", "files", "material"] as const;
 
 function factsAfter(before: Facts, next: Partial<Project>): Facts {
@@ -171,7 +185,16 @@ function factsAfter(before: Facts, next: Partial<Project>): Facts {
   if (next.phase !== undefined) facts.phase = next.phase;
   if (next.archived !== undefined) facts.archived = next.archived;
   if (next.supplementTo !== undefined) facts.supplementTo = next.supplementTo;
-  if (next.values !== undefined) facts.fields = next.values;
+  if (next.note !== undefined) facts.note = next.note;
+  if (next.favorite !== undefined) facts.favorite = next.favorite;
+  if (next.links !== undefined) facts.links = next.links;
+  if (next.values !== undefined) {
+    // A value that was not text and was not typed over stays what it was.
+    const stored = before.fields;
+    facts.fields = Object.fromEntries(
+      Object.entries(next.values).map(([key, value]) => [key, key in stored && fieldText(stored[key]) === value ? stored[key] : value]),
+    );
+  }
   return facts;
 }
 
@@ -179,10 +202,7 @@ function factsAfter(before: Facts, next: Partial<Project>): Facts {
 export async function change(id: string, next: Partial<Project>): Promise<boolean> {
   const before = find(id);
   if (!before) return false;
-  if ("number" in next || "name" in next) {
-    notify(t("projects.app.fromFolder"));
-    return false;
-  }
+  if ("number" in next || "name" in next) return renameFolder(before, next);
   const facts = FACT_KEYS.some((key) => key in next) ? factsAfter(before.facts, next) : undefined;
   const extras = Object.fromEntries(EXTRA_KEYS.filter((key) => key in next).map((key) => [key, next[key]]));
   setProject(id, { ...next, ...(facts ? { facts } : {}) });
@@ -191,13 +211,45 @@ export async function change(id: string, next: Partial<Project>): Promise<boolea
       facts ? projectsWrite(rules(), refOf(before), before.facts, facts) : {},
       Object.keys(extras).length ? projectsKeep(refOf(before), extras) : {},
     ]);
-    if (!results.map(refused).some(Boolean)) return true;
+    if (!results.map(refused).some(Boolean)) {
+      const aside = (results[0] as { aside?: string }).aside;
+      if (aside) {
+        setProject(id, { unreadable: false, aside });
+        notify(t("projects.app.setAside", aside));
+      }
+      return true;
+    }
   } catch (error) {
     fail(t("projects.app.writeFailed", String(error)));
   }
   const old = Object.fromEntries(Object.keys(next).map((key) => [key, before[key as keyof Project]]));
   setProject(id, { ...old, facts: before.facts });
   return false;
+}
+
+/** Renames the folder on disk, by name or by number. The list is read again: the number moves a project in it, and the id can follow the folder. */
+async function rename(ref: ProjectRef, change: { name?: string; number?: string }): Promise<ProjectRecord | undefined> {
+  const old = projects.get().list.find((p) => p.name === ref.name && !!p.lead === ref.lead);
+  try {
+    const result = await projectsRename(rules(), ref, change);
+    if ("error" in result) return void refused(result);
+    if (old) shown.set((s) => ({ cards: s.cards.map((card) => (card === old.id ? result.record.id : card)) }));
+    await loadProjects();
+    return result.record;
+  } catch (error) {
+    fail(t("projects.app.writeFailed", String(error)));
+  }
+}
+
+async function renameFolder(before: Project, next: Partial<Project>): Promise<boolean> {
+  const change = "name" in next ? { name: next.name } : { number: next.number };
+  const record = await rename(refOf(before), change);
+  if (!record) return false;
+  const back = { name: before.name };
+  const forth = { name: record.name };
+  const there = { name: record.name, lead: record.lead };
+  notify(t("projects.renamed", record.name), () => void rename(there, back), { redo: () => void rename(refOf(before), forth) });
+  return true;
 }
 
 /** A change that says what happened and can be taken back. */
@@ -303,3 +355,24 @@ export const openTasks = () =>
     .list.filter((p) => !p.archived)
     .flatMap((p) => p.tasks.filter((t) => t.status !== "done").map((task) => ({ project: p, task })))
     .sort((a, b) => (a.task.due ?? "9999").localeCompare(b.task.due ?? "9999"));
+
+/** A date a project holds: a milestone, a task with a due day, or a date field of the project form. */
+export type Dated = { project: Project; id: string; title: string; date: string; kind: string };
+
+/** All the dates of the projects, soonest first: the form says which of its fields hold a date. */
+export function dated(): Dated[] {
+  const fields = [...new Map(settings.get().form.sections.flatMap((s) => s.fields).filter((f) => f.on && f.type === "date").map((f) => [f.id, f])).values()];
+  return projects
+    .get()
+    .list.filter((p) => !p.archived)
+    .flatMap((p) => [
+      ...p.milestones.filter((s) => !s.done).map((s) => ({ project: p, id: s.id, title: s.title, date: s.date, kind: t("projects.kind.milestone") })),
+      ...p.tasks
+        .filter((task) => task.status !== "done" && task.due)
+        .map((task) => ({ project: p, id: task.id, title: task.title, date: task.due!, kind: t("shell.assistantCard.kind.task") })),
+      ...fields
+        .filter((f) => /^\d{4}-\d{2}-\d{2}/.test(p.values[f.id] ?? ""))
+        .map((f) => ({ project: p, id: `${f.id}/${p.id}`, title: fieldName(f), date: p.values[f.id].slice(0, 10), kind: t("projects.kind.reminder") })),
+    ])
+    .sort((a, b) => a.date.localeCompare(b.date));
+}

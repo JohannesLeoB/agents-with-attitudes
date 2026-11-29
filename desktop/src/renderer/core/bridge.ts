@@ -4,7 +4,7 @@ import { get, set } from 'idb-keyval'
 import { useEffect } from 'react'
 import type { StoredFile } from './files'
 import type { Facts } from '../../shared/project_facts'
-import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef } from '../../shared/project_record'
+import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename } from '../../shared/project_record'
 import type { Failure, Result } from '../../shared/result'
 import type { MailAccount, MailBody, MailFolder, MailMessage, MailPage } from '../../shared/mail_record'
 import type { KnowledgeSet } from '../../shared/knowledge_record'
@@ -27,8 +27,11 @@ declare global {
       previewFile: (path: string) => Promise<boolean>
       settingsWrite: (key: string, value: unknown) => Promise<SettingsResult>
       settingsSetPermission: (name: string, on: boolean) => Promise<SettingsResult>
-      projectsWrite: (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts) => Promise<SettingsResult>
+      projectsWrite: (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts) => Promise<SettingsResult & { aside?: string }>
       projectsCreate: (rules: FolderRules, draft: ProjectDraft) => Promise<{ record: ProjectRecord } | Failure>
+      projectsRename: (rules: FolderRules, ref: ProjectRef, change: ProjectRename) => Promise<{ record: ProjectRecord } | Failure>
+      projectsChooseFolder: () => Promise<SettingsResult & { path?: string }>
+      stashRenameDataset: (dataset: string, name: string) => Promise<StashResult>
       stashSetValue: (dataset: string, position: number, key: string, value: string | number | null) => Promise<StashResult>
       stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
@@ -95,21 +98,27 @@ export const writeSetting = (key: string, value: unknown): Promise<SettingsResul
 export const setPermission = (name: string, on: boolean): Promise<SettingsResult> =>
   inApp() ? window.alfaShell!.settingsSetPermission(name, on) : sampleSettings.setPermission(name, on)
 
-/** The projects. In the app they are the Swift app's folders, read through alfa://data and written through the main process; in a browser the sample world.
+/** The projects. In the app they are the Swift app's folders (the one in Swift's bookmark, else the one chosen in this app), read through alfa://data and written through the main process; in a browser the sample world.
  * Tasks, milestones and times come from ClickUp and Clockodo over the network: the app leaves them out. */
-export type { Facts, FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef }
+export type { Facts, FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename }
 export const projectsList = (rules: FolderRules): Promise<{ projects: ProjectRecord[]; problem?: { key: string; args: string[] } }> =>
   inApp() ? json('/projects?rules=' + encodeURIComponent(JSON.stringify(rules))) : sampleProjects.list(rules)
-/** The project folder the app resolved: from Swift's bookmark or a plain path; `none` when neither gives one. A browser has none. */
-export const projectsRoot = (): Promise<{ path?: string; source: 'bookmark' | 'none' }> =>
+/** The project folder the app resolved: from Swift's bookmark or the path chosen in this app; `none` when neither gives one. A browser has none. */
+export const projectsRoot = (): Promise<{ path?: string; source: 'bookmark' | 'setting' | 'none' }> =>
   inApp() ? json('/projects/root') : Promise.resolve({ source: 'none' })
 export const projectsFiles = (rules: FolderRules, ref: ProjectRef): Promise<{ files: ProjectFileEntry[] } | Failure> =>
   inApp() ? json(`/projects/files?rules=${encodeURIComponent(JSON.stringify(rules))}&ref=${encodeURIComponent(JSON.stringify(ref))}`) : sampleProjects.files(ref)
 /** Writes the change from `old` to `next` into the project's facts file, keeping whatever else the file holds. */
-export const projectsWrite = (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts): Promise<SettingsResult> =>
+export const projectsWrite = (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts): Promise<SettingsResult & { aside?: string }> =>
   inApp() ? window.alfaShell!.projectsWrite(rules, ref, old, next) : sampleProjects.write(ref, old, next)
 export const projectsCreate = (rules: FolderRules, draft: ProjectDraft): Promise<{ record: ProjectRecord } | Failure> =>
   inApp() ? window.alfaShell!.projectsCreate(rules, draft) : sampleProjects.create(rules, draft)
+/** Renames the project's folder on disk, by name or by number. */
+export const projectsRename = (rules: FolderRules, ref: ProjectRef, change: ProjectRename): Promise<{ record: ProjectRecord } | Failure> =>
+  inApp() ? window.alfaShell!.projectsRename(rules, ref, change) : sampleProjects.rename(rules, ref, change)
+/** Opens the folder dialog and keeps the chosen folder as the projects folder; nothing is chosen in a browser. */
+export const projectsChooseFolder = (): Promise<SettingsResult & { path?: string }> =>
+  inApp() ? window.alfaShell!.projectsChooseFolder() : Promise.resolve({})
 // What only the sample world has: the data of the networked services, and files put into a project. The app refuses them until it has those connections.
 const projectsNotYet = async (): Promise<Failure> => ({ error: { key: 'projects.app.notYet', args: [] } })
 export const projectsKeep = (ref: ProjectRef, extras: Record<string, unknown>): Promise<SettingsResult> =>
@@ -166,9 +175,9 @@ export const stashRestoreItem = (dataset: string, asideFile: string): Promise<St
 /** The area gets the id the caller names. */
 export const stashAddDataset = (id: string, pack: string, name: string): Promise<StashResult & { dataset?: string }> =>
   inApp() ? notYet() : sample.addDataset(id, pack, name)
-/** Renames an area or changes its columns. The result's aside takes it back with stashRestoreDataset. */
+/** Renames an area or changes its columns; in the app only the rename is there. The result's aside takes it back with stashRestoreDataset. */
 export const stashChangeDataset = (dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> =>
-  inApp() ? notYet() : sample.changeDataset(dataset, change)
+  inApp() ? (change.name !== undefined && !change.fields ? window.alfaShell!.stashRenameDataset(dataset, change.name) : notYet()) : sample.changeDataset(dataset, change)
 /** Every row becomes its own item; the result's positions are the items made, which an undo deletes again. */
 export const stashImport = (dataset: string, fields: StashField[], rows: StashRow[]): Promise<StashResult & { positions?: number[] }> =>
   inApp() ? window.alfaShell!.stashImport(dataset, fields, rows) : sample.importRows(dataset, fields, rows)
@@ -195,7 +204,7 @@ const mailNotYet = async (): Promise<SettingsResult> => ({ error: { key: 'mail.a
 export const mailChange = (inlet: string, folder: string, id: string, next: { seen?: boolean; flagged?: boolean; folder?: string }): Promise<SettingsResult> =>
   inApp() ? mailNotYet() : sampleMail.change(inlet, folder, id, next)
 /** Sends a mail; the sample world files it under sent. The app refuses. */
-export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: string; subject: string; text: string; attachments: MailMessage['attachments'] }): Promise<SettingsResult & { sent?: { folder: string; id: string } }> =>
+export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; attachments: MailMessage['attachments'] }): Promise<SettingsResult & { sent?: { folder: string; id: string } }> =>
   inApp() ? mailNotYet() : sampleMail.send(inlet, mail)
 export const mailUnsend = (inlet: string, folder: string, id: string): Promise<SettingsResult> =>
   inApp() ? mailNotYet() : sampleMail.unsend(inlet, folder, id)

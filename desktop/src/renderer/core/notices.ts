@@ -16,6 +16,8 @@ const done: Entry[] = [];
 const undone: Entry[] = [];
 const listeners = new Set<() => void>();
 let counter = 0;
+// While a step is undone or redone, the notices its own code files do not cut the redo line.
+let replaying = 0;
 
 const publish = (next: Notice[]) => {
   notices = next;
@@ -26,7 +28,8 @@ export const dismiss = (id: number) => publish(notices.filter((notice) => notice
 
 const seconds = (name: string) => token(`--motion-duration-${name}`) / 1000;
 
-type Options = { seconds?: number; action?: string; redo?: () => unknown };
+/** `own`: the area keeps this step in its own history; the notice only offers the same undo and files nothing here. */
+type Options = { seconds?: number; action?: string; redo?: () => unknown; own?: boolean };
 
 /**
  * The one way to report something. With `undo`, the same step stays reachable with ⌘Z in the area it happened in
@@ -36,8 +39,13 @@ export function notify(text: string, undo?: () => unknown, options: Options = {}
   const id = ++counter;
   const { action = t("shell.action.undo") } = options;
   const lasts = options.seconds ?? seconds(undo ? "toastUndo" : "toast");
-  if (undo) done.push({ id, area: place.get().area, undo, redo: options.redo });
-  publish([...notices, { id, text, undo: undo && (() => run(id)), action }]);
+  if (undo && !options.own) {
+    const area = place.get().area;
+    // A new gesture ends that area's redo line; a redo that files its own step must not cut its own chain.
+    if (!replaying) for (let at = undone.length - 1; at >= 0; at--) if (undone[at].area === area) undone.splice(at, 1);
+    done.push({ id, area, undo, redo: options.redo });
+  }
+  publish([...notices, { id, text, undo: undo && (options.own ? () => void undo() : () => run(id)), action }]);
   window.setTimeout(() => dismiss(id), lasts * 1000);
   return id;
 }
@@ -54,8 +62,21 @@ function run(id: number) {
   if (at < 0) return;
   const [step] = done.splice(at, 1);
   dismiss(id);
-  void step.undo();
-  if (step.redo) undone.push(step);
+  const put = () => void (step.redo && undone.push(step));
+  put();
+  const back = (error: unknown) => {
+    const kept = undone.indexOf(step);
+    if (kept >= 0) undone.splice(kept, 1);
+    done.splice(Math.min(at, done.length), 0, step);
+    fail(t("shell.undoFailed", String(error)));
+  };
+  replaying++;
+  try {
+    void Promise.resolve(step.undo()).catch(back).finally(() => void replaying--);
+  } catch (error) {
+    replaying--;
+    back(error);
+  }
 }
 
 const lastOf = (list: Entry[], area: string) => {
@@ -75,7 +96,21 @@ export function redoLast(area = place.get().area) {
   const at = lastOf(undone, area);
   if (at < 0) return void notify(t("shell.nothingToRedo"));
   const [step] = undone.splice(at, 1);
-  void Promise.resolve(step.redo!()).then((again) => again !== false && done.push(step));
+  const back = (error: unknown) => {
+    undone.splice(Math.min(at, undone.length), 0, step);
+    fail(t("shell.redoFailed", String(error)));
+  };
+  replaying++;
+  let result: Promise<unknown>;
+  try {
+    result = Promise.resolve(step.redo!());
+  } catch (error) {
+    replaying--;
+    return back(error);
+  }
+  void result
+    .then((again) => again !== false && done.push(step), back)
+    .finally(() => void replaying--);
 }
 
 export const useNotices = () =>

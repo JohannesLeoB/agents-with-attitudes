@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('alfaShell', {
     ipcRenderer.invoke('stashRestoreItem', dataset, asideFile),
   stashImport: (dataset: string, fields: { id: string; name: string }[], rows: { id: string; values: Record<string, string | number>; origin: string }[]): Promise<Result & { positions?: number[] }> =>
     ipcRenderer.invoke('stashImport', dataset, fields, rows),
+  stashRenameDataset: (dataset: string, name: string): Promise<Result> =>
+    ipcRenderer.invoke('stashRenameDataset', dataset, name),
   settingsWrite: (key: string, value: unknown): Promise<Result> =>
     ipcRenderer.invoke('settingsWrite', key, value),
   settingsSetPermission: (name: string, on: boolean): Promise<Result> =>
@@ -26,6 +28,8 @@ contextBridge.exposeInMainWorld('alfaShell', {
   projectsWrite: (rules: unknown, ref: unknown, old: unknown, next: unknown): Promise<Result> =>
     ipcRenderer.invoke('projectsWrite', rules, ref, old, next),
   projectsCreate: (rules: unknown, draft: unknown): Promise<unknown> => ipcRenderer.invoke('projectsCreate', rules, draft),
+  projectsRename: (rules: unknown, ref: unknown, change: unknown): Promise<unknown> => ipcRenderer.invoke('projectsRename', rules, ref, change),
+  projectsChooseFolder: (): Promise<unknown> => ipcRenderer.invoke('projectsChooseFolder'),
   openFile: (file: string): Promise<boolean> => ipcRenderer.invoke('openFile', file),
   revealFile: (file: string): Promise<boolean> => ipcRenderer.invoke('revealFile', file),
   previewFile: (file: string): Promise<boolean> => ipcRenderer.invoke('previewFile', file),

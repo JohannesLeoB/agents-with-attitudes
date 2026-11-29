@@ -5,7 +5,7 @@ import { get, set } from "idb-keyval";
 import sample from "@world/sample_projects.json";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts, mergeFacts, readFacts, type Facts } from "../../../shared/project_facts";
-import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef } from "../../../shared/project_record";
+import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename } from "../../../shared/project_record";
 import type { Failure } from "../../../shared/result";
 import type { SettingsResult } from "../bridge";
 import { fileBlob, keepFile } from "../files";
@@ -63,7 +63,29 @@ const find = (records: ProjectRecord[], ref: ProjectRef) => records.find((record
 const unknown = (): Failure => ({ error: { key: "projects.app.unknown", args: [] } });
 
 export async function list(rules: FolderRules) {
-  return { projects: structuredClone(await kept(rules)) };
+  return { projects: structuredClone(folderName.newestFirst(await kept(rules))) };
+}
+
+/** As main/projects.ts rename: the name, or the year and serial of the number put into the name; the id follows the number. */
+export async function rename(rules: FolderRules, ref: ProjectRef, change: ProjectRename): Promise<{ record: ProjectRecord } | Failure> {
+  const records = await kept(rules);
+  const record = find(records, ref);
+  if (!record) return unknown();
+  let name = record.name;
+  if (change.name !== undefined) name = change.name.trim();
+  else if (change.number !== undefined) {
+    const typed = /^\s*(\d{4})\D+(\d+)\s*$/.exec(change.number);
+    if (!typed) return { error: { key: "projects.error.number", args: [change.number] } };
+    name = folderName.renumber(record.name, rules.rootPattern, Number(typed[1]), Number(typed[2])) ?? record.name;
+    record.year = Number(typed[1]);
+    record.serial = Number(typed[2]);
+    record.id = folderName.id(record.year, record.serial);
+  }
+  if (!name || /[/\0]/.test(name) || name === "." || name === "..") return { error: { key: "projects.error.folderName", args: [name] } };
+  if (name !== record.name && find(records, { name, lead: record.lead })) return { error: { key: "projects.app.exists", args: [] } };
+  record.name = name;
+  await save(records);
+  return { record: structuredClone(record) };
 }
 
 export async function files(ref: ProjectRef): Promise<{ files: ProjectFileEntry[] } | Failure> {
@@ -71,7 +93,7 @@ export async function files(ref: ProjectRef): Promise<{ files: ProjectFileEntry[
   return record ? { files: structuredClone((record.extras?.files as ProjectFileEntry[]) ?? []) } : unknown();
 }
 
-export async function write(ref: ProjectRef, old: Facts, next: Facts): Promise<SettingsResult> {
+export async function write(ref: ProjectRef, old: Facts, next: Facts): Promise<SettingsResult & { aside?: string }> {
   const records = await kept();
   const record = find(records, ref);
   if (!record) return unknown();

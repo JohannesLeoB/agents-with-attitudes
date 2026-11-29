@@ -135,6 +135,32 @@ export function listDatasets() {
   return datasets().map((d) => ({ id: d.id, name: d.name, pack: d.packs[0] ?? '', packs: d.packs, folder: d.folder }))
 }
 
+/** Dataset.mark(of:) for a name: the first letters of its first and last word (Initials.from without its special cases). */
+function markOf(name: string) {
+  const words = name.split(/\s+/).filter((w) => /\p{L}/u.test(w))
+  const face = (word: string) => (word.match(/\p{L}/u)?.[0] ?? '').toUpperCase()
+  if (!words.length) return '?'
+  return words.length > 1 ? face(words[0]) + face(words[words.length - 1]) : face(words[0])
+}
+
+/** DatasetShelf.rename: the new name and its mark in datasets.json; every other entry and field stays as it is. */
+export function renameDataset(id: string, name: string): Result {
+  return refused(() => {
+    const trimmed = name.trim()
+    if (!trimmed) return
+    const file = path.join(root, 'datasets.json')
+    const saved: Row[] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []
+    const found = saved.find((d) => d.id === id)
+    if (found) Object.assign(found, { name: trimmed, mark: markOf(trimmed) })
+    else if (id === mainDataset.id) saved.unshift({ id, name: trimmed, mark: markOf(trimmed), store: mainDataset.store, packs: [] })
+    else throw new Refusal('stash.app.writeFailed', ['no dataset ' + id])
+    fs.mkdirSync(root, { recursive: true })
+    const temporary = file + '.tmp'
+    fs.writeFileSync(temporary, JSON.stringify(saved, null, 2))
+    fs.renameSync(temporary, file)
+  })
+}
+
 const fieldOf = (prop: Prop, name = prop.column.replaceAll('_', ' ')): Field => ({
   id: prop.key, name, type: prop.kind === 'text' ? 'text' : 'number', role: prop.role,
 })

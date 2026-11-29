@@ -9,7 +9,7 @@ import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { checkoutMenu, checkoutTargets } from "../../core/checkout";
 import { exportFile } from "../../core/files";
-import { initials, matches } from "../../core/format";
+import { initials, matchesItem } from "../../core/format";
 import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
 import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useItemImage } from "./cards";
@@ -55,7 +55,7 @@ const STATUSES = ["draft", "active", "locked", "archived"];
 function visible(state: m.StashState, needle: string) {
   const d = m.dataset(state);
   const list = d.items.filter(
-    (item) => inGroup(d, item, state.group) && (!needle || matches(needle, ...m.haystack(item))),
+    (item) => inGroup(d, item, state.group) && (!needle || matchesItem(needle, item, ...m.haystack(item))),
   );
   const { field, down } = state.sort;
   if (field)
@@ -534,7 +534,7 @@ export const stashArea: Area = {
   search: (needle) =>
     m.stash.get().datasets.flatMap((d) =>
       d.items
-        .filter((i) => matches(needle, ...m.haystack(i)))
+        .filter((i) => matchesItem(needle, i, ...m.haystack(i)))
         .map((i) => ({
           id: `${d.id}/${i.id}`,
           title: m.text(d, i, "title") || t("stash.noTitle"),

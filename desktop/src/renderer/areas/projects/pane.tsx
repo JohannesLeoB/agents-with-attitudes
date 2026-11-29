@@ -1,5 +1,5 @@
 import { type MouseEvent, useState } from "react";
-import { cx, Mark, Placeholder, SymbolButton } from "../../chrome";
+import { cx, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome";
 import { Board } from "../../chrome";
 import { SectionHead } from "../../chrome";
 import { Lane, type StackCard, StackLane } from "../../chrome";
@@ -18,18 +18,28 @@ import { locale, t, tn } from "../../core/texts";
 
 const isLate = (date?: string) => !!date && daysBetween(new Date(date), new Date()) > 0;
 
-const createMenu = (event: MouseEvent) =>
+/** A addendum belongs to a project: the menu lists them, the one in front first, and the choice makes the addendum. */
+const supplementMenu = (event: MouseEvent, button: HTMLElement) => {
+  const front = m.projects.get().cards.at(-1);
+  const list = m.projects.get().list.filter((p) => !p.archived);
+  const ordered = [...list.filter((p) => p.id === front), ...list.filter((p) => p.id !== front)];
+  showMenu({ ...event, type: "click", currentTarget: button, preventDefault() {}, stopPropagation() {} } as unknown as MouseEvent, ordered.map((p) => ({
+    label: t("projects.supplementTo", [p.number, m.label(p)].filter(Boolean).join(" · ")),
+    find: true,
+    run: () => m.create("supplement", p),
+  })));
+};
+
+const createMenu = (event: MouseEvent) => {
+  const button = event.currentTarget as HTMLElement;
   showMenu(
     event,
     settings.get().form.starts.map((start) => ({
       label: STARTS[start],
-      disabled: start === "supplement" && !m.projects.get().cards.length,
-      run: () => {
-        const front = m.find(m.projects.get().cards.at(-1) ?? "");
-        m.create(start as "project" | "lead" | "supplement", start === "supplement" ? front : undefined);
-      },
+      run: () => (start === "supplement" ? setTimeout(() => supplementMenu(event, button)) : m.create(start as "project" | "lead")),
     })),
   );
+};
 
 const commands = (project: m.Project): MenuEntry[] => [
   { label: t("settings.connector.usedBy.go"), run: () => m.openProject(project.id) },
@@ -108,6 +118,7 @@ function ProjectList({ list, state }: { list: m.Project[]; state: m.ProjectsStat
           title={m.label(p)}
           meta={
             <>
+              {p.favorite && <Glyph icon="pin" small />}
               {m.missing(p).length > 0 && <span className="flag">{t("projects.category.incomplete")}</span>}
               {p.phase}
             </>
@@ -155,20 +166,7 @@ function TaskBoard() {
 }
 
 function Dates() {
-  const list = m.projects.use().list.filter((p) => !p.archived);
-  const dates = list
-    .flatMap((p) => [
-      ...p.milestones
-        .filter((s) => !s.done)
-        .map((s) => ({ p, id: s.id, title: s.title, date: s.date, kind: t("projects.kind.milestone") })),
-      ...p.tasks
-        .filter((task) => task.status !== "done" && task.due)
-        .map((task) => ({ p, id: task.id, title: task.title, date: task.due!, kind: t("shell.assistantCard.kind.task") })),
-      ...(p.values.followUp
-        ? [{ p, id: `f${p.id}`, title: t("projects.field.followUp"), date: p.values.followUp, kind: t("projects.kind.reminder") }]
-        : []),
-    ])
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const dates = m.dated();
   if (!dates.length) return <Placeholder text={t("projects.keineTermine")} />;
   const months = [...new Set(dates.map((d) => d.date.slice(0, 7)))];
   return (
@@ -186,8 +184,8 @@ function Dates() {
                 mark={<Mark letters={String(Number(d.date.slice(8)))} signal={isLate(d.date)} />}
                 title={d.title}
                 meta={d.kind}
-                lines={[m.label(d.p)]}
-                onClick={() => m.openProject(d.p.id)}
+                lines={[m.label(d.project)]}
+                onClick={() => m.openProject(d.project.id)}
               />
             ))}
         </div>
@@ -319,7 +317,7 @@ function useProjectsPane(): Pane {
                 icon={s.icon}
                 label={s.id === "all" ? t("settings.flows.connector.all") : title(s.id)}
                 selected={state.scope === s.id}
-                count={s.id === "tasks" ? m.openTasks().length : s.id === "dates" ? 0 : count(s.id)}
+                count={s.id === "tasks" ? m.openTasks().length : s.id === "dates" ? m.dated().length : count(s.id)}
                 onClick={() => pick(s.id)}
               />
             ))}
@@ -382,7 +380,10 @@ export const projectsArea: Area = {
   today: () =>
     m
       .openTasks()
-      .filter(({ task }) => task.due && daysBetween(new Date(), new Date(task.due)) <= 3)
+      .filter(({ task }) => {
+        const days = settings.get().todayDays;
+        return task.due && (days === undefined || daysBetween(new Date(), new Date(task.due)) <= days);
+      })
       .map(({ project, task }) => ({
         id: task.id,
         title: task.title,

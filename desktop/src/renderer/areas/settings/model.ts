@@ -9,10 +9,9 @@ import { createStore, joinStores } from "../../core/store";
 import { t } from "../../core/texts";
 import { FORM, type ProjectForm } from "./form";
 
-/** The vocabularies are Swift's: StartDestination, LockDelay, UndoSend, Gait, AppearanceChoice. */
+/** The vocabularies are Swift's: LockDelay, UndoSend, Gait, AppearanceChoice. The start view is "lastOpen" or any area. */
 export const APPEARANCES = ["system", "light", "dark"] as const;
 export const GAITS = ["playful", "sober"] as const;
-export const STARTS_VIEW = ["lastOpen", "mail", "stash", "settings"] as const;
 export const LOCK_DELAYS = ["immediately", "minute1", "minutes5", "minutes15"] as const;
 export const UNDO_SENDS = ["off", "seconds10", "seconds20", "seconds30"] as const;
 /** The seconds an undo-send value stands for; "off" and anything unknown is none. */
@@ -59,6 +58,10 @@ const defaults = {
   folder: { rootPattern: "", folders: [], roles: {}, factsFile: "projekt.json", leadFolder: "_LEADS" } as FolderScheme,
   permissions: Object.fromEntries(PERMISSIONS.map((p) => [p, true])) as Record<string, boolean>,
   form: FORM as ProjectForm,
+  /** How many days ahead the start page lists the tasks of the projects; the preset (project_form.json) says, none means all dated tasks. */
+  todayDays: FORM.todayDays as number | undefined,
+  /** The projects folder chosen in this app: used when Swift's bookmark gives no folder. Written by the main process, shown here. */
+  projectPath: "",
 };
 type Data = typeof defaults;
 const DATA_KEYS = Object.keys(defaults) as (keyof Data)[];
@@ -91,14 +94,18 @@ function toKeys(d: Data): Record<SettingKey, unknown> {
     "settings.gait": d.motion,
     "projects.folder.scheme": d.folder,
     "projects.company.form": d.form,
+    "projects.folder.path": d.projectPath,
+    "projects.today.days": d.todayDays,
   };
 }
 const KEYS = [...SETTING_KEYS];
 
-const text = (value: unknown, fallback: string) => (typeof value === "string" ? value : fallback);
+const text = (value: unknown, fallback: string) =>
+  typeof value === "string" ? value : typeof value === "number" || typeof value === "boolean" ? String(value) : fallback;
 const flag = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
-const oneOf = (value: unknown, allowed: readonly string[], fallback: string) =>
-  typeof value === "string" && allowed.includes(value) ? value : fallback;
+/** A stored choice is kept as stored, also when this app does not know it: it is shown, and written back only when the user changes it. */
+const choice = (value: unknown, fallback: string) =>
+  typeof value === "string" ? value : value === undefined || value === null ? fallback : JSON.stringify(value);
 const object = <T extends object>(value: unknown, fallback: T): T =>
   value && typeof value === "object" && !Array.isArray(value) ? { ...fallback, ...(value as T) } : fallback;
 
@@ -116,16 +123,28 @@ function fromKeys(found: Record<string, unknown>): Data {
       birthdays: flag(found["settings.identity.birthdays"], d.profile.birthdays),
     },
     company: Object.fromEntries(COMPANY.map((k) => [k, text(found[`settings.company.${k}`], "")])) as Data["company"],
-    appearance: oneOf(found.appearance, APPEARANCES, d.appearance),
-    start: oneOf(found["settings.startView"], STARTS_VIEW, d.start),
+    appearance: choice(found.appearance, d.appearance),
+    start: choice(found["settings.startView"], d.start),
     lock: flag(found["settings.lock.on"], d.lock),
-    lockDelay: oneOf(found["settings.lock.delay"], LOCK_DELAYS, d.lockDelay),
+    lockDelay: choice(found["settings.lock.delay"], d.lockDelay),
     images: flag(found["settings.privacy.loadImages"], d.images),
-    undoSend: oneOf(found["settings.mail.undoSend"], UNDO_SENDS, d.undoSend),
-    motion: oneOf(found["settings.gait"], GAITS, d.motion),
-    folder: object(found["projects.folder.scheme"], d.folder),
+    undoSend: choice(found["settings.mail.undoSend"], d.undoSend),
+    motion: choice(found["settings.gait"], d.motion),
+    folder: ((scheme) => ({ ...scheme, folders: Array.isArray(scheme.folders) ? scheme.folders : [], roles: object(scheme.roles, {}) }))(
+      object(found["projects.folder.scheme"], d.folder),
+    ),
     // Swift's ProjectForm.filling(from:): a stored form without its list of required fields takes the preset's.
-    form: { ...form, complete: Array.isArray(form.complete) ? form.complete : d.form.complete },
+    form: {
+      ...form,
+      complete: Array.isArray(form.complete) ? form.complete : d.form.complete,
+      sections: (form.sections ?? []).map((section) => ({
+        ...section,
+        // A form stored without the field types takes them from the preset, as it does for the list of required fields.
+        fields: section.fields.map((field) => ({ ...field, type: field.type ?? d.form.sections.flatMap((s) => s.fields).find((f) => f.id === field.id)?.type })),
+      })),
+    },
+    projectPath: text(found["projects.folder.path"], d.projectPath),
+    todayDays: typeof found["projects.today.days"] === "number" && Number.isInteger(found["projects.today.days"]) ? found["projects.today.days"] : d.todayDays,
   };
 }
 
@@ -146,7 +165,7 @@ function refused(result: SettingsResult) {
 async function persist(before: Data, after: Data) {
   const was = toKeys(before);
   const now = toKeys(after);
-  const writes = SETTING_KEYS
+  const writes = (Object.keys(now) as SettingKey[])
     .filter((key) => !same(was[key], now[key]))
     .map((key) => writeSetting(key, now[key]));
   const grants = Object.keys(after.permissions)

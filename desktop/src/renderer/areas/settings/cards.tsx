@@ -12,19 +12,37 @@ import {
   ValueField,
   ValueText,
 } from "../../chrome";
-import { projectsRoot } from "../../core/bridge";
+import { projectsChooseFolder, projectsRoot } from "../../core/bridge";
 import { exportFile } from "../../core/files";
+import { listedAreas } from "../../core/area";
 import { go } from "../../core/navigate";
-import { notify } from "../../core/notices";
+import { fail, notify } from "../../core/notices";
 import { t } from "../../core/texts";
 import { mail } from "../mail/model";
-import { projects } from "../projects/model";
-import { stash } from "../stash/model";
+import { loadProjects, projects } from "../projects/model";
+import { changeDataset, stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
 import { account } from "../mail/model";
 import { CONNECTORS } from "./entries";
 import { ProjectForm, STARTS, fieldName, required } from "./form";
-import { GAITS, LOCK_DELAYS, STARTS_VIEW, UNDO_SENDS, settings, undoSeconds } from "./model";
+import pkg from "../../../../package.json";
+import { GAITS, LOCK_DELAYS, UNDO_SENDS, loadSettings, settings, undoSeconds } from "./model";
+import {
+  addFolder,
+  assignRole,
+  dangling,
+  indentFolder,
+  lines,
+  outdentFolder,
+  paths,
+  removeFolder,
+  renameFolder,
+  ROLES,
+} from "./scheme";
+
+/** The options, plus the stored value when it is none of them: what is stored is shown as it is. */
+const shown = (options: [string, string][], value: string): [string, string][] =>
+  options.some(([id]) => id === value) ? options : [...options, [value, value]];
 
 const exportAll = () =>
   exportFile(
@@ -38,17 +56,35 @@ const exportAll = () =>
 
 const later = () => notify(t("settings.imNeuenBauNoch"));
 
-/** The project folder the app resolved from the Swift app's setting. It is chosen in the Swift app; here it is only shown. */
+/** The project folder the app resolved: from the Swift app's bookmark, else the folder chosen here. It can be chosen here with the folder dialog. */
 function ProjectFolder() {
   const [root, setRoot] = useState<Awaited<ReturnType<typeof projectsRoot>>>();
-  useEffect(() => void projectsRoot().then(setRoot).catch(() => setRoot({ source: "none" })), []);
+  const days = settings.use().todayDays;
+  const read = () => void projectsRoot().then(setRoot).catch(() => setRoot({ source: "none" }));
+  useEffect(read, []);
+  const choose = async () => {
+    const result = await projectsChooseFolder();
+    if (result.error) return void fail(t(result.error.key, ...result.error.args));
+    if (!result.path) return;
+    await loadSettings(false);
+    await loadProjects();
+    read();
+  };
   if (!root) return null;
   return (
     <>
       <FieldRow label={t("settings.projectFolder.mac")}>
         <ValueText>{root.path ?? t("projects.app.noRoot")}</ValueText>
+        <TextButton onClick={() => void choose()}>{t("settings.projectFolder.choose")}</TextButton>
       </FieldRow>
       {root.source !== "none" && <BlockNote>{t(`settings.projectFolder.from.${root.source}`)}</BlockNote>}
+      <FieldRow label={t("settings.today.days")} sub={t("settings.today.days.sub")}>
+        <ValueField
+          label={t("settings.today.days")}
+          value={days === undefined ? "" : String(days)}
+          onChange={(v) => /^-?\d+$/.test(v.trim()) && settings.set({ todayDays: Number(v.trim()) })}
+        />
+      </FieldRow>
     </>
   );
 }
@@ -98,25 +134,34 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
           <Segmented
             value={s.appearance}
             onChange={(v) => set({ appearance: v })}
-            options={[
-              ["system", t("settings.appearance.system")],
-              ["light", t("settings.appearance.light")],
-              ["dark", t("settings.appearance.dark")],
-            ]}
+            options={shown(
+              [
+                ["system", t("settings.appearance.system")],
+                ["light", t("settings.appearance.light")],
+                ["dark", t("settings.appearance.dark")],
+              ],
+              s.appearance,
+            )}
           />
         </FieldRow>
         <FieldRow label={t("settings.gait.label")}>
           <Segmented
             value={s.motion}
             onChange={(v) => set({ motion: v })}
-            options={GAITS.map((k) => [k, t(`settings.gait.${k}`)])}
+            options={shown(
+              GAITS.map((k) => [k, t(`settings.gait.${k}`)]),
+              s.motion,
+            )}
           />
         </FieldRow>
         <FieldRow label={t("settings.start.label")}>
           <Choice
             value={s.start}
             onChange={(v) => set({ start: v })}
-            options={STARTS_VIEW.map((k) => [k, t(`settings.start.${k}`)])}
+            options={shown(
+              [["lastOpen", t("settings.start.lastOpen")], ...listedAreas().map((a): [string, string] => [a.id, a.title])],
+              s.start,
+            )}
           />
         </FieldRow>
       </>
@@ -132,10 +177,10 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
             <Choice
               value={s.lockDelay}
               onChange={(v) => set({ lockDelay: v })}
-              options={LOCK_DELAYS.map((k) => [
-                k,
-                t(`settings.lock.delay.${k}`),
-              ])}
+              options={shown(
+                LOCK_DELAYS.map((k) => [k, t(`settings.lock.delay.${k}`)]),
+                s.lockDelay,
+              )}
             />
           </FieldRow>
         )}
@@ -167,10 +212,10 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
           <Choice
             value={s.undoSend}
             onChange={(v) => set({ undoSend: v })}
-            options={UNDO_SENDS.map((k) => [
-              k,
-              k === "off" ? t("settings.mail.undoOff") : t("settings.mail.undoSeconds", undoSeconds(k)),
-            ])}
+            options={shown(
+              UNDO_SENDS.map((k) => [k, k === "off" ? t("settings.mail.undoOff") : t("settings.mail.undoSeconds", undoSeconds(k))]),
+              s.undoSend,
+            )}
           />
         </FieldRow>
       </>
@@ -201,20 +246,10 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
           ] as const
         ).map(([key, name]) => (
           <FieldRow key={key} label={t(`projects.folder.${name}`)} sub={t(`projects.folder.${name}.sub`)}>
-            <ValueField value={s.folder[key]} onChange={(v) => set({ folder: { ...s.folder, [key]: v } })} />
+            <ValueField single value={s.folder[key]} onChange={(v) => set({ folder: { ...s.folder, [key]: v } })} />
           </FieldRow>
         ))}
-        <BlockHead>{t("projects.folder.tree")}</BlockHead>
-        {s.folder.folders.map((f) => (
-          <div key={f.name}>
-            <FieldRow label={f.name} />
-            {(f.children as { name: string }[]).map((c) => (
-              <div key={c.name} className="indented">
-                <FieldRow label={c.name} />
-              </div>
-            ))}
-          </div>
-        ))}
+        <SchemeTree />
       </>
     );
   if (id.startsWith("area:")) return <AreaCard datasetId={id.slice(5)} />;
@@ -249,7 +284,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
     return (
       <>
         <FieldRow label={t("settings.label.version")}>
-          <ValueText>0.0.1</ValueText>
+          <ValueText>{pkg.version}</ValueText>
         </FieldRow>
         <FieldRow label={t("settings.bau")}>
           <ValueText>{t("settings.build.stack")}</ValueText>
@@ -367,10 +402,12 @@ function AreaCard({ datasetId }: { datasetId: string }) {
         <ValueField
           label={t("stash.area.name")}
           value={dataset.name}
-          onChange={(v) =>
-            v.trim() &&
-            stash.set((s) => ({ datasets: s.datasets.map((d) => (d.id === datasetId ? { ...d, name: v.trim() } : d)) }))
-          }
+          onChange={(v) => {
+            const name = v.trim();
+            if (!name) return;
+            stash.set((s) => ({ datasets: s.datasets.map((d) => (d.id === datasetId ? { ...d, name } : d)) }));
+            void changeDataset(datasetId, { name });
+          }}
         />
       </FieldRow>
       <FieldRow label={t("settings.eintrage")}>
@@ -387,6 +424,76 @@ function AreaCard({ datasetId }: { datasetId: string }) {
           {t("settings.connector.usedBy.go")}
         </TextButton>
       </Buttons>
+    </>
+  );
+}
+
+/** The folder tree of the scheme as lines with the moves of Swift's SchemeFolderEditor, and the roles the folders are connected as. */
+function SchemeTree() {
+  const scheme = settings.use().folder;
+  const set = (next: typeof scheme) => settings.set({ folder: next });
+  const all = lines(scheme.folders);
+  const known = paths(scheme.folders);
+  const missing = dangling(scheme);
+  return (
+    <>
+      <BlockHead>{t("projects.folder.tree")}</BlockHead>
+      {all.length === 0 && <BlockNote>{t("projects.folder.tree.empty")}</BlockNote>}
+      {all.map(({ folder, level }) => (
+        <div key={folder.id} style={{ paddingLeft: `calc(var(--size-indentStep) * ${level})` }}>
+          <FieldRow
+            label={
+              <ValueField
+                wide
+                label={t("projects.folder.name")}
+                value={folder.name}
+                onChange={(v) => v.trim() && set(renameFolder(scheme, folder.id, v.trim()))}
+              />
+            }
+          >
+            <SymbolButton
+              icon="plus"
+              help={t("projects.folder.child")}
+              onClick={() => set(addFolder(scheme, folder.id, t("projects.folder.newName")))}
+            />
+            <SymbolButton icon="reply" help={t("projects.folder.outdent")} onClick={() => set(outdentFolder(scheme, folder.id))} />
+            <SymbolButton icon="forward" help={t("projects.folder.indent")} onClick={() => set(indentFolder(scheme, folder.id))} />
+            <SymbolButton
+              icon="trash"
+              help={t("shell.action.remove")}
+              onClick={() => {
+                set(removeFolder(scheme, folder.id));
+                notify(t("shell.removed", folder.name), () => settings.set({ folder: scheme }), {
+                  redo: () => settings.set({ folder: removeFolder(scheme, folder.id) }),
+                });
+              }}
+            />
+          </FieldRow>
+        </div>
+      ))}
+      <AddRow
+        prompt={t("projects.folder.newName")}
+        action={t("projects.folder.addTop")}
+        add={(name) => set(addFolder(scheme, undefined, name))}
+      />
+      <BlockHead>{t("projects.roles")}</BlockHead>
+      <BlockNote>{t("projects.folder.roles.note")}</BlockNote>
+      {ROLES.map((role) => {
+        const current = scheme.roles[role];
+        const options: [string, string][] = [["", t("projects.role.none")], ...known.map((path): [string, string] => [path, path])];
+        return (
+          <FieldRow key={role} label={t(`projects.role.${role}`)}>
+            {missing.includes(role) && <ValueText>{t("projects.folder.role.missing", current)}</ValueText>}
+            <Choice
+              value={current ?? ""}
+              label={t(`projects.role.${role}`)}
+              text={current && !known.includes(current) ? t("projects.folder.role.missing", current) : undefined}
+              options={options}
+              onChange={(path) => set(assignRole(scheme, role, path || undefined))}
+            />
+          </FieldRow>
+        );
+      })}
     </>
   );
 }

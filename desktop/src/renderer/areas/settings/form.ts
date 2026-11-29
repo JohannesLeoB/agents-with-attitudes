@@ -1,12 +1,14 @@
 import defaults from "@resources/project_form.json";
 import { t } from "../../core/texts";
 
-export type Field = { id: string; on: boolean; name?: string };
+/** `type` says how a free field is typed and used: a date field is a date input and shows in the dates of the projects. */
+export type Field = { id: string; on: boolean; name?: string; type?: string };
 export type ProjectForm = {
   phases: string[];
   kinds: string[];
   starts: string[];
   complete: string[];
+  todayDays?: number;
   sections: { id: string; fields: Field[] }[];
 };
 

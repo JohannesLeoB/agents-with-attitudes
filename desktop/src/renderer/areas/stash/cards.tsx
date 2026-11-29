@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
-import { fileURL, openFile } from "../../core/bridge";
+import { fileURL } from "../../core/bridge";
 import { parseCsv, plainNumber } from "../../core/csv";
-import { exportFile, fileBlob, fileEntries, pickFiles } from "../../core/files";
+import { exportFile, fileBlob, fileEntries, pickFiles, showFile } from "../../core/files";
 import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
@@ -66,7 +66,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           className="item-photo"
           src={image}
           alt=""
-          onClick={() => item.imagePath && void openFile(item.imagePath)}
+          onClick={() => item.imagePath && void showFile("open", item.imagePath)}
           onContextMenu={(e) => showMenu(e, fileEntries(item.imagePath, (ask) => void saveImage(image, item.imagePath, ask)))}
         />
       )}
@@ -150,6 +150,7 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
     <>
       <FieldRow label={t("stash.area.name")}>
         <ValueField
+          single
           label={t("stash.area.name")}
           value={dataset.name}
           onChange={(v) => v.trim() && m.changeDataset(dataset.id, { name: v.trim() })}

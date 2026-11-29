@@ -42,7 +42,7 @@ textarea.value-field {
   box-sizing: border-box;
   height: auto;
   min-height: var(--size-controlHeight);
-  padding-block: calc((var(--size-controlHeight) - 1em * var(--typography-lineHeight-body)) / 2);
+  padding-block: calc((var(--size-controlHeight) - var(--typography-size-body) * var(--typography-lineHeight-body)) / 2);
   overflow: hidden;
   resize: none;
 }
