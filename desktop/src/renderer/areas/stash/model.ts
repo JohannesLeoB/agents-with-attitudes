@@ -5,7 +5,7 @@ import {
   stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetQuantity, stashSetValue, stashUndoStock,
 } from "../../core/bridge";
 import type { StoredFile } from "../../core/files";
-import { fail, notify } from "../../core/notices";
+import { fail, notify, reason, record } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
 import { tidy } from "../../../shared/number";
 import { createStore, newId, patch } from "../../core/store";
@@ -150,7 +150,7 @@ export async function loadStash() {
     const datasets = await Promise.all(list.map(loadDataset));
     stash.set((s) => ({ datasets, current: datasets.some((d) => d.id === s.current) ? s.current : (datasets[0]?.id ?? "") }));
   } catch (error) {
-    fail(t("stash.app.readFailed", String(error)));
+    fail(t("stash.app.readFailed", reason(error)));
   } finally {
     stashLoaded.set({ done: true });
   }
@@ -161,7 +161,7 @@ const refusal = (result: StashResult) => result.error && fail(t(result.error.key
 /** Waits for the writes, tells the user what was refused, and reads the dataset again. */
 async function written<R extends StashResult>(datasetId: string, writes: Promise<R>[]): Promise<R[]> {
   // A write that fails outright is a refusal of its own, so the others still report what they did.
-  const failed = (error: unknown) => ({ error: { key: "stash.app.writeFailed", args: [String(error)] } }) as R;
+  const failed = (error: unknown) => ({ error: { key: "stash.app.writeFailed", args: [reason(error)] } }) as R;
   const results = await Promise.all(writes.map((write) => write.catch(failed)));
   results.forEach(refusal);
   results.forEach((r) => r.kept && notify(t("stash.field.textKept", r.kept.text, r.kept.field)));
@@ -196,15 +196,28 @@ const omit = (values: Record<string, Value>, id: string) => Object.fromEntries(O
 /** The stock goes through setQuantity (typed: a correction; the step buttons pass StockReason.of(delta)), every other value through setValue. The screen follows at once; the reload shows what was kept. */
 export function setValue(datasetId: string, itemId: string, field: Field, raw: string, reason = "") {
   const value = typed(field, raw);
+  // A stock cannot be emptied: nothing is written.
+  if (field.role === "quantity" && value === undefined) return;
+  const before = stash.get().datasets.find((d) => d.id === datasetId)?.items.find((i) => i.id === itemId)?.values[field.id];
+  void writeValue(datasetId, itemId, field, value, reason);
+  // Every committed edit is one step in the area's undo line, without a notice; text typed into a number field is kept by the store elsewhere.
+  if (before === value || (typeof value === "string" && (field.type === "number" || field.type === "price"))) return;
+  record({
+    undo: () => writeValue(datasetId, itemId, field, before),
+    redo: () => writeValue(datasetId, itemId, field, value),
+  });
+}
+
+function writeValue(datasetId: string, itemId: string, field: Field, value: Value | undefined, reason = "") {
   const counted = field.role === "quantity";
   // Text typed into a number field is no number: the number stays and the store keeps the text in its own field.
   const text = typeof value === "string" && (field.type === "number" || field.type === "price");
-  const write = counted && !text && value !== undefined
+  if (counted && value === undefined) return Promise.resolve();
+  const write = counted && !text
     ? stashSetQuantity(datasetId, Number(itemId), value as number, t("stash.history.me"), "", reason)
     : stashSetValue(datasetId, Number(itemId), field.id, value ?? null, field.name);
-  if (counted && value === undefined) return;
   if (!text) changeItem(datasetId, itemId, (item) => ({ ...item, values: value === undefined ? omit(item.values, field.id) : { ...item.values, [field.id]: value } }));
-  void written(datasetId, [write]);
+  return written(datasetId, [write]);
 }
 
 /** A new extra field on an entry: the name with no value yet. The field shows on every entry of the area. */

@@ -11,10 +11,12 @@
   padding: var(--size-contentTop) var(--spacing-step8);
   border-bottom: var(--size-hairline) solid var(--color-line);
 }
+/* A label breaks between words, or by hyphenation of the document's language, never in the middle of a word. */
 .field-label {
   flex: 1;
   min-width: var(--size-fieldLabelMinWidth);
-  overflow-wrap: anywhere;
+  hyphens: auto;
+  overflow-wrap: normal;
 }
 .field-label small {
   display: block;
@@ -37,8 +39,10 @@
   border-bottom: var(--size-hairline) solid transparent;
   text-align: right;
 }
+/* Values wrap in the field instead of being cut. */
 textarea.value-field {
   display: block;
+  overflow-wrap: anywhere;
   box-sizing: border-box;
   height: auto;
   min-height: var(--size-controlHeight);

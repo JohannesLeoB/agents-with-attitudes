@@ -49,7 +49,12 @@
   position: fixed;
   left: 0;
   right: 0;
+  /* Inside the window: from under the blob row down to the bottom edge; a taller stack scrolls. */
+  top: var(--raster-frameTop);
   bottom: calc(var(--size-edge) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   z-index: var(--layer-toast);
   display: flex;
   flex-direction: column;
@@ -59,6 +64,10 @@
 }
 .toasts > .toast {
   pointer-events: auto;
+}
+/* The stack sits at the bottom; a margin instead of justify-content keeps the top of a taller stack reachable. */
+.toasts > :first-child {
+  margin-top: auto;
 }
 
 /* Blob (the areas menu) and avatar: dark pills on the ground */

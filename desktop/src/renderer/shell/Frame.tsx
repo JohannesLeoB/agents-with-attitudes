@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Rail, Toast } from "../chrome";
 import type { LaneControl, Pane, Side } from "../core/area";
 import { dismiss, useNotices } from "../core/notices";
@@ -107,16 +107,21 @@ export function Frame({ area, pane }: { area: string; pane: Pane }) {
 
 function Notices() {
   const notices = useNotices();
+  const stack = useRef<HTMLDivElement>(null);
+  // The newest notice sits at the bottom of the stack; a stack taller than the window scrolls there.
+  useEffect(() => void stack.current?.scrollTo({ top: stack.current.scrollHeight }), [notices]);
   return (
-    <div className="toasts">
+    <div className="toasts" ref={stack}>
       {notices.map((notice) => (
         <Toast
-          key={notice.id}
+          key={notice.ids[0]}
           text={notice.text}
+          count={notice.count}
           action={notice.undo || notice.fail ? notice.action : undefined}
           onAction={() => {
             notice.undo?.();
-            dismiss(notice.id);
+            // A failure is closed with all it stands for; an undo takes back the newest step only.
+            (notice.fail ? notice.ids : [notice.id]).forEach(dismiss);
           }}
         />
       ))}

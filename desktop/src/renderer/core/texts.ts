@@ -10,6 +10,8 @@ const table: Record<string, Record<string, Text>> = {}
 for (const file of Object.values(files)) Object.assign(table, file.keys)
 
 export const language: 'de' | 'en' = navigator.language.slice(0, 2) === 'en' ? 'en' : 'de'
+// Hyphenation and the system's spell checking follow the language the texts are in.
+document.documentElement.lang = language
 export const locale = t('app.locale')
 /** An amount in the app's currency (Resources `app.currency`; Swift keeps no currency setting and writes EUR itself). */
 export const money = (value: number) => value.toLocaleString(locale, { style: 'currency', currency: t('app.currency') })

@@ -30,6 +30,11 @@ body {
   font: var(--typography-weight-regular) var(--typography-size-body) / var(--typography-lineHeight-body) var(--typography-family-text);
   cursor: default;
 }
+/* Selected text: neutral, from tokens, in light and dark. */
+::selection {
+  background: var(--color-lineStrong);
+  color: var(--color-ink);
+}
 /* Only where dragging is the gesture: sliders and drag handles (canvases and lane handles say so in their own files). */
 [role="slider"],
 [draggable="true"] {

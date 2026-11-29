@@ -50,10 +50,14 @@ export function ValueField({ value, prompt, label, type = 'text', wide, single, 
   }
   const leave = (field: HTMLInputElement | HTMLTextAreaElement) => {
     if (cancelled.current) field.value = value
-    else if (field.value !== value) onChange(field.value)
+    else {
+      // A value that becomes a file or folder name stays one line, also when pasted over line breaks.
+      const typed = single ? field.value.replace(/\s*\n\s*/g, ' ').trim() : field.value
+      if (typed !== value) onChange(typed)
+    }
     cancelled.current = false
   }
-  if (type !== 'text' || single)
+  if (type !== 'text')
     return (
       <input
         {...common}
@@ -76,7 +80,7 @@ export function ValueField({ value, prompt, label, type = 'text', wide, single, 
       onFocus={grow}
       onKeyDown={(event) => {
         if (event.key === 'Escape') cancelled.current = true
-        if (event.key === 'Escape' || (event.key === 'Enter' && !event.shiftKey)) {
+        if (event.key === 'Escape' || (event.key === 'Enter' && (single || !event.shiftKey))) {
           event.preventDefault()
           event.currentTarget.blur()
         }

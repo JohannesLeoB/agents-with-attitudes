@@ -19,7 +19,7 @@ import {
 import type { StoredFile } from "../../core/files";
 import { dropFile, keepFile } from "../../core/files";
 import { matchesItem } from "../../core/format";
-import { fail, notify } from "../../core/notices";
+import { fail, notify, reason } from "../../core/notices";
 import { createStore, joinStores, newId, patch } from "../../core/store";
 import { t } from "../../core/texts";
 import { addressOf, type FolderRole } from "../../../shared/mail_record";
@@ -275,7 +275,7 @@ const refused = (result: Result) => {
   return true;
 };
 
-const failed = (error: unknown) => fail(t("mail.app.readFailed", String(error)));
+const failed = (error: unknown) => fail(t("mail.app.readFailed", reason(error)));
 
 const fetchList = async (inlet: string, folder: string, count: number, offset = 0) => mailMessages(inlet, folder, offset, count);
 
@@ -538,8 +538,12 @@ export function discard(id: string) {
   });
 }
 
+/** The mail's HTML without the event attributes of its tags, before it is parsed: parsing them would log a policy violation of the page for each one. Only tags are touched, never the text between them. */
+export const withoutHandlers = (html: string) =>
+  html.replace(/<[a-z][^<>]*>/gi, (tag) => tag.replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ""));
+
 export function plainText(html: string) {
-  const marked = html.replace(/<br\s*\/?>|<\/(p|div|li|blockquote)>/g, "$&\n");
+  const marked = withoutHandlers(html).replace(/<br\s*\/?>|<\/(p|div|li|blockquote)>/g, "$&\n");
   const document = new DOMParser().parseFromString(marked, "text/html");
   // What is not shown to a reader (scripts, styles, the head, templates, the fallback of scripts) is not text.
   document.querySelectorAll("script, style, head, template, noscript").forEach((element) => element.remove());

@@ -3,11 +3,11 @@
 // is kept by this app itself.
 import { readPermissions, readSettings, setPermission, writeSetting, type SettingsResult } from "../../core/bridge";
 import { go } from "../../core/navigate";
-import { fail } from "../../core/notices";
+import { fail, reason, record } from "../../core/notices";
 import { SETTING_KEYS, type SettingKey } from "../../../shared/setting_keys";
 import { createStore, joinStores } from "../../core/store";
 import { t } from "../../core/texts";
-import { FORM, type ProjectForm } from "./form";
+import { FORM, TODAY_DAYS, type ProjectForm } from "./form";
 
 /** The vocabularies are Swift's: LockDelay, UndoSend, Gait, AppearanceChoice. The start view is "lastOpen" or any area. */
 export const APPEARANCES = ["system", "light", "dark"] as const;
@@ -59,7 +59,7 @@ const defaults = {
   permissions: Object.fromEntries(PERMISSIONS.map((p) => [p, true])) as Record<string, boolean>,
   form: FORM as ProjectForm,
   /** How many days ahead the start page lists the tasks of the projects; the preset (project_form.json) says, none means all dated tasks. */
-  todayDays: FORM.todayDays as number | undefined,
+  todayDays: TODAY_DAYS as number | undefined,
   /** The projects folder chosen in this app: used when Swift's bookmark gives no folder. Written by the main process, shown here. */
   projectPath: "",
 };
@@ -95,7 +95,8 @@ function toKeys(d: Data): Record<SettingKey, unknown> {
     "projects.folder.scheme": d.folder,
     "projects.company.form": d.form,
     "projects.folder.path": d.projectPath,
-    "projects.today.days": d.todayDays,
+    // Empty means none: written as null, so a cleared field stays cleared and is not read as a missing key (which takes the preset).
+    "projects.today.days": d.todayDays ?? null,
   };
 }
 const KEYS = [...SETTING_KEYS];
@@ -144,7 +145,7 @@ function fromKeys(found: Record<string, unknown>): Data {
       })),
     },
     projectPath: text(found["projects.folder.path"], d.projectPath),
-    todayDays: typeof found["projects.today.days"] === "number" && Number.isInteger(found["projects.today.days"]) ? found["projects.today.days"] : d.todayDays,
+    todayDays: ((days) => (days === null ? undefined : typeof days === "number" && Number.isFinite(days) ? days : d.todayDays))(found["projects.today.days"]),
   };
 }
 
@@ -175,7 +176,7 @@ async function persist(before: Data, after: Data) {
     const results = await Promise.all([...writes, ...grants]);
     if (results.map(refused).some(Boolean)) void loadSettings(false);
   } catch (error) {
-    fail(t("settings.app.writeFailed", String(error)));
+    fail(t("settings.app.writeFailed", reason(error)));
     void loadSettings(false);
   }
 }
@@ -187,15 +188,52 @@ export async function loadSettings(announce = true) {
     values.set({ ...fromKeys(found), permissions: { ...defaults.permissions, ...granted.values } });
     if (announce && granted.missing) fail(t("settings.app.missing", granted.missing));
   } catch (error) {
-    fail(t("settings.app.readFailed", String(error)));
+    fail(t("settings.app.readFailed", reason(error)));
   }
 }
 
-/** The same calls as any store (get, use, set); a change to a setting is also written back. */
+/** Of two states of the data, what differs: whole values, but for the objects of single fields (profile, company, permissions) only the fields that do. */
+function difference(before: Data, after: Data) {
+  const old: Record<string, unknown> = {};
+  const now: Record<string, unknown> = {};
+  for (const key of DATA_KEYS) {
+    const was = before[key];
+    const is = after[key];
+    if (same(was, is)) continue;
+    if (key === "profile" || key === "company" || key === "permissions") {
+      const names = Object.keys({ ...(was as object), ...(is as object) }).filter((name) => !same((was as Record<string, unknown>)[name], (is as Record<string, unknown>)[name]));
+      old[key] = Object.fromEntries(names.map((name) => [name, (was as Record<string, unknown>)[name]]));
+      now[key] = Object.fromEntries(names.map((name) => [name, (is as Record<string, unknown>)[name]]));
+    } else {
+      old[key] = was;
+      now[key] = is;
+    }
+  }
+  return { old, now };
+}
+
+/** A step's values laid onto the data as it is now: the objects of single fields change only those fields. */
+const laid = (part: Record<string, unknown>) => (state: State): Partial<State> =>
+  Object.fromEntries(
+    Object.entries(part).map(([key, value]) => [key, key === "profile" || key === "company" || key === "permissions" ? { ...(state[key] as object), ...(value as object) } : value]),
+  );
+
+const dataOf = (state: State): Data => Object.fromEntries(DATA_KEYS.map((key) => [key, state[key]])) as Data;
+
+/** The same calls as any store (get, use, set); a change to a setting is also written back.
+ *  `set` files each committed change of the data as a step of the area's undo line, without a notice; `apply` changes without filing one,
+ *  for a caller that files its own step. */
 export const settings = {
   get: joined.get,
   use: joined.use,
-  set: (change: Change) => joined.set(change),
+  apply: (change: Change) => joined.set(change),
+  set: (change: Change) => {
+    const before = dataOf(joined.get());
+    joined.set(change);
+    const { old, now } = difference(before, dataOf(joined.get()));
+    if (Object.keys(now).length)
+      record({ undo: () => joined.set(laid(old)), redo: () => joined.set(laid(now)) });
+  },
 };
 
 export const openSettings = (group: string, card?: string) => {
