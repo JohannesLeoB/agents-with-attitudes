@@ -62,7 +62,7 @@ export function MeasureField({ label, value, field, open, travel, onCommit }: {
 export interface Selection { zone: number; segment: number }
 
 /** The article of an appliance Fach, picked from a catalogue of the Stash: first the dataset, then the entry. */
-function ArticleField({ article, onPick }: { article?: { dataset: string; id: string; name: string }; onPick: (article: { dataset: string; id: string; name: string } | undefined) => void }) {
+function CatalogueArticle({ article, onPick }: { article?: { dataset: string; id: string; name: string }; onPick: (article: { dataset: string; id: string; name: string } | undefined) => void }) {
   const [datasets, setDatasets] = useState<StashDataset[]>([])
   const [dataset, setDataset] = useState(article?.dataset ?? '')
   const [content, setContent] = useState<StashContent | undefined>()
@@ -387,7 +387,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
               )}
               {fit.kind === 'appliance' && (
                 <>
-                  <ArticleField article={fit.article} onPick={(article) => apply(edit.setFitArticle(raws, v, z, i, k, article))} />
+                  <CatalogueArticle article={fit.article} onPick={(article) => apply(edit.setFitArticle(raws, v, z, i, k, article))} />
                   <FieldRow label={t('draws.fit.niche.width')}>
                     <NumberField label={t('draws.fit.niche.width')} value={fit.niche?.width} unit="mm" above={0} onCommit={(value) => apply(edit.setFitNiche(raws, v, z, i, k, 'width', value))} />
                   </FieldRow>
