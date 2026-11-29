@@ -64,7 +64,7 @@ export function CarcassCanvas({ variant, packs, library, style, selection, mode,
   if (!picked || !picture) return <Placeholder text={t('draws.carcass.pick')} />
   if ('error' in picture) return <Hint>{picture.error}</Hint>
   return (
-    <Surface world={picture.world} fitKey={`${variant?.id}-${mode}-${picture.world.w}-${picture.world.h}`}>
+    <Surface world={picture.world} fitKey={`${variant?.id}-${mode}-${picture.world.w}-${picture.world.h}`} poseKey={`carcass-${variant?.id}-${mode}-${selection.zone}-${selection.segment}`}>
       {render(picture.items)}
     </Surface>
   )

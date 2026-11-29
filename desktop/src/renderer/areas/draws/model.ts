@@ -98,6 +98,8 @@ export interface Zone {
   segments: string
   compartments: Compartment[][]
   overrides: CabinetOverride[]
+  /** The zone continues the one before it round a corner: the two form one L-shaped kitchen. */
+  join: boolean
 }
 
 export interface SketchPoint { x: number; y: number }
@@ -132,6 +134,8 @@ export interface Variant {
   features: Features
   /** The room of the work, when its measures are known. */
   room: { width?: number; depth?: number; height?: number }
+  /** What the title block of the plan says besides the project: the revision and who drew it. */
+  plan: { revision: string; drafter: string }
   plinthLikeFront: boolean
   sketch: Sketch
 }
@@ -251,10 +255,10 @@ export class DrawsError extends Error {}
 
 // Variant decoding with the same fallbacks as Variant/Zone/CabinetOverride init(from:).
 /** What a stored variant may hold: every field optional, as older files lack some. */
-interface RawZone { id?: string; name?: string; segments?: string; compartments?: Compartment[][]; overrides?: (Partial<Omit<CabinetOverride, 'split'>> & { split?: unknown })[] }
+interface RawZone { id?: string; name?: string; join?: boolean; segments?: string; compartments?: Compartment[][]; overrides?: (Partial<Omit<CabinetOverride, 'split'>> & { split?: unknown })[] }
 interface RawVariant {
   id?: string; letter?: string; stage?: string; heights?: VariantHeights; construction?: VariantHeights; zones?: RawZone[]; segments?: string; materials?: Record<string, string>
-  features?: Features; room?: { width?: unknown; depth?: unknown; height?: unknown }; plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
+  features?: Features; room?: { width?: unknown; depth?: unknown; height?: unknown }; plan?: { revision?: unknown; drafter?: unknown }; plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
 }
 
 export function decodeVariant(raw: RawVariant | null | undefined): Variant {
@@ -270,6 +274,7 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
     materials: raw?.materials ?? {},
     features: decodeFeatures(raw?.features),
     room: decodeRoom(raw?.room),
+    plan: { revision: String(raw?.plan?.revision ?? ''), drafter: String(raw?.plan?.drafter ?? '') },
     plinthLikeFront: raw?.plinthLikeFront ?? true,
     sketch: {
       underlay: sketch.underlay,
@@ -316,6 +321,7 @@ function decodeZone(raw: RawZone | null | undefined): Zone {
     name: raw?.name ?? '',
     segments: raw?.segments ?? '',
     compartments: raw?.compartments ?? [],
+    join: raw?.join === true,
     overrides: (raw?.overrides ?? []).map((o) => ({
       kind: o?.kind, height: o?.height, depth: o?.depth, frontHeights: Array.isArray(o?.frontHeights) ? o.frontHeights : undefined, shelves: typeof o?.shelves === 'number' && Number.isInteger(o.shelves) && o.shelves >= 0 ? o.shelves : undefined, hinge: o?.hinge, origin: o?.origin,
       split: typeof o?.split === 'string' ? splitFromName(o.split) : undefined,

@@ -1426,7 +1426,7 @@
    "en": "Move to trash"
   },
   "draws.files.open": {
-   "de": "Offen",
+   "de": "Öffnen",
    "en": "Open"
   },
   "draws.files.project": {
@@ -2760,6 +2760,34 @@
   "draws.plan.device": {
    "de": "{1} × {2}",
    "en": "{1} × {2}"
+  },
+  "draws.files.copy": {
+   "de": "Als Kopie anlegen",
+   "en": "Make a copy"
+  },
+  "draws.files.copyName": {
+   "de": "{1} Kopie",
+   "en": "{1} copy"
+  },
+  "draws.zone.join": {
+   "de": "Mit der Zeile davor verbinden",
+   "en": "Join to the zone before"
+  },
+  "draws.zone.join.sub": {
+   "de": "Beide ergeben eine L-Küche; die Zeile davor endet in einem Eckschrank.",
+   "en": "Both form an L-shaped kitchen; the zone before ends in a corner cabinet."
+  },
+  "draws.plan.revision": {
+   "de": "Revision",
+   "en": "Revision"
+  },
+  "draws.plan.drafter": {
+   "de": "Zeichner",
+   "en": "Drawn by"
+  },
+  "draws.problem.noCorner": {
+   "de": "Es gibt keinen Eckschrank am Ende der Zeile davor, an dem sie anschließt; die Zeile steht am Anfang der ersten.",
+   "en": "There is no corner cabinet at the end of the zone before to join to; the zone starts where the first one starts."
   }
  }
 }

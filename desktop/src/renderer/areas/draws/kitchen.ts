@@ -13,7 +13,7 @@ export class SizeError extends DrawsError {
 export type ProblemCode =
   | 'unknownKind' | 'size' | 'noHost' | 'overlap'
   | 'noDrawers' | 'unknownDrawer' | 'frontSize' | 'tooTall' | 'noHeightLeft' | 'tooLow'
-  | 'doesNotFit' | 'drawerDoesNotFit'
+  | 'doesNotFit' | 'drawerDoesNotFit' | 'noCorner'
 export interface Problem { id: string; run: number; index: number; code: ProblemCode; args: string[] }
 
 export interface Kitchen { parts: Part[]; materials: string[]; problems: Problem[] }
@@ -176,9 +176,15 @@ export function generate(spec: KitchenSpec, setup: KitchenSetup, options: Genera
     let origin = run.origin
     if (!origin) {
       const last = layouts[i - 1]?.[layouts[i - 1].length - 1]
-      if (!(i > 0 && last && isCorner(last))) throw new DrawsError(`join ${i}`)
-      origin = point(frames[i - 1], last.u1 - wallLine, wallLine - last.d - ft)
-      turn = (frames[i - 1].turn + 270) % 360
+      if (i > 0 && last && isCorner(last)) {
+        origin = point(frames[i - 1], last.u1 - wallLine, wallLine - last.d - ft)
+        turn = (frames[i - 1].turn + 270) % 360
+      } else {
+        // Nothing to join to: the run stands where the first one starts, and says so.
+        out.problems.push({ id: `r${i}c0`, run: i, index: 0, code: 'noCorner', args: [] })
+        origin = { x: 0, y: 0 }
+        turn = 0
+      }
     }
     if (![0, 90, 180, 270].includes(turn)) throw new DrawsError(`turn ${turn}`)
     frames.push({ ox: origin.x, oy: origin.y, turn })

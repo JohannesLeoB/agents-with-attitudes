@@ -104,6 +104,25 @@ export function setStage(variants: RawVariant[], v: number, stage: string) {
   return variants.map((variant, i) => (i === v ? { ...variant, stage } : variant))
 }
 
+/** Joins a zone to the one before it round a corner, or lets it stand alone again. */
+export function setJoin(variants: RawVariant[], v: number, z: number, join: boolean) {
+  return unless(variants, withZone(variants, v, z, (zone) => {
+    const { join: _drop, ...rest } = zone
+    return join ? { ...rest, join: true } : rest
+  }), v)
+}
+
+/** The revision or the drafter the title block of the plan shows. */
+export function setPlanFact(variants: RawVariant[], v: number, key: 'revision' | 'drafter', value: string) {
+  return unless(variants, variants.map((variant, i) => {
+    if (i !== v) return variant
+    const plan = { ...(variant.plan ?? {}) }
+    if (value) plan[key] = value; else delete plan[key]
+    const { plan: _drop, ...rest } = variant
+    return Object.keys(plan).length ? { ...rest, plan } : rest
+  }), v)
+}
+
 export function addZone(variants: RawVariant[], v: number) {
   return variants.map((variant, i) => (i === v
     ? withZones(variant, [...zonesOf(variant), { id: crypto.randomUUID().toUpperCase(), name: '', segments: '', compartments: [], overrides: [] }])

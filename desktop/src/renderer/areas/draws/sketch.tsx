@@ -442,6 +442,12 @@ export const SketchFoot = () => (
   </>
 );
 
+/** Escape ends a calibration that waits for its length, else goes back to the pen. */
+export function escapeSketch() {
+  if (pending.get().calibrate) pending.set({ calibrate: null });
+  else if (brush.get().tool !== "pen") brush.set({ tool: "pen" });
+}
+
 export function sketchKeys(event: KeyboardEvent) {
   const tool = TOOLS.find(([, , , key]) => key === event.key.toLowerCase());
   if (tool && drafts.get().current) brush.set({ tool: tool[0] });

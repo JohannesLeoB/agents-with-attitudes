@@ -1,6 +1,6 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
 import { type ReactNode, useMemo } from 'react'
-import { Buttons, Choice, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
+import { Buttons, Choice, Toggle, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { t, tn } from '../../core/texts'
 import { board, frontWorld, onPaper, type SheetItem } from './composer'
 import * as edit from './edits'
@@ -98,7 +98,7 @@ export function ConfiguratorCanvas({ variant, packs, library, style, selection, 
   if (!drawn) return null
   if ('error' in drawn) return <Hint>{drawn.error}</Hint>
   return (
-    <Surface world={drawn.world} fitKey={`${variant.id}-${selection.zone}-${drawn.world.w}`}
+    <Surface world={drawn.world} fitKey={`${variant.id}-${selection.zone}-${drawn.world.w}`} poseKey={`configurator-${variant.id}-${selection.zone}`}
       onPick={(pick) => { if (pick !== undefined) onSelect({ zone: selection.zone, segment: Number(pick) }) }}>
       {render(drawn.items)}
       {drawn.picks.map(([index, box]) => (
@@ -180,6 +180,11 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
         ) : null}
         <FieldStack>
           <small className="muted">{zone?.name || t('draws.zone.default', z + 1)}</small>
+          {z > 0 && (
+            <FieldRow label={t('draws.zone.join')} sub={t('draws.zone.join.sub')}>
+              <Toggle on={!!zone?.join} label={t('draws.zone.join')} onChange={(on) => apply(edit.setJoin(raws, v, z, on))} />
+            </FieldRow>
+          )}
           <TextField label={t('draws.zone')} value={zone?.segments ?? ''} placeholder={t('draws.zone.placeholder')}
             onCommit={(text) => apply(edit.retype(raws, v, z, text))} />
         </FieldStack>

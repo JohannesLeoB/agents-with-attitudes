@@ -23,6 +23,13 @@
  "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
  "sheet": {
   "name": "A3 quer mit Spalte",
+  "defaultFormat": "a4-landscape",
+  "formats": [
+   {"id": "a4-landscape", "name": "A4 quer", "width": 297, "height": 210},
+   {"id": "a4-portrait", "name": "A4 hoch", "width": 210, "height": 297},
+   {"id": "a3-landscape", "name": "A3 quer", "width": 420, "height": 297},
+   {"id": "a3-portrait", "name": "A3 hoch", "width": 297, "height": 420}
+  ],
   "format": "A3 quer",
   "width": 420,
   "height": 297,

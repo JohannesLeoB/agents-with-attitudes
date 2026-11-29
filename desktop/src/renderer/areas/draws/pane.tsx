@@ -21,6 +21,7 @@ import {
   Surface,
   SymbolButton,
   TextButton,
+  TextField,
   Toggle,
   type Box,
 } from "../../chrome";
@@ -44,8 +45,8 @@ import { type Flaw } from "./problems";
 import { hintsOf } from "./rules";
 import { catalogueTypes } from "./catalogue";
 import { loadPacks } from "./setup";
-import { defaultStyle, inventory, planSheet } from "./sheet";
-import { SketchCanvas, SketchFoot, SketchInspector, sketchKeys } from "./sketch";
+import { defaultStyle, inventory, planSheet, sheetAt } from "./sheet";
+import { escapeSketch, SketchCanvas, SketchFoot, SketchInspector, sketchKeys } from "./sketch";
 import * as w from "./work";
 
 const packs = loadPacks();
@@ -56,7 +57,10 @@ const style = defaultStyle(packs, (raw as { look: { azimuth: number; tilt: numbe
 const layouts = packs.layouts.map((layout) => layout.id);
 const widths: number[] = ((raw as { widths?: number[] }).widths ?? []).filter((width) => width > 0);
 const stages = ["planning", "proof", "final"];
-const sheet: Box = { x: 0, y: 0, w: packs.sheet.width, h: packs.sheet.height };
+const sheetBox = (format: string): Box => {
+  const at = sheetAt(packs, format);
+  return { x: 0, y: 0, w: at.width, h: at.height };
+};
 
 const editors: { id: w.Editor; icon: DeckEntry["icon"] }[] = [
   { id: "configurator", icon: "configurator" },
@@ -83,8 +87,8 @@ function useOpen() {
   const variant: Variant | undefined = variants[index];
   const layout = layouts.includes(view.layout) ? view.layout : layouts[0];
   const drawn = useMemo(
-    () => (variant ? planSheet(variant, packs, library, { layout, scale: view.scale, style, dimensions: true, date: new Date() }) : { items: [] as SheetItem[], problems: [] as string[], flaws: [] as Flaw[], scale: undefined }),
-    [variant, layout, view.scale],
+    () => (variant ? planSheet(variant, { ...packs, sheet: sheetAt(packs, view.format) }, library, { layout, scale: view.scale, style, dimensions: true, date: new Date() }) : { items: [] as SheetItem[], problems: [] as string[], flaws: [] as Flaw[], scale: undefined }),
+    [variant, layout, view.scale, view.format],
   );
   const editing: Editing = { raws: open.raws, index, apply: w.apply };
   const hints = useMemo(() => (variant ? hintsOf(variant, packs, library, language) : []), [variant]);
@@ -226,7 +230,19 @@ function Files() {
   return (
     <>
       {works.map((entry) => (
-        <LaneRow key={entry.name} icon="doc" label={entry.name} selected={entry.name === work} onClick={() => void w.openWork(entry.name)} />
+        <LaneRow
+          key={entry.name}
+          icon="doc"
+          label={entry.name}
+          selected={entry.name === work}
+          onClick={() => void w.openWork(entry.name)}
+          onMenu={(event) =>
+            showMenu(event, [
+              { label: t("draws.files.open"), run: () => void w.openWork(entry.name) },
+              { label: t("draws.files.copy"), run: () => void w.copyWork(entry.name) },
+            ])
+          }
+        />
       ))}
     </>
   );
@@ -306,9 +322,9 @@ function Center({ control }: { control: LaneControl }) {
       </CanvasWell>
     ) : (
       <CanvasWell>
-        <Surface world={sheet} fitKey={`${view.work}-${view.letter}-plan`}>
+        <Surface world={sheetBox(view.format)} fitKey={`${view.work}-${view.letter}-plan-${view.format}`} poseKey={`plan-${view.work}-${view.letter}`}>
           <SheetItems items={drawn.items} />
-          <rect x={0} y={0} width={sheet.w} height={sheet.h} className="paper-edge" />
+          <rect x={0} y={0} width={sheetBox(view.format).w} height={sheetBox(view.format).h} className="paper-edge" />
         </Surface>
       </CanvasWell>
     );
@@ -407,10 +423,10 @@ function VariantPanel() {
     w.flushWork();
     const saved = await pdf(
       `${view.work || t("draws.editor.plan")} ${view.letter}`.trim(),
-      <svg viewBox={`0 0 ${sheet.w} ${sheet.h}`} width={`${sheet.w}mm`} height={`${sheet.h}mm`}>
+      <svg viewBox={`0 0 ${sheetBox(view.format).w} ${sheetBox(view.format).h}`} width={`${sheetBox(view.format).w}mm`} height={`${sheetBox(view.format).h}mm`}>
         <SheetItems items={drawn.items} />
       </svg>,
-      `${sheet.w}mm ${sheet.h}mm`,
+      `${sheetBox(view.format).w}mm ${sheetBox(view.format).h}mm`,
     );
     if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
   };
@@ -458,7 +474,23 @@ function VariantPanel() {
           <FieldRow label={t("draws.layout.choose")}>
             <Choice value={layout} onChange={(id) => w.view.set({ layout: id })} options={layouts.map((id) => [id, t("draws.layout." + id)] as [string, string])} />
           </FieldRow>
-          <FieldRow label={t("draws.plan.format")}>{packs.sheet.format ?? "–"}</FieldRow>
+          <FieldRow label={t("draws.plan.format")}>
+            <Choice
+              value={view.format || packs.sheet.defaultFormat || ""}
+              onChange={(id) => w.view.set({ format: id })}
+              options={(packs.sheet.formats ?? []).map((f) => [f.id, f.name] as [string, string])}
+            />
+          </FieldRow>
+          {variant && (
+            <>
+              <FieldRow label={t("draws.plan.revision")}>
+                <TextField label={t("draws.plan.revision")} value={variant.plan.revision} onCommit={(text) => w.apply(edit.setPlanFact(open.raws, index, "revision", text.trim()))} />
+              </FieldRow>
+              <FieldRow label={t("draws.plan.drafter")}>
+                <TextField label={t("draws.plan.drafter")} value={variant.plan.drafter} onCommit={(text) => w.apply(edit.setPlanFact(open.raws, index, "drafter", text.trim()))} />
+              </FieldRow>
+            </>
+          )}
           <FieldRow label={t("draws.plan.scaleLabel")}>
             <Choice
               value={String(view.scale)}
@@ -512,6 +544,13 @@ function Right({ control }: { control: LaneControl }) {
   );
 }
 
+/** Escape: the picked moodboard piece, a calibration in progress, the picked cabinet's row stay as they are in other areas: let go of the pick. */
+function escapeDraws() {
+  const editor = known(w.view.get().editor);
+  if (editor === "board") drafts.set({ selected: null });
+  if (editor === "draw") escapeSketch();
+}
+
 function useDrawsPane(): Pane {
   const { works } = w.useWork();
   const stored = w.view.use();
@@ -525,6 +564,8 @@ function useDrawsPane(): Pane {
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement)?.closest("input, textarea")) return;
+      // Escape lets go of what is picked, as it does in the other areas.
+      if (event.key === "Escape") return escapeDraws();
       if (!event.metaKey && w.view.get().editor === "draw") sketchKeys(event);
     };
     addEventListener("keydown", keys);

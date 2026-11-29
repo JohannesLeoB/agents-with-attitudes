@@ -33,20 +33,38 @@ export interface PlanResult { items: SheetItem[]; problems: string[]; flaws: Fla
 
 const drawn = (zone: Zone) => parseSegments(zone.segments).length > 0
 
-function zoneKitchen(zone: Zone, index: number, packs: Packs, library: Parameters<typeof kitchenSpec>[1], variant: Variant): { parts: Part[]; problems: Problem[] } | undefined {
-  const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + index, variant.heights, lookOf(variant))
-  return spec ? generate(spec, packs.kitchen) : undefined
+/** The rows of the plan: a zone drawn on its own, or several zones joined round corners into one kitchen. */
+function rowsOf(variant: Variant): number[][] {
+  const rows: number[][] = []
+  variant.zones.forEach((zone, index) => {
+    if (!drawn(zone)) return
+    if (zone.join && rows.length) rows[rows.length - 1].push(index)
+    else rows.push([index])
+  })
+  return rows
 }
 
-function planScale(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1]): number | undefined {
-  const size = rowSize(packs, variant.zones.filter(drawn).length)
-  const extents = variant.zones.flatMap((zone, index) => {
-    try { const made = zoneKitchen(zone, index, packs, library, variant); return made?.parts.length ? [made.parts] : [] } catch { return [] }
+type Library = Parameters<typeof kitchenSpec>[1]
+
+/** One row as a kitchen; a joined zone is a second run that starts at the corner of the one before it. */
+function rowKitchen(row: number[], packs: Packs, library: Library, variant: Variant): { parts: Part[]; problems: Problem[] } | undefined {
+  const specs = row.map((index) => kitchenSpec(variant.zones[index], library, packs.kitchen, 'z' + row[0], variant.heights, lookOf(variant)))
+  const first = specs[0]
+  if (!first) return undefined
+  const joined = specs.slice(1).flatMap((spec) => (spec ? spec.runs.map((run) => ({ ...run, origin: undefined, turn: undefined })) : []))
+  return generate({ ...first, runs: [...first.runs, ...joined] }, packs.kitchen)
+}
+
+function planScale(variant: Variant, packs: Packs, library: Library): number | undefined {
+  const rows = rowsOf(variant)
+  const size = rowSize(packs, rows.length)
+  const extents = rows.flatMap((row) => {
+    try { const made = rowKitchen(row, packs, library, variant); return made?.parts.length ? [made.parts] : [] } catch { return [] }
   })
   return extents.length ? drawingScale(extents, packs, size) : undefined
 }
 
-export function planSheet(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1], options: {
+export function planSheet(variant: Variant, packs: Packs, library: Library, options: {
   layout?: string; scale?: number; style: { view: ViewSpec; iso: IsoStyle }; dimensions: boolean; date: Date; facts?: Record<string, string>
 }): PlanResult {
   const s = packs.sheet
@@ -62,17 +80,19 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
   const columnX = s.margin + drawingWidth
   items.push({ t: 'rect', x: columnX, y: s.margin, w: s.thin, h: s.height - s.margin * 2, fill: ink })
 
-  const rows = variant.zones.map((zone, index) => ({ zone, index })).filter(({ zone }) => drawn(zone))
+  const rows = rowsOf(variant)
   const scale = options.scale && options.scale > 0 ? options.scale : planScale(variant, packs, library)
   const layout = packs.layouts.find((l) => l.id === options.layout) ?? packs.layouts[0]
   if (rows.length && scale) {
     const size = rowSize(packs, rows.length)
-    rows.forEach(({ zone, index }, row) => {
-      const top = s.margin + s.gap + row * (2 * s.gap + size.height)
+    rows.forEach((row, at) => {
+      const index = row[0]
+      const zone = variant.zones[index]
+      const top = s.margin + s.gap + at * (2 * s.gap + size.height)
       const name = zone.name || t('draws.zone.default', index + 1)
       items.push({ t: 'text', text: name, x: s.margin + s.gap, y: top, size: pt(s.titleSize), anchor: 'start', weight: 500, color: ink, rotation: 0, baseline: 'top' })
       try {
-        const made = zoneKitchen(zone, index, packs, library, variant)
+        const made = rowKitchen(row, packs, library, variant)
         const parts = made?.parts
         if (!made || !parts?.length) return
         const ox = s.margin + s.gap, oy = top + s.gap
@@ -85,7 +105,7 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
         const drawing = board(parts, packs, cells, view, options.style.iso).items
         items.push(...drawing)
         // A cabinet that has a problem stays in the drawing and gets a frame and a sentence that names it.
-        const own = flawsOf(made.problems, zone, index, packs, library)
+        const own = row.flatMap((member, run) => flawsOf(made.problems.filter((p) => p.run === run), variant.zones[member], member, packs, library))
         const flat = cells.find((cell) => cell.scale !== undefined)
         items.push(...markFlaws(drawing, own, 'z' + index, signal, s.thick, flat))
         own.forEach((flaw, line) => items.push({ t: 'text', text: flaw.text, x: s.margin + s.gap, y: top + pt(s.titleSize) * 1.3 + line * pt(s.labelSize) * 1.3, size: pt(s.labelSize), anchor: 'start',
@@ -104,6 +124,20 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
   }
   column(items, variant, packs, library, scale, options.date, options.facts ?? {}, columnX + s.thin)
   return { items, problems, flaws, scale }
+}
+
+/** The sheet at a paper size: the template's margins, column and gaps scale with the paper, text with its square root. Without a known format the template as it is. */
+export function sheetAt(packs: Packs, format: string): Packs['sheet'] {
+  const base = packs.sheet
+  const chosen = base.formats?.find((f) => f.id === (format || base.defaultFormat))
+  if (!chosen) return base
+  const f = Math.min(chosen.width / base.width, chosen.height / base.height)
+  const g = Math.sqrt(f)
+  return {
+    ...base, format: chosen.name, width: chosen.width, height: chosen.height,
+    margin: base.margin * f, column: base.column * f, gap: base.gap * f, logoHeight: base.logoHeight * f,
+    labelSize: base.labelSize * g, textSize: base.textSize * g, titleSize: base.titleSize * g, stampSize: base.stampSize * g,
+  }
 }
 
 // MARK: Column: lists at the top, title block and stamp at the foot
@@ -165,7 +199,7 @@ function factsFor(project: Record<string, string>, variant: Variant, scale: numb
   const facts: Record<string, string> = {}
   for (const [key, value] of Object.entries(project)) facts[key.toLowerCase()] = value
   const known: Record<string, string> = {
-    datum: formatDate(date, dateFormat), massstab: scale ? `1:${scale}` : '', format, stufe: t('draws.stage.' + variant.stage), variante: variant.letter,
+    revision: variant.plan.revision, zeichner: variant.plan.drafter, datum: formatDate(date, dateFormat), massstab: scale ? `1:${scale}` : '', format, stufe: t('draws.stage.' + variant.stage), variante: variant.letter,
   }
   for (const [key, value] of Object.entries(known)) if (value) facts[key] = value
   return facts
