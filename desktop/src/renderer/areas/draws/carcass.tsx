@@ -64,7 +64,7 @@ export function CarcassCanvas({ variant, packs, library, style, selection, mode,
   if (!picked || !picture) return <Placeholder text={t('draws.carcass.pick')} />
   if ('error' in picture) return <Hint>{picture.error}</Hint>
   return (
-    <Surface world={picture.world} fitKey={`${variant?.id}-${mode}-${picture.world.w}-${picture.world.h}`}>
+    <Surface world={picture.world} fitKey={`${variant?.id}-${mode}-${picture.world.w}-${picture.world.h}`} poseKey={`carcass-${variant?.id}-${mode}-${selection.zone}-${selection.segment}`}>
       {render(picture.items)}
     </Surface>
   )
@@ -81,7 +81,7 @@ export function CarcassFoot({ variant, packs, library, selection }: { variant: V
       {chip('height', m?.height)}
       {chip('depth', m?.depth)}
       {chip('panel', packs.kitchen.panel)}
-      {m?.plinth !== undefined && chip('plinth', m.plinth)}
+      {m?.plinth !== undefined && m.plinth > 0 && chip('plinth', m.plinth)}
     </>
   )
 }
@@ -124,8 +124,12 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
   const { raws, index: v, apply } = editing
   const pack = packs.kitchen
   const construction = pack.construction ?? {}
+  const own = variant?.heights ?? {}
   const value = (n: number | undefined) => <ValueText>{n === undefined ? t('draws.carcass.open') : `${n} mm`}</ValueText>
-  const row = (key: string, n: number | undefined) => <FieldRow key={key} label={t('draws.carcass.' + key)}>{value(n)}</FieldRow>
+  /** A construction value of the variant: the typed one, else the pack's, else empty with "open". Emptying the field puts the pack's value back. */
+  const typed = (key: edit.OwnKeyName, label: string, fallback: number | undefined) => (
+    <MeasureField key={key} label={label} value={own[key] ?? fallback} field={key} open={t('draws.carcass.open')} onCommit={(n) => apply(edit.setOwn(raws, v, key, n))} />
+  )
   const m = picked?.measures
   const z = selection.zone, i = selection.segment
   const shelved = picked && m && !isOpening(picked.cabinet, pack)
@@ -135,12 +139,12 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
       <Fold label={t('draws.carcass.measures')}>
         {picked && m ? (
           <>
-            <MeasureField label={t('draws.field.width')} value={m.width} least={edit.least.width} onCommit={(n) => n !== undefined && apply(edit.setWidth(raws, v, z, i, n))} />
-            <MeasureField label={t('draws.field.height')} value={m.height} least={edit.least.height} onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'height', n))} />
-            <MeasureField label={t('draws.field.depth')} value={m.depth} least={edit.least.depth} onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'depth', n))} />
+            <MeasureField label={t('draws.field.width')} value={m.width} field="width" onCommit={(n) => n !== undefined && apply(edit.setWidth(raws, v, z, i, n))} />
+            <MeasureField label={t('draws.field.height')} value={m.height} field="height" onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'height', n))} />
+            <MeasureField label={t('draws.field.depth')} value={m.depth} field="depth" onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'depth', n))} />
             {shelved && (
               <FieldRow label={t('draws.carcass.shelves')}>
-                <Stepper value={shelvesFor(picked.cabinet, pack, variant?.heights.carcass)} min={0} max={limit} label={t('draws.carcass.shelves')} unit={t('draws.carcass.shelves.unit')}
+                <Stepper value={shelvesFor(picked.cabinet, pack, variant?.heights.carcass)} min={0} max={Number.isFinite(limit) ? limit : undefined} label={t('draws.carcass.shelves')} unit={t('draws.carcass.shelves.unit')}
                   onChange={(n) => apply(edit.setShelves(raws, v, z, i, n, shelfFallback(variant!.zones[z], i, picked.cabinet, m.height, pack)))} />
               </FieldRow>
             )}
@@ -150,13 +154,13 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
         )}
       </Fold>
       <Fold label={t('draws.carcass.construction')}>
-        {row('panel', pack.panel)}
-        {row('back', pack.back)}
-        {m?.plinth !== undefined && <FieldRow label={t('draws.carcass.plinth')}>{value(m.plinth)}</FieldRow>}
-        {row('groove', construction.grooveOffset)}
-        {row('allowance', construction.backAllowance)}
-        {row('play', construction.shelfPlay)}
-        {row('setback', construction.shelfSetback)}
+        {typed('panel', t('draws.carcass.panel'), pack.panel)}
+        {typed('back', t('draws.carcass.back'), pack.back)}
+        {m?.plinth !== undefined && m.plinth > 0 && <FieldRow label={t('draws.carcass.plinth')}>{value(m.plinth)}</FieldRow>}
+        {typed('grooveOffset', t('draws.carcass.groove'), construction.grooveOffset)}
+        {typed('backAllowance', t('draws.carcass.allowance'), construction.backAllowance)}
+        {typed('shelfPlay', t('draws.carcass.play'), construction.shelfPlay)}
+        {typed('shelfSetback', t('draws.carcass.setback'), construction.shelfSetback)}
       </Fold>
     </>
   )

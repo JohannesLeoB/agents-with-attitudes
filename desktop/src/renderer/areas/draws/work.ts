@@ -1,13 +1,13 @@
 // The open kitchen work: its variants as stored in the work file, every change undoable and saved shortly after.
 // Edits work on the stored JSON (see edits.ts), so fields this app does not know stay as they came.
 import { useSyncExternalStore } from "react";
-import { listWorks, readWork, saveWork, type WorkEntry } from "../../core/bridge";
+import { listWorks, readWork, saveWork, saveWorkNow, type WorkEntry } from "../../core/bridge";
 import { notify } from "../../core/notices";
 import { createStore } from "../../core/store";
 import { t } from "../../core/texts";
 import type { RawVariant } from "./edits";
 
-export type Editor = "configurator" | "plan" | "draw" | "board" | "files" | "carcass";
+export type Editor = "configurator" | "plan" | "draw" | "board" | "files" | "carcass" | "compare";
 export type Selection = { zone: number; segment: number };
 
 /** What the user chose, remembered across starts. */
@@ -16,6 +16,10 @@ export const view = createStore("draws", {
   letter: "",
   editor: "plan" as Editor,
   layout: "",
+  /** The scale of the plan's flat views, 1:n; 0 lets the sheet choose the smallest that fits. */
+  scale: 0,
+  /** The paper of the plan, by the id of the template's formats; empty is the template's default. */
+  format: "",
   selection: { zone: 0, segment: 0 } as Selection,
   carcassView: "iso" as "iso" | "front",
 });
@@ -48,6 +52,17 @@ export function flushWork() {
   pending = undefined;
   saveWork(work, data).catch((error) => change({ note: String(error) }));
 }
+
+/** The window is going: a change that still waits for its timer is written now, before the page is gone. */
+function flushOnClose() {
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  const { work, data } = pending;
+  pending = undefined;
+  if (!saveWorkNow(work, data)) void saveWork(work, data);
+}
+addEventListener("beforeunload", flushOnClose);
+addEventListener("pagehide", flushOnClose);
 
 function store(raws: RawVariant[]) {
   change({ raws });
@@ -123,6 +138,17 @@ export function removeVariant(letter: string) {
   if (view.get().letter === letter) view.set({ letter: String(open.raws[0]?.letter ?? "") });
   // One undo: the work's own stack, which ⌘Z and ⌘⇧Z in Draws use too.
   notify(t("draws.variant.removed", letter), undoWork, { own: true });
+}
+
+/** A work as a new one under the name "<name> copy"; the copy opens. */
+export async function copyWork(name: string) {
+  flushWork();
+  let copy = t("draws.files.copyName", name);
+  for (let n = 2; open.works.some((entry) => entry.name === copy); n++) copy = t("draws.files.copyName", name) + " " + n;
+  const raws = (await readWork(name)) as RawVariant[];
+  await saveWork(copy, raws);
+  change({ works: [{ name: copy, modified: Date.now() }, ...open.works] });
+  await openWork(copy);
 }
 
 /** Starts a work file with one empty variant; the name gets a number when it is taken. */

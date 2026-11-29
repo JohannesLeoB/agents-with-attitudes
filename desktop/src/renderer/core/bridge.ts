@@ -21,6 +21,8 @@ declare global {
       pdf: (name: string) => Promise<string>
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
+      saveWorkSync: (name: string, text: string) => boolean
+      pdfPage: (bytes: Uint8Array) => Promise<Uint8Array>
       saveDownload: (name: string, bytes: Uint8Array, ask: boolean) => Promise<string>
       openFile: (path: string) => Promise<boolean>
       revealFile: (path: string) => Promise<boolean>
@@ -83,6 +85,18 @@ export async function listWorks(): Promise<WorkEntry[]> {
 export async function readWork(name: string): Promise<unknown> {
   if (inApp()) return json<unknown>('/work?name=' + encodeURIComponent(name))
   return structuredClone((await keptWorks())[name]?.data ?? [])
+}
+
+/** The first page of a PDF as a PNG; only the app can draw it. */
+export async function pdfFirstPage(file: Blob): Promise<Blob> {
+  if (!inApp()) throw new Error('pdf')
+  const bytes = await window.alfaShell!.pdfPage(new Uint8Array(await file.arrayBuffer()))
+  return new Blob([bytes as BlobPart], { type: 'image/png' })
+}
+
+/** Writes a work and waits for the disk: for the moment the window closes. Returns whether it is written; a browser has no closing to wait for. */
+export function saveWorkNow(name: string, data: unknown): boolean {
+  return inApp() ? window.alfaShell!.saveWorkSync(name, JSON.stringify(data)) : false
 }
 
 export async function saveWork(name: string, data: unknown) {

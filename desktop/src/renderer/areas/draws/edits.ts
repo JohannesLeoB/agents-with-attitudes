@@ -1,13 +1,13 @@
 // Port of DrawsState+Edits and SegmentParser.groups/replacingWidth. Edits work on the stored JSON of a work file,
 // so fields this app does not know stay as they came. Every value the user types carries origin "typed".
-import type { CabinetKind, CompartmentKind, HingeSide, LibraryCabinet, Split } from './model'
+import { loadPacks } from './setup'
+import { constructionKeys, isDrawerCount, positiveKeys, type CabinetKind, type CompartmentKind, type HingeSide, type LibraryCabinet, type OwnKey, type Split } from './model'
 
 export type RawVariant = Record<string, any>
 type RawZone = Record<string, any>
 type RawOverride = Record<string, any>
 type RawFit = { kind: CompartmentKind; count: number }
 
-const segmentMinimum = 100
 const separates = (c: string) => /[\s,;]/.test(c)
 const grouping = new Set(['.', ' ', ' ', "'"])
 const author = 'typed'
@@ -21,6 +21,13 @@ const runNumber = (run: string) => {
   const digits = run.replace(/\D/g, '')
   return digits ? Number(digits) : undefined
 }
+const lettersOf = (token: string, run: string) => [...token.slice(run.length).toLowerCase()].filter((c) => /\p{L}/u.test(c)).join('')
+const counted = () => Object.entries(loadPacks().kitchen.shorthand).filter(([, v]) => v.counted).map(([k]) => k)
+/** Whether a token opens a cabinet: a width above zero, unless it is the drawer count `3s` of the cabinet before it. */
+const opensGroup = (token: string, found: number) => {
+  const run = numberRun(token), n = runNumber(run)
+  return n !== undefined && n > 0 && !(found > 0 && isDrawerCount(n, lettersOf(token, run), counted()))
+}
 
 function tokens(text: string) {
   return text.split('').reduce<string[]>((out, c, i, all) => {
@@ -33,8 +40,7 @@ function tokens(text: string) {
 export function groups(text: string): { lead: string; groups: string[] } {
   const lead: string[] = [], found: string[][] = []
   for (const token of tokens(text)) {
-    const n = runNumber(numberRun(token))
-    if (n !== undefined && n >= segmentMinimum) found.push([token])
+    if (opensGroup(token, found.length)) found.push([token])
     else if (!found.length) lead.push(token)
     else found[found.length - 1].push(token)
   }
@@ -49,9 +55,9 @@ function replacingWidth(text: string, index: number, width: number): string {
     if (separates(text[cursor])) { cursor++; continue }
     const start = cursor
     while (cursor < text.length && !separates(text[cursor])) cursor++
-    const run = numberRun(text.slice(start, cursor))
-    const n = runNumber(run)
-    if (n === undefined || n < segmentMinimum) continue
+    const token = text.slice(start, cursor)
+    if (!opensGroup(token, found + 1)) continue
+    const run = numberRun(token)
     found++
     if (found === index) return text.slice(0, start) + String(width) + text.slice(start + run.length)
   }
@@ -77,22 +83,54 @@ export function splitName(split: Split): string {
 
 // MARK: Variant and zone changes
 
+/** The zones of a stored variant. An older file keeps its cabinets as `segments` on the variant: that is one zone, read the way decodeVariant reads it. */
+export function zonesOf(variant: RawVariant): RawZone[] {
+  if (Array.isArray(variant.zones) && variant.zones.length) return variant.zones
+  if (typeof variant.segments === 'string') return [{ id: crypto.randomUUID().toUpperCase(), name: '', segments: variant.segments, compartments: [], overrides: [] }]
+  return Array.isArray(variant.zones) ? variant.zones : []
+}
+
+/** The variant with its zones in `zones`; the old `segments` text now lives in the zone. */
+function withZones(variant: RawVariant, zones: RawZone[]): RawVariant {
+  const { segments: _moved, ...rest } = variant
+  return { ...rest, zones }
+}
+
 function withZone(variants: RawVariant[], v: number, z: number, edit: (zone: RawZone) => RawZone): RawVariant[] {
-  return variants.map((variant, i) => i !== v ? variant : { ...variant, zones: (variant.zones ?? []).map((zone: RawZone, k: number) => k === z ? edit({ ...zone }) : zone) })
+  return variants.map((variant, i) => i !== v ? variant : withZones(variant, zonesOf(variant).map((zone: RawZone, k: number) => k === z ? edit({ ...zone }) : zone)))
 }
 
 export function setStage(variants: RawVariant[], v: number, stage: string) {
   return variants.map((variant, i) => (i === v ? { ...variant, stage } : variant))
 }
 
+/** Joins a zone to the one before it round a corner, or lets it stand alone again. */
+export function setJoin(variants: RawVariant[], v: number, z: number, join: boolean) {
+  return unless(variants, withZone(variants, v, z, (zone) => {
+    const { join: _drop, ...rest } = zone
+    return join ? { ...rest, join: true } : rest
+  }), v)
+}
+
+/** The revision or the drafter the title block of the plan shows. */
+export function setPlanFact(variants: RawVariant[], v: number, key: 'revision' | 'drafter', value: string) {
+  return unless(variants, variants.map((variant, i) => {
+    if (i !== v) return variant
+    const plan = { ...(variant.plan ?? {}) }
+    if (value) plan[key] = value; else delete plan[key]
+    const { plan: _drop, ...rest } = variant
+    return Object.keys(plan).length ? { ...rest, plan } : rest
+  }), v)
+}
+
 export function addZone(variants: RawVariant[], v: number) {
   return variants.map((variant, i) => (i === v
-    ? { ...variant, zones: [...(variant.zones ?? []), { id: crypto.randomUUID().toUpperCase(), name: '', segments: '', compartments: [], overrides: [] }] }
+    ? withZones(variant, [...zonesOf(variant), { id: crypto.randomUUID().toUpperCase(), name: '', segments: '', compartments: [], overrides: [] }])
     : variant))
 }
 
 export function removeZone(variants: RawVariant[], v: number, z: number) {
-  return variants.map((variant, i) => (i === v && (variant.zones ?? []).length > 1 ? { ...variant, zones: variant.zones.filter((_: unknown, k: number) => k !== z) } : variant))
+  return variants.map((variant, i) => (i === v && zonesOf(variant).length > 1 ? withZones(variant, zonesOf(variant).filter((_: unknown, k: number) => k !== z)) : variant))
 }
 
 const key = (group: string) => tokens(group.toLowerCase())[0] ?? ''
@@ -143,7 +181,7 @@ export function retype(variants: RawVariant[], v: number, z: number, text: strin
 const widthOf = (group: string | undefined) => (group ? runNumber(numberRun(group)) : undefined)
 
 export function setWidth(variants: RawVariant[], v: number, z: number, index: number, width: number) {
-  if (!(Number.isFinite(width) && width >= least.width)) return variants
+  if (!allowed('width', width)) return variants
   return withZone(variants, v, z, (zone) => {
     const overrides = [...(zone.overrides ?? [])]
     while (overrides.length <= index) overrides.push({})
@@ -171,7 +209,7 @@ function reshape(variants: RawVariant[], v: number, z: number, edit: (pieces: Pi
 }
 
 export function insertCabinet(variants: RawVariant[], v: number, z: number, at: number, width: number, cabinet?: LibraryCabinet, kind?: CabinetKind) {
-  if (width < segmentMinimum) return { variants }
+  if (!allowed('width', width)) return { variants }
   const code = cabinet?.code ?? ''
   const override = clean({ kind, origin: { width: author } })
   return reshape(variants, v, z, (pieces) => {
@@ -226,7 +264,7 @@ export function setType(variants: RawVariant[], v: number, z: number, index: num
 }
 
 export function setSplit(variants: RawVariant[], v: number, z: number, index: number, split: Split | undefined) {
-  return tailor(variants, v, z, index, true, (o) => ({ ...o, split: split ? splitName(split) : undefined, hinge: undefined }))
+  return tailor(variants, v, z, index, true, (o) => ({ ...o, split: split ? splitName(split) : undefined, hinge: undefined, frontHeights: undefined }))
 }
 
 export function setHinge(variants: RawVariant[], v: number, z: number, index: number, hinge: HingeSide) {
@@ -234,17 +272,31 @@ export function setHinge(variants: RawVariant[], v: number, z: number, index: nu
 }
 
 export function setMeasure(variants: RawVariant[], v: number, z: number, index: number, key: 'height' | 'depth', value: number | undefined) {
-  if (value !== undefined && !(Number.isFinite(value) && value >= least[key])) return variants
+  if (value !== undefined && !allowed(key, value)) return variants
   return tailor(variants, v, z, index, false, (o) => {
-    const kept = value && value > 0 ? Math.round(value) : undefined
+    const kept = value && value > 0 ? Math.max(1, Math.round(value)) : undefined
     const origin = { ...(o.origin ?? {}) }
     if (kept === undefined) delete origin[key]; else origin[key] = author
     return { ...o, [key]: kept, origin }
   })
 }
 
-/** The least a typed measure may be, in mm. Plinth and worktop may be 0 (none); there are no upper bounds. */
-export const least = { width: segmentMinimum, height: 1, depth: 1, plinth: 0, carcass: 1, worktop: 0 } as const
+/** Whether a typed measure can be drawn: above 0, or 0 where it means none (plinth, worktop, groove). There is no other bound. */
+const needsMore = new Set<string>(['width', 'height', 'depth', 'frontHeight', ...positiveKeys])
+export const isPositive = (key: string) => needsMore.has(key)
+export const allowed = (key: string, value: number) => Number.isFinite(value) && (isPositive(key) ? value > 0 : value >= 0)
+
+/** The height a typed front takes, in mm, for one front of the cabinet in the order it is drawn; empty puts the pack's share back. */
+export function setFrontHeight(variants: RawVariant[], v: number, z: number, index: number, leaf: number, value: number | undefined) {
+  if (value !== undefined && !(Number.isFinite(value) && value > 0)) return variants
+  return tailor(variants, v, z, index, false, (o) => {
+    const list: (number | null)[] = [...(o.frontHeights ?? [])]
+    while (list.length <= leaf) list.push(null)
+    list[leaf] = value === undefined ? null : Math.round(value)
+    while (list.length && list[list.length - 1] === null) list.pop()
+    return { ...o, frontHeights: list.length ? list : undefined }
+  })
+}
 
 /** Shelf count of one cabinet, from 0 up; stored as `shelves` in the override. The count the height would give stores nothing. */
 export function setShelves(variants: RawVariant[], v: number, z: number, index: number, count: number, fallback: number) {
@@ -258,18 +310,42 @@ export function setShelves(variants: RawVariant[], v: number, z: number, index: 
   })
 }
 
-/** One of the kitchen heights of a variant (Sockel, Korpushöhe, Arbeitsplatte); empty puts the pack's value back. */
-export function setHeight(variants: RawVariant[], v: number, key: 'plinth' | 'carcass' | 'worktop', value: number | undefined) {
-  if (value !== undefined && !(Number.isFinite(value) && value >= least[key])) return variants
+/** One of the values a variant carries itself: a kitchen height (Sockel, Korpushöhe, Arbeitsplatte) or a construction value; empty puts the pack's value back. */
+export type OwnKeyName = OwnKey
+
+export function setOwn(variants: RawVariant[], v: number, key: OwnKey, value: number | undefined) {
+  if (value !== undefined && !allowed(key, value)) return variants
+  const field = (constructionKeys as readonly string[]).includes(key) ? 'construction' : 'heights'
   return unless(variants, variants.map((variant, i) => {
     if (i !== v) return variant
-    const heights = { ...(variant.heights ?? {}) }
-    const origin = { ...(heights.origin ?? {}) }
-    if (value === undefined) { delete heights[key]; delete origin[key] } else { heights[key] = Math.round(value); origin[key] = author }
-    delete heights.origin
-    const keep = Object.keys(heights).length > 0
-    const { heights: _drop, ...rest } = variant
-    return keep ? { ...rest, heights: { ...heights, origin } } : rest
+    const own = { ...(variant[field] ?? {}) }
+    const origin = { ...(own.origin ?? {}) }
+    if (value === undefined) { delete own[key]; delete origin[key] } else { own[key] = field === 'heights' ? Math.round(value) : value; origin[key] = author }
+    delete own.origin
+    const keep = Object.keys(own).length > 0
+    const { [field]: _drop, ...rest } = variant
+    return keep ? { ...rest, [field]: { ...own, origin } } : rest
+  }), v)
+}
+
+/** A feature of the whole kitchen (grip, front style, plinth, edge); `undefined` puts the pack's start back. */
+export function setFeature(variants: RawVariant[], v: number, key: 'grip' | 'style' | 'plinth' | 'edge', value: string | boolean | undefined) {
+  return unless(variants, variants.map((variant, i) => {
+    if (i !== v) return variant
+    const features = { ...(variant.features ?? {}) }
+    if (value === undefined) delete features[key]; else features[key] = value
+    const { features: _drop, ...rest } = variant
+    return Object.keys(features).length ? { ...rest, features } : rest
+  }), v)
+}
+
+/** The material of a part for the whole kitchen (front, carcass, worktop, plinth); `undefined` puts the pack's back. Typing a plinth material ends "plinth like front". */
+export function setMaterial(variants: RawVariant[], v: number, part: 'front' | 'carcass' | 'worktop' | 'plinth', value: string | undefined) {
+  return unless(variants, variants.map((variant, i) => {
+    if (i !== v) return variant
+    const materials = { ...(variant.materials ?? {}) }
+    if (value === undefined) delete materials[part]; else materials[part] = value
+    return { ...variant, materials, ...(part === 'plinth' && value !== undefined ? { plinthLikeFront: false } : {}) }
   }), v)
 }
 
@@ -283,7 +359,7 @@ function fit(variants: RawVariant[], v: number, z: number, index: number, edit: 
     while (compartments.length <= index) compartments.push([])
     compartments[index] = edit([...compartments[index]])
     const overrides = [...(zone.overrides ?? [])]
-    if (overrides[index]) overrides[index] = clean({ ...overrides[index], split: undefined })
+    if (overrides[index]) overrides[index] = clean({ ...overrides[index], split: undefined, frontHeights: undefined })
     return { ...zone, compartments: trimmed(compartments, (f) => !f.length), overrides: trimmed(overrides, emptyOverride) }
   })
 }

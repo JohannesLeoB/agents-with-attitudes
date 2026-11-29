@@ -1,7 +1,7 @@
 // Port of Logic/Kitchen.swift (parts only; door and drawer motion units are left out of the prototype).
 import {
-  DrawsError, resolve, standardStart, type Cabinet, type CabinetMount, type Front, type HingeSide, type KindSetup,
-  type KitchenRun, type KitchenSetup, type KitchenSpec, type Part, type Resolved,
+  DrawsError, resolve, standardStart, type Cabinet, type CabinetMount, type Front, type FrontType, type HingeSide, type KindSetup,
+  type KitchenRun, type KitchenSetup, type KitchenSpec, type Part, type Resolved, type VariantHeights,
 } from './model'
 
 /** A size that cannot be built; `code` names why, the caller words it for the user. */
@@ -9,7 +9,14 @@ export class SizeError extends DrawsError {
   constructor(readonly code: 'tooSmall') { super(code) }
 }
 
-export interface Kitchen { parts: Part[]; materials: string[] }
+/** What is wrong with one cabinet. The cabinet stays drawn as far as it can be; the caller words the problem for the user and marks the cabinet. */
+export type ProblemCode =
+  | 'unknownKind' | 'size' | 'noHost' | 'overlap'
+  | 'noDrawers' | 'unknownDrawer' | 'frontSize' | 'tooTall' | 'noHeightLeft' | 'tooLow'
+  | 'doesNotFit' | 'drawerDoesNotFit' | 'noCorner'
+export interface Problem { id: string; run: number; index: number; code: ProblemCode; args: string[] }
+
+export interface Kitchen { parts: Part[]; materials: string[]; problems: Problem[] }
 
 interface Frame { ox: number; oy: number; turn: number }
 const cosOf = (f: Frame) => [1, 0, -1, 0][f.turn / 90]
@@ -22,16 +29,17 @@ const isCorner = (s: Slot) => s.kind.cornerDepths !== undefined
 
 interface Leaf { front: Front; side: HingeSide; height: number; top: number; index: number }
 
-export function make(f: string): Front | undefined {
+/** The front a kind names: one of the generator's front types, or an appliance of the pack. */
+export function make(f: string, pack: KitchenSetup): Front | undefined {
   if (['door', 'drawers', 'appliance', 'open', 'glass'].includes(f)) return { type: f as Front['type'] }
-  if (['oven', 'dishwasher', 'fridge', 'hob', 'sink'].includes(f)) return { type: 'appliance', appliance: f as Front['appliance'] }
+  if (pack.appliance[f]) return { type: 'appliance', appliance: f }
   return undefined
 }
 
-function size(value: number | undefined, fallback: number, id: string, field: string): number {
+/** A size above zero, or undefined when the value cannot be drawn. */
+function size(value: number | undefined, fallback: number): number | undefined {
   const v = value ?? fallback
-  if (!Number.isFinite(v) || v <= 0) throw new DrawsError(`${id}: ${field}`)
-  return v
+  return Number.isFinite(v) && v > 0 ? v : undefined
 }
 
 // Swift's String(format: "%g") for the corner depth table key.
@@ -43,14 +51,15 @@ export function cabinetSize(cab: Cabinet, kind: KindSetup, width: number, carcas
   return { h: cab.height ?? (kind.worktop === true && carcass !== undefined ? carcass : kind.height), d: cab.depth ?? table ?? kind.depth }
 }
 
-/** The most shelves that fit: every opening keeps at least the pack's smallest drawer height. */
+/** The most shelves that physically fit: n shelves of the plate thickness between the top and bottom panel, n·panel ≤ height − 2·panel. Without a plate thickness nothing stops them. */
 export function shelfLimit(height: number, pack: KitchenSetup): number {
-  const gap = pack.drawer.min
-  return Math.max(0, Math.floor((height - 2 * pack.panel) / (pack.panel + gap)))
+  const p = pack.panel
+  if (!(p > 0)) return Infinity
+  return Math.max(0, Math.floor(height / p) - 2)
 }
 
 const frontsOf = (cab: Cabinet, pack: KitchenSetup): Front[] => {
-  const fallback = make(pack.kinds[cab.kind]?.front ?? '')
+  const fallback = make(pack.kinds[cab.kind]?.front ?? '', pack)
   return cab.fronts ?? (fallback ? [fallback] : [])
 }
 
@@ -84,37 +93,42 @@ export function isOpening(cab: Cabinet, pack: KitchenSetup): boolean {
   return stack.length > 0 && stack.every((fr) => fr.type === 'appliance')
 }
 
-function layout(run: KitchenRun, index: number, pack: KitchenSetup, carcass?: number): Slot[] {
+function layout(run: KitchenRun, index: number, pack: KitchenSetup, carcass: number | undefined, problems: Problem[]): Slot[] {
   const slots: Slot[] = []
-  let floor = 0, wall = 0
+  let floor = 0
   const hang = pack.heights.plinth + pack.heights.cabinet + pack.heights.worktop + pack.wallGap
   run.items.forEach((cab, n) => {
     const id = `r${index}c${n}`
-    const kind = pack.kinds[cab.kind]
-    if (!kind) throw new DrawsError(`${id}: unknown ${cab.kind}`)
+    const report = (code: ProblemCode, ...args: string[]) => problems.push({ id, run: index, index: n, code, args })
+    let kind = pack.kinds[cab.kind]
+    if (!kind) return report('unknownKind', cab.kind)
     let host: Slot | undefined
     if (kind.mount === 'stack') {
       const previous = slots[slots.length - 1]
-      if (!previous || previous.kind.carries !== true) throw new DrawsError(`${id}: host`)
-      host = previous
+      if (previous && previous.kind.carries === true) host = previous
+      else {
+        // A top cabinet without a host hangs like a wall cabinet and says so.
+        report('noHost')
+        kind = { ...kind, mount: 'wall' }
+      }
     }
-    const w = size(cab.width, host ? slotWidth(host) : kind.width, id, 'width')
+    const w = size(cab.width, host ? slotWidth(host) : kind.width)
+    if (w === undefined) return report('size', 'width')
     const own = cabinetSize(cab, kind, w, carcass)
-    const h = size(own.h, kind.height, id, 'height')
-    const d = size(own.d, kind.depth, id, 'depth')
+    const h = size(own.h, kind.height)
+    if (h === undefined) return report('size', 'height')
+    const d = size(own.d, kind.depth)
+    if (d === undefined) return report('size', 'depth')
     const z0 = kind.mount === 'wall' ? hang : kind.mount === 'stack' ? (host?.z0 ?? 0) + (host?.h ?? 0) : pack.heights.plinth
     let u0: number
     if (host) {
       u0 = host.u0
     } else if (kind.mount === 'wall') {
-      let start = wall
-      for (;;) {
-        const block = slots.find((s) => s.kind.mount !== 'wall' && s.z0 + s.h > z0 && s.u0 < start + w && s.u1 > start)
-        if (!block) break
-        start = block.u1
-      }
-      u0 = start
-      wall = start + w
+      // A wall cabinet hangs where it was placed: over the cabinet it follows, or next to the wall cabinet it follows.
+      const before = slots[slots.length - 1]
+      u0 = !before ? 0 : before.kind.mount === 'wall' ? before.u1 : before.u0
+      const crowded = slots.some((s) => s.u0 < u0 + w - 0.5 && s.u1 > u0 + 0.5 && (s.kind.mount === 'wall' || s.z0 + s.h > z0 + 0.5))
+      if (crowded) report('overlap')
     } else {
       u0 = floor
       floor += w
@@ -124,32 +138,57 @@ function layout(run: KitchenRun, index: number, pack: KitchenSetup, carcass?: nu
   return slots
 }
 
+const defined = (own: object | undefined) => Object.fromEntries(Object.entries(own ?? {}).filter(([, v]) => v !== undefined))
+
+/** The pack with the variant's own heights, plate thickness, back thickness and construction values put over it. */
+function applyOwn(setup: KitchenSetup, spec: KitchenSpec): KitchenSetup {
+  const withHeights: KitchenSetup = spec.heights ? { ...setup, heights: { ...setup.heights, ...defined(spec.heights) } } : setup
+  if (!spec.construction) return withHeights
+  const { panel, back, ...rest } = defined(spec.construction) as NonNullable<KitchenSpec['construction']>
+  return { ...withHeights, ...(panel !== undefined ? { panel } : {}), ...(back !== undefined ? { back } : {}), construction: { ...withHeights.construction, ...rest } }
+}
+
+/** The variant's own values as the generator takes them. */
+export const ownHeights = (h?: VariantHeights): KitchenSpec['heights'] =>
+  h && (h.plinth !== undefined || h.carcass !== undefined || h.worktop !== undefined) ? { plinth: h.plinth, cabinet: h.carcass, worktop: h.worktop } : undefined
+export const ownConstruction = (h?: VariantHeights): KitchenSpec['construction'] => {
+  if (!h) return undefined
+  const { panel, back, grooveOffset, backAllowance, shelfPlay, shelfSetback } = h
+  return [panel, back, grooveOffset, backAllowance, shelfPlay, shelfSetback].some((v) => v !== undefined) ? { panel, back, grooveOffset, backAllowance, shelfPlay, shelfSetback } : undefined
+}
+
 /** `construct`: the carcass of every cabinet as real parts (sides, bottom, top, back, shelves), without fronts, worktop or appliances. */
 export interface GenerateOptions { construct?: boolean }
 
 export function generate(spec: KitchenSpec, setup: KitchenSetup, options: GenerateOptions = {}): Kitchen {
-  const pack: KitchenSetup = spec.heights ? { ...setup, heights: { ...setup.heights, ...Object.fromEntries(Object.entries(spec.heights).filter(([, v]) => v !== undefined)) } } : setup
+  const pack = applyOwn(setup, spec)
   const runs = spec.runs
   if (!runs.length || runs.some((r) => !r.items.length)) throw new DrawsError('empty')
   const prefix = spec.prefix ?? ''
   const ft = pack.front.thickness
-  const base = pack.kinds['base']
-  if (!base) throw new DrawsError('pack: base')
+  const base = pack.kinds[pack.defaultKind]
+  if (!base) throw new DrawsError('pack: default kind')
   const wallLine = ft + base.depth
-  const out: Kitchen = { parts: [], materials: [] }
+  const out: Kitchen = { parts: [], materials: [], problems: [] }
   const frames: Frame[] = [], layouts: Slot[][] = []
   runs.forEach((run, i) => {
     let turn = run.turn ?? 0
     let origin = run.origin
     if (!origin) {
       const last = layouts[i - 1]?.[layouts[i - 1].length - 1]
-      if (!(i > 0 && last && isCorner(last))) throw new DrawsError(`join ${i}`)
-      origin = point(frames[i - 1], last.u1 - wallLine, wallLine - last.d - ft)
-      turn = (frames[i - 1].turn + 270) % 360
+      if (i > 0 && last && isCorner(last)) {
+        origin = point(frames[i - 1], last.u1 - wallLine, wallLine - last.d - ft)
+        turn = (frames[i - 1].turn + 270) % 360
+      } else {
+        // Nothing to join to: the run stands where the first one starts, and says so.
+        out.problems.push({ id: `r${i}c0`, run: i, index: 0, code: 'noCorner', args: [] })
+        origin = { x: 0, y: 0 }
+        turn = 0
+      }
     }
     if (![0, 90, 180, 270].includes(turn)) throw new DrawsError(`turn ${turn}`)
     frames.push({ ox: origin.x, oy: origin.y, turn })
-    layouts.push(layout(run, i, pack, spec.heights?.cabinet))
+    layouts.push(layout(run, i, pack, spec.heights?.cabinet, out.problems))
   })
   const used = new Set<string>()
   layouts.forEach((slots, i) => emit(slots, i, runs[i].origin === undefined, frames[i], spec, pack, prefix, wallLine, out, used, options.construct === true))
@@ -157,53 +196,96 @@ export function generate(spec: KitchenSpec, setup: KitchenSetup, options: Genera
   return out
 }
 
-function leaves(slot: Slot, id: string, stack: Front[], pack: KitchenSetup): Leaf[] {
+type Report = (code: ProblemCode, ...args: string[]) => void
+
+/**
+ * The front leaves of a cabinet from top to bottom. A leaf that cannot be sized is left out and reported, a stack that is too tall for the carcass
+ * falls back to the pack's shares; the cabinet stays drawn. `typed` are visible heights the user typed per leaf.
+ */
+function leaves(slot: Slot, stack: Front[], pack: KitchenSetup, typed: (number | undefined)[] | undefined, report: Report, plain = false): Leaf[] {
   const { edge, gap } = pack.front
   const blocks = stack.map((f) => {
     let weights = [1]
     if (f.type === 'drawers') {
       const names = f.drawers ?? pack.drawer.counts[String(f.count ?? 1)] ?? []
-      if (!names.length) throw new DrawsError(`${id}: no drawers`)
-      weights = names.map((name) => {
+      if (!names.length) report('noDrawers')
+      else weights = names.map((name) => {
         const share = pack.drawer.split[name]
-        if (!(share > 0)) throw new DrawsError(`${id}: unknown ${name}`)
-        return share
+        if (share > 0) return share
+        report('unknownDrawer', name)
+        return 1
       })
     }
-    let span = f.height
-    if (span === undefined && f.type === 'appliance' && f.appliance) {
+    let span = plain ? undefined : f.height
+    if (span === undefined && !plain && f.type === 'appliance' && f.appliance) {
       const own = pack.appliance[f.appliance]
       if (own && own.height > 0) span = own.height
     }
-    if (span !== undefined && !(Number.isFinite(span) && span > 0)) throw new DrawsError(`${id}: front size`)
-    return { front: f, weights, span }
+    if (span !== undefined && !(Number.isFinite(span) && span > 0)) {
+      report('frontSize')
+      span = undefined
+    }
+    return { front: f, weights, span, nominal: [] as (number | undefined)[] }
   })
+  const count = blocks.reduce((sum, b) => sum + b.weights.length, 0)
+  // A typed visible height is the leaf's slice less what the edge or the gap takes at its top and bottom.
+  let at = 0
+  for (const block of blocks) {
+    block.nominal = block.weights.map((_, k) => {
+      const index = at + k, height = plain ? undefined : typed?.[index]
+      return height !== undefined && Number.isFinite(height) && height > 0 ? height + (index === 0 ? edge : gap / 2) + (index === count - 1 ? edge : gap / 2) : undefined
+    })
+    at += block.weights.length
+    const set = block.nominal.filter((n): n is number => n !== undefined)
+    if (block.span === undefined && set.length === block.weights.length) block.span = set.reduce((a, n) => a + n, 0)
+  }
   const fixed = blocks.reduce((sum, b) => sum + (b.span ?? 0), 0)
   const flex = blocks.filter((b) => b.span === undefined).length
-  if (fixed > slot.h + 0.5) throw new DrawsError(`${id}: fronts too tall`)
   const share = flex === 0 ? 0 : (slot.h - fixed) / flex
-  if (flex !== 0 && !(share > 0)) throw new DrawsError(`${id}: no height left`)
-  const count = blocks.reduce((sum, b) => sum + b.weights.length, 0)
+  if (!plain && (fixed > slot.h + 0.5 || (flex !== 0 && !(share > 0)))) {
+    report(fixed > slot.h + 0.5 ? 'tooTall' : 'noHeightLeft')
+    return leaves(slot, stack, pack, undefined, () => {}, true)
+  }
   let cursor = slot.z0 + slot.h
   let index = 0
   const out: Leaf[] = []
   for (const block of blocks) {
     const span = block.span ?? share
+    const set = block.nominal.filter((n): n is number => n !== undefined)
+    const typedSum = set.reduce((a, n) => a + n, 0)
+    const open = block.weights.filter((_, k) => block.nominal[k] === undefined).reduce((a, w) => a + w, 0)
+    const rest = span - typedSum
+    // Typed leaves keep their height; the others share what is left of the block by their weights.
+    const useTyped = set.length === 0 || open === 0 || rest > 0
+    if (!useTyped) report('tooTall')
     const total = block.weights.reduce((a, b) => a + b, 0)
-    for (const weight of block.weights) {
-      const nominal = (span * weight) / total
+    block.weights.forEach((weight, k) => {
+      const own = useTyped ? block.nominal[k] : undefined
+      const nominal = own ?? (useTyped && set.length ? (rest * weight) / open : (span * weight) / total)
       const top = cursor - (index === 0 ? edge : gap / 2)
       const bottom = cursor - nominal + (index === count - 1 ? edge : gap / 2)
       const height = top - bottom
-      const least = block.front.type === 'drawers' ? pack.drawer.min : 0
-      if (!(height > least)) throw new DrawsError(`${id}: front ${index} too low`)
-      const side = block.front.side ?? (slotWidth(slot) >= pack.door.pairFrom ? 'pair' : pack.door.side)
-      out.push({ front: block.front, side, height, top, index })
+      if (height > 0) {
+        const side = block.front.side ?? (slotWidth(slot) >= pack.door.pairFrom ? 'pair' : pack.door.side)
+        out.push({ front: block.front, side, height, top, index })
+      } else {
+        report('tooLow', String(index + 1))
+      }
       cursor -= nominal
       index++
-    }
+    })
   }
   return out
+}
+
+/** The fronts of one cabinet as the generator draws them: type and visible height, top to bottom, for the lists that let a front's height be typed. */
+export function frontLeaves(cab: Cabinet, setup: KitchenSetup, own?: VariantHeights): { index: number; type: FrontType; height: number }[] {
+  const spec: KitchenSpec = { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items: [cab] }], worktop: false, plinth: true, wall: true, heights: ownHeights(own), construction: ownConstruction(own) }
+  const pack = applyOwn(setup, spec)
+  const slot = layout(spec.runs[0], 0, pack, spec.heights?.cabinet, [])[0]
+  if (!slot) return []
+  const stack = splitInlays(frontsOf(cab, pack), pack).rest
+  return leaves(slot, stack, pack, cab.frontHeights, () => {}).filter((l) => l.front.type !== 'open').map((l) => ({ index: l.index, type: l.front.type, height: l.height }))
 }
 
 type BoxFn = (id: string, name: string, material: string, role: string, group: string,
@@ -229,7 +311,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
     const vb = V - slot.d, vf = vb - ft
     const z1 = slot.z0 + slot.h
     const res = resolve(spec, cab, pack)
-    const fallback = make(slot.kind.front)
+    const fallback = make(slot.kind.front, pack)
     const split = splitInlays(cab.fronts ?? (fallback ? [fallback] : []), pack)
     const inlays = construct ? [] : split.inlays
     const stack = split.rest
@@ -253,21 +335,24 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
       )
       const shelves = shelvesAt(cab, slot.h, pack)
       for (let k = 0; k < shelves; k++) {
-        const z = slot.z0 + (slot.h * (k + 1)) / (shelves + 1) - p / 2
+        // The free height between the panels is shared evenly in the gaps, so shelves never overlap each other or a panel.
+        const gap = (slot.h - 2 * p - shelves * p) / (shelves + 1)
+        const z = slot.z0 + p + gap * (k + 1) + p * k
         out.parts.push({ ...box(id + `s${k}`, w('shelf'), res.cabinet, role, group, slot.u0 + p + play, slot.u1 - p - play, vb + setback, rear, z, z + p), kind: 'shelf' })
       }
     } else {
       out.parts.push(box(id, title, res.cabinet, pack.roles['carcass'] ?? '', group, slot.u0, slot.u1, vb, V, slot.z0, z1))
     }
-    for (const leaf of leaves(slot, id, construct && !opening ? [] : stack, pack)) {
+    const report: Report = (code, ...args) => out.problems.push({ id, run, index: slot.index, code, args })
+    for (const leaf of leaves(slot, construct && !opening ? [] : stack, pack, cab.frontHeights, report)) {
       if (leaf.front.type === 'open') continue
-      front(leaf, slot, id, leaf.front.material ?? res.front, group, vf, pack, res, box, out)
+      front(leaf, slot, id, leaf.front.material ?? res.front, group, vf, pack, res, box, out, report)
     }
     inlays.forEach((inlay, k) => {
       const own = inlay.appliance ? pack.appliance[inlay.appliance] : undefined
       const spot = own?.inlay
       if (!own || !spot) return
-      if (spot.w > slotWidth(slot) || vf + spot.fromFront + spot.d > V) throw new DrawsError(`${id}: ${own.name} does not fit`)
+      if (spot.w > slotWidth(slot) || vf + spot.fromFront + spot.d > V) report('doesNotFit', own.name)
       const top = z1 + (spec.worktop && slot.kind.worktop === true ? h.worktop : 0)
       const mid = (slot.u0 + slot.u1) / 2
       out.parts.push(box(id + `i${k}`, own.name, own.material, pack.roles['inlay'] ?? '', group, mid - spot.w / 2, mid + spot.w / 2,
@@ -331,7 +416,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
 }
 
 function front(leaf: Leaf, slot: Slot, id: string, material: string, group: string, vf: number, pack: KitchenSetup,
-  res: Resolved, box: BoxFn, out: Kitchen) {
+  res: Resolved, box: BoxFn, out: Kitchen, report: Report) {
   const { edge, gap, thickness: ft } = pack.front
   const kind = leaf.front.type
   const own = leaf.front.appliance ? pack.appliance[leaf.front.appliance] : undefined
@@ -377,7 +462,7 @@ function front(leaf: Leaf, slot: Slot, id: string, material: string, group: stri
   if (kind === 'drawers') {
     out.parts.push(leafBox('', u0, u1, name))
     dress('', u0, u1, undefined)
-    if (!(slot.d - pack.drawer.reserve > 0)) throw new DrawsError(`${id}: drawer does not fit`)
+    if (!(slot.d - pack.drawer.reserve > 0)) report('drawerDoesNotFit')
     return
   }
   if (motion === 'flap') {

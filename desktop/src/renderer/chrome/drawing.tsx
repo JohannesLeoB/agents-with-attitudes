@@ -99,11 +99,6 @@ export const LayerButton = ({ name, count, on, onClick }: { name: string; count:
   </button>
 )
 
-/** How sure a measure is, as a dot that is empty (estimated), half (adopted) or full (measured). A click changes it. */
-export const OriginDot = ({ origin, title, label, onClick }: { origin: string; title: string; label: string; onClick: () => void }) => (
-  <button className={cx('origin-dot', origin)} title={title} aria-label={label} onClick={onClick} />
-)
-
 // --- The pages of a moodboard
 
 /** Numbered buttons for the pages of a moodboard, the current one inverted; `children` follow, such as the button that adds a page. */
@@ -151,10 +146,40 @@ export const PageHandle = (props: Omit<ComponentProps<'i'>, 'className'>) => <i 
 
 // --- Paper
 
-/** A sketch on paper: the picture, with a caption under it. */
-export const PrintedSketch = ({ picture, caption }: { picture: string; caption: string }) => (
+/** A sketch on paper as a measuring sheet: the title block (label and value pairs), the picture, the measures as a list with their sum, and a caption. */
+export const PrintedSketch = ({ picture, caption, facts = [], rows = [], total }: {
+  picture: string; caption: string; facts?: [string, string][]; rows?: [string, string][]; total?: [string, string]
+}) => (
   <figure className="printed-sketch">
+    {facts.length > 0 && (
+      <dl className="printed-facts">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
     <img src={picture} alt="" />
+    {rows.length > 0 && (
+      <table className="printed-measures">
+        <tbody>
+          {rows.map(([label, value], i) => (
+            <tr key={i}>
+              <td>{label}</td>
+              <td>{value}</td>
+            </tr>
+          ))}
+          {total && (
+            <tr className="total">
+              <td>{total[0]}</td>
+              <td>{total[1]}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    )}
     <figcaption>{caption}</figcaption>
   </figure>
 )

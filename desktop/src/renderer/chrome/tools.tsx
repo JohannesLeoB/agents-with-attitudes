@@ -1,6 +1,7 @@
 // Tools on glass: the glass layer, slider, swatches and tool tray.
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef } from 'react'
 import { cx, Glyph, type Icon } from './basics'
+import { NumberField } from './fields'
 import './tools.css'
 
 /** The glass layer: blurs what lies behind, glazes it, and rims it. Everything that floats over content sits on one. */
@@ -30,13 +31,15 @@ export type SliderProps = {
   track?: string
   /** How the value reads in its box, e.g. "23 %". */
   format?: (value: number) => string
+  /** With a unit the box is a field: the slider is the gesture over `min`..`max`, the field takes any value above 0, also beyond the slider's travel. */
+  unit?: string
   onChange: (value: number) => void
 }
 
 /** A labelled slider with its value in a box beside it. Drag, click or use the arrow keys. */
-export function Slider({ label, value, min, max, step = 1, track, format = String, onChange }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, track, format = String, unit, onChange }: SliderProps) {
   const rail = useRef<HTMLDivElement>(null)
-  const share = max > min ? (value - min) / (max - min) : 0
+  const share = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0
   const set = (v: number) => onChange(clamp(v, min, max, step))
   const follow = (event: PointerEvent) => {
     const box = rail.current!.getBoundingClientRect()
@@ -66,7 +69,11 @@ export function Slider({ label, value, min, max, step = 1, track, format = Strin
         >
           <i className="slider-knob" />
         </div>
-        <span className="slider-value">{format(value)}</span>
+        {unit ? (
+          <NumberField label={label} value={value} unit={unit} above={0} onCommit={(next) => next !== undefined && onChange(next)} />
+        ) : (
+          <span className="slider-value">{format(value)}</span>
+        )}
       </div>
     </div>
   )

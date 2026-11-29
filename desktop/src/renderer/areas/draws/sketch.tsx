@@ -1,8 +1,8 @@
-import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { CanvasStage, GlassPanel, LayerButton, OriginDot, PrintedSketch, Slider, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, Toggle, ValueField } from "../../chrome";
+import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { CanvasStage, GlassPanel, LayerButton, PrintedSketch, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, Slider, Toggle, ValueField } from "../../chrome";
 import { readNumber } from "../../../shared/basics";
-import { exportFile, fileBlob, keepFile, pickFiles } from "../../core/files";
+import { exportFile, fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { fail, notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
 import { useFileUrl } from "../stash/cards";
@@ -13,8 +13,6 @@ import {
   editSketch,
   LAYERS,
   type Layer,
-  ORIGINS,
-  type Origin,
   type Point,
   sketchOf,
   type Stroke,
@@ -56,8 +54,9 @@ function useImage(url: string | undefined) {
 }
 
 async function choosePhoto(files?: File[]) {
-  const [file] = files ?? (await pickFiles("image/*", false));
-  if (!file?.type.startsWith("image/")) return;
+  const [chosen] = files ?? (await pickFiles("image/*,application/pdf", false));
+  const file = chosen && (await pictureOf(chosen));
+  if (!file) return;
   const bitmap = await createImageBitmap(file);
   const stored = await keepFile(file);
   editSketch((d) => ({ ...d, photo: { ...stored, width: bitmap.width, height: bitmap.height } }));
@@ -98,6 +97,16 @@ export function SketchCanvas() {
     return ctx;
   };
 
+  // Finished strokes and measures are painted once into a picture of their own; panning and zooming only draw that picture, so long sketches stay smooth.
+  const work = useMemo(() => {
+    const picture = Object.assign(document.createElement("canvas"), { width: s.SHEET_WIDTH * 2, height: height * 2 });
+    const ctx = picture.getContext("2d")!;
+    ctx.scale(2, 2);
+    sketch.strokes.filter((x) => s.shownIn(sketch, x.layer)).forEach((x) => s.paintStroke(ctx, x));
+    sketch.measures.filter((x) => s.shownIn(sketch, x.layer)).forEach((x) => s.paintMeasure(ctx, sketch, x));
+    return picture;
+  }, [sketch.strokes, sketch.measures, sketch.hidden, sketch.scale, height]);
+
   // Finished work sits on its own canvas; while drawing only the new stroke is painted.
   useEffect(() => {
     const ctx = prepare(base.current!);
@@ -109,10 +118,9 @@ export function SketchCanvas() {
       ctx.globalAlpha = 1;
     }
     if (sketch.vanishing.on) s.paintGrid(ctx, sketch, height);
-    sketch.strokes.filter((x) => s.shownIn(sketch, x.layer)).forEach((x) => s.paintStroke(ctx, x));
-    sketch.measures.filter((x) => s.shownIn(sketch, x.layer)).forEach((x) => s.paintMeasure(ctx, sketch, x));
+    ctx.drawImage(work, 0, 0, s.SHEET_WIDTH, height);
     prepare(live.current!);
-  }, [sketch, photo, view.zoom, view.x, view.y, size.w, size.h]);
+  }, [work, sketch.vanishing, sketch.opacity, photo, view.zoom, view.x, view.y, size.w, size.h]);
 
   const screen = (event: { clientX: number; clientY: number }): Point => {
     const rect = box.current!.getBoundingClientRect();
@@ -200,7 +208,7 @@ export function SketchCanvas() {
       const at = screen(event);
       if (!event.ctrlKey && !event.metaKey)
         return setView({ zoom: view.zoom, x: view.x - event.deltaX, y: view.y - event.deltaY });
-      const zoom = Math.max(0.1, Math.min(6, view.zoom * Math.exp(-event.deltaY / 100)));
+      const zoom = view.zoom * Math.exp(-event.deltaY / 100);
       const point = sheet(at);
       setView({ zoom, x: at[0] - point[0] * zoom, y: at[1] - point[1] * zoom });
     };
@@ -314,7 +322,18 @@ async function exportSketch(as: "png" | "pdf") {
   const picture = canvas.toDataURL("image/png");
   const saved = await pdf(
     title,
-    <PrintedSketch picture={picture} caption={t("draws.sketch.paper", title, new Date().toLocaleDateString())} />,
+    <PrintedSketch
+      picture={picture}
+      caption={t("draws.sketch.paper", title, new Date().toLocaleDateString())}
+      facts={[
+        [t("draws.print.project"), title],
+        [t("draws.print.date"), new Date().toLocaleDateString()],
+        [t("draws.print.scale"), sketch.scale ? t("draws.print.calibrated") : t("draws.print.uncalibrated")],
+        [t("draws.print.sheet"), "1"],
+      ]}
+      rows={sketch.measures.filter((m) => s.shownIn(sketch, m.layer) && m.layer !== "note").map((m, i): [string, string] => [t("draws.ma", i + 1), `${s.measureText(sketch, m)} mm`])}
+      total={sketch.measures.some((m) => m.value !== undefined) ? [t("draws.chain.sum"), `${sketch.measures.reduce((sum, m) => sum + (m.value ?? 0), 0).toLocaleString()} mm`] : undefined}
+    />,
     "297mm 210mm",
   );
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
@@ -327,14 +346,7 @@ export function SketchInspector() {
     sketch.strokes.filter((x) => x.layer === layer).length + sketch.measures.filter((x) => x.layer === layer).length;
   return (
     <>
-      <Slider
-        label={t("draws.field.width")}
-        min={1}
-        max={16}
-        step={1}
-        value={tools.width}
-        onChange={(width) => brush.set({ width })}
-      />
+      <Slider label={t("draws.field.width")} min={1} max={16} value={tools.width} unit="pt" onChange={(width) => brush.set({ width })} />
       <BlockHead>{t("draws.layers")}</BlockHead>
       {LAYERS.map((id) => [id, t("draws.layer.draw." + id)] as const).map(([id, name]) => (
         <FieldRow
@@ -370,17 +382,15 @@ export function SketchInspector() {
       </FieldRow>
       <BlockHead>{t("draws.underlay")}</BlockHead>
       {sketch.photo && (
-        <FieldRow label={t("draws.deckkraft")}>
-          <input
-            type="range"
-            min={0.1}
-            max={1}
-            step={0.05}
-            value={sketch.opacity}
-            aria-label={t("draws.deckkraftDerUnterlage")}
-            onChange={(e) => editSketch((d) => ({ ...d, opacity: Number(e.target.value) }), "opacity")}
-          />
-        </FieldRow>
+        <Slider
+          label={t("draws.deckkraftDerUnterlage")}
+          min={10}
+          max={100}
+          step={5}
+          unit="%"
+          value={Math.round(sketch.opacity * 1000) / 10}
+          onChange={(percent) => editSketch((d) => ({ ...d, opacity: percent / 100 }), "opacity")}
+        />
       )}
       <Buttons>
         <TextButton icon="attach" onClick={() => void choosePhoto()}>
@@ -397,17 +407,13 @@ export function SketchInspector() {
         <BlockNote>{t("draws.nochNichtKalibriertEine")}</BlockNote>
       )}
       {sketch.measures.length > 0 && <BlockHead>{t("stash.role.group.measures")}</BlockHead>}
+      {sketch.measures.some((m) => m.value !== undefined) && (
+        <FieldRow label={t("draws.chain.sum")}>
+          <span className="value-text">{sketch.measures.reduce((sum, m) => sum + (m.value ?? 0), 0).toLocaleString()} mm</span>
+        </FieldRow>
+      )}
       {sketch.measures.map((measure, i) => (
         <FieldRow key={measure.id} label={t("draws.ma", i + 1)}>
-          <OriginDot
-            origin={measure.origin}
-            title={t("draws.certainty." + measure.origin)}
-            label={t("draws.herkunftAndern")}
-            onClick={() => {
-              const next: Origin = ORIGINS[(ORIGINS.indexOf(measure.origin) + 1) % ORIGINS.length];
-              editSketch((d) => ({ ...d, measures: patch(d.measures, measure.id, { origin: next }) }));
-            }}
-          />
           <ValueField
             single
             label={t("draws.maInMm", i + 1)}
@@ -444,6 +450,12 @@ export const SketchFoot = () => (
     </TextButton>
   </>
 );
+
+/** Escape ends a calibration that waits for its length, else goes back to the pen. */
+export function escapeSketch() {
+  if (pending.get().calibrate) pending.set({ calibrate: null });
+  else if (brush.get().tool !== "pen") brush.set({ tool: "pen" });
+}
 
 export function sketchKeys(event: KeyboardEvent) {
   const tool = TOOLS.find(([, , , key]) => key === event.key.toLowerCase());

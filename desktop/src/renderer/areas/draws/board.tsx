@@ -2,15 +2,15 @@ import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { Mark, PageHandle, PageItem, PagePicture, PageSheet, PageStage, PageTabs, PageText, PageTextArea, PrintedPage, SymbolButton, TextButton } from "../../chrome";
 import { BlockHead, BlockNote, Buttons, FieldRow, Slider } from "../../chrome";
 import { RichRow } from "../../chrome";
-import { fileBlob, keepFile, pickFiles } from "../../core/files";
+import { fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { initials } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
 import setup from "@resources/draws_setup.json";
 import { useFileUrl } from "../stash/cards";
 import { pdf } from "../../core/print";
-import { t } from "../../core/texts";
-import { type BoardItem, type BoardPage, boardOf, drafts, editBoard, useBoard } from "./drafts";
+import { t, tn } from "../../core/texts";
+import { type BoardItem, type BoardPage, type Moodboard, boardOf, drafts, editBoard, useBoard } from "./drafts";
 
 const PAGE = { w: setup.board.width, h: setup.board.height };
 
@@ -31,7 +31,7 @@ async function imageSize(blob: Blob) {
 }
 
 async function addImages(files?: File[], at?: { x: number; y: number }) {
-  const images = (files ?? (await pickFiles("image/*"))).filter((f) => f.type.startsWith("image/"));
+  const images = (await Promise.all((files ?? (await pickFiles("image/*,application/pdf"))).map(pictureOf))).filter((f): f is File => !!f);
   let offset = 0;
   for (const file of images) {
     const ratio = await imageSize(file);
@@ -236,6 +236,23 @@ export function BoardLibrary() {
   );
 }
 
+/** Before the output: which pictures of the moodboard are gone from the app's file store. */
+function BoardCheck({ board }: { board: Moodboard }) {
+  const [missing, setMissing] = useState<string[]>([]);
+  const files = board.pages.flatMap((page) => page.items.flatMap((item) => (item.file ? [item.file] : []))).join(",");
+  useEffect(() => {
+    let live = true;
+    void Promise.all(files.split(",").filter(Boolean).map(async (id) => ((await fileBlob(id)) ? undefined : id))).then((gone) => live && setMissing(gone.filter((id): id is string => !!id)));
+    return () => void (live = false);
+  }, [files]);
+  return (
+    <>
+      <BlockHead>{t("draws.board.check")}</BlockHead>
+      {missing.length ? <BlockNote>{tn("draws.board.check.missing", missing.length)}</BlockNote> : <BlockNote>{t("draws.board.check.ok")}</BlockNote>}
+    </>
+  );
+}
+
 export function BoardInspector() {
   const board = useBoard();
   const { selected } = drafts.use();
@@ -247,7 +264,10 @@ export function BoardInspector() {
     });
   if (!item)
     return (
-      <BlockNote>{t("draws.einBildOderEinen")}</BlockNote>
+      <>
+        <BlockNote>{t("draws.einBildOderEinen")}</BlockNote>
+        <BoardCheck board={board} />
+      </>
     );
   return (
     <>
@@ -266,9 +286,8 @@ export function BoardInspector() {
           label={t("draws.board.master.role")}
           min={6}
           max={48}
-          step={1}
           value={item.size ?? 12}
-          format={(v) => `${v} pt`}
+          unit="pt"
           onChange={(size) => onPage((page) => ({ ...page, items: patch(page.items, item.id, { size }) }))}
         />
       )}
@@ -291,7 +310,7 @@ function BoardPaper({ pages, urls }: { pages: BoardPage[]; urls: Map<string, str
         <PrintedPage key={page.id} width={PAGE.w} height={PAGE.h}>
           {page.items.map((item) => {
             const at = { left: `${item.x}pt`, top: `${item.y}pt`, width: `${item.w}pt`, height: `${item.h}pt` };
-            if (item.file) return urls.has(item.file) ? <img key={item.id} src={urls.get(item.file)} alt="" style={at} /> : null;
+            if (item.file) return urls.has(item.file) ? <img key={item.id} src={urls.get(item.file)} alt="" style={at} /> : <p key={item.id} style={at}>{t("draws.board.missingPicture")}</p>;
             return (
               <p key={item.id} style={{ ...at, fontSize: `${item.size ?? 12}pt` }}>
                 {item.text}

@@ -255,15 +255,16 @@ const written = new Intl.NumberFormat(locale, { useGrouping: false, maximumFract
 
 /**
  * A number with its unit, right-aligned. Return or leaving commits, Escape restores; numbers are read in the app's language.
- * Something that is not a number, or lies outside `min`..`max`, is not committed: the shown value comes back.
+ * Something that is not a number, or lies outside `min`..`max` (`above`: strictly above it, for "any value over 0"), is not committed: the shown value comes back.
  * Emptying the field commits `undefined`, the call to take the inherited value over; the field then shows `value` again.
  */
-export function NumberField({ value, placeholder, unit, label, min, max, onCommit }: {
+export function NumberField({ value, placeholder, unit, label, min, above, max, onCommit }: {
   value: number | undefined
-  placeholder?: number
+  placeholder?: number | string
   unit?: string
   label: string
   min?: number
+  above?: number
   max?: number
   onCommit: (value: number | undefined) => void
 }) {
@@ -279,7 +280,7 @@ export function NumberField({ value, placeholder, unit, label, min, max, onCommi
     }
     if (text === shown) return
     const parsed = text.trim() === '' ? undefined : (readNumber(text, { kind: 'locale', group, decimal }) ?? NaN)
-    const valid = parsed === undefined || (Number.isFinite(parsed) && (min === undefined || parsed >= min) && (max === undefined || parsed <= max))
+    const valid = parsed === undefined || (Number.isFinite(parsed) && (min === undefined || parsed >= min) && (above === undefined || parsed > above) && (max === undefined || parsed <= max))
     if (!valid) return setText(shown)
     if (parsed !== value) onCommit(parsed)
     if (parsed === undefined) setText(shown)
