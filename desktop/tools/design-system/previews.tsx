@@ -18,7 +18,6 @@ import {
   LaneRow,
   Mark,
   Menu,
-  ModeBar,
   NumberField,
   Placeholder,
   Rail,
@@ -31,18 +30,14 @@ import {
   CanvasWell,
   CommandMenu,
   Kbd,
-  SwatchGrid,
   Swatches,
   SymbolButton,
-  SymbolGroup,
   Table,
   TextButton,
   TextField,
-  TickDial,
   Tiles,
   Toast,
   Toggle,
-  ToolSheet,
   ToolTray,
   ValueField,
   ValueText,
@@ -107,37 +102,10 @@ function Folders() {
   )
 }
 
-function Colours() {
-  const [red, setRed] = useState(196)
-  const [green, setGreen] = useState(188)
-  const [blue, setBlue] = useState(0)
-  const [opacity, setOpacity] = useState(100)
-  const [mode, setMode] = useState('slider')
-  const rgb = (r: number, g: number, b: number) => `rgb(${r}, ${g}, ${b})`
-  const ramp = (from: string, to: string) => `linear-gradient(90deg, ${from}, ${to})`
-  return (
-    <Stage>
-      <div style={{ width: 'var(--size-dialogWidthSmall)' }}>
-        <ToolSheet title="Farben" lead={<SymbolButton icon="close" help="Schließen" />} trail={<SymbolButton icon="drop" help="Farbe aufnehmen" />}>
-          <Segmented plate options={[['grid', 'Gitter'], ['spectrum', 'Spektrum'], ['slider', 'Regler']]} value={mode} onChange={setMode} />
-          <Slider label="Rot" value={red} min={0} max={255} track={ramp(rgb(0, green, blue), rgb(255, green, blue))} onChange={setRed} />
-          <Slider label="Grün" value={green} min={0} max={255} track={ramp(rgb(red, 0, blue), rgb(red, 255, blue))} onChange={setGreen} />
-          <Slider label="Blau" value={blue} min={0} max={255} track={ramp(rgb(red, green, 0), rgb(red, green, 255))} onChange={setBlue} />
-          <Slider label="Deckkraft" value={opacity} min={0} max={100} format={(v) => `${v} %`} onChange={setOpacity} />
-          <Swatches colors={[rgb(red, green, blue)]} value={rgb(red, green, blue)} onChange={noop} onAdd={noop} addHelp="Farbe sichern" />
-        </ToolSheet>
-      </div>
-    </Stage>
-  )
-}
-
 function Stateful<T>({ initial, children }: { initial: T; children: (value: T, set: (value: T) => void) => ReactNode }) {
   const [value, set] = useState(initial)
   return <>{children(value, set)}</>
 }
-
-const hues = [200, 225, 255, 280, 330, 5, 22, 38, 48, 60, 75, 100]
-const grid = [hues.map((_, i) => `hsl(0, 0%, ${Math.round(100 - (i * 100) / 11)}%)`), ...[22, 34, 46, 58, 70, 82].map((l) => hues.map((h) => `hsl(${h}, 70%, ${l}%)`))]
 
 const scenes: Record<string, () => ReactNode> = {
   Glyph: () => (
@@ -479,7 +447,6 @@ const scenes: Record<string, () => ReactNode> = {
       </GlassPanel>
     </Stage>
   ),
-  ToolSheet: () => <Colours />,
   CommandMenu: () => <Commands />,
   Kbd: () => (
     <div className="line">
@@ -489,32 +456,12 @@ const scenes: Record<string, () => ReactNode> = {
       <Kbd>K</Kbd>
     </div>
   ),
-  SymbolGroup: () => (
-    <Stage row>
-      <SymbolGroup>
-        <SymbolButton icon="reply" help="Widerrufen" bare />
-        <SymbolButton icon="forward" help="Wiederholen" bare />
-      </SymbolGroup>
-      <SymbolGroup>
-        <SymbolButton icon="mirror" help="Spiegeln" bare />
-        <SymbolButton icon="turn" help="Drehen" bare />
-      </SymbolGroup>
-      <SymbolGroup>
-        <SymbolButton icon="check" help="Fertig" on />
-      </SymbolGroup>
-    </Stage>
-  ),
   Slider: () => (
     <Plate>
       <Stateful initial={60}>{(v, set) => <Slider label="Stärke" value={v} min={0} max={100} format={(x) => `${x} %`} onChange={set} />}</Stateful>
       <Stateful initial={-23}>
         {(v, set) => <Slider label="Helligkeit" value={v} min={-100} max={100} format={(x) => `${x} %`} track="linear-gradient(90deg, var(--color-ink), var(--color-well))" onChange={set} />}
       </Stateful>
-    </Plate>
-  ),
-  SwatchGrid: () => (
-    <Plate>
-      <Stateful initial={grid[3][9]}>{(v, set) => <SwatchGrid rows={grid} value={v} onChange={set} />}</Stateful>
     </Plate>
   ),
   Swatches: () => (
@@ -532,24 +479,6 @@ const scenes: Record<string, () => ReactNode> = {
         )}
       </Stateful>
     </Plate>
-  ),
-  TickDial: () => (
-    <Plate>
-      <Stateful initial={21}>{(v, set) => <TickDial label="Drehen" value={v} min={-45} max={45} onChange={set} />}</Stateful>
-    </Plate>
-  ),
-  ModeBar: () => (
-    <Stage>
-      <Stateful initial="crop">
-        {(v, set) => (
-          <ModeBar
-            value={v}
-            onChange={set}
-            items={[{ id: 'adjust', icon: 'contrast', label: 'Anpassen' }, { id: 'filter', icon: 'drop', label: 'Filter' }, { id: 'crop', icon: 'select', label: 'Zuschneiden' }]}
-          />
-        )}
-      </Stateful>
-    </Stage>
   ),
   ToolTray: () => (
     <Stage>

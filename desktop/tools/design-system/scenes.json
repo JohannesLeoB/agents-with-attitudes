@@ -119,10 +119,6 @@
   "group": "Werkzeuge und Glas",
   "height": 200
  },
- "ToolSheet": {
-  "group": "Werkzeuge und Glas",
-  "height": 500
- },
  "CommandMenu": {
   "group": "Werkzeuge und Glas",
   "height": 520
@@ -131,29 +127,13 @@
   "group": "Grundteile",
   "height": 96
  },
- "SymbolGroup": {
-  "group": "Werkzeuge und Glas",
-  "height": 120
- },
  "Slider": {
   "group": "Werkzeuge und Glas",
   "height": 200
  },
- "SwatchGrid": {
-  "group": "Werkzeuge und Glas",
-  "height": 300
- },
  "Swatches": {
   "group": "Werkzeuge und Glas",
   "height": 96
- },
- "TickDial": {
-  "group": "Werkzeuge und Glas",
-  "height": 150
- },
- "ModeBar": {
-  "group": "Werkzeuge und Glas",
-  "height": 140
  },
  "ToolTray": {
   "group": "Werkzeuge und Glas",
