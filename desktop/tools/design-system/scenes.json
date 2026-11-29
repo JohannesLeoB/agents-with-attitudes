@@ -43,6 +43,10 @@
   "group": "Felder",
   "height": 130
  },
+ "Stepper": {
+  "group": "Felder",
+  "height": 96
+ },
  "TextField": {
   "group": "Felder",
   "height": 88

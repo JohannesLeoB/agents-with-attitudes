@@ -1,7 +1,7 @@
 // Settings rows and their controls: value field, toggle, segments, choice, add row, block heads.
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { t } from '../core/texts'
-import { cx, Glyph, TextButton } from './basics'
+import { cx, Glyph, SymbolButton, TextButton } from './basics'
 import { showMenu } from './menu'
 import './fields.css'
 
@@ -213,6 +213,45 @@ export function NumberField({ value, placeholder, unit, label, onCommit }: {
         }}
       />
       {unit && <small>{unit}</small>}
+    </span>
+  )
+}
+
+/**
+ * Minus, value, plus for a count. The value never leaves `min`..`max`; at either end the matching button rests.
+ * It is one adjustable slider for assistive technology: arrow keys step, the buttons are left out of the tab order.
+ */
+export function Stepper({ value, min = 0, max = Number.MAX_SAFE_INTEGER, label, onChange }: {
+  value: number
+  min?: number
+  max?: number
+  /** Accessible name of the count, e.g. "Shelves". */
+  label: string
+  onChange: (value: number) => void
+}) {
+  const step = (by: number) => {
+    const next = Math.min(Math.max(value + by, min), max)
+    if (next !== value) onChange(next)
+  }
+  return (
+    <span
+      className="stepper"
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuenow={value}
+      aria-valuemin={min}
+      aria-valuemax={max < Number.MAX_SAFE_INTEGER ? max : undefined}
+      onKeyDown={(event) => {
+        const by = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowDown' || event.key === 'ArrowLeft' ? -1 : 0
+        if (!by) return
+        event.preventDefault()
+        step(by)
+      }}
+    >
+      <SymbolButton icon="minus" help={t('chrome.count.less')} tabIndex={-1} disabled={value <= min} onClick={() => step(-1)} />
+      <span className="stepper-value">{value}</span>
+      <SymbolButton icon="plus" help={t('chrome.count.more')} tabIndex={-1} disabled={value >= max} onClick={() => step(1)} />
     </span>
   )
 }

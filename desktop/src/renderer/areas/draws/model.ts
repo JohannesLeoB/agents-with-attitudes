@@ -32,6 +32,8 @@ export interface Cabinet {
   width?: number
   height?: number
   depth?: number
+  /** Number of shelves; empty means the pack's spacing decides. */
+  shelves?: number
   fronts?: Front[]
   name?: string
   features?: Features
@@ -70,6 +72,7 @@ export interface CabinetOverride {
   kind?: CabinetKind
   height?: number
   depth?: number
+  shelves?: number
   split?: Split
   hinge?: HingeSide
 }
@@ -125,7 +128,12 @@ export interface KitchenSetup {
   groups: Record<string, string>
   tints: Record<string, string>
   start?: StartSetup
+  /** Construction values of a carcass; each one stays empty until the pack knows it. */
+  construction?: Construction
 }
+
+/** Back groove offset (rear edge of the sides to the back's rear face), back allowance (how far the back reaches into the groove), shelf play (each side) and shelf setback (from the front edge), all in mm. */
+export interface Construction { grooveOffset?: number; backAllowance?: number; shelfPlay?: number; shelfSetback?: number }
 
 export interface KindSetup {
   mount: CabinetMount
@@ -238,7 +246,7 @@ function decodeZone(raw: RawZone | null | undefined): Zone {
     segments: raw?.segments ?? '',
     compartments: raw?.compartments ?? [],
     overrides: (raw?.overrides ?? []).map((o) => ({
-      kind: o?.kind, height: o?.height, depth: o?.depth, hinge: o?.hinge,
+      kind: o?.kind, height: o?.height, depth: o?.depth, shelves: o?.shelves, hinge: o?.hinge,
       split: typeof o?.split === 'string' ? splitFromName(o.split) : undefined,
     })),
   }

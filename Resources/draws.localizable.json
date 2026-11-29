@@ -2434,6 +2434,98 @@
   "draws.sketch.neverOutput": {
    "de": "wird nie ausgegeben",
    "en": "never output"
+  },
+  "draws.editor.carcass": {
+   "de": "Korpus",
+   "en": "Carcass"
+  },
+  "draws.editor.sub.carcass": {
+   "de": "Konstruktion, Zuschnitt",
+   "en": "Construction, cut"
+  },
+  "draws.lane.carcass": {
+   "de": "Schränke",
+   "en": "Cabinets"
+  },
+  "draws.carcass.pick": {
+   "de": "Wähle einen Schrank in der Liste.",
+   "en": "Pick a cabinet from the list."
+  },
+  "draws.carcass.none": {
+   "de": "Diese Variante hat noch keine Schränke.",
+   "en": "This variant has no cabinets yet."
+  },
+  "draws.carcass.unsupported": {
+   "de": "Dieser Schrank hat keinen eigenen Korpus.",
+   "en": "This cabinet has no carcass of its own."
+  },
+  "draws.carcass.view.iso": {
+   "de": "Isometrie",
+   "en": "Isometric"
+  },
+  "draws.carcass.view.front": {
+   "de": "Ansicht",
+   "en": "Elevation"
+  },
+  "draws.carcass.chip.width": {
+   "de": "B {1}",
+   "en": "W {1}"
+  },
+  "draws.carcass.chip.height": {
+   "de": "H {1}",
+   "en": "H {1}"
+  },
+  "draws.carcass.chip.depth": {
+   "de": "T {1}",
+   "en": "D {1}"
+  },
+  "draws.carcass.chip.panel": {
+   "de": "Platte {1}",
+   "en": "Board {1}"
+  },
+  "draws.carcass.chip.plinth": {
+   "de": "Sockel {1}",
+   "en": "Plinth {1}"
+  },
+  "draws.carcass.measures": {
+   "de": "Maße",
+   "en": "Measures"
+  },
+  "draws.carcass.construction": {
+   "de": "Konstruktion",
+   "en": "Construction"
+  },
+  "draws.carcass.shelves": {
+   "de": "Einlegeböden",
+   "en": "Shelves"
+  },
+  "draws.carcass.panel": {
+   "de": "Plattenstärke",
+   "en": "Board thickness"
+  },
+  "draws.carcass.back": {
+   "de": "Rückwand",
+   "en": "Back panel"
+  },
+  "draws.carcass.plinth": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.carcass.groove": {
+   "de": "Rückwand eingerückt",
+   "en": "Back set in"
+  },
+  "draws.carcass.allowance": {
+   "de": "Rückwand Nutzugabe",
+   "en": "Back groove allowance"
+  },
+  "draws.carcass.play": {
+   "de": "Bodenspiel",
+   "en": "Shelf play"
+  },
+  "draws.carcass.setback": {
+   "de": "Bodenrücksprung",
+   "en": "Shelf setback"
   }
  }
 }

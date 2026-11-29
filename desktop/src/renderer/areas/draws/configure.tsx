@@ -1,6 +1,6 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
 import { type ReactNode, useMemo } from 'react'
-import { Buttons, Choice, FieldRow, Fold, Hint, NumberField, Segmented, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
+import { Buttons, Choice, FieldRow, Fold, Hint, NumberField, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { t, tn } from '../../core/texts'
 import { board, extent, type SheetItem } from './composer'
 import * as edit from './edits'
@@ -166,11 +166,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           {fits.map((fit, k) => (
             <FieldRow key={k} label={fit.kind === 'drawer' || fit.kind === 'shelves' ? t('draws.fit.' + fit.kind + '.name') : t('draws.fit.' + fit.kind)}>
               {fit.kind === 'drawer' || fit.kind === 'shelves' ? (
-                <>
-                  <SymbolButton help={t('chrome.count.less')} icon="minus" onClick={() => apply(edit.stepCompartment(raws, v, z, i, k, -1))} />
-                  <span className="counter">{fit.count}</span>
-                  <SymbolButton help={t('chrome.count.more')} icon="plus" onClick={() => apply(edit.stepCompartment(raws, v, z, i, k, 1))} />
-                </>
+                <Stepper value={fit.count} min={1} label={t('draws.fit.' + fit.kind + '.name')}
+                  onChange={(count) => apply(edit.stepCompartment(raws, v, z, i, k, count - fit.count))} />
               ) : null}
               <SymbolButton help={t('draws.fit.remove')} icon="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
             </FieldRow>

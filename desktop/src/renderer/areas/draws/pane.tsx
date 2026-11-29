@@ -31,6 +31,7 @@ import { pdf } from "../../core/print";
 import { locale, t, tn } from "../../core/texts";
 import { BoardCanvas, BoardFoot, BoardInspector, BoardLibrary } from "./board";
 import type { SheetItem } from "./composer";
+import { CarcassCanvas, CarcassFoot, CarcassList, CarcassPanel } from "./carcass";
 import { ConfiguratorCanvas, SegmentPanel, type Editing } from "./configure";
 import { drafts, showDraft, undoDraft } from "./drafts";
 import { insertCabinet, type RawVariant, setStage } from "./edits";
@@ -57,19 +58,21 @@ const editors: { id: w.Editor; icon: DeckEntry["icon"] }[] = [
   { id: "plan", icon: "plan" },
   { id: "draw", icon: "sketch" },
   { id: "board", icon: "board" },
+  { id: "carcass", icon: "box" },
   { id: "files", icon: "folder" },
 ];
-const deckEntry = (id: w.Editor): DeckEntry => ({
-  id,
-  icon: editors.find((e) => e.id === id)!.icon,
-  name: t("draws.editor." + id),
-  help: t("draws.editor.sub." + id),
-});
+/** A stored editor id this build does not know falls back to the configurator. */
+const known = (id: string): w.Editor => (editors.some((e) => e.id === id) ? (id as w.Editor) : "configurator");
+const deckEntry = (id: w.Editor): DeckEntry => {
+  const editor = known(id);
+  return { id: editor, icon: editors.find((e) => e.id === editor)!.icon, name: t("draws.editor." + editor), help: t("draws.editor.sub." + editor) };
+};
 
 /** Everything the lanes need about the open work, worked out once per render. */
 function useOpen() {
   const open = w.useWork();
-  const view = w.view.use();
+  const stored = w.view.use();
+  const view = useMemo(() => ({ ...stored, editor: known(stored.editor) }), [stored]);
   const variants = useMemo(() => open.raws.map(decodeVariant), [open.raws]);
   const index = Math.max(0, variants.findIndex((v) => v.letter === view.letter));
   const variant: Variant | undefined = variants[index];
@@ -249,7 +252,15 @@ function Left({ control }: { control: LaneControl }) {
   const { view, variant, open, index } = useOpen();
   const editor = view.editor;
   const files = editor === "files" || editor === "draw";
-  const body = files ? <Files /> : editor === "board" ? <BoardLibrary /> : <Library variant={variant} raws={open.raws} index={index} />;
+  const body = files ? (
+    <Files />
+  ) : editor === "board" ? (
+    <BoardLibrary />
+  ) : editor === "carcass" ? (
+    <CarcassList variant={variant} packs={packs} library={library} selection={view.selection} onSelect={(selection) => w.view.set({ selection })} />
+  ) : (
+    <Library variant={variant} raws={open.raws} index={index} />
+  );
   const title = t("draws.lane." + (files ? "files" : editor));
   return (
     <Lane
@@ -282,6 +293,10 @@ function Center({ control }: { control: LaneControl }) {
       )
     ) : editor === "board" ? (
       <BoardCanvas />
+    ) : editor === "carcass" ? (
+      <CanvasWell>
+        <CarcassCanvas variant={variant} packs={packs} library={library} style={style} selection={view.selection} mode={view.carcassView} render={(items) => <SheetItems items={items} />} />
+      </CanvasWell>
     ) : editor === "configurator" ? (
       <CanvasWell>
         {variant && (
@@ -310,8 +325,17 @@ function Center({ control }: { control: LaneControl }) {
       title={t("draws.editor." + editor)}
       detail={t("draws.editor.sub." + editor)}
       onFold={control.fold}
+      foot={editor === "carcass" ? <CarcassFoot variant={variant} packs={packs} library={library} selection={view.selection} /> : undefined}
       tools={
         <>
+          {editor === "carcass" && (
+            <Segmented
+              plate
+              value={view.carcassView}
+              options={[["iso", t("draws.carcass.view.iso")], ["front", t("draws.carcass.view.front")]]}
+              onChange={(carcassView) => w.view.set({ carcassView })}
+            />
+          )}
           {editor === "draw" && hasStoredSketch(variant) && (
             <Toggle on={stored} label={t("draws.sketch.stored")} onChange={setStored} />
           )}
@@ -371,6 +395,7 @@ function VariantPanel() {
           <SymbolButton icon="more" help={t("chrome.lane.more")} onClick={variantMenu} />
         </FieldRow>
       </Fold>
+      {variant && view.editor === "carcass" && <CarcassPanel variant={variant} packs={packs} library={library} selection={view.selection} editing={editing} />}
       {variant && (view.editor === "configurator" || view.editor === "plan") && (
         <SegmentPanel
           variant={variant}
@@ -391,6 +416,7 @@ function VariantPanel() {
           <FieldRow label={t("draws.plan.scaleLabel")}>{drawn.scale ? `1:${drawn.scale}` : "–"}</FieldRow>
         </Fold>
       )}
+      {view.editor !== "carcass" && (
       <Fold label={t("draws.compile")} open={folds.checkout} onToggle={fold("checkout")}>
         {variant && (
           <FieldRow label={t("draws.stage")}>
@@ -406,6 +432,7 @@ function VariantPanel() {
           </TextButton>
         </Buttons>
       </Fold>
+      )}
       {view.work && !!modified && <Hint>{`${view.work} · ${dateFormat.format(modified)}`}</Hint>}
     </>
   );
@@ -435,7 +462,8 @@ function Right({ control }: { control: LaneControl }) {
 
 function useDrawsPane(): Pane {
   const { works } = w.useWork();
-  const view = w.view.use();
+  const stored = w.view.use();
+  const view = { ...stored, editor: known(stored.editor) };
   useEffect(() => {
     void w.loadWorks();
   }, []);
@@ -472,7 +500,7 @@ void w.loadWorks();
 
 /** ⌘Z takes back the last change of the editor on screen: sketch and moodboard first, then the work file. */
 const undo = () => {
-  const editor = w.view.get().editor;
+  const editor = known(w.view.get().editor);
   if ((editor === "draw" || editor === "board") && drafts.get().current) return undoDraft();
   return w.undoWork();
 };

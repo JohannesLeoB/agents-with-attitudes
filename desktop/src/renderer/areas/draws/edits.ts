@@ -253,6 +253,11 @@ export function setMeasure(variants: RawVariant[], v: number, z: number, index: 
   })
 }
 
+/** Shelf count of one cabinet, from 0 up; stored as `shelves` in the override, which older files simply lack. */
+export function setShelves(variants: RawVariant[], v: number, z: number, index: number, count: number) {
+  return tailor(variants, v, z, index, false, (o) => ({ ...o, shelves: Math.max(0, Math.round(count)), origin: { ...(o.origin ?? {}), shelves: author } }))
+}
+
 export function resetCabinet(variants: RawVariant[], v: number, z: number, index: number) {
   return tailor(variants, v, z, index, true, (o) => ({ origin: keepWidthOrigin(o) }))
 }

@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "app.currency" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EUR"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EUR"
+          }
+        }
+      }
+    },
+    "app.locale" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de-DE"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en-US"
+          }
+        }
+      }
+    },
     "area.assistant" : {
       "localizations" : {
         "de" : {
@@ -209,6 +241,22 @@
         }
       }
     },
+    "area.settings.lane.cards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards"
+          }
+        }
+      }
+    },
     "area.settings.lane.leading" : {
       "localizations" : {
         "de" : {
@@ -301,6 +349,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detail"
+          }
+        }
+      }
+    },
+    "area.today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
           }
         }
       }
@@ -13161,6 +13225,38 @@
         }
       }
     },
+    "chrome.add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "chrome.close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
     "chrome.confirm.no" : {
       "localizations" : {
         "de" : {
@@ -13305,6 +13401,38 @@
         }
       }
     },
+    "chrome.lane.solo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur diese Bahn"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only this lane"
+          }
+        }
+      }
+    },
+    "chrome.lane.unfold.named" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} ausklappen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold {1}"
+          }
+        }
+      }
+    },
     "chrome.layout.rows" : {
       "localizations" : {
         "de" : {
@@ -13401,6 +13529,38 @@
         }
       }
     },
+    "chrome.table.mark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark"
+          }
+        }
+      }
+    },
+    "chrome.table.markAll" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle markieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark all"
+          }
+        }
+      }
+    },
     "common.cancel" : {
       "localizations" : {
         "de" : {
@@ -13461,6 +13621,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconnect"
+          }
+        }
+      }
+    },
+    "draws.ausDerMappe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der Mappe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from the folder"
+          }
+        }
+      }
+    },
+    "draws.bilderHierherZiehenOder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder hierher ziehen oder links hinzufügen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag pictures here or add them on the left."
           }
         }
       }
@@ -14265,6 +14457,22 @@
         }
       }
     },
+    "draws.board.missingCount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Bilder fehlen in der Ausgabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} pictures are missing from the output"
+          }
+        }
+      }
+    },
     "draws.board.outline" : {
       "localizations" : {
         "de" : {
@@ -14565,6 +14773,326 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} · still empty"
+          }
+        }
+      }
+    },
+    "draws.carcass.allowance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückwand Nutzugabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back groove allowance"
+          }
+        }
+      }
+    },
+    "draws.carcass.back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückwand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back panel"
+          }
+        }
+      }
+    },
+    "draws.carcass.chip.depth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D {1}"
+          }
+        }
+      }
+    },
+    "draws.carcass.chip.height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "H {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "H {1}"
+          }
+        }
+      }
+    },
+    "draws.carcass.chip.panel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platte {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board {1}"
+          }
+        }
+      }
+    },
+    "draws.carcass.chip.plinth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sockel {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plinth {1}"
+          }
+        }
+      }
+    },
+    "draws.carcass.chip.width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "B {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W {1}"
+          }
+        }
+      }
+    },
+    "draws.carcass.construction" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konstruktion"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Construction"
+          }
+        }
+      }
+    },
+    "draws.carcass.groove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückwand eingerückt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back set in"
+          }
+        }
+      }
+    },
+    "draws.carcass.measures" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maße"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measures"
+          }
+        }
+      }
+    },
+    "draws.carcass.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Variante hat noch keine Schränke."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This variant has no cabinets yet."
+          }
+        }
+      }
+    },
+    "draws.carcass.panel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plattenstärke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board thickness"
+          }
+        }
+      }
+    },
+    "draws.carcass.pick" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Schrank in der Liste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a cabinet from the list."
+          }
+        }
+      }
+    },
+    "draws.carcass.play" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodenspiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf play"
+          }
+        }
+      }
+    },
+    "draws.carcass.plinth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sockel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plinth"
+          }
+        }
+      }
+    },
+    "draws.carcass.setback" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodenrücksprung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf setback"
+          }
+        }
+      }
+    },
+    "draws.carcass.shelves" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einlegeböden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelves"
+          }
+        }
+      }
+    },
+    "draws.carcass.unsupported" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schrank hat keinen eigenen Korpus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This cabinet has no carcass of its own."
+          }
+        }
+      }
+    },
+    "draws.carcass.view.front" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation"
+          }
+        }
+      }
+    },
+    "draws.carcass.view.iso" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isometrie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isometric"
           }
         }
       }
@@ -15121,6 +15649,38 @@
         }
       }
     },
+    "draws.compile.quantities" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantities"
+          }
+        }
+      }
+    },
+    "draws.dasFotoLiegtNicht" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Foto liegt nicht mehr in der App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo is no longer in the app"
+          }
+        }
+      }
+    },
     "draws.deck.hide" : {
       "localizations" : {
         "de" : {
@@ -15149,6 +15709,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show editors"
+          }
+        }
+      }
+    },
+    "draws.deckkraft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deckkraft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opacity"
+          }
+        }
+      }
+    },
+    "draws.deckkraftDerUnterlage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deckkraft der Unterlage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opacity of the underlay"
           }
         }
       }
@@ -15505,6 +16097,22 @@
         }
       }
     },
+    "draws.editor.carcass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carcass"
+          }
+        }
+      }
+    },
     "draws.editor.compare" : {
       "localizations" : {
         "de" : {
@@ -15601,6 +16209,22 @@
         }
       }
     },
+    "draws.editor.sub.carcass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konstruktion, Zuschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Construction, cut"
+          }
+        }
+      }
+    },
     "draws.editor.sub.compare" : {
       "localizations" : {
         "de" : {
@@ -15693,6 +16317,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editors"
+          }
+        }
+      }
+    },
+    "draws.einBildOderEinen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Bild oder einen Text wählen. Doppelklick bearbeitet Text, die Ecke ändert die Größe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a picture or a text. Double-click edits text, the corner changes the size."
+          }
+        }
+      }
+    },
+    "draws.einpassen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "% · Einpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "% · Fit"
           }
         }
       }
@@ -16081,6 +16737,22 @@
         }
       }
     },
+    "draws.files.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Arbeit. Mit Plus fängt eine an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No work yet. Plus starts one."
+          }
+        }
+      }
+    },
     "draws.files.open" : {
       "localizations" : {
         "de" : {
@@ -16433,6 +17105,22 @@
         }
       }
     },
+    "draws.fluchtpunkte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluchtpunkte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanishing points"
+          }
+        }
+      }
+    },
     "draws.fold.hide" : {
       "localizations" : {
         "de" : {
@@ -16545,6 +17233,22 @@
         }
       }
     },
+    "draws.herkunftAndern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkunft ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change origin"
+          }
+        }
+      }
+    },
     "draws.hinge.left" : {
       "localizations" : {
         "de" : {
@@ -16577,6 +17281,102 @@
         }
       }
     },
+    "draws.imStashMarkierenUnd" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Stash markieren und „Checkout“ wählen, dann liegt das Material hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark items in Stash and choose “Checkout”; the material then lands here."
+          }
+        }
+      }
+    },
+    "draws.ink.sheet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "White"
+          }
+        }
+      }
+    },
+    "draws.ink.sheetInk" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwarz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black"
+          }
+        }
+      }
+    },
+    "draws.ink.sheetInkTertiary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grey"
+          }
+        }
+      }
+    },
+    "draws.ink.sheetLineStrong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellgrau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light grey"
+          }
+        }
+      }
+    },
+    "draws.ink.signal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        }
+      }
+    },
     "draws.inspector.more" : {
       "localizations" : {
         "de" : {
@@ -16605,6 +17405,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segment {1}"
+          }
+        }
+      }
+    },
+    "draws.kalibrieren" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibrieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrate"
           }
         }
       }
@@ -16985,6 +17801,22 @@
         }
       }
     },
+    "draws.lage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        }
+      }
+    },
     "draws.lane.board" : {
       "localizations" : {
         "de" : {
@@ -16997,6 +17829,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pages"
+          }
+        }
+      }
+    },
+    "draws.lane.carcass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schränke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinets"
           }
         }
       }
@@ -17077,6 +17925,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cabinets"
+          }
+        }
+      }
+    },
+    "draws.langeInMillimetern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge in Millimetern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length in millimetres"
           }
         }
       }
@@ -17221,6 +18085,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
+          }
+        }
+      }
+    },
+    "draws.layer.draw.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
           }
         }
       }
@@ -17701,6 +18581,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name, kind or code"
+          }
+        }
+      }
+    },
+    "draws.ma" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maß {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measure {1}"
+          }
+        }
+      }
+    },
+    "draws.maEntfernen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maß entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove measure"
+          }
+        }
+      }
+    },
+    "draws.maInMm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maß {1} in mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measure {1} in mm"
           }
         }
       }
@@ -18301,6 +19229,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoom Out"
+          }
+        }
+      }
+    },
+    "draws.nachHinten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach hinten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to back"
+          }
+        }
+      }
+    },
+    "draws.neueSeite" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Seite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New page"
+          }
+        }
+      }
+    },
+    "draws.nochNichtKalibriertEine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht kalibriert: eine bekannte Strecke ziehen und ihre Länge eintragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not calibrated yet: draw a known distance and enter its length."
           }
         }
       }
@@ -19505,6 +20481,150 @@
         }
       }
     },
+    "draws.piece.appliances" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliances"
+          }
+        }
+      }
+    },
+    "draws.piece.cabinets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korpusse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabinets"
+          }
+        }
+      }
+    },
+    "draws.piece.dishwashers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschirrspüler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dishwashers"
+          }
+        }
+      }
+    },
+    "draws.piece.drawers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schubkästen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawers"
+          }
+        }
+      }
+    },
+    "draws.piece.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offene Fächer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open compartments"
+          }
+        }
+      }
+    },
+    "draws.piece.origin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws, Variante {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws, variant {1}"
+          }
+        }
+      }
+    },
+    "draws.piece.shelves" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fachböden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelves"
+          }
+        }
+      }
+    },
+    "draws.piece.sinks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spülen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinks"
+          }
+        }
+      }
+    },
+    "draws.piece.unit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stk"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pcs"
+          }
+        }
+      }
+    },
     "draws.plan.accessories" : {
       "localizations" : {
         "de" : {
@@ -20073,6 +21193,38 @@
         }
       }
     },
+    "draws.punkteMitDerMaus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkte mit der Maus ziehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag the points with the mouse"
+          }
+        }
+      }
+    },
+    "draws.rasterZeigen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raster zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show grid"
+          }
+        }
+      }
+    },
     "draws.room" : {
       "localizations" : {
         "de" : {
@@ -20569,6 +21721,22 @@
         }
       }
     },
+    "draws.sketch.ink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinte: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ink: {1}"
+          }
+        }
+      }
+    },
     "draws.sketch.length" : {
       "localizations" : {
         "de" : {
@@ -20665,6 +21833,22 @@
         }
       }
     },
+    "draws.sketch.neverOutput" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wird nie ausgegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "never output"
+          }
+        }
+      }
+    },
     "draws.sketch.number" : {
       "localizations" : {
         "de" : {
@@ -20709,6 +21893,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Origin"
+          }
+        }
+      }
+    },
+    "draws.sketch.paper" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2} · Skizze, nicht maßverbindlich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2} · Sketch, not to scale"
           }
         }
       }
@@ -20789,6 +21989,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Length"
+          }
+        }
+      }
+    },
+    "draws.sketch.stored" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skizze aus der Arbeit zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the sketch stored in the work"
           }
         }
       }
@@ -20917,6 +22133,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fit"
+          }
+        }
+      }
+    },
+    "draws.sonstMitGedruckterUmschalttaste" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonst mit gedrückter Umschalttaste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otherwise hold Shift"
           }
         }
       }
@@ -21181,6 +22413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "proposed"
+          }
+        }
+      }
+    },
+    "draws.stiftRastetEin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stift rastet ein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pen snaps"
           }
         }
       }
@@ -21761,6 +23009,22 @@
         }
       }
     },
+    "draws.tool.pan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschieben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move"
+          }
+        }
+      }
+    },
     "draws.tool.pen" : {
       "localizations" : {
         "de" : {
@@ -21837,6 +23101,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tools"
+          }
+        }
+      }
+    },
+    "draws.uberschrift" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überschrift"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heading"
           }
         }
       }
@@ -21969,6 +23249,22 @@
         }
       }
     },
+    "draws.unterlageKalibriert" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterlage kalibriert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underlay calibrated"
+          }
+        }
+      }
+    },
     "draws.value.mm" : {
       "localizations" : {
         "de" : {
@@ -22069,6 +23365,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New variant"
+          }
+        }
+      }
+    },
+    "draws.variant.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante {1} entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove variant {1}"
+          }
+        }
+      }
+    },
+    "draws.variant.removed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante {1} entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variant {1} removed"
           }
         }
       }
@@ -22225,6 +23553,54 @@
         }
       }
     },
+    "draws.width.mm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} mm"
+          }
+        }
+      }
+    },
+    "draws.wieLangIstDie" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lang ist die Strecke?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long is this line?"
+          }
+        }
+      }
+    },
+    "draws.zeigenOderVerbergen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} zeigen oder verbergen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or hide {1}"
+          }
+        }
+      }
+    },
     "draws.zone" : {
       "localizations" : {
         "de" : {
@@ -22269,6 +23645,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zone {1}"
+          }
+        }
+      }
+    },
+    "draws.zone.placeholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "600 900sp 600"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "600 900sp 600"
           }
         }
       }
@@ -25643,6 +27035,22 @@
         }
       }
     },
+    "mail.action.search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
     "mail.action.send" : {
       "comment" : "alpha",
       "localizations" : {
@@ -25728,6 +27136,22 @@
         }
       }
     },
+    "mail.action.undoSend" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widerrufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall"
+          }
+        }
+      }
+    },
     "mail.action.unstar" : {
       "comment" : "alpha",
       "localizations" : {
@@ -25758,6 +27182,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Message"
+          }
+        }
+      }
+    },
+    "mail.app.noDatabase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Mail zu lesen: Die Datenbank der bisherigen App fehlt oder ist unvollständig ({1})."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mail to read: the previous app's database is missing or incomplete ({1})."
+          }
+        }
+      }
+    },
+    "mail.app.notYet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das geht hier noch nicht: Die Mail wird hier nur gelesen. Verschieben, löschen, markieren, als gelesen kennzeichnen, Senden und Entwürfe sichern gibt es in der bisherigen App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not possible here yet: mail is read only here. Moving, deleting, flagging, marking as read, sending and saving drafts are in the previous app."
+          }
+        }
+      }
+    },
+    "mail.app.older" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ältere laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load older"
+          }
+        }
+      }
+    },
+    "mail.app.readFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Mail ist nicht lesbar: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mail cannot be read: {1}"
           }
         }
       }
@@ -26553,6 +28041,38 @@
         }
       }
     },
+    "mail.drucken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucken …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print …"
+          }
+        }
+      }
+    },
+    "mail.eineNachrichtWahlenDann" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Nachricht wählen, dann öffnet sie sich hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a message and it opens here."
+          }
+        }
+      }
+    },
     "mail.empty.all" : {
       "localizations" : {
         "de" : {
@@ -26649,6 +28169,38 @@
         }
       }
     },
+    "mail.empty.noMatches" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Treffer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches."
+          }
+        }
+      }
+    },
+    "mail.empty.outbox" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts im Postausgang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in the outbox."
+          }
+        }
+      }
+    },
     "mail.empty.sent" : {
       "localizations" : {
         "de" : {
@@ -26709,6 +28261,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trash is empty."
+          }
+        }
+      }
+    },
+    "mail.entwurfVerworfen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entwurf verworfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft discarded"
           }
         }
       }
@@ -27198,6 +28766,38 @@
         }
       }
     },
+    "mail.format.orderedList" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummeriert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numbered"
+          }
+        }
+      }
+    },
+    "mail.format.plainList" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
     "mail.format.underline" : {
       "localizations" : {
         "de" : {
@@ -27681,6 +29281,38 @@
         }
       }
     },
+    "mail.inDenEingang" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Eingang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the inbox"
+          }
+        }
+      }
+    },
+    "mail.inGesendetAbgelegtBeispielpostfach" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In „Gesendet“ abgelegt (Beispielpostfach)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filed in “Sent” (sample mailbox)"
+          }
+        }
+      }
+    },
     "mail.lane.labels" : {
       "comment" : "alpha",
       "localizations" : {
@@ -27887,6 +29519,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unschedule"
+          }
+        }
+      }
+    },
+    "mail.lieferanten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieferanten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppliers"
           }
         }
       }
@@ -28236,6 +29884,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visit Website"
+          }
+        }
+      }
+    },
+    "mail.materialList" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materialliste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material list"
+          }
+        }
+      }
+    },
+    "mail.neueMailMitListe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Mail mit Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New mail with list"
           }
         }
       }
@@ -28597,6 +30277,54 @@
         }
       }
     },
+    "mail.prefix.forward" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fwd"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fwd"
+          }
+        }
+      }
+    },
+    "mail.prefix.reply" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Re"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Re"
+          }
+        }
+      }
+    },
+    "mail.print.line" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2} · an {3}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} · {2} · to {3}"
+          }
+        }
+      }
+    },
     "mail.projectFiles.chooseRoot" : {
       "localizations" : {
         "de" : {
@@ -28731,6 +30459,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "mail.quote.wrote" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} schrieb:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} wrote:"
           }
         }
       }
@@ -28955,6 +30699,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To"
+          }
+        }
+      }
+    },
+    "mail.rechnungen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechnungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoices"
           }
         }
       }
@@ -29419,6 +31179,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Searches only in {1}. Click: search everywhere"
+          }
+        }
+      }
+    },
+    "mail.senden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden (⌘↩)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send (⌘↩)"
           }
         }
       }
@@ -30007,6 +31783,22 @@
         }
       }
     },
+    "mail.zu" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu „{1}“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To “{1}”"
+          }
+        }
+      }
+    },
     "menu.empty" : {
       "comment" : "roh",
       "localizations" : {
@@ -30474,6 +32266,214 @@
         }
       }
     },
+    "projects.amProjekt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Projekt „{1}“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to project “{1}”"
+          }
+        }
+      }
+    },
+    "projects.app.exists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den Ordner gibt es schon."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That folder exists already."
+          }
+        }
+      }
+    },
+    "projects.app.factsUnreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Projektdatei ist nicht lesbar und wird nicht überschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project file is unreadable and is not overwritten."
+          }
+        }
+      }
+    },
+    "projects.app.fromFolder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummer und Ordnername kommen aus dem Ordner und lassen sich hier nicht ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number and folder name come from the folder and cannot be changed here."
+          }
+        }
+      }
+    },
+    "projects.app.noFactsFile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Ordnerschema ist keine Projektdatei eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder scheme names no project file."
+          }
+        }
+      }
+    },
+    "projects.app.noLeadFolder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Ordnerschema ist kein Lead-Ordner eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder scheme names no lead folder."
+          }
+        }
+      }
+    },
+    "projects.app.noPattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Namensmuster hat kein Jahr und keine Nummer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name pattern has no year and no serial."
+          }
+        }
+      }
+    },
+    "projects.app.noRoot" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Projektordner konnte nicht ermittelt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project folder could not be resolved."
+          }
+        }
+      }
+    },
+    "projects.app.notYet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben, Termine, Zeiten, Material und neue Dateien sind im neuen Bau noch nicht angeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks, dates, times, material and new files are not connected in the new build yet."
+          }
+        }
+      }
+    },
+    "projects.app.readFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Projekte ließen sich nicht lesen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The projects could not be read: {1}"
+          }
+        }
+      }
+    },
+    "projects.app.rootUnreadable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Projektordner ließ sich nicht lesen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project folder could not be read: {1}"
+          }
+        }
+      }
+    },
+    "projects.app.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner des Projekts wurde nicht gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project's folder was not found."
+          }
+        }
+      }
+    },
+    "projects.app.writeFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt ließ sich nicht schreiben: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project could not be written: {1}"
+          }
+        }
+      }
+    },
     "projects.appliances.lines" : {
       "localizations" : {
         "de" : {
@@ -30562,6 +32562,54 @@
         }
       }
     },
+    "projects.archive.filed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ins Archiv gelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put in the archive"
+          }
+        }
+      }
+    },
+    "projects.archive.restore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Archiv holen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take out of the archive"
+          }
+        }
+      }
+    },
+    "projects.archive.restored" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Archiv geholt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken out of the archive"
+          }
+        }
+      }
+    },
     "projects.archived" : {
       "localizations" : {
         "de" : {
@@ -30574,6 +32622,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archived"
+          }
+        }
+      }
+    },
+    "projects.aufgabeEntfernen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove task"
           }
         }
       }
@@ -30898,6 +32962,54 @@
         }
       }
     },
+    "projects.created.lead" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lead angelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lead created"
+          }
+        }
+      }
+    },
+    "projects.created.project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt angelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project created"
+          }
+        }
+      }
+    },
+    "projects.dateiNach" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei nach {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File to {1}"
+          }
+        }
+      }
+    },
     "projects.dates.empty" : {
       "localizations" : {
         "de" : {
@@ -31042,6 +33154,22 @@
         }
       }
     },
+    "projects.einProjektWahlenDann" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Projekt wählen, dann öffnet es sich hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a project and it opens here."
+          }
+        }
+      }
+    },
     "projects.empty" : {
       "localizations" : {
         "de" : {
@@ -31054,6 +33182,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No projects in the project folder yet."
+          }
+        }
+      }
+    },
+    "projects.entfernt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed"
+          }
+        }
+      }
+    },
+    "projects.error.folderName" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültiger Ordnername: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid folder name: {1}"
+          }
+        }
+      }
+    },
+    "projects.error.year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültiges Jahr: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid year: {1}"
           }
         }
       }
@@ -31246,6 +33422,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not write to the project folder"
+          }
+        }
+      }
+    },
+    "projects.fallig" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due: {1}"
           }
         }
       }
@@ -31850,6 +34042,22 @@
         }
       }
     },
+    "projects.folder.newCustomer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        }
+      }
+    },
     "projects.folder.newName" : {
       "localizations" : {
         "de" : {
@@ -32354,6 +34562,54 @@
         }
       }
     },
+    "projects.hierLiegtKeinProjekt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier liegt kein Projekt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project here."
+          }
+        }
+      }
+    },
+    "projects.keineMailZuDiesem" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Mail zu diesem Projekt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mail for this project."
+          }
+        }
+      }
+    },
+    "projects.keineTermine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Termine."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No dates."
+          }
+        }
+      }
+    },
     "projects.kind" : {
       "localizations" : {
         "de" : {
@@ -32366,6 +34622,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kind"
+          }
+        }
+      }
+    },
+    "projects.kind.milestone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meilenstein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milestone"
+          }
+        }
+      }
+    },
+    "projects.kind.reminder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder"
           }
         }
       }
@@ -32398,6 +34686,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Board by Phase"
+          }
+        }
+      }
+    },
+    "projects.layout.list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
           }
         }
       }
@@ -32510,6 +34814,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This project's mails come from your mailboxes. Add a mailbox in Settings."
+          }
+        }
+      }
+    },
+    "projects.meilensteinEntfernen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meilenstein entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove milestone"
           }
         }
       }
@@ -32646,6 +34966,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show folders"
+          }
+        }
+      }
+    },
+    "projects.nachtrag" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachtrag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addendum"
+          }
+        }
+      }
+    },
+    "projects.neueAufgabe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Aufgabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New task"
+          }
+        }
+      }
+    },
+    "projects.neuerMeilenstein" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Meilenstein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New milestone"
           }
         }
       }
@@ -32890,6 +35258,22 @@
         }
       }
     },
+    "projects.nextUp" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes: {1} · {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: {1} · {2}"
+          }
+        }
+      }
+    },
     "projects.noResults" : {
       "localizations" : {
         "de" : {
@@ -32902,6 +35286,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No matching projects."
+          }
+        }
+      }
+    },
+    "projects.nochKeinMaterialIm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Material. Im Stash markieren und „Checkout“ wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No material yet. Mark items in Stash and choose “Checkout”."
           }
         }
       }
@@ -33018,6 +35418,22 @@
         }
       }
     },
+    "projects.phaseOf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase: {1}"
+          }
+        }
+      }
+    },
     "projects.phased" : {
       "localizations" : {
         "de" : {
@@ -33046,6 +35462,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phase removed"
+          }
+        }
+      }
+    },
+    "projects.projekteSuchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search projects"
           }
         }
       }
@@ -33254,6 +35686,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drop files on a role to place them there."
+          }
+        }
+      }
+    },
+    "projects.scope.archive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive"
           }
         }
       }
@@ -33510,6 +35958,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New supplement"
+          }
+        }
+      }
+    },
+    "projects.status.doing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Arbeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In progress"
+          }
+        }
+      }
+    },
+    "projects.status.done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "projects.status.open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "projects.std" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Std."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hrs"
+          }
+        }
+      }
+    },
+    "projects.stunden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours"
+          }
+        }
+      }
+    },
+    "projects.summeBekannterPreise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summe bekannter Preise"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total of known prices"
+          }
+        }
+      }
+    },
+    "projects.supplementOf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachtrag zu {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supplement to {1}"
           }
         }
       }
@@ -33798,6 +36358,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open in ClickUp"
+          }
+        }
+      }
+    },
+    "projects.tasksOpenCount" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgabe offen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben offen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld task open"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tasks open"
+                }
+              }
+            }
           }
         }
       }
@@ -34262,6 +36862,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The project folder could not be read."
+          }
+        }
+      }
+    },
+    "projects.unvollstandig" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unvollständig:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete:"
+          }
+        }
+      }
+    },
+    "projects.wofur" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wofür"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What for"
+          }
+        }
+      }
+    },
+    "projects.zeitEntfernen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove time"
+          }
+        }
+      }
+    },
+    "projects.zeiten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeiten ·"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Times ·"
           }
         }
       }
@@ -34978,6 +37642,54 @@
         }
       }
     },
+    "settings.app.missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Datenbank fehlt: {1}. Es gelten die Voreinstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing in the database: {1}. The defaults apply."
+          }
+        }
+      }
+    },
+    "settings.app.readFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen ließen sich nicht lesen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The settings could not be read: {1}"
+          }
+        }
+      }
+    },
+    "settings.app.writeFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellung ließ sich nicht schreiben: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The setting could not be written: {1}"
+          }
+        }
+      }
+    },
     "settings.appearance.dark" : {
       "comment" : "roh",
       "localizations" : {
@@ -35137,6 +37849,70 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "settings.ausKassette" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Kassette"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From cassette"
+          }
+        }
+      }
+    },
+    "settings.bau" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build"
+          }
+        }
+      }
+    },
+    "settings.beispielpostfachEchtePostfacherSind" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispielpostfach. Echte Postfächer sind noch nicht angeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample mailbox. Real mailboxes are not connected yet."
+          }
+        }
+      }
+    },
+    "settings.build.stack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tauri · React"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electron · React"
           }
         }
       }
@@ -35785,6 +38561,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No name"
+          }
+        }
+      }
+    },
+    "settings.dasAnschlieenEinesPostfachs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Anschließen eines Postfachs kommt mit dem Mail-Kern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting a mailbox comes with the mail core."
           }
         }
       }
@@ -36477,6 +39269,22 @@
         }
       }
     },
+    "settings.daten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
     "settings.detail.none" : {
       "localizations" : {
         "de" : {
@@ -36690,6 +39498,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Draws reads sheets, plan layouts, moodboard templates and plan symbols from this folder. The files stay where they are."
+          }
+        }
+      }
+    },
+    "settings.eintrage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einträge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entries"
+          }
+        }
+      }
+    },
+    "settings.eintrage2" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} Einträge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} entries"
           }
         }
       }
@@ -37544,6 +40384,38 @@
         }
       }
     },
+    "settings.imNeuenBauNoch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im neuen Bau noch nicht angeschlossen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected in the new build yet."
+          }
+        }
+      }
+    },
+    "settings.imNeuenBauNoch2" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im neuen Bau noch ohne Wirkung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No effect in the new build yet"
+          }
+        }
+      }
+    },
     "settings.imprint.head" : {
       "localizations" : {
         "de" : {
@@ -37652,6 +40524,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Line below the imprint"
+          }
+        }
+      }
+    },
+    "settings.integrationen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 Integrationen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 integrations"
+          }
+        }
+      }
+    },
+    "settings.karten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards"
+          }
+        }
+      }
+    },
+    "settings.katalogLagerKunden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalog, Lager, Kunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catalogue, stock, customers"
           }
         }
       }
@@ -37962,6 +40882,22 @@
         }
       }
     },
+    "settings.lock.on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        }
+      }
+    },
     "settings.mail.compose" : {
       "localizations" : {
         "de" : {
@@ -38054,6 +40990,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail accounts"
+          }
+        }
+      }
+    },
+    "settings.mailKalenderKontakteDateien" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail, Kalender, Kontakte, Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail, calendar, contacts, files"
           }
         }
       }
@@ -38358,6 +41310,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Model list not loaded"
+          }
+        }
+      }
+    },
+    "settings.motion.lively" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lively"
+          }
+        }
+      }
+    },
+    "settings.motion.still" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still"
           }
         }
       }
@@ -39215,6 +42199,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Release folder"
+          }
+        }
+      }
+    },
+    "settings.projectFolder.from.bookmark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Lesezeichen der bisherigen App gelesen. Gewählt wird der Ordner dort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read from the earlier app's bookmark. The folder is chosen there."
           }
         }
       }
@@ -41773,6 +44773,22 @@
         }
       }
     },
+    "settings.versionBau" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version, Bau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version, build"
+          }
+        }
+      }
+    },
     "sevdesk.gap.addressCountryMissing" : {
       "localizations" : {
         "de" : {
@@ -44061,6 +47077,38 @@
         }
       }
     },
+    "shell.avatar.profile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein Profil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My profile"
+          }
+        }
+      }
+    },
+    "shell.blob.areas" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereiche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Areas"
+          }
+        }
+      }
+    },
     "shell.blobFace.assistant" : {
       "localizations" : {
         "de" : {
@@ -44089,6 +47137,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Click: areas · Double-click: assistant"
+          }
+        }
+      }
+    },
+    "shell.date.tomorrow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow"
+          }
+        }
+      }
+    },
+    "shell.date.yesterday" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        }
+      }
+    },
+    "shell.file.saveDownloads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In „Downloads“ sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to “Downloads”"
+          }
+        }
+      }
+    },
+    "shell.file.saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesichert: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved: {1}"
           }
         }
       }
@@ -44373,6 +47485,22 @@
         }
       }
     },
+    "shell.liegtNichtMehrIn" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ liegt nicht mehr in der App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” is no longer in the app"
+          }
+        }
+      }
+    },
     "shell.lock.passwordWrong" : {
       "localizations" : {
         "de" : {
@@ -44629,6 +47757,70 @@
         }
       }
     },
+    "shell.nichtsRuckgangigZuMachen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts rückgängig zu machen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to undo"
+          }
+        }
+      }
+    },
+    "shell.photo.choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose photo"
+          }
+        }
+      }
+    },
+    "shell.photo.remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove photo"
+          }
+        }
+      }
+    },
+    "shell.photo.replace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto ersetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace photo"
+          }
+        }
+      }
+    },
     "shell.releaseNotes.done" : {
       "localizations" : {
         "de" : {
@@ -44673,6 +47865,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Build {1} · {2}"
+          }
+        }
+      }
+    },
+    "shell.removed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„{1}“ entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“{1}” removed"
+          }
+        }
+      }
+    },
+    "shell.search.area" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Area"
+          }
+        }
+      }
+    },
+    "shell.search.go" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zu …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to …"
+          }
+        }
+      }
+    },
+    "shell.search.none" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing found."
+          }
+        }
+      }
+    },
+    "shell.search.select" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        }
+      }
+    },
+    "shell.sichernGingNicht" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern ging nicht: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save: {1}"
           }
         }
       }
@@ -45229,6 +48517,86 @@
         }
       }
     },
+    "stash.alsCsvSichern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als CSV sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as CSV"
+          }
+        }
+      }
+    },
+    "stash.app.notYet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das geht hier noch nicht: Bereiche anlegen und löschen, Einträge einlesen sowie Spalten und Fotos ändern. Einträge, Bestand, Werte und Status lassen sich ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not possible here yet: adding and deleting areas, importing entries, and changing columns and photos. Entries, stock, values and status can be changed."
+          }
+        }
+      }
+    },
+    "stash.app.readFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Stash ließ sich nicht lesen: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Stash could not be read: {1}"
+          }
+        }
+      }
+    },
+    "stash.app.stockChange" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} → {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} → {2}"
+          }
+        }
+      }
+    },
+    "stash.app.writeFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Stash ließ sich nicht schreiben: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Stash could not be written: {1}"
+          }
+        }
+      }
+    },
     "stash.area.broken" : {
       "localizations" : {
         "de" : {
@@ -45629,6 +48997,54 @@
         }
       }
     },
+    "stash.ausAktualisiert" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus {1} aktualisiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated from {1}"
+          }
+        }
+      }
+    },
+    "stash.ausDemLagerEntnehmen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Lager entnehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take from stock"
+          }
+        }
+      }
+    },
+    "stash.ausDemLagerEntnommen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} aus dem Lager entnommen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} taken from stock"
+          }
+        }
+      }
+    },
     "stash.basket.add" : {
       "localizations" : {
         "de" : {
@@ -45865,6 +49281,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{1} in basket · {2} in stock"
+          }
+        }
+      }
+    },
+    "stash.beiseite" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beiseite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside"
+          }
+        }
+      }
+    },
+    "stash.bereichEntfernt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereich „{1}“ entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Area “{1}” removed"
           }
         }
       }
@@ -46365,6 +49813,38 @@
         }
       }
     },
+    "stash.column.default" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column"
+          }
+        }
+      }
+    },
+    "stash.column.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaltenname"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column name"
+          }
+        }
+      }
+    },
     "stash.condition.defekt" : {
       "localizations" : {
         "de" : {
@@ -46473,6 +49953,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "low"
+          }
+        }
+      }
+    },
+    "stash.csvEinlesen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV einlesen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import CSV …"
           }
         }
       }
@@ -46777,6 +50273,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show datasets · to check in {1}"
+          }
+        }
+      }
+    },
+    "stash.deleted" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eintrag gelöscht"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Einträge gelöscht"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Entry deleted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entries deleted"
+                }
+              }
+            }
           }
         }
       }
@@ -47277,6 +50813,38 @@
         }
       }
     },
+    "stash.einenEintragWahlenDann" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Eintrag wählen, dann öffnet er sich hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an entry and it opens here."
+          }
+        }
+      }
+    },
+    "stash.eintragAnlegen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintrag anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create entry"
+          }
+        }
+      }
+    },
     "stash.electrics.currents" : {
       "localizations" : {
         "de" : {
@@ -47433,6 +51001,38 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "stash.empty.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch leer. Eintrag anlegen oder eine CSV-Datei einlesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty so far. Add an entry or read in a CSV file."
+          }
+        }
+      }
+    },
+    "stash.empty.noMatches" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Treffer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches."
           }
         }
       }
@@ -49429,6 +53029,38 @@
         }
       }
     },
+    "stash.geanderteEintrage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geänderte Einträge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed entries"
+          }
+        }
+      }
+    },
+    "stash.geloschtes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelöschtes"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted"
+          }
+        }
+      }
+    },
     "stash.group" : {
       "localizations" : {
         "de" : {
@@ -49813,6 +53445,22 @@
         }
       }
     },
+    "stash.history.taken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entnommen: {1} {2}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken: {1} {2}"
+          }
+        }
+      }
+    },
     "stash.history.title" : {
       "localizations" : {
         "de" : {
@@ -49857,6 +53505,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Undo: {1}"
+          }
+        }
+      }
+    },
+    "stash.imStashSuchen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Stash suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Stash"
           }
         }
       }
@@ -50077,6 +53741,46 @@
         }
       }
     },
+    "stash.import.rows" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeile"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zeilen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "stash.import.run" : {
       "localizations" : {
         "de" : {
@@ -50089,6 +53793,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import"
+          }
+        }
+      }
+    },
+    "stash.import.skip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
           }
         }
       }
@@ -50149,6 +53869,22 @@
         }
       }
     },
+    "stash.import.unnamed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(ohne Name)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(no name)"
+          }
+        }
+      }
+    },
     "stash.import.unreadable" : {
       "localizations" : {
         "de" : {
@@ -50161,6 +53897,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The file “{1}” could not be read."
+          }
+        }
+      }
+    },
+    "stash.inDerDateiStehen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Datei stehen keine Zeilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file has no rows"
           }
         }
       }
@@ -50273,6 +54025,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete only from draft or archive"
+          }
+        }
+      }
+    },
+    "stash.item.deleteMany" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eintrag löschen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Einträge löschen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete entry"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld entries"
+                }
+              }
+            }
           }
         }
       }
@@ -50613,6 +54405,22 @@
         }
       }
     },
+    "stash.jedeSpalteIstEin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Spalte ist ein Feld. Die Rolle sagt, wofür Tabelle, Suche und Checkout es nutzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each column is a field. Its role says what table, search and checkout use it for."
+          }
+        }
+      }
+    },
     "stash.lane.overview" : {
       "localizations" : {
         "de" : {
@@ -50625,6 +54433,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Overview"
+          }
+        }
+      }
+    },
+    "stash.linkKopieren" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy link"
+          }
+        }
+      }
+    },
+    "stash.linkKopiert" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link copied"
+          }
+        }
+      }
+    },
+    "stash.list.column.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezeichnung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "stash.list.fileName" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste.csv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List.csv"
+          }
+        }
+      }
+    },
+    "stash.listeAlsCsv" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste als CSV"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List as CSV"
+          }
+        }
+      }
+    },
+    "stash.marked" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Eintrag markiert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Einträge markiert"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entry marked"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entries marked"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stash.markierungAufheben" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markierung aufheben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear marks"
           }
         }
       }
@@ -52005,6 +55949,150 @@
         }
       }
     },
+    "stash.nachbestellen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachbestellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder"
+          }
+        }
+      }
+    },
+    "stash.neuGeandert" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} neu, {2} geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} new, {2} changed"
+          }
+        }
+      }
+    },
+    "stash.neueEintrage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Einträge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New entries"
+          }
+        }
+      }
+    },
+    "stash.neueSpalte" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Spalte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New column"
+          }
+        }
+      }
+    },
+    "stash.neueSpalten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Spalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New columns"
+          }
+        }
+      }
+    },
+    "stash.neuerBereich" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Bereich: {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New area: {1}"
+          }
+        }
+      }
+    },
+    "stash.neuerEintrag" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Eintrag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New entry"
+          }
+        }
+      }
+    },
+    "stash.nichtGezahlt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gezählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not counted"
+          }
+        }
+      }
+    },
+    "stash.nichtsGezahltesDabei" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts Gezähltes dabei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing counted among them"
+          }
+        }
+      }
+    },
     "stash.noMatch.text" : {
       "localizations" : {
         "de" : {
@@ -52033,6 +56121,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No matches"
+          }
+        }
+      }
+    },
+    "stash.noTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Bezeichnung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unnamed"
           }
         }
       }
@@ -52085,6 +56189,22 @@
         }
       }
     },
+    "stash.origin.manual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Hand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By hand"
+          }
+        }
+      }
+    },
     "stash.origin.since" : {
       "localizations" : {
         "de" : {
@@ -52113,6 +56233,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taken from {1}"
+          }
+        }
+      }
+    },
+    "stash.origin.unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unbekannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unknown"
           }
         }
       }
@@ -54933,6 +59069,22 @@
         }
       }
     },
+    "stash.sample.origin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example"
+          }
+        }
+      }
+    },
     "stash.save.done" : {
       "localizations" : {
         "de" : {
@@ -56461,6 +60613,70 @@
         }
       }
     },
+    "stash.spalteEntfernen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalte entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove column"
+          }
+        }
+      }
+    },
+    "stash.spalteEntfernt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalte „{1}“ entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column “{1}” removed"
+          }
+        }
+      }
+    },
+    "stash.spaltenUndBereich" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalten und Bereich …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columns and area …"
+          }
+        }
+      }
+    },
+    "stash.spaltenZuordnen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalten zuordnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map columns"
+          }
+        }
+      }
+    },
     "stash.status.active" : {
       "localizations" : {
         "de" : {
@@ -57853,6 +62069,22 @@
         }
       }
     },
+    "stash.unmark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr markieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmark"
+          }
+        }
+      }
+    },
     "stash.unnamed" : {
       "localizations" : {
         "de" : {
@@ -57865,6 +62097,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Untitled"
+          }
+        }
+      }
+    },
+    "stash.value.uncounted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht gezählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not counted"
+          }
+        }
+      }
+    },
+    "stash.view.asList" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
+    "stash.view.asTable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table"
           }
         }
       }
@@ -57933,6 +62213,22 @@
         }
       }
     },
+    "stash.zielFur" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel für {1}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target for {1}"
+          }
+        }
+      }
+    },
     "stash.zip.corrupt" : {
       "localizations" : {
         "de" : {
@@ -57997,6 +62293,22 @@
         }
       }
     },
+    "stash.zuruckholen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{1} zurückholen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring back {1}"
+          }
+        }
+      }
+    },
     "sync.failed" : {
       "comment" : "roh",
       "localizations" : {
@@ -58043,6 +62355,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Syncing …"
+          }
+        }
+      }
+    },
+    "today.karten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards"
+          }
+        }
+      }
+    },
+    "today.kartenAufDerStartseite" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten auf der Startseite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards on the start page"
+          }
+        }
+      }
+    },
+    "today.linksWahlenWasHier" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links wählen, was hier stehen soll."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose on the left what should appear here."
+          }
+        }
+      }
+    },
+    "today.nichtsOffen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts offen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing open."
+          }
+        }
+      }
+    },
+    "today.nochKeinProjektGeoffnet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Projekt geöffnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No project opened yet."
+          }
+        }
+      }
+    },
+    "today.zuletzt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
           }
         }
       }

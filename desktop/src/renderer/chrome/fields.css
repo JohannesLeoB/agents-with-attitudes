@@ -238,6 +238,16 @@
   background: var(--color-lane);
   box-shadow: 0 0 0 var(--size-hairline) var(--color-focus);
 }
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-step4);
+}
+.stepper-value {
+  min-width: var(--size-columnNumber);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .section-head > span:first-child {
   flex: 1;
   min-width: 0;

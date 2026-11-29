@@ -567,6 +567,32 @@
        "atom": "ATM-BRD-0002",
        "note": "Die Rückwand ist meist 8 oder 9 mm stark."
       },
+      "construction.grooveOffset": {
+       "value": null,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "atom": "ATM-BRD-0002",
+       "note": "Abstand der Rückwand von der hinteren Kante der Seiten (Nut). Wert offen, bis der Bauherr ihn nennt."
+      },
+      "construction.backAllowance": {
+       "value": null,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "atom": "ATM-BRD-0002",
+       "note": "Wie weit die Rückwand in die Nut reicht, je Seite. Wert offen."
+      },
+      "construction.shelfPlay": {
+       "value": null,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "Spiel des Einlegebodens je Seite. Wert offen."
+      },
+      "construction.shelfSetback": {
+       "value": null,
+       "status": "proposed",
+       "evidence": "interpretation",
+       "note": "Rücksprung des Einlegebodens von der Vorderkante. Wert offen."
+      },
       "front.thickness": {
        "value": 18,
        "status": "proposed",

@@ -96,6 +96,7 @@ function cabinet(segment: Segment, fits: Compartment[], override: CabinetOverrid
   }
   if (override.height !== undefined) made.height = override.height
   if (override.depth !== undefined) made.depth = override.depth
+  if (override.shelves !== undefined) made.shelves = override.shelves
   if (override.split) {
     const fronts = splitFronts(override.split, pack)
     if (fronts) made.fronts = fronts

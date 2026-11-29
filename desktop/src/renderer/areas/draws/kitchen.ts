@@ -74,7 +74,13 @@ function layout(run: KitchenRun, index: number, pack: KitchenSetup): Slot[] {
   return slots
 }
 
-export function generate(spec: KitchenSpec, pack: KitchenSetup): Kitchen {
+/** Shelves a hollow cabinet gets when none is stored: the pack's spacing. */
+export const defaultShelves = (height: number, pack: KitchenSetup) => Math.max(0, Math.trunc(height / pack.shelf) - 1)
+
+/** `construct`: the carcass of every cabinet as real parts (sides, bottom, top, back, shelves), without fronts, worktop or appliances. */
+export interface GenerateOptions { construct?: boolean }
+
+export function generate(spec: KitchenSpec, pack: KitchenSetup, options: GenerateOptions = {}): Kitchen {
   const runs = spec.runs
   if (!runs.length || runs.some((r) => !r.items.length)) throw new DrawsError('empty')
   const prefix = spec.prefix ?? ''
@@ -98,7 +104,7 @@ export function generate(spec: KitchenSpec, pack: KitchenSetup): Kitchen {
     layouts.push(layout(run, i, pack))
   })
   const used = new Set<string>()
-  layouts.forEach((slots, i) => emit(slots, i, runs[i].origin === undefined, frames[i], spec, pack, prefix, wallLine, out, used))
+  layouts.forEach((slots, i) => emit(slots, i, runs[i].origin === undefined, frames[i], spec, pack, prefix, wallLine, out, used, options.construct === true))
   out.materials = [...used].sort()
   return out
 }
@@ -156,7 +162,7 @@ type BoxFn = (id: string, name: string, material: string, role: string, group: s
   u0: number, u1: number, v0: number, v1: number, z0: number, z1: number) => Part
 
 function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: KitchenSpec, pack: KitchenSetup, prefix: string,
-  V: number, out: Kitchen, used: Set<string>) {
+  V: number, out: Kitchen, used: Set<string>, construct: boolean) {
   const ft = pack.front.thickness
   const h = pack.heights
   const tag = (mount: CabinetMount) => (pack.groups[mount] ?? mount) + (run === 0 ? '' : `_${run}`)
@@ -177,25 +183,28 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
     const res = resolve(spec, cab, pack)
     const fallback = make(slot.kind.front)
     let stack = cab.fronts ?? (fallback ? [fallback] : [])
-    const inlays = stack.filter((fr) => fr.type === 'appliance' && fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined)
-    stack = stack.filter((fr) => !inlays.some((i) => same(i, fr)))
-    const hollow = (slot.kind.front === 'none' && cab.fronts === undefined) || (stack.length > 0 && stack.every((fr) => fr.type === 'open'))
+    const inlays = construct ? [] : stack.filter((fr) => fr.type === 'appliance' && fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined)
+    stack = construct ? [] : stack.filter((fr) => !inlays.some((i) => same(i, fr)))
+    const hollow = construct || (slot.kind.front === 'none' && cab.fronts === undefined) || (stack.length > 0 && stack.every((fr) => fr.type === 'open'))
     const title = slot.kind.name + ' ' + cm(slotWidth(slot))
     if (hollow) {
       const p = pack.panel
       const role = pack.roles['carcass'] ?? ''
       const w = (k: string) => pack.words[k] ?? ''
+      const c = construct ? pack.construction ?? {} : {}
+      const groove = c.grooveOffset ?? 0, reach = c.backAllowance ?? 0, play = c.shelfPlay ?? 0, setback = c.shelfSetback ?? 0
+      const rear = V - groove - pack.back
       out.parts.push(
         box(id + 'p0', w('side'), res.cabinet, role, group, slot.u0, slot.u0 + p, vb, V, slot.z0, z1),
         box(id + 'p1', w('side'), res.cabinet, role, group, slot.u1 - p, slot.u1, vb, V, slot.z0, z1),
-        box(id + 'p2', w('bottom'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, slot.z0, slot.z0 + p),
-        box(id + 'p3', w('top'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, z1 - p, z1),
-        box(id + 'p4', w('back'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, V - pack.back, V, slot.z0 + p, z1 - p),
+        box(id + 'p2', w('bottom'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, rear, slot.z0, slot.z0 + p),
+        box(id + 'p3', w('top'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, rear, z1 - p, z1),
+        box(id + 'p4', w('back'), res.cabinet, role, group, slot.u0 + p - reach, slot.u1 - p + reach, rear, rear + pack.back, slot.z0 + p - reach, z1 - p + reach),
       )
-      const shelves = Math.max(0, Math.trunc(slot.h / pack.shelf) - 1)
+      const shelves = Math.max(0, Math.trunc(cab.shelves ?? defaultShelves(slot.h, pack)))
       for (let k = 0; k < shelves; k++) {
         const z = slot.z0 + (slot.h * (k + 1)) / (shelves + 1) - p / 2
-        out.parts.push(box(id + `s${k}`, w('shelf'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, V - pack.back, z, z + p))
+        out.parts.push(box(id + `s${k}`, w('shelf'), res.cabinet, role, group, slot.u0 + p + play, slot.u1 - p - play, vb + setback, rear, z, z + p))
       }
     } else {
       out.parts.push(box(id, title, res.cabinet, pack.roles['carcass'] ?? '', group, slot.u0, slot.u1, vb, V, slot.z0, z1))

@@ -25,6 +25,7 @@ import {
   RichRow,
   Segmented,
   Slider,
+  Stepper,
   StackLane,
   Surface,
   CanvasWell,
@@ -241,6 +242,17 @@ const scenes: Record<string, () => ReactNode> = {
       <FieldRow label="Höhe">
         <NumberField label="Höhe" value={undefined} placeholder={800} unit="mm" onCommit={noop} />
       </FieldRow>
+    </Plate>
+  ),
+  Stepper: () => (
+    <Plate>
+      <Stateful initial={2}>
+        {(v, set) => (
+          <FieldRow label="Einlegeböden">
+            <Stepper value={v} min={0} max={8} label="Einlegeböden" onChange={set} />
+          </FieldRow>
+        )}
+      </Stateful>
     </Plate>
   ),
   TextField: () => (
