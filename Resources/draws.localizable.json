@@ -2140,8 +2140,8 @@
    "en": "Find Photo …"
   },
   "draws.board.check": {
-   "de": "Vor der Ausgabe",
-   "en": "Before output"
+   "de": "Prüfung vor der Ausgabe",
+   "en": "Check before output"
   },
   "draws.board.checking": {
    "de": "Prüft Bilder und Schriften …",
@@ -2650,6 +2650,152 @@
   "draws.pdf.failed": {
    "de": "Die erste Seite von {1} lässt sich nicht lesen: {2}",
    "en": "The first page of {1} cannot be read: {2}"
+  },
+  "draws.runner.fits": {
+   "de": "Auszug: {1}, Nennlänge {2} mm; braucht {3} mm Innentiefe.",
+   "en": "Runner: {1}, nominal length {2} mm; needs {3} mm of inside depth."
+  },
+  "draws.runner.none": {
+   "de": "Für {1} mm Innentiefe führt das Setup keine Auszugsschiene.",
+   "en": "The setup has no drawer runner for {1} mm of inside depth."
+  },
+  "draws.origin.adopted": {
+   "de": "Aus dem Pack, entschieden",
+   "en": "From the pack, decided"
+  },
+  "draws.origin.estimated": {
+   "de": "Aus dem Pack, vorgeschlagen oder offen",
+   "en": "From the pack, proposed or open"
+  },
+  "draws.origin.confirm": {
+   "de": "{1} als eingegeben bestätigen",
+   "en": "Confirm {1} as entered"
+  },
+  "draws.origin.legend": {
+   "de": "Punkte: ● eingegeben · ◐ Pack, entschieden · ○ Pack, vorgeschlagen oder offen. Ein Klick auf einen Pack-Wert bestätigt ihn.",
+   "en": "Dots: ● entered · ◐ pack, decided · ○ pack, proposed or open. A click on a pack value confirms it."
+  },
+  "draws.look": {
+   "de": "Ausführung",
+   "en": "Finish"
+  },
+  "draws.look.pack": {
+   "de": "wie Pack",
+   "en": "as pack"
+  },
+  "draws.look.auto": {
+   "de": "automatisch",
+   "en": "automatic"
+  },
+  "draws.look.material.front": {
+   "de": "Fronten",
+   "en": "Fronts"
+  },
+  "draws.look.material.carcass": {
+   "de": "Korpus",
+   "en": "Carcass"
+  },
+  "draws.look.material.worktop": {
+   "de": "Arbeitsplatte",
+   "en": "Worktop"
+  },
+  "draws.look.material.plinth": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.look.grip": {
+   "de": "Griff",
+   "en": "Grip"
+  },
+  "draws.look.grip.handle": {
+   "de": "Griffstange",
+   "en": "Handle"
+  },
+  "draws.look.grip.channel": {
+   "de": "Griffleiste",
+   "en": "Channel"
+  },
+  "draws.look.grip.push": {
+   "de": "ohne Griff",
+   "en": "Push"
+  },
+  "draws.look.style": {
+   "de": "Frontstil",
+   "en": "Front style"
+  },
+  "draws.look.style.flat": {
+   "de": "glatt",
+   "en": "Flat"
+  },
+  "draws.look.style.frame": {
+   "de": "Rahmen",
+   "en": "Frame"
+  },
+  "draws.look.style.glass": {
+   "de": "Glas",
+   "en": "Glass"
+  },
+  "draws.look.plinth": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.look.plinth.panel": {
+   "de": "Blende",
+   "en": "Panel"
+  },
+  "draws.look.plinth.legs": {
+   "de": "Füße",
+   "en": "Legs"
+  },
+  "draws.look.edge": {
+   "de": "Kante vorn",
+   "en": "Front edge"
+  },
+  "draws.material.korpus": {
+   "de": "Korpus",
+   "en": "Carcass"
+  },
+  "draws.material.front": {
+   "de": "Front",
+   "en": "Front"
+  },
+  "draws.material.platte": {
+   "de": "Platte",
+   "en": "Slab"
+  },
+  "draws.material.sockel": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.material.eiche": {
+   "de": "Eiche",
+   "en": "Oak"
+  },
+  "draws.photo.search": {
+   "de": "Foto suchen: {1} liegt nicht an dem Ort, den die Arbeit nennt.",
+   "en": "Find the photo: {1} is not where the work says it is."
+  },
+  "draws.board.missingPicture": {
+   "de": "Bild fehlt",
+   "en": "Picture missing"
+  },
+  "draws.board.check.missing": {
+   "de": {
+    "one": "%lld Bild fehlt und bleibt in der Ausgabe leer.",
+    "other": "%lld Bilder fehlen und bleiben in der Ausgabe leer."
+   },
+   "en": {
+    "one": "%lld picture is missing and stays empty in the output.",
+    "other": "%lld pictures are missing and stay empty in the output."
+   }
+  },
+  "draws.board.check.ok": {
+   "de": "Alle Bilder sind da.",
+   "en": "All pictures are there."
+  },
+  "draws.chain.sum": {
+   "de": "Summe der Maße",
+   "en": "Sum of measures"
   }
  }
 }

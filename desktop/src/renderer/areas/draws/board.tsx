@@ -9,8 +9,8 @@ import { newId, patch } from "../../core/store";
 import setup from "@resources/draws_setup.json";
 import { useFileUrl } from "../stash/cards";
 import { pdf } from "../../core/print";
-import { t } from "../../core/texts";
-import { type BoardItem, type BoardPage, boardOf, drafts, editBoard, useBoard } from "./drafts";
+import { t, tn } from "../../core/texts";
+import { type BoardItem, type BoardPage, type Moodboard, boardOf, drafts, editBoard, useBoard } from "./drafts";
 
 const PAGE = { w: setup.board.width, h: setup.board.height };
 
@@ -236,6 +236,23 @@ export function BoardLibrary() {
   );
 }
 
+/** Before the output: which pictures of the moodboard are gone from the app's file store. */
+function BoardCheck({ board }: { board: Moodboard }) {
+  const [missing, setMissing] = useState<string[]>([]);
+  const files = board.pages.flatMap((page) => page.items.flatMap((item) => (item.file ? [item.file] : []))).join(",");
+  useEffect(() => {
+    let live = true;
+    void Promise.all(files.split(",").filter(Boolean).map(async (id) => ((await fileBlob(id)) ? undefined : id))).then((gone) => live && setMissing(gone.filter((id): id is string => !!id)));
+    return () => void (live = false);
+  }, [files]);
+  return (
+    <>
+      <BlockHead>{t("draws.board.check")}</BlockHead>
+      {missing.length ? <BlockNote>{tn("draws.board.check.missing", missing.length)}</BlockNote> : <BlockNote>{t("draws.board.check.ok")}</BlockNote>}
+    </>
+  );
+}
+
 export function BoardInspector() {
   const board = useBoard();
   const { selected } = drafts.use();
@@ -247,7 +264,10 @@ export function BoardInspector() {
     });
   if (!item)
     return (
-      <BlockNote>{t("draws.einBildOderEinen")}</BlockNote>
+      <>
+        <BlockNote>{t("draws.einBildOderEinen")}</BlockNote>
+        <BoardCheck board={board} />
+      </>
     );
   return (
     <>
@@ -290,7 +310,7 @@ function BoardPaper({ pages, urls }: { pages: BoardPage[]; urls: Map<string, str
         <PrintedPage key={page.id} width={PAGE.w} height={PAGE.h}>
           {page.items.map((item) => {
             const at = { left: `${item.x}pt`, top: `${item.y}pt`, width: `${item.w}pt`, height: `${item.h}pt` };
-            if (item.file) return urls.has(item.file) ? <img key={item.id} src={urls.get(item.file)} alt="" style={at} /> : null;
+            if (item.file) return urls.has(item.file) ? <img key={item.id} src={urls.get(item.file)} alt="" style={at} /> : <p key={item.id} style={at}>{t("draws.board.missingPicture")}</p>;
             return (
               <p key={item.id} style={{ ...at, fontSize: `${item.size ?? 12}pt` }}>
                 {item.text}

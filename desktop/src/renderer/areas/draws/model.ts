@@ -126,6 +126,8 @@ export interface Variant {
   stage: string
   zones: Zone[]
   materials: Record<string, string>
+  /** The look the user chose for the whole kitchen: grip, front style, plinth, edge. Empty means the pack's start. */
+  features: Features
   plinthLikeFront: boolean
   sketch: Sketch
 }
@@ -241,7 +243,7 @@ export class DrawsError extends Error {}
 interface RawZone { id?: string; name?: string; segments?: string; compartments?: Compartment[][]; overrides?: (Partial<Omit<CabinetOverride, 'split'>> & { split?: unknown })[] }
 interface RawVariant {
   id?: string; letter?: string; stage?: string; heights?: VariantHeights; construction?: VariantHeights; zones?: RawZone[]; segments?: string; materials?: Record<string, string>
-  plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
+  features?: Features; plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
 }
 
 export function decodeVariant(raw: RawVariant | null | undefined): Variant {
@@ -255,6 +257,7 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
     stage: String(raw?.stage ?? 'planning'),
     zones: zones.length ? zones : [decodeZone({ segments: raw?.segments ?? '' })],
     materials: raw?.materials ?? {},
+    features: decodeFeatures(raw?.features),
     plinthLikeFront: raw?.plinthLikeFront ?? true,
     sketch: {
       underlay: sketch.underlay,
@@ -263,6 +266,16 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
       inks: sketch.inks ?? [],
     },
   }
+}
+
+const grips: GripStyle[] = ['handle', 'channel', 'push'], styles: FrontStyle[] = ['flat', 'frame', 'glass'], plinths: PlinthStyle[] = ['panel', 'legs']
+function decodeFeatures(raw: Features | undefined): Features {
+  const found: Features = {}
+  if (raw?.grip && grips.includes(raw.grip)) found.grip = raw.grip
+  if (raw?.style && styles.includes(raw.style)) found.style = raw.style
+  if (raw?.plinth && plinths.includes(raw.plinth)) found.plinth = raw.plinth
+  if (typeof raw?.edge === 'boolean') found.edge = raw.edge
+  return found
 }
 
 /** The typed kitchen heights and construction values of a stored variant: a number counts, anything else is the pack's. */

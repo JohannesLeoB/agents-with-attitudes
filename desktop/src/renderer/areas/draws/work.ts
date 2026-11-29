@@ -16,6 +16,8 @@ export const view = createStore("draws", {
   letter: "",
   editor: "plan" as Editor,
   layout: "",
+  /** The scale of the plan's flat views, 1:n; 0 lets the sheet choose the smallest that fits. */
+  scale: 0,
   selection: { zone: 0, segment: 0 } as Selection,
   carcassView: "iso" as "iso" | "front",
 });

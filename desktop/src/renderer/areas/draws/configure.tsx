@@ -1,14 +1,15 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
 import { type ReactNode, useMemo } from 'react'
-import { Buttons, Choice, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
+import { Buttons, Choice, OriginDot, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { t, tn } from '../../core/texts'
 import { board, frontWorld, onPaper, type SheetItem } from './composer'
 import * as edit from './edits'
 import { cabinetSize, frontLeaves, generate, make, shelfLimit, shelvesFor } from './kitchen'
+import { runnerFor } from './catalogue'
 import { flawsOf, markFlaws } from './problems'
 import { flawColor } from './sheet'
 import { cabinetKinds, splitFromName, type Cabinet, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type KitchenSetup, type Variant, type VariantHeights } from './model'
-import { cabinetFor, cabinetTitle, kitchenSpec, parseSegments, shelfFallback } from './plan'
+import { cabinetFor, cabinetTitle, kitchenSpec, lookOf, parseSegments, shelfFallback } from './plan'
 import type { IsoStyle, Packs } from './setup'
 import type { ViewSpec } from './composer'
 
@@ -34,12 +35,18 @@ export function measuresOf(cab: Cabinet, width: number, setup: KitchenSetup, own
 }
 
 /** A field row with the value in force. Emptying it takes the inherited value over; something invalid brings the shown value back. */
-export function MeasureField({ label, value, field, open, onCommit }: {
+/** Where a shown value comes from: typed by the user, or the pack's (decided or not). */
+export type Source = 'typed' | 'adopted' | 'estimated'
+export const sourceOf = (typed: boolean, status: string | undefined): Source => (typed ? 'typed' : status === 'decided' ? 'adopted' : 'estimated')
+
+export function MeasureField({ label, value, field, open, source, onCommit }: {
   label: string
   /** Empty where the pack does not know the value yet. */
   value: number | undefined
   /** Shown in the empty field. */
   open?: string
+  /** The dot before the field says where the value comes from; a click on a pack value confirms it as typed. */
+  source?: Source
   /** What is typed: any value above 0, or from 0 where 0 means none (plinth, worktop, groove). */
   field: string
   onCommit: (value: number | undefined) => void
@@ -47,6 +54,10 @@ export function MeasureField({ label, value, field, open, onCommit }: {
   const positive = edit.isPositive(field)
   return (
     <FieldRow label={label}>
+      {source && (
+        <OriginDot origin={source === 'typed' ? 'measured' : source} title={t(source === 'typed' ? 'draws.certainty.given' : 'draws.origin.' + source)} label={t('draws.origin.confirm', label)}
+          onClick={() => source !== 'typed' && value !== undefined && onCommit(value)} />
+      )}
       <NumberField label={label} value={value} placeholder={open} unit="mm" above={positive ? 0 : undefined} min={positive ? undefined : 0} onCommit={onCommit} />
     </FieldRow>
   )
@@ -68,7 +79,7 @@ export function ConfiguratorCanvas({ variant, packs, library, style, selection, 
   const drawn = useMemo(() => {
     if (!zone) return undefined
     try {
-      const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + selection.zone, variant.heights)
+      const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + selection.zone, variant.heights, lookOf(variant))
       if (!spec) return { items: [], picks: [], names: [] as string[], world: { x: 0, y: 0, w: 400, h: 300 } }
       const made = generate(spec, packs.kitchen)
       const parts = made.parts
@@ -149,6 +160,10 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const measures = cabinet ? measuresOf(cabinet, segment.width, pack, variant.heights) : undefined
   const kitchen = kitchenHeights(variant.heights, pack)
   const leaves = cabinet ? frontLeaves(cabinet, pack, variant.heights) : []
+  // A drawer needs runners of a nominal length: the pack's runners say which fits the inside depth, as a hint.
+  const drawered = leaves.some((leaf) => leaf.type === 'drawers')
+  const inside = (measures?.depth ?? 0) - (variant.heights.back ?? pack.back)
+  const runner = drawered ? runnerFor(inside) : undefined
   const hingeNow = override.hinge ?? fronts.find((f) => f.side)?.side ?? (segment && segment.width >= pack.door.pairFrom ? 'pair' : pack.door.side)
   /** The stepper of a counted compartment: shelves follow the cabinet's one shelf count, drawers their own. */
   const counted = (fit: Compartment, k: number) => {
@@ -166,6 +181,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
 
   return (
     <>
+      <Hint>{t('draws.origin.legend')}</Hint>
       <Fold label={t('draws.zone')} note={variant.zones.length > 1 ? variant.zones.length : undefined}>
         {variant.zones.length > 1 ? (
           <FieldRow label={t('draws.zone')}>
@@ -187,12 +203,14 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       </Fold>
       <Fold label={t('draws.kitchen.heights')}>
         {(['plinth', 'carcass', 'worktop'] as const).map((key) => (
-          <MeasureField key={key} label={t('draws.kitchen.' + key)} value={kitchen[key]} field={key} onCommit={(value) => apply(edit.setOwn(raws, v, key, value))} />
+          <MeasureField key={key} label={t('draws.kitchen.' + key)} value={kitchen[key]} field={key} source={sourceOf(variant.heights[key] !== undefined, packs.status['heights.' + key])} onCommit={(value) => apply(edit.setOwn(raws, v, key, value))} />
         ))}
       </Fold>
       {segment && cabinet ? (
         <Fold label={t('draws.inspector.segment', i + 1)}>
           <FieldRow label={t('draws.field.width')}>
+            <OriginDot origin={override.origin?.width === 'typed' ? 'measured' : 'estimated'} title={t(override.origin?.width === 'typed' ? 'draws.certainty.given' : 'draws.origin.estimated')}
+              label={t('draws.origin.confirm', t('draws.field.width'))} onClick={() => override.origin?.width !== 'typed' && apply(edit.setWidth(raws, v, z, i, segment.width))} />
             <NumberField label={t('draws.field.width')} value={segment.width} unit="mm" above={0} onCommit={(value) => value && apply(edit.setWidth(raws, v, z, i, value))} />
             <Choice value={String(segment.width)} text="" label={t('draws.field.width')} onChange={(id) => apply(edit.setWidth(raws, v, z, i, Number(id)))}
               options={widths.map((w) => [String(w), `${w} mm`] as [string, string])} />
@@ -203,8 +221,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           </FieldRow>
           {measures && (
             <>
-              <MeasureField label={t('draws.field.height')} value={measures.height} field="height" onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
-              <MeasureField label={t('draws.field.depth')} value={measures.depth} field="depth" onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
+              <MeasureField label={t('draws.field.height')} value={measures.height} field="height" source={sourceOf(override.origin?.height === 'typed', packs.status['kinds.' + cabinet.kind + '.height'])} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
+              <MeasureField label={t('draws.field.depth')} value={measures.depth} field="depth" source={sourceOf(override.origin?.depth === 'typed', packs.status['kinds.' + cabinet.kind + '.depth'])} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
             </>
           )}
           <FieldRow label={t('draws.field.split')}>
@@ -228,6 +246,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       ) : null}
       {segment && leaves.length > 0 ? (
         <Fold label={t('draws.fronts')} note={leaves.length}>
+          {runner && <Hint>{t('draws.runner.fits', runner.name, runner.length, runner.needs)}</Hint>}
+          {!runner && drawered && <Hint>{t('draws.runner.none', Math.round(inside))}</Hint>}
           {leaves.map((leaf, k) => (
             <MeasureField key={leaf.index} label={t('draws.front.number', k + 1, t('draws.front.' + leaf.type))} value={Math.round(leaf.height * 10) / 10} field="frontHeight"
               onCommit={(value) => apply(edit.setFrontHeight(raws, v, z, i, leaf.index, value))} />

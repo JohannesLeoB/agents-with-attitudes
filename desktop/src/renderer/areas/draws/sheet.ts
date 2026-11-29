@@ -5,7 +5,7 @@ import { board, extent, isoElevation, type Cell, type SheetItem, type ViewSpec }
 import { generate, make, type Problem } from './kitchen'
 import { flawsOf, markFlaws, type Flaw } from './problems'
 import { DrawsError, type Front, type Part, type Variant, type Zone } from './model'
-import { cabinetFor, cabinetParts, kitchenSpec, parseSegments } from './plan'
+import { cabinetFor, cabinetParts, kitchenSpec, lookOf, parseSegments } from './plan'
 import type { IsoStyle, Packs } from './setup'
 
 /** The part of tokens.json read here: the light paper colours (each `$value.hex`) and the plan stamp tracking ratio. */
@@ -33,21 +33,21 @@ export interface PlanResult { items: SheetItem[]; problems: string[]; flaws: Fla
 
 const drawn = (zone: Zone) => parseSegments(zone.segments).length > 0
 
-function zoneKitchen(zone: Zone, index: number, packs: Packs, library: Parameters<typeof kitchenSpec>[1], heights?: Variant['heights']): { parts: Part[]; problems: Problem[] } | undefined {
-  const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + index, heights)
+function zoneKitchen(zone: Zone, index: number, packs: Packs, library: Parameters<typeof kitchenSpec>[1], variant: Variant): { parts: Part[]; problems: Problem[] } | undefined {
+  const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + index, variant.heights, lookOf(variant))
   return spec ? generate(spec, packs.kitchen) : undefined
 }
 
 function planScale(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1]): number | undefined {
   const size = rowSize(packs, variant.zones.filter(drawn).length)
   const extents = variant.zones.flatMap((zone, index) => {
-    try { const made = zoneKitchen(zone, index, packs, library, variant.heights); return made?.parts.length ? [made.parts] : [] } catch { return [] }
+    try { const made = zoneKitchen(zone, index, packs, library, variant); return made?.parts.length ? [made.parts] : [] } catch { return [] }
   })
   return extents.length ? drawingScale(extents, packs, size) : undefined
 }
 
 export function planSheet(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1], options: {
-  layout?: string; style: { view: ViewSpec; iso: IsoStyle }; dimensions: boolean; date: Date; facts?: Record<string, string>
+  layout?: string; scale?: number; style: { view: ViewSpec; iso: IsoStyle }; dimensions: boolean; date: Date; facts?: Record<string, string>
 }): PlanResult {
   const s = packs.sheet
   const items: SheetItem[] = []
@@ -63,7 +63,7 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
   items.push({ t: 'rect', x: columnX, y: s.margin, w: s.thin, h: s.height - s.margin * 2, fill: ink })
 
   const rows = variant.zones.map((zone, index) => ({ zone, index })).filter(({ zone }) => drawn(zone))
-  const scale = planScale(variant, packs, library)
+  const scale = options.scale && options.scale > 0 ? options.scale : planScale(variant, packs, library)
   const layout = packs.layouts.find((l) => l.id === options.layout) ?? packs.layouts[0]
   if (rows.length && scale) {
     const size = rowSize(packs, rows.length)
@@ -72,7 +72,7 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
       const name = zone.name || t('draws.zone.default', index + 1)
       items.push({ t: 'text', text: name, x: s.margin + s.gap, y: top, size: pt(s.titleSize), anchor: 'start', weight: 500, color: ink, rotation: 0, baseline: 'top' })
       try {
-        const made = zoneKitchen(zone, index, packs, library, variant.heights)
+        const made = zoneKitchen(zone, index, packs, library, variant)
         const parts = made?.parts
         if (!made || !parts?.length) return
         const ox = s.margin + s.gap, oy = top + s.gap

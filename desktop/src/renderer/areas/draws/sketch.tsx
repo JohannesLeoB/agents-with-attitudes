@@ -389,6 +389,11 @@ export function SketchInspector() {
         <BlockNote>{t("draws.nochNichtKalibriertEine")}</BlockNote>
       )}
       {sketch.measures.length > 0 && <BlockHead>{t("stash.role.group.measures")}</BlockHead>}
+      {sketch.measures.some((m) => m.value !== undefined) && (
+        <FieldRow label={t("draws.chain.sum")}>
+          <span className="value-text">{sketch.measures.reduce((sum, m) => sum + (m.value ?? 0), 0).toLocaleString()} mm</span>
+        </FieldRow>
+      )}
       {sketch.measures.map((measure, i) => (
         <FieldRow key={measure.id} label={t("draws.ma", i + 1)}>
           <OriginDot

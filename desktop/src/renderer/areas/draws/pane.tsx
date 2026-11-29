@@ -28,25 +28,27 @@ import type { Area, LaneControl, Pane, Side } from "../../core/area";
 import { fileURL, signalReady } from "../../core/bridge";
 import { checkoutMenu, type Piece } from "../../core/checkout";
 import { matches } from "../../core/format";
-import { notify } from "../../core/notices";
+import { fail, notify } from "../../core/notices";
 import { pdf } from "../../core/print";
-import { locale, t, tn } from "../../core/texts";
+import { language, locale, named, t, tn } from "../../core/texts";
 import { BoardCanvas, BoardFoot, BoardInspector, BoardLibrary } from "./board";
 import type { SheetItem } from "./composer";
 import { CarcassCanvas, CarcassFoot, CarcassList, CarcassPanel } from "./carcass";
 import { ConfiguratorCanvas, SegmentPanel, type Editing } from "./configure";
 import { drafts, redoDraft, showDraft, undoDraft } from "./drafts";
+import * as edit from "./edits";
 import { insertCabinet, type RawVariant, setStage } from "./edits";
-import { cabinetGroups, decodeVariant, type LibraryCabinet, type Sketch, type Variant } from "./model";
+import { cabinetGroups, decodeVariant, standardStart, type LibraryCabinet, type Sketch, type Variant } from "./model";
 import { packLibrary, parseSegments } from "./plan";
 import { type Flaw } from "./problems";
+import { catalogueTypes } from "./catalogue";
 import { loadPacks } from "./setup";
 import { defaultStyle, inventory, planSheet } from "./sheet";
 import { SketchCanvas, SketchFoot, SketchInspector, sketchKeys } from "./sketch";
 import * as w from "./work";
 
 const packs = loadPacks();
-const library = packLibrary(packs.kitchen);
+const library = packLibrary(packs.kitchen, catalogueTypes(language));
 const number = new Intl.NumberFormat(locale);
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 const style = defaultStyle(packs, (raw as { look: { azimuth: number; tilt: number } }).look);
@@ -80,8 +82,8 @@ function useOpen() {
   const variant: Variant | undefined = variants[index];
   const layout = layouts.includes(view.layout) ? view.layout : layouts[0];
   const drawn = useMemo(
-    () => (variant ? planSheet(variant, packs, library, { layout, style, dimensions: true, date: new Date() }) : { items: [] as SheetItem[], problems: [] as string[], flaws: [] as Flaw[], scale: undefined }),
-    [variant, layout],
+    () => (variant ? planSheet(variant, packs, library, { layout, scale: view.scale, style, dimensions: true, date: new Date() }) : { items: [] as SheetItem[], problems: [] as string[], flaws: [] as Flaw[], scale: undefined }),
+    [variant, layout, view.scale],
   );
   const editing: Editing = { raws: open.raws, index, apply: w.apply };
   return { open, view, variants, index, variant, layout, drawn, editing };
@@ -163,6 +165,10 @@ function StoredSketch({ sketch }: { sketch: Sketch }) {
     return { x, y, w: Math.max(Math.max(...xs) - x, 1), h: Math.max(Math.max(...ys) - y, 1) };
   }, [key, image?.w, scale]);
   const line = Math.max(bounds.w, bounds.h) / 600;
+  // A photo the work names but the folder does not hold is said, not left empty.
+  useEffect(() => {
+    if (url && image && image.w === 0) fail(t("draws.photo.search", sketch.underlay?.path ?? ""));
+  }, [url, image?.w]);
   return (
     <Surface world={bounds} fitKey={JSON.stringify(bounds)}>
       <SketchLayer
@@ -342,6 +348,42 @@ function pieces(variant: Variant): Piece[] {
     .map(([kind, amount]) => ({ id: kind, title: t("draws.piece." + kind), amount, unit: t("draws.piece.unit"), values: [], origin }));
 }
 
+const tints = Object.keys(packs.ci.tints);
+const start = packs.kitchen.start ?? standardStart;
+const materialParts = ["front", "carcass", "worktop", "plinth"] as const;
+
+/** How the whole kitchen looks: materials of its parts, grip, front style, plinth and edge. What is not chosen stays the pack's. */
+function Look({ variant, editing }: { variant: Variant; editing: Editing }) {
+  const { raws, index: v, apply } = editing;
+  const features = variant.features;
+  const set = (key: "grip" | "style" | "plinth", value: string) => apply(edit.setFeature(raws, v, key, value));
+  return (
+    <Fold label={t("draws.look")}>
+      {materialParts.map((part) => (
+        <FieldRow key={part} label={t("draws.look.material." + part)}>
+          <Choice
+            value={variant.materials[part] ?? ""}
+            onChange={(id) => apply(edit.setMaterial(raws, v, part, id || undefined))}
+            options={[["", t("draws.look.pack")], ...tints.map((key) => [key, named("draws.material." + key, key)] as [string, string])]}
+          />
+        </FieldRow>
+      ))}
+      <FieldRow label={t("draws.look.grip")}>
+        <Segmented value={features.grip ?? start.grip} options={(["handle", "channel", "push"] as const).map((id) => [id, t("draws.look.grip." + id)] as [string, string])} onChange={(id) => set("grip", id)} />
+      </FieldRow>
+      <FieldRow label={t("draws.look.style")}>
+        <Segmented value={features.style ?? start.style} options={(["flat", "frame", "glass"] as const).map((id) => [id, t("draws.look.style." + id)] as [string, string])} onChange={(id) => set("style", id)} />
+      </FieldRow>
+      <FieldRow label={t("draws.look.plinth")}>
+        <Segmented value={features.plinth ?? start.plinth} options={(["panel", "legs"] as const).map((id) => [id, t("draws.look.plinth." + id)] as [string, string])} onChange={(id) => set("plinth", id)} />
+      </FieldRow>
+      <FieldRow label={t("draws.look.edge")}>
+        <Toggle on={features.edge ?? start.edge} label={t("draws.look.edge")} onChange={(on) => apply(edit.setFeature(raws, v, "edge", on))} />
+      </FieldRow>
+    </Fold>
+  );
+}
+
 function VariantPanel() {
   const { open, view, variants, index, variant, layout, drawn, editing } = useOpen();
   const [folds, setFolds] = useState({ variants: true, sheet: true, checkout: true });
@@ -402,13 +444,20 @@ function VariantPanel() {
           widths={widths}
         />
       )}
+      {variant && (view.editor === "configurator" || view.editor === "plan") && <Look variant={variant} editing={editing} />}
       {view.editor === "plan" && (
         <Fold label={t("draws.view")} open={folds.sheet} onToggle={fold("sheet")}>
           <FieldRow label={t("draws.layout.choose")}>
             <Choice value={layout} onChange={(id) => w.view.set({ layout: id })} options={layouts.map((id) => [id, t("draws.layout." + id)] as [string, string])} />
           </FieldRow>
           <FieldRow label={t("draws.plan.format")}>{packs.sheet.format ?? "–"}</FieldRow>
-          <FieldRow label={t("draws.plan.scaleLabel")}>{drawn.scale ? `1:${drawn.scale}` : "–"}</FieldRow>
+          <FieldRow label={t("draws.plan.scaleLabel")}>
+            <Choice
+              value={String(view.scale)}
+              onChange={(id) => w.view.set({ scale: Number(id) })}
+              options={[["0", drawn.scale && !view.scale ? `${t("draws.look.auto")} 1:${drawn.scale}` : t("draws.look.auto")], ...packs.template.scales.map((n) => [String(n), `1:${n}`] as [string, string])]}
+            />
+          </FieldRow>
         </Fold>
       )}
       {view.editor !== "carcass" && (

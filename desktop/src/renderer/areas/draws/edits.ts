@@ -307,6 +307,27 @@ export function setOwn(variants: RawVariant[], v: number, key: OwnKey, value: nu
   }), v)
 }
 
+/** A feature of the whole kitchen (grip, front style, plinth, edge); `undefined` puts the pack's start back. */
+export function setFeature(variants: RawVariant[], v: number, key: 'grip' | 'style' | 'plinth' | 'edge', value: string | boolean | undefined) {
+  return unless(variants, variants.map((variant, i) => {
+    if (i !== v) return variant
+    const features = { ...(variant.features ?? {}) }
+    if (value === undefined) delete features[key]; else features[key] = value
+    const { features: _drop, ...rest } = variant
+    return Object.keys(features).length ? { ...rest, features } : rest
+  }), v)
+}
+
+/** The material of a part for the whole kitchen (front, carcass, worktop, plinth); `undefined` puts the pack's back. Typing a plinth material ends "plinth like front". */
+export function setMaterial(variants: RawVariant[], v: number, part: 'front' | 'carcass' | 'worktop' | 'plinth', value: string | undefined) {
+  return unless(variants, variants.map((variant, i) => {
+    if (i !== v) return variant
+    const materials = { ...(variant.materials ?? {}) }
+    if (value === undefined) delete materials[part]; else materials[part] = value
+    return { ...variant, materials, ...(part === 'plinth' && value !== undefined ? { plinthLikeFront: false } : {}) }
+  }), v)
+}
+
 export function resetCabinet(variants: RawVariant[], v: number, z: number, index: number) {
   return tailor(variants, v, z, index, true, (o) => ({ origin: keepWidthOrigin(o) }))
 }

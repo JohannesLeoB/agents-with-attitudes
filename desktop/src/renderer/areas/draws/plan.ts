@@ -1,7 +1,8 @@
 // Port of SegmentParser and PlanEngine (+Drawing, +Library): zone text -> KitchenSpec.
 import {
-  appliances, cabinetKinds, isDrawerCount, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KindSetup, type KitchenSetup, type KitchenSpec, type Part, type VariantHeights, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Zone, groupOf,
+  appliances, cabinetKinds, isDrawerCount, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KindSetup, type KitchenSetup, type KitchenSpec, type Part, type VariantHeights, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Variant, type Zone, groupOf,
 } from './model'
+import type { CatalogueEntry } from './catalogue'
 import { defaultShelves, generate, make, ownConstruction, ownHeights } from './kitchen'
 
 const grouping = new Set(['.', ' ', ' ', "'"])
@@ -41,7 +42,14 @@ export function parseSegments(text: string): Segment[] {
 
 const code = (text: string) => [...text.toLowerCase()].filter(isLetter).join('')
 
-export function packLibrary(pack: KitchenSetup): LibraryCabinet[] {
+/** A short code of letters for the nth catalogue type: ka, kb, … kz, kaa, … It is what the zone text carries after the width. */
+const typeCode = (n: number): string => {
+  let code = '', rest = n
+  do { code = String.fromCharCode(97 + (rest % 26)) + code; rest = Math.floor(rest / 26) - 1 } while (rest >= 0)
+  return 'k' + code
+}
+
+export function packLibrary(pack: KitchenSetup, types: CatalogueEntry[] = []): LibraryCabinet[] {
   const kinds = cabinetKinds.flatMap((kind): LibraryCabinet[] => {
     const own = pack.kinds[kind]
     if (!own) return []
@@ -56,7 +64,13 @@ export function packLibrary(pack: KitchenSetup): LibraryCabinet[] {
     if (!own || Object.values(pack.kinds).some((k) => k.front === device)) return []
     return [{ id: 'pack/' + device, name: own.name, code: code(device), mount: 'floor', width, fronts: [], appliance: own.name, kind: 'base', group: 'appliance' }]
   })
-  return [...kinds, ...devices]
+  const typed = types.flatMap((type, n): LibraryCabinet[] => {
+    const own = pack.kinds[type.kind]
+    if (!own) return []
+    const mount = own.mount === 'floor' ? (own.carries === true ? 'tall' : 'floor') : 'wall'
+    return [{ id: 'catalogue/' + type.id, name: type.name, code: typeCode(n), mount, width: type.width, height: type.height, fronts: type.fronts, appliance: '', kind: type.kind, group: type.group }]
+  })
+  return [...kinds, ...devices, ...typed]
 }
 
 function splitFronts(split: Split, pack: KitchenSetup): Front[] | undefined {
@@ -71,12 +85,22 @@ function splitFronts(split: Split, pack: KitchenSetup): Front[] | undefined {
   }
 }
 
-export function kitchenSpec(zone: Zone, library: LibraryCabinet[], pack: KitchenSetup, prefix = '', heights?: VariantHeights): KitchenSpec | undefined {
+/** The look a variant chooses for its kitchen: materials by part (front, carcass, worktop, plinth) and features. The plinth takes the front's material when the variant says so. */
+export function lookOf(variant: Pick<Variant, 'materials' | 'features' | 'plinthLikeFront'>): Pick<KitchenSpec, 'materials' | 'features'> {
+  const m = variant.materials
+  const front = m['front'] || undefined
+  return {
+    features: variant.features,
+    materials: { front, cabinet: m['carcass'] || undefined, worktop: m['worktop'] || undefined, plinth: (variant.plinthLikeFront ? front : undefined) ?? (m['plinth'] || undefined) },
+  }
+}
+
+export function kitchenSpec(zone: Zone, library: LibraryCabinet[], pack: KitchenSetup, prefix = '', heights?: VariantHeights, look?: Pick<KitchenSpec, 'materials' | 'features'>): KitchenSpec | undefined {
   const segments = parseSegments(zone.segments)
   if (!segments.length) return undefined
   const items = segments.map((segment, index) =>
     cabinet(segment, zone.compartments[index] ?? [], zone.overrides[index] ?? {}, library, pack))
-  return { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items }], worktop: true, plinth: true, wall: true, prefix: prefix || undefined, heights: ownHeights(heights), construction: ownConstruction(heights) }
+  return { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items }], worktop: true, plinth: true, wall: true, prefix: prefix || undefined, heights: ownHeights(heights), construction: ownConstruction(heights), ...look }
 }
 
 /** The count of the cabinet's `shelves` compartment: what older files hold as the user's shelf count. */
