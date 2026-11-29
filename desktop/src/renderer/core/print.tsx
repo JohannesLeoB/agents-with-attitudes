@@ -1,7 +1,7 @@
 // Paper: what goes to the printer or into a PDF is put on one print-only sheet. The rest of the window stays off paper.
 import { type ReactNode, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
-import { savePDF } from './bridge'
+import { pdfBytes, savePDF } from './bridge'
 import './print.css'
 
 /** A page size in CSS terms, e.g. "297mm 210mm"; the system default when left out. */
@@ -33,6 +33,13 @@ export async function pdf(name: string, content: ReactNode, page?: string) {
   show({ content, page })
   await settled()
   return savePDF(name)
+}
+
+/** The sheet as PDF bytes, without a dialog (the app only; a browser gives nothing). */
+export async function pdfBlob(content: ReactNode, page?: string) {
+  show({ content, page })
+  await settled()
+  return pdfBytes()
 }
 
 export function Paper() {

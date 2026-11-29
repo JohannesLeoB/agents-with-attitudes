@@ -3,7 +3,7 @@ import type { Layer, Measure, Point, Sketch, Stroke } from "./drafts";
 export const SHEET_WIDTH = 2000;
 const BLANK_HEIGHT = 1400;
 /** Pen inks, named by colour token; the sketch is paper, so it paints in the sheet's colours. */
-export const INKS = ["sheetInk", "sheetInkTertiary", "sheetLineStrong", "sheet", "signal"];
+export const INKS = ["sheetInk", "sheetInkTertiary", "sheetLineStrong", "sheet"];
 /** A colour token's value, for painting on a canvas. */
 export const paint = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
 export const sheetHeight = (sketch: Sketch) =>
@@ -100,7 +100,7 @@ export function paintMeasure(ctx: CanvasRenderingContext2D, sketch: Sketch, meas
   const mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const text = measureText(sketch, measure);
   ctx.font = "500 30px Geist, sans-serif";
-  const w = ctx.measureText(text).width + 52;
+  const w = ctx.measureText(text).width + 32;
   ctx.fillStyle = paint("sheet");
   ctx.beginPath();
   ctx.roundRect(mid[0] - w / 2, mid[1] - 24, w, 48, 24);
@@ -110,16 +110,6 @@ export function paintMeasure(ctx: CanvasRenderingContext2D, sketch: Sketch, meas
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillText(text, mid[0] - w / 2 + 16, mid[1] + 1);
-  const dot: Point = [mid[0] + w / 2 - 20, mid[1]];
-  ctx.beginPath();
-  ctx.arc(...dot, 7, 0, Math.PI * 2);
-  if (measure.origin === "measured") ctx.fill();
-  else ctx.stroke();
-  if (measure.origin === "adopted") {
-    ctx.beginPath();
-    ctx.arc(...dot, 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
 }
 
 export function paintGrid(ctx: CanvasRenderingContext2D, sketch: Sketch, height: number) {

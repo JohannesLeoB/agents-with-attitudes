@@ -56,8 +56,11 @@ export interface TemplatePack {
 
 export interface TitleField { id: string; label: string; source?: string; text?: string; wide?: boolean }
 
+/** A paper size the sheet can take; the template's other values scale with it. */
+export interface SheetFormat { id: string; name: string; width: number; height: number }
+
 export interface SheetTemplate {
-  name?: string; format?: string; width: number; height: number; margin: number; column: number; gap: number
+  name?: string; format?: string; defaultFormat?: string; formats?: SheetFormat[]; width: number; height: number; margin: number; column: number; gap: number
   logoHeight: number; thin: number; thick: number; labelSize: number; textSize: number; titleSize: number; stampSize: number
   dateFormat: string; logo: string; fields: TitleField[]
 }

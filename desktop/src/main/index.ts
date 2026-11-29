@@ -10,6 +10,7 @@ import { message } from './settings'
 import { support, within } from './sqlite'
 import * as knowledge from './knowledge'
 import * as stash from './stash'
+import { zip, type ZipEntry } from './zip'
 
 const renderer = path.join(__dirname, '../renderer')
 const works = path.join(support, 'Draws/Arbeiten')
@@ -73,6 +74,16 @@ function handOver(url: string) {
   if (['http:', 'https:', 'mailto:', 'tel:'].includes(target.protocol)) void shell.openExternal(url)
 }
 
+/** Writes into Downloads under a free name (a number is added when the name is taken). */
+const intoDownloads = (wanted: string, bytes: Uint8Array) => {
+  const folder = app.getPath('downloads')
+  const ending = path.extname(wanted)
+  const stem = wanted.slice(0, wanted.length - ending.length)
+  let target = path.join(folder, wanted)
+  for (let number = 2; fs.existsSync(target); number++) target = path.join(folder, `${stem} ${number}${ending}`)
+  fs.writeFileSync(target, bytes)
+  return target
+}
 /** A file name as it is written to disk: a "/" becomes ":", which Finder shows as "/". */
 const diskName = (name: string) => name.replaceAll('/', ':').replaceAll('\0', '')
 
@@ -140,7 +151,7 @@ function answer(request: Request): Response {
       return Response.json(mail.body(url.searchParams.get('inlet') ?? '', url.searchParams.get('id') ?? ''))
     case '/file':
     {
-      // A relative path is one a Draws work stored: it resolves against the folder of the work files.
+      // A relative path is one a Draws work stored. The works in this folder are the Swift app's drafts: a draft has no project, and Swift reads a relative path only inside a project's folder, so nothing links these works to one. They resolve against the folder of the work files.
       const wanted = url.searchParams.get('path') ?? ''
       const file = path.resolve(works, wanted)
       if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return new Response('', { status: 404 })
@@ -149,6 +160,27 @@ function answer(request: Request): Response {
     }
   }
   return new Response('', { status: 404 })
+}
+
+/** The viewer shows the page on a dark ground with a scrollbar beside it: keep the widest run of columns and the longest run of rows that differ from the ground. */
+function pageOnly(picture: Electron.NativeImage) {
+  const { width, height } = picture.getSize()
+  const data = picture.toBitmap()
+  const at = (x: number, y: number) => (y * width + x) * 4
+  const ground = [data[at(2, 2)], data[at(2, 2) + 1], data[at(2, 2) + 2]]
+  const differs = (x: number, y: number) => Math.abs(data[at(x, y)] - ground[0]) + Math.abs(data[at(x, y) + 1] - ground[1]) + Math.abs(data[at(x, y) + 2] - ground[2]) > 24
+  const longest = (length: number, any: (i: number) => boolean) => {
+    let best = { from: 0, to: length }, from = -1
+    for (let i = 0; i <= length; i++) {
+      const on = i < length && any(i)
+      if (on && from < 0) from = i
+      if (!on && from >= 0) { if (i - from > best.to - best.from || best.to - best.from === length) best = { from, to: i }; from = -1 }
+    }
+    return best
+  }
+  const columns = longest(width, (x) => { for (let y = Math.floor(height * 0.1); y < height * 0.9; y += 3) if (differs(x, y)) return true; return false })
+  const rows = longest(height, (y) => { for (let x = columns.from; x < columns.to; x += 3) if (differs(x, y)) return true; return false })
+  return picture.crop({ x: columns.from, y: rows.from, width: Math.max(1, columns.to - columns.from), height: Math.max(1, rows.to - rows.from) })
 }
 
 const pdfOptions = { preferCSSPageSize: true, printBackground: true, margins: { top: 0, bottom: 0, left: 0, right: 0 } }
@@ -252,7 +284,7 @@ app.whenReady().then(() => {
       return new Response(String(error), { status: 500 })
     }
   })
-  handle('saveWork', (_event, name: string, text: string) => {
+  const writeWork = (name: string, text: string) => {
     const folder = snapshot ? path.dirname(snapshot) : works
     const file = path.join(folder, name + '.json')
     if (!within(folder, file)) throw new Error('outside works')
@@ -260,6 +292,30 @@ app.whenReady().then(() => {
     fs.writeFileSync(temporary, text)
     fs.renameSync(temporary, file)
     return true
+  }
+  handle('saveWork', (_event, name: string, text: string) => writeWork(name, text))
+  // The first page of a PDF as a picture: the system's own PDF viewer shows it in a window nobody sees, and the page is captured.
+  handle('pdfPage', async (_event, bytes: Uint8Array) => {
+    const file = path.join(app.getPath('temp'), 'alfa-page-' + process.pid + '-' + Date.now() + '.pdf')
+    fs.writeFileSync(file, bytes)
+    const hidden = new BrowserWindow({ show: false, width: 1240, height: 1754, useContentSize: true, webPreferences: { plugins: true, sandbox: true, backgroundThrottling: false } })
+    try {
+      await hidden.loadURL('file://' + file + '#toolbar=0&navpanes=0&scrollbar=0&view=Fit&page=1')
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      const picture = await hidden.webContents.capturePage()
+      return new Uint8Array(pageOnly(picture).toPNG())
+    } finally {
+      hidden.destroy()
+      fs.rmSync(file, { force: true })
+    }
+  })
+  // The window is closing: the last edit has to be on disk before the page is gone, so this one answers only when it is written.
+  ipcMain.on('saveWorkSync', (event, name: string, text: string) => {
+    try {
+      event.returnValue = fromApp(event) ? writeWork(name, text) : false
+    } catch {
+      event.returnValue = false
+    }
   })
   handle('stashSetValue', (_event, dataset: string, position: number, key: string, value: string | number | null, label?: string) =>
     stash.setValue(dataset, position, key, value, label))
@@ -287,6 +343,13 @@ app.whenReady().then(() => {
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
     projects.write(rules, ref, old as never, next as never))
   handle('projectsCreate', (_event, rules: projects.Rules, draft: projects.Draft) => projects.create(rules, draft))
+  handle('projectsAddFiles', (_event, rules: projects.Rules, ref: projects.Ref, folder: string, added: { name: string; bytes: Uint8Array }[]) => projects.addFiles(rules, ref, folder, added))
+  handle('projectsRemoveFile', (_event, rules: projects.Rules, ref: projects.Ref, id: string) => projects.removeFile(rules, ref, id))
+  handle('projectsRestoreFile', (_event, rules: projects.Rules, ref: projects.Ref, aside: string, id: string) => projects.restoreFile(rules, ref, aside, id))
+  handle('projectsAddFolder', (_event, rules: projects.Rules, ref: projects.Ref, folder: string) => projects.addFolder(rules, ref, folder))
+  handle('projectsRemoveFolder', (_event, rules: projects.Rules, ref: projects.Ref, folder: string) => projects.removeFolder(rules, ref, folder))
+  handle('projectsPromote', (_event, rules: projects.Rules, ref: projects.Ref, year: number) => projects.promote(rules, ref, year))
+  handle('projectsDemote', (_event, rules: projects.Rules, ref: projects.Ref, leadName: string) => projects.demote(rules, ref, leadName))
   handle('projectsRename', (_event, rules: projects.Rules, ref: projects.Ref, change: { name?: string; number?: string }) => projects.rename(rules, ref, change))
   // The folder dialog: the chosen folder becomes the projects folder (the setting); nothing happens when the dialog is cancelled.
   handle('projectsChooseFolder', async (event) => {
@@ -307,13 +370,10 @@ app.whenReady().then(() => {
       fs.writeFileSync(target.filePath, bytes)
       return target.filePath
     }
-    const ending = path.extname(wanted)
-    const stem = wanted.slice(0, wanted.length - ending.length)
-    let target = path.join(folder, wanted)
-    for (let number = 2; fs.existsSync(target); number++) target = path.join(folder, `${stem} ${number}${ending}`)
-    fs.writeFileSync(target, bytes)
-    return target
+    return intoDownloads(wanted, bytes)
   })
+  // Packs files into one zip, written straight into Downloads.
+  handle('saveZip', (_event, name: string, entries: ZipEntry[]) => intoDownloads(diskName(name), zip(entries)))
   handle('openFile', async (_event, file: string) => {
     const problem = await shell.openPath(file)
     if (problem) throw new Error(problem)
@@ -324,6 +384,8 @@ app.whenReady().then(() => {
     BrowserWindow.fromWebContents(event.sender)?.previewFile(file, path.basename(file))
     return true
   })
+  // The PDF of the page's print form as bytes, for a file that goes somewhere without a dialog.
+  handle('pdfData', (event) => event.sender.printToPDF(pdfOptions))
   handle('pdf', async (event, name: string) => {
     const window = BrowserWindow.fromWebContents(event.sender)
     const target = await dialog.showSaveDialog(window!, { defaultPath: path.join(app.getPath('downloads'), name + '.pdf') })

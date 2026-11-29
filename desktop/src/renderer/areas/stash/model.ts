@@ -3,9 +3,9 @@ import { plainNumber, toCsv } from "../../core/csv";
 import { readNumber } from "../../../shared/basics";
 import {
   type PackFilter, type StashContent, type StashDataset, type StashItem, type StashPack, type StashResult, type ValueOrigin, stashAddDataset, stashAddItem, stashChangeDataset, stashDatasets, stashDeleteItem, stashHints,
-  stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetImageFile, stashSetPack, stashSetQuantity, stashSetValue, stashUndoStock,
+  stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetImageFile, stashSetPack, stashSetQuantity, stashSetValue, stashUndoStock, saveZip,
 } from "../../core/bridge";
-import { exportFile, type StoredFile } from "../../core/files";
+import { exportFile, fileBlob, type StoredFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
 import { tidy } from "../../../shared/basics";
@@ -57,7 +57,7 @@ let hints: ImportHints = { aliases: {}, price: [] };
 /** The roles an area's columns can be given in the editor; "" is a column without a role. */
 export const ROLES: [Role | "", string][] = [
   ["", t("stash.role.extra")],
-  ...(["title", "maker", "group", "quantity", "minimum", "unit", "place"] as const).map((role): [Role, string] => [role, t("stash.role." + role)]),
+  ...(["title", "maker", "group", "material", "color", "quantity", "minimum", "unit", "place"] as const).map((role): [Role, string] => [role, t("stash.role." + role)]),
 ];
 
 export const byRole = (dataset: Dataset, role: Role) => dataset.fields.find((f) => f.role === role);
@@ -422,6 +422,9 @@ export function piece(d: Dataset, item: Item, amount = 1): Piece {
     unit: text(d, item, "unit"),
     price,
     image: item.image?.id,
+    roles: Object.fromEntries(
+      d.fields.flatMap((f) => (f.role && item.values[f.id] !== undefined ? [[f.role, String(shown(f, item.values[f.id]))]] : [])).reverse(),
+    ),
     values: d.fields
       .filter((f) => f.role !== "title" && f.role !== "quantity" && f.role !== "minimum" && item.values[f.id] !== undefined)
       .map((f): [string, string, string?] => [f.name, String(shown(f, item.values[f.id])), item.origins[f.id] ? originText(f, item.origins[f.id]) : undefined]),
@@ -482,8 +485,25 @@ export function takeAmount(d: Dataset, item: Item, raw: string) {
 }
 
 /** Checkout to a list: the pieces as a CSV file, one column per value name. */
-export function exportPiecesCsv(pieces: Piece[]) {
+const piecesCsv = (pieces: Piece[]) => {
   const names = [...new Set(pieces.flatMap((p) => p.values.map(([name]) => name)))];
   const rows = pieces.map((p) => [p.title, p.amount, p.unit, ...names.map((name) => p.values.find(([n]) => n === name)?.[1] ?? ""), p.origin]);
-  void exportFile(t("stash.list.fileName"), toCsv([[t("stash.list.column.title"), t("stash.export.column.quantity"), t("stash.export.column.unit"), ...names, t("stash.fact.group.origin")], ...rows]));
+  return toCsv([[t("stash.list.column.title"), t("stash.export.column.quantity"), t("stash.export.column.unit"), ...names, t("stash.fact.group.origin")], ...rows]);
+};
+
+export const exportPiecesCsv = (pieces: Piece[]) => void exportFile(t("stash.list.fileName"), piecesCsv(pieces));
+
+/** Checkout to a zip: the list and the pieces' files in one archive, written into Downloads. */
+export async function exportPiecesZip(pieces: Piece[]) {
+  try {
+    const files = [{ name: t("stash.zip.listName"), blob: new Blob([piecesCsv(pieces)], { type: "text/csv;charset=utf-8" }) }];
+    for (const piece of pieces) {
+      const blob = piece.image ? await fileBlob(piece.image) : undefined;
+      if (blob) files.push({ name: `${piece.title}.${blob.type.split("/")[1] || "bin"}`, blob });
+    }
+    const path = await saveZip(t("stash.zip.fileName"), files);
+    notify(t("shell.file.saved", path.split("/").pop() ?? path));
+  } catch (error) {
+    fail(t("shell.sichernGingNicht", reason(error)));
+  }
 }

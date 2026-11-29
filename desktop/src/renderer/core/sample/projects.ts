@@ -151,3 +151,88 @@ export async function create(rules: FolderRules, draft: ProjectDraft): Promise<{
   await save(next);
   return { record: structuredClone(record) };
 }
+
+const filesOf = (record: ProjectRecord) => (record.extras?.files as ProjectFileEntry[] | undefined) ?? [];
+const keepFiles = (record: ProjectRecord, next: ProjectFileEntry[], aside?: Record<string, ProjectFileEntry>) =>
+  void (record.extras = { ...record.extras, files: next, ...(aside ? { aside } : {}) });
+const asideOf = (record: ProjectRecord) => (record.extras?.aside as Record<string, ProjectFileEntry> | undefined) ?? {};
+
+/** As main/projects.ts removeFile: the file leaves the list and waits under a stamp. */
+export async function removeFile(ref: ProjectRef, id: string): Promise<{ aside: string } | Failure> {
+  const records = await kept();
+  const record = find(records, ref);
+  const file = record && filesOf(record).find((entry) => entry.id === id && !entry.directory);
+  if (!record || !file) return unknown();
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-") + "_" + id;
+  keepFiles(record, filesOf(record).filter((entry) => entry.id !== id), { ...asideOf(record), [stamp]: file });
+  await save(records);
+  return { aside: stamp };
+}
+
+export async function restoreFile(ref: ProjectRef, aside: string, id: string): Promise<SettingsResult> {
+  const records = await kept();
+  const record = find(records, ref);
+  const file = record && asideOf(record)[aside];
+  if (!record || !file || file.id !== id) return unknown();
+  const { [aside]: _gone, ...rest } = asideOf(record);
+  keepFiles(record, [...filesOf(record), file], rest);
+  await save(records);
+  return {};
+}
+
+export async function addFolder(ref: ProjectRef, relative: string): Promise<{ made: string } | Failure> {
+  const records = await kept();
+  const record = find(records, ref);
+  if (!record) return unknown();
+  const parts = relative.split("/").filter(Boolean);
+  if (!parts.length || parts.some((part) => part === "." || part === "..")) return { error: { key: "projects.error.folderName", args: [relative] } };
+  const entries = filesOf(record);
+  const made: ProjectFileEntry[] = [];
+  parts.forEach((name, at) => {
+    const id = parts.slice(0, at + 1).join("/");
+    if (!entries.some((entry) => entry.id === id)) made.push({ id, name, size: 0, type: "", folder: parts.slice(0, at).join("/"), directory: true });
+  });
+  keepFiles(record, [...entries, ...made]);
+  await save(records);
+  return { made: made[0]?.id ?? "" };
+}
+
+export async function removeFolder(ref: ProjectRef, relative: string): Promise<SettingsResult> {
+  const records = await kept();
+  const record = find(records, ref);
+  if (!record) return unknown();
+  keepFiles(record, filesOf(record).filter((entry) => entry.id !== relative));
+  await save(records);
+  return {};
+}
+
+/** As main/projects.ts promote: the lead gets the next serial of the year and the name the scheme gives; it is no lead any more. */
+export async function promote(rules: FolderRules, ref: ProjectRef, year: number): Promise<{ record: ProjectRecord } | Failure> {
+  const records = await kept(rules);
+  const record = find(records, ref);
+  if (!record) return unknown();
+  if (!folderName.numbered(rules.rootPattern)) return { error: { key: "projects.app.noPattern", args: [] } };
+  const serial = folderName.nextSerial(year, records);
+  record.name = folderName.name(rules.rootPattern, year, serial, record.customer, record.code);
+  record.id = folderName.id(year, serial);
+  record.year = year;
+  record.serial = serial;
+  record.lead = false;
+  record.facts = { ...record.facts, lead: false };
+  await save(records);
+  return { record: structuredClone(record) };
+}
+
+export async function demote(rules: FolderRules, ref: ProjectRef, leadName: string): Promise<{ record: ProjectRecord } | Failure> {
+  const records = await kept(rules);
+  const record = find(records, ref);
+  if (!record) return unknown();
+  record.name = leadName;
+  record.id = `${rules.leadFolder.trim()}/${leadName}`;
+  record.year = undefined;
+  record.serial = undefined;
+  record.lead = true;
+  record.facts = { ...record.facts, lead: true };
+  await save(records);
+  return { record: structuredClone(record) };
+}

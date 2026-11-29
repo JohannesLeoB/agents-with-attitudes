@@ -23,6 +23,13 @@
  "fileName": "<JJMMTT>_<Projekt>_Entwurf<Variante>_<Stufe>.pdf",
  "sheet": {
   "name": "A3 quer mit Spalte",
+  "defaultFormat": "a4-landscape",
+  "formats": [
+   {"id": "a4-landscape", "name": "A4 quer", "width": 297, "height": 210},
+   {"id": "a4-portrait", "name": "A4 hoch", "width": 210, "height": 297},
+   {"id": "a3-landscape", "name": "A3 quer", "width": 420, "height": 297},
+   {"id": "a3-portrait", "name": "A3 hoch", "width": 297, "height": 420}
+  ],
   "format": "A3 quer",
   "width": 420,
   "height": 297,
@@ -78,7 +85,8 @@
     "korpus": "#ececec",
     "front": "#f7f7f7",
     "platte": "#c9c2b6",
-    "sockel": "#9a9a9a"
+    "sockel": "#9a9a9a",
+    "eiche": "#b8935e"
    },
    "accent": "#b3412e",
    "iso": {
@@ -317,6 +325,13 @@
    }
   },
   "kitchen": {
+   "defaultKind": "base",
+   "shorthand": {
+    "t": {"fronts": [{"type": "door"}]},
+    "sp": {"fronts": [{"type": "appliance", "appliance": "sink"}, {"type": "door"}]},
+    "gs": {"fronts": [{"type": "appliance", "appliance": "dishwasher"}]},
+    "s": {"fronts": [{"type": "drawers", "count": 1}], "counted": true}
+   },
    "shelf": 300,
    "door": {
     "angle": 100,

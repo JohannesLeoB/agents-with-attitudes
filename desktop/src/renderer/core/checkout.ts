@@ -10,6 +10,8 @@ export type Piece = {
   image?: string;
   /** What the source knows besides title, amount and price: the name and text of each value, and where it came from when the source says. */
   values: [name: string, value: string, origin?: string][];
+  /** What the columns mean, by role (title, maker, group, material, color …): the first column of each role. Templates fill from these. */
+  roles?: Record<string, string>;
   origin: string;
 };
 

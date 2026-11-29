@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { Picture, showMenu, SymbolButton, TextButton } from "../../chrome";
+import { Picture, PrintedList, showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
 import { fileURL } from "../../core/bridge";
-import { parseCsv, plainNumber } from "../../core/csv";
+import { parseCsv, plainNumber, toCsv } from "../../core/csv";
 import { exportFile, fileBlob, fileEntries, pickFiles, showFile } from "../../core/files";
 import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
+import { pdf, pdfBlob } from "../../core/print";
+import { addFiles, roleFolder } from "../projects/model";
+import type { Piece } from "../../core/checkout";
 import { newId, patch } from "../../core/store";
 import * as m from "./model";
 import { locale, statusLabel, t, tn } from "../../core/texts";
@@ -86,7 +89,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
         const value = item.values[field.id];
         const raw = value === undefined ? "" : typeof value === "number" ? plainNumber(value, locale) : value;
         return (
-          <FieldRow key={field.id} label={field.name} sub={item.origins[field.id] ? m.originText(field, item.origins[field.id]) : undefined}>
+          <FieldRow key={field.id} label={field.name}>
             <ValueField
               key={`${field.id}:${again}`}
               label={field.name}
@@ -121,7 +124,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
         </FieldRow>
       )}
       <FieldRow label={t("stash.fact.group.origin")}>
-        <ValueText>{item.origin ? m.sourceText(item.origin) : t("stash.origin.unknown")}</ValueText>
+        <ValueText>{item.origin || t("stash.origin.unknown")}</ValueText>
       </FieldRow>
       <Buttons>
         <TextButton icon="attach" onClick={() => void pickFiles("image/*", false).then(takePhoto)}>
@@ -307,4 +310,39 @@ export function ImportCard({
       </Buttons>
     </>
   );
+}
+
+/** Checkout to a sample list: the pieces as a PDF, each with its picture, its values and its amount. */
+export async function exportPiecesPdf(pieces: Piece[]) {
+  const urls = new Map<string, string>();
+  for (const piece of pieces) {
+    const blob = piece.image ? await fileBlob(piece.image) : undefined;
+    if (blob) urls.set(piece.id, URL.createObjectURL(blob));
+  }
+  const rows = pieces.map((piece) => ({
+    id: piece.id,
+    picture: urls.get(piece.id),
+    heading: piece.title,
+    lines: [t("stash.sampleList.line", piece.amount, piece.unit).trim(), piece.values.map(([, value]) => value).join(" · "), piece.origin].filter(Boolean),
+  }));
+  const saved = await pdf(t("stash.sampleList.title"), <PrintedList title={t("stash.sampleList.title")} rows={rows} />);
+  urls.forEach((url) => URL.revokeObjectURL(url));
+  if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
+}
+
+/** Checkout to an appliance list for the joiner: position, maker number, title, maker, group and amount, as a PDF and a CSV in the project's folder for the trades (the project folder when the scheme names none). */
+export async function placeApplianceList(pieces: Piece[], projectId?: string) {
+  if (!projectId) return;
+  const head = [t("projects.appliances.position"), t("stash.role.makerNumber"), t("stash.role.title"), t("stash.role.maker"), t("stash.role.group"), t("projects.appliances.quantity")];
+  const rows = pieces.map((piece, index) => [String(index + 1), piece.roles?.makerNumber ?? "", piece.title, piece.roles?.maker ?? "", piece.roles?.group ?? "", String(piece.amount)]);
+  const title = t("projects.appliances.title");
+  const pdf = await pdfBlob(
+    <PrintedList
+      title={title}
+      rows={rows.map((row) => ({ id: row[0], heading: `${row[0]} · ${row[2]}`, lines: [[row[1], row[3], row[4]].filter(Boolean).join(" · "), `${head[5]}: ${row[5]}`].filter(Boolean) }))}
+    />,
+  );
+  const files = [new File([toCsv([head, ...rows])], `${title}.csv`, { type: "text/csv" })];
+  if (pdf) files.unshift(new File([pdf], `${title}.pdf`, { type: "application/pdf" }));
+  await addFiles(projectId, files, roleFolder("trades"));
 }

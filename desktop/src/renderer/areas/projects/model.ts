@@ -5,6 +5,12 @@ import type { Result } from "../../../shared/basics";
 import {
   projectFileBlob,
   projectsAddFiles,
+  projectsAddFolder,
+  projectsDemote,
+  projectsPromote,
+  projectsRemoveFile,
+  projectsRemoveFolder,
+  projectsRestoreFile,
   projectsCreate,
   projectsFiles,
   projectsKeep,
@@ -32,7 +38,41 @@ export type Task = { id: string; title: string; status: Status; due?: string };
 export type Milestone = { id: string; title: string; date: string; done: boolean };
 export type Time = { id: string; date: string; hours: number; text: string };
 export type ProjectFile = ProjectFileEntry;
-export type MaterialLine = { id: string; title: string; amount: number; unit: string; price?: number; origin: string };
+/** Which part of a project's material a line belongs to; a line without one was added before the parts existed. */
+export type MaterialPart = "sampling" | "estimate" | "order";
+export const MATERIAL_PARTS: MaterialPart[] = ["sampling", "estimate", "order"];
+/** A line of a project's material is an entry of the facts file's `cart`: where the entry lies in the Stash (`place`, `position`) and how many. `part` is this app's own key. */
+export type MaterialLine = { id: string; place: string; position: number; amount: number; part?: MaterialPart };
+
+const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+/** CartItem: a text place, a whole position and a quantity (decimals allowed, 2.5 m); any other entry is kept in the file as it is and not shown. */
+const readableCart = (entry: unknown): entry is { place: string; position: number; quantity: number; part?: unknown } =>
+  isObject(entry) && typeof entry.place === "string" && Number.isInteger(entry.position) && typeof entry.quantity === "number" && Number.isFinite(entry.quantity);
+const lineId = (place: string, position: number, part?: string) => `${place}#${position}#${part ?? ""}`;
+const partOf = (value: unknown): MaterialPart | undefined => MATERIAL_PARTS.find((part) => part === value);
+
+/** The cart entries the area can read, as material lines. */
+const materialOf = (cart: unknown[]): MaterialLine[] =>
+  cart.filter(readableCart).map((entry) => {
+    const part = partOf(entry.part);
+    return { id: lineId(entry.place, entry.position, part), place: entry.place, position: entry.position, amount: entry.quantity, part };
+  });
+
+/** The cart after the lines changed: entries that were not read stay where they are, entries that stay keep every key they hold, new lines are added. */
+function cartAfter(before: unknown[], lines: MaterialLine[]): unknown[] {
+  const wanted = new Map(lines.map((line) => [line.id, line]));
+  const used = new Set<string>();
+  const kept = before.flatMap((entry) => {
+    if (!readableCart(entry)) return [entry];
+    const id = lineId(entry.place, entry.position, partOf(entry.part));
+    const line = wanted.get(id);
+    if (!line) return [];
+    used.add(id);
+    return [{ ...entry, quantity: line.amount }];
+  });
+  const added = lines.filter((line) => !used.has(line.id)).map((line) => ({ place: line.place, position: line.position, quantity: line.amount, ...(line.part ? { part: line.part } : {}) }));
+  return [...kept, ...added];
+}
 
 export type Project = {
   id: string;
@@ -57,8 +97,6 @@ export type Project = {
   favorite: boolean;
   /** The links as stored: those the area can read and those it cannot, which stay as they are. */
   links: unknown[];
-  /** The cart as stored (CartItem: place "<space>/<area id>", position, quantity); entries this area cannot read stay as they are. */
-  cart: unknown[];
   /** The facts file exists but cannot be read; the next change sets it aside. */
   unreadable?: boolean;
   /** The name the unreadable facts file was moved to, after a change set it aside. */
@@ -90,14 +128,13 @@ function toProject(record: ProjectRecord): Project {
     milestones: list(extras.milestones),
     times: list(extras.times),
     files: list(extras.files),
-    material: list(extras.material),
+    material: materialOf(record.facts.cart),
     archived: record.facts.archived,
     supplementTo: record.facts.supplementTo || undefined,
     lead: record.lead,
     note: record.facts.note,
     favorite: record.facts.favorite,
     links: record.facts.links,
-    cart: record.facts.cart,
     unreadable: record.factsStatus === "unreadable",
     facts: record.facts,
   };
@@ -179,8 +216,8 @@ export const openProject = (id: string) => {
 export const closeProject = (id: string) => shown.set((s) => ({ cards: without(s.cards, id) }));
 
 /** The fields the facts file holds (values are its `fields`), and what only the sample world keeps or the services deliver. */
-const FACT_KEYS = ["title", "customer", "kind", "phase", "archived", "supplementTo", "values", "note", "favorite", "links", "cart"] as const;
-const EXTRA_KEYS = ["tasks", "milestones", "times", "files", "material"] as const;
+const FACT_KEYS = ["title", "customer", "kind", "phase", "archived", "supplementTo", "values", "note", "favorite", "links", "material"] as const;
+const EXTRA_KEYS = ["tasks", "milestones", "times"] as const;
 
 function factsAfter(before: Facts, next: Partial<Project>): Facts {
   const facts: Facts = { ...before };
@@ -193,7 +230,7 @@ function factsAfter(before: Facts, next: Partial<Project>): Facts {
   if (next.note !== undefined) facts.note = next.note;
   if (next.favorite !== undefined) facts.favorite = next.favorite;
   if (next.links !== undefined) facts.links = next.links;
-  if (next.cart !== undefined) facts.cart = next.cart;
+  if (next.material !== undefined) facts.cart = cartAfter(before.cart, next.material);
   if (next.values !== undefined) {
     // A value that was not text and was not typed over stays what it was.
     const stored = before.fields;
@@ -367,7 +404,7 @@ export async function moveTask(projectId: string, taskId: string, status: Status
     });
 }
 
-export async function remove<K extends "tasks" | "milestones" | "times" | "files" | "material">(
+export async function remove<K extends "tasks" | "milestones" | "times" | "material">(
   projectId: string,
   key: K,
   entryId: string,
@@ -381,13 +418,106 @@ export async function remove<K extends "tasks" | "milestones" | "times" | "files
     });
 }
 
-/** Puts files into a folder of the project. The app does not copy into the real folders yet: it says so. */
-export async function addFiles(id: string, files: File[], folder: string) {
+/** The folder of the scheme that a role (offers out, trades, CAD …) is given; the project folder itself when the scheme gives none. */
+export const roleFolder = (role: string) => settings.get().folder.roles[role] ?? "";
+
+/** Puts a file back that was moved aside, and the other way round: the one step of a file's way out of a project and back. */
+async function asideFile(id: string, entry: string): Promise<string | undefined> {
   const project = find(id);
   if (!project) return;
-  const result = await projectsAddFiles(refOf(project), folder, files);
+  const result = await projectsRemoveFile(rules(), refOf(project), entry);
   if ("error" in result && result.error) return void refused(result);
-  if ("files" in result) setProject(id, { files: result.files });
+  await loadFiles(id);
+  return "aside" in result ? result.aside : undefined;
+}
+const backFile = async (id: string, aside: string, entry: string) => {
+  const project = find(id);
+  if (!project) return false;
+  if (refused(await projectsRestoreFile(rules(), refOf(project), aside, entry))) return false;
+  await loadFiles(id);
+  return true;
+};
+
+/** Copies files into a folder of the project ("" is the project folder). Taking it back moves the new files aside. */
+export async function addFiles(id: string, files: File[], folder = "") {
+  const project = find(id);
+  if (!project) return;
+  const known = new Set(project.files.map((file) => file.id));
+  const result = await projectsAddFiles(rules(), refOf(project), folder, files);
+  if ("error" in result && result.error) return void refused(result);
+  if (!("files" in result)) return;
+  setProject(id, { files: result.files });
+  const added = result.files.filter((file) => !file.directory && !known.has(file.id));
+  const asides = new Map<string, string>();
+  const take = async () => {
+    for (const file of added) {
+      const aside = await asideFile(id, file.id);
+      if (aside) asides.set(file.id, aside);
+    }
+  };
+  const bring = async () => {
+    for (const file of added) if (asides.has(file.id)) await backFile(id, asides.get(file.id)!, file.id);
+  };
+  notify(t("projects.file.added", added.length, folder || project.name), take, { redo: bring });
+}
+
+/** Moves a file of the project aside; taking it back brings it where it was. */
+export async function removeFile(id: string, file: ProjectFile) {
+  const aside = await asideFile(id, file.id);
+  if (!aside) return;
+  let current = aside;
+  notify(t("projects.file.removed", file.name), () => backFile(id, current, file.id), {
+    redo: async () => void (current = (await asideFile(id, file.id)) ?? current),
+  });
+}
+
+/** Makes a folder (or a path of folders) in the project; taking it back removes what was made, when it is still empty. */
+export async function addFolder(id: string, path: string) {
+  const project = find(id);
+  const name = path.trim().replace(/^\/+|\/+$/g, "");
+  if (!project || !name) return;
+  const result = await projectsAddFolder(rules(), refOf(project), name);
+  if ("error" in result && result.error) return void refused(result);
+  const made = "made" in result ? result.made : "";
+  await loadFiles(id);
+  if (!made) return;
+  const away = async () => {
+    const gone = await projectsRemoveFolder(rules(), refOf(project), made);
+    if (refused(gone)) return false;
+    await loadFiles(id);
+    return true;
+  };
+  notify(t("projects.folder.added", name), away, { redo: async () => (await addFolder(id, name), false) });
+}
+
+/** Turns a lead into a numbered project of this year: its folder is renamed and moved to the root, the scheme's folders are laid in it. Taking it back makes it a lead again. */
+export async function promote(id: string) {
+  const lead = find(id);
+  if (!lead || !lead.lead) return;
+  const result = await projectsPromote(rules(), refOf(lead), new Date().getFullYear());
+  if ("error" in result) return void refused(result);
+  let now = result.record;
+  const follow = async (record: ProjectRecord, from: string) => {
+    shown.set((s) => ({ cards: s.cards.map((card) => (card === from ? record.id : card)) }));
+    await loadProjects();
+  };
+  await follow(now, lead.id);
+  notify(
+    t("projects.promoted", now.name),
+    async () => {
+      const back = await projectsDemote(rules(), { name: now.name, lead: false }, lead.name);
+      if ("error" in back) return void refused(back);
+      await follow(back.record, now.id);
+    },
+    {
+      redo: async () => {
+        const again = await projectsPromote(rules(), { name: lead.name, lead: true }, new Date().getFullYear());
+        if ("error" in again) return void refused(again);
+        now = again.record;
+        await follow(now, lead.id);
+      },
+    },
+  );
 }
 
 /** Saves a project file into Downloads, or where the user chooses with `ask` (a browser downloads it). */
@@ -427,48 +557,30 @@ export function dated(): Dated[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** One line of the project's cart, as the Swift app stores it. */
-export type CartLine = { place: string; position: number; quantity: number };
-const isCartLine = (entry: unknown): entry is CartLine => {
-  const line = entry as Record<string, unknown> | null;
-  return !!line && typeof line.place === "string" && typeof line.position === "number" && typeof line.quantity === "number";
-};
-export const cartLines = (p: Project) => p.cart.filter(isCartLine);
-
-/** Puts the pieces in a cart: the same entry once, its quantities added (as the assistant does). A piece id is "<area>/<position>". */
-const carted = (cart: unknown[], pieces: Piece[]) => {
-  const next = [...cart];
-  for (const piece of pieces) {
-    const [area, position] = piece.id.split("/");
-    const place = `stash/${area}`;
-    const quantity = Math.max(1, Math.ceil(piece.amount));
-    const at = next.findIndex((e) => isCartLine(e) && e.place === place && e.position === Number(position));
-    if (at >= 0) next[at] = { ...(next[at] as CartLine), quantity: (next[at] as CartLine).quantity + quantity };
-    else next.push({ place, position: Number(position), quantity });
-  }
-  return next;
-};
-
-/** Checkout to a project: the pieces join its cart, with a way back. */
-export function addMaterial(pieces: Piece[], projectId?: string) {
+/** Checkout to a part of a project's material (sampling, cost estimate, order): the pieces join that part, with a way back. */
+export function addMaterial(pieces: Piece[], projectId?: string, part?: MaterialPart) {
   const project = find(projectId ?? "");
   if (!project) return;
-  const before = project.cart;
-  const after = carted(before, pieces);
-  void change(project.id, { cart: after }).then((kept) => {
+  const before = project.material;
+  // A piece is an entry of a Stash dataset: its id is "<dataset>/<position>"; the cart names the dataset by its address in the Stash area.
+  const added = pieces.flatMap((p) => {
+    const [dataset, position] = [p.id.slice(0, p.id.lastIndexOf("/")), Number(p.id.slice(p.id.lastIndexOf("/") + 1))];
+    return dataset && Number.isInteger(position) ? [{ place: `stash/${dataset}`, position, amount: p.amount }] : [];
+  });
+  // The same entry in the same part adds up, as the Swift cart does.
+  const merged = new Map(before.map((line) => [line.id, line]));
+  for (const line of added) {
+    const id = lineId(line.place, line.position, part);
+    const there = merged.get(id);
+    merged.set(id, there ? { ...there, amount: there.amount + line.amount } : { id, ...line, part });
+  }
+  const lines = [...merged.values()];
+  void change(project.id, { material: lines }).then((kept) => {
     if (kept)
-      notify(t("projects.amProjekt", label(project)), () => change(project.id, { cart: before }), {
-        redo: () => change(project.id, { cart: after }),
+      notify(part ? t("projects.amProjektTeil", label(project), t("projects.part." + part)) : t("projects.amProjekt", label(project)), () => change(project.id, { material: before }), {
+        redo: () => change(project.id, { material: lines }),
       });
   });
-}
-
-/** Sets one cart line's quantity (0 takes it out); one step of the undo line. */
-export function setCartQuantity(id: string, index: number, quantity: number) {
-  const project = find(id);
-  if (!project) return;
-  const cart = project.cart.flatMap((e, at) => (at !== index ? [e] : quantity > 0 && isCartLine(e) ? [{ ...e, quantity }] : []));
-  void change(id, { cart });
 }
 
 /** The projects a checkout can go to. */

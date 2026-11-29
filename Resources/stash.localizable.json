@@ -3370,6 +3370,34 @@
     "one": "Reorder: 1 entry …",
     "other": "Reorder: %lld entries …"
    }
+  },
+  "stash.musterlisteAlsPdf": {
+   "de": "Musterliste als PDF",
+   "en": "Sample list as PDF"
+  },
+  "stash.sampleList.title": {
+   "de": "Musterliste",
+   "en": "Sample list"
+  },
+  "stash.sampleList.line": {
+   "de": "{1} {2}",
+   "en": "{1} {2}"
+  },
+  "stash.listeAlsZip": {
+   "de": "Liste und Dateien als ZIP",
+   "en": "List and files as ZIP"
+  },
+  "stash.zip.fileName": {
+   "de": "Checkout.zip",
+   "en": "Checkout.zip"
+  },
+  "stash.zip.listName": {
+   "de": "Liste.csv",
+   "en": "List.csv"
+  },
+  "stash.geraeteliste": {
+   "de": "Geräteliste",
+   "en": "Appliance list"
   }
  }
 }

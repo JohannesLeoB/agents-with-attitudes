@@ -1,0 +1,484 @@
+{
+ "_rule": "Cabinet types for the Draws library, taken from the kitchen catalogue v2 (55 types, 40 PDFs). Start values only: every measure stays free. A pack swaps this file; the code knows no cabinet by name.",
+ "source": "legacy/creative_claude_2026-11-01/creative-claude/korpus/katalog_korpus_v2.json",
+ "types": [
+  {
+   "id": "US-T1",
+   "de": "Unterschrank 1 Tür",
+   "en": "Base 1 door",
+   "kind": "base",
+   "group": "base",
+   "width": 600,
+   "fronts": [
+    {
+     "kind": "door",
+     "share": 1.0
+    }
+   ]
+  },
+  {
+   "id": "US-T2",
+   "de": "Unterschrank Flügeltür mit Mittelwand",
+   "en": "Base double door with divider",
+   "kind": "base",
+   "group": "base",
+   "width": 950,
+   "fronts": [
+    {
+     "kind": "door",
+     "share": 1
+    }
+   ]
+  },
+  {
+   "id": "US-S1I",
+   "de": "Auszug + Innenschübe",
+   "en": "Drawer + inner drawers",
+   "kind": "base",
+   "group": "base",
+   "width": 600,
+   "fronts": [
+    {
+     "kind": "drawers",
+     "share": 1.0
+    }
+   ]
+  },
+  {
+   "id": "US-S2",
+   "de": "2 Auszüge 1:1",
+   "en": "2 drawers 1:1",
+   "kind": "base",
+   "group": "base",
+   "width": 600,
+   "fronts": [
+    {
+     "kind": "drawers",
+     "share": 0.5
+    },
+    {
+     "kind": "drawers",
+     "share": 0.5
+    }
+   ]
+  },
+  {
+   "id": "US-S3",
+   "de": "3 Auszüge (oben klein)",
+   "en": "3 drawers (small top)",
+   "kind": "base",
+   "group": "base",
+   "width": 900,
+   "fronts": [
+    {
+     "kind": "drawers",
+     "share": 0.2298
+    },
+    {
+     "kind": "drawers",
+     "share": 0.3851
+    },
+    {
+     "kind": "drawers",
+     "share": 0.3851
+    }
+   ]
+  },
+  {
+   "id": "US-TA3",
+   "de": "Auszugsblock 2 × 3",
+   "en": "Drawer block 2 × 3",
+   "kind": "base",
+   "group": "base",
+   "width": 1200,
+   "fronts": []
+  },
+  {
+   "id": "US-SP",
+   "de": "Spülenschrank mit Müll + Kochendwasser-Technik",
+   "en": "Sink cabinet with waste + boiling-water unit",
+   "kind": "base",
+   "group": "base",
+   "width": 800,
+   "fronts": [
+    {
+     "kind": "drawers",
+     "share": 1.0
+    }
+   ],
+   "tags": [
+    "waste",
+    "sink"
+   ]
+  },
+  {
+   "id": "US-MA",
+   "de": "Abfall-/Orga-Auszug",
+   "en": "Waste/organiser pull-out",
+   "kind": "base",
+   "group": "base",
+   "width": 600,
+   "fronts": [],
+   "tags": [
+    "waste"
+   ]
+  },
+  {
+   "id": "US-GSP",
+   "de": "Geschirrspüler vollintegriert",
+   "en": "Integrated dishwasher",
+   "kind": "base",
+   "group": "base",
+   "width": 600,
+   "fronts": []
+  },
+  {
+   "id": "US-KF",
+   "de": "Kochfeldschrank mit Blende",
+   "en": "Hob cabinet with fascia",
+   "kind": "base",
+   "group": "base",
+   "width": 900,
+   "fronts": [
+    {
+     "kind": "door",
+     "share": 0.2099
+    },
+    {
+     "kind": "drawers",
+     "share": 0.3827
+    },
+    {
+     "kind": "drawers",
+     "share": 0.4074
+    }
+   ],
+   "tags": [
+    "hob"
+   ]
+  },
+  {
+   "id": "US-KB",
+   "de": "Kochfeld-Backofen-Kombi",
+   "en": "Hob + oven combination",
+   "kind": "base",
+   "group": "base",
+   "width": 900,
+   "fronts": [
+    {
+     "kind": "door",
+     "share": 0.1852
+    },
+    {
+     "kind": "open",
+     "share": 0.5926
+    },
+    {
+     "kind": "drawers",
+     "share": 0.2222
+    }
+   ],
+   "tags": [
+    "hob",
+    "oven"
+   ]
+  },
+  {
+   "id": "US-BO",
+   "de": "Backofen unter AP + niedriger Auszug",
+   "en": "Oven under worktop + low drawer",
+   "kind": "base",
+   "group": "base",
+   "width": 600,
+   "fronts": [
+    {
+     "kind": "open",
+     "share": 0.737
+    },
+    {
+     "kind": "drawers",
+     "share": 0.263
+    }
+   ],
+   "tags": [
+    "oven"
+   ]
+  },
+  {
+   "id": "US-AP",
+   "de": "Apothekerauszug",
+   "en": "Pull-out larder",
+   "kind": "base",
+   "group": "base",
+   "width": 300,
+   "fronts": []
+  },
+  {
+   "id": "US-ZA",
+   "de": "Zutatenauszug neben Kochfeld",
+   "en": "Spice pull-out next to hob",
+   "kind": "base",
+   "group": "base",
+   "width": 270,
+   "fronts": [],
+   "tags": [
+    "hob-side"
+   ]
+  },
+  {
+   "id": "US-OF",
+   "de": "Offenes Regal",
+   "en": "Open shelf",
+   "kind": "base",
+   "group": "base",
+   "width": 250,
+   "fronts": []
+  },
+  {
+   "id": "US-RD",
+   "de": "Rundregal / Rundende",
+   "en": "Round end shelf",
+   "kind": "base",
+   "group": "base",
+   "width": 250,
+   "fronts": []
+  },
+  {
+   "id": "US-RE",
+   "de": "Halbinsel-Rundendschrank",
+   "en": "Peninsula round end cabinet",
+   "kind": "base",
+   "group": "base",
+   "width": 500,
+   "fronts": []
+  },
+  {
+   "id": "US-FL",
+   "de": "Flaschenregal",
+   "en": "Bottle rack",
+   "kind": "base",
+   "group": "base",
+   "width": 150,
+   "fronts": []
+  },
+  {
+   "id": "US-WK",
+   "de": "Wein-/Kühlschrank unterbau",
+   "en": "Under-counter wine/fridge",
+   "kind": "base",
+   "group": "base",
+   "width": 600,
+   "fronts": []
+  },
+  {
+   "id": "US-WM",
+   "de": "Waschmaschine/Trockner mit Schleppsockel",
+   "en": "Washer/dryer with drag plinth",
+   "kind": "base",
+   "group": "base",
+   "width": 655,
+   "fronts": []
+  },
+  {
+   "id": "US-KM",
+   "de": "Flachtiefe mit Küchenmaschinen-Auszugboden",
+   "en": "Shallow cabinet with appliance lift shelf",
+   "kind": "base",
+   "group": "base",
+   "width": 584,
+   "fronts": []
+  },
+  {
+   "id": "US-EK",
+   "de": "Eckschrank Blindecke",
+   "en": "Blind corner",
+   "kind": "base",
+   "group": "base",
+   "width": 1000,
+   "fronts": []
+  },
+  {
+   "id": "HS-KS",
+   "de": "Kühl-Gefrier",
+   "en": "Fridge-freezer",
+   "kind": "tall",
+   "group": "tall",
+   "width": 600,
+   "fronts": []
+  },
+  {
+   "id": "HS-K+G",
+   "de": "Kühl + Gefrier getrennt (2 Spalten)",
+   "en": "Fridge + freezer separate",
+   "kind": "tall",
+   "group": "tall",
+   "width": 1200,
+   "fronts": []
+  },
+  {
+   "id": "HS-BD",
+   "de": "Backofen + Dampfgarer übereinander",
+   "en": "Oven + steam oven stacked",
+   "kind": "tall",
+   "group": "tall",
+   "width": 600,
+   "fronts": [],
+   "tags": [
+    "oven"
+   ]
+  },
+  {
+   "id": "HS-GN",
+   "de": "Gerätenische (Mikro/Lifttür, Weinschublade, Kaffee)",
+   "en": "Appliance niche (microwave, wine drawer, coffee)",
+   "kind": "tall",
+   "group": "tall",
+   "width": 600,
+   "fronts": []
+  },
+  {
+   "id": "HS-VR",
+   "de": "Vorrat mit Innenschüben / Ordnungssystem",
+   "en": "Larder with inner drawers",
+   "kind": "tall",
+   "group": "tall",
+   "width": 600,
+   "fronts": []
+  },
+  {
+   "id": "HS-AP",
+   "de": "Apotheker-Hochschrank",
+   "en": "Tall pull-out larder",
+   "kind": "tall",
+   "group": "tall",
+   "width": 450,
+   "fronts": []
+  },
+  {
+   "id": "HS-PU",
+   "de": "Putzschrank mit Steckdose",
+   "en": "Broom cupboard with socket",
+   "kind": "tall",
+   "group": "tall",
+   "width": 350,
+   "fronts": []
+  },
+  {
+   "id": "HS-PT",
+   "de": "Pocketdoor-Nische mit AP + 2 × 3 Auszügen",
+   "en": "Pocket-door niche",
+   "kind": "tall",
+   "group": "tall",
+   "width": 1200,
+   "fronts": []
+  },
+  {
+   "id": "HS-BN",
+   "de": "Offene Barnische mit Steckdosen",
+   "en": "Open bar niche with sockets",
+   "kind": "tall",
+   "group": "tall",
+   "width": 1000,
+   "fronts": []
+  },
+  {
+   "id": "HS-CC",
+   "de": "Coffee-Corner (Nische über Unterbau-Kühl)",
+   "en": "Coffee corner",
+   "kind": "tall",
+   "group": "tall",
+   "width": 600,
+   "fronts": []
+  },
+  {
+   "id": "HS-OF",
+   "de": "Offenes Hochregal",
+   "en": "Open tall shelf",
+   "kind": "tall",
+   "group": "tall",
+   "width": 600,
+   "fronts": []
+  },
+  {
+   "id": "HS-KA",
+   "de": "Kammer-/Durchgangstür",
+   "en": "Walk-in pantry door",
+   "kind": "tall",
+   "group": "tall",
+   "width": 510,
+   "fronts": []
+  },
+  {
+   "id": "OS-T1",
+   "de": "Oberschrank 1 Tür",
+   "en": "Wall 1 door",
+   "kind": "wall",
+   "group": "wall",
+   "width": 580,
+   "fronts": []
+  },
+  {
+   "id": "OS-FL",
+   "de": "Flacher Oberschrank mit Technikboden",
+   "en": "Shallow wall unit",
+   "kind": "wall",
+   "group": "wall",
+   "width": 1200,
+   "fronts": []
+  },
+  {
+   "id": "WB",
+   "de": "Ablageboard mit LED (≈ 600 über AP)",
+   "en": "Wall board with LED",
+   "kind": "wall",
+   "group": "wall",
+   "width": 1200,
+   "fronts": []
+  },
+  {
+   "id": "IN-SY",
+   "de": "Insel symmetrisch Apotheker–Schübe–Kochfeld–Schübe–Apotheker",
+   "en": "Symmetric island",
+   "kind": "base",
+   "group": "base",
+   "width": 2798,
+   "fronts": []
+  },
+  {
+   "id": "IN-RO",
+   "de": "Fahrbare Insel auf Rollen",
+   "en": "Mobile island on castors",
+   "kind": "base",
+   "group": "base",
+   "width": 1800,
+   "fronts": []
+  },
+  {
+   "id": "SB-LE",
+   "de": "Sitzbank mit Lehne / Truhe",
+   "en": "Bench with backrest / chest",
+   "kind": "base",
+   "group": "finish",
+   "width": 1650,
+   "fronts": []
+  },
+  {
+   "id": "E-PB",
+   "de": "Passblende",
+   "en": "Filler panel",
+   "kind": "open",
+   "group": "finish",
+   "width": 70,
+   "fronts": []
+  },
+  {
+   "id": "E-FS",
+   "de": "Füllstück",
+   "en": "Scribe strip",
+   "kind": "open",
+   "group": "finish",
+   "width": 30,
+   "fronts": []
+  }
+ ]
+}

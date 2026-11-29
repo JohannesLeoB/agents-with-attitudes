@@ -171,8 +171,8 @@
   },
   "draws.fit.shelves": {
    "de": {
-    "one": "%lld Fachboden",
-    "other": "%lld Fachböden"
+    "one": "%lld Einlegeboden",
+    "other": "%lld Einlegeböden"
    },
    "en": {
     "one": "%lld shelf",
@@ -180,7 +180,7 @@
    }
   },
   "draws.fit.shelves.name": {
-   "de": "Fachböden",
+   "de": "Einlegeböden",
    "en": "Shelves"
   },
   "draws.fit.appliance": {
@@ -699,18 +699,6 @@
     "other": "%lld carcasses"
    }
   },
-  "draws.plan.device.sink": {
-   "de": "{1} × Spüle",
-   "en": "{1} × sink"
-  },
-  "draws.plan.device.dishwasher": {
-   "de": "{1} × Geschirrspüler",
-   "en": "{1} × dishwasher"
-  },
-  "draws.plan.device.appliance": {
-   "de": "{1} × Geräteplatz",
-   "en": "{1} × appliance slot"
-  },
   "draws.plan.accessory.drawer": {
    "de": "{1} × Schubkasten",
    "en": "{1} × drawer"
@@ -720,7 +708,7 @@
    "en": "{1} × open shelf"
   },
   "draws.plan.accessory.shelves": {
-   "de": "{1} × Fachboden",
+   "de": "{1} × Einlegeboden",
    "en": "{1} × shelf"
   },
   "draws.compare": {
@@ -736,8 +724,8 @@
    "en": "Plan comparison needs a second variant"
   },
   "draws.compare.same": {
-   "de": "Keine Änderungen",
-   "en": "No changes"
+   "de": "Kein Unterschied in Breite, Typ, Teilung, Anschlag, Höhe und Tiefe.",
+   "en": "No difference in width, type, split, hinge, height or depth."
   },
   "draws.compare.change": {
    "de": "{1}: {2}",
@@ -748,14 +736,8 @@
    "en": "segment {1}"
   },
   "draws.compare.removed": {
-   "de": {
-    "one": "%lld Schrank entfernt",
-    "other": "%lld Schränke entfernt"
-   },
-   "en": {
-    "one": "%lld segment removed",
-    "other": "%lld segments removed"
-   }
+   "de": "{1}, Schrank {2} ({3}, {4} mm) fehlt im Vergleich.",
+   "en": "{1}, cabinet {2} ({3}, {4} mm) is missing in the comparison."
   },
   "draws.compare.dropped": {
    "de": "{1} entfällt",
@@ -1438,7 +1420,7 @@
    "en": "Move to trash"
   },
   "draws.files.open": {
-   "de": "Offen",
+   "de": "Öffnen",
    "en": "Open"
   },
   "draws.files.project": {
@@ -2140,8 +2122,8 @@
    "en": "Find Photo …"
   },
   "draws.board.check": {
-   "de": "Vor der Ausgabe",
-   "en": "Before output"
+   "de": "Prüfung vor der Ausgabe",
+   "en": "Check before output"
   },
   "draws.board.checking": {
    "de": "Prüft Bilder und Schriften …",
@@ -2251,18 +2233,6 @@
    "de": "Korpusse",
    "en": "Cabinets"
   },
-  "draws.piece.sinks": {
-   "de": "Spülen",
-   "en": "Sinks"
-  },
-  "draws.piece.dishwashers": {
-   "de": "Geschirrspüler",
-   "en": "Dishwashers"
-  },
-  "draws.piece.appliances": {
-   "de": "Geräte",
-   "en": "Appliances"
-  },
   "draws.piece.drawers": {
    "de": "Schubkästen",
    "en": "Drawers"
@@ -2272,7 +2242,7 @@
    "en": "Open compartments"
   },
   "draws.piece.shelves": {
-   "de": "Fachböden",
+   "de": "Einlegeböden",
    "en": "Shelves"
   },
   "draws.sketch.stored": {
@@ -2554,6 +2524,320 @@
   "draws.kitchen.worktop": {
    "de": "Arbeitsplatte",
    "en": "Worktop"
+  },
+  "draws.problems": {
+   "de": "Mängel",
+   "en": "Problems"
+  },
+  "draws.problem.title": {
+   "de": "{1} {2}",
+   "en": "{1} {2}"
+  },
+  "draws.problem.name": {
+   "de": "{1} !",
+   "en": "{1} !"
+  },
+  "draws.problem.where": {
+   "de": "{1} {2} ({3} mm), {4}:",
+   "en": "{1} {2} ({3} mm), {4}:"
+  },
+  "draws.problem.unknownKind": {
+   "de": "Das Setup kennt den Schranktyp {1} nicht; der Schrank fehlt in der Zeichnung.",
+   "en": "The setup does not know the cabinet type {1}; the cabinet is missing from the drawing."
+  },
+  "draws.problem.size": {
+   "de": "Das Maß {1} ist 0 oder keine Zahl; der Schrank fehlt in der Zeichnung.",
+   "en": "The measure {1} is 0 or not a number; the cabinet is missing from the drawing."
+  },
+  "draws.problem.noHost": {
+   "de": "Ein Aufsatzschrank braucht einen hohen Schrank darunter; er hängt hier wie ein Hängeschrank.",
+   "en": "A top cabinet needs a tall cabinet below it; it hangs here like a wall cabinet."
+  },
+  "draws.problem.overlap": {
+   "de": "Er überlappt einen Nachbarn.",
+   "en": "It overlaps a neighbour."
+  },
+  "draws.problem.noDrawers": {
+   "de": "Das Setup kennt für diese Schubladenzahl keine Aufteilung; gezeichnet ist eine Schublade.",
+   "en": "The setup has no split for this number of drawers; one drawer is drawn."
+  },
+  "draws.problem.unknownDrawer": {
+   "de": "Das Setup kennt die Schublade {1} nicht; sie zählt als gleich hoch.",
+   "en": "The setup does not know the drawer {1}; it counts as equally high."
+  },
+  "draws.problem.frontSize": {
+   "de": "Eine Frontgröße ist keine Zahl über 0; die Front folgt den Anteilen.",
+   "en": "A front size is not a number above 0; the front follows the shares."
+  },
+  "draws.problem.tooTall": {
+   "de": "Die Fronten sind höher als der Korpus; sie teilen ihn nach den Anteilen.",
+   "en": "The fronts are taller than the carcass; they share it by the shares."
+  },
+  "draws.problem.noHeightLeft": {
+   "de": "Für die übrigen Fronten bleibt keine Höhe; sie teilen den Korpus nach den Anteilen.",
+   "en": "No height is left for the other fronts; they share the carcass by the shares."
+  },
+  "draws.problem.tooLow": {
+   "de": "Die Front {1} hat keine Höhe und fehlt in der Zeichnung.",
+   "en": "Front {1} has no height and is missing from the drawing."
+  },
+  "draws.problem.doesNotFit": {
+   "de": "{1} passt nicht hinein; es ist trotzdem gezeichnet.",
+   "en": "{1} does not fit; it is drawn anyway."
+  },
+  "draws.problem.drawerDoesNotFit": {
+   "de": "Der Korpus ist für die Schublade zu flach; sie ist trotzdem gezeichnet.",
+   "en": "The carcass is too shallow for the drawer; it is drawn anyway."
+  },
+  "draws.fronts": {
+   "de": "Fronten",
+   "en": "Fronts"
+  },
+  "draws.front.number": {
+   "de": "Front {1}, {2}",
+   "en": "Front {1}, {2}"
+  },
+  "draws.front.door": {
+   "de": "Tür",
+   "en": "Door"
+  },
+  "draws.front.drawers": {
+   "de": "Schublade",
+   "en": "Drawer"
+  },
+  "draws.front.appliance": {
+   "de": "Gerät",
+   "en": "Appliance"
+  },
+  "draws.front.open": {
+   "de": "offen",
+   "en": "open"
+  },
+  "draws.front.glass": {
+   "de": "Glas",
+   "en": "Glass"
+  },
+  "draws.pdf.failed": {
+   "de": "Die erste Seite von {1} lässt sich nicht lesen: {2}",
+   "en": "The first page of {1} cannot be read: {2}"
+  },
+  "draws.runner.fits": {
+   "de": "Auszug: {1}, Nennlänge {2} mm; braucht {3} mm Innentiefe.",
+   "en": "Runner: {1}, nominal length {2} mm; needs {3} mm of inside depth."
+  },
+  "draws.runner.none": {
+   "de": "Für {1} mm Innentiefe führt das Setup keine Auszugsschiene.",
+   "en": "The setup has no drawer runner for {1} mm of inside depth."
+  },
+  "draws.look": {
+   "de": "Ausführung",
+   "en": "Finish"
+  },
+  "draws.look.pack": {
+   "de": "wie Pack",
+   "en": "as pack"
+  },
+  "draws.look.auto": {
+   "de": "automatisch",
+   "en": "automatic"
+  },
+  "draws.look.material.front": {
+   "de": "Fronten",
+   "en": "Fronts"
+  },
+  "draws.look.material.carcass": {
+   "de": "Korpus",
+   "en": "Carcass"
+  },
+  "draws.look.material.worktop": {
+   "de": "Arbeitsplatte",
+   "en": "Worktop"
+  },
+  "draws.look.material.plinth": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.look.grip": {
+   "de": "Griff",
+   "en": "Grip"
+  },
+  "draws.look.grip.handle": {
+   "de": "Griffstange",
+   "en": "Handle"
+  },
+  "draws.look.grip.channel": {
+   "de": "Griffleiste",
+   "en": "Channel"
+  },
+  "draws.look.grip.push": {
+   "de": "ohne Griff",
+   "en": "Push"
+  },
+  "draws.look.style": {
+   "de": "Frontstil",
+   "en": "Front style"
+  },
+  "draws.look.style.flat": {
+   "de": "glatt",
+   "en": "Flat"
+  },
+  "draws.look.style.frame": {
+   "de": "Rahmen",
+   "en": "Frame"
+  },
+  "draws.look.style.glass": {
+   "de": "Glas",
+   "en": "Glass"
+  },
+  "draws.look.plinth": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.look.plinth.panel": {
+   "de": "Blende",
+   "en": "Panel"
+  },
+  "draws.look.plinth.legs": {
+   "de": "Füße",
+   "en": "Legs"
+  },
+  "draws.look.edge": {
+   "de": "Kante vorn",
+   "en": "Front edge"
+  },
+  "draws.material.korpus": {
+   "de": "Korpus",
+   "en": "Carcass"
+  },
+  "draws.material.front": {
+   "de": "Front",
+   "en": "Front"
+  },
+  "draws.material.platte": {
+   "de": "Platte",
+   "en": "Slab"
+  },
+  "draws.material.sockel": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.material.eiche": {
+   "de": "Eiche",
+   "en": "Oak"
+  },
+  "draws.photo.search": {
+   "de": "Foto suchen: {1} liegt nicht an dem Ort, den die Arbeit nennt.",
+   "en": "Find the photo: {1} is not where the work says it is."
+  },
+  "draws.board.missingPicture": {
+   "de": "Bild fehlt",
+   "en": "Picture missing"
+  },
+  "draws.board.check.missing": {
+   "de": {
+    "one": "%lld Bild fehlt und bleibt in der Ausgabe leer.",
+    "other": "%lld Bilder fehlen und bleiben in der Ausgabe leer."
+   },
+   "en": {
+    "one": "%lld picture is missing and stays empty in the output.",
+    "other": "%lld pictures are missing and stay empty in the output."
+   }
+  },
+  "draws.board.check.ok": {
+   "de": "Alle Bilder sind da.",
+   "en": "All pictures are there."
+  },
+  "draws.chain.sum": {
+   "de": "Summe der Maße",
+   "en": "Sum of measures"
+  },
+  "draws.plan.device": {
+   "de": "{1} × {2}",
+   "en": "{1} × {2}"
+  },
+  "draws.files.copy": {
+   "de": "Als Kopie anlegen",
+   "en": "Make a copy"
+  },
+  "draws.files.copyName": {
+   "de": "{1} Kopie",
+   "en": "{1} copy"
+  },
+  "draws.zone.join": {
+   "de": "Mit der Zeile davor verbinden",
+   "en": "Join to the zone before"
+  },
+  "draws.zone.join.sub": {
+   "de": "Beide ergeben eine L-Küche; die Zeile davor endet in einem Eckschrank.",
+   "en": "Both form an L-shaped kitchen; the zone before ends in a corner cabinet."
+  },
+  "draws.plan.revision": {
+   "de": "Revision",
+   "en": "Revision"
+  },
+  "draws.plan.drafter": {
+   "de": "Zeichner",
+   "en": "Drawn by"
+  },
+  "draws.problem.noCorner": {
+   "de": "Es gibt keinen Eckschrank am Ende der Zeile davor, an dem sie anschließt; die Zeile steht am Anfang der ersten.",
+   "en": "There is no corner cabinet at the end of the zone before to join to; the zone starts where the first one starts."
+  },
+  "draws.print.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "draws.print.date": {
+   "de": "Datum",
+   "en": "Date"
+  },
+  "draws.print.scale": {
+   "de": "Maßstab",
+   "en": "Scale"
+  },
+  "draws.print.calibrated": {
+   "de": "kalibriert",
+   "en": "calibrated"
+  },
+  "draws.print.uncalibrated": {
+   "de": "nicht kalibriert",
+   "en": "not calibrated"
+  },
+  "draws.print.sheet": {
+   "de": "Blatt",
+   "en": "Sheet"
+  },
+  "draws.compare.differences": {
+   "de": "Unterschiede",
+   "en": "Differences"
+  },
+  "draws.compare.pick": {
+   "de": "Wähle links eine Arbeit und Variante zum Vergleich.",
+   "en": "Choose a work and variant on the left to compare."
+  },
+  "draws.compare.clear": {
+   "de": "Geklärt",
+   "en": "Cleared"
+  },
+  "draws.compare.plan": {
+   "de": "Alter Plan",
+   "en": "Old plan"
+  },
+  "draws.compare.addPlan": {
+   "de": "PDF oder Bild dahinter",
+   "en": "PDF or picture behind"
+  },
+  "draws.compare.added": {
+   "de": "{1}, Schrank {2} ({3}, {4} mm) ist neu.",
+   "en": "{1}, cabinet {2} ({3}, {4} mm) is new."
+  },
+  "draws.compare.width": {
+   "de": "{1}, Schrank {2} ({3}): Breite {4} mm, im Vergleich {5} mm.",
+   "en": "{1}, cabinet {2} ({3}): width {4} mm, {5} mm in the comparison."
+  },
+  "draws.compare.changed": {
+   "de": "{1}, Schrank {2}: {3}, im Vergleich {4}, anders ausgeführt.",
+   "en": "{1}, cabinet {2}: {3}, {4} in the comparison, built differently."
   }
  }
 }

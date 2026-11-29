@@ -1172,8 +1172,8 @@
    "en": "The project could not be written: {1}"
   },
   "projects.app.notYet": {
-   "de": "Aufgaben, Termine, Zeiten, Material und neue Dateien sind im neuen Bau noch nicht angeschlossen.",
-   "en": "Tasks, dates, times, material and new files are not connected in the new build yet."
+   "de": "Aufgaben, Termine und Zeiten kommen von ClickUp und Clockodo und sind im neuen Bau noch nicht angeschlossen.",
+   "en": "Tasks, dates and times come from ClickUp and Clockodo and are not connected in the new build yet."
   },
   "projects.app.unknown": {
    "de": "Der Ordner des Projekts wurde nicht gefunden.",
@@ -1284,6 +1284,54 @@
   "projects.notConnected": {
    "de": "Nicht verbunden",
    "en": "Not connected"
+  },
+  "projects.part.sampling": {
+   "de": "Bemusterung",
+   "en": "Sampling"
+  },
+  "projects.part.estimate": {
+   "de": "Kostenschätzung",
+   "en": "Cost estimate"
+  },
+  "projects.part.order": {
+   "de": "Bestellung",
+   "en": "Order"
+  },
+  "projects.amProjektTeil": {
+   "de": "{2} am Projekt „{1}“",
+   "en": "{2} added to project “{1}”"
+  },
+  "projects.partLine": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "projects.promote": {
+   "de": "Zum Projekt machen",
+   "en": "Make it a project"
+  },
+  "projects.promoted": {
+   "de": "Projekt {1}",
+   "en": "Project {1}"
+  },
+  "projects.folder.new": {
+   "de": "Neuer Ordner",
+   "en": "New folder"
+  },
+  "projects.folder.added": {
+   "de": "Ordner „{1}“ angelegt",
+   "en": "Folder “{1}” made"
+  },
+  "projects.file.removed": {
+   "de": "„{1}“ beiseitegelegt",
+   "en": "“{1}” moved aside"
+  },
+  "projects.file.added": {
+   "de": "{1} in „{2}“",
+   "en": "{1} into “{2}”"
+  },
+  "projects.app.notEmpty": {
+   "de": "Im Ordner liegen Dateien.",
+   "en": "There are files in the folder."
   }
  }
 }

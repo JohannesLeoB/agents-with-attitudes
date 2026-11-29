@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('alfaShell', {
   pdf: (name: string): Promise<string> => ipcRenderer.invoke('pdf', name),
   ready: () => ipcRenderer.send('ready'),
   saveWork: (name: string, text: string): Promise<boolean> => ipcRenderer.invoke('saveWork', name, text),
+  pdfPage: (bytes: Uint8Array): Promise<Uint8Array> => ipcRenderer.invoke('pdfPage', bytes),
+  saveWorkSync: (name: string, text: string): boolean => ipcRenderer.sendSync('saveWorkSync', name, text),
   stashSetValue: (dataset: string, position: number, key: string, value: string | number | null, label?: string): Promise<Result & { kept?: { text: string; field: string } }> =>
     ipcRenderer.invoke('stashSetValue', dataset, position, key, value, label),
   stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string): Promise<Result> =>
@@ -39,9 +41,18 @@ contextBridge.exposeInMainWorld('alfaShell', {
     ipcRenderer.invoke('projectsWrite', rules, ref, old, next),
   projectsCreate: (rules: unknown, draft: unknown): Promise<unknown> => ipcRenderer.invoke('projectsCreate', rules, draft),
   projectsRename: (rules: unknown, ref: unknown, change: unknown): Promise<unknown> => ipcRenderer.invoke('projectsRename', rules, ref, change),
+  projectsAddFiles: (rules: unknown, ref: unknown, folder: string, files: unknown): Promise<unknown> => ipcRenderer.invoke('projectsAddFiles', rules, ref, folder, files),
+  projectsRemoveFile: (rules: unknown, ref: unknown, id: string): Promise<unknown> => ipcRenderer.invoke('projectsRemoveFile', rules, ref, id),
+  projectsRestoreFile: (rules: unknown, ref: unknown, aside: string, id: string): Promise<unknown> => ipcRenderer.invoke('projectsRestoreFile', rules, ref, aside, id),
+  projectsAddFolder: (rules: unknown, ref: unknown, folder: string): Promise<unknown> => ipcRenderer.invoke('projectsAddFolder', rules, ref, folder),
+  projectsRemoveFolder: (rules: unknown, ref: unknown, folder: string): Promise<unknown> => ipcRenderer.invoke('projectsRemoveFolder', rules, ref, folder),
+  projectsPromote: (rules: unknown, ref: unknown, year: number): Promise<unknown> => ipcRenderer.invoke('projectsPromote', rules, ref, year),
+  projectsDemote: (rules: unknown, ref: unknown, leadName: string): Promise<unknown> => ipcRenderer.invoke('projectsDemote', rules, ref, leadName),
   projectsChooseFolder: (): Promise<unknown> => ipcRenderer.invoke('projectsChooseFolder'),
   openFile: (file: string): Promise<boolean> => ipcRenderer.invoke('openFile', file),
   revealFile: (file: string): Promise<boolean> => ipcRenderer.invoke('revealFile', file),
   previewFile: (file: string): Promise<boolean> => ipcRenderer.invoke('previewFile', file),
+  saveZip: (name: string, entries: { name: string; bytes: Uint8Array }[]): Promise<string> => ipcRenderer.invoke('saveZip', name, entries),
+  pdfData: (): Promise<Uint8Array> => ipcRenderer.invoke('pdfData'),
   saveDownload: (name: string, bytes: Uint8Array, ask: boolean): Promise<string> => ipcRenderer.invoke('saveDownload', name, bytes, ask),
 })

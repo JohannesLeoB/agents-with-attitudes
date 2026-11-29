@@ -21,7 +21,11 @@ declare global {
       pdf: (name: string) => Promise<string>
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
+      saveWorkSync: (name: string, text: string) => boolean
+      pdfPage: (bytes: Uint8Array) => Promise<Uint8Array>
       saveDownload: (name: string, bytes: Uint8Array, ask: boolean) => Promise<string>
+      pdfData: () => Promise<Uint8Array>
+      saveZip: (name: string, entries: { name: string; bytes: Uint8Array }[]) => Promise<string>
       openFile: (path: string) => Promise<boolean>
       revealFile: (path: string) => Promise<boolean>
       previewFile: (path: string) => Promise<boolean>
@@ -30,6 +34,13 @@ declare global {
       projectsWrite: (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts) => Promise<SettingsResult & { aside?: string }>
       projectsCreate: (rules: FolderRules, draft: ProjectDraft) => Promise<{ record: ProjectRecord } | Failure>
       projectsRename: (rules: FolderRules, ref: ProjectRef, change: ProjectRename) => Promise<{ record: ProjectRecord } | Failure>
+      projectsAddFiles: (rules: FolderRules, ref: ProjectRef, folder: string, files: { name: string; bytes: Uint8Array }[]) => Promise<{ files: ProjectFileEntry[] } | Failure>
+      projectsRemoveFile: (rules: FolderRules, ref: ProjectRef, id: string) => Promise<{ aside: string } | Failure>
+      projectsRestoreFile: (rules: FolderRules, ref: ProjectRef, aside: string, id: string) => Promise<SettingsResult>
+      projectsAddFolder: (rules: FolderRules, ref: ProjectRef, folder: string) => Promise<{ made: string } | Failure>
+      projectsRemoveFolder: (rules: FolderRules, ref: ProjectRef, folder: string) => Promise<SettingsResult>
+      projectsPromote: (rules: FolderRules, ref: ProjectRef, year: number) => Promise<{ record: ProjectRecord } | Failure>
+      projectsDemote: (rules: FolderRules, ref: ProjectRef, leadName: string) => Promise<{ record: ProjectRecord } | Failure>
       projectsChooseFolder: () => Promise<SettingsResult & { path?: string }>
       stashRenameDataset: (dataset: string, name: string) => Promise<StashResult>
       stashSetPack: (dataset: string, pack: string) => Promise<StashResult>
@@ -87,6 +98,18 @@ export async function readWork(name: string): Promise<unknown> {
   return structuredClone((await keptWorks())[name]?.data ?? [])
 }
 
+/** The first page of a PDF as a PNG; only the app can draw it. */
+export async function pdfFirstPage(file: Blob): Promise<Blob> {
+  if (!inApp()) throw new Error('pdf')
+  const bytes = await window.alfaShell!.pdfPage(new Uint8Array(await file.arrayBuffer()))
+  return new Blob([bytes as BlobPart], { type: 'image/png' })
+}
+
+/** Writes a work and waits for the disk: for the moment the window closes. Returns whether it is written; a browser has no closing to wait for. */
+export function saveWorkNow(name: string, data: unknown): boolean {
+  return inApp() ? window.alfaShell!.saveWorkSync(name, JSON.stringify(data)) : false
+}
+
 export async function saveWork(name: string, data: unknown) {
   if (inApp()) return void (await window.alfaShell!.saveWork(name, JSON.stringify(data)))
   const kept = await keptWorks()
@@ -128,12 +151,30 @@ export const projectsRename = (rules: FolderRules, ref: ProjectRef, change: Proj
 /** Opens the folder dialog and keeps the chosen folder as the projects folder; nothing is chosen in a browser. */
 export const projectsChooseFolder = (): Promise<SettingsResult & { path?: string }> =>
   inApp() ? window.alfaShell!.projectsChooseFolder() : Promise.resolve({})
-// What only the sample world has: the data of the networked services, and files put into a project. The app refuses them until it has those connections.
+// What only the sample world has: the data of the networked services (tasks, milestones, times). The app refuses them until it has those connections.
 const projectsNotYet = async (): Promise<Failure> => ({ error: { key: 'projects.app.notYet', args: [] } })
 export const projectsKeep = (ref: ProjectRef, extras: Record<string, unknown>): Promise<SettingsResult> =>
   inApp() ? projectsNotYet() : sampleProjects.keep(ref, extras)
-export const projectsAddFiles = (ref: ProjectRef, folder: string, files: File[]): Promise<{ files: ProjectFileEntry[] } | Failure> =>
-  inApp() ? projectsNotYet() : sampleProjects.addFiles(ref, folder, files)
+/** Copies files into a folder of the project ("" is the project folder). */
+export async function projectsAddFiles(rules: FolderRules, ref: ProjectRef, folder: string, files: File[]): Promise<{ files: ProjectFileEntry[] } | Failure> {
+  if (!inApp()) return sampleProjects.addFiles(ref, folder, files)
+  const bytes = await Promise.all(files.map(async (file) => ({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })))
+  return window.alfaShell!.projectsAddFiles(rules, ref, folder, bytes)
+}
+/** Moves a file of the project aside; `aside` brings it back. */
+export const projectsRemoveFile = (rules: FolderRules, ref: ProjectRef, id: string): Promise<{ aside: string } | Failure> =>
+  inApp() ? window.alfaShell!.projectsRemoveFile(rules, ref, id) : sampleProjects.removeFile(ref, id)
+export const projectsRestoreFile = (rules: FolderRules, ref: ProjectRef, aside: string, id: string): Promise<SettingsResult> =>
+  inApp() ? window.alfaShell!.projectsRestoreFile(rules, ref, aside, id) : sampleProjects.restoreFile(ref, aside, id)
+export const projectsAddFolder = (rules: FolderRules, ref: ProjectRef, folder: string): Promise<{ made: string } | Failure> =>
+  inApp() ? window.alfaShell!.projectsAddFolder(rules, ref, folder) : sampleProjects.addFolder(ref, folder)
+export const projectsRemoveFolder = (rules: FolderRules, ref: ProjectRef, folder: string): Promise<SettingsResult> =>
+  inApp() ? window.alfaShell!.projectsRemoveFolder(rules, ref, folder) : sampleProjects.removeFolder(ref, folder)
+/** Turns a lead into a numbered project, and back. */
+export const projectsPromote = (rules: FolderRules, ref: ProjectRef, year: number): Promise<{ record: ProjectRecord } | Failure> =>
+  inApp() ? window.alfaShell!.projectsPromote(rules, ref, year) : sampleProjects.promote(rules, ref, year)
+export const projectsDemote = (rules: FolderRules, ref: ProjectRef, leadName: string): Promise<{ record: ProjectRecord } | Failure> =>
+  inApp() ? window.alfaShell!.projectsDemote(rules, ref, leadName) : sampleProjects.demote(rules, ref, leadName)
 /** The bytes of a project file: in the app read from its folder, in a browser from the copy the app kept. */
 export async function projectFileBlob(file: ProjectFileEntry): Promise<Blob | undefined> {
   if (!file.absolute) return sampleProjects.blob(file)
@@ -229,6 +270,11 @@ export async function savePDF(name: string): Promise<string> {
   return ''
 }
 
+/** The page's print form as PDF bytes; a browser cannot give them. */
+export async function pdfBytes(): Promise<Blob | undefined> {
+  return inApp() ? new Blob([new Uint8Array(await window.alfaShell!.pdfData())], { type: 'application/pdf' }) : undefined
+}
+
 export const signalReady = () => window.alfaShell?.ready()
 
 /** An area says its first data is on screen: a snapshot (ALFA_SNAPSHOT) is taken then. Without `ready` it waits. */
@@ -242,6 +288,13 @@ export function useSignalReady(ready = true) {
 export const openFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.openFile(path) : Promise.resolve(false))
 export const revealFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.revealFile(path) : Promise.resolve(false))
 export const previewFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.previewFile(path) : Promise.resolve(false))
+
+/** Packs files into one zip in Downloads (the app only). Returns the path. */
+export async function saveZip(name: string, files: { name: string; blob: Blob }[]): Promise<string> {
+  if (!inApp()) throw new Error('zip')
+  const entries = await Promise.all(files.map(async (file) => ({ name: file.name, bytes: new Uint8Array(await file.blob.arrayBuffer()) })))
+  return window.alfaShell!.saveZip(name, entries)
+}
 
 /** Writes a file into Downloads (a number is added when the name is taken); with `ask` the save dialog opens first, starting in Downloads with the full name. Returns the path, or '' when cancelled. In a browser it downloads instead. */
 export async function saveDownload(name: string, blob: Blob, ask = false): Promise<string> {

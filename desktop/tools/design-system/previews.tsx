@@ -63,7 +63,6 @@ import {
   LetterSender,
   LetterTitle,
   LoadMore,
-  OriginDot,
   PageHandle,
   PageItem,
   PagePicture,
@@ -76,6 +75,7 @@ import {
   PickName,
   Picture,
   PrintedLetter,
+  PrintedList,
   PrintedPage,
   PrintedSketch,
   Quiet,
@@ -822,6 +822,18 @@ scenes.PrintedLetter = () => (
   </Plate>
 )
 
+scenes.PrintedList = () => (
+  <Plate>
+    <PrintedList
+      title="Musterliste"
+      rows={[
+        { id: "1", heading: "Eiche geölt", lines: ["Eiche · Natur", "2 Stück"] },
+        { id: "2", heading: "Linoleum Forbo", lines: ["Grün · 2,5 mm", "1 Stück"] },
+      ]}
+    />
+  </Plate>
+)
+
 // --- A sketch, a plan and a moodboard
 const stageSample = (children: ReactNode) => (
   <div className="tall">
@@ -924,13 +936,6 @@ scenes.LayerButton = () => (
     </FieldRow>
   </Plate>
 )
-scenes.OriginDot = () => (
-  <Plate line>
-    <OriginDot origin="estimated" title="Geschätzt" label="Herkunft ändern" onClick={noop} />
-    <OriginDot origin="adopted" title="Übernommen" label="Herkunft ändern" onClick={noop} />
-    <OriginDot origin="measured" title="Gemessen" label="Herkunft ändern" onClick={noop} />
-  </Plate>
-)
 scenes.PageTabs = () => (
   <Plate>
     <Stateful initial={0}>
@@ -998,7 +1003,7 @@ scenes.PageHandle = () =>
   )
 scenes.PrintedSketch = () => (
   <Plate>
-    <PrintedSketch picture={sampleSvg} caption="Aufmaß Küche Huber, 29.11.2026" />
+    <PrintedSketch picture={sampleSvg} caption="Aufmaß Küche Huber, 29.11.2026" facts={[["Projekt", "Küche Huber"], ["Datum", "29.11.2026"], ["Maßstab", "kalibriert"], ["Blatt", "1"]]} rows={[["Wand links", "3600"], ["Fenster", "1200"]]} total={["Summe", "4800"]} />
   </Plate>
 )
 scenes.PrintedPage = () => (

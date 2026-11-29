@@ -1,0 +1,127 @@
+{
+ "_rule": "Drawer runners by the depth they need (rules/drawer.py): a nominal length needs length + allowance of inside depth. A hint, never a refusal.",
+ "runners": [
+  {
+   "key": "blum_tandem_560h",
+   "maker": "Blum",
+   "series": "TANDEM",
+   "model": "560H",
+   "lengths": [
+    250,
+    270,
+    300,
+    320,
+    350,
+    380,
+    400,
+    420,
+    450,
+    480,
+    500,
+    520,
+    550,
+    600
+   ],
+   "allowance": 3
+  },
+  {
+   "key": "blum_tandem_550h",
+   "maker": "Blum",
+   "series": "TANDEM",
+   "model": "550H",
+   "lengths": [
+    270,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650
+   ],
+   "allowance": 3
+  },
+  {
+   "key": "blum_tandem_561h",
+   "maker": "Blum",
+   "series": "TANDEM",
+   "model": "561H",
+   "lengths": [
+    260,
+    285,
+    310,
+    335,
+    360,
+    385,
+    410,
+    435,
+    460,
+    485,
+    510,
+    535,
+    560
+   ],
+   "allowance": 3
+  },
+  {
+   "key": "blum_tandem_560f",
+   "maker": "Blum",
+   "series": "TANDEM",
+   "model": "560F",
+   "lengths": [
+    250,
+    270,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600
+   ],
+   "allowance": 3
+  },
+  {
+   "key": "blum_movento_760h",
+   "maker": "Blum",
+   "series": "MOVENTO",
+   "model": "760H",
+   "lengths": [
+    250,
+    270,
+    300,
+    320,
+    350,
+    380,
+    400,
+    420,
+    450,
+    480,
+    500,
+    520,
+    550,
+    600
+   ],
+   "allowance": 3
+  },
+  {
+   "key": "blum_movento_766h",
+   "maker": "Blum",
+   "series": "MOVENTO",
+   "model": "766H",
+   "lengths": [
+    450,
+    500,
+    520,
+    550,
+    580,
+    600,
+    650,
+    700,
+    750
+   ],
+   "allowance": 3
+  }
+ ]
+}
