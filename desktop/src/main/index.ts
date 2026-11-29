@@ -1,6 +1,6 @@
 // The Electron main process: one window, the alfa:// scheme for the UI and the user's data, and the few
 // things only the main process may do (PDF, save dialog, snapshot for checks without a visible window).
-import { app, BrowserWindow, dialog, ipcMain, protocol, screen } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, protocol, screen, session, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { allowed } from './file_roots'
@@ -29,6 +29,28 @@ const types: Record<string, string> = {
 function send(file: string) {
   const type = types[path.extname(file).toLowerCase()] ?? 'application/octet-stream'
   return new Response(fs.readFileSync(file), { headers: { 'content-type': type } })
+}
+
+/** The page the app's own window shows: alfa://app, or the dev server when ELECTRON_RENDERER_URL is set. */
+const appPage = () => new URL(process.env.ELECTRON_RENDERER_URL ?? 'alfa://app/')
+
+/** Whether a message comes from the app's own page: only that page may ask the main process for anything. */
+function fromApp(event: IpcMainEvent | IpcMainInvokeEvent) {
+  try {
+    const sender = new URL(event.senderFrame?.url ?? '')
+    const page = appPage()
+    return sender.protocol === page.protocol && sender.host === page.host
+  } catch {
+    return false
+  }
+}
+
+/** ipcMain.handle for the app's page only. */
+function handle(channel: string, work: (event: IpcMainInvokeEvent, ...args: any[]) => unknown) {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!fromApp(event)) throw new Error('not the app page')
+    return work(event, ...args)
+  })
 }
 
 function inside(root: string, file: string) {
@@ -125,11 +147,24 @@ function open() {
     webPreferences: { preload: path.join(__dirname, '../preload/index.cjs'), contextIsolation: true, sandbox: true },
   })
   window.on('page-title-updated', (event) => event.preventDefault())
+  // The window shows the app's page and nothing else: no other navigation, no new windows.
+  window.webContents.on('will-navigate', (event, url) => {
+    try {
+      const page = appPage()
+      const target = new URL(url)
+      if (target.protocol === page.protocol && target.host === page.host) return
+    } catch { /* not a URL: refused */ }
+    event.preventDefault()
+  })
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   const query = process.env.ALFA_AREA ? '#' + process.env.ALFA_AREA : ''
   if (process.env.ELECTRON_RENDERER_URL) window.loadURL(process.env.ELECTRON_RENDERER_URL + query)
   else window.loadURL('alfa://app/index.html' + query)
   if (snapshot) {
-    ipcMain.once('ready', async () => {
+    let taken = false
+    ipcMain.on('ready', async (event) => {
+      if (taken || !fromApp(event)) return
+      taken = true
       await new Promise((resolve) => setTimeout(resolve, 600))
       await steps(window)
       const image = await window.webContents.capturePage()
@@ -142,6 +177,9 @@ function open() {
 }
 
 app.whenReady().then(() => {
+  // No permission (camera, location, notifications ...) is given to any page.
+  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+  session.defaultSession.setPermissionCheckHandler(() => false)
   protocol.handle('alfa', async (request) => {
     try {
       return answer(request)
@@ -149,7 +187,7 @@ app.whenReady().then(() => {
       return new Response(String(error), { status: 500 })
     }
   })
-  ipcMain.handle('saveWork', (_event, name: string, text: string) => {
+  handle('saveWork', (_event, name: string, text: string) => {
     const folder = snapshot ? path.dirname(snapshot) : works
     const file = path.join(folder, name + '.json')
     if (!inside(folder, file)) throw new Error('outside works')
@@ -158,22 +196,22 @@ app.whenReady().then(() => {
     fs.renameSync(temporary, file)
     return true
   })
-  ipcMain.handle('stashSetValue', (_event, dataset: string, position: number, key: string, value: string | number | null) =>
+  handle('stashSetValue', (_event, dataset: string, position: number, key: string, value: string | number | null) =>
     stash.setValue(dataset, position, key, value))
-  ipcMain.handle('stashSetQuantity', (_event, dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
+  handle('stashSetQuantity', (_event, dataset: string, position: number, target: number, who: string, text: string, reason: string) =>
     stash.setQuantity(dataset, position, target, who, text, reason))
-  ipcMain.handle('stashAddItem', (_event, dataset: string, name: string, preset: { group?: string; subgroup?: string; place?: string }) =>
+  handle('stashAddItem', (_event, dataset: string, name: string, preset: { group?: string; subgroup?: string; place?: string }) =>
     stash.addItem(dataset, name, preset))
-  ipcMain.handle('stashDeleteItem', (_event, dataset: string, position: number) => stash.deleteItem(dataset, position))
-  ipcMain.handle('stashRestoreItem', (_event, dataset: string, asideFile: string) => stash.restoreItem(dataset, asideFile))
-  ipcMain.handle('stashUndoStock', (_event, dataset: string, position: number, who: string, undo: string, undoOf: string) =>
+  handle('stashDeleteItem', (_event, dataset: string, position: number) => stash.deleteItem(dataset, position))
+  handle('stashRestoreItem', (_event, dataset: string, asideFile: string) => stash.restoreItem(dataset, asideFile))
+  handle('stashUndoStock', (_event, dataset: string, position: number, who: string, undo: string, undoOf: string) =>
     stash.undoStock(dataset, position, who, undo, undoOf))
-  ipcMain.handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))
-  ipcMain.handle('settingsSetPermission', (_event, name: string, on: boolean) => settings.setPermission(name, on))
-  ipcMain.handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
+  handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))
+  handle('settingsSetPermission', (_event, name: string, on: boolean) => settings.setPermission(name, on))
+  handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
     projects.write(rules, ref, old as never, next as never))
-  ipcMain.handle('projectsCreate', (_event, rules: projects.Rules, draft: projects.Draft) => projects.create(rules, draft))
-  ipcMain.handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {
+  handle('projectsCreate', (_event, rules: projects.Rules, draft: projects.Draft) => projects.create(rules, draft))
+  handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {
     const folder = app.getPath('downloads')
     const wanted = path.basename(name)
     const ending = path.extname(wanted)
@@ -183,7 +221,7 @@ app.whenReady().then(() => {
     fs.writeFileSync(target, bytes)
     return target
   })
-  ipcMain.handle('pdf', async (event, name: string) => {
+  handle('pdf', async (event, name: string) => {
     const window = BrowserWindow.fromWebContents(event.sender)
     const target = await dialog.showSaveDialog(window!, { defaultPath: path.join(app.getPath('downloads'), name + '.pdf') })
     if (target.canceled || !target.filePath) return ''
