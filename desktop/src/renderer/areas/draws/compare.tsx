@@ -166,7 +166,7 @@ export function CompareDifferences({ variant, other, packs, library }: { variant
       <Fold label={t("draws.compare.plan")}>
         <Buttons>
           <TextButton icon="attach" onClick={() => void addPlan()}>{t("draws.compare.addPlan")}</TextButton>
-          {image && <TextButton onClick={() => compared.set({ image: "" })}>{t("shell.photo.remove")}</TextButton>}
+          {image && <TextButton onClick={() => compared.set({ image: "" })}>{t("draws.compare.removePlan")}</TextButton>}
         </Buttons>
       </Fold>
     </>
