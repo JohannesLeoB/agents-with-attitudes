@@ -5,10 +5,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import { tidy } from '../shared/number'
-import type { Result } from '../shared/result'
+import { tidy } from '../shared/stash_record'
+import type { Result } from '../shared/project_record'
+import { message } from './settings'
 import { columns, open as openFile, stashSupport, support, text as storedText, transaction as inTransaction } from './sqlite'
-import { text as message } from './texts'
 
 const root = stashSupport
 const packsRoot = path.join(support, 'packs')

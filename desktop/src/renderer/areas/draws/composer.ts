@@ -127,7 +127,7 @@ function uv(x: number, y: number, z: number, k: ViewKind): [number, number] {
   }
 }
 
-export function rectIn(p: Part, k: ViewKind): Rect {
+function rectIn(p: Part, k: ViewKind): Rect {
   const a = uv(low(p, 0), low(p, 1), low(p, 2), k), b = uv(high(p, 0), high(p, 1), high(p, 2), k)
   return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }
 }
@@ -208,7 +208,7 @@ function outline(pieces: Rect[]): Seg[] {
 
 // MARK: Projection, iso faces
 
-export const shadowNormal = 6
+const shadowNormal = 6
 export interface ViewSpec { kind: ViewKind; azimuth: number; elevation: number; distance?: number }
 export const isoElevation = 35.264
 interface Face { poly: [number, number][]; partID: string; normal: number }
@@ -294,8 +294,8 @@ function parseHex(hex: string): Vec | undefined {
   return [((value >> 16) & 0xff) / 255, ((value >> 8) & 0xff) / 255, (value & 0xff) / 255]
 }
 const formatHex = ([r, g, b]: Vec) => '#' + [r, g, b].map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')
-export const scaleHex = (hex: string, factor: number) => { const c = parseHex(hex); return c ? formatHex([c[0] * factor, c[1] * factor, c[2] * factor]) : hex }
-export function mixHex(first: string, second: string, share: number) {
+const scaleHex = (hex: string, factor: number) => { const c = parseHex(hex); return c ? formatHex([c[0] * factor, c[1] * factor, c[2] * factor]) : hex }
+function mixHex(first: string, second: string, share: number) {
   const a = parseHex(first), b = parseHex(second)
   if (!a || !b) return second
   const t = Math.min(1, Math.max(0, share))
@@ -521,7 +521,7 @@ export function frontWorld(parts: Part[], packs: Packs, scale: number): { w: num
   return { w: Math.max(e.w, 0) / scale + frame, h: (Math.max(e.h, 0) + Math.max(0, e.y)) / scale + frame }
 }
 
-export function boundsOf(items: SheetItem[]): Rect | undefined {
+function boundsOf(items: SheetItem[]): Rect | undefined {
   const xs: number[] = [], ys: number[] = []
   for (const item of items) {
     switch (item.t) {

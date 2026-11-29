@@ -81,7 +81,7 @@ export function kitchenSpec(zone: Zone, library: LibraryCabinet[], pack: Kitchen
 }
 
 /** The count of the cabinet's `shelves` compartment: what older files hold as the user's shelf count. */
-export const shelvesBase = (fits: Compartment[]): number | undefined => fits.find((f) => f.kind === 'shelves')?.count
+const shelvesBase = (fits: Compartment[]): number | undefined => fits.find((f) => f.kind === 'shelves')?.count
 
 /** The shelf count a cabinet has without its own override: the compartment's count, else the pack's default for the height. */
 export const shelfFallback = (zone: Zone, index: number, cab: Cabinet, height: number, pack: KitchenSetup): number =>
@@ -107,7 +107,7 @@ export function cabinetParts(cab: Cabinet, setup: KitchenSetup, heights?: Varian
 }
 
 /** The variant's heights as the generator takes them. */
-export const specHeights = (h?: VariantHeights): KitchenSpec['heights'] =>
+const specHeights = (h?: VariantHeights): KitchenSpec['heights'] =>
   h && (h.plinth !== undefined || h.carcass !== undefined || h.worktop !== undefined) ? { plinth: h.plinth, cabinet: h.carcass, worktop: h.worktop } : undefined
 
 /** PlanEngine.cabinet(zone, at:): the cabinet one segment of a zone stands for. */

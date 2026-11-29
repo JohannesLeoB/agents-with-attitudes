@@ -2,12 +2,12 @@
 // In a plain browser (previews, checks) the same calls run on the sample world in acceptance/world, kept in the browser's store.
 import { get, set } from 'idb-keyval'
 import { useEffect } from 'react'
-import type { StoredFile } from './files'
 import type { Facts } from '../../shared/project_facts'
 import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename } from '../../shared/project_record'
-import type { Failure, Result } from '../../shared/result'
+import type { Failure, Result } from '../../shared/project_record'
 import type { MailAccount, MailBody, MailFolder, MailMessage, MailPage } from '../../shared/mail_record'
 import type { KnowledgeSet } from '../../shared/knowledge_record'
+import type { StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock } from '../../shared/stash_record'
 import * as sampleKnowledge from './sample/knowledge'
 import * as sampleMail from './sample/mail'
 import * as sampleProjects from './sample/projects'
@@ -55,7 +55,7 @@ export interface StashPreset { group?: string; subgroup?: string; place?: string
 
 export interface WorkEntry { name: string; modified: number }
 
-export const inApp = () => !!window.alfaShell
+const inApp = () => !!window.alfaShell
 
 async function json<T>(path: string): Promise<T> {
   const response = await fetch('alfa://data' + path)
@@ -138,23 +138,6 @@ export async function projectFileBlob(file: ProjectFileEntry): Promise<Blob | un
 }
 
 /** The Stash. In the app it is the Swift app's, read through alfa://data and written through the main process; in a browser it is the sample world. */
-export interface StashField { id: string; name: string; type: 'text' | 'number' | 'price' | 'link'; role?: string; fixed?: boolean }
-export interface StashStock { at: string; who: string; text: string; delta: number; after: number; reason: string }
-export interface StashItem {
-  id: string; values: Record<string, string | number>; origin: string; status: string; imagePath?: string; stock: StashStock[]
-  /** A photo kept by the browser's sample world; the app has imagePath instead. */
-  image?: StoredFile
-}
-export interface StashDataset { id: string; name: string; pack: string; packs: string[]; folder: boolean }
-export interface StashPack { id: string; title: string; fields: { column: string; role: string }[] }
-/** An entry as an import hands it over; an id of '' is a new one. */
-export interface StashRow { id: string; values: Record<string, string | number>; origin: string }
-export interface StashContent {
-  fields: StashField[]; items: StashItem[]; unmapped: string[]
-  /** Deleted entries that can come back, each with the aside file that stashRestoreItem takes. */
-  bin?: { aside: string; item: StashItem }[]
-}
-
 /** In the app a rename and a change of columns are two writes; the columns' result is the one that can be undone. */
 async function changeInApp(dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> {
   const renamed = change.name !== undefined ? await window.alfaShell!.stashRenameDataset(dataset, change.name) : {}
@@ -202,6 +185,7 @@ export const stashSetImage = async (dataset: string, position: number, file: Fil
 
 /** The mail. In the app it is the Swift app's cache in alfa.sqlite, read through alfa://data and not written: Swift syncs with IMAP and SMTP, so a local change would be overwritten.
  * In a browser it is the sample world, which takes writes. */
+export type { StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock }
 export type { MailAccount, MailBody, MailFolder, MailMessage, MailPage }
 export const mailAccounts = (): Promise<{ accounts: MailAccount[]; now: string; missing?: string }> =>
   inApp() ? json('/mail/accounts') : sampleMail.accounts()

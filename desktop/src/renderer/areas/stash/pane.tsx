@@ -10,7 +10,7 @@ import { useSignalReady } from "../../core/bridge";
 import { checkoutMenu, checkoutTargets } from "../../core/checkout";
 import { exportFile } from "../../core/files";
 import { initials, matchesItem } from "../../core/format";
-import { go } from "../../core/navigate";
+import { go } from "../../core/store";
 import { createStore } from "../../core/store";
 import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useItemImage } from "./cards";
 import * as m from "./model";

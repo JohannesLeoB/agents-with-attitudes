@@ -1,6 +1,10 @@
 // What the main process (and the browser's sample adapter) hand the Projects area: one folder, read the way FolderProjectAdapter.project reads it.
 import type { Facts } from './project_facts'
 
+// The one shape of a refusal the person reads: a key of Resources/*.localizable.json and its values, shown with t().
+export type Failure = { error: { key: string; args: string[] } }
+export type Result = { error?: Failure['error'] }
+
 export type SchemeFolder = { name: string; children: SchemeFolder[] }
 
 /** The part of FolderScheme the project folders need; the area passes what it read from the settings. */

@@ -1,6 +1,6 @@
 // Tools on glass: the glass layer, tool sheet, symbol group, slider, swatches, tick dial, mode bar and tool tray.
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef } from 'react'
-import { token } from '../core/token'
+import { token } from '../core/format'
 import { cx, Glyph, type Icon } from './basics'
 import './tools.css'
 

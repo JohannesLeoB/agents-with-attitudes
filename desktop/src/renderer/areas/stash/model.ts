@@ -4,11 +4,11 @@ import {
   type StashContent, type StashDataset, type StashItem, type StashResult, stashAddDataset, stashAddItem, stashChangeDataset, stashDatasets, stashDeleteItem, stashHints,
   stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetQuantity, stashSetValue, stashUndoStock,
 } from "../../core/bridge";
-import type { StoredFile } from "../../core/files";
+import { exportFile, type StoredFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
-import { tidy } from "../../../shared/number";
-import { createStore, newId, patch } from "../../core/store";
+import { tidy } from "../../../shared/stash_record";
+import { createStore, newId, onTop, patch, without } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
 
 export type { Mapping };
@@ -179,8 +179,8 @@ async function written<R extends StashResult>(datasetId: string, writes: Promise
 }
 
 export const openItem = (id: string) =>
-  stash.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id] }));
-export const closeItem = (id: string) => stash.set((s) => ({ cards: s.cards.filter((c) => c !== id) }));
+  stash.set((s) => ({ cards: onTop(s.cards, id) }));
+export const closeItem = (id: string) => stash.set((s) => ({ cards: without(s.cards, id) }));
 export const toggleMark = (id: string) =>
   stash.set((s) => ({ marked: s.marked.includes(id) ? s.marked.filter((m) => m !== id) : [...s.marked, id] }));
 
@@ -251,7 +251,7 @@ export async function removeItems(ids: string[]) {
   const kept = gone.flatMap((item, at) => (results[at].aside ? [{ item, aside: results[at].aside! }] : []));
   results.forEach(refusal);
   const removed = kept.map((k) => k.item.id);
-  stash.set((s) => ({ cards: s.cards.filter((c) => !removed.includes(c)), marked: s.marked.filter((c) => !removed.includes(c)) }));
+  stash.set((s) => ({ cards: without(s.cards, ...removed), marked: without(s.marked, ...removed) }));
   await written(d.id, []);
   if (!kept.length) return;
   const first = kept[0].item;
@@ -264,7 +264,7 @@ export async function removeItems(ids: string[]) {
         const again = await Promise.all(kept.map((k) => stashDeleteItem(d.id, Number(k.item.id))));
         again.forEach(refusal);
         asides = again.flatMap((r) => (r.aside ? [r.aside] : []));
-        stash.set((s) => ({ cards: s.cards.filter((c) => !removed.includes(c)), marked: s.marked.filter((c) => !removed.includes(c)) }));
+        stash.set((s) => ({ cards: without(s.cards, ...removed), marked: without(s.marked, ...removed) }));
         await written(d.id, []);
       },
     },
@@ -302,7 +302,7 @@ export async function takeBackImport(datasetId: string, positions: number[]) {
   const results = await Promise.all(positions.map((position) => stashDeleteItem(datasetId, position)));
   results.forEach(refusal);
   const gone = positions.map(String);
-  stash.set((s) => ({ cards: s.cards.filter((c) => !gone.includes(c)), marked: s.marked.filter((c) => !gone.includes(c)) }));
+  stash.set((s) => ({ cards: without(s.cards, ...gone), marked: without(s.marked, ...gone) }));
   await written(datasetId, []);
   return results.flatMap((r) => (r.aside ? [r.aside] : []));
 }
@@ -421,4 +421,11 @@ export function takeAmount(d: Dataset, item: Item, raw: string) {
   const amount = parseNumber(raw);
   if (amount === undefined) return void fail(t("stash.import.noNumber", raw.trim()));
   void takeFromStock([piece(d, item, amount)]);
+}
+
+/** Checkout to a list: the pieces as a CSV file, one column per value name. */
+export function exportPiecesCsv(pieces: Piece[]) {
+  const names = [...new Set(pieces.flatMap((p) => p.values.map(([name]) => name)))];
+  const rows = pieces.map((p) => [p.title, p.amount, p.unit, ...names.map((name) => p.values.find(([n]) => n === name)?.[1] ?? ""), p.origin]);
+  void exportFile(t("stash.list.fileName"), toCsv([[t("stash.list.column.title"), t("stash.export.column.quantity"), t("stash.export.column.unit"), ...names, t("stash.fact.group.origin")], ...rows]));
 }

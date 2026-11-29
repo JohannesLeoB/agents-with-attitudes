@@ -6,6 +6,7 @@ import type { Area, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { matches } from "../../core/format";
 import { notify } from "../../core/notices";
+import { onTop, without } from "../../core/store";
 import { t } from "../../core/texts";
 import { account as mailAccount } from "../mail/model";
 import { addDataset, stash } from "../stash/model";
@@ -131,8 +132,8 @@ function entries(s: State): Entry[] {
 
 const find = (s: State, id: string) => GROUPS.flatMap(([group]) => entries({ ...s, group })).find((e) => e.id === id);
 
-const open = (id: string) => settings.set((s) => ({ open: [...s.open.filter((x) => x !== id), id] }));
-const close = (id: string) => settings.set((s) => ({ open: s.open.filter((x) => x !== id) }));
+const open = (id: string) => settings.set((s) => ({ open: onTop(s.open, id) }));
+const close = (id: string) => settings.set((s) => ({ open: without(s.open, id) }));
 const pick = (group: string) => settings.set({ group });
 const face = (e: Entry) => (
   <Mark icon={e.add ? "plus" : undefined} logo={e.logo} letters={e.title.slice(0, 1).toUpperCase()} />

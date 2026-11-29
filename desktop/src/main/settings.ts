@@ -1,9 +1,23 @@
 // Reads and writes the settings the Swift app keeps in alfa.sqlite: table `setting` (key, JSON text as BLOB, written by SettingStore)
 // and the single row 'local' of `privacyPreferences` (PrivacyStore). Only one app runs at a time, so this one may write what Swift writes.
 // A write makes what it needs when it is missing, the file, the tables and the columns, in the schema of Swift's migrations; a read of what is missing gives the defaults.
+import { app } from 'electron'
 import path from 'node:path'
-import type { Result } from '../shared/result'
+import shell from '../../../Resources/shell.localizable.json'
+import stashTexts from '../../../Resources/stash.localizable.json'
+import type { Result } from '../shared/project_record'
 import { columns, hasTable, open, support, text, transaction } from './sqlite'
+
+// The few texts the main process shows (the native context menu, the names of fields it makes), from the same Resources files as the app.
+type Entry = { de: string; en: string }
+const keys = { ...(shell.keys as unknown as Record<string, Entry>), ...(stashTexts.keys as unknown as Record<string, Entry>) }
+
+/** A text of the app's language; {1}, {2} are filled from the values. */
+export function message(key: string, ...values: string[]): string {
+  const language = app.getLocale().slice(0, 2) === 'en' ? 'en' : 'de'
+  const found = keys[key]?.[language] ?? key
+  return values.reduce((made, value, index) => made.replaceAll(`{${index + 1}}`, value), found)
+}
 
 const file = () => path.join(support, 'alfa.sqlite')
 /** PrivacyStore.rowID */

@@ -8,7 +8,7 @@ import { useSignalReady } from "../../core/bridge";
 import { pickFiles } from "../../core/files";
 import { initials, listDate, longDate, matchesItem } from "../../core/format";
 import { print } from "../../core/print";
-import { place } from "../../core/navigate";
+import { place } from "../../core/store";
 import { t } from "../../core/texts";
 import { projects } from "../projects/model";
 import { DraftBody, MessageBody } from "./cards";

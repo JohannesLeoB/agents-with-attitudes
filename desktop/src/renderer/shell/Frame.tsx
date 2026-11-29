@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Rail, Toast } from "../chrome";
-import type { LaneControl, Pane, Side } from "../core/area";
+import { CommandMenu, Rail, showMenu, Toast, type MenuEntry } from "../chrome";
+import type { LaneControl, Listed, Pane, Side } from "../core/area";
 import { dismiss, useNotices } from "../core/notices";
-import { createStore } from "../core/store";
-import { token } from "../core/token";
+import { createStore, go } from "../core/store";
+import { fold, token } from "../core/format";
+import { t } from "../core/texts";
 import "./frame.css";
 
 const SIDES: Side[] = ["left", "center", "right"];
@@ -126,5 +127,68 @@ function Notices() {
         />
       ))}
     </div>
+  );
+}
+
+export function Blob({ areas, current, onSearch }: { areas: Listed[]; current: string; onSearch: () => void }) {
+  const entry = (area: Listed, index: number): MenuEntry => ({
+    label: area.title,
+    checked: area.id === current,
+    hint: area.id === "settings" ? "⌘," : `⌘${index + 1}`,
+    run: () => go(area.id),
+  });
+  const entries: MenuEntry[] = [];
+  areas.forEach((area, index) => {
+    if (index && areas[index - 1].group !== area.group) entries.push("separator");
+    entries.push(entry(area, index));
+  });
+  entries.push("separator", { label: t("shell.search.go"), hint: "⌘K", run: onSearch });
+  return (
+    <button className="blob" title={t("shell.blob.areas")} aria-label={t("shell.blob.areas")} onClick={(event) => showMenu(event, entries)}>
+      <span>
+        <i />
+        <i />
+      </span>
+    </button>
+  );
+}
+
+export const Avatar = ({ code, onClick }: { code: string; onClick: () => void }) => (
+  <button className="avatar" title={t("shell.avatar.profile")} aria-label={t("shell.avatar.profile")} onClick={onClick}>
+    <span>{code}</span>
+  </button>
+);
+
+/** One search over everything; every area answers for itself. */
+export function Search({ areas, close }: { areas: Listed[]; close: () => void }) {
+  const [needle, setNeedle] = useState("");
+  const groups = areas.map((area) => {
+    const named = needle && fold(area.title).includes(fold(needle));
+    const hits = needle.trim() ? (area.search?.(needle) ?? []) : [];
+    const jump = !needle || named ? [{ id: area.id, title: area.title, detail: t("shell.search.area"), open: () => {} }] : [];
+    return {
+      heading: needle ? area.title : undefined,
+      items: [...jump, ...hits].map((hit) => ({
+        id: `${area.id}:${hit.id}`,
+        icon: area.icon,
+        label: hit.title,
+        detail: needle ? hit.detail : undefined,
+        run: () => {
+          go(area.id);
+          hit.open();
+        },
+      })),
+    };
+  });
+  return (
+    <CommandMenu
+      groups={groups}
+      query={needle}
+      onQuery={setNeedle}
+      placeholder={t("shell.search.go")}
+      empty={t("shell.search.none")}
+      selectHint={t("shell.search.select")}
+      onClose={close}
+    />
   );
 }

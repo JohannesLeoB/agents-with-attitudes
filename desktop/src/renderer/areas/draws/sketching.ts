@@ -1,7 +1,7 @@
 import type { Layer, Measure, Point, Sketch, Stroke } from "./drafts";
 
 export const SHEET_WIDTH = 2000;
-export const BLANK_HEIGHT = 1400;
+const BLANK_HEIGHT = 1400;
 /** Pen inks, named by colour token; the sketch is paper, so it paints in the sheet's colours. */
 export const INKS = ["sheetInk", "sheetInkTertiary", "sheetLineStrong", "sheet", "signal"];
 /** A colour token's value, for painting on a canvas. */

@@ -1,12 +1,12 @@
 // The Stash in a plain browser: the same calls as desktop/src/main/stash.ts, run on the sample world in acceptance/world, kept in IndexedDB.
 // Only the bridge imports this. Positions are the ids, a new entry is a draft, the status is only a marking (any entry can be deleted, stock books on any),
 // the default reason of a stock change is a correction, and an undo marks the entry it books back as reverted.
-import { get, set } from "idb-keyval";
+import { keptWorld } from "../store";
 import packFile from "@resources/stash_packs.json";
 import sample from "@world/sample_stash.csv?raw";
 import type { StashDataset, StashField, StashItem, StashPack, StashPreset, StashResult, StashRow, StashStock } from "../bridge";
 import { parseCsv, parseNumber } from "../csv";
-import { tidy } from "../../../shared/number";
+import { tidy } from "../../../shared/stash_record";
 import { keepFile, type StoredFile } from "../files";
 import { guessMapping, type ImportHints, planImport } from "../stash_import";
 import { language, t } from "../texts";
@@ -45,15 +45,15 @@ function seed(): World {
   return { tables: [{ id: "d1", name: t("estimate.stage.stock"), pack: "stock", fields: names, items, bin: [] }], asides: {} };
 }
 
-let loaded: Promise<World> | undefined;
-const world = () => (loaded ??= get<World>("stash-world").then((kept) => kept ?? seed()));
+const held = keptWorld("stash-world", seed);
+const world = () => held.load();
 
 /** Runs one change on the world and keeps it. A refusal comes back as a result, like the main process gives it. */
 async function change<T extends object>(work: (w: World) => T | void): Promise<StashResult & Partial<T>> {
   const w = await world();
   try {
     const made = work(w);
-    await set("stash-world", w);
+    await held.save(w);
     return (made ?? {}) as StashResult & Partial<T>;
   } catch (error) {
     if (error instanceof Refusal) return { error: { key: error.key, args: error.args } } as StashResult & Partial<T>;

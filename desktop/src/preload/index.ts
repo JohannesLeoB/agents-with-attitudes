@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { Result } from '../shared/result'
+import type { Result } from '../shared/project_record'
 
 contextBridge.exposeInMainWorld('alfaShell', {
   pdf: (name: string): Promise<string> => ipcRenderer.invoke('pdf', name),

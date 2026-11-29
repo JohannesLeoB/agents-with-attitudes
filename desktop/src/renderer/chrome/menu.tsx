@@ -2,7 +2,7 @@
 import { Fragment, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { matches } from '../core/format'
 import { t } from '../core/texts'
-import { token } from '../core/token'
+import { token } from '../core/format'
 import { cx, Glyph } from './basics'
 import { GlassPanel } from './tools'
 import './menu.css'

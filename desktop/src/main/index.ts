@@ -6,10 +6,10 @@ import path from 'node:path'
 import * as mail from './mail'
 import * as projects from './projects'
 import * as settings from './settings'
-import { support } from './sqlite'
+import { message } from './settings'
+import { support, within } from './sqlite'
 import * as knowledge from './knowledge'
 import * as stash from './stash'
-import { text } from './texts'
 
 const renderer = path.join(__dirname, '../renderer')
 const works = path.join(support, 'Draws/Arbeiten')
@@ -76,15 +76,11 @@ function handOver(url: string) {
 /** A file name as it is written to disk: a "/" becomes ":", which Finder shows as "/". */
 const diskName = (name: string) => name.replaceAll('/', ':').replaceAll('\0', '')
 
-function inside(root: string, file: string) {
-  return file === root || file.startsWith(root + path.sep)
-}
-
 function answer(request: Request): Response {
   const url = new URL(request.url)
   if (url.host === 'app') {
     const file = path.join(renderer, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname))
-    return inside(renderer, file) ? send(file) : new Response('', { status: 403 })
+    return within(renderer, file) ? send(file) : new Response('', { status: 403 })
   }
   switch (url.pathname) {
     case '/works': {
@@ -96,7 +92,7 @@ function answer(request: Request): Response {
     }
     case '/work': {
       const file = path.join(works, (url.searchParams.get('name') ?? '') + '.json')
-      return inside(works, file) ? send(file) : new Response('', { status: 403 })
+      return within(works, file) ? send(file) : new Response('', { status: 403 })
     }
     case '/settings':
       return Response.json(settings.read((url.searchParams.get('keys') ?? '').split(',').filter(Boolean)))
@@ -189,19 +185,19 @@ function open() {
     if (params.isEditable && params.misspelledWord) {
       for (const word of params.dictionarySuggestions)
         entries.push({ label: word, click: () => window.webContents.replaceMisspelling(word) })
-      entries.push({ label: text('shell.menu.addWord'), click: () => window.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord) })
+      entries.push({ label: message('shell.menu.addWord'), click: () => window.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord) })
       entries.push({ type: 'separator' })
     }
     if (params.linkURL) {
-      entries.push({ label: text('shell.menu.openLink'), click: () => handOver(params.linkURL) })
-      entries.push({ label: text('shell.menu.copyLink'), click: () => clipboard.writeText(params.linkURL) })
+      entries.push({ label: message('shell.menu.openLink'), click: () => handOver(params.linkURL) })
+      entries.push({ label: message('shell.menu.copyLink'), click: () => clipboard.writeText(params.linkURL) })
       entries.push({ type: 'separator' })
     }
     const edit = params.editFlags
-    if (params.isEditable) entries.push({ label: text('shell.menu.cut'), role: 'cut', enabled: edit.canCut })
-    if (params.isEditable || params.selectionText) entries.push({ label: text('shell.menu.copy'), role: 'copy', enabled: edit.canCopy })
-    if (params.isEditable) entries.push({ label: text('shell.menu.paste'), role: 'paste', enabled: edit.canPaste })
-    if (params.isEditable || params.selectionText) entries.push({ label: text('shell.menu.selectAll'), role: 'selectAll', enabled: edit.canSelectAll })
+    if (params.isEditable) entries.push({ label: message('shell.menu.cut'), role: 'cut', enabled: edit.canCut })
+    if (params.isEditable || params.selectionText) entries.push({ label: message('shell.menu.copy'), role: 'copy', enabled: edit.canCopy })
+    if (params.isEditable) entries.push({ label: message('shell.menu.paste'), role: 'paste', enabled: edit.canPaste })
+    if (params.isEditable || params.selectionText) entries.push({ label: message('shell.menu.selectAll'), role: 'selectAll', enabled: edit.canSelectAll })
     while (entries.at(-1)?.type === 'separator') entries.pop()
     if (entries.length) Menu.buildFromTemplate(entries).popup({ window })
   })
@@ -239,7 +235,7 @@ app.whenReady().then(() => {
   handle('saveWork', (_event, name: string, text: string) => {
     const folder = snapshot ? path.dirname(snapshot) : works
     const file = path.join(folder, name + '.json')
-    if (!inside(folder, file)) throw new Error('outside works')
+    if (!within(folder, file)) throw new Error('outside works')
     const temporary = file + '.saving'
     fs.writeFileSync(temporary, text)
     fs.renameSync(temporary, file)

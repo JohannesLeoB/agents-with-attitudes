@@ -23,7 +23,7 @@ import {
 import * as s from "./sketching";
 
 export type Tool = "pen" | "line" | "eraser" | "measure" | "calibrate" | "pan";
-export const TOOLS: [Tool, string, "pen" | "line" | "eraser" | "measure" | "calibrate" | "select", string][] = [
+const TOOLS: [Tool, string, "pen" | "line" | "eraser" | "measure" | "calibrate" | "select", string][] = [
   ["pen", t("draws.tool.pen"), "pen", "p"],
   ["line", t("draws.tool.line"), "line", "l"],
   ["eraser", t("draws.tool.eraser"), "eraser", "e"],
@@ -32,7 +32,7 @@ export const TOOLS: [Tool, string, "pen" | "line" | "eraser" | "measure" | "cali
   ["pan", t("draws.tool.pan"), "select", "v"],
 ];
 
-export const brush = createStore("brush", {
+const brush = createStore("brush", {
   tool: "pen" as Tool,
   ink: s.INKS[0],
   width: 4,
@@ -55,7 +55,7 @@ function useImage(url: string | undefined) {
   return image;
 }
 
-export async function choosePhoto(files?: File[]) {
+async function choosePhoto(files?: File[]) {
   const [file] = files ?? (await pickFiles("image/*", false));
   if (!file?.type.startsWith("image/")) return;
   const bitmap = await createImageBitmap(file);

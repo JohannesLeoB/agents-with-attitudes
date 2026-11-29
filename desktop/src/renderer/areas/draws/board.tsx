@@ -30,7 +30,7 @@ async function imageSize(blob: Blob) {
   return ratio;
 }
 
-export async function addImages(files?: File[], at?: { x: number; y: number }) {
+async function addImages(files?: File[], at?: { x: number; y: number }) {
   const images = (files ?? (await pickFiles("image/*"))).filter((f) => f.type.startsWith("image/"));
   let offset = 0;
   for (const file of images) {
@@ -169,7 +169,7 @@ export function BoardCanvas() {
   );
 }
 
-export function removeBoardItem(id: string) {
+function removeBoardItem(id: string) {
   onPage((page) => ({ ...page, items: page.items.filter((i) => i.id !== id) }));
   drafts.set({ selected: null });
 }

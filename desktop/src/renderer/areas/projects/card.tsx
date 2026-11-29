@@ -3,8 +3,8 @@ import { cx, Glyph, Mark, showMenu, SymbolButton, TextButton } from "../../chrom
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, Toggle, ValueField, ValueText } from "../../chrome";
 import { RichRow } from "../../chrome";
 import { fileEntries, pickFiles, showFile } from "../../core/files";
-import { fileSize, initials, listDate, shortDate } from "../../core/format";
-import { go } from "../../core/navigate";
+import { fileSize, initials, listDate, shortDate, today } from "../../core/format";
+import { go } from "../../core/store";
 import { newId, patch } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
 import { mail, showMessage } from "../mail/model";
@@ -12,7 +12,6 @@ import { fieldName, required, sectionName } from "../settings/form";
 import { settings } from "../settings/model";
 import * as m from "./model";
 
-const today = () => new Date().toISOString().slice(0, 10);
 /** The fields of the form that have a place of their own: a row in their section, or a block of the card. Every other field is a free value. */
 const ROWS = new Set(["number", "customer", "title", "supplementTo"]);
 const BLOCKS = new Set(["folders", "tasks", "time", "mail", "dates"]);
@@ -382,7 +381,7 @@ export function pick<T>(items: T[], text: (item: T) => string, number: string, c
 }
 
 /** Mail belongs to a project when it was filed there, or (not filed anywhere) names its number and customer as whole words. */
-export function mailOf(project: m.Project) {
+function mailOf(project: m.Project) {
   const all = mail.get().messages;
   const loose = pick(all.filter((msg) => !msg.projectId), (msg) => `${msg.subject} ${msg.from}`, project.number, project.facts.customer || project.customer);
   return [...all.filter((msg) => msg.projectId === project.id), ...loose].sort((a, b) => b.at.localeCompare(a.at));

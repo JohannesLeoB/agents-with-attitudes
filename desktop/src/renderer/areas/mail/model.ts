@@ -1,7 +1,8 @@
 // The mail area's state. The mail is the Swift app's cache (in a plain browser, the sample world); both come through the bridge, read per folder.
 // In the app it is read only: a change would be overwritten by Swift's sync, so every write is refused with a notice and changes nothing.
 // Only what is on screen (folder, open cards, drafts, filter) and which messages were filed to a project is kept by this app itself.
-import type { Result } from "../../../shared/result";
+import type { Piece } from "../../core/checkout";
+import type { Result } from "../../../shared/project_record";
 import type { Icon } from "../../chrome";
 import {
   mailAccounts,
@@ -20,7 +21,7 @@ import type { StoredFile } from "../../core/files";
 import { dropFile, keepFile } from "../../core/files";
 import { matchesItem } from "../../core/format";
 import { fail, notify, reason } from "../../core/notices";
-import { createStore, joinStores, newId, patch } from "../../core/store";
+import { createStore, go, joinStores, newId, onTop, patch, without } from "../../core/store";
 import { t } from "../../core/texts";
 import { addressOf, type FolderRole } from "../../../shared/mail_record";
 import { settings, undoSeconds } from "../settings/model";
@@ -403,10 +404,10 @@ export function showMessage(id: string) {
   openMessage(id);
 }
 
-export const bring = (id: string) => view.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id] }));
+export const bring = (id: string) => view.set((s) => ({ cards: onTop(s.cards, id) }));
 
 export const closeCard = (id: string) =>
-  view.set((s) => ({ cards: s.cards.filter((c) => c !== id), pinned: s.pinned.filter((c) => c !== id) }));
+  view.set((s) => ({ cards: without(s.cards, id), pinned: without(s.pinned, id) }));
 
 export const togglePin = (id: string) =>
   view.set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned.filter((c) => c !== id) : [...s.pinned, id] }));
@@ -457,13 +458,13 @@ export function compose(start: Partial<Draft> = {}) {
   return draft.id;
 }
 
-export const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** SenderEngine / Draft refusal: a mail needs at least one recipient, in To, Cc or Bcc. */
 export const hasRecipient = (draft: Pick<Draft, "to" | "cc" | "bcc">) => [draft.to, draft.cc, draft.bcc].some((raw) => splitAddresses(raw ?? "").length > 0);
 
 /** An address list split at commas and semicolons outside quotes and angle brackets. */
-export function splitAddresses(raw: string): string[] {
+function splitAddresses(raw: string): string[] {
   const parts: string[] = [];
   let current = "";
   let quoted = false;
@@ -583,4 +584,11 @@ export async function send(id: string) {
     // Sending again files its own step, so this one is not kept.
     redo: async () => (await send(id), false),
   });
+}
+
+/** Checkout to mail: a new mail with the pieces as a list. */
+export function composeMaterialList(pieces: Piece[]) {
+  const lines = pieces.map((p) => `<li>${escapeHtml(`${p.amount} ${p.unit} · ${p.title}`)}</li>`).join("");
+  compose({ subject: t("mail.materialList"), html: `<p><br></p><ul>${lines}</ul>` });
+  go("mail");
 }

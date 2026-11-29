@@ -43,7 +43,7 @@ export function groups(text: string): { lead: string; groups: string[] } {
 
 const joined = (lead: string, parts: string[]) => [lead, ...parts].filter(Boolean).join(' ')
 
-export function replacingWidth(text: string, index: number, width: number): string {
+function replacingWidth(text: string, index: number, width: number): string {
   let found = -1, cursor = 0
   while (cursor < text.length) {
     if (separates(text[cursor])) { cursor++; continue }
@@ -93,10 +93,6 @@ export function addZone(variants: RawVariant[], v: number) {
 
 export function removeZone(variants: RawVariant[], v: number, z: number) {
   return variants.map((variant, i) => (i === v && (variant.zones ?? []).length > 1 ? { ...variant, zones: variant.zones.filter((_: unknown, k: number) => k !== z) } : variant))
-}
-
-export function renameZone(variants: RawVariant[], v: number, z: number, name: string) {
-  return withZone(variants, v, z, (zone) => ({ ...zone, name }))
 }
 
 const key = (group: string) => tokens(group.toLowerCase())[0] ?? ''
@@ -198,16 +194,6 @@ export function removeCabinet(variants: RawVariant[], v: number, z: number, inde
     if (!pieces[index]) return undefined
     pieces.splice(index, 1)
     return Math.max(0, Math.min(index, pieces.length - 1))
-  })
-}
-
-export function moveCabinet(variants: RawVariant[], v: number, z: number, from: number, to: number) {
-  return reshape(variants, v, z, (pieces) => {
-    if (!pieces[from] || from === to) return undefined
-    const target = Math.min(Math.max(to, 0), pieces.length - 1)
-    const [piece] = pieces.splice(from, 1)
-    pieces.splice(target, 0, piece)
-    return target
   })
 }
 

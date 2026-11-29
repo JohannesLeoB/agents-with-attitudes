@@ -1,6 +1,6 @@
 // The settings in a plain browser: the same calls as desktop/src/main/settings.ts, run on the sample world in acceptance/world,
 // kept in IndexedDB. Only the bridge imports this. Values sit under the Swift app's keys, as JSON values, like the `setting` table.
-import { get, set } from "idb-keyval";
+import { keptWorld } from "../store";
 import world from "@world/workshop.json";
 import type { SettingsResult } from "../bridge";
 
@@ -31,8 +31,8 @@ const seed = (): Kept => ({
   permissions: {},
 });
 
-let loaded: Promise<Kept> | undefined;
-const kept = () => (loaded ??= get<Kept>("settings-world").then((saved) => saved ?? seed()));
+const held = keptWorld("settings-world", seed);
+const kept = () => held.load();
 
 export async function read(keys: string[]): Promise<Record<string, unknown>> {
   const { values } = await kept();
@@ -46,13 +46,13 @@ export async function permissions(): Promise<{ values: Record<string, boolean>; 
 export async function write(key: string, value: unknown): Promise<SettingsResult> {
   const world = await kept();
   world.values[key] = structuredClone(value);
-  await set("settings-world", world);
+  await held.save(world);
   return {};
 }
 
 export async function setPermission(name: string, on: boolean): Promise<SettingsResult> {
   const world = await kept();
   world.permissions[name] = on;
-  await set("settings-world", world);
+  await held.save(world);
   return {};
 }

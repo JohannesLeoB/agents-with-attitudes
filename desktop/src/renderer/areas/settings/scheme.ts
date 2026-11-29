@@ -13,7 +13,7 @@ let counter = 0;
 const newId = () => `${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 /** The same tree, each folder with an id; a folder stored without one gets its path as id, so the same tree always gives the same ids. */
-export const withIds = (folders: FolderEntry[], prefix = ""): Identified[] =>
+const withIds = (folders: FolderEntry[], prefix = ""): Identified[] =>
   (Array.isArray(folders) ? folders : []).map((f) => {
     const name = String(f.name ?? "");
     const path = prefix ? prefix + SEPARATOR + name : name;

@@ -13,19 +13,14 @@ import { settingsArea } from "./areas/settings/pane";
 import { loadStash } from "./areas/stash/model";
 import { stashArea } from "./areas/stash/pane";
 import { reportToToday, todayArea } from "./areas/today/pane";
-import "./areas/draws/targets";
-import "./areas/mail/targets";
-import "./areas/projects/targets";
-import "./areas/stash/targets";
+import "./checkout";
 import { listAreas, type Listed } from "./core/area";
 import { flush, hydrate } from "./core/store";
-import { go, place } from "./core/navigate";
+import { go, place } from "./core/store";
 import { view, type Editor } from "./areas/draws/work";
 import { redoLast, undoLast } from "./core/notices";
 import { Paper } from "./core/print";
-import { Avatar, Blob } from "./shell/Blob";
-import { Frame } from "./shell/Frame";
-import { Search } from "./shell/Search";
+import { Avatar, Blob, Frame, Search } from "./shell/Frame";
 import "@resources/tokens.css";
 
 /** Every surface built here. Names, groups and order come from Resources/areas.json; Today is the start page. */

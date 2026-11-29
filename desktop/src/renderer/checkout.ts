@@ -1,0 +1,14 @@
+// Every checkout target in one table: where material from a source (the Stash) can be handed to. core/checkout.ts is the mechanism;
+// each area only exports the plain function its target calls.
+import { registerTarget } from "./core/checkout";
+import { t } from "./core/texts";
+import { addPiecesToBoard, boardChoices } from "./areas/draws/drafts";
+import { composeMaterialList } from "./areas/mail/model";
+import { addMaterial, projectChoices } from "./areas/projects/model";
+import { exportPiecesCsv, takeFromStock } from "./areas/stash/model";
+
+registerTarget({ id: "board", label: t("draws.editor.board"), choices: boardChoices, run: addPiecesToBoard });
+registerTarget({ id: "mail", label: t("mail.neueMailMitListe"), run: composeMaterialList });
+registerTarget({ id: "project", label: t("assistant.mention.project"), choices: projectChoices, run: addMaterial });
+registerTarget({ id: "take", label: t("stash.ausDemLagerEntnehmen"), run: takeFromStock });
+registerTarget({ id: "csv", label: t("stash.listeAlsCsv"), run: exportPiecesCsv });

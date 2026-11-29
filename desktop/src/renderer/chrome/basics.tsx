@@ -1,9 +1,11 @@
-// The smallest parts: glyph, mark, the two buttons, chip and the empty-state note.
+// The smallest parts: glyph, mark, the two buttons, chip, the empty-state note and the toast.
 import type { ComponentProps, MouseEvent, ReactNode } from 'react'
-import { icons, type Icon } from './icons'
+import paths from '@resources/icons.json'
 import './basics.css'
 
-export type { Icon }
+/** Stroke glyphs in a 16-unit box. The paths live in Resources/icons.json, the one source. */
+export const icons: Record<string, string> = paths
+export type Icon = keyof typeof paths
 export type Logo = { src: string; kind: 'mark' | 'wide' | 'full'; ground?: string }
 
 export const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
@@ -99,3 +101,12 @@ export const Placeholder = ({ text, children }: { text: string; children?: React
 
 /** A key cap: names the key a hint speaks of, e.g. the return key in a footer. */
 export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="kbd">{children}</kbd>
+
+/** The short note after a gesture, at the bottom centre, with an optional way back (`action`). */
+export const Toast = ({ text, count = 1, action, onAction }: { text: ReactNode; count?: number; action?: string; onAction?: () => void }) => (
+  <div className="toast" role="status">
+    <span>{text}</span>
+    {count > 1 && <b className="toast-count">×{count}</b>}
+    {action && <button onClick={onAction}>{action}</button>}
+  </div>
+)

@@ -6,7 +6,7 @@ import { t } from '../../core/texts'
 import { board, frontWorld, onPaper, type SheetItem, type ViewSpec } from './composer'
 import * as edit from './edits'
 import { isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
-import { type CabinetMeasures, MeasureField, measuresOf } from './measure'
+import { type CabinetMeasures, MeasureField, measuresOf } from './configure'
 import type { Cabinet, KindSetup, LibraryCabinet, Part, Variant } from './model'
 import { cabinetFor, cabinetParts, cabinetTitle, parseSegments, shelfFallback } from './plan'
 import type { IsoStyle, Packs } from './setup'
@@ -26,7 +26,7 @@ export interface Picked {
   i: number
 }
 
-export function pickedOf(variant: Variant | undefined, selection: Selection, library: LibraryCabinet[], packs: Packs): Picked | undefined {
+function pickedOf(variant: Variant | undefined, selection: Selection, library: LibraryCabinet[], packs: Packs): Picked | undefined {
   const zone = variant?.zones[selection.zone]
   const segment = zone && parseSegments(zone.segments)[selection.segment]
   if (!variant || !zone || !segment) return undefined
@@ -38,7 +38,7 @@ export function pickedOf(variant: Variant | undefined, selection: Selection, lib
 }
 
 /** The carcass parts of the picked cabinet, or why it cannot be drawn. */
-export function carcassParts(variant: Variant, picked: Picked, packs: Packs): Part[] | { error: string } {
+function carcassParts(variant: Variant, picked: Picked, packs: Packs): Part[] | { error: string } {
   try {
     const parts = cabinetParts(picked.cabinet, packs.kitchen, variant.heights)
     return parts.length ? parts : { error: t('draws.carcass.unsupported') }

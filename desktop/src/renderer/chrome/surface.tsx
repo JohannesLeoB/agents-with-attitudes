@@ -1,7 +1,7 @@
 // Zoom and pan over an SVG world in millimetres: pinch or ⌘-scroll zooms around the pointer, scroll and drag pan,
 // double click fits. A click without movement picks the element under the pointer that carries data-pick.
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { token } from '../core/token'
+import { token } from '../core/format'
 import './surface.css'
 
 export type Box = { x: number; y: number; w: number; h: number }

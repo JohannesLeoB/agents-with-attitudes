@@ -5,7 +5,7 @@ import { LaneRow, RichRow } from "../../chrome";
 import type { Area, LaneControl, Listed, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { initials } from "../../core/format";
-import { go } from "../../core/navigate";
+import { go } from "../../core/store";
 import { createStore } from "../../core/store";
 import { drafts } from "../draws/drafts";
 import { mail } from "../mail/model";

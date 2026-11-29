@@ -95,3 +95,21 @@ export const newId = () => crypto.randomUUID().slice(0, 8);
 
 export const patch = <T extends { id: string }>(list: T[], id: string, change: Partial<T>) =>
   list.map((entry) => (entry.id === id ? { ...entry, ...change } : entry));
+
+/** Which area is shown, and the way to switch. */
+export const place = createStore("place", { area: "mail" });
+export const go = (area: string) => place.set({ area });
+
+/** The stack of open cards, as a list of ids: `onTop` brings one to the front (opening it when it is not there), `without` takes some out. */
+export const onTop = (cards: string[], id: string) => [...cards.filter((c) => c !== id), id];
+export const without = (cards: string[], ...ids: string[]) => cards.filter((c) => !ids.includes(c));
+
+/** A world the browser's sample adapters keep: loaded from IndexedDB once (seeded when empty), written back whole. `reset` swaps it for a new one. */
+export function keptWorld<T, A extends unknown[] = []>(key: string, seed: (...args: A) => T) {
+  let loaded: Promise<T> | undefined;
+  return {
+    load: (...args: A) => (loaded ??= get<T>(key).then((saved) => saved ?? seed(...args))),
+    save: async (value: T) => void (await set(key, value)),
+    reset: (value: T) => void (loaded = Promise.resolve(value)),
+  };
+}

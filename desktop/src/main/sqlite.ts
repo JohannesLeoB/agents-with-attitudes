@@ -4,11 +4,14 @@ import os from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-export const supportRoot = path.join(os.homedir(), 'Library/Application Support')
+const supportRoot = path.join(os.homedir(), 'Library/Application Support')
 /** The app's own support folder. */
 export const support = path.join(supportRoot, 'alfa_os')
 /** Where the Stash keeps its stores. */
 export const stashSupport = path.join(supportRoot, 'DIYStash')
+
+/** Whether a file is the root itself or lies below it; the one check for every path a request hands in. */
+export const within = (root: string, file: string) => file === root || file.startsWith(root + path.sep)
 
 /** Opens a database file; `undefined` when it is not there. Only a write that asks for `create` makes the file (and its folder). */
 export function open(file: string, write = false, create = false): DatabaseSync | undefined {

@@ -76,7 +76,7 @@ type Spec = 'text' | 'texts' | 'number' | { list: Record<string, Spec> } | { obj
 const texts = (keys: string[]): Record<string, Spec> => Object.fromEntries(keys.map((key) => [key, 'text' as Spec]))
 
 /** The fields each record type is read as; fields not named here are not looked at. */
-export const specs: Record<'atom' | 'source' | 'concept', Record<string, Spec>> = {
+const specs: Record<'atom' | 'source' | 'concept', Record<string, Spec>> = {
   atom: {
     ...texts(['kind', 'domain', 'statement_en', 'statement_de', 'condition', 'formula', 'rule', 'stage', 'status', 'evidence', 'proposed_by', 'decided_by', 'added', 'checked', 'note']),
     concepts: 'texts',
@@ -140,7 +140,7 @@ function fit(value: unknown, spec: Spec, field: string, report: (field: string) 
 }
 
 /** Reads one jsonl text. A line that is not JSON, not an object with an id (text or number), or whose id came before is reported and left out; blank lines are no lines. A leading BOM is dropped. A field of the wrong type is reported with its name and the record stays. `seen` holds the ids taken so far in the set. */
-export function parseJsonl<T extends { id: string }>(content: string, file: string, spec: Record<string, Spec>, seen: Set<string> = new Set()): { records: T[]; problems: Problem[] } {
+function parseJsonl<T extends { id: string }>(content: string, file: string, spec: Record<string, Spec>, seen: Set<string> = new Set()): { records: T[]; problems: Problem[] } {
   const records: T[] = []
   const problems: Problem[] = []
   content.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((raw, index) => {

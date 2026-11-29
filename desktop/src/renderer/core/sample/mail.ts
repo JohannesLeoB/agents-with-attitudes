@@ -1,9 +1,8 @@
 // The mail in a plain browser: the same calls as desktop/src/main/mail.ts, run on the sample world in acceptance/world, kept in IndexedDB.
 // Only the bridge imports this. Unlike the app, the sample world takes writes: moves, flags, read marks and sent mail change what it keeps.
-import { get, set } from "idb-keyval";
 import world from "@world/workshop.json";
 import type { MailBody, MailFolder, MailMessage, MailPage } from "../../../shared/mail_record";
-import { newId } from "../store";
+import { keptWorld, newId } from "../store";
 
 type Kept = { messages: MailMessage[]; bodies: Record<string, string>; html?: Record<string, string> };
 
@@ -48,9 +47,9 @@ const seed = (): Kept => ({
   html: Object.fromEntries((world.mail.messages as Raw[]).flatMap((raw) => (raw.body?.html ? [[raw.id, raw.body.html]] : []))),
 });
 
-let loaded: Promise<Kept> | undefined;
-const kept = () => (loaded ??= get<Kept>("mail-world").then((saved) => saved ?? seed()));
-const save = async (held: Kept) => void (await set("mail-world", held));
+const held = keptWorld("mail-world", seed);
+const kept = () => held.load();
+const save = held.save;
 
 export async function accounts() {
   const { id, provider, title, account } = world.mail.accounts[0];

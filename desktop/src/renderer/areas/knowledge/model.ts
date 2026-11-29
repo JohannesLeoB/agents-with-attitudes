@@ -1,6 +1,6 @@
 import { knowledgeRead } from "../../core/bridge";
 import { matchesItem } from "../../core/format";
-import { go } from "../../core/navigate";
+import { go } from "../../core/store";
 import { createStore } from "../../core/store";
 import { language, t } from "../../core/texts";
 import type { Atom, Concept, KnowledgeSet, Problem, Source } from "../../../shared/knowledge_record";
@@ -127,7 +127,7 @@ export function problems(): { set: string; problem: Problem }[] {
   return knowledge.get().sets.flatMap((set) => set.problems.map((problem) => ({ set: set.id, problem })));
 }
 
-export const unitText = (unit: string | undefined) => (unit ? named("knowledge.unit." + unit, unit) : "");
+const unitText = (unit: string | undefined) => (unit ? named("knowledge.unit." + unit, unit) : "");
 
 /** The value as a person reads it: "19 mm", "8 bis 9 mm". */
 export function valueText(value: Atom["value"]): string {

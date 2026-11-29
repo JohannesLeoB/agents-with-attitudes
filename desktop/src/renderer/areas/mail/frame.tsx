@@ -35,7 +35,7 @@ const IMAGES = ["src", "srcset", "background", "poster", "data", "href", "xlink:
 
 /** The document the frame shows: the mail's own HTML with the app's reading colours and type underneath, links opening outside, a policy that
  *  lets nothing but images in (remote ones only with `remote`), and `cid:` references resolved. */
-export function framedHtml(message: Message, remote: boolean, look: Look) {
+function framedHtml(message: Message, remote: boolean, look: Look) {
   const doc = new DOMParser().parseFromString(withoutHandlers(message.html ?? ""), "text/html");
   doc.querySelectorAll("script, base, object, embed, iframe, link, form, meta[http-equiv]").forEach((element) => element.remove());
   // Nothing in the mail runs, so what could run is taken out: event attributes and `javascript:` addresses (the sandbox and the policy stop them too).

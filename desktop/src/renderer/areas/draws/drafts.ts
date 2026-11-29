@@ -1,8 +1,10 @@
 // Sketch and moodboard of a kitchen variant, kept in the app until their place in the work file is decided.
 // Swift keeps both inside the variant in its own format; the work file is not touched here, so Swift still reads it.
 import type { Piece } from "../../core/checkout";
-import { dropFile, type StoredFile } from "../../core/files";
+import { type StoredFile } from "../../core/files";
+import { notify } from "../../core/notices";
 import { createStore, patch } from "../../core/store";
+import { t } from "../../core/texts";
 
 /** How sure a measure is. The dot on the dimension shows it. */
 export type Origin = "measured" | "adopted" | "estimated";
@@ -121,5 +123,11 @@ export function addToBoard(key: string, pieces: Piece[]) {
   return { undo: () => drafts.set({ boards: before }), redo: () => drafts.set({ boards: after }) };
 }
 
-export const releaseFile = (id: string) => void dropFile(id);
 export { patch };
+
+/** Checkout to a board: the pieces become pictures on it, with a way back. */
+export function addPiecesToBoard(pieces: Piece[], choice?: string) {
+  if (!choice) return;
+  const { undo, redo } = addToBoard(choice, pieces);
+  notify(t("draws.checkout.board", choice.replace("/", " · ")), undo, { redo });
+}

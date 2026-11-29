@@ -1,12 +1,12 @@
 // The projects in a plain browser: the same calls as desktop/src/main/projects.ts, run on the sample world in acceptance/world, kept in IndexedDB.
 // Only the bridge imports this. A sample project is a record like the app's (folder name parts and facts) plus `extras`: the tasks, milestones and
 // times that in the app come from ClickUp and Clockodo, and the files the browser keeps itself.
-import { get, set } from "idb-keyval";
+import { keptWorld } from "../store";
 import sample from "@world/sample_projects.json";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts, mergeFacts, readFacts, type Facts } from "../../../shared/project_facts";
 import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename } from "../../../shared/project_record";
-import type { Failure } from "../../../shared/result";
+import type { Failure } from "../../../shared/project_record";
 import type { SettingsResult } from "../bridge";
 import { fileBlob, keepFile } from "../files";
 
@@ -24,8 +24,6 @@ type Raw = {
   archived?: boolean;
   supplementTo?: string;
 };
-
-let loaded: Promise<ProjectRecord[]> | undefined;
 
 /** The sample projects as the app would read their folders: the number gives year and serial, the folder name follows the scheme. */
 function seed(rules: FolderRules): ProjectRecord[] {
@@ -56,9 +54,9 @@ function seed(rules: FolderRules): ProjectRecord[] {
   });
 }
 
-const kept = (rules?: FolderRules) =>
-  (loaded ??= get<ProjectRecord[]>("projects-world").then((saved) => saved ?? seed(rules ?? { rootPattern: "", factsFile: "", leadFolder: "", folders: [] })));
-const save = async (records: ProjectRecord[]) => void (await set("projects-world", records));
+const world = keptWorld("projects-world", seed);
+const kept = (rules?: FolderRules) => world.load(rules ?? { rootPattern: "", factsFile: "", leadFolder: "", folders: [] });
+const save = world.save;
 const find = (records: ProjectRecord[], ref: ProjectRef) => records.find((record) => record.name === ref.name && record.lead === ref.lead);
 const unknown = (): Failure => ({ error: { key: "projects.app.unknown", args: [] } });
 
@@ -149,7 +147,7 @@ export async function create(rules: FolderRules, draft: ProjectDraft): Promise<{
     extras: { tasks: [], milestones: [], times: [], material: [], files: [] },
   };
   const next = [record, ...records];
-  loaded = Promise.resolve(next);
+  world.reset(next);
   await save(next);
   return { record: structuredClone(record) };
 }

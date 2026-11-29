@@ -1,3 +1,4 @@
+import type { StoredFile } from "../../shared/stash_record";
 import { fileURL, openFile, previewFile, revealFile, saveDownload } from "./bridge";
 import type { MenuEntry } from "../chrome";
 import { del, get, set } from "idb-keyval";
@@ -5,8 +6,7 @@ import { fail, notify, reason } from "./notices";
 import { newId } from "./store";
 import { t } from "./texts";
 
-/** A file the app keeps, or, with `path`, a file the Swift app stored on disk. */
-export type StoredFile = { id: string; name: string; size: number; type: string; path?: string };
+export type { StoredFile };
 
 /** Keeps the file's bytes in the app, so an attachment survives a restart and the original may move. */
 export async function keepFile(file: File): Promise<StoredFile> {

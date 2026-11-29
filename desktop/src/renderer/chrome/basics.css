@@ -188,3 +188,32 @@
   color: var(--color-inkSecondary);
   font: var(--typography-weight-medium) var(--typography-size-small) / 1 var(--typography-family-text);
 }
+
+/* Toast */
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-step12);
+  min-height: var(--size-controlHeight);
+  padding: var(--spacing-step4) var(--spacing-step12);
+  box-sizing: border-box;
+  border-radius: calc(var(--size-controlHeight) / 2);
+  background: var(--color-inverse);
+  color: var(--color-onInverse);
+  box-shadow: var(--shadow-floating);
+  font-size: var(--typography-size-small);
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.toast-count {
+  font-weight: var(--typography-weight-medium);
+  opacity: 0.7;
+}
+.toast button {
+  height: var(--size-controlHeightSmall);
+  margin-right: calc(var(--spacing-step8) * -1);
+  padding: 0 var(--spacing-step8);
+  border-radius: calc(var(--size-controlHeightSmall) / 2);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverse);
+  font-weight: var(--typography-weight-medium);
+}

@@ -1,6 +1,7 @@
 // The projects area's state. The projects are the Swift app's folders (in a plain browser, the sample world); both come through the bridge:
 // loaded at start, every change written back into the project's facts file. Only what is on screen (scope, view, open cards) is kept by this app itself.
-import type { Result } from "../../../shared/result";
+import type { Piece } from "../../core/checkout";
+import type { Result } from "../../../shared/project_record";
 import {
   projectFileBlob,
   projectsAddFiles,
@@ -18,7 +19,7 @@ import {
 } from "../../core/bridge";
 import { exportFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
-import { createStore, joinStores, newId, patch } from "../../core/store";
+import { createStore, joinStores, newId, onTop, patch, without } from "../../core/store";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts, fieldText } from "../../../shared/project_facts";
 import { settings } from "../settings/model";
@@ -168,10 +169,10 @@ export function inScope(p: Project, scope: Scope) {
 }
 
 export const openProject = (id: string) => {
-  shown.set((s) => ({ cards: [...s.cards.filter((c) => c !== id), id] }));
+  shown.set((s) => ({ cards: onTop(s.cards, id) }));
   void loadFiles(id);
 };
-export const closeProject = (id: string) => shown.set((s) => ({ cards: s.cards.filter((c) => c !== id) }));
+export const closeProject = (id: string) => shown.set((s) => ({ cards: without(s.cards, id) }));
 
 /** The fields the facts file holds (values are its `fields`), and what only the sample world keeps or the services deliver. */
 const FACT_KEYS = ["title", "customer", "kind", "phase", "archived", "supplementTo", "values", "note", "favorite", "links"] as const;
@@ -420,3 +421,24 @@ export function dated(): Dated[] {
     ])
     .sort((a, b) => a.date.localeCompare(b.date));
 }
+
+/** Checkout to a project: the pieces join its material list, with a way back. */
+export function addMaterial(pieces: Piece[], projectId?: string) {
+  const project = find(projectId ?? "");
+  if (!project) return;
+  const before = project.material;
+  const lines = pieces.map((p) => ({ id: newId(), title: p.title, amount: p.amount, unit: p.unit, price: p.price, origin: p.origin }));
+  void change(project.id, { material: [...before, ...lines] }).then((kept) => {
+    if (kept)
+      notify(t("projects.amProjekt", label(project)), () => change(project.id, { material: before }), {
+        redo: () => change(project.id, { material: [...before, ...lines] }),
+      });
+  });
+}
+
+/** The projects a checkout can go to. */
+export const projectChoices = () =>
+  projects
+    .get()
+    .list.filter((p) => !p.archived)
+    .map((p) => ({ id: p.id, label: label(p) }));

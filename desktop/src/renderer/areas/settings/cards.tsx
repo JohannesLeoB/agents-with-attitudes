@@ -15,9 +15,10 @@ import {
 import { projectsChooseFolder, projectsRoot } from "../../core/bridge";
 import { exportFile } from "../../core/files";
 import { listedAreas } from "../../core/area";
-import { go } from "../../core/navigate";
+import { go } from "../../core/store";
 import { fail, notify } from "../../core/notices";
 import { parseNumber } from "../../core/csv";
+import { today } from "../../core/format";
 import { t } from "../../core/texts";
 import { mail } from "../mail/model";
 import { loadProjects, projects } from "../projects/model";
@@ -47,7 +48,7 @@ const shown = (options: [string, string][], value: string): [string, string][] =
 
 const exportAll = () =>
   exportFile(
-    `alfa-daten-${new Date().toISOString().slice(0, 10)}.json`,
+    `alfa-daten-${today()}.json`,
     JSON.stringify(
       { settings: settings.get(), mail: mail.get(), projects: projects.get(), stash: stash.get(), draws: drafts.get() },
       null,

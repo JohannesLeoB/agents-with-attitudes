@@ -2,15 +2,24 @@
 // Both come through the bridge: loaded at start, every change written back under the key Swift uses. Only what is on screen (group, open cards, tiles)
 // is kept by this app itself.
 import { readPermissions, readSettings, setPermission, writeSetting, type SettingsResult } from "../../core/bridge";
-import { go } from "../../core/navigate";
+import { go } from "../../core/store";
 import { fail, reason, record } from "../../core/notices";
-import { SETTING_KEYS, type SettingKey } from "../../../shared/setting_keys";
 import { createStore, joinStores } from "../../core/store";
 import { t } from "../../core/texts";
 import { FORM, TODAY_DAYS, type ProjectForm } from "./form";
 
+// The Swift setting keys the settings area reads and shows. It is a list of what the area has fields for, not a limit: the main process writes any key.
+const SETTING_KEYS = [
+  'settings.identity.name', 'settings.identity.role', 'settings.identity.code', 'settings.identity.phone', 'settings.identity.birthdays',
+  'settings.company.name', 'settings.company.address', 'settings.company.phone', 'settings.company.web', 'settings.company.mail',
+  'appearance', 'settings.startView', 'settings.lock.on', 'settings.lock.delay', 'settings.privacy.loadImages', 'settings.mail.undoSend', 'settings.gait',
+  'projects.folder.scheme', 'projects.company.form',
+  'projects.folder.path', 'projects.today.days',
+] as const
+
+export type SettingKey = (typeof SETTING_KEYS)[number]
+
 /** The vocabularies are Swift's: LockDelay, UndoSend, Gait, AppearanceChoice. The start view is "lastOpen" or any area. */
-export const APPEARANCES = ["system", "light", "dark"] as const;
 export const GAITS = ["playful", "sober"] as const;
 export const LOCK_DELAYS = ["immediately", "minute1", "minutes5", "minutes15"] as const;
 export const UNDO_SENDS = ["off", "seconds10", "seconds20", "seconds30"] as const;

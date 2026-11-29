@@ -6,9 +6,10 @@ import path from 'node:path'
 import * as folderName from '../shared/folder_name'
 import { appleJSON, emptyFacts, mergeFacts, readFacts, type Facts } from '../shared/project_facts'
 import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename, SchemeFolder } from '../shared/project_record'
-import type { Failure, Result } from '../shared/result'
+import type { Failure, Result } from '../shared/project_record'
 import { bookmarkPath } from './bookmark'
 import * as settings from './settings'
+import { within } from './sqlite'
 
 export type { FolderRules as Rules, ProjectDraft as Draft, ProjectRef as Ref }
 
@@ -45,8 +46,6 @@ const clean = (value: string) => {
 class Refusal extends Error {
   constructor(readonly key: string, readonly args: string[]) { super(key) }
 }
-
-const within = (base: string, target: string) => target === base || target.startsWith(base + path.sep)
 
 /** Refuses a name that is not one segment (checked in the main process: the renderer's rules are only what it was told). */
 function checkSegment(value: string) {

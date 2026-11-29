@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
-import { place } from "./navigate";
+import { place } from "./store";
 import { t } from "./texts";
-import { token } from "./token";
+import { token } from "./format";
 
 /** What one notice on screen stands for: identical ones in a row merge into one with a count; `ids` are all of them, the newest `id` last. */
 export type Notice = { id: number; ids: number[]; count: number; text: string; undo?: () => void; action: string; fail?: boolean };

@@ -4,12 +4,46 @@ import { Buttons, Choice, FieldRow, Fold, Hint, NumberField, Segmented, Stepper,
 import { t, tn } from '../../core/texts'
 import { board, frontWorld, type SheetItem } from './composer'
 import * as edit from './edits'
-import { generate, make, shelfLimit, shelvesFor } from './kitchen'
-import { cabinetKinds, splitFromName, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type Variant } from './model'
+import { cabinetSize, generate, make, shelfLimit, shelvesFor } from './kitchen'
+import { cabinetKinds, splitFromName, type Cabinet, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type KitchenSetup, type Variant, type VariantHeights } from './model'
 import { cabinetFor, cabinetTitle, kitchenSpec, parseSegments, shelfFallback } from './plan'
-import { kitchenHeights, MeasureField, measuresOf } from './measure'
 import type { IsoStyle, Packs } from './setup'
 import type { ViewSpec } from './composer'
+
+// Measures of a cabinet and of the kitchen: every field shows the value that is in force.
+// The chain is always: typed on the cabinet, else typed on the variant, else the pack (draws_setup.json layers).
+/** The three kitchen heights of a variant: its own where typed, else the pack's. */
+function kitchenHeights(own: VariantHeights, setup: KitchenSetup): Record<'plinth' | 'carcass' | 'worktop', number> {
+  return {
+    plinth: own.plinth ?? setup.heights.plinth,
+    carcass: own.carcass ?? setup.heights.cabinet,
+    worktop: own.worktop ?? setup.heights.worktop,
+  }
+}
+
+export interface CabinetMeasures { width: number; height: number; depth: number; plinth?: number }
+
+/** What a cabinet is made of in mm. `plinth` only for cabinets that stand on the floor. */
+export function measuresOf(cab: Cabinet, width: number, setup: KitchenSetup, own: VariantHeights): CabinetMeasures | undefined {
+  const kind = setup.kinds[cab.kind]
+  if (!kind) return undefined
+  const size = cabinetSize(cab, kind, width, own.carcass)
+  return { width, height: size.h, depth: size.d, plinth: kind.mount === 'floor' ? kitchenHeights(own, setup).plinth : undefined }
+}
+
+/** A field row with the value in force. Emptying it takes the inherited value over; something invalid brings the shown value back. */
+export function MeasureField({ label, value, least, onCommit }: {
+  label: string
+  value: number
+  least: number
+  onCommit: (value: number | undefined) => void
+}) {
+  return (
+    <FieldRow label={label}>
+      <NumberField label={label} value={value} unit="mm" min={least} onCommit={onCommit} />
+    </FieldRow>
+  )
+}
 
 export interface Selection { zone: number; segment: number }
 

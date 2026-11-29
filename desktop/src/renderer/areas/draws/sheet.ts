@@ -1,12 +1,11 @@
 // Port of PlanSheet, SheetPaper, TitleBlock, PlanEngine.inventory/facts and DrawsText.lists/cells: one A3 sheet as items in mm.
 import tokens from '@resources/tokens.json'
 import { locale, t, tn } from '../../core/texts'
-import { board, isoElevation, type Cell, type SheetItem, type ViewSpec } from './composer'
+import { board, extent, isoElevation, type Cell, type SheetItem, type ViewSpec } from './composer'
 import { generate, make } from './kitchen'
 import { DrawsError, type Front, type Part, type Variant, type Zone } from './model'
 import { cabinetFor, cabinetParts, kitchenSpec, parseSegments } from './plan'
 import type { IsoStyle, Packs } from './setup'
-import { drawingScale, rowSize } from './scale'
 
 /** The part of tokens.json read here: the light paper colours (each `$value.hex`) and the plan stamp tracking ratio. */
 const readable = tokens as unknown as {
@@ -36,7 +35,7 @@ function zoneParts(zone: Zone, index: number, packs: Packs, library: Parameters<
   return spec ? generate(spec, packs.kitchen).parts : undefined
 }
 
-export function planScale(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1]): number | undefined {
+function planScale(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1]): number | undefined {
   const size = rowSize(packs, variant.zones.filter(drawn).length)
   const extents = variant.zones.flatMap((zone, index) => {
     try { const parts = zoneParts(zone, index, packs, library, variant.heights); return parts ? [parts] : [] } catch { return [] }
@@ -232,4 +231,23 @@ function lists(variant: Variant, packs: Packs, library: Parameters<typeof kitche
     { title: t('draws.plan.devices'), lines: devices },
     { title: t('draws.plan.accessories'), lines: inv.cabinets > 0 ? accessories : [] },
   ]
+}
+
+// Port of PlanEngine.rowSize and drawingScale: one scale for every row's flat view, from the first layout's flat cell.
+function rowSize(packs: Packs, rows: number) {
+  const s = packs.sheet
+  const count = Math.max(rows, 1)
+  const drawingWidth = s.width - s.margin * 2 - s.column - s.gap * 2
+  const drawingHeight = s.height - s.margin * 2 - s.gap * 2
+  return { width: Math.max(drawingWidth, 0), height: Math.max((drawingHeight - s.gap * (count * 2 - 1)) / count, 0) }
+}
+
+function drawingScale(zones: Part[][], packs: Packs, size: { width: number; height: number }): number | undefined {
+  const t = packs.template
+  const front = packs.layouts[0]?.cells.find((cell) => cell.view !== 'iso' && cell.view !== 'perspective')
+  if (!front) return undefined
+  const extents = zones.map((parts) => extent(parts, front.view))
+  const room = { width: size.width * front.width - 2 * t.band, height: size.height * front.height - 2 * t.band }
+  const steps = t.scales.filter((s) => s > 0).sort((a, b) => a - b)
+  return steps.find((step) => extents.every((e) => e.w / step <= room.width && e.h / step <= room.height)) ?? steps[steps.length - 1]
 }

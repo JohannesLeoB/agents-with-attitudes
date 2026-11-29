@@ -8,7 +8,7 @@ import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { daysBetween, initials, matches, shortDate } from "../../core/format";
-import { go } from "../../core/navigate";
+import { go } from "../../core/store";
 import { settings } from "../settings/model";
 import { STARTS } from "../settings/form";
 import { ProjectCard } from "./card";
