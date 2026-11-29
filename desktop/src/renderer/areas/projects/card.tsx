@@ -1,6 +1,6 @@
-import { type CSSProperties, Fragment, useState } from "react";
-import { cx, Glyph, Mark, showMenu, SymbolButton, TextButton } from "../../chrome";
-import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, Toggle, ValueField, ValueText } from "../../chrome";
+import { Fragment, useState } from "react";
+import { CheckRow, Mark, showMenu, SymbolButton, TextButton, TreeRow } from "../../chrome";
+import { AddRow, BlockHead, BookRow, BlockNote, Buttons, Choice, FieldRow, Toggle, ValueField, ValueText } from "../../chrome";
 import { RichRow } from "../../chrome";
 import { fileEntries, pickFiles, showFile } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
@@ -159,37 +159,22 @@ function Tasks({ project }: { project: m.Project }) {
   return (
     <>
       {project.tasks.map((task) => (
-        <div key={task.id} className={cx("check-row", task.status === "done" && "done")}>
-          <button
-            role="checkbox"
-            aria-checked={task.status === "done"}
-            aria-label={task.title}
-            className={cx("check", task.status)}
-            onClick={() => m.moveTask(project.id, task.id, task.status === "done" ? "open" : "done")}
-          >
-            {task.status === "done" && <Glyph icon="check" small />}
-          </button>
-          <div>
-            <span>{task.title}</span>
-            <input
-              type="date"
-              className={cx(
-                "due",
-                !task.due && "empty",
-                task.status !== "done" && !!task.due && task.due < today() && "late",
-              )}
-              aria-label={t("projects.fallig", task.title)}
-              value={task.due ?? ""}
-              onChange={(e) => m.setTask(project.id, task.id, { due: e.target.value || undefined })}
-            />
-          </div>
-          <SymbolButton
-            icon="close"
-            help={t("projects.aufgabeEntfernen")}
-            bare
-            onClick={() => m.remove(project.id, "tasks", task.id)}
-          />
-        </div>
+        <CheckRow
+          key={task.id}
+          title={task.title}
+          state={task.status}
+          done={task.status === "done"}
+          due={{
+            value: task.due ?? "",
+            label: t("projects.fallig", task.title),
+            empty: !task.due,
+            late: task.status !== "done" && !!task.due && task.due < today(),
+            onChange: (value) => m.setTask(project.id, task.id, { due: value || undefined }),
+          }}
+          onToggle={() => m.moveTask(project.id, task.id, task.status === "done" ? "open" : "done")}
+          removeHelp={t("projects.aufgabeEntfernen")}
+          onRemove={() => m.remove(project.id, "tasks", task.id)}
+        />
       ))}
       <AddRow prompt={t("projects.neueAufgabe")} add={(title) => m.addTask(project.id, title)} />
     </>
@@ -204,33 +189,20 @@ function Milestones({ project }: { project: m.Project }) {
       {[...project.milestones]
         .sort((a, b) => a.date.localeCompare(b.date))
         .map((stone) => (
-          <div key={stone.id} className={cx("check-row", stone.done && "done")}>
-            <button
-              role="checkbox"
-              aria-checked={stone.done}
-              aria-label={stone.title}
-              className="check diamond"
-              onClick={() => set(stone.id, { done: !stone.done })}
-            >
-              {stone.done && <Glyph icon="check" small />}
-            </button>
-            <div>
-              <span>{stone.title}</span>
-              <input
-                type="date"
-                className="due"
-                aria-label={t("stash.checkout.date", stone.title)}
-                value={stone.date}
-                onChange={(e) => set(stone.id, { date: e.target.value })}
-              />
-            </div>
-            <SymbolButton
-              icon="close"
-              help={t("projects.meilensteinEntfernen")}
-              bare
-              onClick={() => m.remove(project.id, "milestones", stone.id)}
-            />
-          </div>
+          <CheckRow
+            key={stone.id}
+            title={stone.title}
+            diamond
+            done={stone.done}
+            due={{
+              value: stone.date,
+              label: t("stash.checkout.date", stone.title),
+              onChange: (value) => set(stone.id, { date: value }),
+            }}
+            onToggle={() => set(stone.id, { done: !stone.done })}
+            removeHelp={t("projects.meilensteinEntfernen")}
+            onRemove={() => m.remove(project.id, "milestones", stone.id)}
+          />
         ))}
       <AddRow
         prompt={t("projects.neuerMeilenstein")}
@@ -269,20 +241,13 @@ function Times({ project }: { project: m.Project }) {
           />
         </FieldRow>
       ))}
-      <div className="add-row" onKeyDown={(e) => e.key === "Enter" && book()}>
-        <input
-          className="hours"
-          inputMode="decimal"
-          placeholder={t("projects.std")}
-          aria-label={t("projects.stunden")}
-          value={hours}
-          onChange={(e) => setHours(e.target.value)}
-        />
-        <input placeholder={t("projects.wofur")} aria-label={t("projects.wofur")} value={text} onChange={(e) => setText(e.target.value)} />
-        <TextButton disabled={!(amount > 0)} onClick={book}>
-          {t("projects.time.book")}
-        </TextButton>
-      </div>
+      <BookRow
+        lead={{ value: hours, placeholder: t("projects.std"), label: t("projects.stunden"), decimal: true, onChange: setHours }}
+        text={{ value: text, placeholder: t("projects.wofur"), label: t("projects.wofur"), onChange: setText }}
+        action={t("projects.time.book")}
+        enabled={amount > 0}
+        onBook={book}
+      />
     </>
   );
 }
@@ -318,30 +283,21 @@ function Files({ project }: { project: m.Project }) {
   const rows = treeRows(project.files, scheme);
   const add = (files: File[], folder: string) => m.addFiles(project.id, files, folder);
   const folderRow = (id: string, name: string, depth: number, absolute?: string) => (
-    <div
+    <TreeRow
       key={id + "/"}
-      className="folder-row drop"
-      style={{ "--depth": depth } as CSSProperties}
-      onDragOver={(e) => {
-        e.preventDefault();
-        e.currentTarget.classList.add("over");
-      }}
-      onDragLeave={(e) => e.currentTarget.classList.remove("over")}
-      onDrop={(e) => {
-        e.preventDefault();
-        e.currentTarget.classList.remove("over");
-        void add(Array.from(e.dataTransfer.files), id);
-      }}
+      depth={depth}
+      icon="folder"
+      name={name}
+      onOpen={() => absolute && void showFile("open", absolute)}
+      onFiles={(files) => void add(files, id)}
     >
-      <Glyph icon="folder" />
-      <span title={name} onClick={() => absolute && void showFile("open", absolute)}>{name}</span>
       <SymbolButton
         icon="plus"
         help={t("projects.dateiNach", name)}
         bare
         onClick={() => void pickFiles().then((files) => add(files, id))}
       />
-    </div>
+    </TreeRow>
   );
   return (
     <div className="group">
@@ -350,18 +306,18 @@ function Files({ project }: { project: m.Project }) {
         entry.directory ? (
           folderRow(entry.id, entry.name, depth, entry.absolute)
         ) : (
-          <div
+          <TreeRow
             key={entry.id}
-            className="folder-row file"
-            style={{ "--depth": depth } as CSSProperties}
-            onContextMenu={(e) => showMenu(e, fileEntries(entry.absolute, (ask) => void m.saveFile(entry, ask)))}
+            depth={depth}
+            icon="doc"
+            name={entry.name}
+            note={fileSize(entry.size)}
+            onOpen={() => entry.absolute && void showFile("open", entry.absolute)}
+            onMenu={(e) => showMenu(e, fileEntries(entry.absolute, (ask) => void m.saveFile(entry, ask)))}
           >
-            <Glyph icon="doc" />
-            <span title={entry.name} onClick={() => entry.absolute && void showFile("open", entry.absolute)}>{entry.name}</span>
-            <small>{fileSize(entry.size)}</small>
             <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void m.saveFile(entry)} />
             <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={() => m.remove(project.id, "files", entry.id)} />
-          </div>
+          </TreeRow>
         ),
       )}
     </div>

@@ -108,6 +108,9 @@ export const RichRow = ({ mark, title, meta, lines = [], actions, selected, drag
   </div>
 )
 
+/** The line of a rich row that carries what the thing is about (a subject); `strong` for what is new. */
+export const RichEmphasis = ({ children, strong }: { children: ReactNode; strong?: boolean }) => <span className={cx('rich-emphasis', strong && 'strong')}>{children}</span>
+
 export type IdRowProps = {
   /** The identifier in the fixed first column, e.g. ATM-BRD-0001. */
   id: string

@@ -13,7 +13,6 @@ import { settings } from "../settings/model";
 import { STARTS } from "../settings/form";
 import { ProjectCard } from "./card";
 import * as m from "./model";
-import "./projects.css";
 import { locale, t, tn } from "../../core/texts";
 
 const isLate = (date?: string) => !!date && daysBetween(new Date(date), new Date()) > 0;

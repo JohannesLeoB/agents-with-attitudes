@@ -1,10 +1,9 @@
 import { useEffect } from "react";
-import { BlockHead, Chip, FieldRow, Hint, FacetList, IdRow, Lane, Placeholder, SectionHead, SymbolButton, TextButton, ValueText } from "../../chrome";
+import { BlockHead, Chip, ChipRow, Citation, DetailBody, FieldRow, Hint, FacetList, IdRow, Lane, Placeholder, Quiet, SectionHead, Statements, SymbolButton, TextBlock, TextButton, ValueText } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { named, t } from "../../core/texts";
 import * as m from "./model";
-import "./knowledge.css";
 
 const CLEAR = t("knowledge.filter.clear");
 
@@ -86,7 +85,7 @@ function Center({ control }: { control: LaneControl }) {
       }
       tools={
         <>
-          {items.length > 0 && <span className="counter knowledge-count">{t("knowledge.count", list.length, items.length)}</span>}
+          {items.length > 0 && <span className="counter nowrap">{t("knowledge.count", list.length, items.length)}</span>}
           <SymbolButton icon={needle === null ? "search" : "close"} help={t("knowledge.search.label")} onClick={() => m.view.set({ needle: needle === null ? "" : null })} />
         </>
       }
@@ -121,15 +120,6 @@ const Fact = ({ name, children }: { name: string; children?: string }) =>
     </FieldRow>
   ) : null;
 
-/** A longer text under its own head. */
-const Block = ({ name, children, code }: { name: string; children?: string; code?: boolean }) =>
-  children ? (
-    <>
-      <BlockHead>{name}</BlockHead>
-      <p className={code ? "detail-text code" : "detail-text"}>{children}</p>
-    </>
-  ) : null;
-
 function Detail({ item }: { item: m.Item }) {
   const { atom } = item;
   const second = m.other(item);
@@ -137,11 +127,11 @@ function Detail({ item }: { item: m.Item }) {
   const made = m.records<NonNullable<typeof atom.links>[number]>(atom.links);
   const concepts = m.list(atom.concepts);
   return (
-    <div className="knowledge-detail">
-      <div className="detail-statements">
-        <p className="detail-statement">{m.shown(item)}</p>
-        {second && <p className="detail-quiet">{second}</p>}
-      </div>
+    <DetailBody>
+      <Statements>
+        <p>{m.shown(item)}</p>
+        {second && <Quiet>{second}</Quiet>}
+      </Statements>
       <Fact name={t("knowledge.facet.kind")}>{m.valueLabel("kind", atom.kind)}</Fact>
       <Fact name={t("knowledge.facet.domain")}>{m.valueLabel("domain", atom.domain)}</Fact>
       <Fact name={t("knowledge.facet.status")}>{m.valueLabel("status", atom.status)}</Fact>
@@ -152,33 +142,32 @@ function Detail({ item }: { item: m.Item }) {
       <Fact name={t("knowledge.field.decided_by")}>{m.str(atom.decided_by)}</Fact>
       <Fact name={t("knowledge.field.added")}>{m.str(atom.added)}</Fact>
       <Fact name={t("knowledge.field.checked")}>{m.str(atom.checked)}</Fact>
-      <Block name={t("knowledge.field.condition")}>{m.str(atom.condition)}</Block>
-      <Block name={t("knowledge.field.formula")} code>
+      <TextBlock name={t("knowledge.field.condition")}>{m.str(atom.condition)}</TextBlock>
+      <TextBlock name={t("knowledge.field.formula")} code>
         {m.str(atom.formula)}
-      </Block>
-      <Block name={t("knowledge.field.applies_to")} code>
+      </TextBlock>
+      <TextBlock name={t("knowledge.field.applies_to")} code>
         {m.list(atom.applies_to).join(", ")}
-      </Block>
-      <Block name={t("knowledge.field.rule")} code>
+      </TextBlock>
+      <TextBlock name={t("knowledge.field.rule")} code>
         {m.str(atom.rule)}
-      </Block>
-      <Block name={t("knowledge.field.note")}>{m.str(atom.note)}</Block>
+      </TextBlock>
+      <TextBlock name={t("knowledge.field.note")}>{m.str(atom.note)}</TextBlock>
       {cited.length > 0 && (
         <>
           <BlockHead>{t("knowledge.field.sources")}</BlockHead>
           {cited.map((entry, index) => {
             const source = m.sourceOf(item, m.str(entry.id));
             return (
-              <div className="detail-source" key={`${m.str(entry.id)}/${index}`}>
-                <span className="detail-title">{m.str(source?.title) || m.str(entry.id)}</span>
-                {m.str(source?.publisher) && <span className="detail-quiet">{m.str(source?.publisher)}</span>}
-                {m.str(source?.title) && <span className="detail-quiet detail-id">{m.str(entry.id)}</span>}
+              <Citation key={`${m.str(entry.id)}/${index}`} title={m.str(source?.title) || m.str(entry.id)}>
+                {m.str(source?.publisher) && <Quiet>{m.str(source?.publisher)}</Quiet>}
+                {m.str(source?.title) && <Quiet code>{m.str(entry.id)}</Quiet>}
                 {m.str(entry.locator) && (
-                  <span className="detail-quiet">
+                  <Quiet>
                     <b>{t("knowledge.field.locator")}</b> {m.str(entry.locator)}
-                  </span>
+                  </Quiet>
                 )}
-              </div>
+              </Citation>
             );
           })}
         </>
@@ -186,11 +175,11 @@ function Detail({ item }: { item: m.Item }) {
       {concepts.length > 0 && (
         <>
           <BlockHead>{t("knowledge.field.concepts")}</BlockHead>
-          <div className="detail-chips">
+          <ChipRow inset>
             {concepts.map((id) => (
               <Chip key={id}>{m.conceptLabel(item, id)}</Chip>
             ))}
-          </div>
+          </ChipRow>
         </>
       )}
       {made.length > 0 && (
@@ -200,22 +189,22 @@ function Detail({ item }: { item: m.Item }) {
             const to = m.str(link.to);
             const linked = m.target(item, to);
             return (
-              <div className="detail-link" key={`${to}/${index}`}>
-                <span className="detail-quiet">{named("knowledge.link." + m.str(link.rel), m.str(link.rel))}</span>
+              <Citation key={`${to}/${index}`}>
+                <Quiet>{named("knowledge.link." + m.str(link.rel), m.str(link.rel))}</Quiet>
                 {linked ? (
                   <>
                     <Chip onClick={() => m.select(linked.key)}>{to}</Chip>
-                    <span className="detail-quiet">{m.shown(linked)}</span>
+                    <Quiet>{m.shown(linked)}</Quiet>
                   </>
                 ) : (
                   <span>{to.startsWith("CON-") ? m.conceptLabel(item, to) : to}</span>
                 )}
-              </div>
+              </Citation>
             );
           })}
         </>
       )}
-    </div>
+    </DetailBody>
   );
 }
 

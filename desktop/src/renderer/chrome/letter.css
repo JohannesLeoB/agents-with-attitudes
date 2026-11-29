@@ -1,82 +1,74 @@
-.subject.unread {
-  font-weight: var(--typography-weight-semibold);
-}
-.chips {
-  display: flex;
-  gap: var(--size-8);
-  padding-top: var(--size-8);
-}
-.compose-row {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--size-20);
-  min-width: 0;
-  padding-left: var(--size-8);
-}
-.compose-row b {
-  white-space: nowrap;
-}
-.compose-row span:last-child {
-  margin-left: calc(var(--size-8) - var(--size-20));
-  overflow: hidden;
-  white-space: nowrap;
-  color: var(--color-inkTertiary);
-  font-size: var(--typography-size-small);
-}
-.message {
+/* Letter and its lines, title, sender and body; FileCard, Composer, RichText, LoadMore, PrintedLetter. */
+.letter {
   padding: 0 var(--size-8) var(--size-8);
 }
-.head-line,
-.form-row {
+.letter-line {
   display: flex;
   align-items: center;
   min-height: var(--size-44);
 }
-.head-line > span,
-.form-row > span {
+.letter-line > span {
   flex: none;
   width: var(--size-48);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
 }
-.message h3 {
+.letter-line.field {
+  border-bottom: var(--size-1) solid var(--color-line);
+}
+.letter-line.field input {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--size-4);
+}
+.letter-line.field input.strong {
+  color: var(--color-ink);
+  font-weight: var(--typography-weight-medium);
+}
+.letter-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  min-width: 0;
+  font-weight: var(--typography-weight-medium);
+}
+.letter-title {
   margin: var(--size-8) 0 var(--size-32);
   font-size: var(--typography-size-title);
   line-height: var(--typography-lineHeight-title);
   letter-spacing: calc(var(--typography-tracking-title) * 1em);
 }
-.sender {
+.letter-sender {
   display: flex;
   justify-content: space-between;
   gap: var(--size-8);
   margin-bottom: var(--size-20);
 }
-.sender span {
+.letter-sender span {
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   white-space: nowrap;
 }
-.message .body {
+.letter-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: var(--typography-lineHeight-mailBody);
   user-select: text;
   -webkit-user-select: text;
 }
-.mail-frame {
+.html-frame {
   display: block;
   width: 100%;
   border: 0;
 }
-.attachment {
+.file-card {
   display: flex;
   align-items: center;
   gap: var(--size-12);
   min-height: var(--size-40);
   margin-top: var(--size-16);
 }
-.attachment .file {
+.file-mark {
   flex: none;
   display: flex;
   align-items: center;
@@ -87,48 +79,29 @@
   box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
   color: var(--color-inkTertiary);
 }
-.attachment b {
+.file-card b {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.attachment > span:not(.file) {
+.file-card > span:not(.file-mark) {
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   white-space: nowrap;
 }
-.attachment .symbol {
+.file-card .symbol {
   margin-left: auto;
 }
-.draft {
+.composer {
   flex: 1;
   display: flex;
   flex-direction: column;
   padding: 0 var(--size-8) var(--size-8);
 }
-.draft.over {
+.composer.over {
   box-shadow: inset 0 0 0 var(--size-2) var(--color-ink);
-}
-.form-row {
-  border-bottom: var(--size-1) solid var(--color-line);
-}
-.form-row input {
-  flex: 1;
-  min-width: 0;
-  padding-left: var(--size-4);
-}
-.form-row input.subject {
-  color: var(--color-ink);
-  font-weight: var(--typography-weight-medium);
-}
-.from {
-  display: flex;
-  align-items: center;
-  gap: var(--size-8);
-  min-width: 0;
-  font-weight: var(--typography-weight-medium);
 }
 .editor {
   flex: 1;
@@ -150,20 +123,20 @@
 .editor ol {
   padding-left: var(--size-20);
 }
-.printed-mail h1 {
-  font-size: var(--typography-size-title);
-  margin-bottom: var(--size-8);
-}
-.printed-mail p {
-  margin-bottom: var(--size-16);
-  font-size: var(--typography-size-compact);
-}
-.printed-mail pre {
-  font: inherit;
-  white-space: pre-wrap;
-}
-.older {
+.load-more {
   display: flex;
   justify-content: center;
   padding: var(--size-12);
+}
+.printed-letter h1 {
+  font-size: var(--typography-size-title);
+  margin-bottom: var(--size-8);
+}
+.printed-letter p {
+  margin-bottom: var(--size-16);
+  font-size: var(--typography-size-compact);
+}
+.printed-letter pre {
+  font: inherit;
+  white-space: pre-wrap;
 }

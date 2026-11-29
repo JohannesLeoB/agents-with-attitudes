@@ -1,6 +1,7 @@
 // Zoom and pan over an SVG world in millimetres: pinch or ⌘-scroll zooms around the pointer, scroll and drag pan,
 // double click fits. A click without movement picks the element under the pointer that carries data-pick.
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { cx } from './basics'
 import { token } from '../core/format'
 import './surface.css'
 
@@ -10,6 +11,11 @@ type Pose = { scale: number; x: number; y: number }
 
 /** The dotted well a drawing sits in. */
 export const CanvasWell = ({ children }: { children: ReactNode }) => <div className="canvas-well">{children}</div>
+
+/** The well of a drawing that is painted on canvases and answers the pointer itself: plain colour, the pointer drawn as `cursor`. Its canvases fill it; overlays sit over them. */
+export const CanvasStage = ({ cursor = 'crosshair', ...rest }: Omit<ComponentProps<'div'>, 'className'> & { cursor?: 'crosshair' | 'grab' }) => (
+  <div className={cx('canvas-well', 'stage', cursor)} {...rest} />
+)
 
 /** Zoom and pan over an SVG world in millimetres: pinch or ⌘-scroll zooms around the pointer, scroll and drag pan, double click fits. A click without movement picks the element that carries data-pick. */
 export function Surface({ world, children, fitKey, onPick }: {

@@ -1,6 +1,7 @@
 // An HTML mail as the sender wrote it, in a frame of its own: no scripts run (the sandbox grants none), links go to the Mac's browser or
 // mail program through the main process, `cid:` images show from what the Swift app stored, and remote images load only when the user allows them.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { HtmlFrame } from "../../chrome";
 import { fileURL } from "../../core/bridge";
 import { type Message, withoutHandlers } from "./model";
 
@@ -127,9 +128,8 @@ export function MailFrame({ message, remote }: { message: Message; remote: boole
     measure();
   };
   return (
-    <iframe
+    <HtmlFrame
       ref={frame}
-      className="mail-frame"
       title={message.subject}
       sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
       srcDoc={source}

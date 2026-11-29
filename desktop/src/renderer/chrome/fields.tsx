@@ -181,6 +181,34 @@ export function AddRow({ prompt, action, add }: { prompt: string; action?: strin
   )
 }
 
+export type BookField = { value: string; placeholder: string; label: string; decimal?: boolean; onChange: (value: string) => void }
+
+/** A row to book something: a short field first (an amount), then what it is for, and the button; Return books. */
+export function BookRow({ lead, text, action, enabled, onBook }: { lead: BookField; text: BookField; action: string; enabled: boolean; onBook: () => void }) {
+  const field = (f: BookField, className?: string) => (
+    <input
+      className={className}
+      inputMode={f.decimal ? 'decimal' : undefined}
+      placeholder={f.placeholder}
+      aria-label={f.label}
+      value={f.value}
+      onChange={(event) => f.onChange(event.target.value)}
+    />
+  )
+  return (
+    <div className="add-row" onKeyDown={(event) => event.key === 'Enter' && onBook()}>
+      {field(lead, 'lead')}
+      {field(text)}
+      <TextButton disabled={!enabled} onClick={onBook}>
+        {action}
+      </TextButton>
+    </div>
+  )
+}
+
+/** Fields one under the other, close together. */
+export const FieldStack = ({ children }: { children: ReactNode }) => <div className="field-stack">{children}</div>
+
 /** Quiet head over a block of rows. */
 export const BlockHead = ({ children }: { children: ReactNode }) => <h4 className="block-head">{children}</h4>
 /** A quiet note under a block of rows. */

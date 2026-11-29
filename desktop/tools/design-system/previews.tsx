@@ -42,6 +42,57 @@ import {
   ToolTray,
   ValueField,
   ValueText,
+  CanvasStage,
+  CardGrid,
+  CheckRow,
+  Citation,
+  Composer,
+  DetailBody,
+  FieldStack,
+  FileCard,
+  FootAction,
+  FootLabel,
+  HtmlFrame,
+  LaneSwitch,
+  LayerButton,
+  Letter,
+  LetterBody,
+  LetterInput,
+  LetterLine,
+  LetterPick,
+  LetterSender,
+  LetterTitle,
+  LoadMore,
+  OriginDot,
+  PageHandle,
+  PageItem,
+  PagePicture,
+  PageSheet,
+  PageStage,
+  PageTabs,
+  PageText,
+  PageTextArea,
+  PickBox,
+  PickName,
+  Picture,
+  PrintedLetter,
+  PrintedPage,
+  PrintedSketch,
+  Quiet,
+  RichEmphasis,
+  RichText,
+  SheetLayer,
+  SketchLayer,
+  StageCorner,
+  StageHandle,
+  StageNotice,
+  StageTray,
+  Statements,
+  SummaryCard,
+  TextBlock,
+  TreeRow,
+  ChipRow,
+  BookRow,
   type Icon,
 } from '../../src/renderer/chrome'
 
@@ -513,6 +564,450 @@ const scenes: Record<string, () => ReactNode> = {
     </Stage>
   ),
 }
+
+// --- Cards of the start page and of one thing
+scenes.CardGrid = () => (
+  <CardGrid>
+    <SummaryCard title="Mail" count={2} onOpen={noop}>
+      <RichRow mark={<Mark letters="KH" />} title="Karin Holzer" meta="18:12" lines={['Angebot Arbeitsplatte']} onClick={noop} />
+    </SummaryCard>
+    <SummaryCard title="Projekte" count={0} empty="Nichts offen." onOpen={noop} />
+  </CardGrid>
+)
+scenes.SummaryCard = () => (
+  <Plate>
+    <SummaryCard title="DIY Stash" count={1} onOpen={noop}>
+      <RichRow mark={<Mark letters="AN" />} title="Arduino Nano" meta="3 Stk" lines={['Unter Mindestmenge']} onClick={noop} />
+    </SummaryCard>
+  </Plate>
+)
+scenes.Picture = () => (
+  <Plate>
+    <Picture src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Crect width='240' height='120' fill='%23ddd'/%3E%3C/svg%3E" />
+  </Plate>
+)
+scenes.DetailBody = () => (
+  <Plate>
+    <DetailBody>
+      <Statements>
+        <p>Eine Arbeitsplatte aus Eiche wird nach Maß gefertigt.</p>
+      </Statements>
+      <FieldRow label="Status">
+        <ValueText>entschieden</ValueText>
+      </FieldRow>
+    </DetailBody>
+  </Plate>
+)
+scenes.Statements = () => (
+  <Plate>
+    <Statements>
+      <p>Die Aussage steht oben.</p>
+      <Quiet>Eine zweite, leisere folgt darunter.</Quiet>
+    </Statements>
+  </Plate>
+)
+scenes.Quiet = () => (
+  <Plate>
+    <Quiet>Leiser Text</Quiet>
+    <Quiet code>ATOM-0042</Quiet>
+  </Plate>
+)
+scenes.TextBlock = () => (
+  <Plate>
+    <TextBlock name="Regel">Wenn die Breite über 600 mm liegt, kommt ein Mittelsteg dazu.</TextBlock>
+    <TextBlock name="Formel" code>
+      breite / 2 - 18
+    </TextBlock>
+  </Plate>
+)
+scenes.Citation = () => (
+  <Plate>
+    <Citation title="Küchenplanung Handbuch">
+      <Quiet>Verlag Holz</Quiet>
+      <Quiet code>SRC-0007</Quiet>
+    </Citation>
+  </Plate>
+)
+scenes.ChipRow = () => (
+  <Plate>
+    <ChipRow>
+      <Chip icon="attach">angebot.pdf</Chip>
+      <Chip icon="attach">skizze.pdf</Chip>
+    </ChipRow>
+    <ChipRow inset>
+      <Chip>Eiche</Chip>
+      <Chip>Arbeitsplatte</Chip>
+      <Chip>Nach Maß</Chip>
+    </ChipRow>
+  </Plate>
+)
+
+// --- Rows of a project
+scenes.CheckRow = () => (
+  <Plate>
+    <CheckRow title="Aufmaß abstimmen" state="open" done={false} due={{ value: '2026-12-03', label: 'Fällig', onChange: noop }} onToggle={noop} onRemove={noop} removeHelp="Entfernen" />
+    <CheckRow title="Angebot senden" state="done" done due={{ value: '', label: 'Fällig', empty: true, onChange: noop }} onToggle={noop} onRemove={noop} removeHelp="Entfernen" />
+    <CheckRow title="Montage" diamond done={false} due={{ value: '2026-11-20', label: 'Datum', late: true, onChange: noop }} onToggle={noop} onRemove={noop} removeHelp="Entfernen" />
+  </Plate>
+)
+scenes.TreeRow = () => (
+  <Plate>
+    <TreeRow depth={0} icon="folder" name="2026-014 Küche Huber" onFiles={noop}>
+      <SymbolButton icon="plus" help="Datei hinzufügen" bare />
+    </TreeRow>
+    <TreeRow depth={1} icon="folder" name="Angebote" onFiles={noop} />
+    <TreeRow depth={2} icon="doc" name="Angebot_4711.pdf" note="212 KB">
+      <SymbolButton icon="close" help="Entfernen" bare />
+    </TreeRow>
+  </Plate>
+)
+scenes.BookRow = () => (
+  <Plate>
+    <Stateful initial={['2', 'Aufmaß']}>
+      {([hours, text], set) => (
+        <BookRow
+          lead={{ value: hours, placeholder: 'Std.', label: 'Stunden', decimal: true, onChange: (v) => set([v, text]) }}
+          text={{ value: text, placeholder: 'Wofür', label: 'Wofür', onChange: (v) => set([hours, v]) }}
+          action="Buchen"
+          enabled
+          onBook={noop}
+        />
+      )}
+    </Stateful>
+  </Plate>
+)
+scenes.FieldStack = () => (
+  <Plate>
+    <FieldStack>
+      <small className="muted">Zone 1</small>
+      <TextField label="Zone" value="U60 U80" onCommit={noop} />
+    </FieldStack>
+  </Plate>
+)
+
+// --- Heads and feet of lanes
+scenes.LaneSwitch = () => (
+  <Plate>
+    <LaneSwitch title="Werkstattlager" onClick={noop} />
+  </Plate>
+)
+scenes.FootLabel = () => (
+  <Plate line>
+    <FootLabel>2 gewählt</FootLabel>
+    <span className="spacer" />
+    <TextButton accent icon="cart">Auschecken</TextButton>
+  </Plate>
+)
+scenes.FootAction = () => (
+  <Plate line>
+    <FootAction icon="compose" label="Neue Mail" note="Werkstatt" onClick={noop} />
+  </Plate>
+)
+scenes.RichEmphasis = () => (
+  <Plate>
+    <RichRow
+      mark={<Mark letters="TN" />}
+      title="Tom Nord"
+      meta="Gestern"
+      lines={[<RichEmphasis strong>Termin Aufmaß</RichEmphasis>, 'Passt Donnerstag?']}
+      onClick={noop}
+    />
+  </Plate>
+)
+
+// --- A message to read or write
+scenes.Letter = () => (
+  <Plate>
+    <Letter>
+      <LetterLine label="An">
+        <b>post@pruefwerkstatt.example</b>
+      </LetterLine>
+      <LetterTitle>Angebot Arbeitsplatte</LetterTitle>
+      <LetterSender name="Karin Holzer" date="Sonntag, 29. November 2026" />
+      <LetterBody>Anbei das Angebot.</LetterBody>
+    </Letter>
+  </Plate>
+)
+scenes.LetterLine = () => (
+  <Plate>
+    <Letter>
+      <LetterLine label="An">
+        <b>Karin Holzer</b>
+      </LetterLine>
+      <LetterLine label="Von" kind="pick">
+        <LetterPick onClick={noop}>Werkstatt</LetterPick>
+      </LetterLine>
+      <LetterLine label="Betreff" kind="type">
+        <LetterInput strong defaultValue="Angebot Arbeitsplatte" />
+      </LetterLine>
+    </Letter>
+  </Plate>
+)
+scenes.LetterInput = () => (
+  <Plate>
+    <Letter>
+      <LetterLine label="Betreff" kind="type">
+        <LetterInput strong defaultValue="Angebot Arbeitsplatte" />
+      </LetterLine>
+    </Letter>
+  </Plate>
+)
+scenes.LetterPick = () => (
+  <Plate>
+    <Letter>
+      <LetterLine label="Von" kind="pick">
+        <LetterPick onClick={noop}>Werkstatt</LetterPick>
+      </LetterLine>
+    </Letter>
+  </Plate>
+)
+scenes.LetterTitle = () => (
+  <Plate>
+    <Letter>
+      <LetterTitle>Angebot Arbeitsplatte</LetterTitle>
+    </Letter>
+  </Plate>
+)
+scenes.LetterSender = () => (
+  <Plate>
+    <Letter>
+      <LetterSender name="Karin Holzer" date="Sonntag, 29. November 2026" />
+    </Letter>
+  </Plate>
+)
+scenes.LetterBody = () => (
+  <Plate>
+    <Letter>
+      <LetterBody>{'Guten Tag,\n\nanbei das Angebot für die Arbeitsplatte.'}</LetterBody>
+    </Letter>
+  </Plate>
+)
+scenes.HtmlFrame = () => (
+  <Plate>
+    <HtmlFrame title="Mail" srcDoc="<p style='font-family:sans-serif'>Die Mail, wie der Absender sie schrieb.</p>" style={{ height: 'var(--size-56)' }} />
+  </Plate>
+)
+scenes.FileCard = () => (
+  <Plate>
+    <Letter>
+      <FileCard name="angebot.pdf" size="212 KB" onOpen={noop} onMenu={noop} action={<SymbolButton icon="export" help="Sichern" bare />} />
+    </Letter>
+  </Plate>
+)
+scenes.Composer = () => (
+  <Plate>
+    <Composer onFiles={noop}>
+      <LetterLine label="An" kind="type">
+        <LetterInput placeholder="Adresse" />
+      </LetterLine>
+      <RichText aria-label="Text" />
+    </Composer>
+  </Plate>
+)
+scenes.RichText = () => (
+  <Plate>
+    <Letter>
+      <RichText aria-label="Text" />
+    </Letter>
+  </Plate>
+)
+scenes.LoadMore = () => (
+  <Plate>
+    <LoadMore label="Ältere laden" onClick={noop} />
+  </Plate>
+)
+scenes.PrintedLetter = () => (
+  <Plate>
+    <PrintedLetter title="Angebot Arbeitsplatte" line="Karin Holzer, 29. November 2026, an post@pruefwerkstatt.example" body="Anbei das Angebot." />
+  </Plate>
+)
+
+// --- A sketch, a plan and a moodboard
+const stageSample = (children: ReactNode) => (
+  <div className="tall">
+    <CanvasStage>{children}</CanvasStage>
+  </div>
+)
+scenes.CanvasStage = () =>
+  stageSample(
+    <StageTray>
+      <GlassPanel>
+        <Chip>Stift</Chip>
+      </GlassPanel>
+    </StageTray>,
+  )
+scenes.StageHandle = () => stageSample(<StageHandle x={120} y={80} />)
+scenes.StageCorner = () =>
+  stageSample(
+    <StageCorner>
+      <GlassPanel round>
+        <TextButton>100 % · Einpassen</TextButton>
+      </GlassPanel>
+    </StageCorner>,
+  )
+scenes.StageTray = () =>
+  stageSample(
+    <StageTray>
+      <GlassPanel>
+        <SymbolButton icon="pen" help="Stift" />
+      </GlassPanel>
+    </StageTray>,
+  )
+scenes.StageNotice = () =>
+  stageSample(
+    <StageNotice>
+      <GlassPanel>
+        <span>Wie lang ist die Strecke?</span>
+        <input placeholder="mm" aria-label="Länge" />
+      </GlassPanel>
+    </StageNotice>,
+  )
+const world = { x: 0, y: 0, w: 420, h: 297 }
+scenes.SheetLayer = () => (
+  <div className="tall">
+    <CanvasWell>
+      <Surface world={world} fitKey="layer">
+        <SheetLayer>
+          <rect x={60} y={120} width={300} height={80} fill="none" stroke="var(--color-ink)" />
+          <text x={210} y={165} textAnchor="middle" fontSize={14}>
+            Unterschrank 600
+          </text>
+        </SheetLayer>
+      </Surface>
+    </CanvasWell>
+  </div>
+)
+scenes.PickBox = () => (
+  <div className="tall">
+    <CanvasWell>
+      <Surface world={world} fitKey="pick">
+        <PickBox id={0} box={{ x: 40, y: 90, w: 150, h: 120 }} selected />
+        <PickBox id={1} box={{ x: 200, y: 90, w: 150, h: 120 }} selected={false} />
+      </Surface>
+    </CanvasWell>
+  </div>
+)
+scenes.PickName = () => (
+  <div className="tall">
+    <CanvasWell>
+      <Surface world={world} fitKey="name">
+        <PickBox id={0} box={{ x: 40, y: 90, w: 150, h: 120 }} selected />
+        <PickName box={{ x: 40, y: 90, w: 150, h: 120 }}>Unterschrank</PickName>
+      </Surface>
+    </CanvasWell>
+  </div>
+)
+scenes.SketchLayer = () => (
+  <div className="tall">
+    <CanvasWell>
+      <Surface world={world} fitKey="sketch">
+        <SketchLayer
+          strokes={[
+            { id: 'a', from: { x: 60, y: 80 }, to: { x: 360, y: 80 }, dashed: false },
+            { id: 'b', from: { x: 60, y: 200 }, to: { x: 360, y: 200 }, dashed: true },
+          ]}
+          inks={[[{ x: 80, y: 120 }, { x: 160, y: 150 }, { x: 240, y: 120 }]]}
+          marks={[{ id: 'm', at: { x: 300, y: 140 }, symbol: 'ST' }]}
+          line={1}
+        />
+      </Surface>
+    </CanvasWell>
+  </div>
+)
+scenes.LayerButton = () => (
+  <Plate>
+    <FieldRow label={<LayerButton name="Bestand" count={4} on onClick={noop} />}>
+      <SymbolButton icon="eye" help="Zeigen" bare />
+    </FieldRow>
+    <FieldRow label={<LayerButton name="Neu" count={0} on={false} onClick={noop} />}>
+      <SymbolButton icon="eyeOff" help="Zeigen" bare />
+    </FieldRow>
+  </Plate>
+)
+scenes.OriginDot = () => (
+  <Plate line>
+    <OriginDot origin="estimated" title="Geschätzt" label="Herkunft ändern" onClick={noop} />
+    <OriginDot origin="adopted" title="Übernommen" label="Herkunft ändern" onClick={noop} />
+    <OriginDot origin="measured" title="Gemessen" label="Herkunft ändern" onClick={noop} />
+  </Plate>
+)
+scenes.PageTabs = () => (
+  <Plate>
+    <Stateful initial={0}>
+      {(v, set) => (
+        <PageTabs count={3} current={v} label={(n) => `Seite ${n}`} onPick={set}>
+          <SymbolButton icon="plus" help="Neue Seite" />
+        </PageTabs>
+      )}
+    </Stateful>
+  </Plate>
+)
+const pageSample = (children: ReactNode) => (
+  <Plate>
+    <PageStage style={{ height: 'var(--size-248)' }}>
+      <PageSheet width={280} height={200}>
+        {children}
+      </PageSheet>
+    </PageStage>
+  </Plate>
+)
+const sampleSvg = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Crect width='90' height='60' fill='%23ddd'/%3E%3C/svg%3E"
+scenes.PageStage = () => pageSample(null)
+scenes.PageSheet = () =>
+  pageSample(
+    <PageItem at={{ left: 20, top: 20, width: 120, height: 40 }}>
+      <PageText fontSize={16}>Überschrift</PageText>
+    </PageItem>,
+  )
+scenes.PageItem = () =>
+  pageSample(
+    <>
+      <PageItem at={{ left: 20, top: 20, width: 120, height: 40 }} selected>
+        <PageText fontSize={16}>Überschrift</PageText>
+        <PageHandle />
+      </PageItem>
+      <PageItem at={{ left: 160, top: 90, width: 90, height: 60 }} picture>
+        <PagePicture src={sampleSvg} />
+      </PageItem>
+    </>,
+  )
+scenes.PagePicture = () =>
+  pageSample(
+    <PageItem at={{ left: 20, top: 20, width: 90, height: 60 }} picture>
+      <PagePicture src={sampleSvg} />
+    </PageItem>,
+  )
+scenes.PageText = () =>
+  pageSample(
+    <PageItem at={{ left: 20, top: 20, width: 160, height: 40 }}>
+      <PageText fontSize={16}>Ein Text auf der Seite</PageText>
+    </PageItem>,
+  )
+scenes.PageTextArea = () =>
+  pageSample(
+    <PageItem at={{ left: 20, top: 20, width: 160, height: 60 }}>
+      <PageTextArea fontSize={16} defaultValue="Text bearbeiten" aria-label="Text" />
+    </PageItem>,
+  )
+scenes.PageHandle = () =>
+  pageSample(
+    <PageItem at={{ left: 40, top: 40, width: 120, height: 60 }} selected>
+      <PageText fontSize={14}>Ziehen am Punkt ändert die Größe</PageText>
+      <PageHandle />
+    </PageItem>,
+  )
+scenes.PrintedSketch = () => (
+  <Plate>
+    <PrintedSketch picture={sampleSvg} caption="Aufmaß Küche Huber, 29.11.2026" />
+  </Plate>
+)
+scenes.PrintedPage = () => (
+  <Plate>
+    <PrintedPage width={200} height={120}>
+      <p style={{ left: '10pt', top: '10pt', width: '120pt', height: '30pt', fontSize: '14pt' }}>Moodboard</p>
+    </PrintedPage>
+  </Plate>
+)
 
 /** The menu panel on its own, without the host that places it. */
 scenes.Menu = () => (

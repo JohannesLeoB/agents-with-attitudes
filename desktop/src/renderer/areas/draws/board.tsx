@@ -1,5 +1,5 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { cx, Mark, SymbolButton, TextButton } from "../../chrome";
+import { Mark, PageHandle, PageItem, PagePicture, PageSheet, PageStage, PageTabs, PageText, PageTextArea, PrintedPage, SymbolButton, TextButton } from "../../chrome";
 import { BlockHead, BlockNote, Buttons, FieldRow, Slider } from "../../chrome";
 import { RichRow } from "../../chrome";
 import { fileBlob, keepFile, pickFiles } from "../../core/files";
@@ -86,22 +86,23 @@ function Item({ item, scale, selected }: { item: BoardItem; scale: number; selec
     onPage((page) => ({ ...page, items: patch(page.items, item.id, next) }), `move:${item.id}`);
   };
   return (
-    <div
-      className={cx("board-item", selected && "selected", !!item.file && "picture")}
-      style={{ left: item.x * scale, top: item.y * scale, width: item.w * scale, height: item.h * scale }}
+    <PageItem
+      at={{ left: item.x * scale, top: item.y * scale, width: item.w * scale, height: item.h * scale }}
+      selected={selected}
+      picture={!!item.file}
       onPointerDown={(e) => down(e, false)}
       onPointerMove={move}
       onPointerUp={() => (drag.current = null)}
       onDoubleClick={() => !item.file && setEditing(true)}
     >
       {item.file ? (
-        url && <img src={url} alt="" draggable={false} />
+        url && <PagePicture src={url} />
       ) : editing ? (
-        <textarea
+        <PageTextArea
           autoFocus
           defaultValue={item.text}
           aria-label={t("mail.compose.body")}
-          style={{ fontSize: (item.size ?? 12) * scale }}
+          fontSize={(item.size ?? 12) * scale}
           onKeyDown={(e) => {
             e.stopPropagation();
             if (e.key === "Escape") e.currentTarget.blur();
@@ -112,19 +113,16 @@ function Item({ item, scale, selected }: { item: BoardItem; scale: number; selec
           }}
         />
       ) : (
-        <div className="board-text" style={{ fontSize: (item.size ?? 12) * scale }}>
-          {item.text}
-        </div>
+        <PageText fontSize={(item.size ?? 12) * scale}>{item.text}</PageText>
       )}
       {selected && (
-        <i
-          className="corner"
+        <PageHandle
           onPointerDown={(e) => down(e, true)}
           onPointerMove={move}
           onPointerUp={() => (drag.current = null)}
         />
       )}
-    </div>
+    </PageItem>
   );
 }
 
@@ -142,10 +140,10 @@ export function BoardCanvas() {
   }, []);
   const page = board.pages[board.page] ?? board.pages[0];
   return (
-    <div ref={box} className="board-canvas" onPointerDown={() => drafts.set({ selected: null })}>
-      <div
-        className="board-page"
-        style={{ width: PAGE.w * scale, height: PAGE.h * scale }}
+    <PageStage ref={box} onPointerDown={() => drafts.set({ selected: null })}>
+      <PageSheet
+        width={PAGE.w * scale}
+        height={PAGE.h * scale}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -164,8 +162,8 @@ export function BoardCanvas() {
         {page.items.map((item) => (
           <Item key={item.id} item={item} scale={scale} selected={item.id === selected} />
         ))}
-      </div>
-    </div>
+      </PageSheet>
+    </PageStage>
   );
 }
 
@@ -180,17 +178,7 @@ export function BoardLibrary() {
   return (
     <>
       <BlockHead>{t("draws.lane.board")}</BlockHead>
-      <div className="pages">
-        {board.pages.map((page, i) => (
-          <button
-            key={page.id}
-            className={cx(i === board.page && "on")}
-            onClick={() => go(i)}
-            aria-label={t("draws.board.page", i + 1)}
-          >
-            {i + 1}
-          </button>
-        ))}
+      <PageTabs count={board.pages.length} current={board.page} label={(n) => t("draws.board.page", n)} onPick={go}>
         <SymbolButton
           icon="plus"
           help={t("draws.neueSeite")}
@@ -211,7 +199,7 @@ export function BoardLibrary() {
             }
           />
         )}
-      </div>
+      </PageTabs>
       <Buttons>
         <TextButton icon="attach" onClick={() => void addImages()}>
           {t("draws.board.picture")}
@@ -300,7 +288,7 @@ function BoardPaper({ pages, urls }: { pages: BoardPage[]; urls: Map<string, str
   return (
     <>
       {pages.map((page) => (
-        <section key={page.id} className="board-paper" style={{ width: `${PAGE.w}pt`, height: `${PAGE.h}pt` }}>
+        <PrintedPage key={page.id} width={PAGE.w} height={PAGE.h}>
           {page.items.map((item) => {
             const at = { left: `${item.x}pt`, top: `${item.y}pt`, width: `${item.w}pt`, height: `${item.h}pt` };
             if (item.file) return urls.has(item.file) ? <img key={item.id} src={urls.get(item.file)} alt="" style={at} /> : null;
@@ -310,7 +298,7 @@ function BoardPaper({ pages, urls }: { pages: BoardPage[]; urls: Map<string, str
               </p>
             );
           })}
-        </section>
+        </PrintedPage>
       ))}
     </>
   );

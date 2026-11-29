@@ -89,6 +89,12 @@ textarea:focus-visible,
 .spacer {
   flex: 1;
 }
+.nowrap {
+  white-space: nowrap;
+}
+.flag {
+  color: var(--color-signal);
+}
 .still * {
   transition: none !important;
   animation: none !important;

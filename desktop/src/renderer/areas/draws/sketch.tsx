@@ -1,5 +1,5 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { cx, SymbolButton, TextButton, GlassPanel, Slider, Swatches, ToolTray } from "../../chrome";
+import { CanvasStage, GlassPanel, LayerButton, OriginDot, PrintedSketch, Slider, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
 import { BlockHead, BlockNote, Buttons, FieldRow, Toggle, ValueField } from "../../chrome";
 import { readNumber } from "../../../shared/basics";
 import { exportFile, fileBlob, keepFile, pickFiles } from "../../core/files";
@@ -211,9 +211,9 @@ export function SketchCanvas() {
   const calibrating = pending.use().calibrate;
   const handles = sketch.vanishing.on ? [sketch.vanishing.a, sketch.vanishing.b] : [];
   return (
-    <div
+    <CanvasStage
       ref={box}
-      className={cx("sketch", tools.tool)}
+      cursor={tools.tool === "pan" ? "grab" : "crosshair"}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -227,13 +227,9 @@ export function SketchCanvas() {
       <canvas ref={base} width={size.w * ratio} height={size.h * ratio} />
       <canvas ref={live} width={size.w * ratio} height={size.h * ratio} />
       {handles.map((point, i) => (
-        <i
-          key={i}
-          className="vanishing"
-          style={{ left: point[0] * view.zoom + view.x, top: point[1] * view.zoom + view.y }}
-        />
+        <StageHandle key={i} x={point[0] * view.zoom + view.x} y={point[1] * view.zoom + view.y} />
       ))}
-      <div className="zoom" onPointerDown={(e) => e.stopPropagation()}>
+      <StageCorner>
         <GlassPanel round>
           <TextButton
             onClick={() =>
@@ -243,8 +239,8 @@ export function SketchCanvas() {
             {Math.round(view.zoom * 100)} {t("draws.einpassen")}
           </TextButton>
         </GlassPanel>
-      </div>
-      <div className="sketch-tray" onPointerDown={(e) => e.stopPropagation()}>
+      </StageCorner>
+      <StageTray>
         <ToolTray
           tools={TOOLS.map(([id, name, icon, key]) => ({ id, icon, help: `${name} (${key.toUpperCase()})` }))}
           value={tools.tool}
@@ -258,9 +254,9 @@ export function SketchCanvas() {
             />
           }
         />
-      </div>
+      </StageTray>
       {calibrating && (
-        <div className="calibrate" onPointerDown={(e) => e.stopPropagation()}>
+        <StageNotice>
           <GlassPanel>
             <span>{t("draws.wieLangIstDie")}</span>
             <input
@@ -294,11 +290,10 @@ export function SketchCanvas() {
                 notify(t("draws.unterlageKalibriert"));
               }}
             />
-
           </GlassPanel>
-        </div>
+        </StageNotice>
       )}
-    </div>
+    </CanvasStage>
   );
 }
 
@@ -319,10 +314,7 @@ async function exportSketch(as: "png" | "pdf") {
   const picture = canvas.toDataURL("image/png");
   const saved = await pdf(
     title,
-    <figure className="sketch-paper">
-      <img src={picture} alt="" />
-      <figcaption>{t("draws.sketch.paper", title, new Date().toLocaleDateString())}</figcaption>
-    </figure>,
+    <PrintedSketch picture={picture} caption={t("draws.sketch.paper", title, new Date().toLocaleDateString())} />,
     "297mm 210mm",
   );
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
@@ -348,10 +340,7 @@ export function SketchInspector() {
         <FieldRow
           key={id}
           label={
-            <button className={cx("layer", tools.layer === id && "on")} onClick={() => brush.set({ layer: id })}>
-              {name}
-              <span className="counter">{count(id) || ""}</span>
-            </button>
+            <LayerButton name={name} count={count(id)} on={tools.layer === id} onClick={() => brush.set({ layer: id })} />
           }
           sub={id === "note" ? t("draws.sketch.neverOutput") : undefined}
         >
@@ -410,10 +399,10 @@ export function SketchInspector() {
       {sketch.measures.length > 0 && <BlockHead>{t("stash.role.group.measures")}</BlockHead>}
       {sketch.measures.map((measure, i) => (
         <FieldRow key={measure.id} label={t("draws.ma", i + 1)}>
-          <button
-            className={cx("origin", measure.origin)}
+          <OriginDot
+            origin={measure.origin}
             title={t("draws.certainty." + measure.origin)}
-            aria-label={t("draws.herkunftAndern")}
+            label={t("draws.herkunftAndern")}
             onClick={() => {
               const next: Origin = ORIGINS[(ORIGINS.indexOf(measure.origin) + 1) % ORIGINS.length];
               editSketch((d) => ({ ...d, measures: patch(d.measures, measure.id, { origin: next }) }));

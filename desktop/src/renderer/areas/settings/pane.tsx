@@ -14,7 +14,6 @@ import { SettingsCard } from "./cards";
 import { CONNECTORS, Entry, GROUPS, groupName } from "./entries";
 import { STARTS, fieldName, required, sectionName } from "./form";
 import { openSettings, settings } from "./model";
-import "./settings.css";
 
 type State = ReturnType<typeof settings.get>;
 

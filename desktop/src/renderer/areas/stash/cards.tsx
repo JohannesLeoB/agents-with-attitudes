@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { showMenu, SymbolButton, TextButton } from "../../chrome";
+import { Picture, showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
 import { fileURL } from "../../core/bridge";
 import { parseCsv, plainNumber } from "../../core/csv";
@@ -63,10 +63,8 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
       }}
     >
       {image && (
-        <img
-          className="item-photo"
+        <Picture
           src={image}
-          alt=""
           onClick={() => item.imagePath && void showFile("open", item.imagePath)}
           onContextMenu={(e) => showMenu(e, fileEntries(item.imagePath, (ask) => void saveImage(image, item.imagePath, ask)))}
         />

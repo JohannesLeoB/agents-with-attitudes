@@ -1,6 +1,6 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
 import { type ReactNode, useMemo } from 'react'
-import { Buttons, Choice, FieldRow, Fold, Hint, NumberField, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
+import { Buttons, Choice, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { t, tn } from '../../core/texts'
 import { board, frontWorld, type SheetItem } from './composer'
 import * as edit from './edits'
@@ -88,8 +88,8 @@ export function ConfiguratorCanvas({ variant, packs, library, style, selection, 
       {render(drawn.items)}
       {drawn.picks.map(([index, box]) => (
         <g key={index}>
-          <rect data-pick={index} x={box.x} y={box.y} width={box.w} height={box.h} className={'cabinet-pick' + (index === selection.segment ? ' selected' : '')} />
-          <text x={box.x + box.w / 2} y={box.y + box.h - 2} className="cabinet-name" fontSize={Math.min(3.2, box.w / 9)} textAnchor="middle">{drawn.names[index]}</text>
+          <PickBox id={index} box={box} selected={index === selection.segment} />
+          <PickName box={box}>{drawn.names[index]}</PickName>
         </g>
       ))}
     </Surface>
@@ -157,11 +157,11 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
               onChange={(id) => onSelect({ zone: Number(id), segment: 0 })} />
           </FieldRow>
         ) : null}
-        <div className="field-stack">
+        <FieldStack>
           <small className="muted">{zone?.name || t('draws.zone.default', z + 1)}</small>
           <TextField label={t('draws.zone')} value={zone?.segments ?? ''} placeholder={t('draws.zone.placeholder')}
             onCommit={(text) => apply(edit.retype(raws, v, z, text))} />
-        </div>
+        </FieldStack>
         <Buttons>
           <TextButton icon="plus" onClick={() => apply(edit.addZone(raws, v), { zone: variant.zones.length, segment: 0 })}>{t('draws.zone.add')}</TextButton>
           {variant.zones.length > 1 ? (

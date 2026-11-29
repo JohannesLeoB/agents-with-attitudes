@@ -15,7 +15,9 @@ import {
   LaneRow,
   type MenuEntry,
   Segmented,
+  SheetLayer,
   showMenu,
+  SketchLayer,
   Surface,
   SymbolButton,
   TextButton,
@@ -41,7 +43,6 @@ import { loadPacks } from "./setup";
 import { defaultStyle, inventory, planSheet } from "./sheet";
 import { SketchCanvas, SketchFoot, SketchInspector, sketchKeys } from "./sketch";
 import * as w from "./work";
-import "./draws.css";
 
 const packs = loadPacks();
 const library = packLibrary(packs.kitchen);
@@ -87,7 +88,7 @@ function useOpen() {
 
 function SheetItems({ items }: { items: SheetItem[] }) {
   return (
-    <g className="sheet-items">
+    <SheetLayer>
       {items.map((item, i) => {
         switch (item.t) {
           case "rect":
@@ -124,7 +125,7 @@ function SheetItems({ items }: { items: SheetItem[] }) {
             );
         }
       })}
-    </g>
+    </SheetLayer>
   );
 }
 
@@ -163,30 +164,13 @@ function StoredSketch({ sketch }: { sketch: Sketch }) {
   const line = Math.max(bounds.w, bounds.h) / 600;
   return (
     <Surface world={bounds} fitKey={JSON.stringify(bounds)}>
-      {image && image.w > 0 && scale && url && <image href={url} x={0} y={0} width={image.w * scale} height={image.h * scale} className="stored-underlay" />}
-      {sketch.strokes.map((s) => (
-        <line
-          key={s.id}
-          x1={s.from.x}
-          y1={s.from.y}
-          x2={s.to.x}
-          y2={s.to.y}
-          className="stored-stroke"
-          strokeWidth={line}
-          strokeDasharray={s.certainty === "measured" ? undefined : `${line * 4} ${line * 3}`}
-        />
-      ))}
-      {sketch.inks.map((ink, i) => (
-        <polyline key={i} points={ink.points.map((p) => `${p.x},${p.y}`).join(" ")} className="stored-ink" strokeWidth={line} />
-      ))}
-      {sketch.marks.map((m) => (
-        <g key={m.id}>
-          <circle cx={m.at.x} cy={m.at.y} r={line * 6} className="stored-mark" strokeWidth={line} />
-          <text x={m.at.x} y={m.at.y + line * 2.5} fontSize={line * 7} textAnchor="middle" className="stored-mark-text">
-            {m.symbol.slice(0, 2)}
-          </text>
-        </g>
-      ))}
+      <SketchLayer
+        underlay={image && image.w > 0 && scale && url ? { href: url, width: image.w * scale, height: image.h * scale } : undefined}
+        strokes={sketch.strokes.map((s) => ({ id: s.id, from: s.from, to: s.to, dashed: s.certainty !== "measured" }))}
+        inks={sketch.inks.map((ink) => ink.points)}
+        marks={sketch.marks.map((m) => ({ id: m.id, at: m.at, symbol: m.symbol }))}
+        line={line}
+      />
     </Surface>
   );
 }

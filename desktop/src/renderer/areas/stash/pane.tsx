@@ -1,6 +1,6 @@
 import { type MouseEvent } from "react";
 import { Mark, Placeholder, SymbolButton, TextButton } from "../../chrome";
-import { Lane, type StackCard, StackLane } from "../../chrome";
+import { FootLabel, Lane, LaneSwitch, type StackCard, StackLane } from "../../chrome";
 import { RichRow, Tiles } from "../../chrome";
 import { type Facet, FacetList, type FacetGroup, showMenu } from "../../chrome";
 import { Table } from "../../chrome";
@@ -13,7 +13,6 @@ import { go } from "../../core/store";
 import { createStore } from "../../core/store";
 import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useItemImage } from "./cards";
 import * as m from "./model";
-import "./stash.css";
 import { locale, statusLabel, t, tn } from "../../core/texts";
 
 /** What is only on screen: the search text and a file waiting to be imported. */
@@ -282,7 +281,7 @@ function Center({ control }: { control: LaneControl }) {
       foot={
         chosen > 0 && (
           <>
-            <b className="chosen">{tn("stash.marked", chosen)}</b>
+            <FootLabel>{tn("stash.marked", chosen)}</FootLabel>
             <span className="spacer" />
             <TextButton accent icon="cart" onClick={(event) => showMenu(event, checkoutMenu(marked()))}>
               {t("stash.basket.checkout")}
@@ -391,14 +390,7 @@ function Left({ control }: { control: LaneControl }) {
     <Lane
       name={t("stash.editor.stock")}
       onFold={control.fold}
-      head={
-        <button className="switcher" onClick={switchMenu}>
-          <h2>
-            <span>{d.name}</span>
-          </h2>
-          <span aria-hidden="true">⌄</span>
-        </button>
-      }
+      head={<LaneSwitch title={d.name} onClick={switchMenu} />}
     >
       <FacetList groups={facets} onPick={(id) => pick(id)} />
     </Lane>

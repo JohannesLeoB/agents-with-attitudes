@@ -1,6 +1,4 @@
-.flag {
-  color: var(--color-signal);
-}
+/* CheckRow and TreeRow: the things of a project to tick off, and its folder tree. */
 .check-row {
   display: flex;
   align-items: flex-start;
@@ -57,13 +55,7 @@
 .due.late {
   color: var(--color-signal);
 }
-.add-row input.hours {
-  flex: 0 0 var(--size-48);
-}
-.drop.over {
-  background: var(--color-hover);
-}
-.folder-row {
+.tree-row {
   display: flex;
   align-items: center;
   gap: var(--size-12);
@@ -71,16 +63,17 @@
   padding: 0 var(--size-16);
   padding-left: calc(var(--size-16) * (var(--depth, 0) + 1));
 }
-/* A name wraps (a file name has no spaces, so anywhere) instead of being cut. */
-.folder-row span {
+.tree-row.over {
+  background: var(--color-hover);
+}
+.tree-row span {
   flex: 1;
   min-width: 0;
   padding-block: var(--size-4);
   overflow-wrap: anywhere;
 }
-.folder-row small {
+.tree-row small {
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   white-space: nowrap;
 }
-

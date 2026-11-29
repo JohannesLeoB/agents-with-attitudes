@@ -1,4 +1,4 @@
-/* CanvasWell and Surface: the dotted well a drawing sits in, and the zoomable SVG inside it. */
+/* CanvasWell, CanvasStage and Surface: the dotted well a drawing sits in, the plain one painted on canvases, and the zoomable SVG inside. */
 .canvas-well {
   user-select: none;
   -webkit-user-select: none;
@@ -11,6 +11,21 @@
   background-color: var(--color-well);
   background-image: radial-gradient(circle, var(--color-lineStrong) var(--size-1), transparent calc(var(--size-1) * 1.2));
   background-size: var(--size-16) var(--size-16);
+}
+/* CanvasStage: the well of a drawing painted on canvases */
+.canvas-well.stage {
+  background-image: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+.canvas-well.stage.grab {
+  cursor: grab;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .surface {
   user-select: none;

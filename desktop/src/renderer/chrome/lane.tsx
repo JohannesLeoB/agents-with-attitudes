@@ -1,7 +1,7 @@
 // A column of the window: the lane, its folded rail, and the stack of opened cards on the right.
-import { type ReactNode, useState } from 'react'
+import { type MouseEvent, type ReactNode, useState } from 'react'
 import { t } from '../core/texts'
-import { cx, type Icon, SymbolButton } from './basics'
+import { cx, type Icon, Mark, SymbolButton } from './basics'
 import { type MenuEntry, showMenu } from './menu'
 import './lane.css'
 
@@ -54,6 +54,28 @@ export function Lane({ name, title, detail, count, head, tools, foot, children, 
     </section>
   )
 }
+
+/** A lane head that is a button: the title and a chevron; it opens the menu that switches what the lane shows. */
+export const LaneSwitch = ({ title, onClick }: { title: string; onClick: (event: MouseEvent) => void }) => (
+  <button className="lane-switch" onClick={onClick}>
+    <h2>
+      <span>{title}</span>
+    </h2>
+    <span aria-hidden="true">⌄</span>
+  </button>
+)
+
+/** A word in the foot of a lane, taking what room the buttons beside it leave. */
+export const FootLabel = ({ children }: { children: ReactNode }) => <b className="foot-label">{children}</b>
+
+/** The one big action of a lane foot: a mark, what it does, and a quiet note beside it. */
+export const FootAction = ({ icon, label, note, onClick }: { icon: Icon; label: string; note?: string; onClick: () => void }) => (
+  <button className="foot-action" onClick={onClick}>
+    <Mark icon={icon} />
+    <b>{label}</b>
+    <span>{note}</span>
+  </button>
+)
 
 /** A folded lane: the unfold button, then its marks. */
 export const Rail = ({ name, marks, onOpen }: { name: string; marks: RailMark[]; onOpen: () => void }) => (

@@ -1,40 +1,49 @@
-.knowledge-count {
-  white-space: nowrap;
+/* Photo, DetailBody, Statements, Quiet, TextBlock, Citation, ChipRow: what a card shows about one thing. */
+.photo {
+  display: block;
+  width: calc(100% - var(--size-16));
+  max-height: var(--size-228);
+  margin: 0 var(--size-8) var(--size-8);
+  object-fit: contain;
+  border-radius: var(--radius-14);
+  background: var(--color-well);
 }
-.knowledge-detail {
+.detail-body {
   display: flex;
   flex-direction: column;
   padding-bottom: var(--size-16);
 }
-.detail-statements {
+.statements {
   display: flex;
   flex-direction: column;
   gap: var(--size-8);
   margin: 0 var(--size-8) var(--size-8);
   line-height: var(--size-20);
 }
-.detail-statements p {
+.statements p {
   margin: 0;
   text-wrap: pretty;
 }
-.detail-quiet {
+.quiet {
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
-.detail-text {
+.quiet.code {
+  font-family: var(--typography-family-code);
+}
+.text-block {
   margin: 0 var(--size-16);
   line-height: var(--size-20);
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
-.detail-text.code {
+.text-block.code {
   font-family: var(--typography-family-code);
   font-size: var(--typography-size-small);
 }
-.detail-source,
-.detail-link {
+.citation {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -42,19 +51,18 @@
   margin: 0 var(--size-16) var(--size-8);
   line-height: var(--size-20);
 }
-.detail-title {
+.citation-title {
   font-weight: var(--typography-weight-medium);
   text-wrap: pretty;
 }
-.detail-chips {
+.chip-row {
   display: flex;
+  gap: var(--size-8);
+  padding-top: var(--size-8);
+}
+.chip-row.inset {
   flex-wrap: wrap;
   gap: var(--size-4);
+  padding-top: 0;
   margin: 0 var(--size-16);
-}
-.detail-id {
-  font-family: var(--typography-family-code);
-}
-.detail-quiet b {
-  font-weight: var(--typography-weight-medium);
 }

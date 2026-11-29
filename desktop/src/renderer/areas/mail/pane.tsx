@@ -1,7 +1,7 @@
 import { type MouseEvent, useEffect, useRef } from "react";
-import { Chip, Glyph, Mark, Placeholder, SymbolButton, TextButton } from "../../chrome";
-import { Lane, type StackCard, StackLane } from "../../chrome";
-import { FacetList, RichRow, Tiles } from "../../chrome";
+import { Chip, ChipRow, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome";
+import { FootAction, Lane, LoadMore, PrintedLetter, type StackCard, StackLane } from "../../chrome";
+import { FacetList, RichEmphasis, RichRow, Tiles } from "../../chrome";
 import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
@@ -13,7 +13,6 @@ import { t } from "../../core/texts";
 import { projects } from "../projects/model";
 import { DraftBody, MessageBody } from "./cards";
 import * as m from "./model";
-import "./mail.css";
 
 const FILTERS: [m.Filter, string][] = [
   ["all", t("mail.filter.all")],
@@ -24,11 +23,7 @@ const FILTERS: [m.Filter, string][] = [
 
 const printMessage = (message: m.Message) =>
   print(
-    <article className="printed-mail">
-      <h1>{message.subject}</h1>
-      <p>{t("mail.print.line", message.from, longDate(message.at), message.to)}</p>
-      <pre>{message.body}</pre>
-    </article>,
+    <PrintedLetter title={message.subject} line={t("mail.print.line", message.from, longDate(message.at), message.to)} body={message.body} />,
   );
 
 /** Leads (no number yet) first, then the highest folder number down. */
@@ -96,9 +91,7 @@ function MessageList({ state, needle }: { state: m.MailState; needle: string }) 
       {drafts && <DraftRows state={state} />}
       <Messages state={state} list={list} />
       {state.more && (
-        <div className="older">
-          <TextButton onClick={() => void m.loadMore()}>{t("mail.app.older")}</TextButton>
-        </div>
+        <LoadMore label={t("mail.app.older")} onClick={() => void m.loadMore()} />
       )}
     </>
   );
@@ -136,16 +129,16 @@ function Messages({ state, list }: { state: m.MailState; list: m.Message[] }) {
             </>
           }
           lines={[
-            <span className={x.unread ? "rich-emphasis subject unread" : "rich-emphasis subject"}>{x.subject}</span>,
+            <RichEmphasis strong={x.unread}>{x.subject}</RichEmphasis>,
             x.snippet,
             x.attachments.length > 0 && (
-              <span className="chips">
+              <ChipRow>
                 {x.attachments.map((a) => (
                   <Chip key={a.id} icon="doc">
                     {a.name}
                   </Chip>
                 ))}
-              </span>
+              </ChipRow>
             ),
           ].filter((line) => line !== false)}
           actions={
@@ -387,11 +380,7 @@ function useMailPane(): Pane {
           title={several ? undefined : account.title}
           onFold={control.fold}
           foot={
-            <button className="compose-row" onClick={() => m.compose()}>
-              <Mark icon="compose" />
-              <b>{t("mail.action.compose")}</b>
-              <span>{account.title}</span>
-            </button>
+            <FootAction icon="compose" label={t("mail.action.compose")} note={account.title} onClick={() => m.compose()} />
           }
         >
           <FacetList

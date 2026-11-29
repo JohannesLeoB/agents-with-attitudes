@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Glyph, SymbolButton } from "../../chrome";
-import { showMenu } from "../../chrome";
+import { useEffect, useRef } from "react";
+import { Composer, FileCard, Letter, LetterBody, LetterInput, LetterLine, LetterPick, LetterSender, LetterTitle, RichText, showMenu, SymbolButton } from "../../chrome";
 import { fileEntries, saveStored, type StoredFile, showFile } from "../../core/files";
 import { fileSize, longDate } from "../../core/format";
 import { exportFile } from "../../core/files";
@@ -17,29 +16,28 @@ const saveCarried = async (file: Carried, ask: boolean) =>
   file.dataUrl ? exportFile(file.name, await fetch(file.dataUrl).then((r) => r.blob()), ask) : saveStored(file, ask);
 
 export const Attachment = ({ file, remove }: { file: Carried; remove?: () => void }) => (
-  <div className="attachment" onContextMenu={(e) => showMenu(e, fileEntries(file.path, (ask) => void saveCarried(file, ask)))}>
-    <span className="file">
-      <Glyph icon="doc" />
-    </span>
-    <b title={file.name} onClick={() => file.path && void showFile("open", file.path)}>{file.name}</b>
-    <span>{fileSize(file.size)}</span>
-    {remove ? (
-      <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={remove} />
-    ) : (
-      <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void saveCarried(file, false)} />
-    )}
-  </div>
+  <FileCard
+    name={file.name}
+    size={fileSize(file.size)}
+    onOpen={() => file.path && void showFile("open", file.path)}
+    onMenu={(e) => showMenu(e, fileEntries(file.path, (ask) => void saveCarried(file, ask)))}
+    action={
+      remove ? (
+        <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={remove} />
+      ) : (
+        <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void saveCarried(file, false)} />
+      )
+    }
+  />
 );
 
 export function MessageBody({ message }: { message: Message }) {
   const project = projects.use().list.find((p) => p.id === message.projectId);
   const remote = settings.use().images;
   return (
-    <div className="message">
-      <div className="head-line">
-        <span>{t("mail.compose.to")}</span>
-        <button
-          className="from"
+    <Letter>
+      <LetterLine label={t("mail.compose.to")}>
+        <LetterPick
           onClick={(event) =>
             showMenu(event, [
               { label: t("mail.action.copyAddress"), hint: message.to, run: () => navigator.clipboard.writeText(message.to) },
@@ -47,25 +45,20 @@ export function MessageBody({ message }: { message: Message }) {
           }
         >
           {message.to.replace(/\s*<.*>/, "")}
-          <Glyph icon="chevron" small />
-        </button>
-      </div>
+        </LetterPick>
+      </LetterLine>
       {project && (
-        <div className="head-line">
-          <span>{t("assistant.mention.project")}</span>
+        <LetterLine label={t("assistant.mention.project")}>
           <b>{project.name}</b>
-        </div>
+        </LetterLine>
       )}
-      <h3>{message.subject}</h3>
-      <div className="sender">
-        <b>{message.from}</b>
-        <span>{longDate(message.at)}</span>
-      </div>
-      {message.html ? <MailFrame message={message} remote={remote} /> : <div className="body">{message.body}</div>}
+      <LetterTitle>{message.subject}</LetterTitle>
+      <LetterSender name={message.from} date={longDate(message.at)} />
+      {message.html ? <MailFrame message={message} remote={remote} /> : <LetterBody>{message.body}</LetterBody>}
       {message.attachments.map((file) => (
         <Attachment key={file.id} file={file} />
       ))}
-    </div>
+    </Letter>
   );
 }
 
@@ -81,8 +74,7 @@ const knownSenders = () => [
 function Recipients({ draft, field }: { draft: Draft; field: "to" | "cc" | "bcc" }) {
   const value = draft[field] ?? "";
   return (
-    <label className="form-row">
-      <span>{t(`mail.compose.${field}`)}</span>
+    <LetterLine label={t(`mail.compose.${field}`)} kind="type">
       <input
         type="text"
         inputMode="email"
@@ -106,36 +98,21 @@ function Recipients({ draft, field }: { draft: Draft; field: "to" | "cc" | "bcc"
           )
         }
       />
-    </label>
+    </LetterLine>
   );
 }
 
 export function DraftBody({ draft }: { draft: Draft }) {
   const editor = useRef<HTMLDivElement>(null);
-  const [over, setOver] = useState(false);
   const { accounts } = mail.use();
   const current = accounts.find((a) => a.id === draft.inlet) ?? accounts[0];
   useEffect(() => {
     if (editor.current) editor.current.innerHTML = draft.html;
   }, [draft.id]);
   return (
-    <div
-      className={over ? "draft over" : "draft"}
-      onDragOver={(event) => {
-        event.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(event) => {
-        event.preventDefault();
-        setOver(false);
-        void attach(draft.id, Array.from(event.dataTransfer.files));
-      }}
-    >
-      <div className="form-row">
-        <span>{t("mail.compose.from")}</span>
-        <button
-          className="from"
+    <Composer onFiles={(files) => void attach(draft.id, files)}>
+      <LetterLine label={t("mail.compose.from")} kind="pick">
+        <LetterPick
           onClick={(event) =>
             showMenu(
               event,
@@ -149,28 +126,17 @@ export function DraftBody({ draft }: { draft: Draft }) {
           }
         >
           {senderName(current?.id ?? "")}
-          <Glyph icon="chevron" small />
-        </button>
-      </div>
+        </LetterPick>
+      </LetterLine>
       <Recipients draft={draft} field="to" />
       {draft.cc !== undefined && <Recipients draft={draft} field="cc" />}
       {draft.bcc !== undefined && <Recipients draft={draft} field="bcc" />}
-      <label className="form-row">
-        <span>{t("mail.compose.subject")}</span>
-        <input
-          className="subject"
-          value={draft.subject}
-          onChange={(event) => editDraft(draft.id, { subject: event.target.value })}
-        />
-      </label>
-      <div
+      <LetterLine label={t("mail.compose.subject")} kind="type">
+        <LetterInput strong value={draft.subject} onChange={(event) => editDraft(draft.id, { subject: event.target.value })} />
+      </LetterLine>
+      <RichText
         ref={editor}
-        className="editor"
-        role="textbox"
         aria-label={t("mail.compose.body")}
-        contentEditable
-        suppressContentEditableWarning
-        spellCheck
         onInput={(event) => editDraft(draft.id, { html: event.currentTarget.innerHTML })}
         onPaste={(event) => {
           event.preventDefault();
@@ -187,6 +153,6 @@ export function DraftBody({ draft }: { draft: Draft }) {
           remove={() => editDraft(draft.id, { attachments: draft.attachments.filter((a) => a.id !== file.id) })}
         />
       ))}
-    </div>
+    </Composer>
   );
 }

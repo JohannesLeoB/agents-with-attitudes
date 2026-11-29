@@ -131,3 +131,34 @@
 .stack-tabs + .stack-body {
   padding-top: var(--size-8);
 }
+
+/* LaneSwitch, FootLabel and FootAction: a head that switches what the lane shows, and the foot's label and action */
+.lane-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  min-width: 0;
+}
+.foot-label {
+  padding-left: var(--size-8);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.foot-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--size-20);
+  min-width: 0;
+  padding-left: var(--size-8);
+}
+.foot-action b {
+  white-space: nowrap;
+}
+.foot-action span:last-child {
+  margin-left: calc(var(--size-8) - var(--size-20));
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}

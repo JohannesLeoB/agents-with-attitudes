@@ -1,4 +1,4 @@
-import { cx, Mark, Placeholder, SymbolButton } from "../../chrome";
+import { CardGrid, cx, Mark, Placeholder, SummaryCard, SymbolButton } from "../../chrome";
 import { SectionHead } from "../../chrome";
 import { Lane } from "../../chrome";
 import { LaneRow, RichRow } from "../../chrome";
@@ -11,7 +11,6 @@ import { drafts } from "../draws/drafts";
 import { mail } from "../mail/model";
 import { openProject, projects } from "../projects/model";
 import { stash } from "../stash/model";
-import "./today.css";
 import { locale, t } from "../../core/texts";
 
 /** Which areas report to the start page, and which the user switched off. */
@@ -38,16 +37,17 @@ function Center({ control }: { control: LaneControl }) {
       tools={<SymbolButton icon={control.soloed ? "shrink" : "expand"} help={t("chrome.lane.solo")} onClick={control.solo} />}
     >
       {!shown.length && <Placeholder text={t("today.linksWahlenWasHier")} />}
-      <div className="today">
+      <CardGrid>
         {shown.map((source) => {
           const entries = source.today!();
           return (
-            <section key={source.id} className="today-card" aria-label={source.title}>
-              <button className="today-head" onClick={() => go(source.id)}>
-                <b>{source.title}</b>
-                <span className="counter">{entries.length || ""}</span>
-              </button>
-              {!entries.length && <p className="muted today-empty">{t("today.nichtsOffen")}</p>}
+            <SummaryCard
+              key={source.id}
+              title={source.title}
+              count={entries.length}
+              empty={entries.length ? undefined : t("today.nichtsOffen")}
+              onOpen={() => go(source.id)}
+            >
               {entries.map((entry) => (
                 <RichRow
                   key={entry.id}
@@ -61,10 +61,10 @@ function Center({ control }: { control: LaneControl }) {
                   }}
                 />
               ))}
-            </section>
+            </SummaryCard>
           );
         })}
-      </div>
+      </CardGrid>
     </Lane>
   );
 }

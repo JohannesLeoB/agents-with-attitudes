@@ -188,6 +188,10 @@
   padding-top: var(--size-4);
 }
 
+.rich-emphasis.strong {
+  font-weight: var(--typography-weight-semibold);
+}
+
 /* LaneRow: trailing text and a counter that asks for attention */
 .lane-row .trailing {
   flex: none;

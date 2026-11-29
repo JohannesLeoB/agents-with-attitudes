@@ -146,5 +146,209 @@
  "Menu": {
   "group": "Flächen",
   "height": 220
+ },
+ "CardGrid": {
+  "group": "Karten",
+  "height": 220
+ },
+ "SummaryCard": {
+  "group": "Karten",
+  "height": 220
+ },
+ "Picture": {
+  "group": "Karten",
+  "height": 220
+ },
+ "DetailBody": {
+  "group": "Karten",
+  "height": 220
+ },
+ "Statements": {
+  "group": "Karten",
+  "height": 220
+ },
+ "Quiet": {
+  "group": "Karten",
+  "height": 220
+ },
+ "TextBlock": {
+  "group": "Karten",
+  "height": 220
+ },
+ "Citation": {
+  "group": "Karten",
+  "height": 220
+ },
+ "ChipRow": {
+  "group": "Karten",
+  "height": 220
+ },
+ "CheckRow": {
+  "group": "Listen",
+  "height": 160
+ },
+ "TreeRow": {
+  "group": "Listen",
+  "height": 160
+ },
+ "RichEmphasis": {
+  "group": "Listen",
+  "height": 160
+ },
+ "FootAction": {
+  "group": "Listen",
+  "height": 160
+ },
+ "FootLabel": {
+  "group": "Listen",
+  "height": 160
+ },
+ "LaneSwitch": {
+  "group": "Listen",
+  "height": 160
+ },
+ "BookRow": {
+  "group": "Felder",
+  "height": 140
+ },
+ "FieldStack": {
+  "group": "Felder",
+  "height": 140
+ },
+ "Letter": {
+  "group": "Mail",
+  "height": 200
+ },
+ "LetterLine": {
+  "group": "Mail",
+  "height": 200
+ },
+ "LetterInput": {
+  "group": "Mail",
+  "height": 200
+ },
+ "LetterPick": {
+  "group": "Mail",
+  "height": 200
+ },
+ "LetterTitle": {
+  "group": "Mail",
+  "height": 200
+ },
+ "LetterSender": {
+  "group": "Mail",
+  "height": 200
+ },
+ "LetterBody": {
+  "group": "Mail",
+  "height": 200
+ },
+ "HtmlFrame": {
+  "group": "Mail",
+  "height": 200
+ },
+ "FileCard": {
+  "group": "Mail",
+  "height": 200
+ },
+ "Composer": {
+  "group": "Mail",
+  "height": 200
+ },
+ "RichText": {
+  "group": "Mail",
+  "height": 200
+ },
+ "LoadMore": {
+  "group": "Mail",
+  "height": 200
+ },
+ "PrintedLetter": {
+  "group": "Mail",
+  "height": 200
+ },
+ "CanvasStage": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "StageHandle": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "StageCorner": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "StageTray": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "StageNotice": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "SheetLayer": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PickBox": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PickName": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "SketchLayer": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "LayerButton": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "OriginDot": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PageTabs": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PageStage": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PageSheet": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PageItem": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PagePicture": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PageText": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PageTextArea": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PageHandle": {
+  "group": "Zeichnen",
+  "height": 320
+ },
+ "PrintedSketch": {
+  "group": "Papier",
+  "height": 200
+ },
+ "PrintedPage": {
+  "group": "Papier",
+  "height": 200
  }
 }
