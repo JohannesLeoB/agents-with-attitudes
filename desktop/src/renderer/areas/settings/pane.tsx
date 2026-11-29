@@ -154,7 +154,7 @@ function useSettingsPane(): Pane {
   const run = (e: Entry) => (e.id === "newarea" ? newArea() : open(e.id));
 
   return {
-    names: { left: t("area.settings"), center: groupName(s.group), right: "Karten" },
+    names: { left: t("area.settings"), center: groupName(s.group), right: t("area.settings.lane.cards") },
     marks: {
       left: GROUPS.map(([id, icon]) => ({ id, icon, help: groupName(id), on: id === s.group, run: () => pick(id) })),
       center: [],

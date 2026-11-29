@@ -49,7 +49,7 @@ function visible(state: m.StashState, needle: string) {
       const order =
         typeof x === "number" && typeof y === "number"
           ? x - y
-          : String(x).localeCompare(String(y), "de", { numeric: true });
+          : String(x).localeCompare(String(y), locale, { numeric: true });
       return down ? -order : order;
     });
   return list;
@@ -441,7 +441,7 @@ function useStashPane(): Pane {
   const state = m.stash.use();
   const d = m.dataset(state);
   return {
-    names: { left: "Bestand", center: d.name, right: "Artikel" },
+    names: { left: t("area.stash.lane.leading"), center: d.name, right: t("area.stash.lane.center") },
     marks: {
       left: [
         { id: "all", icon: "box", help: t("settings.flows.connector.all"), on: state.group === "all", run: () => m.stash.set({ group: "all" }) },

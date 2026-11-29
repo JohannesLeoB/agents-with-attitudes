@@ -104,7 +104,7 @@ export function redoWork() {
   return true;
 }
 
-const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const letters = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
 const id = () => crypto.randomUUID().toUpperCase();
 
 /** A new variant is a copy of the one on screen under the next free letter. */

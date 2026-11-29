@@ -671,6 +671,10 @@
    "de": "Offen",
    "en": "Open"
   },
+  "area.settings.lane.cards": {
+   "de": "Karten",
+   "en": "Cards"
+  },
   "card.close": {
    "de": "Schließen",
    "en": "Close"

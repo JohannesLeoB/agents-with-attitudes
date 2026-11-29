@@ -294,7 +294,7 @@ function useProjectsPane(): Pane {
   ];
   const pick = (scope: m.Scope) => m.projects.set({ scope });
   return {
-    names: { left: "Projekte", center: title(state.scope), right: "Projekt" },
+    names: { left: t("area.projects.lane.leading"), center: title(state.scope), right: t("area.projects.lane.trailing") },
     marks: {
       left: scopes.map((s) => ({
         id: s.id,
