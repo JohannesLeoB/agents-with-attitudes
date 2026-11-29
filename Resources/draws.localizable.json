@@ -2896,6 +2896,30 @@
     "one": "Drawer to fit the Fach",
     "other": "%lld drawers to fit the Fach"
    }
+  },
+  "draws.compare.place": {
+   "de": "Lage des Vergleichs",
+   "en": "Place of the comparison"
+  },
+  "draws.compare.dx": {
+   "de": "Verschiebung nach rechts",
+   "en": "Shift to the right"
+  },
+  "draws.compare.dy": {
+   "de": "Verschiebung nach unten",
+   "en": "Shift down"
+  },
+  "draws.compare.turn": {
+   "de": "Drehung",
+   "en": "Turn"
+  },
+  "draws.compare.reset": {
+   "de": "Zurück an den Ursprung",
+   "en": "Back to the origin"
+  },
+  "draws.field.width.usual": {
+   "de": "Gängige Breite",
+   "en": "Usual width"
   }
  }
 }

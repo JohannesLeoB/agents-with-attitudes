@@ -496,6 +496,7 @@ function VariantPanel() {
           onSelect={(selection) => w.view.set({ selection })}
           editing={editing}
           widths={widths}
+          snaps={snaps}
         />
       )}
       {variant && (view.editor === "configurator" || view.editor === "plan") && <Look variant={variant} editing={editing} />}
