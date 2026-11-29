@@ -323,7 +323,7 @@ export function addDataset(packId: string, name: string) {
 export async function removeDataset(id: string) {
   const state = stash.get();
   const gone = state.datasets.find((d) => d.id === id);
-  if (!gone || state.datasets.length < 2) return;
+  if (!gone) return;
   const result = await stashRemoveDataset(id);
   if (result.error) return void refusal(result);
   await loadStash();

@@ -87,8 +87,9 @@ function datasets(): Dataset[] {
   const file = path.join(root, 'datasets.json')
   const saved: Partial<Dataset & { folder: unknown }>[] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []
   const anchor = saved.find((d) => d.id === mainDataset.id)
-  const all = [{ ...mainDataset, name: anchor?.name ?? mainDataset.name, mark: anchor?.mark ?? mainDataset.mark, packs: anchor?.packs ?? [] },
-    ...saved.filter((d) => d.id !== mainDataset.id && d.store !== mainDataset.store)]
+  const first = { ...mainDataset, name: anchor?.name ?? mainDataset.name, mark: anchor?.mark ?? mainDataset.mark, packs: anchor?.packs ?? [] }
+  // The first area is the default only while there is no list; once the list is written it has the first area when the first area is in it, so it can be removed like any other.
+  const all: Partial<Dataset & { folder: unknown }>[] = [...(anchor || !fs.existsSync(file) ? [first] : []), ...saved.filter((d) => d.id !== mainDataset.id && d.store !== mainDataset.store)]
   return all.map((d) => ({
     id: d.id!, name: d.name!, mark: d.mark ?? '', store: d.store!, packs: d.packs ?? [], folder: !!d.folder,
     images: d.id === mainDataset.id ? 'Images' : `Images-${d.id}`,
@@ -790,25 +791,28 @@ const asideRoot = () => path.join(root, 'aside')
  */
 export function addDataset(_requested: string, pack: string, name: string): Result & { dataset?: string } {
   return refused(() => {
-    const template = path.join(root, mainDataset.store)
-    if (!fs.existsSync(template)) throw new Refusal('stash.error.noTemplate')
     const id = randomUUID().slice(0, 8).toLowerCase()
     const store = `Datensatz-${id}.store`
     const target = path.join(root, store)
     if (fs.existsSync(target)) throw new Error('store exists: ' + store)
-    const from = new DatabaseSync(template, { readOnly: true })
+    // The shape comes from any area's store that exists; with none left, from the model this file reads (shapeOf).
+    const template = datasets().map((d) => path.join(root, d.store)).find((file) => fs.existsSync(file))
+    const from = template ? new DatabaseSync(template, { readOnly: true }) : undefined
     let to: DatabaseSync | undefined
     try {
       to = new DatabaseSync(target)
       to.exec('PRAGMA journal_mode=WAL')
-      const made = from.prepare("select sql from sqlite_master where sql is not null and name not like 'sqlite_%' order by case type when 'table' then 0 else 1 end, rowid").all() as { sql: string }[]
-      for (const { sql } of made) to.exec(sql)
-      for (const table of ['Z_PRIMARYKEY', 'Z_METADATA', 'Z_MODELCACHE']) {
-        if (!columns(from, table).size) continue
-        for (const row of from.prepare(`select * from ${table}`).all() as Row[]) {
-          if (table === 'Z_PRIMARYKEY') row.Z_MAX = 0
-          const names = Object.keys(row)
-          to.prepare(`insert into ${table} (${names.join(', ')}) values (${names.map(() => '?').join(', ')})`).run(...(Object.values(row) as (string | number | Uint8Array | null)[]))
+      if (!from) shapeOf(to)
+      else {
+        const made = from.prepare("select sql from sqlite_master where sql is not null and name not like 'sqlite_%' order by case type when 'table' then 0 else 1 end, rowid").all() as { sql: string }[]
+        for (const { sql } of made) to.exec(sql)
+        for (const table of ['Z_PRIMARYKEY', 'Z_METADATA', 'Z_MODELCACHE']) {
+          if (!columns(from, table).size) continue
+          for (const row of from.prepare(`select * from ${table}`).all() as Row[]) {
+            if (table === 'Z_PRIMARYKEY') row.Z_MAX = 0
+            const names = Object.keys(row)
+            to.prepare(`insert into ${table} (${names.join(', ')}) values (${names.map(() => '?').join(', ')})`).run(...(Object.values(row) as (string | number | Uint8Array | null)[]))
+          }
         }
       }
     } catch (error) {
@@ -818,7 +822,7 @@ export function addDataset(_requested: string, pack: string, name: string): Resu
       throw error
     } finally {
       to?.close()
-      from.close()
+      from?.close()
     }
     try {
       writeSaved([...readSaved(), { id, name, mark: markOf(name), store, packs: pack ? [pack] : [] }])
@@ -833,14 +837,35 @@ export function addDataset(_requested: string, pack: string, name: string): Resu
 /** What an area owns next to datasets.json, relative to the support folder: its store, its pictures and files, its profile and its sync folder. */
 const owned = (dataset: Dataset) => [dataset.store, dataset.store + '-shm', dataset.store + '-wal', dataset.images, dataset.attachments, `Profile/${dataset.id}.json`, `Abgleich/${dataset.id}`]
 
+/**
+ * The store of an area when no area has one to copy: the tables the app reads and writes (the Item properties, the relations, stock entries,
+ * attachments, parts, basket lines and project lines) with the Core Data bookkeeping columns and Z_PRIMARYKEY. The model's own metadata (Z_METADATA) is
+ * not known here and stays empty, so Swift may rebuild or refuse such a store; the models this file never touches (baskets, checkouts, projects) are not in it.
+ */
+function shapeOf(db: DatabaseSync) {
+  const kinds: Record<Cell, string> = { text: 'VARCHAR', int: 'INTEGER', bool: 'INTEGER', date: 'TIMESTAMP', optdate: 'TIMESTAMP', uuid: 'BLOB' }
+  const tables: { entity: string; columns: [string, string][] }[] = [
+    { entity: 'Item', columns: PROPS.map((p): [string, string] => [upper(p.key), p.kind === 'text' ? 'VARCHAR' : p.kind === 'count' ? 'INTEGER' : 'FLOAT']) },
+    ...RELATED.map((r) => ({ entity: r.entity, columns: r.pieces.map((piece): [string, string] => [upper(piece.names[0]), kinds[piece.cell]]) })),
+  ].sort((a, b) => (a.entity < b.entity ? -1 : 1))
+  db.exec('CREATE TABLE Z_PRIMARYKEY (Z_ENT INTEGER PRIMARY KEY, Z_NAME VARCHAR, Z_SUPER INTEGER, Z_MAX INTEGER)')
+  db.exec('CREATE TABLE Z_METADATA (Z_VERSION INTEGER PRIMARY KEY, Z_UUID VARCHAR(255), Z_PLIST BLOB)')
+  db.exec('CREATE TABLE Z_MODELCACHE (Z_CONTENT BLOB)')
+  tables.forEach((table, index) => {
+    db.exec(`CREATE TABLE ${tableOf(table.entity)} ( Z_PK INTEGER PRIMARY KEY, Z_ENT INTEGER, Z_OPT INTEGER, ${table.columns.map(([name, type]) => `${name} ${type}`).join(', ')} )`)
+    db.prepare('INSERT INTO Z_PRIMARYKEY VALUES (?, ?, 0, 0)').run(index + 1, table.entity)
+  })
+  db.exec(`CREATE UNIQUE INDEX Z_Item_UNIQUE_position ON ZITEM (${upper('position')} COLLATE BINARY ASC)`)
+}
+
 /** DatasetShelf.remove, but aside instead of the Trash: everything the area owns moves into aside/area_<id>_<time>/, with its entry in area.json, so restoreDataset takes it back. */
 export function removeDataset(id: string): Result & { aside?: string } {
   return refused(() => {
-    if (id === mainDataset.id) throw new Refusal('stash.error.firstArea')
     const dataset = find(id)
     const saved = readSaved()
-    const entry = saved.find((d) => d.id === id)
-    if (!entry) throw new Error('no dataset ' + id)
+    // The first area may have no entry in the list yet (no list at all): then it is written out for the aside file.
+    const entry = saved.find((d) => d.id === id) ?? { id, name: dataset.name, mark: dataset.mark, store: dataset.store, packs: dataset.packs }
+    if (!saved.some((d) => d.id === id) && fs.existsSync(datasetsFile())) throw new Error('no dataset ' + id)
     const name = `area_${id}_${stampNow()}`
     const folder = path.join(asideRoot(), name)
     const moved: string[] = []
@@ -893,7 +918,7 @@ export function restoreDataset(aside: string): Result & { dataset?: string } {
         fs.renameSync(path.join(note, rel), path.join(root, rel))
         moved.push(rel)
       }
-      writeSaved([...saved, entry])
+      writeSaved(id === mainDataset.id ? [entry, ...saved] : [...saved, entry])
     } catch (error) {
       for (const rel of moved.reverse()) fs.renameSync(path.join(root, rel), path.join(note, rel))
       throw error
