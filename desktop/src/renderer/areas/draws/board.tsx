@@ -1,6 +1,6 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { cx, Mark, SymbolButton, TextButton } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, Segmented } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, Slider } from "../../chrome";
 import { RichRow } from "../../chrome";
 import { fileBlob, keepFile, pickFiles } from "../../core/files";
 import { initials } from "../../core/format";
@@ -274,17 +274,15 @@ export function BoardInspector() {
         </span>
       </FieldRow>
       {item.text !== undefined && (
-        <FieldRow label={t("draws.board.master.role")}>
-          <Segmented
-            value={String(item.size ?? 12)}
-            onChange={(v) => onPage((page) => ({ ...page, items: patch(page.items, item.id, { size: Number(v) }) }))}
-            options={[
-              ["9", t("draws.size.small")],
-              ["12", t("draws.size.medium")],
-              ["24", t("draws.size.large")],
-            ]}
-          />
-        </FieldRow>
+        <Slider
+          label={t("draws.board.master.role")}
+          min={6}
+          max={48}
+          step={1}
+          value={item.size ?? 12}
+          format={(v) => `${v} pt`}
+          onChange={(size) => onPage((page) => ({ ...page, items: patch(page.items, item.id, { size }) }))}
+        />
       )}
       <Buttons>
         <TextButton onClick={() => order(true)}>{t("draws.menu.front")}</TextButton>

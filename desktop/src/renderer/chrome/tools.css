@@ -258,7 +258,7 @@
   gap: var(--spacing-step16);
   padding: var(--spacing-step12) var(--spacing-step16);
 }
-.tool-tray [role="radiogroup"] {
+.tool-tray > [role="radiogroup"] {
   flex: 1;
   display: flex;
   justify-content: center;

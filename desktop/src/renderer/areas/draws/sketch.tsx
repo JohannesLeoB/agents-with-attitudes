@@ -1,6 +1,6 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { cx, SymbolButton, TextButton } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, Segmented, Toggle, ValueField } from "../../chrome";
+import { cx, SymbolButton, TextButton, GlassPanel, Slider, Swatches, ToolTray } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, Toggle, ValueField } from "../../chrome";
 import { parseNumber } from "../../core/csv";
 import { exportFile, fileBlob, keepFile, pickFiles } from "../../core/files";
 import { notify } from "../../core/notices";
@@ -234,48 +234,68 @@ export function SketchCanvas() {
         />
       ))}
       <div className="zoom" onPointerDown={(e) => e.stopPropagation()}>
-        <TextButton
-          onClick={() =>
-            views.set((v) => ({ of: Object.fromEntries(Object.entries(v.of).filter(([id]) => id !== key)) }))
+        <GlassPanel round>
+          <TextButton
+            onClick={() =>
+              views.set((v) => ({ of: Object.fromEntries(Object.entries(v.of).filter(([id]) => id !== key)) }))
+            }
+          >
+            {Math.round(view.zoom * 100)} {t("draws.einpassen")}
+          </TextButton>
+        </GlassPanel>
+      </div>
+      <div className="sketch-tray" onPointerDown={(e) => e.stopPropagation()}>
+        <ToolTray
+          tools={TOOLS.map(([id, name, icon, key]) => ({ id, icon, help: `${name} (${key.toUpperCase()})` }))}
+          value={tools.tool}
+          onChange={(tool) => brush.set({ tool: tool as Tool })}
+          trail={
+            <Swatches
+              colors={s.INKS.map((ink) => `var(--color-${ink})`)}
+              names={s.INKS.map((ink) => t("draws.sketch.ink", t("draws.ink." + ink)))}
+              value={`var(--color-${tools.ink})`}
+              onChange={(color) => brush.set({ ink: color.slice("var(--color-".length, -1) as typeof tools.ink })}
+            />
           }
-        >
-          {Math.round(view.zoom * 100)} {t("draws.einpassen")}
-        </TextButton>
+        />
       </div>
       {calibrating && (
         <div className="calibrate" onPointerDown={(e) => e.stopPropagation()}>
-          <span>{t("draws.wieLangIstDie")}</span>
-          <input
-            autoFocus
-            inputMode="decimal"
-            aria-label={t("draws.langeInMillimetern")}
-            placeholder="mm"
-            onKeyDown={(e) => {
-              e.stopPropagation();
-              if (e.key === "Escape") pending.set({ calibrate: null });
-              if (e.key !== "Enter") return;
-              const mm = parseNumber(e.currentTarget.value);
-              if (!mm || mm <= 0) return;
-              editSketch((d) => ({
-                ...d,
-                scale: mm / s.distance(calibrating.a, calibrating.b),
-                measures: [
-                  ...d.measures,
-                  {
-                    id: newId(),
-                    layer: tools.layer,
-                    a: calibrating.a,
-                    b: calibrating.b,
-                    value: mm,
-                    origin: "measured",
-                  },
-                ],
-              }));
-              pending.set({ calibrate: null });
-              brush.set({ tool: "measure" });
-              notify(t("draws.unterlageKalibriert"));
-            }}
-          />
+          <GlassPanel>
+            <span>{t("draws.wieLangIstDie")}</span>
+            <input
+              autoFocus
+              inputMode="decimal"
+              aria-label={t("draws.langeInMillimetern")}
+              placeholder="mm"
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Escape") pending.set({ calibrate: null });
+                if (e.key !== "Enter") return;
+                const mm = parseNumber(e.currentTarget.value);
+                if (!mm || mm <= 0) return;
+                editSketch((d) => ({
+                  ...d,
+                  scale: mm / s.distance(calibrating.a, calibrating.b),
+                  measures: [
+                    ...d.measures,
+                    {
+                      id: newId(),
+                      layer: tools.layer,
+                      a: calibrating.a,
+                      b: calibrating.b,
+                      value: mm,
+                      origin: "measured",
+                    },
+                  ],
+                }));
+                pending.set({ calibrate: null });
+                brush.set({ tool: "measure" });
+                notify(t("draws.unterlageKalibriert"));
+              }}
+            />
+
+          </GlassPanel>
         </div>
       )}
     </div>
@@ -315,39 +335,14 @@ export function SketchInspector() {
     sketch.strokes.filter((x) => x.layer === layer).length + sketch.measures.filter((x) => x.layer === layer).length;
   return (
     <>
-      <div className="tool-row">
-        {TOOLS.map(([id, name, icon, key]) => (
-          <SymbolButton
-            key={id}
-            icon={icon}
-            help={`${name} (${key.toUpperCase()})`}
-            on={tools.tool === id}
-            onClick={() => brush.set({ tool: id })}
-          />
-        ))}
-      </div>
-      <div className="inks">
-        {s.INKS.map((ink) => (
-          <button
-            key={ink}
-            aria-label={t("draws.sketch.ink", t("draws.ink." + ink))}
-            className={cx(tools.ink === ink && "on")}
-            style={{ background: `var(--color-${ink})` }}
-            onClick={() => brush.set({ ink })}
-          />
-        ))}
-      </div>
-      <FieldRow label={t("draws.field.width")}>
-        <Segmented
-          value={String(tools.width)}
-          onChange={(v) => brush.set({ width: Number(v) })}
-          options={[
-            ["2", t("draws.stroke.fine")],
-            ["4", t("draws.size.medium")],
-            ["10", t("draws.stroke.wide")],
-          ]}
-        />
-      </FieldRow>
+      <Slider
+        label={t("draws.field.width")}
+        min={1}
+        max={16}
+        step={1}
+        value={tools.width}
+        onChange={(width) => brush.set({ width })}
+      />
       <BlockHead>{t("draws.layers")}</BlockHead>
       {LAYERS.map((id) => [id, t("draws.layer.draw." + id)] as const).map(([id, name]) => (
         <FieldRow

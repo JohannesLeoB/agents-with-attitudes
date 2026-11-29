@@ -83,30 +83,32 @@
   position: absolute;
   left: var(--spacing-step8);
   bottom: var(--spacing-step8);
-  border-radius: calc(var(--size-symbolSize) / 2);
-  background: var(--color-lane);
+}
+.sketch-tray {
+  position: absolute;
+  left: 50%;
+  bottom: var(--spacing-step12);
+  width: max-content;
+  transform: translateX(-50%);
 }
 .calibrate {
   position: absolute;
   top: var(--spacing-step12);
   left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.calibrate .glass {
   display: flex;
   align-items: center;
   gap: var(--spacing-step8);
   padding: var(--spacing-step8) var(--spacing-step16);
-  transform: translateX(-50%);
-  border-radius: var(--radius-contextMenu);
-  background: var(--color-menu);
-  box-shadow: var(--shadow-floating);
-  white-space: nowrap;
 }
 .calibrate input {
   width: var(--size-numberFieldWidth);
   border-bottom: var(--size-hairline) solid var(--color-ink);
 }
-.pages,
-.tool-row,
-.inks {
+.pages {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -126,16 +128,6 @@
   background: var(--color-inverse);
   color: var(--color-onInverse);
   box-shadow: none;
-}
-.inks button {
-  width: var(--size-controlHeightSmall);
-  height: var(--size-controlHeightSmall);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
-}
-.inks button.on {
-  outline: var(--size-selectionRingWidth) solid var(--color-ink);
-  outline-offset: var(--size-selectionRingWidth);
 }
 .layer {
   display: flex;

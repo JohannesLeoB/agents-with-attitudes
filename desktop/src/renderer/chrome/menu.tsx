@@ -2,6 +2,7 @@
 import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { token } from '../core/token'
 import { cx, Glyph } from './basics'
+import { GlassPanel } from './tools'
 import './menu.css'
 
 export type MenuEntry =
@@ -96,8 +97,10 @@ export function MenuHost() {
   return (
     <>
       <div className="veil" onPointerDown={() => show(null)} />
-      <div className="menu floating" role="menu" tabIndex={-1} ref={node} style={{ left: at.x, top: at.y }}>
-        <Menu entries={menu.entries} onDone={() => show(null)} />
+      <div className="menu-float" role="menu" tabIndex={-1} ref={node} style={{ left: at.x, top: at.y }}>
+        <GlassPanel className="menu-panel">
+          <Menu entries={menu.entries} onDone={() => show(null)} />
+        </GlassPanel>
       </div>
     </>
   )
