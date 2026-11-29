@@ -16,7 +16,8 @@ const done: Entry[] = [];
 const undone: Entry[] = [];
 const listeners = new Set<() => void>();
 let counter = 0;
-let redoing = 0;
+// While a step is undone or redone, the notices its own code files do not cut the redo line.
+let replaying = 0;
 
 const publish = (next: Notice[]) => {
   notices = next;
@@ -41,7 +42,7 @@ export function notify(text: string, undo?: () => unknown, options: Options = {}
   if (undo && !options.own) {
     const area = place.get().area;
     // A new gesture ends that area's redo line; a redo that files its own step must not cut its own chain.
-    if (!redoing) for (let at = undone.length - 1; at >= 0; at--) if (undone[at].area === area) undone.splice(at, 1);
+    if (!replaying) for (let at = undone.length - 1; at >= 0; at--) if (undone[at].area === area) undone.splice(at, 1);
     done.push({ id, area, undo, redo: options.redo });
   }
   publish([...notices, { id, text, undo: undo && (options.own ? () => void undo() : () => run(id)), action }]);
@@ -69,9 +70,11 @@ function run(id: number) {
     done.splice(Math.min(at, done.length), 0, step);
     fail(t("shell.undoFailed", String(error)));
   };
+  replaying++;
   try {
-    void Promise.resolve(step.undo()).catch(back);
+    void Promise.resolve(step.undo()).catch(back).finally(() => void replaying--);
   } catch (error) {
+    replaying--;
     back(error);
   }
 }
@@ -97,17 +100,17 @@ export function redoLast(area = place.get().area) {
     undone.splice(Math.min(at, undone.length), 0, step);
     fail(t("shell.redoFailed", String(error)));
   };
-  redoing++;
+  replaying++;
   let result: Promise<unknown>;
   try {
     result = Promise.resolve(step.redo!());
   } catch (error) {
-    redoing--;
+    replaying--;
     return back(error);
   }
   void result
     .then((again) => again !== false && done.push(step), back)
-    .finally(() => void redoing--);
+    .finally(() => void replaying--);
 }
 
 export const useNotices = () =>
