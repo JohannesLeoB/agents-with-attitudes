@@ -38,6 +38,9 @@ function inGroup(d: m.Dataset, item: m.Item, group: string) {
   if (group === "all") return true;
   if (group === "low") return m.isLow(d, item);
   if (group === "uncounted") return m.number(d, item, "quantity") === undefined;
+  // Item.isQuantityEstimated: the "counted" column starts with "Nein". SidebarFilter.withVoltage: a voltage is given.
+  if (group === "estimated") return m.text(d, item, "counted").startsWith("Nein");
+  if (group === "voltage") return m.number(d, item, "voltage") !== undefined;
   if (group === "defect") return BROKEN.includes(m.text(d, item, "condition").trim().toLowerCase());
   if (group === "nopic") return !item.image && !item.imagePath;
   if (group.startsWith("st:")) return item.status === group.slice(3);
@@ -192,6 +195,10 @@ const groupTitle = (group: string) =>
       ? t("stash.nachbestellen")
       : group === "uncounted"
         ? t("stash.nichtGezahlt")
+        : group === "estimated"
+          ? t("stash.filter.uncertainQuantity")
+          : group === "voltage"
+            ? t("stash.filter.withVoltage")
         : group === "defect"
           ? t("stash.filter.defect")
           : group === "nopic"
@@ -359,6 +366,12 @@ function Left({ control }: { control: LaneControl }) {
           selected={state.group === "uncounted"}
           onClick={() => pick("uncounted")}
         />
+      )}
+      {m.byRole(d, "counted") && (
+        <LaneRow icon="plusMinus" label={t("stash.filter.uncertainQuantity")} count={size("estimated")} selected={state.group === "estimated"} onClick={() => pick("estimated")} />
+      )}
+      {m.byRole(d, "voltage") && (
+        <LaneRow icon="bolt" label={t("stash.filter.withVoltage")} count={size("voltage")} selected={state.group === "voltage"} onClick={() => pick("voltage")} />
       )}
       <LaneRow icon="attach" label={t("stash.filter.withoutPicture")} count={size("nopic")} selected={state.group === "nopic"} onClick={() => pick("nopic")} />
       {m.byRole(d, "condition") && (
