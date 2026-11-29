@@ -308,3 +308,25 @@ export function create(rules: FolderRules, draft: ProjectDraft): { record: Proje
     return { record: record({ name: path.basename(folder), url: folder, folder: true, size: 0, modified: fs.statSync(folder).mtimeMs }, lead, rules) }
   })
 }
+
+const worked = new Map<string, { folder: string | undefined; at: number }>()
+
+/**
+ * The project folder a Draws work belongs to: the folder (in the projects folder or in a folder of it, such as the leads) named like the work,
+ * else the first whose name holds it. A relative path stored in the work starts there. `undefined` when there is none.
+ */
+export function folderOfWork(work: string): string | undefined {
+  const base = root().path
+  if (!base || !segment(work) || work.startsWith('.')) return undefined
+  const known = worked.get(base + '\0' + work)
+  if (known && Date.now() - known.at < 10_000) return known.folder
+  let folder: string | undefined
+  try {
+    const parents = [base, ...entries(base).filter((node) => node.folder).map((node) => node.url)]
+    const candidates = parents.flatMap((parent) => { try { return entries(parent).filter((node) => node.folder) } catch { return [] } })
+    const wanted = work.trim().toLowerCase()
+    folder = (candidates.find((node) => node.name.toLowerCase() === wanted) ?? candidates.find((node) => node.name.toLowerCase().includes(wanted)))?.url
+  } catch { /* an unreadable root has no project folder */ }
+  worked.set(base + '\0' + work, { folder, at: Date.now() })
+  return folder
+}

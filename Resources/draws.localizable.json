@@ -171,8 +171,8 @@
   },
   "draws.fit.shelves": {
    "de": {
-    "one": "%lld Fachboden",
-    "other": "%lld Fachböden"
+    "one": "%lld Einlegeboden",
+    "other": "%lld Einlegeböden"
    },
    "en": {
     "one": "%lld shelf",
@@ -180,7 +180,7 @@
    }
   },
   "draws.fit.shelves.name": {
-   "de": "Fachböden",
+   "de": "Einlegeböden",
    "en": "Shelves"
   },
   "draws.fit.appliance": {
@@ -720,7 +720,7 @@
    "en": "{1} × open shelf"
   },
   "draws.plan.accessory.shelves": {
-   "de": "{1} × Fachboden",
+   "de": "{1} × Einlegeboden",
    "en": "{1} × shelf"
   },
   "draws.compare": {
@@ -2272,7 +2272,7 @@
    "en": "Open compartments"
   },
   "draws.piece.shelves": {
-   "de": "Fachböden",
+   "de": "Einlegeböden",
    "en": "Shelves"
   },
   "draws.sketch.stored": {
@@ -2554,6 +2554,98 @@
   "draws.kitchen.worktop": {
    "de": "Arbeitsplatte",
    "en": "Worktop"
+  },
+  "draws.problems": {
+   "de": "Mängel",
+   "en": "Problems"
+  },
+  "draws.problem.title": {
+   "de": "{1} {2}",
+   "en": "{1} {2}"
+  },
+  "draws.problem.name": {
+   "de": "{1} !",
+   "en": "{1} !"
+  },
+  "draws.problem.where": {
+   "de": "{1} {2} ({3} mm), {4}:",
+   "en": "{1} {2} ({3} mm), {4}:"
+  },
+  "draws.problem.unknownKind": {
+   "de": "Das Setup kennt den Schranktyp {1} nicht; der Schrank fehlt in der Zeichnung.",
+   "en": "The setup does not know the cabinet type {1}; the cabinet is missing from the drawing."
+  },
+  "draws.problem.size": {
+   "de": "Das Maß {1} ist 0 oder keine Zahl; der Schrank fehlt in der Zeichnung.",
+   "en": "The measure {1} is 0 or not a number; the cabinet is missing from the drawing."
+  },
+  "draws.problem.noHost": {
+   "de": "Ein Aufsatzschrank braucht einen hohen Schrank darunter; er hängt hier wie ein Hängeschrank.",
+   "en": "A top cabinet needs a tall cabinet below it; it hangs here like a wall cabinet."
+  },
+  "draws.problem.overlap": {
+   "de": "Er überlappt einen Nachbarn.",
+   "en": "It overlaps a neighbour."
+  },
+  "draws.problem.noDrawers": {
+   "de": "Das Setup kennt für diese Schubladenzahl keine Aufteilung; gezeichnet ist eine Schublade.",
+   "en": "The setup has no split for this number of drawers; one drawer is drawn."
+  },
+  "draws.problem.unknownDrawer": {
+   "de": "Das Setup kennt die Schublade {1} nicht; sie zählt als gleich hoch.",
+   "en": "The setup does not know the drawer {1}; it counts as equally high."
+  },
+  "draws.problem.frontSize": {
+   "de": "Eine Frontgröße ist keine Zahl über 0; die Front folgt den Anteilen.",
+   "en": "A front size is not a number above 0; the front follows the shares."
+  },
+  "draws.problem.tooTall": {
+   "de": "Die Fronten sind höher als der Korpus; sie teilen ihn nach den Anteilen.",
+   "en": "The fronts are taller than the carcass; they share it by the shares."
+  },
+  "draws.problem.noHeightLeft": {
+   "de": "Für die übrigen Fronten bleibt keine Höhe; sie teilen den Korpus nach den Anteilen.",
+   "en": "No height is left for the other fronts; they share the carcass by the shares."
+  },
+  "draws.problem.tooLow": {
+   "de": "Die Front {1} hat keine Höhe und fehlt in der Zeichnung.",
+   "en": "Front {1} has no height and is missing from the drawing."
+  },
+  "draws.problem.doesNotFit": {
+   "de": "{1} passt nicht hinein; es ist trotzdem gezeichnet.",
+   "en": "{1} does not fit; it is drawn anyway."
+  },
+  "draws.problem.drawerDoesNotFit": {
+   "de": "Der Korpus ist für die Schublade zu flach; sie ist trotzdem gezeichnet.",
+   "en": "The carcass is too shallow for the drawer; it is drawn anyway."
+  },
+  "draws.fronts": {
+   "de": "Fronten",
+   "en": "Fronts"
+  },
+  "draws.front.number": {
+   "de": "Front {1}, {2}",
+   "en": "Front {1}, {2}"
+  },
+  "draws.front.door": {
+   "de": "Tür",
+   "en": "Door"
+  },
+  "draws.front.drawers": {
+   "de": "Schublade",
+   "en": "Drawer"
+  },
+  "draws.front.appliance": {
+   "de": "Gerät",
+   "en": "Appliance"
+  },
+  "draws.front.open": {
+   "de": "offen",
+   "en": "open"
+  },
+  "draws.front.glass": {
+   "de": "Glas",
+   "en": "Glass"
   }
  }
 }

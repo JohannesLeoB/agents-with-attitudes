@@ -1,7 +1,7 @@
 // The open kitchen work: its variants as stored in the work file, every change undoable and saved shortly after.
 // Edits work on the stored JSON (see edits.ts), so fields this app does not know stay as they came.
 import { useSyncExternalStore } from "react";
-import { listWorks, readWork, saveWork, type WorkEntry } from "../../core/bridge";
+import { listWorks, readWork, saveWork, saveWorkNow, type WorkEntry } from "../../core/bridge";
 import { notify } from "../../core/notices";
 import { createStore } from "../../core/store";
 import { t } from "../../core/texts";
@@ -48,6 +48,17 @@ export function flushWork() {
   pending = undefined;
   saveWork(work, data).catch((error) => change({ note: String(error) }));
 }
+
+/** The window is going: a change that still waits for its timer is written now, before the page is gone. */
+function flushOnClose() {
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  const { work, data } = pending;
+  pending = undefined;
+  if (!saveWorkNow(work, data)) void saveWork(work, data);
+}
+addEventListener("beforeunload", flushOnClose);
+addEventListener("pagehide", flushOnClose);
 
 function store(raws: RawVariant[]) {
   change({ raws });

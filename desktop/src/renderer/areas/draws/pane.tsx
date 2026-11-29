@@ -1,6 +1,6 @@
 // Draws: kitchen works from the work files, five editors in the deck at the left lane's foot.
 // Configurator and plan draw the kitchen like the Swift app; draw and board edit the sketch and moodboard of the variant.
-import { type MouseEvent, useEffect, useMemo, useState } from "react";
+import { Fragment, type MouseEvent, useEffect, useMemo, useState } from "react";
 import raw from "@resources/draws_setup.json";
 import {
   Buttons,
@@ -39,6 +39,7 @@ import { drafts, redoDraft, showDraft, undoDraft } from "./drafts";
 import { insertCabinet, type RawVariant, setStage } from "./edits";
 import { cabinetGroups, decodeVariant, type LibraryCabinet, type Sketch, type Variant } from "./model";
 import { packLibrary, parseSegments } from "./plan";
+import { type Flaw } from "./problems";
 import { loadPacks } from "./setup";
 import { defaultStyle, inventory, planSheet } from "./sheet";
 import { SketchCanvas, SketchFoot, SketchInspector, sketchKeys } from "./sketch";
@@ -79,7 +80,7 @@ function useOpen() {
   const variant: Variant | undefined = variants[index];
   const layout = layouts.includes(view.layout) ? view.layout : layouts[0];
   const drawn = useMemo(
-    () => (variant ? planSheet(variant, packs, library, { layout, style, dimensions: true, date: new Date() }) : { items: [] as SheetItem[], problems: [] as string[], scale: undefined }),
+    () => (variant ? planSheet(variant, packs, library, { layout, style, dimensions: true, date: new Date() }) : { items: [] as SheetItem[], problems: [] as string[], flaws: [] as Flaw[], scale: undefined }),
     [variant, layout],
   );
   const editing: Editing = { raws: open.raws, index, apply: w.apply };
@@ -143,8 +144,8 @@ function useImageSize(url: string | undefined) {
 }
 
 /** The sketch the Swift app stored in the variant, shown as it is. */
-function StoredSketch({ sketch }: { sketch: Sketch }) {
-  const url = sketch.underlay?.path ? fileURL(sketch.underlay.path) : undefined;
+function StoredSketch({ sketch, work }: { sketch: Sketch; work: string }) {
+  const url = sketch.underlay?.path ? fileURL(sketch.underlay.path, work) : undefined;
   const image = useImageSize(url);
   const scale = sketch.underlay?.scale;
   const points = [...sketch.strokes.flatMap((s) => [s.from, s.to]), ...sketch.marks.map((m) => m.at), ...sketch.inks.flatMap((ink) => ink.points)];
@@ -270,7 +271,7 @@ function Center({ control }: { control: LaneControl }) {
     editor === "draw" ? (
       stored && hasStoredSketch(variant) ? (
         <CanvasWell>
-          <StoredSketch sketch={variant!.sketch} />
+          <StoredSketch sketch={variant!.sketch} work={view.work} />
         </CanvasWell>
       ) : (
         <SketchCanvas />
@@ -366,7 +367,17 @@ function VariantPanel() {
   const modified = open.works.find((entry) => entry.name === view.work)?.modified;
   return (
     <>
-      {(open.note || drawn.problems.length > 0) && <Hint>{[open.note, ...drawn.problems].filter(Boolean).join(" · ")}</Hint>}
+      {open.note && <Hint>{open.note}</Hint>}
+      {drawn.flaws.length > 0 && view.editor !== "carcass" && (
+        <Fold label={t("draws.problems")} note={drawn.flaws.length}>
+          {drawn.flaws.map((flaw, k) => (
+            <Fragment key={k}>
+              <LaneRow icon="alert" attention label={flaw.title} onClick={() => w.view.set({ selection: { zone: flaw.zone, segment: flaw.segment } })} />
+              <Hint>{flaw.text}</Hint>
+            </Fragment>
+          ))}
+        </Fold>
+      )}
       <Fold label={t("draws.variants")} note={variants.length} open={folds.variants} onToggle={fold("variants")}>
         <FieldRow label={t("draws.variants")}>
           {variants.length > 1 && (

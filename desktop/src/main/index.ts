@@ -122,10 +122,16 @@ function answer(request: Request): Response {
       return Response.json(mail.body(url.searchParams.get('inlet') ?? '', url.searchParams.get('id') ?? ''))
     case '/file':
     {
-      // A relative path is one a Draws work stored: it resolves against the folder of the work files.
+      // A relative path is one a Draws work stored: the Swift app keeps it relative to the work's project folder, so that folder is looked in first, then the work files.
       const wanted = url.searchParams.get('path') ?? ''
-      const file = path.resolve(works, wanted)
-      return fs.existsSync(file) && fs.statSync(file).isFile() ? send(file) : new Response('', { status: 404 })
+      if (path.isAbsolute(wanted)) return fs.existsSync(wanted) && fs.statSync(wanted).isFile() ? send(wanted) : new Response('', { status: 404 })
+      const folder = projects.folderOfWork(url.searchParams.get('work') ?? '')
+      for (const base of [folder, works]) {
+        if (!base) continue
+        const file = path.resolve(base, wanted)
+        if (within(base, file) && fs.existsSync(file) && fs.statSync(file).isFile()) return send(file)
+      }
+      return new Response('', { status: 404 })
     }
   }
   return new Response('', { status: 404 })
@@ -232,7 +238,7 @@ app.whenReady().then(() => {
       return new Response(String(error), { status: 500 })
     }
   })
-  handle('saveWork', (_event, name: string, text: string) => {
+  const writeWork = (name: string, text: string) => {
     const folder = snapshot ? path.dirname(snapshot) : works
     const file = path.join(folder, name + '.json')
     if (!within(folder, file)) throw new Error('outside works')
@@ -240,6 +246,15 @@ app.whenReady().then(() => {
     fs.writeFileSync(temporary, text)
     fs.renameSync(temporary, file)
     return true
+  }
+  handle('saveWork', (_event, name: string, text: string) => writeWork(name, text))
+  // The window is closing: the last edit has to be on disk before the page is gone, so this one answers only when it is written.
+  ipcMain.on('saveWorkSync', (event, name: string, text: string) => {
+    try {
+      event.returnValue = fromApp(event) ? writeWork(name, text) : false
+    } catch {
+      event.returnValue = false
+    }
   })
   handle('stashSetValue', (_event, dataset: string, position: number, key: string, value: string | number | null, label?: string) =>
     stash.setValue(dataset, position, key, value, label))

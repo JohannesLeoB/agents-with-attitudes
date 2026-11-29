@@ -2,9 +2,11 @@
 import { type ReactNode, useMemo } from 'react'
 import { Buttons, Choice, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { t, tn } from '../../core/texts'
-import { board, frontWorld, type SheetItem } from './composer'
+import { board, frontWorld, onPaper, type SheetItem } from './composer'
 import * as edit from './edits'
-import { cabinetSize, generate, make, shelfLimit, shelvesFor } from './kitchen'
+import { cabinetSize, frontLeaves, generate, make, shelfLimit, shelvesFor } from './kitchen'
+import { flawsOf, markFlaws } from './problems'
+import { flawColor } from './sheet'
 import { cabinetKinds, splitFromName, type Cabinet, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type KitchenSetup, type Variant, type VariantHeights } from './model'
 import { cabinetFor, cabinetTitle, kitchenSpec, parseSegments, shelfFallback } from './plan'
 import type { IsoStyle, Packs } from './setup'
@@ -32,20 +34,28 @@ export function measuresOf(cab: Cabinet, width: number, setup: KitchenSetup, own
 }
 
 /** A field row with the value in force. Emptying it takes the inherited value over; something invalid brings the shown value back. */
-export function MeasureField({ label, value, least, onCommit }: {
+export function MeasureField({ label, value, field, open, onCommit }: {
   label: string
-  value: number
-  least: number
+  /** Empty where the pack does not know the value yet. */
+  value: number | undefined
+  /** Shown in the empty field. */
+  open?: string
+  /** What is typed: any value above 0, or from 0 where 0 means none (plinth, worktop, groove). */
+  field: string
   onCommit: (value: number | undefined) => void
 }) {
+  const positive = edit.isPositive(field)
   return (
     <FieldRow label={label}>
-      <NumberField label={label} value={value} unit="mm" min={least} onCommit={onCommit} />
+      <NumberField label={label} value={value} placeholder={open} unit="mm" above={positive ? 0 : undefined} min={positive ? undefined : 0} onCommit={onCommit} />
     </FieldRow>
   )
 }
 
 export interface Selection { zone: number; segment: number }
+
+/** A stepper's upper end; none where nothing physical stops the count. */
+const finite = (limit: number) => (Number.isFinite(limit) ? limit : undefined)
 
 const scale = 10
 
@@ -60,9 +70,13 @@ export function ConfiguratorCanvas({ variant, packs, library, style, selection, 
     try {
       const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + selection.zone, variant.heights)
       if (!spec) return { items: [], picks: [], names: [] as string[], world: { x: 0, y: 0, w: 400, h: 300 } }
-      const parts = generate(spec, packs.kitchen).parts
+      const made = generate(spec, packs.kitchen)
+      const parts = made.parts
       const { w, h } = frontWorld(parts, packs, scale)
       const composed = board(parts, packs, [{ view: 'front', x: 0, y: 0, w, h, scale, dims: true }], style.view, style.iso)
+      // A cabinet with a problem stays drawn, with a frame in the signal colour; the drawing sits on the same paper card as Korpus.
+      const flaws = flawsOf(made.problems, zone, selection.zone, packs, library)
+      const card = onPaper([...composed.items, ...markFlaws(composed.items, flaws, 'z' + selection.zone, flawColor, packs.sheet.thick)], packs)
       const pattern = new RegExp('^z' + selection.zone + 'r\\d+c(\\d+)')
       const boxes = new Map<number, Box>()
       for (const item of composed.items) {
@@ -75,7 +89,7 @@ export function ConfiguratorCanvas({ variant, packs, library, style, selection, 
         boxes.set(index, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
       }
       const names = parseSegments(zone.segments).map((_, index) => cabinetTitle(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen))
-      return { items: composed.items, picks: [...boxes.entries()], names, world: { x: 0, y: 0, w, h } }
+      return { items: card.items, picks: [...boxes.entries()], names, world: card.world, flawed: new Set(flaws.map((f) => f.segment)) }
     } catch (error) {
       return { error: t('draws.plan.drawingFailed', (error as Error).message) }
     }
@@ -89,7 +103,7 @@ export function ConfiguratorCanvas({ variant, packs, library, style, selection, 
       {drawn.picks.map(([index, box]) => (
         <g key={index}>
           <PickBox id={index} box={box} selected={index === selection.segment} />
-          <PickName box={box}>{drawn.names[index]}</PickName>
+          <PickName box={box}>{drawn.flawed?.has(index) ? t('draws.problem.name', drawn.names[index]) : drawn.names[index]}</PickName>
         </g>
       ))}
     </Surface>
@@ -127,20 +141,22 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const stockKind = segment ? cabinetFor({ ...zone, overrides: [] }, i, library, pack).kind : 'base'
   const kindSetup = cabinet ? pack.kinds[cabinet.kind] : undefined
   const splits: Split[] = [{ t: 'door' }, { t: 'pair' }, { t: 'glass' }, { t: 'drawerDoor' },
-    ...Object.keys(pack.drawer.counts).map(Number).filter((n) => n > 1).sort((a, b) => a - b).map((n) => ({ t: 'drawers', n }) as Split)]
+    ...Object.keys(pack.drawer.counts).map(Number).filter((n) => n > 0).sort((a, b) => a - b).map((n) => ({ t: 'drawers', n }) as Split)]
   const fronts = cabinet ? cabinet.fronts ?? (make(kindSetup?.front ?? '') ? [make(kindSetup?.front ?? '')!] : []) : []
   const hinged = fronts.some((f) => f.type === 'door' || f.type === 'glass')
   const fits = zone?.compartments[i] ?? []
   const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance']
   const measures = cabinet ? measuresOf(cabinet, segment.width, pack, variant.heights) : undefined
   const kitchen = kitchenHeights(variant.heights, pack)
+  const leaves = cabinet ? frontLeaves(cabinet, pack, variant.heights) : []
+  const hingeNow = override.hinge ?? fronts.find((f) => f.side)?.side ?? (segment && segment.width >= pack.door.pairFrom ? 'pair' : pack.door.side)
   /** The stepper of a counted compartment: shelves follow the cabinet's one shelf count, drawers their own. */
   const counted = (fit: Compartment, k: number) => {
     if (fit.kind !== 'drawer' && fit.kind !== 'shelves') return null
     const shelves = fit.kind === 'shelves' && cabinet && measures
     const label = t('draws.fit.' + fit.kind + '.name')
     return shelves ? (
-      <Stepper value={shelvesFor(cabinet, pack, variant.heights.carcass)} min={0} max={shelfLimit(measures.height, pack)} label={label} unit={t('draws.carcass.shelves.unit')}
+      <Stepper value={shelvesFor(cabinet, pack, variant.heights.carcass)} min={0} max={finite(shelfLimit(measures.height, pack))} label={label} unit={t('draws.carcass.shelves.unit')}
         onChange={(count) => apply(edit.setShelves(raws, v, z, i, count, shelfFallback(zone, i, cabinet, measures.height, pack)))} />
     ) : (
       <Stepper value={fit.count} min={1} label={label} onChange={(count) => apply(edit.stepCompartment(raws, v, z, i, k, count - fit.count))} />
@@ -171,13 +187,13 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       </Fold>
       <Fold label={t('draws.kitchen.heights')}>
         {(['plinth', 'carcass', 'worktop'] as const).map((key) => (
-          <MeasureField key={key} label={t('draws.kitchen.' + key)} value={kitchen[key]} least={edit.least[key]} onCommit={(value) => apply(edit.setHeight(raws, v, key, value))} />
+          <MeasureField key={key} label={t('draws.kitchen.' + key)} value={kitchen[key]} field={key} onCommit={(value) => apply(edit.setOwn(raws, v, key, value))} />
         ))}
       </Fold>
       {segment && cabinet ? (
         <Fold label={t('draws.inspector.segment', i + 1)}>
           <FieldRow label={t('draws.field.width')}>
-            <NumberField label={t('draws.field.width')} value={segment.width} unit="mm" min={edit.least.width} onCommit={(value) => value && apply(edit.setWidth(raws, v, z, i, value))} />
+            <NumberField label={t('draws.field.width')} value={segment.width} unit="mm" above={0} onCommit={(value) => value && apply(edit.setWidth(raws, v, z, i, value))} />
             <Choice value={String(segment.width)} text="" label={t('draws.field.width')} onChange={(id) => apply(edit.setWidth(raws, v, z, i, Number(id)))}
               options={widths.map((w) => [String(w), `${w} mm`] as [string, string])} />
           </FieldRow>
@@ -187,8 +203,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           </FieldRow>
           {measures && (
             <>
-              <MeasureField label={t('draws.field.height')} value={measures.height} least={edit.least.height} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
-              <MeasureField label={t('draws.field.depth')} value={measures.depth} least={edit.least.depth} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
+              <MeasureField label={t('draws.field.height')} value={measures.height} field="height" onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
+              <MeasureField label={t('draws.field.depth')} value={measures.depth} field="depth" onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
             </>
           )}
           <FieldRow label={t('draws.field.split')}>
@@ -198,7 +214,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           </FieldRow>
           {hinged ? (
             <FieldRow label={t('draws.field.hinge')}>
-              <Segmented value={override.hinge ?? (fronts.find((f) => f.side)?.side ?? pack.door.side)}
+              <Segmented value={hingeNow}
                 options={[['left', t('draws.hinge.left')], ['right', t('draws.hinge.right')]]}
                 onChange={(side) => apply(edit.setHinge(raws, v, z, i, side as 'left' | 'right'))} />
             </FieldRow>
@@ -208,6 +224,14 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
             <TextButton icon="retry" onClick={() => apply(edit.resetCabinet(raws, v, z, i))}>{t('draws.menu.reset')}</TextButton>
             <TextButton icon="trash" onClick={() => { const r = edit.removeCabinet(raws, v, z, i); apply(r.variants, { zone: z, segment: r.selected ?? 0 }) }}>{t('draws.menu.remove')}</TextButton>
           </Buttons>
+        </Fold>
+      ) : null}
+      {segment && leaves.length > 0 ? (
+        <Fold label={t('draws.fronts')} note={leaves.length}>
+          {leaves.map((leaf, k) => (
+            <MeasureField key={leaf.index} label={t('draws.front.number', k + 1, t('draws.front.' + leaf.type))} value={Math.round(leaf.height * 10) / 10} field="frontHeight"
+              onCommit={(value) => apply(edit.setFrontHeight(raws, v, z, i, leaf.index, value))} />
+          ))}
         </Fold>
       ) : null}
       {segment ? (

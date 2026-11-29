@@ -2,7 +2,8 @@
 import tokens from '@resources/tokens.json'
 import { locale, t, tn } from '../../core/texts'
 import { board, extent, isoElevation, type Cell, type SheetItem, type ViewSpec } from './composer'
-import { generate, make } from './kitchen'
+import { generate, make, type Problem } from './kitchen'
+import { flawsOf, markFlaws, type Flaw } from './problems'
 import { DrawsError, type Front, type Part, type Variant, type Zone } from './model'
 import { cabinetFor, cabinetParts, kitchenSpec, parseSegments } from './plan'
 import type { IsoStyle, Packs } from './setup'
@@ -14,7 +15,9 @@ const readable = tokens as unknown as {
 }
 const light = readable.color.light
 const paperColor = (name: string): string => light[name].$value.hex
-const ink = paperColor('sheetInk'), inkTertiary = paperColor('sheetInkTertiary')
+const ink = paperColor('sheetInk'), inkTertiary = paperColor('sheetInkTertiary'), signal = paperColor('signal')
+/** The colour that marks a cabinet with a problem on the paper. */
+export const flawColor = signal
 const pointsPerMillimetre = 72 / 25.4
 const stampTracking = readable.ratio.planStampTracking.$value
 
@@ -26,19 +29,19 @@ export function defaultStyle(packs: Packs, look: { azimuth: number; tilt: number
   }
 }
 
-export interface PlanResult { items: SheetItem[]; problems: string[]; scale?: number }
+export interface PlanResult { items: SheetItem[]; problems: string[]; flaws: Flaw[]; scale?: number }
 
 const drawn = (zone: Zone) => parseSegments(zone.segments).length > 0
 
-function zoneParts(zone: Zone, index: number, packs: Packs, library: Parameters<typeof kitchenSpec>[1], heights?: Variant['heights']): Part[] | undefined {
+function zoneKitchen(zone: Zone, index: number, packs: Packs, library: Parameters<typeof kitchenSpec>[1], heights?: Variant['heights']): { parts: Part[]; problems: Problem[] } | undefined {
   const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + index, heights)
-  return spec ? generate(spec, packs.kitchen).parts : undefined
+  return spec ? generate(spec, packs.kitchen) : undefined
 }
 
 function planScale(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1]): number | undefined {
   const size = rowSize(packs, variant.zones.filter(drawn).length)
   const extents = variant.zones.flatMap((zone, index) => {
-    try { const parts = zoneParts(zone, index, packs, library, variant.heights); return parts ? [parts] : [] } catch { return [] }
+    try { const made = zoneKitchen(zone, index, packs, library, variant.heights); return made?.parts.length ? [made.parts] : [] } catch { return [] }
   })
   return extents.length ? drawingScale(extents, packs, size) : undefined
 }
@@ -49,6 +52,7 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
   const s = packs.sheet
   const items: SheetItem[] = []
   const problems: string[] = []
+  const flaws: Flaw[] = []
   const pt = (size: number) => size / pointsPerMillimetre
   // SheetPaper: white sheet, frame inset by the margin, stroke inside.
   items.push({ t: 'rect', x: 0, y: 0, w: s.width, h: s.height, fill: packs.ci.paper })
@@ -68,8 +72,9 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
       const name = zone.name || t('draws.zone.default', index + 1)
       items.push({ t: 'text', text: name, x: s.margin + s.gap, y: top, size: pt(s.titleSize), anchor: 'start', weight: 500, color: ink, rotation: 0, baseline: 'top' })
       try {
-        const parts = zoneParts(zone, index, packs, library, variant.heights)
-        if (!parts?.length) return
+        const made = zoneKitchen(zone, index, packs, library, variant.heights)
+        const parts = made?.parts
+        if (!made || !parts?.length) return
         const ox = s.margin + s.gap, oy = top + s.gap
         const cells: Cell[] = layout.cells.map((cell) => {
           const flat = cell.view !== 'iso' && cell.view !== 'perspective'
@@ -77,7 +82,16 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
             scale: flat ? scale : undefined, dims: flat && options.dimensions }
         })
         const view = { ...options.style.view, distance: packs.perspective * Math.max(0, ...parts.map((p) => Math.max(p.w, p.d, p.h))) }
-        items.push(...board(parts, packs, cells, view, options.style.iso).items)
+        const drawing = board(parts, packs, cells, view, options.style.iso).items
+        items.push(...drawing)
+        // A cabinet that has a problem stays in the drawing and gets a frame and a sentence that names it.
+        const own = flawsOf(made.problems, zone, index, packs, library)
+        const flat = cells.find((cell) => cell.scale !== undefined)
+        items.push(...markFlaws(drawing, own, 'z' + index, signal, s.thick, flat))
+        own.forEach((flaw, line) => items.push({ t: 'text', text: flaw.text, x: s.margin + s.gap, y: top + pt(s.titleSize) * 1.3 + line * pt(s.labelSize) * 1.3, size: pt(s.labelSize), anchor: 'start',
+          weight: 400, color: signal, rotation: 0, baseline: 'top' }))
+        flaws.push(...own)
+        problems.push(...own.map((flaw) => flaw.text))
       } catch (error) {
         const reason = t('draws.plan.drawingFailed', (error as Error).message)
         problems.push(`${name}: ${reason}`)
@@ -89,7 +103,7 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
       color: inkTertiary, rotation: 0, baseline: 'top' })
   }
   column(items, variant, packs, library, scale, options.date, options.facts ?? {}, columnX + s.thin)
-  return { items, problems, scale }
+  return { items, problems, flaws, scale }
 }
 
 // MARK: Column: lists at the top, title block and stamp at the foot
@@ -179,7 +193,6 @@ function formatDate(date: Date, format: string) {
 interface Inventory { cabinets: number; sinks: number; dishwashers: number; appliances: number; drawers: number; open: number; shelves: number }
 
 function tally(fronts: Front[], inv: Inventory) {
-  if (fronts.length !== 1 || fronts[0].appliance !== 'dishwasher') inv.cabinets++
   for (const front of fronts) {
     switch (front.type) {
       case 'drawers': inv.drawers += front.count ?? 1; break
@@ -198,7 +211,15 @@ export function inventory(variant: Variant, packs: Packs, library: Parameters<ty
     parseSegments(zone.segments).forEach((segment, index) => {
       const override = zone.overrides[index] ?? {}
       // A shelf is a shelf in every list: the shelf parts the cabinet's construction has, the ones Korpus draws.
-      try { inv.shelves += cabinetParts(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen, variant.heights).filter((p) => p.kind === 'shelf').length } catch (error) { if (!(error instanceof DrawsError)) throw error /* a cabinet that cannot be built has no shelves to count */ }
+      // A carcass is a cabinet whose generated parts have sides; a cabinet an appliance fills completely has none. A sink cabinet is a carcass.
+      try {
+        const parts = cabinetParts(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen, variant.heights)
+        inv.shelves += parts.filter((p) => p.kind === 'shelf').length
+        if (parts.some((p) => p.name === packs.kitchen.words['side'])) inv.cabinets++
+      } catch (error) {
+        if (!(error instanceof DrawsError)) throw error
+        inv.cabinets++ /* too small to build is still a carcass; it has no shelves to count */
+      }
       const own = !!segment.code && library.some((cabinet) => cabinet.code === segment.code)
       if (override.split !== undefined || override.kind !== undefined || own) {
         const made = cabinetFor(zone, index, library, packs.kitchen)
@@ -208,7 +229,6 @@ export function inventory(variant: Variant, packs: Packs, library: Parameters<ty
       }
       if (segment.kind === 'sink') inv.sinks++
       if (segment.kind === 'dishwasher') inv.dishwashers++
-      if (segment.kind !== 'dishwasher') inv.cabinets++
       const fits = zone.compartments[index] ?? []
       if (!fits.length && segment.kind === 'drawers') inv.drawers += segment.count
       for (const fit of fits) {

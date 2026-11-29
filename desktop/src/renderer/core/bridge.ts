@@ -21,6 +21,7 @@ declare global {
       pdf: (name: string) => Promise<string>
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
+      saveWorkSync: (name: string, text: string) => boolean
       saveDownload: (name: string, bytes: Uint8Array, ask: boolean) => Promise<string>
       openFile: (path: string) => Promise<boolean>
       revealFile: (path: string) => Promise<boolean>
@@ -83,6 +84,11 @@ export async function listWorks(): Promise<WorkEntry[]> {
 export async function readWork(name: string): Promise<unknown> {
   if (inApp()) return json<unknown>('/work?name=' + encodeURIComponent(name))
   return structuredClone((await keptWorks())[name]?.data ?? [])
+}
+
+/** Writes a work and waits for the disk: for the moment the window closes. Returns whether it is written; a browser has no closing to wait for. */
+export function saveWorkNow(name: string, data: unknown): boolean {
+  return inApp() ? window.alfaShell!.saveWorkSync(name, JSON.stringify(data)) : false
 }
 
 export async function saveWork(name: string, data: unknown) {
@@ -209,7 +215,8 @@ export const mailUnsend = (inlet: string, folder: string, id: string): Promise<S
 export type { KnowledgeSet }
 export const knowledgeRead = (): Promise<KnowledgeSet[]> => (inApp() ? json('/knowledge') : sampleKnowledge.read())
 
-export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
+/** A file the app can show. `work` names the Draws work a relative path belongs to: its project folder is where that path starts. */
+export const fileURL = (path: string, work?: string) => 'alfa://data/file?path=' + encodeURIComponent(path) + (work ? '&work=' + encodeURIComponent(work) : '')
 
 /** Saves the page's print form as a PDF where the user chooses; returns the path, or '' when cancelled. A browser prints instead. */
 export async function savePDF(name: string): Promise<string> {

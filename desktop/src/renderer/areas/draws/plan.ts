@@ -1,10 +1,9 @@
 // Port of SegmentParser and PlanEngine (+Drawing, +Library): zone text -> KitchenSpec.
 import {
-  appliances, cabinetKinds, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KindSetup, type KitchenSetup, type KitchenSpec, type Part, type VariantHeights, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Zone, groupOf,
+  appliances, cabinetKinds, isDrawerCount, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KindSetup, type KitchenSetup, type KitchenSpec, type Part, type VariantHeights, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Zone, groupOf,
 } from './model'
-import { defaultShelves, generate, make } from './kitchen'
+import { defaultShelves, generate, make, ownConstruction, ownHeights } from './kitchen'
 
-const segmentMinimum = 100
 const grouping = new Set(['.', ' ', ' ', "'"])
 const separators = /[ \t\n\r,;]+/
 const isDigit = (c: string) => c >= '0' && c <= '9'
@@ -30,11 +29,11 @@ export function parseSegments(text: string): Segment[] {
     const digits = [...run].filter(isDigit).join('')
     if (!digits) continue
     const number = Number(digits)
-    if (number >= segmentMinimum) {
-      segments.push({ width: number, kind: segmentKind(letters), count: letters === 's' ? 1 : 0, code: letters })
-    } else if (letters === 's' && number > 0 && segments.length) {
+    if (isDrawerCount(number, letters) && segments.length) {
       segments[segments.length - 1].kind = 'drawers'
       segments[segments.length - 1].count = number
+    } else if (number > 0) {
+      segments.push({ width: number, kind: segmentKind(letters), count: letters === 's' ? 1 : 0, code: letters })
     }
   }
   return segments
@@ -77,7 +76,7 @@ export function kitchenSpec(zone: Zone, library: LibraryCabinet[], pack: Kitchen
   if (!segments.length) return undefined
   const items = segments.map((segment, index) =>
     cabinet(segment, zone.compartments[index] ?? [], zone.overrides[index] ?? {}, library, pack))
-  return { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items }], worktop: true, plinth: true, wall: true, prefix: prefix || undefined, heights: specHeights(heights) }
+  return { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items }], worktop: true, plinth: true, wall: true, prefix: prefix || undefined, heights: ownHeights(heights), construction: ownConstruction(heights) }
 }
 
 /** The count of the cabinet's `shelves` compartment: what older files hold as the user's shelf count. */
@@ -99,16 +98,12 @@ export function cabinetParts(cab: Cabinet, setup: KitchenSetup, heights?: Varian
   if (!kind) return []
   const own: KindSetup = kind.mount === 'floor' ? kind : { ...kind, mount: 'wall' }
   const pack = own === kind ? setup : { ...setup, kinds: { ...setup.kinds, [cab.kind]: own } }
-  const spec: KitchenSpec = { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items: [cab] }], worktop: false, plinth: true, wall: true, prefix: 'k', heights: specHeights(heights) }
+  const spec: KitchenSpec = { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items: [cab] }], worktop: false, plinth: true, wall: true, prefix: 'k', heights: ownHeights(heights), construction: ownConstruction(heights) }
   const parts = generate(spec, pack, { construct: true }).parts
   if (kind.mount === 'floor' || !parts.length) return parts
   const low = Math.min(...parts.map((p) => p.z))
   return parts.map((p) => ({ ...p, z: p.z - low }))
 }
-
-/** The variant's heights as the generator takes them. */
-const specHeights = (h?: VariantHeights): KitchenSpec['heights'] =>
-  h && (h.plinth !== undefined || h.carcass !== undefined || h.worktop !== undefined) ? { plinth: h.plinth, cabinet: h.carcass, worktop: h.worktop } : undefined
 
 /** PlanEngine.cabinet(zone, at:): the cabinet one segment of a zone stands for. */
 export function cabinetFor(zone: Zone, index: number, library: LibraryCabinet[], pack: KitchenSetup): Cabinet {
@@ -133,15 +128,12 @@ function cabinet(segment: Segment, fits: Compartment[], override: CabinetOverrid
     const fronts = splitFronts(override.split, pack)
     if (fronts) made.fronts = fronts
   }
+  if (override.frontHeights?.some((h) => h !== null && h !== undefined)) made.frontHeights = override.frontHeights.map((h) => h ?? undefined)
+  // The hinge the user chose wins, also over the pair a wide door would get.
   if (override.hinge) {
-    const width = made.width ?? pack.kinds[made.kind]?.width ?? 0
     const fallback = make(pack.kinds[made.kind]?.front ?? '')
     const stack = (made.fronts ?? (fallback ? [fallback] : [])).map((f) => ({ ...f }))
-    for (const front of stack) {
-      if (front.type !== 'door' && front.type !== 'glass') continue
-      const now = front.side ?? (width >= pack.door.pairFrom ? 'pair' : pack.door.side)
-      if (now !== 'pair') front.side = override.hinge
-    }
+    for (const front of stack) if (front.type === 'door' || front.type === 'glass') front.side = override.hinge
     made.fronts = stack
   }
   return made

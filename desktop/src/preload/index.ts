@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('alfaShell', {
   pdf: (name: string): Promise<string> => ipcRenderer.invoke('pdf', name),
   ready: () => ipcRenderer.send('ready'),
   saveWork: (name: string, text: string): Promise<boolean> => ipcRenderer.invoke('saveWork', name, text),
+  saveWorkSync: (name: string, text: string): boolean => ipcRenderer.sendSync('saveWorkSync', name, text),
   stashSetValue: (dataset: string, position: number, key: string, value: string | number | null, label?: string): Promise<Result & { kept?: { text: string; field: string } }> =>
     ipcRenderer.invoke('stashSetValue', dataset, position, key, value, label),
   stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string): Promise<Result> =>

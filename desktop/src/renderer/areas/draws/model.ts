@@ -24,6 +24,9 @@ export interface Front {
   material?: string
 }
 
+/** What the drawer shorthand `3s` means: a count for the segment before it. Every other number is a width, whatever its size. */
+export const isDrawerCount = (number: number, letters: string): boolean => letters === 's' && number > 0 && number < 10
+
 export interface Features { grip?: GripStyle; style?: FrontStyle; plinth?: PlinthStyle; edge?: boolean }
 export interface Materials { front?: string; cabinet?: string; worktop?: string; plinth?: string }
 
@@ -35,6 +38,8 @@ export interface Cabinet {
   /** Number of shelves; empty means the pack's spacing decides. */
   shelves?: number
   fronts?: Front[]
+  /** Typed visible height of each front in the order they are drawn, top to bottom; empty means the pack's shares. */
+  frontHeights?: (number | undefined)[]
   name?: string
   features?: Features
   materials?: Materials
@@ -78,6 +83,8 @@ export interface CabinetOverride {
   origin?: Record<string, string>
   split?: Split
   hinge?: HingeSide
+  /** Typed visible height of each front, top to bottom; `null` leaves that front to the pack's shares. */
+  frontHeights?: (number | null)[]
 }
 
 export type CompartmentKind = 'drawer' | 'open' | 'shelves' | 'appliance'
@@ -102,8 +109,15 @@ export interface Sketch {
   inks: SketchInk[]
 }
 
-/** Kitchen heights a variant carries itself; every cabinet takes them over. Empty means the pack's value. */
-export interface VariantHeights { plinth?: number; carcass?: number; worktop?: number }
+/** The values a variant carries itself over the pack's: three kitchen heights and the construction values; every cabinet takes them over. Empty means the pack's value. */
+export interface VariantHeights {
+  plinth?: number; carcass?: number; worktop?: number
+  panel?: number; back?: number
+  grooveOffset?: number; backAllowance?: number; shelfPlay?: number; shelfSetback?: number
+}
+export const heightKeys = ['plinth', 'carcass', 'worktop'] as const
+export const constructionKeys = ['panel', 'back', 'grooveOffset', 'backAllowance', 'shelfPlay', 'shelfSetback'] as const
+export type OwnKey = (typeof heightKeys)[number] | (typeof constructionKeys)[number]
 
 export interface Variant {
   id: string
@@ -173,6 +187,8 @@ export interface KitchenSpec {
   runs: KitchenRun[]
   /** The variant's own heights over the pack's: plinth, carcass (`cabinet`) and worktop. */
   heights?: Partial<KitchenSetup['heights']>
+  /** The variant's own plate thickness, back thickness and construction values over the pack's. */
+  construction?: Partial<Pick<KitchenSetup, 'panel' | 'back'> & Construction>
   worktop: boolean
   plinth: boolean
   wall: boolean
@@ -224,7 +240,7 @@ export class DrawsError extends Error {}
 /** What a stored variant may hold: every field optional, as older files lack some. */
 interface RawZone { id?: string; name?: string; segments?: string; compartments?: Compartment[][]; overrides?: (Partial<Omit<CabinetOverride, 'split'>> & { split?: unknown })[] }
 interface RawVariant {
-  id?: string; letter?: string; stage?: string; heights?: VariantHeights; zones?: RawZone[]; segments?: string; materials?: Record<string, string>
+  id?: string; letter?: string; stage?: string; heights?: VariantHeights; construction?: VariantHeights; zones?: RawZone[]; segments?: string; materials?: Record<string, string>
   plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
 }
 
@@ -235,7 +251,7 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
   return {
     id: String(raw?.id ?? crypto.randomUUID()),
     letter: String(raw?.letter ?? ''),
-    heights: Object.fromEntries((['plinth', 'carcass', 'worktop'] as const).flatMap((k) => (typeof raw?.heights?.[k] === 'number' && raw.heights[k]! >= (k === 'carcass' ? 1 : 0) ? [[k, raw.heights[k]]] : []))),
+    heights: ownValues(raw),
     stage: String(raw?.stage ?? 'planning'),
     zones: zones.length ? zones : [decodeZone({ segments: raw?.segments ?? '' })],
     materials: raw?.materials ?? {},
@@ -249,6 +265,21 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
   }
 }
 
+/** The typed kitchen heights and construction values of a stored variant: a number counts, anything else is the pack's. */
+function ownValues(raw: RawVariant | null | undefined): VariantHeights {
+  const found: Record<string, number> = {}
+  for (const [source, keys] of [[raw?.heights, heightKeys], [raw?.construction, constructionKeys]] as const) {
+    for (const k of keys) {
+      const value = (source as Record<string, unknown> | undefined)?.[k]
+      if (typeof value === 'number' && Number.isFinite(value) && (positiveKeys.has(k) ? value > 0 : value >= 0)) found[k] = value
+    }
+  }
+  return found
+}
+
+/** Values that have to be above zero; the others may be 0 (no plinth, no worktop, no groove). */
+export const positiveKeys = new Set<string>(['carcass', 'panel', 'back'])
+
 function decodeZone(raw: RawZone | null | undefined): Zone {
   return {
     id: String(raw?.id ?? crypto.randomUUID()),
@@ -256,7 +287,7 @@ function decodeZone(raw: RawZone | null | undefined): Zone {
     segments: raw?.segments ?? '',
     compartments: raw?.compartments ?? [],
     overrides: (raw?.overrides ?? []).map((o) => ({
-      kind: o?.kind, height: o?.height, depth: o?.depth, shelves: typeof o?.shelves === 'number' && Number.isInteger(o.shelves) && o.shelves >= 0 ? o.shelves : undefined, hinge: o?.hinge, origin: o?.origin,
+      kind: o?.kind, height: o?.height, depth: o?.depth, frontHeights: Array.isArray(o?.frontHeights) ? o.frontHeights : undefined, shelves: typeof o?.shelves === 'number' && Number.isInteger(o.shelves) && o.shelves >= 0 ? o.shelves : undefined, hinge: o?.hinge, origin: o?.origin,
       split: typeof o?.split === 'string' ? splitFromName(o.split) : undefined,
     })),
   }
