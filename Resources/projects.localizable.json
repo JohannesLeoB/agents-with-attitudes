@@ -1268,6 +1268,26 @@
   "settings.today.days.sub": {
    "de": "Aufgaben der Projekte, die in so vielen Tagen fällig sind, erscheinen auf Heute.",
    "en": "Tasks of the projects due within this many days appear on Today."
+  },
+  "projects.part.sampling": {
+   "de": "Bemusterung",
+   "en": "Sampling"
+  },
+  "projects.part.estimate": {
+   "de": "Kostenschätzung",
+   "en": "Cost estimate"
+  },
+  "projects.part.order": {
+   "de": "Bestellung",
+   "en": "Order"
+  },
+  "projects.amProjektTeil": {
+   "de": "{2} am Projekt „{1}“",
+   "en": "{2} added to project “{1}”"
+  },
+  "projects.partLine": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
   }
  }
 }

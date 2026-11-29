@@ -31,7 +31,10 @@ export type Task = { id: string; title: string; status: Status; due?: string };
 export type Milestone = { id: string; title: string; date: string; done: boolean };
 export type Time = { id: string; date: string; hours: number; text: string };
 export type ProjectFile = ProjectFileEntry;
-export type MaterialLine = { id: string; title: string; amount: number; unit: string; price?: number; origin: string };
+/** Which part of a project's material a line belongs to; a line without one was added before the parts existed. */
+export type MaterialPart = "sampling" | "estimate" | "order";
+export const MATERIAL_PARTS: MaterialPart[] = ["sampling", "estimate", "order"];
+export type MaterialLine = { id: string; title: string; amount: number; unit: string; price?: number; origin: string; part?: MaterialPart };
 
 export type Project = {
   id: string;
@@ -418,15 +421,15 @@ export function dated(): Dated[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Checkout to a project: the pieces join its material list, with a way back. */
-export function addMaterial(pieces: Piece[], projectId?: string) {
+/** Checkout to a part of a project's material (sampling, cost estimate, order): the pieces join that part, with a way back. */
+export function addMaterial(pieces: Piece[], projectId?: string, part?: MaterialPart) {
   const project = find(projectId ?? "");
   if (!project) return;
   const before = project.material;
-  const lines = pieces.map((p) => ({ id: newId(), title: p.title, amount: p.amount, unit: p.unit, price: p.price, origin: p.origin }));
+  const lines = pieces.map((p) => ({ id: newId(), title: p.title, amount: p.amount, unit: p.unit, price: p.price, origin: p.origin, part }));
   void change(project.id, { material: [...before, ...lines] }).then((kept) => {
     if (kept)
-      notify(t("projects.amProjekt", label(project)), () => change(project.id, { material: before }), {
+      notify(part ? t("projects.amProjektTeil", label(project), t("projects.part." + part)) : t("projects.amProjekt", label(project)), () => change(project.id, { material: before }), {
         redo: () => change(project.id, { material: [...before, ...lines] }),
       });
   });

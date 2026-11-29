@@ -351,7 +351,7 @@ function Material({ project }: { project: m.Project }) {
   return (
     <>
       {project.material.map((line) => (
-        <FieldRow key={line.id} label={line.title} sub={line.origin}>
+        <FieldRow key={line.id} label={line.title} sub={line.part ? t("projects.partLine", t("projects.part." + line.part), line.origin) : line.origin}>
           <ValueText>
             {line.amount} {line.unit}
           </ValueText>
