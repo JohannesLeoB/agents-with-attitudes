@@ -2,8 +2,8 @@ import type { Piece } from "../../core/checkout";
 import { plainNumber, toCsv } from "../../core/csv";
 import { readNumber } from "../../../shared/basics";
 import {
-  type StashContent, type StashDataset, type StashItem, type StashResult, stashAddDataset, stashAddItem, stashChangeDataset, stashDatasets, stashDeleteItem, stashHints,
-  stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetQuantity, stashSetValue, stashUndoStock,
+  type PackFilter, type StashContent, type StashDataset, type StashItem, type StashPack, type StashResult, type ValueOrigin, stashAddDataset, stashAddItem, stashChangeDataset, stashDatasets, stashDeleteItem, stashHints,
+  stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetImageFile, stashSetPack, stashSetQuantity, stashSetValue, stashUndoStock,
 } from "../../core/bridge";
 import { exportFile, type StoredFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
@@ -11,6 +11,7 @@ import { type ImportHints, type Mapping, guessMapping as guess, planImport as pl
 import { tidy } from "../../../shared/basics";
 import { createStore, newId, onTop, patch, without } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
+import { shortDate } from "../../core/format";
 
 export type { Mapping };
 export { tidy };
@@ -35,15 +36,22 @@ export type Item = {
   imagePath?: string;
   /** draft, active, locked or archived. */
   status?: string;
+  /** Where the values that came from a source came from, by field id. */
+  origins: Record<string, ValueOrigin>;
   history: Change[];
 };
 /** A deleted entry, with the aside file that brings it back. */
 export type Binned = Item & { aside: string };
-export type Dataset = { id: string; name: string; pack: string; fields: Field[]; items: Item[]; bin: Binned[] };
+export type Dataset = {
+  id: string; name: string; pack: string; fields: Field[]; items: Item[]; bin: Binned[];
+  /** What the area's pack adds: filters for the left lane, and the icon of a group by its name. */
+  filters: PackFilter[]; symbols: Record<string, string>;
+};
 export type View = "table" | "list" | "tiles";
 
 /** The packs to start an area from, as the bridge lists them. */
 export let PACKS: { id: string; name: string }[] = [];
+let packInfo: StashPack[] = [];
 /** What the packs know about column headers, for guessing an import's mapping. */
 let hints: ImportHints = { aliases: {}, price: [] };
 /** The roles an area's columns can be given in the editor; "" is a column without a role. */
@@ -96,14 +104,39 @@ export const guessMapping = (headers: string[], fields: Field[]) => guess(header
 export const planImport = (dataset: Dataset, table: string[][], mapping: Mapping[], origin: string) =>
   plan(dataset.fields, table, mapping, origin);
 
-const none: Dataset = { id: "", name: "", pack: "", fields: [], items: [], bin: [] };
+const none: Dataset = { id: "", name: "", pack: "", fields: [], items: [], bin: [], filters: [], symbols: {} };
+
+/** Whether an entry passes a filter of the area's pack: its role holds a value, or one of the words, or begins with one of them. */
+export function passes(d: Dataset, item: Item, filter: PackFilter) {
+  const field = byRole(d, filter.role as Role);
+  const value = field ? item.values[field.id] : undefined;
+  if (value === undefined || value === "") return false;
+  const written = String(value);
+  if (filter.values) return filter.values.includes(written.trim().toLowerCase());
+  if (filter.begins) return filter.begins.some((start) => written.startsWith(start));
+  return true;
+}
+/** The filters of the pack the area holds a column for; the others have nothing to look at. */
+export const filtersOf = (d: Dataset) => d.filters.filter((f) => byRole(d, f.role as Role));
+
+/** A source as a person reads it: a file of the app's import is named by its file. */
+export const sourceText = (source: string) => (source.startsWith("datei/") ? t("stash.origin.file", source.slice(6)) : source);
+
+/** The origin of one value: where from, since when, changed here after. */
+export const originText = (field: Field, origin: ValueOrigin) =>
+  [
+    t("stash.origin.from", sourceText(origin.source), field.name),
+    origin.since ? t("stash.origin.since", shortDate(origin.since)) : "",
+    origin.changed ? t("stash.origin.changed") : "",
+  ].filter(Boolean).join(" · ");
 
 // The datasets come from the bridge: the Swift app's stores in the app, the sample world in a browser.
 export const stash = createStore("stash-app", {
   datasets: [] as Dataset[],
   current: "",
   group: "all",
-  view: "table" as View,
+  /** The way each area shows its entries; an area not named here shows a table. */
+  views: {} as Record<string, View>,
   cards: [] as string[],
   marked: [] as string[],
   sort: { field: "", down: false },
@@ -111,6 +144,8 @@ export const stash = createStore("stash-app", {
 /** Set once the first read of the datasets has finished, whatever it found. Not kept between runs. */
 export const stashLoaded = createStore("stash-loaded", { done: false }, false);
 export type StashState = ReturnType<typeof stash.get>;
+
+export const viewOf = (state: StashState, d: Dataset): View => state.views[d.id] ?? "table";
 
 export const dataset = (state: StashState = stash.get()) =>
   state.datasets.find((d) => d.id === state.current) ?? state.datasets[0] ?? none;
@@ -122,6 +157,7 @@ const toItem = (item: StashItem): Item => ({
   image: item.image,
   imagePath: item.imagePath,
   status: item.status,
+  origins: item.origins ?? {},
   history: item.stock.map((e) => ({
     at: e.at,
     text: [t("stash.app.stockChange", e.delta > 0 ? `+${e.delta}` : e.delta, e.after), e.who, e.text].filter(Boolean).join(" · "),
@@ -129,10 +165,13 @@ const toItem = (item: StashItem): Item => ({
 });
 
 function toDataset(info: StashDataset, found: StashContent): Dataset {
+  const own = packInfo.find((p) => info.packs.includes(p.id));
   return {
     id: info.id,
     name: info.name,
     pack: info.pack,
+    filters: own?.filters ?? [],
+    symbols: own?.symbols ?? {},
     fields: found.fields as Field[],
     items: found.items.map(toItem),
     bin: (found.bin ?? []).map((b) => ({ ...toItem(b.item), aside: b.aside })),
@@ -150,6 +189,7 @@ export async function loadStash() {
   try {
     const [list, found, known] = await Promise.all([stashDatasets(), stashPacks(), stashHints()]);
     PACKS = found.map((p) => ({ id: p.id, name: p.title }));
+    packInfo = found;
     hints = known;
     const datasets = await Promise.all(list.map(loadDataset));
     stash.set((s) => ({ datasets, current: datasets.some((d) => d.id === s.current) ? s.current : (datasets[0]?.id ?? "") }));
@@ -229,8 +269,13 @@ export function addField(datasetId: string, itemId: string, name: string) {
   void written(datasetId, [stashSetValue(datasetId, Number(itemId), `extra:${name}`, "")]);
 }
 
-export function setImage(datasetId: string, itemId: string, file: File | undefined) {
-  void written(datasetId, [stashSetImage(datasetId, Number(itemId), file)]);
+/** Puts a photo on an entry, or none. The app keeps the old file, so one step of the undo line brings it back. */
+export async function setImage(datasetId: string, itemId: string, file: File | undefined) {
+  const [result] = await written(datasetId, [stashSetImage(datasetId, Number(itemId), file)]);
+  const { was, now } = result ?? {};
+  if (was === undefined || now === undefined || was === now) return;
+  const put = (name: string) => written(datasetId, [stashSetImageFile(datasetId, Number(itemId), name)]);
+  record({ undo: () => put(was), redo: () => put(now) });
 }
 
 /** ItemStore.add: a draft at the next position, with the group of the filter that is open. The new entry opens as a card. */
@@ -288,6 +333,15 @@ export async function restore(datasetId: string, files: string[]) {
   await written(datasetId, []);
 }
 
+/** Chooses the pack an area starts from (none with ""); the columns and filters of the pack follow. One step of the undo line. */
+export function setPack(datasetId: string, pack: string) {
+  const before = stash.get().datasets.find((d) => d.id === datasetId)?.pack ?? "";
+  if (before === pack) return;
+  const write = (to: string) => stashSetPack(datasetId, to).then(async (result) => (result.error ? void refusal(result) : void (await loadStash())));
+  void write(pack);
+  record({ undo: () => write(before), redo: () => write(pack) });
+}
+
 /** Renames an area or changes its columns. Returns what takes the change back with restoreDataset. */
 export async function changeDataset(id: string, change: { name?: string; fields?: Field[] }) {
   const [result] = await written(id, [stashChangeDataset(id, change)]);
@@ -323,7 +377,7 @@ export async function restoreDataset(aside: string) {
 export function addDataset(packId: string, name: string) {
   const id = newId();
   stash.set((s) => ({
-    datasets: [...s.datasets, { id, name, pack: packId, fields: [], items: [], bin: [] }],
+    datasets: [...s.datasets, { id, name, pack: packId, fields: [], items: [], bin: [], filters: [], symbols: {} }],
     current: id,
     group: "all",
     cards: [],
@@ -370,8 +424,8 @@ export function piece(d: Dataset, item: Item, amount = 1): Piece {
     image: item.image?.id,
     values: d.fields
       .filter((f) => f.role !== "title" && f.role !== "quantity" && f.role !== "minimum" && item.values[f.id] !== undefined)
-      .map((f) => [f.name, String(shown(f, item.values[f.id]))]),
-    origin: `${d.name}${item.origin ? ` · ${item.origin}` : ""}`,
+      .map((f): [string, string, string?] => [f.name, String(shown(f, item.values[f.id])), item.origins[f.id] ? originText(f, item.origins[f.id]) : undefined]),
+    origin: `${d.name}${item.origin ? ` · ${sourceText(item.origin)}` : ""}`,
   };
 }
 

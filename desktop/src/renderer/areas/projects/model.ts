@@ -11,6 +11,7 @@ import {
   projectsList,
   projectsRename,
   projectsWrite,
+  readServices,
   type Facts,
   type FolderRules,
   type ProjectFileEntry,
@@ -56,6 +57,8 @@ export type Project = {
   favorite: boolean;
   /** The links as stored: those the area can read and those it cannot, which stay as they are. */
   links: unknown[];
+  /** The cart as stored (CartItem: place "<space>/<area id>", position, quantity); entries this area cannot read stay as they are. */
+  cart: unknown[];
   /** The facts file exists but cannot be read; the next change sets it aside. */
   unreadable?: boolean;
   /** The name the unreadable facts file was moved to, after a change set it aside. */
@@ -94,6 +97,7 @@ function toProject(record: ProjectRecord): Project {
     note: record.facts.note,
     favorite: record.facts.favorite,
     links: record.facts.links,
+    cart: record.facts.cart,
     unreadable: record.factsStatus === "unreadable",
     facts: record.facts,
   };
@@ -101,6 +105,9 @@ function toProject(record: ProjectRecord): Project {
 
 const shown = createStore("projects.view", { scope: "all" as Scope, view: "list" as View, cards: [] as string[] });
 const kept = createStore("projects.data", { list: [] as Project[] }, false);
+
+/** The providers of the connected services; what a section shows when its service is not among them. */
+export const services = createStore("projects.services", { list: [] as string[] }, false);
 
 export type ProjectsState = ReturnType<typeof shown.get> & ReturnType<typeof kept.get>;
 
@@ -132,6 +139,7 @@ async function loadFiles(id: string) {
 
 /** Reads the projects through the bridge, after the settings (the folder scheme is among them). */
 export async function loadProjects() {
+  void readServices().then((list) => services.set({ list }), () => {});
   try {
     const { projects: records, problem } = await projectsList(rules());
     kept.set({ list: records.map(toProject) });
@@ -171,7 +179,7 @@ export const openProject = (id: string) => {
 export const closeProject = (id: string) => shown.set((s) => ({ cards: without(s.cards, id) }));
 
 /** The fields the facts file holds (values are its `fields`), and what only the sample world keeps or the services deliver. */
-const FACT_KEYS = ["title", "customer", "kind", "phase", "archived", "supplementTo", "values", "note", "favorite", "links"] as const;
+const FACT_KEYS = ["title", "customer", "kind", "phase", "archived", "supplementTo", "values", "note", "favorite", "links", "cart"] as const;
 const EXTRA_KEYS = ["tasks", "milestones", "times", "files", "material"] as const;
 
 function factsAfter(before: Facts, next: Partial<Project>): Facts {
@@ -185,6 +193,7 @@ function factsAfter(before: Facts, next: Partial<Project>): Facts {
   if (next.note !== undefined) facts.note = next.note;
   if (next.favorite !== undefined) facts.favorite = next.favorite;
   if (next.links !== undefined) facts.links = next.links;
+  if (next.cart !== undefined) facts.cart = next.cart;
   if (next.values !== undefined) {
     // A value that was not text and was not typed over stays what it was.
     const stored = before.fields;
@@ -418,18 +427,48 @@ export function dated(): Dated[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Checkout to a project: the pieces join its material list, with a way back. */
+/** One line of the project's cart, as the Swift app stores it. */
+export type CartLine = { place: string; position: number; quantity: number };
+const isCartLine = (entry: unknown): entry is CartLine => {
+  const line = entry as Record<string, unknown> | null;
+  return !!line && typeof line.place === "string" && typeof line.position === "number" && typeof line.quantity === "number";
+};
+export const cartLines = (p: Project) => p.cart.filter(isCartLine);
+
+/** Puts the pieces in a cart: the same entry once, its quantities added (as the assistant does). A piece id is "<area>/<position>". */
+const carted = (cart: unknown[], pieces: Piece[]) => {
+  const next = [...cart];
+  for (const piece of pieces) {
+    const [area, position] = piece.id.split("/");
+    const place = `stash/${area}`;
+    const quantity = Math.max(1, Math.ceil(piece.amount));
+    const at = next.findIndex((e) => isCartLine(e) && e.place === place && e.position === Number(position));
+    if (at >= 0) next[at] = { ...(next[at] as CartLine), quantity: (next[at] as CartLine).quantity + quantity };
+    else next.push({ place, position: Number(position), quantity });
+  }
+  return next;
+};
+
+/** Checkout to a project: the pieces join its cart, with a way back. */
 export function addMaterial(pieces: Piece[], projectId?: string) {
   const project = find(projectId ?? "");
   if (!project) return;
-  const before = project.material;
-  const lines = pieces.map((p) => ({ id: newId(), title: p.title, amount: p.amount, unit: p.unit, price: p.price, origin: p.origin }));
-  void change(project.id, { material: [...before, ...lines] }).then((kept) => {
+  const before = project.cart;
+  const after = carted(before, pieces);
+  void change(project.id, { cart: after }).then((kept) => {
     if (kept)
-      notify(t("projects.amProjekt", label(project)), () => change(project.id, { material: before }), {
-        redo: () => change(project.id, { material: [...before, ...lines] }),
+      notify(t("projects.amProjekt", label(project)), () => change(project.id, { cart: before }), {
+        redo: () => change(project.id, { cart: after }),
       });
   });
+}
+
+/** Sets one cart line's quantity (0 takes it out); one step of the undo line. */
+export function setCartQuantity(id: string, index: number, quantity: number) {
+  const project = find(id);
+  if (!project) return;
+  const cart = project.cart.flatMap((e, at) => (at !== index ? [e] : quantity > 0 && isCartLine(e) ? [{ ...e, quantity }] : []));
+  void change(id, { cart });
 }
 
 /** The projects a checkout can go to. */

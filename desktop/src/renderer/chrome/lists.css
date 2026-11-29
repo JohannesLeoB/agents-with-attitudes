@@ -268,3 +268,9 @@
   color: var(--color-ink);
   box-shadow: none;
 }
+/* The end of a list pulled in pieces */
+.pull-end {
+  flex: none;
+  grid-column: 1 / -1;
+  height: var(--size-1);
+}

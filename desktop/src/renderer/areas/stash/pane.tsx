@@ -1,7 +1,7 @@
-import { type MouseEvent } from "react";
-import { Mark, Placeholder, SymbolButton, TextButton } from "../../chrome";
+import { type MouseEvent, useMemo } from "react";
+import { type Icon, Mark, Placeholder, SymbolButton, TextButton } from "../../chrome";
 import { FootLabel, Lane, LaneSwitch, type StackCard, StackLane } from "../../chrome";
-import { RichRow, Tiles } from "../../chrome";
+import { RichRow, Tiles, usePulled } from "../../chrome";
 import { type Facet, FacetList, type FacetGroup, showMenu } from "../../chrome";
 import { Table } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
@@ -28,18 +28,18 @@ const marked = () => {
   return d.items.filter((i) => state.marked.includes(i.id)).map((i) => m.piece(d, i));
 };
 
-/** SidebarFilter.matches: the filter keys are all, low, uncounted, defect, nopic, st:<status>, c:<place>, u:<group>\u0001<subgroup> and g:<group>. */
-const BROKEN = ["defekt", "defect", "broken"];
+/** SidebarFilter.matches: the filter keys are all, low, uncounted, nopic, f:<pack filter>, st:<status>, c:<place>, u:<group>\u0001<subgroup> and g:<group>. */
 const split = (key: string) => key.slice(2).split("\u0001");
 
 function inGroup(d: m.Dataset, item: m.Item, group: string) {
   if (group === "all") return true;
   if (group === "low") return m.isLow(d, item);
   if (group === "uncounted") return m.number(d, item, "quantity") === undefined;
-  // Item.isQuantityEstimated: the "counted" column starts with "Nein". SidebarFilter.withVoltage: a voltage is given.
-  if (group === "estimated") return m.text(d, item, "counted").startsWith("Nein");
-  if (group === "voltage") return m.number(d, item, "voltage") !== undefined;
-  if (group === "defect") return BROKEN.includes(m.text(d, item, "condition").trim().toLowerCase());
+  // What the area's pack filters on (a voltage given, defective, quantity estimated) is the pack's, not the code's.
+  if (group.startsWith("f:")) {
+    const filter = d.filters.find((f) => f.id === group.slice(2));
+    return !!filter && m.passes(d, item, filter);
+  }
   if (group === "nopic") return !item.image && !item.imagePath;
   if (group.startsWith("st:")) return item.status === group.slice(3);
   if (group.startsWith("c:")) return m.text(d, item, "place") === group.slice(2);
@@ -48,6 +48,46 @@ function inGroup(d: m.Dataset, item: m.Item, group: string) {
     return m.text(d, item, "group") === main && m.text(d, item, "subgroup") === sub;
   }
   return m.text(d, item, "group") === group.slice(2);
+}
+
+/** What the left lane counts, made once for a state of the data: the number of entries behind every filter, and the groups, places and subgroups there are. */
+type Tally = { counts: Map<string, number>; groups: string[]; places: string[]; subgroups: Map<string, string[]> };
+const tallies = new WeakMap<m.Dataset, Tally>();
+
+function tally(d: m.Dataset): Tally {
+  const found = tallies.get(d);
+  if (found) return found;
+  const counts = new Map<string, number>();
+  const bump = (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  const groups = new Set<string>();
+  const places = new Set<string>();
+  const subs = new Map<string, Set<string>>();
+  const filters = m.filtersOf(d);
+  for (const item of d.items) {
+    bump("all");
+    if (m.isLow(d, item)) bump("low");
+    if (m.number(d, item, "quantity") === undefined) bump("uncounted");
+    if (!item.image && !item.imagePath) bump("nopic");
+    for (const filter of filters) if (m.passes(d, item, filter)) bump(`f:${filter.id}`);
+    if (item.status) bump(`st:${item.status}`);
+    const group = m.text(d, item, "group");
+    const place = m.text(d, item, "place");
+    const sub = m.text(d, item, "subgroup");
+    groups.add(group);
+    bump(`g:${group}`);
+    if (place) {
+      places.add(place);
+      bump(`c:${place}`);
+    }
+    if (sub) {
+      subs.set(group, (subs.get(group) ?? new Set()).add(sub));
+      bump(`u:${group}\u0001${sub}`);
+    }
+  }
+  const sorted = (set: Set<string>) => [...set].sort((a, b) => a.localeCompare(b, locale));
+  const made = { counts, groups: sorted(groups), places: sorted(places), subgroups: new Map([...subs].map(([group, set]) => [group, sorted(set)])) };
+  tallies.set(d, made);
+  return made;
 }
 
 function visible(state: m.StashState, needle: string) {
@@ -91,7 +131,7 @@ const itemMenu = (event: MouseEvent, item: m.Item) => {
 };
 
 function Photo({ item, fallback }: { item: m.Item; fallback: string }) {
-  const url = useItemImage(item);
+  const url = useItemImage(item, 96);
   return url ? (
     <span className="mark">
       <img className="full" src={url} alt="" />
@@ -101,8 +141,9 @@ function Photo({ item, fallback }: { item: m.Item; fallback: string }) {
   );
 }
 
-function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
+function Items({ state, list, reset }: { state: m.StashState; list: m.Item[]; reset: string }) {
   const d = m.dataset(state);
+  const { shown, end } = usePulled(list, reset);
   const front = state.cards.at(-1);
   const name = (i: m.Item) => m.text(d, i, "title") || t("stash.noTitle");
   const stock = (i: m.Item) =>
@@ -115,10 +156,11 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
         {!d.items.length && <TextButton onClick={() => m.addItem()}>{t("stash.eintragAnlegen")}</TextButton>}
       </Placeholder>
     );
-  if (state.view === "tiles")
+  if (m.viewOf(state, d) === "tiles")
     return (
       <Tiles
-        entries={list.map((i) => ({
+        end={end}
+        entries={shown.map((i) => ({
           id: i.id,
           mark: <Photo item={i} fallback={name(i)} />,
           title: name(i),
@@ -130,10 +172,10 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
         }))}
       />
     );
-  if (state.view === "list")
+  if (m.viewOf(state, d) === "list")
     return (
       <>
-        {list.map((i) => (
+        {shown.map((i) => (
           <RichRow
             key={i.id}
             mark={<Photo item={i} fallback={name(i)} />}
@@ -148,10 +190,12 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
             onMenu={(event) => itemMenu(event, i)}
           />
         ))}
+        {end}
       </>
     );
   return (
     <Table
+      end={end}
       columns={d.fields.map((f) => ({
         id: f.id,
         title: f.name,
@@ -172,7 +216,7 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
           list.find((i) => i.id === id)!,
         )
       }
-      rows={list.map((i) => ({
+      rows={shown.map((i) => ({
         id: i.id,
         current: i.id === front,
         marked: state.marked.includes(i.id),
@@ -183,19 +227,15 @@ function Items({ state, list }: { state: m.StashState; list: m.Item[] }) {
   );
 }
 
-const groupTitle = (group: string) =>
+const groupTitle = (d: m.Dataset, group: string) =>
   group === "all"
     ? t("settings.flows.connector.all")
     : group === "low"
       ? t("stash.nachbestellen")
       : group === "uncounted"
         ? t("stash.nichtGezahlt")
-        : group === "estimated"
-          ? t("stash.filter.uncertainQuantity")
-          : group === "voltage"
-            ? t("stash.filter.withVoltage")
-        : group === "defect"
-          ? t("stash.filter.defect")
+        : group.startsWith("f:")
+          ? (d.filters.find((f) => f.id === group.slice(2))?.title ?? group)
           : group === "nopic"
             ? t("stash.filter.withoutPicture")
             : group.startsWith("st:")
@@ -215,11 +255,14 @@ function Center({ control }: { control: LaneControl }) {
   const state = m.stash.use();
   const { needle } = view.use();
   const d = m.dataset(state);
-  const list = visible(state, needle ?? "");
+  const reset = [d.id, state.group, state.sort.field, state.sort.down, needle].join("|");
+  const list = useMemo(() => visible(state, needle ?? ""), [d, state.group, state.sort, needle]);
   const chosen = state.marked.length;
+  // The reorder of the low entries: what is missing to the minimum, handed on with one gesture.
+  const reorder = state.group === "low" ? list.map((item) => m.piece(d, item, m.tidy((m.number(d, item, "minimum") ?? 0) - (m.number(d, item, "quantity") ?? 0)))) : [];
   return (
     <Lane
-      name={groupTitle(state.group)}
+      name={groupTitle(d, state.group)}
       onFold={control.fold}
       head={
         needle !== null ? (
@@ -234,7 +277,7 @@ function Center({ control }: { control: LaneControl }) {
           />
         ) : (
           <h2>
-            <span>{state.group === "all" ? d.name : groupTitle(state.group)}</span>
+            <span>{state.group === "all" ? d.name : groupTitle(d, state.group)}</span>
             <span className="counter">{list.length || ""}</span>
           </h2>
         )
@@ -247,7 +290,7 @@ function Center({ control }: { control: LaneControl }) {
             onClick={() => view.set({ needle: needle === null ? "" : null })}
           />
           <SymbolButton
-            icon={state.view === "tiles" ? "grid" : "list"}
+            icon={m.viewOf(state, d) === "tiles" ? "grid" : "list"}
             help={t("stash.airtable.view")}
             onClick={(event) =>
               showMenu(
@@ -258,7 +301,7 @@ function Center({ control }: { control: LaneControl }) {
                     ["list", t("stash.view.asList")],
                     ["tiles", t("stash.view.tiles")],
                   ] as const
-                ).map(([id, label]) => ({ label, checked: state.view === id, run: () => m.stash.set({ view: id }) })),
+                ).map(([id, label]) => ({ label, checked: m.viewOf(state, d) === id, run: () => m.stash.set((s) => ({ views: { ...s.views, [d.id]: id } })) })),
               )
             }
           />
@@ -279,22 +322,31 @@ function Center({ control }: { control: LaneControl }) {
         </>
       }
       foot={
-        chosen > 0 && (
+        (chosen > 0 || reorder.length > 0) && (
           <>
-            <FootLabel>{tn("stash.marked", chosen)}</FootLabel>
-            <span className="spacer" />
-            <TextButton accent icon="cart" onClick={(event) => showMenu(event, checkoutMenu(marked()))}>
-              {t("stash.basket.checkout")}
-            </TextButton>
-            <TextButton signal onClick={() => m.removeItems(state.marked)}>
-              {t("stash.item.delete")}
-            </TextButton>
-            <SymbolButton icon="close" help={t("stash.markierungAufheben")} onClick={() => m.stash.set({ marked: [] })} />
+            {chosen === 0 && (
+              <TextButton accent icon="cart" onClick={(event) => showMenu(event, checkoutMenu(reorder, ["take"]))}>
+                {tn("stash.reorder.all", reorder.length)}
+              </TextButton>
+            )}
+            {chosen > 0 && (
+              <>
+                <FootLabel>{tn("stash.marked", chosen)}</FootLabel>
+                <span className="spacer" />
+                <TextButton accent icon="cart" onClick={(event) => showMenu(event, checkoutMenu(marked()))}>
+                  {t("stash.basket.checkout")}
+                </TextButton>
+                <TextButton signal onClick={() => m.removeItems(state.marked)}>
+                  {t("stash.item.delete")}
+                </TextButton>
+                <SymbolButton icon="close" help={t("stash.markierungAufheben")} onClick={() => m.stash.set({ marked: [] })} />
+              </>
+            )}
           </>
         )
       }
     >
-      <Items state={state} list={list} />
+      <Items state={state} list={list} reset={reset} />
     </Lane>
   );
 }
@@ -302,14 +354,11 @@ function Center({ control }: { control: LaneControl }) {
 function Left({ control }: { control: LaneControl }) {
   const state = m.stash.use();
   const d = m.dataset(state);
-  const groups = [...new Set(d.items.map((i) => m.text(d, i, "group")))].sort((a, b) => a.localeCompare(b, locale));
-  const places = [...new Set(d.items.map((i) => m.text(d, i, "place")).filter(Boolean))].sort((a, b) => a.localeCompare(b, locale));
+  const { counts, groups, places, subgroups: byGroup } = tally(d);
   const inside = state.group.startsWith("u:") ? split(state.group)[0] : state.group.startsWith("g:") ? state.group.slice(2) : undefined;
-  const subgroups = inside === undefined || !m.byRole(d, "subgroup")
-    ? []
-    : [...new Set(d.items.filter((i) => m.text(d, i, "group") === inside).map((i) => m.text(d, i, "subgroup")).filter(Boolean))].sort((a, b) => a.localeCompare(b, locale));
+  const subgroups = inside === undefined || !m.byRole(d, "subgroup") ? [] : (byGroup.get(inside) ?? []);
   const pick = (group: string) => m.stash.set({ group });
-  const size = (group: string) => d.items.filter((i) => inGroup(d, i, group)).length;
+  const size = (group: string) => counts.get(group) ?? 0;
   const switchMenu = (event: MouseEvent) =>
     showMenu(event, [
       ...state.datasets.map((x) => ({
@@ -333,10 +382,8 @@ function Left({ control }: { control: LaneControl }) {
         row("all", { icon: "box", label: t("settings.flows.connector.all") }, d.items.length),
         ...(m.byRole(d, "minimum") ? [row("low", { icon: "alert", label: t("stash.nachbestellen") }, size("low"))] : []),
         ...(m.byRole(d, "quantity") && size("uncounted") > 0 ? [row("uncounted", { icon: "question", label: t("stash.nichtGezahlt") }, size("uncounted"))] : []),
-        ...(m.byRole(d, "counted") ? [row("estimated", { icon: "plusMinus", label: t("stash.filter.uncertainQuantity") }, size("estimated"))] : []),
-        ...(m.byRole(d, "voltage") ? [row("voltage", { icon: "bolt", label: t("stash.filter.withVoltage") }, size("voltage"))] : []),
+        ...m.filtersOf(d).map((filter) => row(`f:${filter.id}`, { icon: filter.icon as Icon, label: filter.title }, size(`f:${filter.id}`))),
         row("nopic", { icon: "attach", label: t("stash.filter.withoutPicture") }, size("nopic")),
-        ...(m.byRole(d, "condition") ? [row("defect", { icon: "alert", label: t("stash.filter.defect") }, size("defect"))] : []),
         ...m.STATUSES.map((status) => row(`st:${status}`, statusFace("stash", status), size(`st:${status}`))),
       ],
     },
@@ -347,7 +394,7 @@ function Left({ control }: { control: LaneControl }) {
             heading: group.name,
             facets: groups.map((g) =>
               row(`g:${g}`, {
-                letters: initials(g) || "–",
+                ...(d.symbols[g] ? { icon: d.symbols[g] as Icon } : { letters: initials(g) || "–" }),
                 label: g || t("stash.group.none"),
                 onDrop: (event) => m.setValue(d.id, event.dataTransfer.getData("text/plain"), group, g),
               }, size(`g:${g}`)),

@@ -12,6 +12,7 @@ import { mail, showMessage } from "../mail/model";
 import { fieldName, required, sectionName } from "../settings/form";
 import { settings } from "../settings/model";
 import * as m from "./model";
+import * as stashModel from "../stash/model";
 
 /** The fields of the form that have a place of their own: a row in their section, or a block of the card. Every other field is a free value. */
 const ROWS = new Set(["number", "customer", "title", "supplementTo"]);
@@ -344,12 +345,50 @@ function mailOf(project: m.Project) {
   return [...all.filter((msg) => msg.projectId === project.id), ...loose].sort((a, b) => b.at.localeCompare(a.at));
 }
 
+/** The cart of the project: each line is an entry of a Stash area, found again there; its quantity can be changed or taken out (⌘Z brings it back). */
+function Cart({ project }: { project: m.Project }) {
+  const state = stashModel.stash.use();
+  return (
+    <>
+      {project.cart.map((entry, index) => {
+        const line = m.cartLines(project).find((l) => l === entry);
+        if (!line) return null;
+        const area = state.datasets.find((d) => `stash/${d.id}` === line.place);
+        const item = area?.items.find((i) => i.id === String(line.position));
+        const title = item && area ? stashModel.text(area, item, "title") || t("stash.noTitle") : t("projects.cart.unknown", line.quantity, line.position);
+        return (
+          <FieldRow key={index} label={title} sub={area?.name}>
+            <SymbolButton icon="minus" help={t("stash.item.less")} bare onClick={() => m.setCartQuantity(project.id, index, line.quantity - 1)} />
+            <ValueText>{line.quantity}</ValueText>
+            <SymbolButton icon="plus" help={t("stash.item.more")} bare onClick={() => m.setCartQuantity(project.id, index, line.quantity + 1)} />
+            {area && item && (
+              <SymbolButton
+                icon="openLink"
+                help={t("settings.connector.usedBy.go")}
+                bare
+                onClick={() => {
+                  go("stash");
+                  stashModel.stash.set({ current: area.id, group: "all" });
+                  stashModel.openItem(item.id);
+                }}
+              />
+            )}
+            <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={() => m.setCartQuantity(project.id, index, 0)} />
+          </FieldRow>
+        );
+      })}
+    </>
+  );
+}
+
 function Material({ project }: { project: m.Project }) {
-  if (!project.material.length)
+  if (!project.material.length && !project.cart.length)
     return <BlockNote>{t("projects.nochKeinMaterialIm")}</BlockNote>;
+
   const sum = project.material.reduce((total, line) => total + (line.price ?? 0) * line.amount, 0);
   return (
     <>
+      <Cart project={project} />
       {project.material.map((line) => (
         <FieldRow key={line.id} label={line.title} sub={line.origin}>
           <ValueText>
@@ -367,6 +406,20 @@ function Material({ project }: { project: m.Project }) {
   );
 }
 
+/** What a section of a service shows while the service is not connected: that it is not, and the way to connect it. */
+function NotConnected({ service }: { service: string }) {
+  const { list } = m.services.use();
+  if (list.includes(service)) return null;
+  return (
+    <>
+      <BlockNote>{t("projects.notConnected")}</BlockNote>
+      <Buttons>
+        <TextButton onClick={() => go("settings")}>{t("projects.connect")}</TextButton>
+      </Buttons>
+    </>
+  );
+}
+
 export function ProjectCard({ project }: { project: m.Project }) {
   mail.use();
   const messages = mailOf(project);
@@ -374,12 +427,14 @@ export function ProjectCard({ project }: { project: m.Project }) {
     <>
       <Head project={project} />
       <BlockHead>{t("projects.section.tasks")}</BlockHead>
+      <NotConnected service="clickup" />
       <Tasks project={project} />
       <BlockHead>{t("projects.milestones")}</BlockHead>
       <Milestones project={project} />
       <Fields project={project} />
       <Links project={project} />
       <BlockHead>{t("projects.zeiten")} {m.hours(project).toLocaleString(locale)} h</BlockHead>
+      <NotConnected service="clockodo" />
       <Times project={project} />
       <BlockHead>{t("projects.section.files")}</BlockHead>
       <Files project={project} />

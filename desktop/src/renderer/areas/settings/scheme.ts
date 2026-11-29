@@ -5,6 +5,17 @@ import type { FolderEntry, FolderScheme } from "./model";
 /** The roles a folder can be connected as, ProjectRole's raw values. */
 export const ROLES = ["inbox", "infos", "offersOut", "offersIn", "questionnaire", "presentation", "cad", "trades", "defectPhotos"];
 
+/** The roles every company has; the others (questionnaire, trades, ...) show once a folder has them, or when a company asks for them. */
+export const COMMON_ROLES = ["inbox", "infos", "offersOut", "offersIn"];
+/** The roles a scheme shows: the common ones, then every role it holds, built in or the company's own. */
+export const shownRoles = (scheme: FolderScheme) => [...new Set([...COMMON_ROLES, ...Object.keys(scheme.roles)])];
+/** A role renamed keeps its folder; a stored name is never rewritten by anything else. */
+export const renameRole = (s: FolderScheme, role: string, name: string): FolderScheme => {
+  if (!name || name === role || name in s.roles) return s;
+  return { ...s, roles: Object.fromEntries(Object.entries(s.roles).map(([key, path]) => [key === role ? name : key, path])) };
+};
+export const removeRole = (s: FolderScheme, role: string): FolderScheme => assignRole(s, role, undefined);
+
 type Identified = FolderEntry & { id: string };
 export type Line = { folder: Identified; level: number; path: string };
 
@@ -41,7 +52,7 @@ const pathOf = (id: string, folders: FolderEntry[]) => flatten(folders as Identi
 /** The roles whose path no folder has. */
 export const dangling = (scheme: FolderScheme) => {
   const known = new Set(paths(scheme.folders));
-  return ROLES.filter((r) => scheme.roles[r] && !known.has(scheme.roles[r]));
+  return Object.keys(scheme.roles).filter((r) => scheme.roles[r] && !known.has(scheme.roles[r]));
 };
 
 const adding = (folder: FolderEntry, parent: string | undefined, folders: FolderEntry[]): FolderEntry[] => {

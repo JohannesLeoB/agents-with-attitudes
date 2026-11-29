@@ -7,8 +7,8 @@ import { composeMaterialList } from "./areas/mail/model";
 import { addMaterial, projectChoices } from "./areas/projects/model";
 import { exportPiecesCsv, takeFromStock } from "./areas/stash/model";
 
-registerTarget({ id: "board", label: t("draws.editor.board"), choices: boardChoices, run: addPiecesToBoard });
+registerTarget({ id: "board", label: t("draws.editor.board"), choices: boardChoices, empty: t("stash.checkout.noBoard"), run: addPiecesToBoard });
 registerTarget({ id: "mail", label: t("mail.neueMailMitListe"), run: composeMaterialList });
-registerTarget({ id: "project", label: t("assistant.mention.project"), choices: projectChoices, run: addMaterial });
+registerTarget({ id: "project", label: t("assistant.mention.project"), choices: projectChoices, empty: t("stash.checkout.noProject"), run: addMaterial });
 registerTarget({ id: "take", label: t("stash.ausDemLagerEntnehmen"), run: takeFromStock });
 registerTarget({ id: "csv", label: t("stash.listeAlsCsv"), run: exportPiecesCsv });

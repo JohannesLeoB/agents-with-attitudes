@@ -1,11 +1,33 @@
 // What lanes list: plain rows, rich rows and tiles.
-import { Fragment, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx, type Icon, Mark } from './basics'
 import { SectionHead } from './fields'
 import './lists.css'
 
 const onEnter = (run: (event: MouseEvent) => void) => (event: KeyboardEvent) => {
   if (event.key === 'Enter' && event.target === event.currentTarget) run(event as unknown as MouseEvent)
+}
+
+/** The sentinel at the end of a list that is pulled in pieces: it asks for more when it comes near the view. */
+function Pull({ more }: { more: () => void }) {
+  const mark = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const watch = new IntersectionObserver((seen) => seen[0]?.isIntersecting && more(), { rootMargin: '600px' })
+    if (mark.current) watch.observe(mark.current)
+    return () => watch.disconnect()
+  }, [more])
+  return <div ref={mark} className="pull-end" />
+}
+
+/**
+ * A long list in pieces: the first `step` entries, then `step` more each time `end` (placed after the list) comes near the view.
+ * `reset` names what the list is, its filter and order; another one starts from its first piece again.
+ */
+export function usePulled<T>(list: T[], reset: string, step = 120): { shown: T[]; end: ReactNode } {
+  const [count, setCount] = useState(step)
+  useEffect(() => setCount(step), [reset, step])
+  const more = list.length > count
+  return { shown: more ? list.slice(0, count) : list, end: more ? <Pull key={count} more={() => setCount((now) => now + step)} /> : null }
 }
 
 export type LaneRowProps = {
@@ -154,7 +176,7 @@ export type TileEntry = {
 }
 
 /** Tiles in a grid that fills the lane; an `add` tile invites a new entry. */
-export const Tiles = ({ entries }: { entries: TileEntry[] }) => (
+export const Tiles = ({ entries, end }: { entries: TileEntry[]; end?: ReactNode }) => (
   <div className="tiles">
     {entries.map((entry) => (
       <button
@@ -173,5 +195,6 @@ export const Tiles = ({ entries }: { entries: TileEntry[] }) => (
         {entry.text && <span className="tile-text">{entry.text}</span>}
       </button>
     ))}
+    {end}
   </div>
 )

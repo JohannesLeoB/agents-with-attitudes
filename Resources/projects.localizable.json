@@ -310,8 +310,8 @@
    "en": "Create"
   },
   "projects.connect": {
-   "de": "Projektordner einrichten …",
-   "en": "Set up project folder …"
+   "de": "Verbinden …",
+   "en": "Connect …"
   },
   "projects.none.title": {
    "de": "Kein Projektordner",
@@ -1268,6 +1268,22 @@
   "settings.today.days.sub": {
    "de": "Aufgaben der Projekte, die in so vielen Tagen fällig sind, erscheinen auf Heute.",
    "en": "Tasks of the projects due within this many days appear on Today."
+  },
+  "projects.role.name": {
+   "de": "Name der Rolle",
+   "en": "Name of the role"
+  },
+  "projects.role.new": {
+   "de": "Neue Rolle",
+   "en": "New role"
+  },
+  "projects.role.suggested": {
+   "de": "Rolle aus der Vorlage …",
+   "en": "Role from the template …"
+  },
+  "projects.notConnected": {
+   "de": "Nicht verbunden",
+   "en": "Not connected"
   }
  }
 }

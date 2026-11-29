@@ -23,12 +23,14 @@ contextBridge.exposeInMainWorld('alfaShell', {
     ipcRenderer.invoke('stashChangeColumns', dataset, fields),
   stashRemoveDataset: (dataset: string): Promise<Result & { aside?: string }> => ipcRenderer.invoke('stashRemoveDataset', dataset),
   stashRestoreDataset: (aside: string): Promise<Result & { dataset?: string }> => ipcRenderer.invoke('stashRestoreDataset', aside),
-  stashSetImage: (dataset: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined): Promise<Result> =>
+  stashSetImage: (dataset: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined): Promise<Result & { was?: string; now?: string }> =>
     ipcRenderer.invoke('stashSetImage', dataset, position, picture),
   stashImport: (dataset: string, fields: { id: string; name: string; type?: string }[], rows: { id: string; values: Record<string, string | number>; origin: string }[]): Promise<Result & { positions?: number[] }> =>
     ipcRenderer.invoke('stashImport', dataset, fields, rows),
   stashRenameDataset: (dataset: string, name: string): Promise<Result> =>
     ipcRenderer.invoke('stashRenameDataset', dataset, name),
+  stashSetImageFile: (dataset: string, position: number, file: string): Promise<Result> => ipcRenderer.invoke('stashSetImageFile', dataset, position, file),
+  stashSetPack: (dataset: string, pack: string): Promise<Result> => ipcRenderer.invoke('stashSetPack', dataset, pack),
   settingsWrite: (key: string, value: unknown): Promise<Result> =>
     ipcRenderer.invoke('settingsWrite', key, value),
   settingsSetPermission: (name: string, on: boolean): Promise<Result> =>

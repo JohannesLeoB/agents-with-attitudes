@@ -7,7 +7,7 @@ import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, Projec
 import type { Failure, Result } from '../../shared/basics'
 import type { MailAccount, MailBody, MailFolder, MailMessage, MailPage } from '../../shared/mail_record'
 import type { KnowledgeSet } from '../../shared/knowledge_record'
-import type { StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock } from '../../shared/stash_record'
+import type { PackFilter, StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock, ValueOrigin } from '../../shared/stash_record'
 import * as sampleKnowledge from './sample/knowledge'
 import * as sampleMail from './sample/mail'
 import * as sampleProjects from './sample/projects'
@@ -32,6 +32,8 @@ declare global {
       projectsRename: (rules: FolderRules, ref: ProjectRef, change: ProjectRename) => Promise<{ record: ProjectRecord } | Failure>
       projectsChooseFolder: () => Promise<SettingsResult & { path?: string }>
       stashRenameDataset: (dataset: string, name: string) => Promise<StashResult>
+      stashSetPack: (dataset: string, pack: string) => Promise<StashResult>
+      stashSetImageFile: (dataset: string, position: number, file: string) => Promise<StashResult>
       stashSetValue: (dataset: string, position: number, key: string, value: string | number | null, label?: string) => Promise<StashResult>
       stashSetQuantity: (dataset: string, position: number, target: number, who: string, text: string, reason: string) => Promise<StashResult>
       stashUndoStock: (dataset: string, position: number, who: string, undo: string, undoOf: string) => Promise<StashResult>
@@ -42,7 +44,7 @@ declare global {
       stashChangeColumns: (dataset: string, fields: { id: string; name: string; type?: string }[]) => Promise<StashResult & { aside?: string }>
       stashRemoveDataset: (dataset: string) => Promise<StashResult & { aside?: string }>
       stashRestoreDataset: (aside: string) => Promise<StashResult & { dataset?: string }>
-      stashSetImage: (dataset: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined) => Promise<StashResult>
+      stashSetImage: (dataset: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined) => Promise<StashResult & { was?: string; now?: string }>
       stashImport: (dataset: string, fields: { id: string; name: string; type?: string }[], rows: StashRow[]) => Promise<StashResult & { positions?: number[] }>
     }
   }
@@ -95,6 +97,8 @@ export async function saveWork(name: string, data: unknown) {
 export type SettingsResult = Result
 export const readSettings = (keys: string[]): Promise<Record<string, unknown>> =>
   inApp() ? json('/settings?keys=' + encodeURIComponent(keys.join(','))) : sampleSettings.read(keys)
+/** The providers of the services the user connected (clickup, clockodo, google ...). A browser has the sample world's. */
+export const readServices = (): Promise<string[]> => (inApp() ? json('/settings/services') : Promise.resolve(['clickup', 'clockodo']))
 /** What each permission shares; `missing` names a table or column of the Swift database that is not there, the rest are the defaults. */
 export const readPermissions = (): Promise<{ values: Record<string, boolean>; missing?: string }> =>
   inApp() ? json('/settings/permissions') : sampleSettings.permissions()
@@ -145,6 +149,11 @@ async function changeInApp(dataset: string, change: { name?: string; fields?: St
   return window.alfaShell!.stashChangeColumns(dataset, change.fields.map(({ id, name, type }) => ({ id, name, type })))
 }
 
+/** The pack an area starts from; none with ''. */
+export const stashSetPack = (dataset: string, pack: string): Promise<StashResult> =>
+  inApp() ? window.alfaShell!.stashSetPack(dataset, pack) : sample.setPack(dataset, pack)
+export const stashSetImageFile = (dataset: string, position: number, file: string): Promise<StashResult> =>
+  inApp() ? window.alfaShell!.stashSetImageFile(dataset, position, file) : Promise.resolve({})
 export const stashDatasets = (): Promise<StashDataset[]> => (inApp() ? json('/stash/datasets') : sample.datasets())
 export const stashItems = (dataset: string): Promise<StashContent> =>
   inApp() ? json('/stash/items?dataset=' + encodeURIComponent(dataset)) : sample.items(dataset)
@@ -178,14 +187,15 @@ export const stashRemoveDataset = (dataset: string): Promise<StashResult & { asi
   inApp() ? window.alfaShell!.stashRemoveDataset(dataset) : sample.removeDataset(dataset)
 export const stashRestoreDataset = (aside: string): Promise<StashResult & { dataset?: string }> =>
   inApp() ? window.alfaShell!.stashRestoreDataset(aside) : sample.restoreDataset(aside)
-export const stashSetImage = async (dataset: string, position: number, file: File | undefined): Promise<StashResult> =>
+/** The result names the picture file before and after, so that a change of picture can be taken back with stashSetImageFile. */
+export const stashSetImage = async (dataset: string, position: number, file: File | undefined): Promise<StashResult & { was?: string; now?: string }> =>
   inApp()
     ? window.alfaShell!.stashSetImage(dataset, position, file && { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })
     : sample.setImage(dataset, position, file)
 
 /** The mail. In the app it is the Swift app's cache in alfa.sqlite, read through alfa://data and not written: Swift syncs with IMAP and SMTP, so a local change would be overwritten.
  * In a browser it is the sample world, which takes writes. */
-export type { StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock }
+export type { PackFilter, StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock, ValueOrigin }
 export type { MailAccount, MailBody, MailFolder, MailMessage, MailPage }
 export const mailAccounts = (): Promise<{ accounts: MailAccount[]; now: string; missing?: string }> =>
   inApp() ? json('/mail/accounts') : sampleMail.accounts()
@@ -209,7 +219,8 @@ export const mailUnsend = (inlet: string, folder: string, id: string): Promise<S
 export type { KnowledgeSet }
 export const knowledgeRead = (): Promise<KnowledgeSet[]> => (inApp() ? json('/knowledge') : sampleKnowledge.read())
 
-export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
+/** The URL of a file on disk; with `thumb` a copy at most that wide, for lists. */
+export const fileURL = (path: string, thumb?: number) => 'alfa://data/file?path=' + encodeURIComponent(path) + (thumb ? '&thumb=' + thumb : '')
 
 /** Saves the page's print form as a PDF where the user chooses; returns the path, or '' when cancelled. A browser prints instead. */
 export async function savePDF(name: string): Promise<string> {

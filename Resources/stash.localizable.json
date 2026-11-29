@@ -3336,6 +3336,40 @@
   "stash.error.fieldExists": {
    "de": "Ein Feld „{1}“ gibt es schon.",
    "en": "A field “{1}” already exists."
+  },
+  "stash.area.first": {
+   "de": "Stash",
+   "en": "Stash"
+  },
+  "stash.area.pack": {
+   "de": "Vorlage",
+   "en": "Pack"
+  },
+  "stash.area.pack.note": {
+   "de": "Was eine Vorlage kennt, zeigt der Bereich: Spalten, Filter und Zeichen der Gruppen.",
+   "en": "What a pack knows, the area shows: columns, filters and the signs of the groups."
+  },
+  "stash.area.pack.none": {
+   "de": "Keine",
+   "en": "None"
+  },
+  "stash.checkout.noBoard": {
+   "de": "Noch kein Entwurf in Zeichnen. Lege dort einen an.",
+   "en": "No draft in Draws yet. Make one there."
+  },
+  "stash.checkout.noProject": {
+   "de": "Noch kein Projekt. Lege eines in Projekte an.",
+   "en": "No project yet. Make one in Projects."
+  },
+  "stash.reorder.all": {
+   "de": {
+    "one": "Nachbestellen: 1 Eintrag …",
+    "other": "Nachbestellen: %lld Einträge …"
+   },
+   "en": {
+    "one": "Reorder: 1 entry …",
+    "other": "Reorder: %lld entries …"
+   }
   }
  }
 }

@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { SymbolButton, TextButton } from "../../chrome";
+import { showMenu, SymbolButton, TextButton } from "../../chrome";
 import {
   AddRow,
   BlockHead,
@@ -39,6 +39,9 @@ import {
   removeFolder,
   renameFolder,
   ROLES,
+  removeRole,
+  renameRole,
+  shownRoles,
 } from "./scheme";
 
 /** The options, plus the stored value when it is none of them: what is stored is shown as it is. */
@@ -481,22 +484,61 @@ function SchemeTree() {
       />
       <BlockHead>{t("projects.roles")}</BlockHead>
       <BlockNote>{t("projects.folder.roles.note")}</BlockNote>
-      {ROLES.map((role) => {
+      {shownRoles(scheme).map((role) => {
         const current = scheme.roles[role];
+        const built = ROLES.includes(role);
+        const name = built ? t(`projects.role.${role}`) : role;
         const options: [string, string][] = [["", t("projects.role.none")], ...known.map((path): [string, string] => [path, path])];
         return (
-          <FieldRow key={role} label={t(`projects.role.${role}`)}>
+          <FieldRow
+            key={role}
+            label={
+              built ? name : <ValueField wide label={t("projects.role.name")} value={role} onChange={(v) => set(renameRole(scheme, role, v.trim()))} />
+            }
+          >
             {missing.includes(role) && <ValueText>{t("projects.folder.role.missing", current)}</ValueText>}
             <Choice
               value={current ?? ""}
-              label={t(`projects.role.${role}`)}
+              label={name}
               text={current && !known.includes(current) ? t("projects.folder.role.missing", current) : undefined}
               options={options}
               onChange={(path) => set(assignRole(scheme, role, path || undefined))}
             />
+            {!built && (
+              <SymbolButton
+                icon="trash"
+                help={t("shell.action.remove")}
+                bare
+                onClick={() => {
+                  settings.apply({ folder: removeRole(scheme, role) });
+                  notify(t("shell.removed", role), () => settings.apply({ folder: scheme }), { redo: () => settings.apply({ folder: removeRole(scheme, role) }) });
+                }}
+              />
+            )}
           </FieldRow>
         );
       })}
+      <AddRow
+        prompt={t("projects.role.new")}
+        add={(name) => set(assignRole(scheme, name.trim(), known[0]))}
+      />
+      {ROLES.some((role) => !shownRoles(scheme).includes(role)) && (
+        <Buttons>
+          <TextButton
+            onClick={(event) =>
+              showMenu(
+                event,
+                ROLES.filter((role) => !shownRoles(scheme).includes(role)).map((role) => ({
+                  label: t(`projects.role.${role}`),
+                  run: () => set(assignRole(scheme, role, known[0])),
+                })),
+              )
+            }
+          >
+            {t("projects.role.suggested")}
+          </TextButton>
+        </Buttons>
+      )}
     </>
   );
 }

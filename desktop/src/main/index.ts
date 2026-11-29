@@ -1,6 +1,6 @@
 // The Electron main process: one window, the alfa:// scheme for the UI and the user's data, and the few
 // things only the main process may do (PDF, save dialog, snapshot for checks without a visible window).
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, protocol, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent, type MenuItemConstructorOptions } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent, type MenuItemConstructorOptions } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import * as mail from './mail'
@@ -76,6 +76,22 @@ function handOver(url: string) {
 /** A file name as it is written to disk: a "/" becomes ":", which Finder shows as "/". */
 const diskName = (name: string) => name.replaceAll('/', ':').replaceAll('\0', '')
 
+/** A small copy of a picture for a list: made once per file and size, kept while the app runs. The picture itself when it cannot be read as one. */
+const thumbnails = new Map<string, Buffer>()
+function thumbnail(file: string, width: number): Response {
+  const stat = fs.statSync(file)
+  const key = `${file}|${stat.mtimeMs}|${width}`
+  let small = thumbnails.get(key)
+  if (!small) {
+    const image = nativeImage.createFromPath(file)
+    if (image.isEmpty()) return send(file)
+    small = image.getSize().width > width ? image.resize({ width, quality: 'good' }).toPNG() : fs.readFileSync(file)
+    thumbnails.set(key, small)
+  }
+  return new Response(small, { headers: { 'content-type': imageType(small) } })
+}
+const imageType = (bytes: Buffer) => (bytes[0] === 0x89 ? 'image/png' : bytes[0] === 0xff ? 'image/jpeg' : 'application/octet-stream')
+
 function answer(request: Request): Response {
   const url = new URL(request.url)
   if (url.host === 'app') {
@@ -96,6 +112,8 @@ function answer(request: Request): Response {
     }
     case '/settings':
       return Response.json(settings.read((url.searchParams.get('keys') ?? '').split(',').filter(Boolean)))
+    case '/settings/services':
+      return Response.json(settings.services())
     case '/settings/permissions':
       return Response.json(settings.permissions())
     case '/stash/datasets':
@@ -125,7 +143,9 @@ function answer(request: Request): Response {
       // A relative path is one a Draws work stored: it resolves against the folder of the work files.
       const wanted = url.searchParams.get('path') ?? ''
       const file = path.resolve(works, wanted)
-      return fs.existsSync(file) && fs.statSync(file).isFile() ? send(file) : new Response('', { status: 404 })
+      if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return new Response('', { status: 404 })
+      const width = Number(url.searchParams.get('thumb'))
+      return width > 0 ? thumbnail(file, width) : send(file)
     }
   }
   return new Response('', { status: 404 })
@@ -260,6 +280,8 @@ app.whenReady().then(() => {
   handle('stashUndoStock', (_event, dataset: string, position: number, who: string, undo: string, undoOf: string) =>
     stash.undoStock(dataset, position, who, undo, undoOf))
   handle('stashRenameDataset', (_event, dataset: string, name: string) => stash.renameDataset(dataset, name))
+  handle('stashSetImageFile', (_event, dataset: string, position: number, file: string) => stash.setImageFile(dataset, position, file))
+  handle('stashSetPack', (_event, dataset: string, pack: string) => stash.setPack(dataset, pack))
   handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))
   handle('settingsSetPermission', (_event, name: string, on: boolean) => settings.setPermission(name, on))
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
