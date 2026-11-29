@@ -1,8 +1,8 @@
 // Port of SegmentParser and PlanEngine (+Drawing, +Library): zone text -> KitchenSpec.
 import {
-  appliances, cabinetKinds, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KitchenSetup, type KitchenSpec, type VariantHeights, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Zone, groupOf,
+  appliances, cabinetKinds, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KindSetup, type KitchenSetup, type KitchenSpec, type Part, type VariantHeights, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Zone, groupOf,
 } from './model'
-import { defaultShelves, make } from './kitchen'
+import { defaultShelves, generate, make } from './kitchen'
 
 const segmentMinimum = 100
 const grouping = new Set(['.', ' ', ' ', "'"])
@@ -86,6 +86,25 @@ export const shelvesBase = (fits: Compartment[]): number | undefined => fits.fin
 /** The shelf count a cabinet has without its own override: the compartment's count, else the pack's default for the height. */
 export const shelfFallback = (zone: Zone, index: number, cab: Cabinet, height: number, pack: KitchenSetup): number =>
   shelvesBase(zone.compartments[index] ?? []) ?? defaultShelves(cab, height, pack)
+
+/** What a cabinet is, by its own name, its appliance or its kind. */
+export function cabinetTitle(cab: Cabinet, pack: KitchenSetup): string {
+  const device = cab.fronts?.find((f) => f.type === 'appliance' && f.appliance)?.appliance
+  return cab.name ?? (device ? pack.appliance[device]?.name : undefined) ?? pack.kinds[cab.kind]?.name ?? ''
+}
+
+/** The construction parts of one cabinet alone: no fronts, worktop or neighbours; a cabinet that needs a host or hangs high stands on its own at the floor. */
+export function cabinetParts(cab: Cabinet, setup: KitchenSetup, heights?: VariantHeights): Part[] {
+  const kind = setup.kinds[cab.kind]
+  if (!kind) return []
+  const own: KindSetup = kind.mount === 'floor' ? kind : { ...kind, mount: 'wall' }
+  const pack = own === kind ? setup : { ...setup, kinds: { ...setup.kinds, [cab.kind]: own } }
+  const spec: KitchenSpec = { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items: [cab] }], worktop: false, plinth: true, wall: true, prefix: 'k', heights: specHeights(heights) }
+  const parts = generate(spec, pack, { construct: true }).parts
+  if (kind.mount === 'floor' || !parts.length) return parts
+  const low = Math.min(...parts.map((p) => p.z))
+  return parts.map((p) => ({ ...p, z: p.z - low }))
+}
 
 /** The variant's heights as the generator takes them. */
 export const specHeights = (h?: VariantHeights): KitchenSpec['heights'] =>

@@ -87,18 +87,6 @@ type RawSetup = {
   sheet: SheetTemplate
 }
 
-/** The knowledge-pack atom behind a setup value (path inside drawing.kitchen, e.g. `back`), if its layer names one. */
-export function atomOf(...keys: string[]): string | undefined {
-  const path = keys.join('.')
-  const layers = ((raw as unknown as RawSetup).drawing.kitchen.layers ?? []) as Layer[]
-  let found: string | undefined
-  for (const layer of layers) {
-    const atom = (layer?.values?.[path] as { atom?: string } | null | undefined)?.atom
-    if (atom) found = atom
-  }
-  return found
-}
-
 export function loadPacks(): Packs {
   const setup = raw as unknown as RawSetup
   const drawing = setup.drawing

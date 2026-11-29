@@ -211,8 +211,11 @@ export function moveCabinet(variants: RawVariant[], v: number, z: number, from: 
   })
 }
 
+/** A change that changes nothing hands back the very same array, so it makes no undo step. */
+const unless = (variants: RawVariant[], next: RawVariant[], v: number) => (JSON.stringify(next[v]) === JSON.stringify(variants[v]) ? variants : next)
+
 function tailor(variants: RawVariant[], v: number, z: number, index: number, clearsFits: boolean, edit: (o: RawOverride) => RawOverride) {
-  return withZone(variants, v, z, (zone) => {
+  return unless(variants, withZone(variants, v, z, (zone) => {
     const overrides = [...(zone.overrides ?? [])]
     while (overrides.length <= index) overrides.push({})
     overrides[index] = clean(edit({ ...overrides[index] }))
@@ -222,7 +225,7 @@ function tailor(variants: RawVariant[], v: number, z: number, index: number, cle
       compartments = trimmed(compartments, (f: RawFit[]) => !f.length)
     }
     return { ...zone, overrides: trimmed(overrides, emptyOverride), compartments }
-  })
+  }), v)
 }
 
 const keepWidthOrigin = (o: RawOverride): Record<string, string> => (o.origin?.width ? { width: String(o.origin.width) } : {})
@@ -272,7 +275,7 @@ export function setShelves(variants: RawVariant[], v: number, z: number, index: 
 /** One of the kitchen heights of a variant (Sockel, Korpushöhe, Arbeitsplatte); empty puts the pack's value back. */
 export function setHeight(variants: RawVariant[], v: number, key: 'plinth' | 'carcass' | 'worktop', value: number | undefined) {
   if (value !== undefined && !(Number.isFinite(value) && value >= least[key])) return variants
-  return variants.map((variant, i) => {
+  return unless(variants, variants.map((variant, i) => {
     if (i !== v) return variant
     const heights = { ...(variant.heights ?? {}) }
     const origin = { ...(heights.origin ?? {}) }
@@ -281,7 +284,7 @@ export function setHeight(variants: RawVariant[], v: number, key: 'plinth' | 'ca
     const keep = Object.keys(heights).length > 0
     const { heights: _drop, ...rest } = variant
     return keep ? { ...rest, heights: { ...heights, origin } } : rest
-  })
+  }), v)
 }
 
 export function resetCabinet(variants: RawVariant[], v: number, z: number, index: number) {

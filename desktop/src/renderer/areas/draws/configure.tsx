@@ -2,11 +2,11 @@
 import { type ReactNode, useMemo } from 'react'
 import { Buttons, Choice, FieldRow, Fold, Hint, NumberField, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { t, tn } from '../../core/texts'
-import { board, extent, type SheetItem } from './composer'
+import { board, frontWorld, type SheetItem } from './composer'
 import * as edit from './edits'
 import { generate, make, shelfLimit, shelvesFor } from './kitchen'
-import { cabinetKinds, splitFromName, type CabinetKind, type CompartmentKind, type LibraryCabinet, type Split, type Variant } from './model'
-import { cabinetFor, kitchenSpec, parseSegments, shelfFallback } from './plan'
+import { cabinetKinds, splitFromName, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type Variant } from './model'
+import { cabinetFor, cabinetTitle, kitchenSpec, parseSegments, shelfFallback } from './plan'
 import { kitchenHeights, MeasureField, measuresOf } from './measure'
 import type { IsoStyle, Packs } from './setup'
 import type { ViewSpec } from './composer'
@@ -27,10 +27,7 @@ export function ConfiguratorCanvas({ variant, packs, library, style, selection, 
       const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + selection.zone, variant.heights)
       if (!spec) return { items: [], picks: [], names: [] as string[], world: { x: 0, y: 0, w: 400, h: 300 } }
       const parts = generate(spec, packs.kitchen).parts
-      const e = extent(parts, 'front')
-      const t = packs.template
-      const w = Math.max(e.w, 0) / scale + 2 * t.band + 2 * t.chainOffset + 2 * t.chainStep
-      const h = (Math.max(e.h, 0) + Math.max(0, e.y)) / scale + 2 * t.band + 2 * t.chainOffset + 2 * t.chainStep
+      const { w, h } = frontWorld(parts, packs, scale)
       const composed = board(parts, packs, [{ view: 'front', x: 0, y: 0, w, h, scale, dims: true }], style.view, style.iso)
       const pattern = new RegExp('^z' + selection.zone + 'r\\d+c(\\d+)')
       const boxes = new Map<number, Box>()
@@ -43,7 +40,7 @@ export function ConfiguratorCanvas({ variant, packs, library, style, selection, 
         const x1 = Math.max(item.x + item.w, now ? now.x + now.w : -Infinity), y1 = Math.max(item.y + item.h, now ? now.y + now.h : -Infinity)
         boxes.set(index, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
       }
-      const names = parseSegments(zone.segments).map((_, index) => cabinetFor(zone, index, library, packs.kitchen).name ?? packs.kitchen.kinds[cabinetFor(zone, index, library, packs.kitchen).kind]?.name ?? '')
+      const names = parseSegments(zone.segments).map((_, index) => cabinetTitle(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen))
       return { items: composed.items, picks: [...boxes.entries()], names, world: { x: 0, y: 0, w, h } }
     } catch (error) {
       return { error: t('draws.plan.drawingFailed', (error as Error).message) }
@@ -103,6 +100,18 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   const fitKinds: CompartmentKind[] = ['drawer', 'shelves', 'open', 'appliance']
   const measures = cabinet ? measuresOf(cabinet, segment.width, pack, variant.heights) : undefined
   const kitchen = kitchenHeights(variant.heights, pack)
+  /** The stepper of a counted compartment: shelves follow the cabinet's one shelf count, drawers their own. */
+  const counted = (fit: Compartment, k: number) => {
+    if (fit.kind !== 'drawer' && fit.kind !== 'shelves') return null
+    const shelves = fit.kind === 'shelves' && cabinet && measures
+    const label = t('draws.fit.' + fit.kind + '.name')
+    return shelves ? (
+      <Stepper value={shelvesFor(cabinet, pack, variant.heights.carcass)} min={0} max={shelfLimit(measures.height, pack)} label={label} unit={t('draws.carcass.shelves.unit')}
+        onChange={(count) => apply(edit.setShelves(raws, v, z, i, count, shelfFallback(zone, i, cabinet, measures.height, pack)))} />
+    ) : (
+      <Stepper value={fit.count} min={1} label={label} onChange={(count) => apply(edit.stepCompartment(raws, v, z, i, k, count - fit.count))} />
+    )
+  }
   const choices = cabinetKinds.filter((kind) => pack.kinds[kind]).map((kind) => [kind, pack.kinds[kind].name] as [string, string])
 
   return (
@@ -171,15 +180,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
         <Fold label={t('draws.fits')} note={fits.length || undefined}>
           {fits.map((fit, k) => (
             <FieldRow key={k} label={fit.kind === 'drawer' || fit.kind === 'shelves' ? t('draws.fit.' + fit.kind + '.name') : t('draws.fit.' + fit.kind)}>
-              {fit.kind === 'drawer' || fit.kind === 'shelves' ? (
-                fit.kind === 'shelves' && cabinet && measures ? (
-                  <Stepper value={shelvesFor(cabinet, pack, variant.heights.carcass)} min={0} max={shelfLimit(measures.height, pack)} label={t('draws.fit.shelves.name')} unit={t('draws.carcass.shelves.unit')}
-                    onChange={(count) => apply(edit.setShelves(raws, v, z, i, count, shelfFallback(zone, i, cabinet, measures.height, pack)))} />
-                ) : (
-                  <Stepper value={fit.count} min={1} label={t('draws.fit.drawer.name')}
-                    onChange={(count) => apply(edit.stepCompartment(raws, v, z, i, k, count - fit.count))} />
-                )
-              ) : null}
+              {counted(fit, k)}
               <SymbolButton help={t('draws.fit.remove')} icon="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
             </FieldRow>
           ))}

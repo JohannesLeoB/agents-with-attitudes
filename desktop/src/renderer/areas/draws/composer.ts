@@ -512,3 +512,42 @@ function isoDraw(parts: Part[], packs: Packs, spec: ViewSpec, s: IsoStyle, room:
   items.push({ t: 'text', text, x: title[0], y: title[1], size: ci.textTitle, anchor: 'start', weight: ci.weightTitle, color: ci.ink, rotation: 0 })
   return n
 }
+
+/** Paper size in mm of a front view at 1:`scale` with its band and dimension chains. */
+export function frontWorld(parts: Part[], packs: Packs, scale: number): { w: number; h: number } {
+  const e = extent(parts, 'front')
+  const t = packs.template
+  const frame = 2 * t.band + 2 * t.chainOffset + 2 * t.chainStep
+  return { w: Math.max(e.w, 0) / scale + frame, h: (Math.max(e.h, 0) + Math.max(0, e.y)) / scale + frame }
+}
+
+export function boundsOf(items: SheetItem[]): Rect | undefined {
+  const xs: number[] = [], ys: number[] = []
+  for (const item of items) {
+    switch (item.t) {
+      case 'rect': xs.push(item.x, item.x + item.w); ys.push(item.y, item.y + item.h); break
+      case 'line': xs.push(item.x1, item.x2); ys.push(item.y1, item.y2); break
+      case 'polygon': item.points.forEach(([x, y]) => { xs.push(x); ys.push(y) }); break
+      case 'text': {
+        const width = item.text.length * item.size * 0.55
+        const x0 = item.anchor === 'middle' ? item.x - width / 2 : item.anchor === 'end' ? item.x - width : item.x
+        xs.push(x0, x0 + width); ys.push(item.y - item.size, item.y)
+      }
+    }
+  }
+  if (!xs.length) return undefined
+  const x = Math.min(...xs), y = Math.min(...ys)
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
+}
+
+/** The drawing on its own paper card: the title moves above the drawing and the card is cut to fit it. */
+export function onPaper(items: SheetItem[], packs: Packs, margin = 6): { items: SheetItem[]; world: Rect } {
+  const title = packs.ci.textTitle
+  const heads = items.filter((i) => i.t === 'text' && i.size === title)
+  const body = items.filter((i) => !heads.includes(i))
+  const drawing = boundsOf(body) ?? { x: 0, y: 0, w: 1, h: 1 }
+  const moved = heads.map((i) => ({ ...i, x: drawing.x, y: drawing.y - title * 0.8 }))
+  const all = boundsOf([...body, ...moved]) ?? drawing
+  const world = { x: all.x - margin, y: all.y - margin, w: all.w + 2 * margin, h: all.h + 2 * margin }
+  return { items: [{ t: 'rect', ...world, fill: packs.ci.paper }, ...body, ...moved], world }
+}

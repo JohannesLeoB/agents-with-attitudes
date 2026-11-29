@@ -48,6 +48,8 @@ export interface Part {
   w: number; d: number; h: number
   role?: string
   group?: string
+  /** What a construction part is, where a list needs it: `shelf`. */
+  kind?: string
 }
 
 export type Split =
@@ -233,7 +235,7 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
   return {
     id: String(raw?.id ?? crypto.randomUUID()),
     letter: String(raw?.letter ?? ''),
-    heights: Object.fromEntries((['plinth', 'carcass', 'worktop'] as const).flatMap((k) => (typeof raw?.heights?.[k] === 'number' && raw.heights[k]! >= 0 ? [[k, raw.heights[k]]] : []))),
+    heights: Object.fromEntries((['plinth', 'carcass', 'worktop'] as const).flatMap((k) => (typeof raw?.heights?.[k] === 'number' && raw.heights[k]! >= (k === 'carcass' ? 1 : 0) ? [[k, raw.heights[k]]] : []))),
     stage: String(raw?.stage ?? 'planning'),
     zones: zones.length ? zones : [decodeZone({ segments: raw?.segments ?? '' })],
     materials: raw?.materials ?? {},
@@ -254,7 +256,7 @@ function decodeZone(raw: RawZone | null | undefined): Zone {
     segments: raw?.segments ?? '',
     compartments: raw?.compartments ?? [],
     overrides: (raw?.overrides ?? []).map((o) => ({
-      kind: o?.kind, height: o?.height, depth: o?.depth, shelves: o?.shelves, hinge: o?.hinge, origin: o?.origin,
+      kind: o?.kind, height: o?.height, depth: o?.depth, shelves: typeof o?.shelves === 'number' && Number.isInteger(o.shelves) && o.shelves >= 0 ? o.shelves : undefined, hinge: o?.hinge, origin: o?.origin,
       split: typeof o?.split === 'string' ? splitFromName(o.split) : undefined,
     })),
   }

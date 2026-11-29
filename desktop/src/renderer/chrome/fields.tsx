@@ -1,6 +1,6 @@
 // Settings rows and their controls: value field, toggle, segments, choice, add row, block heads.
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { t } from '../core/texts'
+import { locale, t } from '../core/texts'
 import { cx, Glyph, SymbolButton, TextButton } from './basics'
 import { showMenu } from './menu'
 import './fields.css'
@@ -172,8 +172,18 @@ export const Fold = ({ label, note, open = true, onToggle, children }: {
 /** A sentence that explains or warns, inside a lane. */
 export const Hint = ({ children }: { children: ReactNode }) => <p className="hint">{children}</p>
 
+const marks = new Intl.NumberFormat(locale).formatToParts(11111.1)
+const group = marks.find((p) => p.type === 'group')?.value ?? ''
+const decimal = marks.find((p) => p.type === 'decimal')?.value ?? '.'
+
+/** Reads a number the way the language writes it: "720,5" and "1.200" in German, "720.5" and "1,200" in English. */
+function readNumber(text: string): number {
+  const plain = text.replace(/\s/g, '').split(group).join('').split(decimal).join('.')
+  return /^-?\d*\.?\d+$/.test(plain) ? Number(plain) : NaN
+}
+
 /**
- * A number with its unit, right-aligned. Return or leaving commits, Escape restores; a comma counts as decimal point.
+ * A number with its unit, right-aligned. Return or leaving commits, Escape restores; numbers are read in the app's language.
  * Something that is not a number, or lies outside `min`..`max`, is not committed: the shown value comes back.
  * Emptying the field commits `undefined`, the call to take the inherited value over; the field then shows `value` again.
  */
@@ -191,7 +201,7 @@ export function NumberField({ value, placeholder, unit, label, min, max, onCommi
   const picked = useRef(false)
   useEffect(() => setText(shown), [shown])
   const commit = () => {
-    const parsed = text.trim() === '' ? undefined : Number(text.replace(/\./g, '').replace(',', '.'))
+    const parsed = text.trim() === '' ? undefined : readNumber(text)
     const valid = parsed === undefined || (Number.isFinite(parsed) && (min === undefined || parsed >= min) && (max === undefined || parsed <= max))
     if (!valid) return setText(shown)
     if (parsed !== value) onCommit(parsed)

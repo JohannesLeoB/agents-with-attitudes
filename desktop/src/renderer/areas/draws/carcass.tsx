@@ -3,19 +3,18 @@
 import { type ReactNode, useMemo } from 'react'
 import { Chip, FieldRow, Fold, Hint, LaneRow, Placeholder, Stepper, Surface, ValueText } from '../../chrome'
 import { t } from '../../core/texts'
-import { board, extent, type SheetItem, type ViewSpec } from './composer'
+import { board, frontWorld, onPaper, type SheetItem, type ViewSpec } from './composer'
 import * as edit from './edits'
-import { generate, isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
+import { isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
 import { type CabinetMeasures, MeasureField, measuresOf } from './measure'
-import type { Cabinet, KindSetup, KitchenSpec, LibraryCabinet, Part, Variant } from './model'
-import { cabinetFor, parseSegments, shelfFallback, specHeights } from './plan'
-import { atomOf, type IsoStyle, type Packs } from './setup'
+import type { Cabinet, KindSetup, LibraryCabinet, Part, Variant } from './model'
+import { cabinetFor, cabinetParts, cabinetTitle, parseSegments, shelfFallback } from './plan'
+import type { IsoStyle, Packs } from './setup'
 import type { Editing } from './configure'
 import type { Selection } from './work'
 
 const scale = 10
 const isoWorld = 140
-const margin = 6
 
 /** The cabinet picked in the open variant with everything the lanes need; drawing it is a separate step that may fail. */
 export interface Picked {
@@ -27,72 +26,25 @@ export interface Picked {
   i: number
 }
 
-/** What the cabinet is, by its own name, its appliance or its kind; never an id. */
-export function titleOf(cabinet: Cabinet, packs: Packs): string {
-  const device = cabinet.fronts?.find((f) => f.type === 'appliance' && f.appliance)?.appliance
-  return cabinet.name ?? (device ? packs.kitchen.appliance[device]?.name : undefined) ?? packs.kitchen.kinds[cabinet.kind]?.name ?? ''
-}
-
 export function pickedOf(variant: Variant | undefined, selection: Selection, library: LibraryCabinet[], packs: Packs): Picked | undefined {
   const zone = variant?.zones[selection.zone]
   const segment = zone && parseSegments(zone.segments)[selection.segment]
   if (!variant || !zone || !segment) return undefined
   const cabinet = cabinetFor(zone, selection.segment, library, packs.kitchen)
   return {
-    cabinet, kind: packs.kitchen.kinds[cabinet.kind], title: titleOf(cabinet, packs), z: selection.zone, i: selection.segment,
+    cabinet, kind: packs.kitchen.kinds[cabinet.kind], title: cabinetTitle(cabinet, packs.kitchen), z: selection.zone, i: selection.segment,
     measures: measuresOf(cabinet, segment.width, packs.kitchen, variant.heights),
   }
 }
 
-/** The carcass parts of one cabinet alone: no fronts, worktop or neighbours; a cabinet that needs a host or hangs high is drawn on its own at the floor. */
+/** The carcass parts of the picked cabinet, or why it cannot be drawn. */
 export function carcassParts(variant: Variant, picked: Picked, packs: Packs): Part[] | { error: string } {
   try {
-    const { cabinet, kind } = picked
-    if (!kind) return { error: t('draws.carcass.unsupported') }
-    const own: KindSetup = kind.mount === 'floor' ? kind : { ...kind, mount: 'wall' }
-    const setup = own === kind ? packs.kitchen : { ...packs.kitchen, kinds: { ...packs.kitchen.kinds, [cabinet.kind]: own } }
-    const spec: KitchenSpec = { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items: [cabinet] }], worktop: false, plinth: true, wall: true, prefix: 'k', heights: specHeights(variant.heights) }
-    const parts = generate(spec, setup, { construct: true }).parts
-    if (!parts.length) return { error: t('draws.carcass.unsupported') }
-    if (kind.mount === 'floor') return parts
-    const low = Math.min(...parts.map((p) => p.z))
-    return parts.map((p) => ({ ...p, z: p.z - low }))
+    const parts = cabinetParts(picked.cabinet, packs.kitchen, variant.heights)
+    return parts.length ? parts : { error: t('draws.carcass.unsupported') }
   } catch (error) {
     return { error: error instanceof SizeError ? t('draws.carcass.' + error.code) : t('draws.carcass.unsupported') }
   }
-}
-
-interface Box { x: number; y: number; w: number; h: number }
-
-function boundsOf(items: SheetItem[]): Box | undefined {
-  const xs: number[] = [], ys: number[] = []
-  for (const item of items) {
-    switch (item.t) {
-      case 'rect': xs.push(item.x, item.x + item.w); ys.push(item.y, item.y + item.h); break
-      case 'line': xs.push(item.x1, item.x2); ys.push(item.y1, item.y2); break
-      case 'polygon': item.points.forEach(([x, y]) => { xs.push(x); ys.push(y) }); break
-      case 'text': {
-        const width = item.text.length * item.size * 0.55
-        const x0 = item.anchor === 'middle' ? item.x - width / 2 : item.anchor === 'end' ? item.x - width : item.x
-        xs.push(x0, x0 + width); ys.push(item.y - item.size, item.y)
-      }
-    }
-  }
-  if (!xs.length) return undefined
-  const x = Math.min(...xs), y = Math.min(...ys)
-  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
-}
-
-/** The drawing on its own paper card: the title moves above the drawing and the card is cut to fit. */
-function onPaper(items: SheetItem[], packs: Packs): { items: SheetItem[]; world: Box } {
-  const title = packs.ci.textTitle
-  const heads = items.filter((i) => i.t === 'text' && i.size === title)
-  const body = items.filter((i) => !heads.includes(i))
-  const drawing = boundsOf(body) ?? { x: 0, y: 0, w: 1, h: 1 }
-  const moved = heads.map((i) => ({ ...i, x: drawing.x, y: drawing.y - title * 0.8 }))
-  const all = boundsOf([...body, ...moved]) ?? drawing
-  const world = { x: all.x - margin, y: all.y - margin, w: all.w + 2 * margin, h: all.h + 2 * margin }
-  return { items: [{ t: 'rect', ...world, fill: packs.ci.paper }, ...body, ...moved], world }
 }
 
 /** The carcass in iso or front view at the center, on paper. */
@@ -105,11 +57,8 @@ export function CarcassCanvas({ variant, packs, library, style, selection, mode,
     if (!variant || !picked) return undefined
     const parts = carcassParts(variant, picked, packs)
     if ('error' in parts) return parts
-    const tpl = packs.template
     if (mode === 'iso') return onPaper(board(parts, packs, [{ view: 'iso', x: 0, y: 0, w: isoWorld, h: isoWorld, dims: false }], style.view, style.iso).items, packs)
-    const e = extent(parts, 'front')
-    const w = Math.max(e.w, 0) / scale + 2 * tpl.band + 2 * tpl.chainOffset + 2 * tpl.chainStep
-    const h = (Math.max(e.h, 0) + Math.max(0, e.y)) / scale + 2 * tpl.band + 2 * tpl.chainOffset + 2 * tpl.chainStep
+    const { w, h } = frontWorld(parts, packs, scale)
     return onPaper(board(parts, packs, [{ view: 'front', x: 0, y: 0, w, h, scale, dims: true }], style.view, style.iso).items, packs)
   }, [variant, picked, packs, style, mode])
   if (!picked || !picture) return <Placeholder text={t('draws.carcass.pick')} />
@@ -145,7 +94,7 @@ export function CarcassList({ variant, packs, library, selection, onSelect }: {
   const rows = variant.zones.map((zone, z) => ({
     zone, z, items: parseSegments(zone.segments).map((segment, i) => {
       const cabinet = cabinetFor(zone, i, library, packs.kitchen)
-      return { i, name: titleOf(cabinet, packs), width: segment.width, code: segment.code || cabinet.kind }
+      return { i, name: cabinetTitle(cabinet, packs.kitchen), width: segment.width, code: segment.code || cabinet.kind }
     }),
   }))
   if (!rows.some((r) => r.items.length)) return <Hint>{t('draws.carcass.none')}</Hint>
@@ -176,9 +125,7 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
   const pack = packs.kitchen
   const construction = pack.construction ?? {}
   const value = (n: number | undefined) => <ValueText>{n === undefined ? t('draws.carcass.open') : `${n} mm`}</ValueText>
-  const row = (key: string, n: number | undefined, path: string) => (
-    <FieldRow key={key} label={t('draws.carcass.' + key)} sub={atomOf(path)}>{value(n)}</FieldRow>
-  )
+  const row = (key: string, n: number | undefined) => <FieldRow key={key} label={t('draws.carcass.' + key)}>{value(n)}</FieldRow>
   const m = picked?.measures
   const z = selection.zone, i = selection.segment
   const shelved = picked && m && !isOpening(picked.cabinet, pack)
@@ -203,13 +150,13 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
         )}
       </Fold>
       <Fold label={t('draws.carcass.construction')}>
-        {row('panel', pack.panel, 'panel')}
-        {row('back', pack.back, 'back')}
+        {row('panel', pack.panel)}
+        {row('back', pack.back)}
         {m?.plinth !== undefined && <FieldRow label={t('draws.carcass.plinth')}>{value(m.plinth)}</FieldRow>}
-        {row('groove', construction.grooveOffset, 'construction.grooveOffset')}
-        {row('allowance', construction.backAllowance, 'construction.backAllowance')}
-        {row('play', construction.shelfPlay, 'construction.shelfPlay')}
-        {row('setback', construction.shelfSetback, 'construction.shelfSetback')}
+        {row('groove', construction.grooveOffset)}
+        {row('allowance', construction.backAllowance)}
+        {row('play', construction.shelfPlay)}
+        {row('setback', construction.shelfSetback)}
       </Fold>
     </>
   )

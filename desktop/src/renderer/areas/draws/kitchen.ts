@@ -22,8 +22,6 @@ const isCorner = (s: Slot) => s.kind.cornerDepths !== undefined
 
 interface Leaf { front: Front; side: HingeSide; height: number; top: number; index: number }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-
 export function make(f: string): Front | undefined {
   if (['door', 'drawers', 'appliance', 'open', 'glass'].includes(f)) return { type: f as Front['type'] }
   if (['oven', 'dishwasher', 'fridge', 'hob', 'sink'].includes(f)) return { type: 'appliance', appliance: f as Front['appliance'] }
@@ -56,8 +54,12 @@ const frontsOf = (cab: Cabinet, pack: KitchenSetup): Front[] => {
   return cab.fronts ?? (fallback ? [fallback] : [])
 }
 
-const hasInlay = (cab: Cabinet, pack: KitchenSetup) =>
-  frontsOf(cab, pack).some((f) => f.type === 'appliance' && f.appliance && pack.appliance[f.appliance]?.inlay !== undefined)
+const isInlay = (fr: Front, pack: KitchenSetup) => fr.type === 'appliance' && !!fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined
+
+/** Fronts that are appliances built in from above (sink, hob) apart from the fronts that close the cabinet. */
+const splitInlays = (fronts: Front[], pack: KitchenSetup) => ({ inlays: fronts.filter((f) => isInlay(f, pack)), rest: fronts.filter((f) => !isInlay(f, pack)) })
+
+const hasInlay = (cab: Cabinet, pack: KitchenSetup) => splitInlays(frontsOf(cab, pack), pack).inlays.length > 0
 
 /** Shelves a hollow cabinet gets when none is stored: the pack's spacing, none under a sink or hob. */
 export function defaultShelves(cab: Cabinet, height: number, pack: KitchenSetup): number {
@@ -65,17 +67,20 @@ export function defaultShelves(cab: Cabinet, height: number, pack: KitchenSetup)
   return Math.min(shelfLimit(height, pack), Math.max(0, Math.trunc(height / pack.shelf) - 1))
 }
 
-/** The one shelf count of a cabinet: the stored one, else the default, never above the limit. */
+/** The one shelf rule: the stored count, else the default for the height, never above the limit. Generator and lists both use it. */
+const shelvesAt = (cab: Cabinet, height: number, pack: KitchenSetup) =>
+  Math.min(Math.max(0, Math.trunc(cab.shelves ?? defaultShelves(cab, height, pack))), shelfLimit(height, pack))
+
+/** The shelf count of a cabinet as the generator builds it. */
 export function shelvesFor(cab: Cabinet, pack: KitchenSetup, carcass?: number): number {
   const kind = pack.kinds[cab.kind]
   if (!kind) return 0
-  const { h } = cabinetSize(cab, kind, cab.width ?? kind.width, carcass)
-  return Math.min(Math.max(0, Math.trunc(cab.shelves ?? defaultShelves(cab, h, pack))), shelfLimit(h, pack))
+  return shelvesAt(cab, cabinetSize(cab, kind, cab.width ?? kind.width, carcass).h, pack)
 }
 
 /** A cabinet an appliance fills completely (dishwasher, fridge): in the carcass view it shows as the appliance opening. */
 export function isOpening(cab: Cabinet, pack: KitchenSetup): boolean {
-  const stack = frontsOf(cab, pack).filter((fr) => !(fr.type === 'appliance' && fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined))
+  const stack = splitInlays(frontsOf(cab, pack), pack).rest
   return stack.length > 0 && stack.every((fr) => fr.type === 'appliance')
 }
 
@@ -225,10 +230,9 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
     const z1 = slot.z0 + slot.h
     const res = resolve(spec, cab, pack)
     const fallback = make(slot.kind.front)
-    let stack = cab.fronts ?? (fallback ? [fallback] : [])
-    const allInlays = stack.filter((fr) => fr.type === 'appliance' && fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined)
-    const inlays = construct ? [] : allInlays
-    stack = stack.filter((fr) => !allInlays.some((i) => same(i, fr)))
+    const split = splitInlays(cab.fronts ?? (fallback ? [fallback] : []), pack)
+    const inlays = construct ? [] : split.inlays
+    const stack = split.rest
     const opening = construct && isOpening(cab, pack)
     const hollow = (construct && !opening) || (slot.kind.front === 'none' && cab.fronts === undefined) || (stack.length > 0 && stack.every((fr) => fr.type === 'open'))
     const title = slot.kind.name + ' ' + cm(slotWidth(slot))
@@ -247,10 +251,10 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
         box(id + 'p3', w('top'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, rear, z1 - p, z1),
         box(id + 'p4', w('back'), res.cabinet, role, group, slot.u0 + p - reach, slot.u1 - p + reach, rear, rear + pack.back, slot.z0 + p - reach, z1 - p + reach),
       )
-      const shelves = Math.min(Math.max(0, Math.trunc(cab.shelves ?? defaultShelves(cab, slot.h, pack))), shelfLimit(slot.h, pack))
+      const shelves = shelvesAt(cab, slot.h, pack)
       for (let k = 0; k < shelves; k++) {
         const z = slot.z0 + (slot.h * (k + 1)) / (shelves + 1) - p / 2
-        out.parts.push(box(id + `s${k}`, w('shelf'), res.cabinet, role, group, slot.u0 + p + play, slot.u1 - p - play, vb + setback, rear, z, z + p))
+        out.parts.push({ ...box(id + `s${k}`, w('shelf'), res.cabinet, role, group, slot.u0 + p + play, slot.u1 - p - play, vb + setback, rear, z, z + p), kind: 'shelf' })
       }
     } else {
       out.parts.push(box(id, title, res.cabinet, pack.roles['carcass'] ?? '', group, slot.u0, slot.u1, vb, V, slot.z0, z1))
