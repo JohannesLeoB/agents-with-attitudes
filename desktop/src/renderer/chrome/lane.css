@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   background: var(--color-lane);
-  border-radius: var(--radius-lane);
+  border-radius: var(--radius-22);
   box-shadow: var(--shadow-lane);
   overflow: hidden;
 }
@@ -14,10 +14,10 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--size-headGap);
-  height: var(--size-headerHeight);
-  padding: 0 var(--size-headPadRight) 0 var(--size-edge);
-  border-bottom: var(--size-hairline) solid transparent;
+  gap: var(--size-8);
+  height: var(--size-44);
+  padding: 0 var(--size-8) 0 var(--size-16);
+  border-bottom: var(--size-1) solid transparent;
   transition: border-color var(--motion-duration-hover) var(--motion-easing-ease);
 }
 .lane-head.scrolled {
@@ -25,7 +25,7 @@
 }
 .lane-head h2 {
   display: flex;
-  gap: var(--spacing-step20);
+  gap: var(--size-20);
   min-width: 0;
   margin: 0;
   font-size: inherit;
@@ -43,42 +43,42 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: var(--size-contentTop) var(--spacing-step8) var(--spacing-step8);
+  padding: var(--size-8) var(--size-8) var(--size-8);
 }
 .lane-foot {
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--size-headGap);
-  min-height: var(--size-headerHeight);
-  padding: 0 var(--size-headPadRight);
-  border-top: var(--size-hairline) solid var(--color-line);
+  gap: var(--size-8);
+  min-height: var(--size-44);
+  padding: 0 var(--size-8);
+  border-top: var(--size-1) solid var(--color-line);
 }
 
 /* Rail: a folded lane */
 .lane.rail {
   align-items: center;
-  gap: var(--spacing-step8);
-  padding-top: var(--spacing-step8);
+  gap: var(--size-8);
+  padding-top: var(--size-8);
 }
 .lane.rail > .symbol:first-child .glyph {
   transform: rotate(calc(var(--ratio-quarterTurn) * -1turn));
 }
 .lane-head:has(.stack-title) {
-  padding-left: var(--spacing-step8);
+  padding-left: var(--size-8);
 }
 .lane-head .search {
   flex: 1;
   min-width: 0;
-  height: var(--size-controlHeight);
-  border-bottom: var(--size-hairline) solid var(--color-ink);
+  height: var(--size-28);
+  border-bottom: var(--size-1) solid var(--color-ink);
 }
 .lane-head .spacer {
   min-width: 0;
 }
 .divider {
-  width: var(--size-hairline);
-  height: var(--spacing-step20);
+  width: var(--size-1);
+  height: var(--size-20);
   background: var(--color-line);
 }
 
@@ -86,7 +86,7 @@
 .stack-title {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step12);
+  gap: var(--size-12);
   min-width: 0;
 }
 .stack-title > div {
@@ -106,15 +106,15 @@
 }
 .stack-tabs {
   flex: none;
-  margin: calc(var(--size-contentTop) * -1) calc(var(--spacing-step8) * -1) 0;
+  margin: calc(var(--size-8) * -1) calc(var(--size-8) * -1) 0;
 }
 .stack-tab {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step12);
-  height: var(--size-rowHeight);
-  padding: 0 var(--size-headPadRight) 0 var(--spacing-step8);
-  border-bottom: var(--size-hairline) solid var(--color-line);
+  gap: var(--size-12);
+  height: var(--size-36);
+  padding: 0 var(--size-8) 0 var(--size-8);
+  border-bottom: var(--size-1) solid var(--color-line);
 }
 .stack-tab b {
   flex: 1;
@@ -129,5 +129,5 @@
   flex-direction: column;
 }
 .stack-tabs + .stack-body {
-  padding-top: var(--spacing-step8);
+  padding-top: var(--size-8);
 }

@@ -14,6 +14,8 @@ INK_ROLES = ("primary", "secondary", "tertiary", "line")
 
 
 def ident(name):
+    if name[0].isdigit():
+        return "_" + name  # a scale step named by its value (size 8, opacity 40) is not a Swift name on its own
     return "`%s`" % name if name in KEYWORDS else name
 
 
@@ -165,7 +167,8 @@ def spring(value):
 def tokens_file(source):
     out = ["public enum Tokens {"]
     out += scalar_block("Size", source["size"], lambda l: num(dimension(l["$value"])))
-    out += scalar_block("Spacing", source["spacing"], lambda l: num(dimension(l["$value"])))
+    if "spacing" in source:
+        out += scalar_block("Spacing", source["spacing"], lambda l: num(dimension(l["$value"])))
     out += scalar_block("Radius", source["radius"], lambda l: num(dimension(l["$value"])))
     out += scalar_block("Duration", source["motion"]["duration"], lambda l: num(seconds(l["$value"])))
     out += scalar_block("Easing", source["motion"]["easing"], lambda l: "CubicBezier(x1: %s, y1: %s, x2: %s, y2: %s)" % tuple(num(v) for v in l["$value"]))
@@ -183,8 +186,8 @@ def tokens_file(source):
     out += numeric_block("Ratio", source["ratio"])
     out += numeric_block("Glyph", source["glyph"], nested=True)
     out += scalar_block("TextStyle", source["typography"]["textStyle"], lambda l: text_style(source, l["$value"]))
-    out += scalar_block("Transition", source["motion"]["transition"], lambda l: transition(source, l["$value"]))
-    out += scalar_block("Spring", source["motion"]["spring"], lambda l: spring(l["$value"]))
+    out += scalar_block("Transition", source["motion"].get("transition", {}), lambda l: transition(source, l["$value"]))
+    out += scalar_block("Spring", source["motion"].get("spring", {}), lambda l: spring(l["$value"]))
     out.append("}")
     out += ["", "public struct TypeStyle: Sendable, Equatable {", "%spublic let size: Double" % INDENT, "%spublic let weight: Int" % INDENT,
             "%spublic let tracking: Double" % INDENT, "%spublic let lineHeight: Double" % INDENT, "%spublic let monospaced: Bool" % INDENT, "}"]
@@ -282,13 +285,15 @@ def render(lines):
 
 def build(source):
     colors, color_keys = colors_file(source)
-    return {
+    files = {
         "Tokens.swift": render(tokens_file(source)),
         "Colors.swift": render(colors),
-        "Moods.swift": render(moods_file(source["color"]["mood"])),
         "Shadows.swift": render(shadows_file(source)),
         "InkSet.swift": render(ink_file(source, color_keys)),
     }
+    if "mood" in source["color"]:
+        files["Moods.swift"] = render(moods_file(source["color"]["mood"]))
+    return files
 
 
 CSS_NAME = "tokens.css"

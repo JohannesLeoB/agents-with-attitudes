@@ -2,11 +2,11 @@
 .glass {
   position: relative;
   isolation: isolate;
-  border-radius: var(--radius-lane);
+  border-radius: var(--radius-22);
   background: var(--color-glaze);
   box-shadow: var(--surface-glass-card);
-  -webkit-backdrop-filter: blur(var(--size-glassBlur)) saturate(var(--scale-glassSaturate));
-  backdrop-filter: blur(var(--size-glassBlur)) saturate(var(--scale-glassSaturate));
+  -webkit-backdrop-filter: blur(var(--size-24)) saturate(var(--scale-glassSaturate));
+  backdrop-filter: blur(var(--size-24)) saturate(var(--scale-glassSaturate));
 }
 
 /* The lane shows through at opacity-switchGlass, so text stays legible in both themes. */
@@ -17,31 +17,31 @@
   z-index: -1;
   border-radius: inherit;
   background: var(--color-lane);
-  opacity: var(--opacity-switchGlass);
+  opacity: var(--opacity-72);
 }
 .glass.round {
-  border-radius: calc(var(--size-headerHeight) / 2);
+  border-radius: calc(var(--size-44) / 2);
 }
 
 /* Slider */
 .slider {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-step4);
-  margin: 0 var(--spacing-step8);
-  padding: var(--size-contentTop) var(--spacing-step8);
+  gap: var(--size-4);
+  margin: 0 var(--size-8);
+  padding: var(--size-8) var(--size-8);
 }
 .slider-line {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step12);
+  gap: var(--size-12);
 }
 .slider-track {
-  --knob: calc(var(--size-sliderKnob) + var(--size-sliderStroke) * 2);
+  --knob: calc(var(--size-18) + var(--size-2) * 2);
   position: relative;
   flex: 1;
-  height: var(--size-sliderHeight);
-  border-radius: calc(var(--size-sliderHeight) / 2);
+  height: var(--size-26);
+  border-radius: calc(var(--size-26) / 2);
   touch-action: none;
 }
 .slider-track.plain {
@@ -51,11 +51,11 @@
 }
 .slider-knob {
   position: absolute;
-  top: calc((var(--size-sliderHeight) - var(--knob)) / 2);
+  top: calc((var(--size-26) - var(--knob)) / 2);
   left: calc(var(--share) * (100% - var(--knob)));
-  width: var(--size-sliderKnob);
-  height: var(--size-sliderKnob);
-  border: var(--size-sliderStroke) solid var(--color-lane);
+  width: var(--size-18);
+  height: var(--size-18);
+  border: var(--size-2) solid var(--color-lane);
   border-radius: 50%;
   box-shadow: var(--shadow-knob);
   transition: transform var(--motion-duration-short) var(--motion-easing-ease);
@@ -65,12 +65,12 @@
 }
 .slider-value {
   flex: none;
-  width: var(--size-numberFieldWidth);
-  height: var(--size-controlHeight);
+  width: var(--size-96);
+  height: var(--size-28);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: calc(var(--size-controlHeight) / 2);
+  border-radius: calc(var(--size-28) / 2);
   background: var(--color-lane);
   font-variant-numeric: tabular-nums;
 }
@@ -80,24 +80,24 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-step8);
+  gap: var(--size-8);
 }
 .swatch {
-  width: var(--size-symbolSize);
-  height: var(--size-symbolSize);
+  width: var(--size-28);
+  height: var(--size-28);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
 }
 .swatch i {
-  width: var(--size-controlHeightSmall);
-  height: var(--size-controlHeightSmall);
+  width: var(--size-20);
+  height: var(--size-20);
   border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .swatch.on {
-  box-shadow: inset 0 0 0 var(--size-selectionRingWidth) var(--color-ink);
+  box-shadow: inset 0 0 0 var(--size-2) var(--color-ink);
 }
 .swatch.add {
   color: var(--color-inkSecondary);
@@ -108,22 +108,22 @@
 .tool-tray {
   display: flex;
   align-items: flex-end;
-  gap: var(--spacing-step16);
-  padding: var(--spacing-step12) var(--spacing-step16);
+  gap: var(--size-16);
+  padding: var(--size-12) var(--size-16);
 }
 .tool-tray > [role="radiogroup"] {
   flex: 1;
   display: flex;
   justify-content: center;
-  gap: var(--spacing-step8);
+  gap: var(--size-8);
 }
 .tool {
-  width: var(--size-headerHeight);
-  height: var(--size-headerHeight);
+  width: var(--size-44);
+  height: var(--size-44);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-row);
+  border-radius: var(--radius-14);
   color: var(--color-inkTertiary);
   transition:
     transform var(--motion-duration-expand) var(--motion-easing-bloom),
@@ -136,13 +136,13 @@
   color: var(--color-ink);
   background: var(--color-lane);
   box-shadow: var(--shadow-knob);
-  transform: translateY(calc(var(--spacing-step8) * -1));
+  transform: translateY(calc(var(--size-8) * -1));
 }
 .tool-trail {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step8);
-  padding-left: var(--spacing-step16);
-  border-left: var(--size-hairline) solid var(--color-line);
+  gap: var(--size-8);
+  padding-left: var(--size-16);
+  border-left: var(--size-1) solid var(--color-line);
   align-self: center;
 }

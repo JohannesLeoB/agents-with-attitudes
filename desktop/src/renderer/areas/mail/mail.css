@@ -3,45 +3,45 @@
 }
 .chips {
   display: flex;
-  gap: var(--spacing-step8);
-  padding-top: var(--spacing-step8);
+  gap: var(--size-8);
+  padding-top: var(--size-8);
 }
 .compose-row {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: var(--spacing-step20);
+  gap: var(--size-20);
   min-width: 0;
-  padding-left: var(--spacing-step8);
+  padding-left: var(--size-8);
 }
 .compose-row b {
   white-space: nowrap;
 }
 .compose-row span:last-child {
-  margin-left: calc(var(--spacing-step8) - var(--spacing-step20));
+  margin-left: calc(var(--size-8) - var(--size-20));
   overflow: hidden;
   white-space: nowrap;
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
 }
 .message {
-  padding: 0 var(--spacing-step8) var(--spacing-step8);
+  padding: 0 var(--size-8) var(--size-8);
 }
 .head-line,
 .form-row {
   display: flex;
   align-items: center;
-  min-height: var(--size-formRowHeight);
+  min-height: var(--size-44);
 }
 .head-line > span,
 .form-row > span {
   flex: none;
-  width: var(--size-pictureRow);
+  width: var(--size-48);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
 }
 .message h3 {
-  margin: var(--spacing-step8) 0 var(--spacing-step32);
+  margin: var(--size-8) 0 var(--size-32);
   font-size: var(--typography-size-title);
   line-height: var(--typography-lineHeight-title);
   letter-spacing: calc(var(--typography-tracking-title) * 1em);
@@ -49,8 +49,8 @@
 .sender {
   display: flex;
   justify-content: space-between;
-  gap: var(--size-headGap);
-  margin-bottom: var(--spacing-step20);
+  gap: var(--size-8);
+  margin-bottom: var(--size-20);
 }
 .sender span {
   color: var(--color-inkTertiary);
@@ -72,19 +72,19 @@
 .attachment {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step12);
-  min-height: var(--size-attachmentRowHeight);
-  margin-top: var(--spacing-step16);
+  gap: var(--size-12);
+  min-height: var(--size-40);
+  margin-top: var(--size-16);
 }
 .attachment .file {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--size-symbolSize);
-  height: var(--size-symbolSize);
-  border-radius: var(--radius-notice);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  width: var(--size-28);
+  height: var(--size-28);
+  border-radius: var(--radius-8);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
   color: var(--color-inkTertiary);
 }
 .attachment b {
@@ -106,18 +106,18 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--spacing-step8) var(--spacing-step8);
+  padding: 0 var(--size-8) var(--size-8);
 }
 .draft.over {
-  box-shadow: inset 0 0 0 var(--size-selectionRingWidth) var(--color-ink);
+  box-shadow: inset 0 0 0 var(--size-2) var(--color-ink);
 }
 .form-row {
-  border-bottom: var(--size-hairline) solid var(--color-line);
+  border-bottom: var(--size-1) solid var(--color-line);
 }
 .form-row input {
   flex: 1;
   min-width: 0;
-  padding-left: var(--spacing-step4);
+  padding-left: var(--size-4);
 }
 .form-row input.subject {
   color: var(--color-ink);
@@ -126,14 +126,14 @@
 .from {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step8);
+  gap: var(--size-8);
   min-width: 0;
   font-weight: var(--typography-weight-medium);
 }
 .editor {
   flex: 1;
-  min-height: var(--size-composeTextMinHeight);
-  padding-top: var(--spacing-step24);
+  min-height: var(--size-120);
+  padding-top: var(--size-24);
   outline: 0;
   line-height: var(--typography-lineHeight-mailBody);
   overflow-wrap: anywhere;
@@ -142,20 +142,20 @@
   -webkit-user-select: text;
 }
 .editor blockquote {
-  padding-left: var(--spacing-step12);
-  border-left: var(--size-quoteBarWidth) solid var(--color-lineStrong);
+  padding-left: var(--size-12);
+  border-left: var(--size-2) solid var(--color-lineStrong);
   color: var(--color-inkTertiary);
 }
 .editor ul,
 .editor ol {
-  padding-left: var(--spacing-step20);
+  padding-left: var(--size-20);
 }
 .printed-mail h1 {
   font-size: var(--typography-size-title);
-  margin-bottom: var(--spacing-step8);
+  margin-bottom: var(--size-8);
 }
 .printed-mail p {
-  margin-bottom: var(--spacing-step16);
+  margin-bottom: var(--size-16);
   font-size: var(--typography-size-compact);
 }
 .printed-mail pre {
@@ -165,5 +165,5 @@
 .older {
   display: flex;
   justify-content: center;
-  padding: var(--spacing-step12);
+  padding: var(--size-12);
 }

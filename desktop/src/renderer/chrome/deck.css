@@ -13,8 +13,8 @@
 .deck-head {
   display: flex;
   align-items: center;
-  gap: calc(var(--size-textEdge) - var(--raster-cornerInset) - var(--size-symbolSize));
-  height: var(--size-headerHeight);
+  gap: calc(var(--size-64) - var(--raster-cornerInset) - var(--size-28));
+  height: var(--size-44);
   padding: 0 var(--raster-cornerInset);
 }
 .deck-card b,
@@ -27,11 +27,11 @@
 }
 .deck-head {
   background: var(--color-lane);
-  border-top: var(--size-hairline) solid var(--color-line);
+  border-top: var(--size-1) solid var(--color-line);
 }
 .deck-card {
-  margin-top: calc(var(--spacing-step8) * -1);
-  border-radius: var(--radius-lane) var(--radius-lane) 0 0;
+  margin-top: calc(var(--size-8) * -1);
+  border-radius: var(--radius-22) var(--radius-22) 0 0;
   background: var(--deck-surface);
   color: var(--deck-ink);
   box-shadow: var(--shadow-stackDrop);

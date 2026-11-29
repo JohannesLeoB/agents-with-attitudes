@@ -448,7 +448,7 @@ function SchemeTree() {
       <BlockHead>{t("projects.folder.tree")}</BlockHead>
       {all.length === 0 && <BlockNote>{t("projects.folder.tree.empty")}</BlockNote>}
       {all.map(({ folder, level }) => (
-        <div key={folder.id} style={{ paddingLeft: `calc(var(--size-indentStep) * ${level})` }}>
+        <div key={folder.id} style={{ paddingLeft: `calc(var(--size-16) * ${level})` }}>
           <FieldRow
             label={
               <ValueField

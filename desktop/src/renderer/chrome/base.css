@@ -7,10 +7,10 @@
 }
 :root {
   /* The raster of a lane, derived from tokens: a control in the corner shares the corner's centre, rows sit on the list inset. */
-  --raster-cornerInset: calc((var(--size-headerHeight) - var(--size-symbolSize)) / 2);
-  --raster-listInset: var(--spacing-step8);
-  --raster-rowInset: calc(var(--size-markEdge) - var(--raster-listInset));
-  --raster-markGap: calc(var(--size-textEdge) - var(--size-markEdge) - var(--size-symbolSize));
+  --raster-cornerInset: calc((var(--size-44) - var(--size-28)) / 2);
+  --raster-listInset: var(--size-8);
+  --raster-rowInset: calc(var(--size-16) - var(--raster-listInset));
+  --raster-markGap: calc(var(--size-64) - var(--size-16) - var(--size-28));
 }
 * {
   box-sizing: border-box;
@@ -70,8 +70,8 @@ b {
   font-weight: var(--typography-weight-medium);
 }
 :focus-visible {
-  outline: var(--size-focusRingWidth) solid var(--color-focus);
-  outline-offset: var(--size-focusRingOffset);
+  outline: var(--size-2) solid var(--color-inkTertiary);
+  outline-offset: var(--size-1);
 }
 input:focus-visible,
 textarea:focus-visible,

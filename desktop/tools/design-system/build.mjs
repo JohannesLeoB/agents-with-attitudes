@@ -36,7 +36,6 @@ const colors = [
     value: { light: hex(source.color.light[name].$value), dark: hex(source.color.dark[name].$value), ...(gray[name] && { 'light-gray': hex(gray[name].$value) }) },
     usage: usage.color[name],
   })),
-  ...Object.entries(source.color.mood).map(([name, t]) => ({ name: `color-mood-${name}`, value: t.$value, usage: usage.mood[name] })),
   ...source.stack.light.flatMap((step, i) =>
     ['surface', 'ink'].map((part) => ({
       name: `stack-${i}-${part}`,
@@ -85,7 +84,6 @@ const tokens = {
     families: { text: 'Geist, "SF Pro Text", system-ui, sans-serif', code: '"SF Mono", ui-monospace, monospace' },
     groups: ['text', 'code'].map((key) => ({ name: key === 'text' ? 'Text' : 'Code', family: key, styles: styles.filter((s) => s.family === key).map(({ family: _, ...s }) => s) })),
   },
-  spacing: { tokens: family('spacing', 'spacing', usage.spacing) },
   radius: { tokens: family('radius', 'radius', usage.radius) },
   shadow: { tokens: shadows },
   size: { tokens: family('size', 'size', usage.size) },

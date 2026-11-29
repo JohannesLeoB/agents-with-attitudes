@@ -31,7 +31,7 @@ export function Surface({ world, children, fitKey, onPick }: {
   }, [])
 
   const fit = useCallback(() => {
-    const margin = token('--spacing-step32', host.current!)
+    const margin = token('--size-32', host.current!)
     const scale = Math.min((size.w - margin * 2) / world.w, (size.h - margin * 2) / world.h)
     setPose({ scale, x: (size.w - world.w * scale) / 2 - world.x * scale, y: (size.h - world.h * scale) / 2 - world.y * scale })
   }, [size.w, size.h, world.x, world.y, world.w, world.h])
@@ -71,7 +71,7 @@ export function Surface({ world, children, fitKey, onPick }: {
       onPointerUp={(event) => {
         const d = drag.current
         drag.current = null
-        const still = token('--size-dragStart', event.currentTarget)
+        const still = token('--size-4', event.currentTarget)
         if (!d || !onPick || Math.hypot(event.clientX - d.x, event.clientY - d.y) > still) return
         const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-pick]')
         onPick(hit?.getAttribute('data-pick') ?? undefined)

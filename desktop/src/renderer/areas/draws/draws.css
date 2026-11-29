@@ -12,9 +12,9 @@
   fill: var(--color-hover);
 }
 .cabinet-pick.selected {
-  fill: var(--color-selection);
+  fill: var(--color-hover);
   stroke: var(--color-inkTertiary);
-  stroke-width: var(--size-hairline);
+  stroke-width: var(--size-1);
   vector-effect: non-scaling-stroke;
 }
 .cabinet-name {
@@ -25,13 +25,13 @@
 .field-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-step4);
-  padding: var(--size-contentTop) var(--spacing-step8);
+  gap: var(--size-4);
+  padding: var(--size-8) var(--size-8);
 }
 
 /* The sketch the Swift app stored in the variant */
 .stored-underlay {
-  opacity: var(--opacity-canvasUnderlay);
+  opacity: var(--opacity-35);
 }
 .stored-stroke {
   stroke: var(--color-ink);
@@ -58,7 +58,7 @@
   min-height: 0;
   margin: 0 var(--raster-listInset) var(--raster-listInset);
   overflow: hidden;
-  border-radius: calc(var(--radius-lane) - var(--raster-listInset));
+  border-radius: calc(var(--radius-22) - var(--raster-listInset));
   background: var(--color-well);
   touch-action: none;
   cursor: crosshair;
@@ -74,28 +74,28 @@
 }
 .vanishing {
   position: absolute;
-  width: var(--size-icon);
-  height: var(--size-icon);
-  margin: calc(var(--size-icon) / -2);
-  border: var(--size-selectionRingWidth) solid var(--color-sheetInk);
+  width: var(--size-14);
+  height: var(--size-14);
+  margin: calc(var(--size-14) / -2);
+  border: var(--size-2) solid var(--color-sheetInk);
   border-radius: 50%;
   background: var(--color-sheet);
 }
 .zoom {
   position: absolute;
-  left: var(--spacing-step8);
-  bottom: var(--spacing-step8);
+  left: var(--size-8);
+  bottom: var(--size-8);
 }
 .sketch-tray {
   position: absolute;
   left: 50%;
-  bottom: var(--spacing-step12);
+  bottom: var(--size-12);
   width: max-content;
   transform: translateX(-50%);
 }
 .calibrate {
   position: absolute;
-  top: var(--spacing-step12);
+  top: var(--size-12);
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -103,26 +103,26 @@
 .calibrate .glass {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step8);
-  padding: var(--spacing-step8) var(--spacing-step16);
+  gap: var(--size-8);
+  padding: var(--size-8) var(--size-16);
 }
 .calibrate input {
-  width: var(--size-numberFieldWidth);
-  border-bottom: var(--size-hairline) solid var(--color-ink);
+  width: var(--size-96);
+  border-bottom: var(--size-1) solid var(--color-ink);
 }
 .pages {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-step4);
-  padding: var(--spacing-step8);
+  gap: var(--size-4);
+  padding: var(--size-8);
 }
 .pages > button:not(.symbol) {
-  min-width: var(--size-symbolSize);
-  height: var(--size-chipHeight);
-  padding: 0 var(--spacing-step8);
-  border-radius: calc(var(--size-chipHeight) / 2);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  min-width: var(--size-28);
+  height: var(--size-24);
+  padding: 0 var(--size-8);
+  border-radius: calc(var(--size-24) / 2);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
   font-size: var(--typography-size-small);
   text-align: center;
 }
@@ -133,7 +133,7 @@
 }
 .layer {
   display: flex;
-  gap: var(--spacing-step8);
+  gap: var(--size-8);
   width: 100%;
 }
 .layer.on {
@@ -141,10 +141,10 @@
 }
 .origin {
   flex: none;
-  width: var(--size-iconSmall);
-  height: var(--size-iconSmall);
+  width: var(--size-12);
+  height: var(--size-12);
   border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--size-iconSmallStroke) var(--color-ink);
+  box-shadow: inset 0 0 0 var(--size-1p5) var(--color-ink);
 }
 .origin.measured {
   background: var(--color-ink);
@@ -171,7 +171,7 @@
   overflow: hidden;
   background: var(--color-sheet);
   color: var(--color-sheetInk);
-  box-shadow: 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  box-shadow: 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .board-item {
   position: absolute;
@@ -183,7 +183,7 @@
   height: 100%;
 }
 .board-item.selected {
-  outline: var(--size-selectionRingWidth) solid var(--color-signal);
+  outline: var(--size-2) solid var(--color-signal);
 }
 .board-text,
 .board-item textarea {
@@ -197,10 +197,10 @@
 }
 .corner {
   position: absolute;
-  right: calc(var(--size-iconSmall) / -2);
-  bottom: calc(var(--size-iconSmall) / -2);
-  width: var(--size-iconSmall);
-  height: var(--size-iconSmall);
+  right: calc(var(--size-12) / -2);
+  bottom: calc(var(--size-12) / -2);
+  width: var(--size-12);
+  height: var(--size-12);
   border-radius: 50%;
   background: var(--color-signal);
   cursor: nwse-resize;
@@ -211,8 +211,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-step8);
-  padding: var(--spacing-step40);
+  gap: var(--size-8);
+  padding: var(--size-40);
 }
 .sketch-paper img {
   max-width: 100%;

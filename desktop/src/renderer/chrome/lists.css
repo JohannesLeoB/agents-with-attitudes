@@ -4,12 +4,12 @@
   position: relative;
   flex: none;
   display: flex;
-  gap: var(--spacing-step20);
-  padding: 0 var(--spacing-step8);
-  border-radius: var(--radius-row);
+  gap: var(--size-20);
+  padding: 0 var(--size-8);
+  border-radius: var(--radius-14);
 }
 .lane-row {
-  height: var(--size-rowHeight);
+  height: var(--size-36);
   align-items: center;
 }
 .lane-row .label {
@@ -20,11 +20,11 @@
   text-overflow: ellipsis;
 }
 .lane-row .counter {
-  padding-right: var(--spacing-step4);
+  padding-right: var(--size-4);
 }
 .lane-row:hover,
 .rich-row:hover {
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .lane-row.selected,
 .rich-row.selected {
@@ -37,7 +37,7 @@
 }
 .selected .mark {
   color: var(--color-onInverse);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverseLine);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInverseLine);
 }
 .selected .counter,
 .selected .rich-meta {
@@ -45,21 +45,21 @@
 }
 .rich-row {
   align-items: flex-start;
-  padding-bottom: var(--spacing-step8);
+  padding-bottom: var(--size-8);
 }
 .rich-row > .mark {
-  margin-top: var(--spacing-step4);
+  margin-top: var(--size-4);
 }
 .rich-body {
   flex: 1;
   min-width: 0;
-  padding-top: var(--spacing-step8);
-  line-height: var(--size-textLine);
+  padding-top: var(--size-8);
+  line-height: var(--size-20);
 }
 .rich-head {
   display: flex;
   justify-content: space-between;
-  gap: var(--size-headGap);
+  gap: var(--size-8);
 }
 .rich-title,
 .rich-line {
@@ -74,7 +74,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--size-headGap);
+  gap: var(--size-8);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
 }
@@ -94,19 +94,19 @@
 .rich-row:not(.selected):has(+ .rich-row:not(.selected)) .rich-body::after {
   content: "";
   position: absolute;
-  left: var(--size-textEdge);
-  right: var(--spacing-step8);
+  left: var(--size-64);
+  right: var(--size-8);
   bottom: 0;
-  height: var(--size-hairline);
+  height: var(--size-1);
   background: var(--color-line);
 }
 .row-actions {
   position: absolute;
-  top: var(--spacing-step4);
-  right: var(--spacing-step8);
+  top: var(--size-4);
+  right: var(--size-8);
   display: none;
-  gap: var(--spacing-step4);
-  padding-left: var(--spacing-step8);
+  gap: var(--size-4);
+  padding-left: var(--size-8);
   background: var(--color-lane);
 }
 .rich-row:hover .row-actions {
@@ -120,38 +120,38 @@
 }
 .rich-row.selected .symbol {
   color: var(--color-onInverse);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverseLine);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInverseLine);
 }
 
 /* Tiles */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--size-overviewTileMinWidthSmall), 100%), 1fr));
-  gap: var(--spacing-step8);
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--size-200), 100%), 1fr));
+  gap: var(--size-8);
   align-content: start;
 }
 .tile {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--spacing-step12);
+  gap: var(--size-12);
   min-width: 0;
-  min-height: calc(var(--size-rowHeight) * 3);
-  padding: var(--spacing-step8);
-  border-radius: var(--radius-row);
+  min-height: calc(var(--size-36) * 3);
+  padding: var(--size-8);
+  border-radius: var(--radius-14);
   background: var(--color-well);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-line);
   transition: transform var(--motion-duration-short) var(--motion-easing-ease);
 }
 .tile:hover {
-  transform: translateY(calc(var(--size-overviewHoverLift) * -1));
+  transform: translateY(calc(var(--size-2) * -1));
 }
 .tile.add {
   background: transparent;
   color: var(--color-inkSecondary);
 }
 .tile.current {
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-inkTertiary);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-inkTertiary);
 }
 .tile .mark {
   background: var(--color-lane);
@@ -159,7 +159,7 @@
 .tile-head {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step20);
+  gap: var(--size-20);
 }
 .tile-head > span:last-child {
   min-width: 0;
@@ -185,7 +185,7 @@
   flex-direction: column;
 }
 .group + .group {
-  padding-top: var(--spacing-step4);
+  padding-top: var(--size-4);
 }
 
 /* LaneRow: trailing text and a counter that asks for attention */
@@ -207,13 +207,13 @@
   flex: none;
   display: flex;
   align-items: flex-start;
-  gap: var(--spacing-step12);
-  padding: var(--spacing-step8);
-  border-radius: var(--radius-row);
-  line-height: var(--size-textLine);
+  gap: var(--size-12);
+  padding: var(--size-8);
+  border-radius: var(--radius-14);
+  line-height: var(--size-20);
 }
 .id-row:hover {
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .id-row.selected {
   background: var(--color-inverse);
@@ -222,7 +222,7 @@
 }
 .id-column {
   flex: none;
-  width: calc(var(--size-cardMetaMinWidth) + var(--spacing-step16));
+  width: calc(var(--size-80) + var(--size-16));
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   font-variant-numeric: tabular-nums;
@@ -235,7 +235,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-step4);
+  gap: var(--size-4);
 }
 .id-title {
   text-wrap: pretty;
@@ -247,11 +247,11 @@
 .id-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-step4);
+  gap: var(--size-4);
 }
 .id-row.selected .chip {
   color: var(--color-onInverse);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverseLine);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInverseLine);
 }
 .id-row.selected .chip.filled {
   background: var(--color-onInverseLine);

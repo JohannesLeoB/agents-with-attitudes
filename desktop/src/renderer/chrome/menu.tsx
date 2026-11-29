@@ -72,7 +72,7 @@ export function showMenu(event: MouseEvent, entries: MenuEntry[]) {
   event.stopPropagation()
   if (event.type === 'contextmenu') return show({ x: event.clientX, y: event.clientY, entries })
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  const gap = token('--spacing-step4')
+  const gap = token('--size-4')
   show({ x: box.left, y: box.bottom + gap, entries })
 }
 
@@ -90,7 +90,7 @@ export function MenuHost() {
 
   useLayoutEffect(() => {
     if (!menu || !node.current) return
-    const edge = token('--size-menuEdge')
+    const edge = token('--size-8')
     const { offsetWidth, offsetHeight } = node.current
     setAt({
       x: Math.max(edge, Math.min(menu.x, innerWidth - offsetWidth - edge)),

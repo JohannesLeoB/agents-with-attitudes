@@ -47,19 +47,19 @@ import {
 
 const noop = () => {}
 const css = `
-  body { padding: var(--spacing-step16); background: var(--color-ground); }
-  .plate { background: var(--color-lane); border-radius: var(--radius-lane); box-shadow: var(--shadow-lane); padding: var(--spacing-step8); }
-  .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-step8); }
+  body { padding: var(--size-16); background: var(--color-ground); }
+  .plate { background: var(--color-lane); border-radius: var(--radius-22); box-shadow: var(--shadow-lane); padding: var(--size-8); }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-8); }
   .column { display: flex; flex-direction: column; }
-  .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-step16); padding: var(--spacing-step24); border-radius: var(--radius-lane); overflow: hidden; background: var(--color-well); }
+  .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--size-16); padding: var(--size-24); border-radius: var(--radius-22); overflow: hidden; background: var(--color-well); }
   .stage > *:not(.back) { position: relative; }
   .back { position: absolute; inset: 0; display: grid; grid-template-columns: 3fr 1fr 2fr 1fr; }
   .back i:nth-child(1) { background: var(--stack-2-surface); }
   .back i:nth-child(2) { background: var(--color-inverse); }
   .back i:nth-child(3) { background: var(--stack-4-surface); }
-  .back i:nth-child(4) { background: var(--color-mood-apricot); }
-  .command-stage { position: relative; height: calc(var(--size-dialogHeightSmall) - var(--spacing-step16)); transform: translateZ(0); }
-  .tall { display: flex; height: calc(var(--size-laneRestWidth) - var(--spacing-step8)); }
+  .back i:nth-child(4) { background: var(--color-handle); }
+  .command-stage { position: relative; height: calc(var(--size-248) * 2); transform: translateZ(0); }
+  .tall { display: flex; height: calc(var(--size-280) - var(--size-8)); }
 `
 const Plate = ({ children, line }: { children: ReactNode; line?: boolean }) => <div className={line ? 'plate line' : 'plate column'}>{children}</div>
 const Stage = ({ children, row }: { children: ReactNode; row?: boolean }) => (
@@ -379,19 +379,19 @@ const scenes: Record<string, () => ReactNode> = {
     </div>
   ),
   Lane: () => (
-    <div className="tall" style={{ maxWidth: 'var(--size-laneRestWidth)' }}>
+    <div className="tall" style={{ maxWidth: 'var(--size-280)' }}>
       <Lane name="Postfächer" title="Werkstatt" count={2} onFold={noop} tools={<SymbolButton icon="compose" help="Neue Mail" />} foot={<TextButton icon="plus">Konto</TextButton>}>
         <Folders />
       </Lane>
     </div>
   ),
   Rail: () => (
-    <div className="tall" style={{ width: 'var(--size-foldedWidth)' }}>
+    <div className="tall" style={{ width: 'var(--size-56)' }}>
       <Rail name="Postfächer" onOpen={noop} marks={[{ id: 'i', icon: 'inbox', help: 'Eingang', on: true, run: noop }, { id: 's', icon: 'sent', help: 'Gesendet', run: noop }]} />
     </div>
   ),
   StackLane: () => (
-    <div className="tall" style={{ maxWidth: 'var(--size-laneRestWidth)' }}>
+    <div className="tall" style={{ maxWidth: 'var(--size-280)' }}>
       <StackLane
         name="Karten"
         empty="Ein Projekt wählen, dann öffnet es sich hier."
@@ -406,7 +406,7 @@ const scenes: Record<string, () => ReactNode> = {
     </div>
   ),
   CardDeck: () => (
-    <div className="tall" style={{ maxWidth: 'var(--size-laneRestWidth)' }}>
+    <div className="tall" style={{ maxWidth: 'var(--size-280)' }}>
       <Lane
         name="Schränke"
         title="Schränke"
@@ -453,10 +453,10 @@ const scenes: Record<string, () => ReactNode> = {
   GlassPanel: () => (
     <Stage>
       <GlassPanel>
-        <div style={{ padding: 'var(--spacing-step16)', width: 'var(--size-laneRestWidth)' }}>Was über Inhalt schwebt, liegt auf Glas.</div>
+        <div style={{ padding: 'var(--size-16)', width: 'var(--size-280)' }}>Was über Inhalt schwebt, liegt auf Glas.</div>
       </GlassPanel>
       <GlassPanel round>
-        <div className="line" style={{ padding: 'var(--spacing-step8)' }}>
+        <div className="line" style={{ padding: 'var(--size-8)' }}>
           <SymbolButton icon="close" help="Abbrechen" bare />
           <SymbolButton icon="check" help="Fertig" on />
         </div>
@@ -485,7 +485,7 @@ const scenes: Record<string, () => ReactNode> = {
       <Stateful initial="var(--color-signal)">
         {(v, set) => (
           <Swatches
-            colors={['var(--color-ink)', 'var(--color-signal)', 'var(--color-mood-apricot)', 'var(--color-mood-rose)']}
+            colors={['var(--color-ink)', 'var(--color-signal)', 'var(--color-handle)', 'var(--color-lineStrong)']}
             names={['Tinte', 'Signal', 'Aprikose', 'Rosé']}
             value={v}
             onChange={set}
@@ -498,14 +498,14 @@ const scenes: Record<string, () => ReactNode> = {
   ),
   ToolTray: () => (
     <Stage>
-      <div style={{ width: 'var(--size-dialogWidthSmall)' }}>
+      <div style={{ width: 'var(--size-600)' }}>
         <Stateful initial="pen">
           {(v, set) => (
             <ToolTray
               value={v}
               onChange={set}
               tools={[{ id: 'pen', icon: 'pen', help: 'Stift' }, { id: 'line', icon: 'line', help: 'Linie' }, { id: 'measure', icon: 'measure', help: 'Maß' }, { id: 'eraser', icon: 'eraser', help: 'Radierer' }]}
-              trail={<Swatches colors={['var(--color-mood-apricot)']} value="var(--color-mood-apricot)" onChange={noop} onAdd={noop} addHelp="Werkzeug hinzufügen" />}
+              trail={<Swatches colors={['var(--color-handle)']} value="var(--color-handle)" onChange={noop} onAdd={noop} addHelp="Werkzeug hinzufügen" />}
             />
           )}
         </Stateful>

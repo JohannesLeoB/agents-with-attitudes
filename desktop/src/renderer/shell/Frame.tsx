@@ -24,13 +24,13 @@ function useWindowWidth() {
 
 /** Three lanes with drag handles. Widths and folding are remembered per area; every measure is a token. */
 export function Frame({ area, pane }: { area: string; pane: Pane }) {
-  const FOLDED = token("--size-foldedWidth");
-  const REST = token("--size-laneRestWidth");
-  const MIN = token("--size-middleMinimumWidth");
-  const GAP = token("--size-gutter");
-  const EDGE = token("--size-edge");
-  const SNAP = token("--size-foldThreshold");
-  const STEP = token("--size-laneShiftStep");
+  const FOLDED = token("--size-56");
+  const REST = token("--size-280");
+  const MIN = token("--size-280");
+  const GAP = token("--size-12");
+  const EDGE = token("--size-16");
+  const SNAP = token("--size-112");
+  const STEP = token("--size-8");
   const open: Layout = { left: REST, right: REST, folded: { left: false, center: false, right: false } };
   const saved = layouts.use().areas[area] ?? open;
   const { folded } = saved;
@@ -49,7 +49,7 @@ export function Frame({ area, pane }: { area: string; pane: Pane }) {
 
   let left = folded.left ? FOLDED : saved.left;
   let right = folded.right ? FOLDED : saved.right;
-  const narrowest = (side: "left" | "right") => token(side === "left" ? "--size-laneMinimumLeft" : "--size-laneMinimumRight");
+  const narrowest = (side: "left" | "right") => token(side === "left" ? "--size-280" : "--size-280");
   const centerNeeds = folded.center ? FOLDED : MIN;
   if (left + right + centerNeeds > room && !folded.right) right = Math.max(narrowest("right"), room - left - centerNeeds);
   if (left + right + centerNeeds > room && !folded.left) left = Math.max(narrowest("left"), room - right - centerNeeds);

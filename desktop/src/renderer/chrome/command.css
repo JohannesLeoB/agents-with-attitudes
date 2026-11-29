@@ -2,11 +2,11 @@
    Two classes, so the sheet's place and ring win over .glass whatever order the files load in. */
 .glass.command-menu {
   position: fixed;
-  top: var(--size-glassSearchTop);
+  top: var(--size-96);
   left: 50%;
   z-index: var(--layer-glassSheet);
-  width: min(var(--size-dialogWidthMedium), calc(100vw - var(--size-edge) * 2));
-  max-height: calc(100vh - var(--size-glassSearchTop) - var(--size-edge));
+  width: min(var(--size-600), calc(100vw - var(--size-16) * 2));
+  max-height: calc(100vh - var(--size-96) - var(--size-16));
   transform: translateX(-50%);
   overflow: hidden;
   display: flex;
@@ -21,37 +21,37 @@
 }
 .command-field {
   flex: none;
-  padding: var(--spacing-step8);
+  padding: var(--size-8);
 }
 .command-field input {
   width: 100%;
-  height: var(--size-headerHeight);
-  padding: 0 var(--spacing-step16);
-  border-radius: var(--radius-row);
+  height: var(--size-44);
+  padding: 0 var(--size-16);
+  border-radius: var(--radius-14);
   background: var(--color-hover);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-line);
 }
 .command-list {
   flex: 1;
-  min-height: var(--size-listMinHeight);
+  min-height: var(--size-200);
   overflow-y: auto;
-  padding: 0 var(--spacing-step8) var(--spacing-step8);
-  scroll-padding: var(--spacing-step8);
+  padding: 0 var(--size-8) var(--size-8);
+  scroll-padding: var(--size-8);
 }
 .command-heading {
-  padding: var(--spacing-step12) var(--spacing-step12) var(--spacing-step4);
+  padding: var(--size-12) var(--size-12) var(--size-4);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
 }
 .command-row {
   width: 100%;
-  height: var(--size-rowHeight);
+  height: var(--size-36);
   display: flex;
   align-items: center;
-  gap: var(--spacing-step8);
-  padding: 0 var(--spacing-step12);
-  border: var(--size-hairline) solid transparent;
-  border-radius: var(--radius-row);
+  gap: var(--size-8);
+  padding: 0 var(--size-12);
+  border: var(--size-1) solid transparent;
+  border-radius: var(--radius-14);
 }
 /* One row is lit: the selection, which the keyboard and a moving pointer set alike. No separate hover look. */
 .command-row[aria-selected="true"] {
@@ -88,7 +88,7 @@
   font-variant-numeric: tabular-nums;
 }
 .command-empty {
-  padding: var(--spacing-step40) 0;
+  padding: var(--size-40) 0;
   text-align: center;
   color: var(--color-inkTertiary);
 }
@@ -98,12 +98,12 @@
 }
 .command-foot {
   flex: none;
-  height: var(--size-headerHeight);
+  height: var(--size-44);
   display: flex;
   align-items: center;
-  gap: var(--spacing-step8);
-  padding: 0 var(--spacing-step16);
-  border-top: var(--size-hairline) solid var(--color-line);
+  gap: var(--size-8);
+  padding: 0 var(--size-16);
+  border-top: var(--size-1) solid var(--color-line);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   font-weight: var(--typography-weight-medium);

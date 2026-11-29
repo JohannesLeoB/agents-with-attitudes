@@ -5,16 +5,16 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  column-gap: var(--spacing-step12);
-  min-height: var(--size-formRowHeight);
-  margin: 0 var(--spacing-step8);
-  padding: var(--size-contentTop) var(--spacing-step8);
-  border-bottom: var(--size-hairline) solid var(--color-line);
+  column-gap: var(--size-12);
+  min-height: var(--size-44);
+  margin: 0 var(--size-8);
+  padding: var(--size-8) var(--size-8);
+  border-bottom: var(--size-1) solid var(--color-line);
 }
 /* A label breaks between words, or by hyphenation of the document's language, never in the middle of a word. */
 .field-label {
   flex: 1;
-  min-width: var(--size-fieldLabelMinWidth);
+  min-width: var(--size-96);
   hyphens: auto;
   overflow-wrap: normal;
 }
@@ -29,14 +29,14 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: var(--spacing-step8);
+  gap: var(--size-8);
   min-width: 0;
   margin-left: auto;
 }
 .value-field {
-  width: var(--size-numberFieldWidth);
-  height: var(--size-controlHeight);
-  border-bottom: var(--size-hairline) solid transparent;
+  width: var(--size-96);
+  height: var(--size-28);
+  border-bottom: var(--size-1) solid transparent;
   text-align: right;
 }
 /* Values wrap in the field instead of being cut. */
@@ -45,8 +45,8 @@ textarea.value-field {
   overflow-wrap: anywhere;
   box-sizing: border-box;
   height: auto;
-  min-height: var(--size-controlHeight);
-  padding-block: calc((var(--size-controlHeight) - var(--typography-size-body) * var(--typography-lineHeight-body)) / 2);
+  min-height: var(--size-28);
+  padding-block: calc((var(--size-28) - var(--typography-size-body) * var(--typography-lineHeight-body)) / 2);
   overflow: hidden;
   resize: none;
 }
@@ -71,18 +71,18 @@ textarea.value-field {
 .toggle {
   position: relative;
   flex: none;
-  width: var(--size-switchWidth);
-  height: var(--size-controlHeightSmall);
-  border-radius: calc(var(--size-controlHeightSmall) / 2);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  width: var(--size-32);
+  height: var(--size-20);
+  border-radius: calc(var(--size-20) / 2);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
   transition: background var(--motion-duration-short) var(--motion-easing-ease);
 }
 .toggle i {
   position: absolute;
-  top: var(--size-toggleKnobOffsetOff);
-  left: var(--size-toggleKnobOffsetOff);
-  width: var(--size-iconBox);
-  height: var(--size-iconBox);
+  top: var(--size-2);
+  left: var(--size-2);
+  width: var(--size-16);
+  height: var(--size-16);
   border-radius: 50%;
   background: var(--color-inkTertiary);
   transition: left var(--motion-duration-short) var(--motion-easing-ease);
@@ -92,20 +92,20 @@ textarea.value-field {
   box-shadow: none;
 }
 .toggle.on i {
-  left: var(--size-toggleKnobOffsetOn);
+  left: var(--size-14);
   background: var(--color-lane);
 }
 
 /* Segmented */
 .segmented {
   display: inline-flex;
-  border-radius: calc(var(--size-chipHeight) / 2);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  border-radius: calc(var(--size-24) / 2);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .segmented button {
-  height: var(--size-chipHeight);
-  padding: 0 var(--spacing-step8);
-  border-radius: calc(var(--size-chipHeight) / 2);
+  height: var(--size-24);
+  padding: 0 var(--size-8);
+  border-radius: calc(var(--size-24) / 2);
   color: var(--color-inkSecondary);
   font-size: var(--typography-size-small);
   font-weight: var(--typography-weight-medium);
@@ -122,9 +122,9 @@ textarea.value-field {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: var(--spacing-step8);
-  height: var(--size-sectionHead);
-  padding: 0 var(--spacing-step8) var(--size-contentTop);
+  gap: var(--size-8);
+  height: var(--size-32);
+  padding: 0 var(--size-8) var(--size-8);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
 }
@@ -132,7 +132,7 @@ textarea.value-field {
 /* Segmented, plate */
 .segmented.plate {
   display: flex;
-  padding: var(--spacing-step2);
+  padding: var(--size-2);
   background: var(--color-hover);
   box-shadow: none;
 }
@@ -152,12 +152,12 @@ textarea.value-field {
 .choice {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step8);
+  gap: var(--size-8);
   max-width: 100%;
-  height: var(--size-controlHeight);
-  padding: 0 var(--spacing-step8) 0 var(--spacing-step12);
-  border-radius: calc(var(--size-controlHeight) / 2);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  height: var(--size-28);
+  padding: 0 var(--size-8) 0 var(--size-12);
+  border-radius: calc(var(--size-28) / 2);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .choice span {
   overflow: hidden;
@@ -169,35 +169,35 @@ textarea.value-field {
 .add-row {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step8);
-  padding: var(--size-contentTop) var(--spacing-step16);
+  gap: var(--size-8);
+  padding: var(--size-8) var(--size-16);
 }
 .add-row input {
   flex: 1;
   min-width: 0;
-  height: var(--size-controlHeight);
-  border-bottom: var(--size-hairline) solid var(--color-lineStrong);
+  height: var(--size-28);
+  border-bottom: var(--size-1) solid var(--color-lineStrong);
 }
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-step8);
-  padding: var(--spacing-step12) var(--spacing-step16);
+  gap: var(--size-8);
+  padding: var(--size-12) var(--size-16);
 }
 .block-head {
-  padding: var(--spacing-step20) var(--spacing-step16) var(--spacing-step4);
+  padding: var(--size-20) var(--size-16) var(--size-4);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   font-weight: var(--typography-weight-regular);
 }
 .block-note {
-  padding: var(--spacing-step12) var(--spacing-step16);
+  padding: var(--size-12) var(--size-16);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   line-height: var(--typography-lineHeight-small);
 }
 .indented {
-  padding-left: var(--size-indentStep);
+  padding-left: var(--size-16);
 }
 
 /* SectionHead folding, Fold, Hint */
@@ -219,7 +219,7 @@ textarea.value-field {
   flex-direction: column;
 }
 .hint {
-  padding: var(--size-contentTop) var(--spacing-step8);
+  padding: var(--size-8) var(--size-8);
   color: var(--color-inkSecondary);
 }
 
@@ -227,7 +227,7 @@ textarea.value-field {
 .number-field {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--spacing-step4);
+  gap: var(--size-4);
 }
 .number-field small {
   color: var(--color-inkTertiary);
@@ -235,11 +235,11 @@ textarea.value-field {
 }
 .number-field input,
 .text-field {
-  height: var(--size-controlHeight);
-  border-radius: var(--radius-field);
+  height: var(--size-28);
+  border-radius: var(--radius-4);
 }
 .number-field input {
-  width: var(--size-numberFieldWidth);
+  width: var(--size-96);
   text-align: right;
 }
 .text-field {
@@ -247,17 +247,17 @@ textarea.value-field {
 }
 .number-field input:focus,
 .text-field:focus {
-  padding: 0 var(--spacing-step4);
+  padding: 0 var(--size-4);
   background: var(--color-lane);
-  box-shadow: 0 0 0 var(--size-hairline) var(--color-focus);
+  box-shadow: 0 0 0 var(--size-1) var(--color-inkTertiary);
 }
 .stepper {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-step4);
+  gap: var(--size-4);
 }
 .stepper-value {
-  min-width: var(--size-columnNumber);
+  min-width: var(--size-70);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }

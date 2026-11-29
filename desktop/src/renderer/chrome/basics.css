@@ -1,31 +1,31 @@
 /* Glyph */
 .glyph {
-  width: var(--size-icon);
-  height: var(--size-icon);
+  width: var(--size-14);
+  height: var(--size-14);
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: var(--size-iconStroke);
+  stroke-width: var(--size-1p3);
   stroke-linecap: round;
   stroke-linejoin: round;
   overflow: visible;
 }
 .glyph.small {
-  width: var(--size-iconSmall);
-  height: var(--size-iconSmall);
-  stroke-width: var(--size-iconSmallStroke);
+  width: var(--size-12);
+  height: var(--size-12);
+  stroke-width: var(--size-1p5);
 }
 
 /* Mark */
 .mark {
-  width: var(--size-symbolSize);
-  height: var(--size-symbolSize);
+  width: var(--size-28);
+  height: var(--size-28);
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
   color: var(--color-inkSecondary);
   font: var(--typography-weight-medium) var(--typography-size-small) / var(--typography-lineHeight-counter) var(--typography-family-text);
   letter-spacing: var(--typography-tracking-mark);
@@ -43,14 +43,14 @@
   object-fit: contain;
 }
 .mark img.mark {
-  width: var(--size-icon);
-  height: var(--size-icon);
+  width: var(--size-14);
+  height: var(--size-14);
   box-shadow: none;
   border-radius: 0;
 }
 .mark img.wide {
   width: 100%;
-  padding: 0 var(--spacing-step4);
+  padding: 0 var(--size-4);
 }
 .mark img.full {
   width: 100%;
@@ -59,14 +59,14 @@
 
 /* SymbolButton */
 .symbol {
-  width: var(--size-symbolSize);
-  height: var(--size-symbolSize);
+  width: var(--size-28);
+  height: var(--size-28);
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
   color: var(--color-inkTertiary);
   cursor: default;
   transition:
@@ -92,7 +92,7 @@
   box-shadow: none;
 }
 .symbol:disabled {
-  opacity: var(--opacity-disabled);
+  opacity: var(--opacity-40);
   pointer-events: none;
 }
 
@@ -100,11 +100,11 @@
 .text-button {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-step8);
-  height: var(--size-controlHeight);
-  padding: 0 var(--spacing-step12);
-  border-radius: calc(var(--size-controlHeight) / 2);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  gap: var(--size-8);
+  height: var(--size-28);
+  padding: 0 var(--size-12);
+  border-radius: calc(var(--size-28) / 2);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
   font-size: var(--typography-size-small);
   font-weight: var(--typography-weight-medium);
   letter-spacing: var(--typography-tracking-control);
@@ -124,7 +124,7 @@
   color: var(--color-signal);
 }
 .text-button:disabled {
-  opacity: var(--opacity-disabled);
+  opacity: var(--opacity-40);
   pointer-events: none;
 }
 
@@ -132,12 +132,12 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-step8);
-  height: var(--size-chipHeight);
+  gap: var(--size-8);
+  height: var(--size-24);
   max-width: 100%;
-  padding: 0 var(--spacing-step12);
-  border-radius: calc(var(--size-chipHeight) / 2);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+  padding: 0 var(--size-12);
+  border-radius: calc(var(--size-24) / 2);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
   font-size: var(--typography-size-small);
   font-weight: var(--typography-weight-medium);
   letter-spacing: var(--typography-tracking-control);
@@ -164,9 +164,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-step12);
-  padding: var(--size-edge);
-  max-width: var(--size-cardStateTextMaxWidth);
+  gap: var(--size-12);
+  padding: var(--size-16);
+  max-width: var(--size-320);
   color: var(--color-inkTertiary);
   text-align: center;
 }
@@ -176,15 +176,15 @@
 
 /* Kbd */
 .kbd {
-  min-width: var(--size-controlHeightSmall);
-  height: var(--size-controlHeightSmall);
-  padding: 0 var(--spacing-step4);
+  min-width: var(--size-20);
+  height: var(--size-20);
+  padding: 0 var(--size-4);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-4);
   background: var(--color-hover);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-line);
   color: var(--color-inkSecondary);
   font: var(--typography-weight-medium) var(--typography-size-small) / 1 var(--typography-family-text);
 }
@@ -193,11 +193,11 @@
 .toast {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-step12);
-  min-height: var(--size-controlHeight);
-  padding: var(--spacing-step4) var(--spacing-step12);
+  gap: var(--size-12);
+  min-height: var(--size-28);
+  padding: var(--size-4) var(--size-12);
   box-sizing: border-box;
-  border-radius: calc(var(--size-controlHeight) / 2);
+  border-radius: calc(var(--size-28) / 2);
   background: var(--color-inverse);
   color: var(--color-onInverse);
   box-shadow: var(--shadow-floating);
@@ -210,10 +210,10 @@
   opacity: 0.7;
 }
 .toast button {
-  height: var(--size-controlHeightSmall);
-  margin-right: calc(var(--spacing-step8) * -1);
-  padding: 0 var(--spacing-step8);
-  border-radius: calc(var(--size-controlHeightSmall) / 2);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverse);
+  height: var(--size-20);
+  margin-right: calc(var(--size-8) * -1);
+  padding: 0 var(--size-8);
+  border-radius: calc(var(--size-20) / 2);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInverse);
   font-weight: var(--typography-weight-medium);
 }

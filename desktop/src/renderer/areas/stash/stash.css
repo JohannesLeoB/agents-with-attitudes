@@ -1,20 +1,20 @@
 .item-photo {
   display: block;
-  width: calc(100% - var(--spacing-step16));
-  max-height: var(--size-mediaTileEstimate);
-  margin: 0 var(--spacing-step8) var(--spacing-step8);
+  width: calc(100% - var(--size-16));
+  max-height: var(--size-228);
+  margin: 0 var(--size-8) var(--size-8);
   object-fit: contain;
-  border-radius: var(--radius-row);
+  border-radius: var(--radius-14);
   background: var(--color-well);
 }
 .chosen {
-  padding-left: var(--spacing-step8);
+  padding-left: var(--size-8);
   white-space: nowrap;
   overflow: hidden;
 }
 .switcher {
   display: flex;
   align-items: center;
-  gap: var(--spacing-step8);
+  gap: var(--size-8);
   min-width: 0;
 }

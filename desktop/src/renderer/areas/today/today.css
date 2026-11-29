@@ -1,22 +1,22 @@
 .today {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--size-overviewTileMinWidthLarge), 100%), 1fr));
-  gap: var(--spacing-step8);
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--size-320), 100%), 1fr));
+  gap: var(--size-8);
   align-items: start;
 }
 .today-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: var(--spacing-step4) 0;
-  border-radius: var(--radius-row);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+  padding: var(--size-4) 0;
+  border-radius: var(--radius-14);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-line);
 }
 .today-head {
   display: flex;
-  gap: var(--spacing-step12);
-  padding: var(--spacing-step8) var(--spacing-step16);
+  gap: var(--size-12);
+  padding: var(--size-8) var(--size-16);
 }
 .today-empty {
-  padding: var(--spacing-step4) var(--spacing-step16) var(--spacing-step12);
+  padding: var(--size-4) var(--size-16) var(--size-12);
 }

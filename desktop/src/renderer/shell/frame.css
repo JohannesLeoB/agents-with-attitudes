@@ -1,14 +1,14 @@
 /* The window: three lanes under the blob row, handles between them, notices at the bottom, the search sheet on top. */
 :root {
   /* The lanes start under the blob row. */
-  --raster-frameTop: calc(var(--size-edge) + var(--size-blobHeight) + var(--size-gutter));
+  --raster-frameTop: calc(var(--size-16) + var(--size-40) + var(--size-12));
 }
 .frame {
   height: 100vh;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  column-gap: var(--size-gutter);
-  padding: var(--raster-frameTop) var(--size-edge) var(--size-edge);
+  column-gap: var(--size-12);
+  padding: var(--raster-frameTop) var(--size-16) var(--size-16);
 }
 .slot {
   position: relative;
@@ -22,8 +22,8 @@
   position: fixed;
   z-index: var(--layer-handle);
   top: var(--raster-frameTop);
-  bottom: var(--size-edge);
-  width: var(--size-gutter);
+  bottom: var(--size-16);
+  width: var(--size-12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,9 +31,9 @@
   touch-action: none;
 }
 .handle i {
-  width: var(--size-hairline);
-  height: var(--size-handleLength);
-  border-radius: var(--radius-stroke);
+  width: var(--size-1);
+  height: var(--size-64);
+  border-radius: var(--radius-2);
   background: var(--color-handle);
   transition:
     height var(--motion-duration-short) var(--motion-easing-ease),
@@ -41,8 +41,8 @@
 }
 .handle:hover i,
 .handle.active i {
-  width: var(--size-handleThicknessActive);
-  height: var(--size-handleLengthActive);
+  width: var(--size-2);
+  height: var(--size-96);
   background: var(--color-ink);
 }
 .toasts {
@@ -51,7 +51,7 @@
   right: 0;
   /* Inside the window: from under the blob row down to the bottom edge; a taller stack scrolls. */
   top: var(--raster-frameTop);
-  bottom: calc(var(--size-edge) * 2);
+  bottom: calc(var(--size-16) * 2);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -59,7 +59,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-step8);
+  gap: var(--size-8);
   pointer-events: none;
 }
 .toasts > .toast {
@@ -75,32 +75,32 @@
 .avatar {
   position: fixed;
   z-index: var(--layer-blob);
-  top: var(--size-edge);
+  top: var(--size-16);
   display: flex;
   align-items: center;
-  width: var(--size-blobWidth);
-  height: var(--size-blobHeight);
-  padding: 0 calc((var(--size-blobHeight) - var(--size-symbolSize)) / 2);
-  border-radius: var(--radius-blob);
+  width: var(--size-56);
+  height: var(--size-40);
+  padding: 0 calc((var(--size-40) - var(--size-28)) / 2);
+  border-radius: var(--radius-20);
   background: var(--color-orb);
   box-shadow: var(--shadow-floating);
 }
 .blob {
-  left: var(--size-edge);
+  left: var(--size-16);
 }
 .avatar {
-  right: var(--size-edge);
+  right: var(--size-16);
   justify-content: flex-end;
 }
 .blob span,
 .avatar span {
-  width: var(--size-symbolSize);
-  height: var(--size-symbolSize);
+  width: var(--size-28);
+  height: var(--size-28);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-orbEye);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-orbEye);
   color: var(--color-orbEye);
   transition: transform var(--motion-duration-toggle) var(--motion-easing-ease);
 }
@@ -110,19 +110,19 @@
   letter-spacing: var(--typography-tracking-mark);
 }
 .blob:hover span {
-  transform: translateX(var(--spacing-step16));
+  transform: translateX(var(--size-16));
 }
 .blob i {
-  width: var(--size-blobEyeWidth);
-  height: calc(var(--size-blobEyeHeight) * var(--scale-blobEyeShut));
-  margin: 0 calc(var(--size-blobEyeGap) / 2);
-  border-radius: var(--radius-stroke);
+  width: var(--size-4);
+  height: calc(var(--size-8) * var(--scale-blobEyeShut));
+  margin: 0 calc(var(--size-4) / 2);
+  border-radius: var(--radius-2);
   background: var(--color-orbEye);
   transition: height var(--motion-duration-short) var(--motion-easing-ease);
   animation: blink var(--motion-duration-blobBlinkInterval) infinite;
 }
 .blob:hover i {
-  height: var(--size-blobEyeHeight);
+  height: var(--size-8);
 }
 @keyframes blink {
   0%,
