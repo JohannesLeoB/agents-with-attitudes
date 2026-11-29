@@ -1,8 +1,12 @@
 // Port of Logic/Kitchen.swift (parts only; door and drawer motion units are left out of the prototype).
+import { t } from '../../core/texts'
 import {
   DrawsError, resolve, standardStart, type Cabinet, type CabinetMount, type Front, type HingeSide, type KindSetup,
   type KitchenRun, type KitchenSetup, type KitchenSpec, type Part, type Resolved,
 } from './model'
+
+/** A size that cannot be built; its message is a sentence for the user. */
+export class SizeError extends DrawsError {}
 
 export interface Kitchen { parts: Part[]; materials: string[] }
 
@@ -34,7 +38,47 @@ function size(value: number | undefined, fallback: number, id: string, field: st
 // Swift's String(format: "%g") for the corner depth table key.
 const g = (w: number) => String(Number(w.toPrecision(6)))
 
-function layout(run: KitchenRun, index: number, pack: KitchenSetup): Slot[] {
+/** The one chain for a cabinet's size: its own value, else the variant's carcass height for cabinets under a worktop, else the pack's kind. */
+export function cabinetSize(cab: Cabinet, kind: KindSetup, width: number, carcass?: number): { h: number; d: number } {
+  const table = kind.cornerDepths?.[g(width)]
+  return { h: cab.height ?? (kind.worktop === true && carcass !== undefined ? carcass : kind.height), d: cab.depth ?? table ?? kind.depth }
+}
+
+/** The most shelves that fit: every opening keeps at least the pack's smallest drawer height. */
+export function shelfLimit(height: number, pack: KitchenSetup): number {
+  const gap = pack.drawer.min
+  return Math.max(0, Math.floor((height - 2 * pack.panel) / (pack.panel + gap)))
+}
+
+const frontsOf = (cab: Cabinet, pack: KitchenSetup): Front[] => {
+  const fallback = make(pack.kinds[cab.kind]?.front ?? '')
+  return cab.fronts ?? (fallback ? [fallback] : [])
+}
+
+const hasInlay = (cab: Cabinet, pack: KitchenSetup) =>
+  frontsOf(cab, pack).some((f) => f.type === 'appliance' && f.appliance && pack.appliance[f.appliance]?.inlay !== undefined)
+
+/** Shelves a hollow cabinet gets when none is stored: the pack's spacing, none under a sink or hob. */
+export function defaultShelves(cab: Cabinet, height: number, pack: KitchenSetup): number {
+  if (hasInlay(cab, pack) || !(pack.shelf > 0)) return 0
+  return Math.min(shelfLimit(height, pack), Math.max(0, Math.trunc(height / pack.shelf) - 1))
+}
+
+/** The one shelf count of a cabinet: the stored one, else the default, never above the limit. */
+export function shelvesFor(cab: Cabinet, pack: KitchenSetup, carcass?: number): number {
+  const kind = pack.kinds[cab.kind]
+  if (!kind) return 0
+  const { h } = cabinetSize(cab, kind, cab.width ?? kind.width, carcass)
+  return Math.min(Math.max(0, Math.trunc(cab.shelves ?? defaultShelves(cab, h, pack))), shelfLimit(h, pack))
+}
+
+/** A cabinet an appliance fills completely (dishwasher, fridge): in the carcass view it shows as the appliance opening. */
+export function isOpening(cab: Cabinet, pack: KitchenSetup): boolean {
+  const stack = frontsOf(cab, pack).filter((fr) => !(fr.type === 'appliance' && fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined))
+  return stack.length > 0 && stack.every((fr) => fr.type === 'appliance')
+}
+
+function layout(run: KitchenRun, index: number, pack: KitchenSetup, carcass?: number): Slot[] {
   const slots: Slot[] = []
   let floor = 0, wall = 0
   const hang = pack.heights.plinth + pack.heights.cabinet + pack.heights.worktop + pack.wallGap
@@ -49,9 +93,9 @@ function layout(run: KitchenRun, index: number, pack: KitchenSetup): Slot[] {
       host = previous
     }
     const w = size(cab.width, host ? slotWidth(host) : kind.width, id, 'width')
-    const h = size(cab.height, kind.height, id, 'height')
-    const table = kind.cornerDepths?.[g(w)]
-    const d = size(cab.depth, table ?? kind.depth, id, 'depth')
+    const own = cabinetSize(cab, kind, w, carcass)
+    const h = size(own.h, kind.height, id, 'height')
+    const d = size(own.d, kind.depth, id, 'depth')
     const z0 = kind.mount === 'wall' ? hang : kind.mount === 'stack' ? (host?.z0 ?? 0) + (host?.h ?? 0) : pack.heights.plinth
     let u0: number
     if (host) {
@@ -74,13 +118,11 @@ function layout(run: KitchenRun, index: number, pack: KitchenSetup): Slot[] {
   return slots
 }
 
-/** Shelves a hollow cabinet gets when none is stored: the pack's spacing. */
-export const defaultShelves = (height: number, pack: KitchenSetup) => Math.max(0, Math.trunc(height / pack.shelf) - 1)
-
 /** `construct`: the carcass of every cabinet as real parts (sides, bottom, top, back, shelves), without fronts, worktop or appliances. */
 export interface GenerateOptions { construct?: boolean }
 
-export function generate(spec: KitchenSpec, pack: KitchenSetup, options: GenerateOptions = {}): Kitchen {
+export function generate(spec: KitchenSpec, setup: KitchenSetup, options: GenerateOptions = {}): Kitchen {
+  const pack: KitchenSetup = spec.heights ? { ...setup, heights: { ...setup.heights, ...Object.fromEntries(Object.entries(spec.heights).filter(([, v]) => v !== undefined)) } } : setup
   const runs = spec.runs
   if (!runs.length || runs.some((r) => !r.items.length)) throw new DrawsError('empty')
   const prefix = spec.prefix ?? ''
@@ -101,7 +143,7 @@ export function generate(spec: KitchenSpec, pack: KitchenSetup, options: Generat
     }
     if (![0, 90, 180, 270].includes(turn)) throw new DrawsError(`turn ${turn}`)
     frames.push({ ox: origin.x, oy: origin.y, turn })
-    layouts.push(layout(run, i, pack))
+    layouts.push(layout(run, i, pack, spec.heights?.cabinet))
   })
   const used = new Set<string>()
   layouts.forEach((slots, i) => emit(slots, i, runs[i].origin === undefined, frames[i], spec, pack, prefix, wallLine, out, used, options.construct === true))
@@ -183,9 +225,11 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
     const res = resolve(spec, cab, pack)
     const fallback = make(slot.kind.front)
     let stack = cab.fronts ?? (fallback ? [fallback] : [])
-    const inlays = construct ? [] : stack.filter((fr) => fr.type === 'appliance' && fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined)
-    stack = construct ? [] : stack.filter((fr) => !inlays.some((i) => same(i, fr)))
-    const hollow = construct || (slot.kind.front === 'none' && cab.fronts === undefined) || (stack.length > 0 && stack.every((fr) => fr.type === 'open'))
+    const allInlays = stack.filter((fr) => fr.type === 'appliance' && fr.appliance && pack.appliance[fr.appliance]?.inlay !== undefined)
+    const inlays = construct ? [] : allInlays
+    stack = stack.filter((fr) => !allInlays.some((i) => same(i, fr)))
+    const opening = construct && isOpening(cab, pack)
+    const hollow = (construct && !opening) || (slot.kind.front === 'none' && cab.fronts === undefined) || (stack.length > 0 && stack.every((fr) => fr.type === 'open'))
     const title = slot.kind.name + ' ' + cm(slotWidth(slot))
     if (hollow) {
       const p = pack.panel
@@ -194,6 +238,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
       const c = construct ? pack.construction ?? {} : {}
       const groove = c.grooveOffset ?? 0, reach = c.backAllowance ?? 0, play = c.shelfPlay ?? 0, setback = c.shelfSetback ?? 0
       const rear = V - groove - pack.back
+      if (construct && (slotWidth(slot) <= 2 * p || slot.h <= 2 * p || rear <= vb)) throw new SizeError(t('draws.carcass.tooSmall'))
       out.parts.push(
         box(id + 'p0', w('side'), res.cabinet, role, group, slot.u0, slot.u0 + p, vb, V, slot.z0, z1),
         box(id + 'p1', w('side'), res.cabinet, role, group, slot.u1 - p, slot.u1, vb, V, slot.z0, z1),
@@ -201,7 +246,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
         box(id + 'p3', w('top'), res.cabinet, role, group, slot.u0 + p, slot.u1 - p, vb, rear, z1 - p, z1),
         box(id + 'p4', w('back'), res.cabinet, role, group, slot.u0 + p - reach, slot.u1 - p + reach, rear, rear + pack.back, slot.z0 + p - reach, z1 - p + reach),
       )
-      const shelves = Math.max(0, Math.trunc(cab.shelves ?? defaultShelves(slot.h, pack)))
+      const shelves = Math.min(Math.max(0, Math.trunc(cab.shelves ?? defaultShelves(cab, slot.h, pack))), shelfLimit(slot.h, pack))
       for (let k = 0; k < shelves; k++) {
         const z = slot.z0 + (slot.h * (k + 1)) / (shelves + 1) - p / 2
         out.parts.push(box(id + `s${k}`, w('shelf'), res.cabinet, role, group, slot.u0 + p + play, slot.u1 - p - play, vb + setback, rear, z, z + p))
@@ -209,7 +254,7 @@ function emit(slots: Slot[], run: number, joined: boolean, f: Frame, spec: Kitch
     } else {
       out.parts.push(box(id, title, res.cabinet, pack.roles['carcass'] ?? '', group, slot.u0, slot.u1, vb, V, slot.z0, z1))
     }
-    for (const leaf of leaves(slot, id, stack, pack)) {
+    for (const leaf of leaves(slot, id, construct && !opening ? [] : stack, pack)) {
       if (leaf.front.type === 'open') continue
       front(leaf, slot, id, leaf.front.material ?? res.front, group, vf, pack, res, box, out)
     }

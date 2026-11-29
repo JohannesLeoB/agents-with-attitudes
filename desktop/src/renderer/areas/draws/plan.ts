@@ -1,6 +1,6 @@
 // Port of SegmentParser and PlanEngine (+Drawing, +Library): zone text -> KitchenSpec.
 import {
-  appliances, cabinetKinds, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KitchenSetup, type KitchenSpec, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Zone, groupOf,
+  appliances, cabinetKinds, type Appliance, type Cabinet, type CabinetOverride, type Compartment, type Front, type FrontType, type KitchenSetup, type KitchenSpec, type VariantHeights, type LibraryCabinet, type Segment, type SegmentKind, type Split, type Zone, groupOf,
 } from './model'
 import { make } from './kitchen'
 
@@ -72,13 +72,17 @@ function splitFronts(split: Split, pack: KitchenSetup): Front[] | undefined {
   }
 }
 
-export function kitchenSpec(zone: Zone, library: LibraryCabinet[], pack: KitchenSetup, prefix = ''): KitchenSpec | undefined {
+export function kitchenSpec(zone: Zone, library: LibraryCabinet[], pack: KitchenSetup, prefix = '', heights?: VariantHeights): KitchenSpec | undefined {
   const segments = parseSegments(zone.segments)
   if (!segments.length) return undefined
   const items = segments.map((segment, index) =>
     cabinet(segment, zone.compartments[index] ?? [], zone.overrides[index] ?? {}, library, pack))
-  return { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items }], worktop: true, plinth: true, wall: true, prefix: prefix || undefined }
+  return { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items }], worktop: true, plinth: true, wall: true, prefix: prefix || undefined, heights: specHeights(heights) }
 }
+
+/** The variant's heights as the generator takes them. */
+export const specHeights = (h?: VariantHeights): KitchenSpec['heights'] =>
+  h && (h.plinth !== undefined || h.carcass !== undefined || h.worktop !== undefined) ? { plinth: h.plinth, cabinet: h.carcass, worktop: h.worktop } : undefined
 
 /** PlanEngine.cabinet(zone, at:): the cabinet one segment of a zone stands for. */
 export function cabinetFor(zone: Zone, index: number, library: LibraryCabinet[], pack: KitchenSetup): Cabinet {

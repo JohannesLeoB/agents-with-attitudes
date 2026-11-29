@@ -1,71 +1,120 @@
 // Korpus: the construction view of the one cabinet picked in the open variant.
 // Center draws its real parts (sides, bottom, top, back, shelves) in iso or front view; the lanes list the cabinets and hold the measures.
 import { type ReactNode, useMemo } from 'react'
-import { Chip, Fold, FieldRow, Hint, LaneRow, NumberField, Placeholder, Stepper, Surface, ValueText } from '../../chrome'
+import { Chip, FieldRow, Fold, Hint, LaneRow, Placeholder, Stepper, Surface, ValueText } from '../../chrome'
 import { t } from '../../core/texts'
 import { board, extent, type SheetItem, type ViewSpec } from './composer'
 import * as edit from './edits'
-import { defaultShelves, generate } from './kitchen'
-import type { Cabinet, KitchenSpec, LibraryCabinet, Part, Variant } from './model'
-import { cabinetFor, parseSegments } from './plan'
+import { defaultShelves, generate, isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
+import { type CabinetMeasures, MeasureField, measuresOf, limits } from './measure'
+import type { Cabinet, KindSetup, KitchenSpec, LibraryCabinet, Part, Variant } from './model'
+import { cabinetFor, parseSegments, specHeights } from './plan'
 import { atomOf, type IsoStyle, type Packs } from './setup'
 import type { Editing } from './configure'
 import type { Selection } from './work'
 
 const scale = 10
 const isoWorld = 140
+const margin = 6
 
-/** The picked cabinet with its measures as they are drawn, or why it cannot be drawn. */
-export interface Carcass {
+/** The cabinet picked in the open variant with everything the lanes need; drawing it is a separate step that may fail. */
+export interface Picked {
   cabinet: Cabinet
-  parts: Part[]
-  width: number
-  height: number
-  depth: number
-  shelves: number
+  kind: KindSetup | undefined
+  measures: CabinetMeasures | undefined
+  title: string
+  z: number
+  i: number
 }
 
-/** Generates the carcass parts of one cabinet alone: no fronts, worktop or appliances. */
-export function carcassOf(variant: Variant | undefined, selection: Selection, library: LibraryCabinet[], packs: Packs): Carcass | { error: string } | undefined {
+/** What the cabinet is, by its own name, its appliance or its kind; never an id. */
+export function titleOf(cabinet: Cabinet, packs: Packs): string {
+  const device = cabinet.fronts?.find((f) => f.type === 'appliance' && f.appliance)?.appliance
+  return cabinet.name ?? (device ? packs.kitchen.appliance[device]?.name : undefined) ?? packs.kitchen.kinds[cabinet.kind]?.name ?? ''
+}
+
+export function pickedOf(variant: Variant | undefined, selection: Selection, library: LibraryCabinet[], packs: Packs): Picked | undefined {
   const zone = variant?.zones[selection.zone]
-  if (!zone || !parseSegments(zone.segments)[selection.segment]) return undefined
-  try {
-    const cabinet = cabinetFor(zone, selection.segment, library, packs.kitchen)
-    const spec: KitchenSpec = { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items: [cabinet] }], worktop: false, plinth: true, wall: true, prefix: 'k' }
-    const parts = generate(spec, packs.kitchen, { construct: true }).parts
-    const left = parts.find((p) => p.id.endsWith('p0')), right = parts.find((p) => p.id.endsWith('p1'))
-    if (!left || !right) return { error: t('draws.carcass.unsupported') }
-    const height = left.h
-    return { cabinet, parts, width: right.x + right.w - left.x, height, depth: left.d, shelves: cabinet.shelves ?? defaultShelves(height, packs.kitchen) }
-  } catch (error) {
-    return { error: t('draws.plan.drawingFailed', (error as Error).message) }
+  const segment = zone && parseSegments(zone.segments)[selection.segment]
+  if (!variant || !zone || !segment) return undefined
+  const cabinet = cabinetFor(zone, selection.segment, library, packs.kitchen)
+  const override = zone.overrides[selection.segment] ?? {}
+  return {
+    cabinet, kind: packs.kitchen.kinds[cabinet.kind], title: titleOf(cabinet, packs), z: selection.zone, i: selection.segment,
+    measures: measuresOf(cabinet, override, segment.width, packs.kitchen, variant.heights),
   }
 }
 
-const drawn = (found: ReturnType<typeof carcassOf>): found is Carcass => !!found && !('error' in found)
+/** The carcass parts of one cabinet alone: no fronts, worktop or neighbours; a cabinet that needs a host or hangs high is drawn on its own at the floor. */
+export function carcassParts(variant: Variant, picked: Picked, packs: Packs): Part[] | { error: string } {
+  try {
+    const { cabinet, kind } = picked
+    if (!kind) return { error: t('draws.carcass.unsupported') }
+    const own: KindSetup = kind.mount === 'floor' ? kind : { ...kind, mount: 'wall' }
+    const setup = own === kind ? packs.kitchen : { ...packs.kitchen, kinds: { ...packs.kitchen.kinds, [cabinet.kind]: own } }
+    const spec: KitchenSpec = { runs: [{ origin: { x: 0, y: 0 }, turn: 0, items: [cabinet] }], worktop: false, plinth: true, wall: true, prefix: 'k', heights: specHeights(variant.heights) }
+    const parts = generate(spec, setup, { construct: true }).parts
+    if (!parts.length) return { error: t('draws.carcass.unsupported') }
+    if (kind.mount === 'floor') return parts
+    const low = Math.min(...parts.map((p) => p.z))
+    return parts.map((p) => ({ ...p, z: p.z - low }))
+  } catch (error) {
+    return { error: error instanceof SizeError ? error.message : t('draws.carcass.unsupported') }
+  }
+}
 
-/** The carcass in iso or front view at the center. */
+interface Box { x: number; y: number; w: number; h: number }
+
+function boundsOf(items: SheetItem[]): Box | undefined {
+  const xs: number[] = [], ys: number[] = []
+  for (const item of items) {
+    switch (item.t) {
+      case 'rect': xs.push(item.x, item.x + item.w); ys.push(item.y, item.y + item.h); break
+      case 'line': xs.push(item.x1, item.x2); ys.push(item.y1, item.y2); break
+      case 'polygon': item.points.forEach(([x, y]) => { xs.push(x); ys.push(y) }); break
+      case 'text': {
+        const width = item.text.length * item.size * 0.55
+        const x0 = item.anchor === 'middle' ? item.x - width / 2 : item.anchor === 'end' ? item.x - width : item.x
+        xs.push(x0, x0 + width); ys.push(item.y - item.size, item.y)
+      }
+    }
+  }
+  if (!xs.length) return undefined
+  const x = Math.min(...xs), y = Math.min(...ys)
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
+}
+
+/** The drawing on its own paper card: the title moves above the drawing and the card is cut to fit. */
+function onPaper(items: SheetItem[], packs: Packs): { items: SheetItem[]; world: Box } {
+  const title = packs.ci.textTitle
+  const heads = items.filter((i) => i.t === 'text' && i.size === title)
+  const body = items.filter((i) => !heads.includes(i))
+  const drawing = boundsOf(body) ?? { x: 0, y: 0, w: 1, h: 1 }
+  const moved = heads.map((i) => ({ ...i, x: drawing.x, y: drawing.y - title * 0.8 }))
+  const all = boundsOf([...body, ...moved]) ?? drawing
+  const world = { x: all.x - margin, y: all.y - margin, w: all.w + 2 * margin, h: all.h + 2 * margin }
+  return { items: [{ t: 'rect', ...world, fill: packs.ci.paper }, ...body, ...moved], world }
+}
+
+/** The carcass in iso or front view at the center, on paper. */
 export function CarcassCanvas({ variant, packs, library, style, selection, mode, render }: {
   variant: Variant | undefined; packs: Packs; library: LibraryCabinet[]; style: { view: ViewSpec; iso: IsoStyle }; selection: Selection
   mode: 'iso' | 'front'; render: (items: SheetItem[]) => ReactNode
 }) {
-  const found = useMemo(() => carcassOf(variant, selection, library, packs), [variant, selection, library, packs])
+  const picked = useMemo(() => pickedOf(variant, selection, library, packs), [variant, selection, library, packs])
   const picture = useMemo(() => {
-    if (!drawn(found)) return undefined
+    if (!variant || !picked) return undefined
+    const parts = carcassParts(variant, picked, packs)
+    if ('error' in parts) return parts
     const tpl = packs.template
-    if (mode === 'iso') {
-      const composed = board(found.parts, packs, [{ view: 'iso', x: 0, y: 0, w: isoWorld, h: isoWorld, dims: false }], style.view, style.iso)
-      return { items: composed.items, world: { x: 0, y: 0, w: isoWorld, h: isoWorld } }
-    }
-    const e = extent(found.parts, 'front')
+    if (mode === 'iso') return onPaper(board(parts, packs, [{ view: 'iso', x: 0, y: 0, w: isoWorld, h: isoWorld, dims: false }], style.view, style.iso).items, packs)
+    const e = extent(parts, 'front')
     const w = Math.max(e.w, 0) / scale + 2 * tpl.band + 2 * tpl.chainOffset + 2 * tpl.chainStep
     const h = (Math.max(e.h, 0) + Math.max(0, e.y)) / scale + 2 * tpl.band + 2 * tpl.chainOffset + 2 * tpl.chainStep
-    const composed = board(found.parts, packs, [{ view: 'front', x: 0, y: 0, w, h, scale, dims: true }], style.view, style.iso)
-    return { items: composed.items, world: { x: 0, y: 0, w, h } }
-  }, [found, packs, style, mode])
-  if (!found) return <Placeholder text={t('draws.carcass.pick')} />
-  if (!drawn(found)) return <Hint>{found.error}</Hint>
-  if (!picture) return null
+    return onPaper(board(parts, packs, [{ view: 'front', x: 0, y: 0, w, h, scale, dims: true }], style.view, style.iso).items, packs)
+  }, [variant, picked, packs, style, mode])
+  if (!picked || !picture) return <Placeholder text={t('draws.carcass.pick')} />
+  if ('error' in picture) return <Hint>{picture.error}</Hint>
   return (
     <Surface world={picture.world} fitKey={`${variant?.id}-${mode}-${picture.world.w}-${picture.world.h}`}>
       {render(picture.items)}
@@ -73,23 +122,23 @@ export function CarcassCanvas({ variant, packs, library, style, selection, mode,
   )
 }
 
-/** Foot of the center lane: the measures as quiet chips; empty where unknown. */
+/** Foot of the center lane: the measures as quiet chips, each with where it comes from. */
 export function CarcassFoot({ variant, packs, library, selection }: { variant: Variant | undefined; packs: Packs; library: LibraryCabinet[]; selection: Selection }) {
-  const found = useMemo(() => carcassOf(variant, selection, library, packs), [variant, selection, library, packs])
-  const known = drawn(found) ? found : undefined
-  const mm = (value: number | undefined) => (value === undefined ? '–' : String(Math.round(value)))
+  const picked = useMemo(() => pickedOf(variant, selection, library, packs), [variant, selection, library, packs])
+  const m = picked?.measures
+  const chip = (key: string, value: number | undefined) => <Chip>{t('draws.carcass.chip.' + key, value === undefined ? '–' : String(Math.round(value)))}</Chip>
   return (
     <>
-      <Chip>{t('draws.carcass.chip.width', mm(known?.width))}</Chip>
-      <Chip>{t('draws.carcass.chip.height', mm(known?.height))}</Chip>
-      <Chip>{t('draws.carcass.chip.depth', mm(known?.depth))}</Chip>
-      <Chip>{t('draws.carcass.chip.panel', mm(packs.kitchen.panel))}</Chip>
-      <Chip>{t('draws.carcass.chip.plinth', mm(packs.kitchen.heights?.plinth))}</Chip>
+      {chip('width', m?.width)}
+      {chip('height', m?.height)}
+      {chip('depth', m?.depth)}
+      {chip('panel', packs.kitchen.panel)}
+      {m?.plinth !== undefined && chip('plinth', m.plinth)}
     </>
   )
 }
 
-/** Left lane: the cabinets of the open variant, one row each; picking one selects it. */
+/** Left lane: the cabinets of the open variant, one row each, named by what they are; picking one selects it. */
 export function CarcassList({ variant, packs, library, selection, onSelect }: {
   variant: Variant | undefined; packs: Packs; library: LibraryCabinet[]; selection: Selection; onSelect: (selection: Selection) => void
 }) {
@@ -97,7 +146,7 @@ export function CarcassList({ variant, packs, library, selection, onSelect }: {
   const rows = variant.zones.map((zone, z) => ({
     zone, z, items: parseSegments(zone.segments).map((segment, i) => {
       const cabinet = cabinetFor(zone, i, library, packs.kitchen)
-      return { i, name: cabinet.name ?? packs.kitchen.kinds[cabinet.kind]?.name ?? '', width: segment.width, code: segment.code || cabinet.kind }
+      return { i, name: titleOf(cabinet, packs), width: segment.width, code: segment.code || cabinet.kind }
     }),
   }))
   if (!rows.some((r) => r.items.length)) return <Hint>{t('draws.carcass.none')}</Hint>
@@ -119,43 +168,36 @@ export function CarcassList({ variant, packs, library, selection, onSelect }: {
   )
 }
 
-/** Right lane "Maße": the typed measures, the shelf count and the pack's construction values. */
+/** Right lane "Maße": the measures in force, the shelf count and the pack's construction values. */
 export function CarcassPanel({ variant, packs, library, selection, editing }: {
   variant: Variant | undefined; packs: Packs; library: LibraryCabinet[]; selection: Selection; editing: Editing
 }) {
-  const found = useMemo(() => carcassOf(variant, selection, library, packs), [variant, selection, library, packs])
+  const picked = useMemo(() => pickedOf(variant, selection, library, packs), [variant, selection, library, packs])
   const { raws, index: v, apply } = editing
-  const z = selection.zone, i = selection.segment
-  const zone = variant?.zones[z]
-  const segment = zone ? parseSegments(zone.segments)[i] : undefined
   const pack = packs.kitchen
-  const known = drawn(found) ? found : undefined
-  const override = zone?.overrides[i] ?? {}
   const construction = pack.construction ?? {}
+  const value = (n: number | undefined) => <ValueText>{n === undefined ? t('draws.carcass.open') : `${n} mm`}</ValueText>
   const row = (key: string, n: number | undefined, path: string) => (
-    <FieldRow key={key} label={t('draws.carcass.' + key)} sub={atomOf(path)}>
-      <ValueText>{n === undefined ? '–' : `${n} mm`}</ValueText>
-    </FieldRow>
+    <FieldRow key={key} label={t('draws.carcass.' + key)} sub={atomOf(path)}>{value(n)}</FieldRow>
   )
+  const m = picked?.measures
+  const z = selection.zone, i = selection.segment
+  const shelved = picked && m && !isOpening(picked.cabinet, pack)
+  const limit = m ? shelfLimit(m.height, pack) : 0
   return (
     <>
       <Fold label={t('draws.carcass.measures')}>
-        {segment && known ? (
+        {picked && m ? (
           <>
-            <FieldRow label={t('draws.field.width')}>
-              <NumberField label={t('draws.field.width')} value={segment.width} unit="mm" onCommit={(n) => n && apply(edit.setWidth(raws, v, z, i, n))} />
-            </FieldRow>
-            <FieldRow label={t('draws.field.height')}>
-              <NumberField label={t('draws.field.height')} value={override.height} placeholder={Math.round(known.height)} unit="mm"
-                onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'height', n))} />
-            </FieldRow>
-            <FieldRow label={t('draws.field.depth')}>
-              <NumberField label={t('draws.field.depth')} value={override.depth} placeholder={Math.round(known.depth)} unit="mm"
-                onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'depth', n))} />
-            </FieldRow>
-            <FieldRow label={t('draws.carcass.shelves')}>
-              <Stepper value={known.shelves} min={0} label={t('draws.carcass.shelves')} onChange={(n) => apply(edit.setShelves(raws, v, z, i, n))} />
-            </FieldRow>
+            <MeasureField label={t('draws.field.width')} value={m.width} range={limits.width} onCommit={(n) => n !== undefined && apply(edit.setWidth(raws, v, z, i, n))} />
+            <MeasureField label={t('draws.field.height')} value={m.height} range={limits.height} onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'height', n))} />
+            <MeasureField label={t('draws.field.depth')} value={m.depth} range={limits.depth} onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'depth', n))} />
+            {shelved && (
+              <FieldRow label={t('draws.carcass.shelves')}>
+                <Stepper value={shelvesFor(picked.cabinet, pack, variant?.heights.carcass)} min={0} max={limit} label={t('draws.carcass.shelves')} unit={t('draws.carcass.shelves.unit')}
+                  onChange={(n) => apply(edit.setShelves(raws, v, z, i, n, defaultShelves(picked.cabinet, m.height, pack)))} />
+              </FieldRow>
+            )}
           </>
         ) : (
           <Hint>{t('draws.carcass.pick')}</Hint>
@@ -164,7 +206,7 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
       <Fold label={t('draws.carcass.construction')}>
         {row('panel', pack.panel, 'panel')}
         {row('back', pack.back, 'back')}
-        {row('plinth', pack.heights?.plinth, 'heights.plinth')}
+        {m?.plinth !== undefined && <FieldRow label={t('draws.carcass.plinth')}>{value(m.plinth)}</FieldRow>}
         {row('groove', construction.grooveOffset, 'construction.grooveOffset')}
         {row('allowance', construction.backAllowance, 'construction.backAllowance')}
         {row('play', construction.shelfPlay, 'construction.shelfPlay')}

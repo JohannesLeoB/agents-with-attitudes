@@ -73,6 +73,7 @@ export interface CabinetOverride {
   height?: number
   depth?: number
   shelves?: number
+  origin?: Record<string, string>
   split?: Split
   hinge?: HingeSide
 }
@@ -99,8 +100,12 @@ export interface Sketch {
   inks: SketchInk[]
 }
 
+/** Kitchen heights a variant carries itself; every cabinet takes them over. Empty means the pack's value. */
+export interface VariantHeights { plinth?: number; carcass?: number; worktop?: number }
+
 export interface Variant {
   id: string
+  heights: VariantHeights
   letter: string
   stage: string
   zones: Zone[]
@@ -164,6 +169,8 @@ export interface ApplianceSetup {
 export interface KitchenRun { origin?: { x: number; y: number }; turn?: number; items: Cabinet[] }
 export interface KitchenSpec {
   runs: KitchenRun[]
+  /** The variant's own heights over the pack's: plinth, carcass (`cabinet`) and worktop. */
+  heights?: Partial<KitchenSetup['heights']>
   worktop: boolean
   plinth: boolean
   wall: boolean
@@ -215,7 +222,7 @@ export class DrawsError extends Error {}
 /** What a stored variant may hold: every field optional, as older files lack some. */
 interface RawZone { id?: string; name?: string; segments?: string; compartments?: Compartment[][]; overrides?: (Partial<Omit<CabinetOverride, 'split'>> & { split?: unknown })[] }
 interface RawVariant {
-  id?: string; letter?: string; stage?: string; zones?: RawZone[]; segments?: string; materials?: Record<string, string>
+  id?: string; letter?: string; stage?: string; heights?: VariantHeights; zones?: RawZone[]; segments?: string; materials?: Record<string, string>
   plinthLikeFront?: boolean; sketch?: Partial<Sketch> & { strokes?: Partial<SketchStroke>[] }
 }
 
@@ -226,6 +233,7 @@ export function decodeVariant(raw: RawVariant | null | undefined): Variant {
   return {
     id: String(raw?.id ?? crypto.randomUUID()),
     letter: String(raw?.letter ?? ''),
+    heights: Object.fromEntries((['plinth', 'carcass', 'worktop'] as const).flatMap((k) => (typeof raw?.heights?.[k] === 'number' && raw.heights[k]! > 0 ? [[k, raw.heights[k]]] : []))),
     stage: String(raw?.stage ?? 'planning'),
     zones: zones.length ? zones : [decodeZone({ segments: raw?.segments ?? '' })],
     materials: raw?.materials ?? {},
@@ -246,7 +254,7 @@ function decodeZone(raw: RawZone | null | undefined): Zone {
     segments: raw?.segments ?? '',
     compartments: raw?.compartments ?? [],
     overrides: (raw?.overrides ?? []).map((o) => ({
-      kind: o?.kind, height: o?.height, depth: o?.depth, shelves: o?.shelves, hinge: o?.hinge,
+      kind: o?.kind, height: o?.height, depth: o?.depth, shelves: o?.shelves, hinge: o?.hinge, origin: o?.origin,
       split: typeof o?.split === 'string' ? splitFromName(o.split) : undefined,
     })),
   }

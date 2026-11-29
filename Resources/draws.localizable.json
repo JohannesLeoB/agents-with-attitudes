@@ -2456,8 +2456,8 @@
    "en": "This variant has no cabinets yet."
   },
   "draws.carcass.unsupported": {
-   "de": "Dieser Schrank hat keinen eigenen Korpus.",
-   "en": "This cabinet has no carcass of its own."
+   "de": "Dieser Schrank lässt sich im Korpus nicht zeichnen.",
+   "en": "This cabinet cannot be drawn as a carcass."
   },
   "draws.carcass.view.iso": {
    "de": "Isometrie",
@@ -2526,6 +2526,34 @@
   "draws.carcass.setback": {
    "de": "Bodenrücksprung",
    "en": "Shelf setback"
+  },
+  "draws.carcass.open": {
+   "de": "offen",
+   "en": "open"
+  },
+  "draws.carcass.tooSmall": {
+   "de": "Für diese Maße ist der Korpus zu klein: Breite, Höhe und Tiefe müssen größer sein als die Platten.",
+   "en": "The carcass is too small for these measures: width, height and depth must exceed the boards."
+  },
+  "draws.carcass.shelves.unit": {
+   "de": "Böden",
+   "en": "shelves"
+  },
+  "draws.kitchen.heights": {
+   "de": "Höhen der Küche",
+   "en": "Kitchen heights"
+  },
+  "draws.kitchen.plinth": {
+   "de": "Sockel",
+   "en": "Plinth"
+  },
+  "draws.kitchen.carcass": {
+   "de": "Korpushöhe",
+   "en": "Carcass height"
+  },
+  "draws.kitchen.worktop": {
+   "de": "Arbeitsplatte",
+   "en": "Worktop"
   }
  }
 }

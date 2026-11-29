@@ -2,7 +2,7 @@
 import tokens from '@resources/tokens.json'
 import { locale, t, tn } from '../../core/texts'
 import { board, isoElevation, type Cell, type SheetItem, type ViewSpec } from './composer'
-import { generate, make } from './kitchen'
+import { generate, make, shelvesFor } from './kitchen'
 import type { Front, Part, Variant, Zone } from './model'
 import { cabinetFor, kitchenSpec, parseSegments } from './plan'
 import type { IsoStyle, Packs } from './setup'
@@ -31,15 +31,15 @@ export interface PlanResult { items: SheetItem[]; problems: string[]; scale?: nu
 
 const drawn = (zone: Zone) => parseSegments(zone.segments).length > 0
 
-function zoneParts(zone: Zone, index: number, packs: Packs, library: Parameters<typeof kitchenSpec>[1]): Part[] | undefined {
-  const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + index)
+function zoneParts(zone: Zone, index: number, packs: Packs, library: Parameters<typeof kitchenSpec>[1], heights?: Variant['heights']): Part[] | undefined {
+  const spec = kitchenSpec(zone, library, packs.kitchen, 'z' + index, heights)
   return spec ? generate(spec, packs.kitchen).parts : undefined
 }
 
 export function planScale(variant: Variant, packs: Packs, library: Parameters<typeof kitchenSpec>[1]): number | undefined {
   const size = rowSize(packs, variant.zones.filter(drawn).length)
   const extents = variant.zones.flatMap((zone, index) => {
-    try { const parts = zoneParts(zone, index, packs, library); return parts ? [parts] : [] } catch { return [] }
+    try { const parts = zoneParts(zone, index, packs, library, variant.heights); return parts ? [parts] : [] } catch { return [] }
   })
   return extents.length ? drawingScale(extents, packs, size) : undefined
 }
@@ -69,7 +69,7 @@ export function planSheet(variant: Variant, packs: Packs, library: Parameters<ty
       const name = zone.name || t('draws.zone.default', index + 1)
       items.push({ t: 'text', text: name, x: s.margin + s.gap, y: top, size: pt(s.titleSize), anchor: 'start', weight: 500, color: ink, rotation: 0, baseline: 'top' })
       try {
-        const parts = zoneParts(zone, index, packs, library)
+        const parts = zoneParts(zone, index, packs, library, variant.heights)
         if (!parts?.length) return
         const ox = s.margin + s.gap, oy = top + s.gap
         const cells: Cell[] = layout.cells.map((cell) => {
@@ -210,11 +210,15 @@ export function inventory(variant: Variant, packs: Packs, library: Parameters<ty
       if (segment.kind !== 'dishwasher') inv.cabinets++
       const fits = zone.compartments[index] ?? []
       if (!fits.length && segment.kind === 'drawers') inv.drawers += segment.count
+      let shelved = false
       for (const fit of fits) {
         if (fit.kind === 'drawer') inv.drawers += fit.count
         else if (fit.kind === 'open') inv.open++
-        else if (fit.kind === 'shelves') inv.shelves += fit.count
-        else inv.appliances++
+        else if (fit.kind === 'shelves') {
+          // One shelf count per cabinet: the stored `shelves`, else what the height gives; the compartment only marks the place.
+          if (!shelved) inv.shelves += shelvesFor(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen, variant.heights.carcass)
+          shelved = true
+        } else inv.appliances++
       }
     })
   }

@@ -33,7 +33,11 @@ export function CardDeck({ current, entries, onPick, help }: {
                 onPick(entry.id)
                 setOpen(false)
               }}
-              onKeyDown={(event) => event.key === 'Enter' && onPick(entry.id)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return
+                onPick(entry.id)
+                setOpen(false)
+              }}
             >
               <Mark icon={entry.icon} />
               <b>{entry.name}</b>

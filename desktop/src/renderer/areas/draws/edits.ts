@@ -147,7 +147,7 @@ export function retype(variants: RawVariant[], v: number, z: number, text: strin
 const widthOf = (group: string | undefined) => (group ? runNumber(numberRun(group)) : undefined)
 
 export function setWidth(variants: RawVariant[], v: number, z: number, index: number, width: number) {
-  if (width < segmentMinimum) return variants
+  if (!(Number.isFinite(width) && width >= limits.width[0] && width <= limits.width[1])) return variants
   return withZone(variants, v, z, (zone) => {
     const overrides = [...(zone.overrides ?? [])]
     while (overrides.length <= index) overrides.push({})
@@ -245,6 +245,7 @@ export function setHinge(variants: RawVariant[], v: number, z: number, index: nu
 }
 
 export function setMeasure(variants: RawVariant[], v: number, z: number, index: number, key: 'height' | 'depth', value: number | undefined) {
+  if (value !== undefined && !(Number.isFinite(value) && value >= limits[key][0] && value <= limits[key][1])) return variants
   return tailor(variants, v, z, index, false, (o) => {
     const kept = value && value > 0 ? Math.round(value) : undefined
     const origin = { ...(o.origin ?? {}) }
@@ -253,9 +254,37 @@ export function setMeasure(variants: RawVariant[], v: number, z: number, index: 
   })
 }
 
-/** Shelf count of one cabinet, from 0 up; stored as `shelves` in the override, which older files simply lack. */
-export function setShelves(variants: RawVariant[], v: number, z: number, index: number, count: number) {
-  return tailor(variants, v, z, index, false, (o) => ({ ...o, shelves: Math.max(0, Math.round(count)), origin: { ...(o.origin ?? {}), shelves: author } }))
+/** Sane bounds of a typed measure in mm; anything outside is refused and stores nothing. */
+export const limits = {
+  width: [segmentMinimum, 3000], height: [100, 3000], depth: [100, 1500], plinth: [1, 300], carcass: [100, 3000], worktop: [1, 200],
+} as const
+
+/** Shelf count of one cabinet, from 0 up; stored as `shelves` in the override. The count the height would give stores nothing. */
+export function setShelves(variants: RawVariant[], v: number, z: number, index: number, count: number, fallback: number) {
+  return tailor(variants, v, z, index, false, (o) => {
+    const origin = { ...(o.origin ?? {}) }
+    if (count === fallback) {
+      delete origin.shelves
+      return { ...o, shelves: undefined, origin }
+    }
+    return { ...o, shelves: Math.max(0, Math.round(count)), origin: { ...origin, shelves: author } }
+  })
+}
+
+/** One of the kitchen heights of a variant (Sockel, Korpushöhe, Arbeitsplatte); empty puts the pack's value back. */
+export function setHeight(variants: RawVariant[], v: number, key: 'plinth' | 'carcass' | 'worktop', value: number | undefined) {
+  const [low, high] = limits[key]
+  if (value !== undefined && !(Number.isFinite(value) && value >= low && value <= high)) return variants
+  return variants.map((variant, i) => {
+    if (i !== v) return variant
+    const heights = { ...(variant.heights ?? {}) }
+    const origin = { ...(heights.origin ?? {}) }
+    if (value === undefined) { delete heights[key]; delete origin[key] } else { heights[key] = Math.round(value); origin[key] = author }
+    delete heights.origin
+    const keep = Object.keys(heights).length > 0
+    const { heights: _drop, ...rest } = variant
+    return keep ? { ...rest, heights: { ...heights, origin } } : rest
+  })
 }
 
 export function resetCabinet(variants: RawVariant[], v: number, z: number, index: number) {

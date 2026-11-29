@@ -172,12 +172,18 @@ export const Fold = ({ label, note, open = true, onToggle, children }: {
 /** A sentence that explains or warns, inside a lane. */
 export const Hint = ({ children }: { children: ReactNode }) => <p className="hint">{children}</p>
 
-/** A number with its unit, right-aligned. Return or leaving commits, Escape restores; a comma counts as decimal point. */
-export function NumberField({ value, placeholder, unit, label, onCommit }: {
+/**
+ * A number with its unit, right-aligned. Return or leaving commits, Escape restores; a comma counts as decimal point.
+ * Something that is not a number, or lies outside `min`..`max`, is not committed: the shown value comes back.
+ * Emptying the field commits `undefined`, the call to take the inherited value over; the field then shows `value` again.
+ */
+export function NumberField({ value, placeholder, unit, label, min, max, onCommit }: {
   value: number | undefined
   placeholder?: number
   unit?: string
   label: string
+  min?: number
+  max?: number
   onCommit: (value: number | undefined) => void
 }) {
   const shown = value === undefined ? '' : String(value)
@@ -186,9 +192,10 @@ export function NumberField({ value, placeholder, unit, label, onCommit }: {
   useEffect(() => setText(shown), [shown])
   const commit = () => {
     const parsed = text.trim() === '' ? undefined : Number(text.replace(/\./g, '').replace(',', '.'))
-    if (parsed === undefined || Number.isFinite(parsed)) {
-      if (parsed !== value) onCommit(parsed)
-    } else setText(shown)
+    const valid = parsed === undefined || (Number.isFinite(parsed) && (min === undefined || parsed >= min) && (max === undefined || parsed <= max))
+    if (!valid) return setText(shown)
+    if (parsed !== value) onCommit(parsed)
+    if (parsed === undefined) setText(shown)
   }
   return (
     <span className="number-field">
@@ -219,39 +226,43 @@ export function NumberField({ value, placeholder, unit, label, onCommit }: {
 
 /**
  * Minus, value, plus for a count. The value never leaves `min`..`max`; at either end the matching button rests.
- * It is one adjustable slider for assistive technology: arrow keys step, the buttons are left out of the tab order.
+ * For assistive technology it is one spin button: arrow keys step, Home and End jump to the ends, `unit` joins the spoken value.
  */
-export function Stepper({ value, min = 0, max = Number.MAX_SAFE_INTEGER, label, onChange }: {
+export function Stepper({ value, min = 0, max = Number.MAX_SAFE_INTEGER, label, unit, onChange }: {
   value: number
   min?: number
   max?: number
   /** Accessible name of the count, e.g. "Shelves". */
   label: string
+  /** What is counted, spoken after the number, e.g. "shelves". */
+  unit?: string
   onChange: (value: number) => void
 }) {
-  const step = (by: number) => {
-    const next = Math.min(Math.max(value + by, min), max)
-    if (next !== value) onChange(next)
+  const go = (next: number) => {
+    const to = Math.min(Math.max(next, min), max)
+    if (to !== value) onChange(to)
   }
+  const bounded = max < Number.MAX_SAFE_INTEGER
   return (
     <span
       className="stepper"
-      role="slider"
+      role="spinbutton"
       tabIndex={0}
       aria-label={label}
       aria-valuenow={value}
       aria-valuemin={min}
-      aria-valuemax={max < Number.MAX_SAFE_INTEGER ? max : undefined}
+      aria-valuemax={bounded ? max : undefined}
+      aria-valuetext={unit ? `${value} ${unit}` : undefined}
       onKeyDown={(event) => {
-        const by = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowDown' || event.key === 'ArrowLeft' ? -1 : 0
-        if (!by) return
+        const next = { ArrowUp: value + 1, ArrowRight: value + 1, ArrowDown: value - 1, ArrowLeft: value - 1, Home: min, End: bounded ? max : undefined }[event.key]
+        if (next === undefined) return
         event.preventDefault()
-        step(by)
+        go(next)
       }}
     >
-      <SymbolButton icon="minus" help={t('chrome.count.less')} tabIndex={-1} disabled={value <= min} onClick={() => step(-1)} />
-      <span className="stepper-value">{value}</span>
-      <SymbolButton icon="plus" help={t('chrome.count.more')} tabIndex={-1} disabled={value >= max} onClick={() => step(1)} />
+      <SymbolButton icon="minus" help={t('chrome.count.less')} aria-hidden tabIndex={-1} disabled={value <= min} onClick={() => go(value - 1)} />
+      <span className="stepper-value" aria-hidden>{value}</span>
+      <SymbolButton icon="plus" help={t('chrome.count.more')} aria-hidden tabIndex={-1} disabled={value >= max} onClick={() => go(value + 1)} />
     </span>
   )
 }
