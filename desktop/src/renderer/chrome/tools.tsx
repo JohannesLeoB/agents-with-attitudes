@@ -1,5 +1,5 @@
 // Tools on glass: the glass layer, slider, swatches and tool tray.
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef } from 'react'
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from 'react'
 import { cx, Glyph, type Icon } from './basics'
 import { NumberField } from './fields'
 import './tools.css'
@@ -33,14 +33,24 @@ export type SliderProps = {
   format?: (value: number) => string
   /** With a unit the box is a field: the slider is the gesture over `min`..`max`, the field takes any value above 0, also beyond the slider's travel. */
   unit?: string
+  /** `release`: a drag shows its live value and calls `onChange` once, when the pointer lets go, so it is one change. */
+  commit?: 'release'
   onChange: (value: number) => void
 }
 
 /** A labelled slider with its value in a box beside it. Drag, click or use the arrow keys. */
-export function Slider({ label, value, min, max, step = 1, track, format = String, unit, onChange }: SliderProps) {
+export function Slider({ label, value: stored, min, max, step = 1, track, format = String, unit, commit, onChange }: SliderProps) {
   const rail = useRef<HTMLDivElement>(null)
+  const [live, setLive] = useState<number | null>(null)
+  const value = live ?? stored
   const share = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0
-  const set = (v: number) => onChange(clamp(v, min, max, step))
+  const set = (v: number) => (commit === 'release' ? setLive(clamp(v, min, max, step)) : onChange(clamp(v, min, max, step)))
+  const release = () => {
+    if (commit !== 'release' || live === null) return
+    const done = live
+    setLive(null)
+    if (done !== stored) onChange(done)
+  }
   const follow = (event: PointerEvent) => {
     const box = rail.current!.getBoundingClientRect()
     set(min + ((event.clientX - box.left) / box.width) * (max - min))
@@ -65,7 +75,9 @@ export function Slider({ label, value, min, max, step = 1, track, format = Strin
             follow(event)
           }}
           onPointerMove={(event) => event.buttons === 1 && follow(event)}
-          onKeyDown={(event) => keyStep(event, value, step, set)}
+          onPointerUp={release}
+          onPointerCancel={() => setLive(null)}
+          onKeyDown={(event) => keyStep(event, value, step, (v) => onChange(clamp(v, min, max, step)))}
         >
           <i className="slider-knob" />
         </div>

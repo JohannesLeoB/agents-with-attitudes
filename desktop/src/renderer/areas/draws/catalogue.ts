@@ -20,12 +20,22 @@ export function catalogueTypes(language: 'de' | 'en') {
 }
 export type CatalogueEntry = ReturnType<typeof catalogueTypes>[number]
 
-interface Runner { key: string; maker: string; series: string; model: string; lengths: number[]; allowance: number }
+interface Runner { key: string; maker: string; series: string; model: string; lengths: number[]; allowance: number; system: string }
+interface System { id: string; name: string; minFront?: number; runners?: string[] }
 
-/** The runner and nominal length that fit an inside depth: the longest length whose length plus allowance is within it. `undefined` when none does. */
-export function runnerFor(insideDepth: number): { name: string; length: number; needs: number } | undefined {
+/** The drawer systems of the pack (Legrabox, Tandem, Movento, solid wood). */
+export const drawerSystems = (runners as { systems: System[] }).systems
+
+/** The least height of a front the system takes, where the pack knows it; `undefined` lets the pack's smallest drawer height stand. */
+export const systemMinFront = (system: string | undefined) => drawerSystems.find((s) => s.id === system)?.minFront
+
+/** The runner and nominal length that fit an inside depth: the longest length whose length plus allowance is within it. With a system only that system's runners count. `undefined` when none fits. */
+export function runnerFor(insideDepth: number, system?: string): { name: string; length: number; needs: number } | undefined {
   let best: { name: string; length: number; needs: number } | undefined
+  const chosen = drawerSystems.find((s) => s.id === system)
+  const allowed = chosen ? chosen.runners ?? [chosen.id] : undefined
   for (const runner of (runners as { runners: Runner[] }).runners) {
+    if (allowed && !allowed.includes(runner.system)) continue
     for (const length of runner.lengths) {
       if (length + runner.allowance <= insideDepth && (!best || length > best.length)) {
         best = { name: `${runner.maker} ${runner.series} ${runner.model}`, length, needs: length + runner.allowance }

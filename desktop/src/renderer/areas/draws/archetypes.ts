@@ -20,8 +20,7 @@ export function templateZone(template: Template, library: LibraryCabinet[]) {
     id: crypto.randomUUID().toUpperCase(),
     name: template.zoneName,
     segments: template.cabinets.map((c) => `${c.width}${code(c)}`).join(' '),
-    // The Konfigurator lists a cabinet's Fächer from the bottom up; the plan stacks them from the top down.
-    compartments: template.cabinets.map((c) => [...(c.fits ?? [])].reverse()),
+    compartments: template.cabinets.map((c) => c.fits ?? []),
     overrides: template.cabinets.map((c) => ({
       ...(c.height ? { height: c.height } : {}), ...(c.depth ? { depth: c.depth } : {}),
       origin: { width: 'typed', ...(c.height ? { height: 'typed' } : {}), ...(c.depth ? { depth: 'typed' } : {}) },

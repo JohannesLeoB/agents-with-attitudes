@@ -246,3 +246,9 @@
   fill: var(--color-sheetInk);
   pointer-events: none;
 }
+.carcass-preview line {
+  stroke: var(--color-signal);
+  stroke-width: var(--size-1p5);
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}

@@ -6,7 +6,7 @@ import { constructionKeys, isDrawerCount, positiveKeys, type CabinetKind, type C
 export type RawVariant = Record<string, any>
 type RawZone = Record<string, any>
 type RawOverride = Record<string, any>
-type RawFit = { kind: CompartmentKind; count: number; height?: number; appliance?: string }
+type RawFit = { kind: CompartmentKind; count: number; height?: number; appliance?: string; article?: unknown; niche?: { width?: number; height?: number }; system?: string }
 
 const separates = (c: string) => /[\s,;]/.test(c)
 const grouping = new Set(['.', ' ', ' ', "'"])
@@ -409,6 +409,32 @@ export const setFitHeight = (variants: RawVariant[], v: number, z: number, index
         const { height: _drop, ...rest } = f
         return value === undefined ? rest : { ...rest, height: Math.round(value) }
       }))
+/** The drawer system of a drawer Fach; `undefined` leaves it to the pack. */
+export const setFitSystem = (variants: RawVariant[], v: number, z: number, index: number, position: number, system: string | undefined) =>
+  fit(variants, v, z, index, (fits) => fits.map((f, k) => {
+    if (k !== position) return f
+    const { system: _drop, ...rest } = f
+    return system ? { ...rest, system } : rest
+  }))
+/** The article an appliance Fach holds, from a catalogue; `undefined` takes it away. */
+export const setFitArticle = (variants: RawVariant[], v: number, z: number, index: number, position: number, article: { dataset: string; id: string; name: string } | undefined) =>
+  fit(variants, v, z, index, (fits) => fits.map((f, k) => {
+    if (k !== position) return f
+    const { article: _drop, ...rest } = f
+    return article ? { ...rest, article } : rest
+  }))
+/** The niche width or height an appliance stands in, in mm; empty takes it away. */
+export const setFitNiche = (variants: RawVariant[], v: number, z: number, index: number, position: number, key: 'width' | 'height', value: number | undefined) =>
+  value !== undefined && !(Number.isFinite(value) && value > 0)
+    ? variants
+    : fit(variants, v, z, index, (fits) => fits.map((f, k) => {
+        if (k !== position) return f
+        const niche = { ...(f.niche ?? {}) }
+        if (value === undefined) delete niche[key]; else niche[key] = Math.round(value)
+        const { niche: _drop, ...rest } = f
+        return Object.keys(niche).length ? { ...rest, niche } : rest
+      }))
+
 /** Which appliance of the pack a Fach holds. */
 export const setFitAppliance = (variants: RawVariant[], v: number, z: number, index: number, position: number, appliance: string) =>
   fit(variants, v, z, index, (fits) => fits.map((f, k) => (k === position ? { ...f, appliance } : f)))

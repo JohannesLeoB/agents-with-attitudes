@@ -2920,6 +2920,26 @@
   "draws.field.width.usual": {
    "de": "Gängige Breite",
    "en": "Usual width"
+  },
+  "draws.fit.system": {
+   "de": "Schubkastensystem",
+   "en": "Drawer system"
+  },
+  "draws.fit.catalogue": {
+   "de": "Katalog",
+   "en": "Catalogue"
+  },
+  "draws.fit.article": {
+   "de": "Artikel",
+   "en": "Article"
+  },
+  "draws.fit.niche.width": {
+   "de": "Nischenbreite",
+   "en": "Niche width"
+  },
+  "draws.fit.niche.height": {
+   "de": "Nischenhöhe",
+   "en": "Niche height"
   }
  }
 }

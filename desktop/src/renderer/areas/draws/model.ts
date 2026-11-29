@@ -94,7 +94,14 @@ export interface CabinetOverride {
 
 export type CompartmentKind = 'drawer' | 'open' | 'shelves' | 'appliance' | 'panel'
 /** One Fach of a cabinet: drawers (count), an appliance of the pack, a door with shelves, an open shelf or a panel. `height` is the Fach's own height; empty shares what is left. */
-export interface Compartment { kind: CompartmentKind; count: number; height?: number; appliance?: string }
+export interface Compartment {
+  kind: CompartmentKind; count: number; height?: number; appliance?: string
+  /** The article of an appliance Fach, picked from a catalogue (a Stash dataset), and the niche it stands in, in mm. */
+  article?: { dataset: string; id: string; name: string }
+  niche?: { width?: number; height?: number }
+  /** The drawer system of a drawer Fach: a system of Resources/draws_runners.json. */
+  system?: string
+}
 
 export interface Zone {
   id: string

@@ -51,15 +51,37 @@ type Vec3 = [number, number, number]
 /** The sizes the pack knows, to snap to while dragging; the drag is never held by them. */
 export interface Snaps { width: number[]; height: number[]; depth: number[] }
 
+/** The twelve edges of a box, drawn over the picture while a handle is dragged. */
+function BoxEdges({ box, project }: { box: { min: Vec3; max: Vec3 }; project: (p: Vec3) => [number, number] }) {
+  const corner = (x: number, y: number, z: number) => project([x ? box.max[0] : box.min[0], y ? box.max[1] : box.min[1], z ? box.max[2] : box.min[2]])
+  const edges: [number[], number[]][] = []
+  for (const a of [0, 1]) for (const b of [0, 1]) {
+    edges.push([[0, a, b], [1, a, b]], [[a, 0, b], [a, 1, b]], [[a, b, 0], [a, b, 1]])
+  }
+  return (
+    <g className="carcass-preview">
+      {edges.map(([from, to], k) => {
+        const p = corner(from[0], from[1], from[2]), q = corner(to[0], to[1], to[2])
+        return <line key={k} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} />
+      })}
+    </g>
+  )
+}
+
 /** Corners and edges of the carcass's bounding box as handles: dragging one moves the box's faces along the axes it touches. Sizes near a pack size snap to it. */
-function Handles({ box, project, sizes, snaps, onCommit }: {
-  box: { min: Vec3; max: Vec3 }; project: (p: Vec3) => [number, number]; sizes: Vec3; snaps: Snaps; onCommit: (sizes: Vec3) => void
+function Handles({ box, project, sizes, snaps, look, onCommit }: {
+  box: { min: Vec3; max: Vec3 }; project: (p: Vec3) => [number, number]; sizes: Vec3; snaps: Snaps; look: ViewSpec; onCommit: (sizes: Vec3) => void
 }) {
-  const [live, setLive] = useState<{ at: [number, number]; sizes: Vec3 } | null>(null)
+  const [live, setLive] = useState<{ at: [number, number]; sizes: Vec3; box: { min: Vec3; max: Vec3 } } | null>(null)
+  // A handle shows where at least one of the faces it touches faces the viewer; the faces turned away carry none.
+  const a = (look.azimuth * Math.PI) / 180, e = (look.elevation * Math.PI) / 180
+  const toward: Vec3 = [Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), -Math.sin(e)]
+  const facing = (axis: number, sign: number) => sign * toward[axis] < -1e-9
   const signs: Vec3[] = []
   for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
     const touched = Math.abs(x) + Math.abs(y) + Math.abs(z)
-    if (touched >= 2) signs.push([x, y, z])
+    const s: Vec3 = [x, y, z]
+    if (touched >= 2 && [0, 1, 2].some((axis) => s[axis] !== 0 && facing(axis, s[axis]))) signs.push(s)
   }
   const pointAt = (s: Vec3): Vec3 => [0, 1, 2].map((a) => (s[a] < 0 ? box.min[a] : s[a] > 0 ? box.max[a] : (box.min[a] + box.max[a]) / 2)) as Vec3
   const lists = [snaps.width, snaps.depth, snaps.height]
@@ -91,7 +113,13 @@ function Handles({ box, project, sizes, snaps, onCommit }: {
         const near = lists[a].filter((c) => Math.abs(c - size) <= tolerance).sort((p, q) => Math.abs(p - size) - Math.abs(q - size))[0]
         next[a] = Math.max(1, Math.round(near ?? size))
       }
-      setLive({ at: project(origin), sizes: next })
+      // The box as it would be: a face on the max side moves out by the growth, one on the min side the other way.
+      const moved = { min: [...box.min] as Vec3, max: [...box.max] as Vec3 }
+      for (const axis of axes) {
+        const growth = next[axis] - sizes[axis]
+        if (s[axis] > 0) moved.max[axis] += growth; else moved.min[axis] -= growth
+      }
+      setLive({ at: project(origin), sizes: next, box: moved })
       latest = next
     }
     let latest: Vec3 | undefined
@@ -111,6 +139,7 @@ function Handles({ box, project, sizes, snaps, onCommit }: {
         const corner = Math.abs(s[0]) + Math.abs(s[1]) + Math.abs(s[2]) === 3
         return <circle key={k} cx={x} cy={y} r={corner ? 1.6 : 1.2} className="carcass-handle" onPointerDown={(event) => start(event, s)} />
       })}
+      {live && <BoxEdges box={live.box} project={project} />}
       {live && (
         <text x={live.at[0] + 3} y={live.at[1] - 3} fontSize={4} className="carcass-handle-value">
           {Math.round(live.sizes[0])} × {Math.round(live.sizes[1])} × {Math.round(live.sizes[2])}
@@ -166,7 +195,7 @@ export function CarcassCanvas({ variant, packs, library, style, selection, mode,
     <Surface world={picture.world} fitKey={`${variant?.id}-${mode}-${picture.world.w}-${picture.world.h}`} poseKey={`carcass-${variant?.id}-${mode}-${selection.zone}-${selection.segment}`}
       onDouble={mode === 'iso' ? () => setHandles(!handles) : undefined}>
       {render(picture.items)}
-      {handles && mode === 'iso' && box && project && sizes && <Handles box={box} project={project} sizes={sizes} snaps={snaps} onCommit={commit} />}
+      {handles && mode === 'iso' && box && project && sizes && <Handles box={box} project={project} sizes={sizes} snaps={snaps} look={style.view} onCommit={commit} />}
     </Surface>
   )
 }

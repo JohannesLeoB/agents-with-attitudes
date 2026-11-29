@@ -22,7 +22,8 @@
     550,
     600
    ],
-   "allowance": 3
+   "allowance": 3,
+   "system": "tandem"
   },
   {
    "key": "blum_tandem_550h",
@@ -40,7 +41,8 @@
     600,
     650
    ],
-   "allowance": 3
+   "allowance": 3,
+   "system": "tandem"
   },
   {
    "key": "blum_tandem_561h",
@@ -62,7 +64,8 @@
     535,
     560
    ],
-   "allowance": 3
+   "allowance": 3,
+   "system": "tandem"
   },
   {
    "key": "blum_tandem_560f",
@@ -80,7 +83,8 @@
     550,
     600
    ],
-   "allowance": 3
+   "allowance": 3,
+   "system": "tandem"
   },
   {
    "key": "blum_movento_760h",
@@ -103,7 +107,8 @@
     550,
     600
    ],
-   "allowance": 3
+   "allowance": 3,
+   "system": "movento"
   },
   {
    "key": "blum_movento_766h",
@@ -121,7 +126,55 @@
     700,
     750
    ],
-   "allowance": 3
+   "allowance": 3,
+   "system": "movento"
+  },
+  {
+   "key": "blum_legrabox_m",
+   "maker": "Blum",
+   "series": "LEGRABOX",
+   "model": "M",
+   "lengths": [
+    270,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650
+   ],
+   "allowance": 3,
+   "system": "legrabox"
+  }
+ ],
+ "systems": [
+  {
+   "id": "legrabox",
+   "name": "Blum Legrabox",
+   "material": "legrabox",
+   "minFront": 66.5,
+   "note": "Seitenhöhe N 66,5 mm (rules/drawer.py)"
+  },
+  {
+   "id": "tandem",
+   "name": "Blum Tandem",
+   "material": "wood"
+  },
+  {
+   "id": "movento",
+   "name": "Blum Movento",
+   "material": "wood"
+  },
+  {
+   "id": "wood",
+   "name": "Holz massiv",
+   "material": "wood",
+   "runners": [
+    "tandem",
+    "movento"
+   ]
   }
  ]
 }

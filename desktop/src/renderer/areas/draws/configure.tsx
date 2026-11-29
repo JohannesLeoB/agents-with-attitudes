@@ -1,11 +1,13 @@
 // The configurator: the selected zone drawn large with its cabinets to pick, and the panel that changes the picked cabinet.
-import { Fragment, type ReactNode, useMemo } from 'react'
+import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Buttons, Choice, Slider, Toggle, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { named, t, tn } from '../../core/texts'
 import { board, frontWorld, onPaper, type SheetItem } from './composer'
 import * as edit from './edits'
 import { cabinetSize, frontLeaves, generate, make, shelfLimit, shelvesFor } from './kitchen'
-import { ownTypes, runnerFor } from './catalogue'
+import { drawerSystems, ownTypes, runnerFor, systemMinFront } from './catalogue'
+import { stashDatasets, stashItems } from '../../core/bridge'
+import type { StashContent, StashDataset } from '../../../shared/stash_record'
 import { notify } from '../../core/notices'
 import { flawsOf, markFlaws } from './problems'
 import { flawColor } from './sheet'
@@ -49,7 +51,7 @@ export function MeasureField({ label, value, field, open, travel, onCommit }: {
   onCommit: (value: number | undefined) => void
 }) {
   const positive = edit.isPositive(field)
-  if (travel && value !== undefined) return <Slider label={label} min={travel.min} max={travel.max} value={value} unit="mm" onChange={(next) => onCommit(Math.round(next))} />
+  if (travel && value !== undefined) return <Slider label={label} min={travel.min} max={travel.max} value={value} unit="mm" commit="release" onChange={(next) => onCommit(Math.round(next))} />
   return (
     <FieldRow label={label}>
       <NumberField label={label} value={value} placeholder={open} unit="mm" above={positive ? 0 : undefined} min={positive ? undefined : 0} onCommit={onCommit} />
@@ -58,6 +60,34 @@ export function MeasureField({ label, value, field, open, travel, onCommit }: {
 }
 
 export interface Selection { zone: number; segment: number }
+
+/** The article of an appliance Fach, picked from a catalogue of the Stash: first the dataset, then the entry. */
+function ArticleField({ article, onPick }: { article?: { dataset: string; id: string; name: string }; onPick: (article: { dataset: string; id: string; name: string } | undefined) => void }) {
+  const [datasets, setDatasets] = useState<StashDataset[]>([])
+  const [dataset, setDataset] = useState(article?.dataset ?? '')
+  const [content, setContent] = useState<StashContent | undefined>()
+  useEffect(() => { void stashDatasets().then(setDatasets) }, [])
+  useEffect(() => {
+    if (!dataset) return setContent(undefined)
+    let live = true
+    void stashItems(dataset).then((found) => live && setContent(found))
+    return () => void (live = false)
+  }, [dataset])
+  const title = content?.fields.find((f) => f.role === 'title') ?? content?.fields[0]
+  const nameOf = (item: StashContent['items'][number]) => String(item.values[title?.id ?? ''] ?? item.id)
+  return (
+    <>
+      <FieldRow label={t('draws.fit.catalogue')}>
+        <Choice value={dataset} text={t('draws.fit.choose')} onChange={setDataset} options={datasets.map((d) => [d.id, d.name] as [string, string])} />
+      </FieldRow>
+      <FieldRow label={t('draws.fit.article')}>
+        <Choice value={article?.dataset === dataset ? article.id : ''} text={article?.name ?? t('draws.fit.choose')}
+          onChange={(id) => { const item = content?.items.find((x) => x.id === id); if (item) onPick({ dataset, id, name: nameOf(item) }) }}
+          options={(content?.items ?? []).map((item) => [item.id, nameOf(item)] as [string, string])} />
+      </FieldRow>
+    </>
+  )
+}
 
 /** One click: the cabinet as it is defined (type, measures, Fächer) becomes a type of the catalogue, listed in the library. */
 function addType(cabinet: Cabinet, width: number, measures: CabinetMeasures | undefined, fits: Compartment[], pack: KitchenSetup) {
@@ -211,7 +241,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
   // A drawer needs runners of a nominal length: the pack's runners say which fits the inside depth, as a hint.
   const drawered = leaves.some((leaf) => leaf.type === 'drawers')
   const inside = (measures?.depth ?? 0) - (variant.heights.back ?? pack.back)
-  const runner = drawered ? runnerFor(inside) : undefined
+  const drawerFit = fits.find((f) => f.kind === 'drawer')
+  const runner = drawered ? runnerFor(inside, drawerFit?.system) : undefined
   // The drawer count that follows the Fach's height: the most drawers whose smallest front still has the pack's smallest drawer height.
   const drawerCount = (() => {
     if (!measures) return undefined
@@ -220,7 +251,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       const names = pack.drawer.counts[String(n)]
       const total = names.reduce((sum, name) => sum + (pack.drawer.split[name] ?? 0), 0)
       const least = Math.min(...names.map((name) => pack.drawer.split[name] ?? 0))
-      return total > 0 && (room * least) / total >= pack.drawer.min
+      return total > 0 && (room * least) / total >= (systemMinFront(drawerFit?.system) ?? pack.drawer.min)
     }).sort((a, b) => b - a)[0]
     return best
   })()
@@ -270,7 +301,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       </Fold>
       {segment && cabinet ? (
         <Fold label={t('draws.inspector.segment', i + 1)}>
-          <Slider label={t('draws.field.width')} min={reach(snaps.width).min} max={reach(snaps.width).max} value={segment.width} unit="mm" onChange={(value) => apply(edit.setWidth(raws, v, z, i, Math.round(value)))} />
+          <Slider label={t('draws.field.width')} min={reach(snaps.width).min} max={reach(snaps.width).max} value={segment.width} unit="mm" commit="release" onChange={(value) => apply(edit.setWidth(raws, v, z, i, Math.round(value)))} />
           <FieldRow label={t('draws.field.width.usual')}>
             <Choice value={String(segment.width)} text="" label={t('draws.field.width.usual')} onChange={(id) => apply(edit.setWidth(raws, v, z, i, Number(id)))}
               options={widths.map((w) => [String(w), `${w} mm`] as [string, string])} />
@@ -348,6 +379,23 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
                 {counted(fit, k)}
                 <SymbolButton help={t('draws.fit.remove')} icon="close" onClick={() => apply(edit.removeCompartment(raws, v, z, i, k))} />
               </FieldRow>
+              {fit.kind === 'drawer' && (
+                <FieldRow label={t('draws.fit.system')}>
+                  <Choice value={fit.system ?? ''} onChange={(id) => apply(edit.setFitSystem(raws, v, z, i, k, id || undefined))}
+                    options={[['', t('draws.look.pack')], ...drawerSystems.map((s) => [s.id, s.name] as [string, string])]} />
+                </FieldRow>
+              )}
+              {fit.kind === 'appliance' && (
+                <>
+                  <ArticleField article={fit.article} onPick={(article) => apply(edit.setFitArticle(raws, v, z, i, k, article))} />
+                  <FieldRow label={t('draws.fit.niche.width')}>
+                    <NumberField label={t('draws.fit.niche.width')} value={fit.niche?.width} unit="mm" above={0} onCommit={(value) => apply(edit.setFitNiche(raws, v, z, i, k, 'width', value))} />
+                  </FieldRow>
+                  <FieldRow label={t('draws.fit.niche.height')}>
+                    <NumberField label={t('draws.fit.niche.height')} value={fit.niche?.height} unit="mm" above={0} onCommit={(value) => apply(edit.setFitNiche(raws, v, z, i, k, 'height', value))} />
+                  </FieldRow>
+                </>
+              )}
               <FieldRow label={t('draws.fit.height')}>
                 <NumberField label={t('draws.fit.height')} value={fit.height} unit="mm" above={0} onCommit={(value) => apply(edit.setFitHeight(raws, v, z, i, k, value))} />
               </FieldRow>
