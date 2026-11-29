@@ -33,21 +33,6 @@ function applyLayers(layers: Layer[], kitchen: Tree): Tree {
   return out
 }
 
-/** The status (decided, proposed, open) of every value of the kitchen layers, by its path; the later layer wins. A value without an entry has none. */
-function statusOf(layers: Layer[]): Record<string, string> {
-  const found: Record<string, string> = {}
-  const ordered = layers
-    .map((layer, index) => ({ layer, index, rank: levels.indexOf(layer?.level ?? '') }))
-    .filter((e) => e.rank >= 0)
-    .sort((a, b) => a.rank - b.rank || a.index - b.index)
-  for (const { layer } of ordered) {
-    for (const [path, entry] of Object.entries(layer?.values ?? {})) {
-      if (entry && entry.value !== undefined && entry.value !== null && ['decided', 'proposed', 'open'].includes(entry.status ?? '')) found[path] = entry.status!
-    }
-  }
-  return found
-}
-
 export interface CIPack {
   ink: string; paper: string; lineEdge: number; lineDimension: number; lineExtension: number; lineTick: number
   textDimension: number; textTitle: number; weightTitle: number; tints: Record<string, string>; colorDimension: string
@@ -79,8 +64,6 @@ export interface SheetTemplate {
 
 export interface Packs {
   kitchen: KitchenSetup
-  /** How sure each kitchen value of the pack is, by path such as `kinds.base.height`. */
-  status: Record<string, string>
   ci: CIPack
   template: TemplatePack
   sheet: SheetTemplate
@@ -127,7 +110,7 @@ export function loadPacks(): Packs {
     titles: t.titles ?? {}, dim: t.dim ?? undefined,
   }
   return {
-    kitchen, status: statusOf((own.layers ?? []) as Layer[]), ci, template, sheet: setup.sheet,
+    kitchen, ci, template, sheet: setup.sheet,
     widthChain: drawing.chain?.width ?? [], heightChain: drawing.chain?.height ?? [],
     layouts: drawing.layouts, perspective: drawing.perspective ?? 0,
   }

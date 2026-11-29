@@ -6,7 +6,7 @@ import { t } from '../../core/texts'
 import { board, frontWorld, onPaper, type SheetItem, type ViewSpec } from './composer'
 import * as edit from './edits'
 import { isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
-import { type CabinetMeasures, MeasureField, measuresOf, sourceOf } from './configure'
+import { type CabinetMeasures, MeasureField, measuresOf } from './configure'
 import type { Cabinet, KindSetup, LibraryCabinet, Part, Variant } from './model'
 import { cabinetFor, cabinetParts, cabinetTitle, parseSegments, shelfFallback } from './plan'
 import type { IsoStyle, Packs } from './setup'
@@ -128,7 +128,7 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
   const value = (n: number | undefined) => <ValueText>{n === undefined ? t('draws.carcass.open') : `${n} mm`}</ValueText>
   /** A construction value of the variant: the typed one, else the pack's, else empty with "open". Emptying the field puts the pack's value back. */
   const typed = (key: edit.OwnKeyName, label: string, fallback: number | undefined) => (
-    <MeasureField key={key} label={label} value={own[key] ?? fallback} field={key} source={sourceOf(own[key] !== undefined, packs.status[key === 'panel' || key === 'back' ? key : 'construction.' + key])} open={t('draws.carcass.open')} onCommit={(n) => apply(edit.setOwn(raws, v, key, n))} />
+    <MeasureField key={key} label={label} value={own[key] ?? fallback} field={key} open={t('draws.carcass.open')} onCommit={(n) => apply(edit.setOwn(raws, v, key, n))} />
   )
   const m = picked?.measures
   const z = selection.zone, i = selection.segment
@@ -136,7 +136,6 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
   const limit = m ? shelfLimit(m.height, pack) : 0
   return (
     <>
-      <Hint>{t('draws.origin.legend')}</Hint>
       <Fold label={t('draws.carcass.measures')}>
         {picked && m ? (
           <>

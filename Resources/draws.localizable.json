@@ -2659,22 +2659,6 @@
    "de": "Für {1} mm Innentiefe führt das Setup keine Auszugsschiene.",
    "en": "The setup has no drawer runner for {1} mm of inside depth."
   },
-  "draws.origin.adopted": {
-   "de": "Aus dem Pack, entschieden",
-   "en": "From the pack, decided"
-  },
-  "draws.origin.estimated": {
-   "de": "Aus dem Pack, vorgeschlagen oder offen",
-   "en": "From the pack, proposed or open"
-  },
-  "draws.origin.confirm": {
-   "de": "{1} als eingegeben bestätigen",
-   "en": "Confirm {1} as entered"
-  },
-  "draws.origin.legend": {
-   "de": "Punkte: ● eingegeben · ◐ Pack, entschieden · ○ Pack, vorgeschlagen oder offen. Ein Klick auf einen Pack-Wert bestätigt ihn.",
-   "en": "Dots: ● entered · ◐ pack, decided · ○ pack, proposed or open. A click on a pack value confirms it."
-  },
   "draws.look": {
    "de": "Ausführung",
    "en": "Finish"
