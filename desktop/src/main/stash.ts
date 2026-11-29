@@ -238,6 +238,7 @@ export function items(id: string) {
     return {
       fields,
       unmapped,
+      bin: binOf(dataset, fields),
       items: clean.map((row, index) => {
         const values: Record<string, string | number> = {}
         const extra = extrasOf(row.extraFieldsJSON)
@@ -548,8 +549,47 @@ const sortedJSON = (value: unknown): unknown =>
     : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => [k, sortedJSON(v)]))
     : value
 
-/** AsideStore.folder: `aside` beside the attachments folder. */
+/** AsideStore.folder: `aside` beside the attachments folder. All areas share it. */
 const asideFolder = (dataset: Dataset) => path.join(path.dirname(path.join(root, dataset.attachments)), 'aside')
+/** The aside folder is shared, so a file written here names its area at the end: pos_5_<time>@<area>.json. A file without it (the Swift app writes none) belongs to the first area. */
+const asideTag = (dataset: Dataset) => `@${dataset.id}`
+const asideOwner = (file: string) => file.match(/@([^@.]+)\.json$/)?.[1] ?? mainDataset.id
+
+/**
+ * The items lying in aside/ for this area, newest first: every pos_<n>_*.json of the area, read back into the shape of a live item.
+ * Nothing caps the list; each entry's `aside` is the file that restoreItem takes.
+ */
+function binOf(dataset: Dataset, fields: Field[]) {
+  const folder = asideFolder(dataset)
+  if (!fs.existsSync(folder)) return []
+  const images = path.join(root, dataset.images)
+  const found: { aside: string; item: unknown }[] = []
+  for (const file of fs.readdirSync(folder).filter((f) => /^pos_\d+_.*\.json$/.test(f) && asideOwner(f) === dataset.id).sort().reverse()) {
+    let rows: Rows
+    try { rows = JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8')) } catch { continue }
+    const row = rows.items?.[0]
+    const position = whole(row?.Pos)
+    if (!row || position === undefined) continue
+    const values: Record<string, string | number> = {}
+    for (const field of fields) {
+      const prop = PROPS.find((p) => p.key === field.id)
+      const raw = field.id.startsWith('extra:') ? row[field.id.slice(6)] : prop ? row[asideKey(prop)] : undefined
+      if (raw === undefined || raw === '') continue
+      values[field.id] = prop && prop.kind !== 'text' ? (decimal(raw) ?? raw) : raw
+    }
+    let origin = ''
+    try { origin = row._origin ? JSON.parse(row._origin).src ?? '' : '' } catch { /* unreadable origin stays empty */ }
+    const image = row.Bilddatei ? path.join(images, row.Bilddatei) : ''
+    found.push({
+      aside: file,
+      item: {
+        id: String(position), values, origin, status: statusOf(row.Status), imagePath: image && fs.existsSync(image) ? image : undefined,
+        stock: (rows.stock ?? []).map((e) => ({ at: e.date, who: e.who, text: e.text, delta: decimal(e.delta) ?? 0, after: decimal(e.after) ?? 0, reason: e.reason })),
+      },
+    })
+  }
+  return found
+}
 
 /** Inserts one item row with the Core Data bookkeeping; properties the store has no column for are left out. */
 function insertItem(db: DatabaseSync, values: Record<string, string | number | null>) {
@@ -655,7 +695,7 @@ export function deleteItem(datasetId: string, position: number): Result & { asid
       }
       db.prepare(`delete from ZITEM where ${itemColumn(db, 'position')} = ?`).run(position)
       const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z').replaceAll(':', '-')
-      file = path.join(folder, `pos_${position}_${stamp}.json`)
+      file = path.join(folder, `pos_${position}_${stamp}${asideTag(dataset)}.json`)
       fs.mkdirSync(folder, { recursive: true })
       fs.writeFileSync(file, JSON.stringify(sortedJSON(kept), null, 2))
     })
