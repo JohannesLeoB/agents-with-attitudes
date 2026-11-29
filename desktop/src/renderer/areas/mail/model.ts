@@ -483,11 +483,11 @@ export function splitAddresses(raw: string): string[] {
 
 const emailOf = (raw: string) => addressOf(raw).trim().toLowerCase();
 
-/** Words that already mark a subject as a reply (Re, AW) or a forward (Fwd, Fw, WG): the subject is not prefixed again. */
-const MARKS = { reply: /^(re|aw)\s*:/i, forward: /^(fwd?|wg)\s*:/i };
-const prefixed = (kind: keyof typeof MARKS, subject: string) => {
+/** The words that already mark a subject as a reply or a forward come from the texts ("Re|AW|..."): such a subject is not prefixed again. */
+const marked = (kind: "reply" | "forward", subject: string) => new RegExp(`^(${t(`mail.prefix.${kind}.known`)})\\s*:`, "i").test(subject);
+const prefixed = (kind: "reply" | "forward", subject: string) => {
   const trimmed = subject.trim();
-  return MARKS[kind].test(trimmed) ? trimmed : `${t(`mail.prefix.${kind}`)}: ${trimmed}`;
+  return marked(kind, trimmed) ? trimmed : `${t(`mail.prefix.${kind}`)}: ${trimmed}`;
 };
 
 export async function reply(message: Message, mode: "reply" | "all" | "forward" = "reply") {

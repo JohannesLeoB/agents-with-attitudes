@@ -40,8 +40,13 @@ export function framedHtml(message: Message, remote: boolean, look: Look) {
   const meta = doc.createElement("meta");
   meta.setAttribute("http-equiv", "Content-Security-Policy");
   meta.setAttribute("content", `default-src 'none'; img-src data: blob: alfa:${remote ? " https: http:" : ""}; style-src 'unsafe-inline'; font-src data:`);
+  // Reading colours and type come from the page's tokens through `look`; margin 0 and the image width cap have no token (they undo the mail's defaults).
+  const rules: [string, [string, string][]][] = [
+    ["body", [["margin", "0"], ["overflow-wrap", "anywhere"], ["color", look.color], ["background", look.background], ["font-family", look.family], ["font-size", look.size]]],
+    ["img", [["max-width", "100%"], ["height", "auto"]]],
+  ];
   const style = doc.createElement("style");
-  style.textContent = `body { margin: 0; overflow-wrap: anywhere; color: ${look.color}; background: ${look.background}; font-family: ${look.family}; font-size: ${look.size}; } img { max-width: 100%; height: auto; }`;
+  style.textContent = rules.map(([selector, list]) => `${selector} { ${list.map(([name, value]) => `${name}: ${value}`).join("; ")} }`).join(" ");
   doc.head.prepend(meta, style);
   const resolve = resolver(message);
   return ("<!doctype html>" + doc.documentElement.outerHTML).replace(/cid:([^"'()\s<>]+)/gi, (whole, cid: string) => resolve(cid) ?? whole);
@@ -53,27 +58,35 @@ const lookOf = (): Look => {
   return { color: body.color, background: body.backgroundColor, family: body.fontFamily, size: body.fontSize };
 };
 
-function useDark() {
-  const [dark, setDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
+/** The theme the page shows: the one forced on the root by Settings (data-theme), else the system's. */
+const themeNow = () => document.documentElement.getAttribute("data-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+function useTheme() {
+  const [theme, setTheme] = useState(themeNow);
   useEffect(() => {
     const query = matchMedia("(prefers-color-scheme: dark)");
-    const change = () => setDark(query.matches);
+    const change = () => setTheme(themeNow());
     query.addEventListener("change", change);
-    return () => query.removeEventListener("change", change);
+    const watch = new MutationObserver(change);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => {
+      query.removeEventListener("change", change);
+      watch.disconnect();
+    };
   }, []);
-  return dark;
+  return theme;
 }
 
 export function MailFrame({ message, remote }: { message: Message; remote: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const watch = useRef<ResizeObserver>(undefined);
   const [height, setHeight] = useState<number>();
-  const dark = useDark();
+  const theme = useTheme();
   const source = useMemo(
     () => framedHtml(message, remote, lookOf()),
     // The colours change with light and dark; the frame is built again then.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [message.html, message.images, message.attachments, remote, dark],
+    [message.html, message.images, message.attachments, remote, theme],
   );
   useEffect(() => () => watch.current?.disconnect(), []);
   const fit = () => {
