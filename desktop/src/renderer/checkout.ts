@@ -5,7 +5,7 @@ import { t } from "./core/texts";
 import { addPiecesToBoard, boardChoices } from "./areas/draws/drafts";
 import { composeMaterialList } from "./areas/mail/model";
 import { addMaterial, MATERIAL_PARTS, projectChoices } from "./areas/projects/model";
-import { exportApplianceList, exportPiecesPdf } from "./areas/stash/cards";
+import { exportPiecesPdf, placeApplianceList } from "./areas/stash/cards";
 import { exportPiecesCsv, exportPiecesZip, takeFromStock } from "./areas/stash/model";
 
 registerTarget({ id: "board", label: t("draws.editor.board"), choices: boardChoices, run: addPiecesToBoard });
@@ -15,5 +15,5 @@ for (const part of MATERIAL_PARTS)
 registerTarget({ id: "take", label: t("stash.ausDemLagerEntnehmen"), run: takeFromStock });
 registerTarget({ id: "csv", label: t("stash.listeAlsCsv"), run: exportPiecesCsv });
 registerTarget({ id: "samples", label: t("stash.musterlisteAlsPdf"), run: exportPiecesPdf });
-registerTarget({ id: "appliances", label: t("stash.geraeteliste"), run: exportApplianceList });
+registerTarget({ id: "appliances", label: t("stash.geraeteliste"), choices: projectChoices, run: placeApplianceList });
 registerTarget({ id: "zip", label: t("stash.listeAlsZip"), run: exportPiecesZip });

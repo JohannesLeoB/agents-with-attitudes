@@ -321,6 +321,13 @@ app.whenReady().then(() => {
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
     projects.write(rules, ref, old as never, next as never))
   handle('projectsCreate', (_event, rules: projects.Rules, draft: projects.Draft) => projects.create(rules, draft))
+  handle('projectsAddFiles', (_event, rules: projects.Rules, ref: projects.Ref, folder: string, added: { name: string; bytes: Uint8Array }[]) => projects.addFiles(rules, ref, folder, added))
+  handle('projectsRemoveFile', (_event, rules: projects.Rules, ref: projects.Ref, id: string) => projects.removeFile(rules, ref, id))
+  handle('projectsRestoreFile', (_event, rules: projects.Rules, ref: projects.Ref, aside: string, id: string) => projects.restoreFile(rules, ref, aside, id))
+  handle('projectsAddFolder', (_event, rules: projects.Rules, ref: projects.Ref, folder: string) => projects.addFolder(rules, ref, folder))
+  handle('projectsRemoveFolder', (_event, rules: projects.Rules, ref: projects.Ref, folder: string) => projects.removeFolder(rules, ref, folder))
+  handle('projectsPromote', (_event, rules: projects.Rules, ref: projects.Ref, year: number) => projects.promote(rules, ref, year))
+  handle('projectsDemote', (_event, rules: projects.Rules, ref: projects.Ref, leadName: string) => projects.demote(rules, ref, leadName))
   handle('projectsRename', (_event, rules: projects.Rules, ref: projects.Ref, change: { name?: string; number?: string }) => projects.rename(rules, ref, change))
   // The folder dialog: the chosen folder becomes the projects folder (the setting); nothing happens when the dialog is cancelled.
   handle('projectsChooseFolder', async (event) => {
@@ -355,6 +362,8 @@ app.whenReady().then(() => {
     BrowserWindow.fromWebContents(event.sender)?.previewFile(file, path.basename(file))
     return true
   })
+  // The PDF of the page's print form as bytes, for a file that goes somewhere without a dialog.
+  handle('pdfData', (event) => event.sender.printToPDF(pdfOptions))
   handle('pdf', async (event, name: string) => {
     const window = BrowserWindow.fromWebContents(event.sender)
     const target = await dialog.showSaveDialog(window!, { defaultPath: path.join(app.getPath('downloads'), name + '.pdf') })

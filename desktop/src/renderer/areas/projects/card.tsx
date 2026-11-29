@@ -9,6 +9,7 @@ import { go } from "../../core/store";
 import { newId, patch } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
 import { mail, showMessage } from "../mail/model";
+import * as stashModel from "../stash/model";
 import { fieldName, required, sectionName } from "../settings/form";
 import { settings } from "../settings/model";
 import * as m from "./model";
@@ -32,6 +33,13 @@ function Head({ project }: { project: m.Project }) {
       {project.unreadable && <BlockNote>{t("projects.app.unreadableNote")}</BlockNote>}
       {project.aside && <BlockNote>{t("projects.app.setAsideNote", project.aside)}</BlockNote>}
       {gaps.length > 0 && <BlockNote>{t("projects.unvollstandig")} {names.join(", ")}</BlockNote>}
+      {project.lead && (
+        <Buttons>
+          <TextButton accent icon="folder" onClick={() => void m.promote(project.id)}>
+            {t("projects.promote")}
+          </TextButton>
+        </Buttons>
+      )}
       <FieldRow label={t("projects.field.favorite")}>
         <Toggle label={t("projects.field.favorite")} on={project.favorite} onChange={(on) => m.change(project.id, { favorite: on })} />
       </FieldRow>
@@ -316,10 +324,11 @@ function Files({ project }: { project: m.Project }) {
             onMenu={(e) => showMenu(e, fileEntries(entry.absolute, (ask) => void m.saveFile(entry, ask)))}
           >
             <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void m.saveFile(entry)} />
-            <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={() => m.remove(project.id, "files", entry.id)} />
+            <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={() => void m.removeFile(project.id, entry)} />
           </TreeRow>
         ),
       )}
+      <AddRow prompt={t("projects.folder.new")} add={(name) => void m.addFolder(project.id, name)} />
     </div>
   );
 }
@@ -344,16 +353,26 @@ function mailOf(project: m.Project) {
   return [...all.filter((msg) => msg.projectId === project.id), ...loose].sort((a, b) => b.at.localeCompare(a.at));
 }
 
+/** A line of the material, read from the Stash entry it names; one the Stash does not know (yet) shows its position. */
+function materialLine(line: m.MaterialLine, state: stashModel.StashState) {
+  const dataset = state.datasets.find((d) => `stash/${d.id}` === line.place);
+  const item = dataset?.items.find((i) => i.id === String(line.position));
+  const piece = dataset && item ? stashModel.piece(dataset, item, line.amount) : undefined;
+  return { title: piece?.title ?? t("projects.cart.line", line.amount, line.position, "").trim(), unit: piece?.unit ?? "", price: piece?.price, origin: dataset?.name ?? "" };
+}
+
 function Material({ project }: { project: m.Project }) {
+  const state = stashModel.stash.use();
   if (!project.material.length)
     return <BlockNote>{t("projects.nochKeinMaterialIm")}</BlockNote>;
-  const sum = project.material.reduce((total, line) => total + (line.price ?? 0) * line.amount, 0);
+  const lines = project.material.map((line) => ({ line, ...materialLine(line, state) }));
+  const sum = lines.reduce((total, { line, price }) => total + (price ?? 0) * line.amount, 0);
   return (
     <>
-      {project.material.map((line) => (
-        <FieldRow key={line.id} label={line.title} sub={line.part ? t("projects.partLine", t("projects.part." + line.part), line.origin) : line.origin}>
+      {lines.map(({ line, title, unit, origin }) => (
+        <FieldRow key={line.id} label={title} sub={line.part ? t("projects.partLine", t("projects.part." + line.part), origin) : origin}>
           <ValueText>
-            {line.amount} {line.unit}
+            {line.amount} {unit}
           </ValueText>
           <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={() => m.remove(project.id, "material", line.id)} />
         </FieldRow>

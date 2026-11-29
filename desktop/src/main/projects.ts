@@ -308,3 +308,137 @@ export function create(rules: FolderRules, draft: ProjectDraft): { record: Proje
     return { record: record({ name: path.basename(folder), url: folder, folder: true, size: 0, modified: fs.statSync(folder).mtimeMs }, lead, rules) }
   })
 }
+
+/** A path inside a project folder as segments, each one name; "" is the folder itself. */
+function inside(folder: string, relative: string) {
+  const parts = relative.split('/').filter(Boolean).map(checkSegment)
+  const target = path.join(folder, ...parts)
+  if (!within(folder, target)) throw new Error('outside the projects folder')
+  return { parts, target }
+}
+
+/** A name that is free in the folder: a number is added before the ending when the name is taken (FileName.unique). */
+function freeName(folder: string, name: string) {
+  const ending = path.extname(name)
+  const stem = name.slice(0, name.length - ending.length)
+  let free = name
+  for (let number = 2; fs.existsSync(path.join(folder, free)); number++) free = `${stem} ${number}${ending}`
+  return free
+}
+
+/** FolderProjectAdapter.place: copies the files into a folder of the project (made when it is not there yet); "" is the project folder. Returns the project's files. */
+export function addFiles(rules: FolderRules, ref: ProjectRef, relative: string, added: { name: string; bytes: Uint8Array }[]): { files: ProjectFileEntry[] } | Result {
+  return guarded(() => {
+    const { target } = inside(folderOf(ref, rules), relative)
+    fs.mkdirSync(target, { recursive: true })
+    for (const file of added) fs.writeFileSync(path.join(target, freeName(target, checkSegment(file.name))), file.bytes, { flag: 'wx' })
+    return files(rules, ref) as { files: ProjectFileEntry[] }
+  })
+}
+
+const asideRoot = '.aside'
+
+/** Moves a file of the project aside (into `.aside/<stamp>/` below the project folder, with its path); `aside` names the stamp that brings it back. */
+export function removeFile(rules: FolderRules, ref: ProjectRef, id: string): { aside: string } | Result {
+  return guarded(() => {
+    const folder = folderOf(ref, rules)
+    const { parts, target } = inside(folder, id)
+    if (!parts.length || isFolder(target) || !fs.existsSync(target)) throw new Error('projects.app.unknown')
+    if (parts.length === 1 && parts[0] === clean(rules.factsFile)) throw new Error('projects.app.unknown')
+    const base = new Date().toISOString().replace(/[:.]/g, '-')
+    fs.mkdirSync(path.join(folder, asideRoot), { recursive: true })
+    let stamp = base
+    for (let number = 2; ; number++) {
+      try { fs.mkdirSync(path.join(folder, asideRoot, stamp)); break } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; stamp = `${base}_${number}` }
+    }
+    const aside = path.join(folder, asideRoot, stamp, ...parts)
+    fs.mkdirSync(path.dirname(aside), { recursive: true })
+    fs.renameSync(target, aside)
+    return { aside: stamp }
+  })
+}
+
+/** Brings a file moved aside back to where it was; when that name is taken now, it gets a number. */
+export function restoreFile(rules: FolderRules, ref: ProjectRef, aside: string, id: string): Result {
+  return guarded(() => {
+    const folder = folderOf(ref, rules)
+    const { parts, target } = inside(folder, id)
+    const stamp = checkSegment(aside)
+    const from = path.join(folder, asideRoot, stamp, ...parts)
+    if (!fs.existsSync(from)) throw new Error('projects.app.unknown')
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.renameSync(from, path.join(path.dirname(target), freeName(path.dirname(target), path.basename(target))))
+    // The stamp folder goes when nothing else lies in it; a folder with other files stays.
+    const top = path.join(folder, asideRoot, stamp)
+    for (let at = path.dirname(from); at.startsWith(top); at = path.dirname(at)) {
+      try { fs.rmdirSync(at) } catch { break }
+    }
+    return {}
+  })
+}
+
+/** FolderProjectAdapter.add(folder:): makes the folder (and those above it) in the project. `made` is the topmost folder that was new, for taking it back. */
+export function addFolder(rules: FolderRules, ref: ProjectRef, relative: string): { made: string } | Result {
+  return guarded(() => {
+    const folder = folderOf(ref, rules)
+    const { parts, target } = inside(folder, relative)
+    if (!parts.length) throw new Refusal('projects.error.folderName', [relative])
+    const first = parts.findIndex((_, at) => !fs.existsSync(path.join(folder, ...parts.slice(0, at + 1))))
+    fs.mkdirSync(target, { recursive: true })
+    return { made: first < 0 ? '' : parts.slice(0, first + 1).join('/') }
+  })
+}
+
+/** Whether a folder holds no file at any depth (only folders, which may be empty). */
+const hollow = (folder: string): boolean => fs.readdirSync(folder, { withFileTypes: true }).every((entry) => entry.isDirectory() && hollow(path.join(folder, entry.name)))
+
+/** Takes back a folder that was made: only when no file lies in it or below it. */
+export function removeFolder(rules: FolderRules, ref: ProjectRef, relative: string): Result {
+  return guarded(() => {
+    const { parts, target } = inside(folderOf(ref, rules), relative)
+    if (!parts.length) throw new Error('projects.app.unknown')
+    if (!hollow(target)) throw new Refusal('projects.app.notEmpty', [])
+    fs.rmSync(target, { recursive: true })
+    return {}
+  })
+}
+
+/** FolderProjectAdapter.promote: a lead becomes a numbered project: it leaves the lead folder under the next serial of `year`, and the scheme's folders are laid in it. */
+export function promote(rules: FolderRules, ref: ProjectRef, year: number): { record: ProjectRecord } | Result {
+  return guarded(() => {
+    const base = root().path
+    if (!base) throw new Error('projects.app.noRoot')
+    const source = folderOf(ref, rules)
+    const lead = record({ name: ref.name, url: source, folder: true, size: 0, modified: 0 }, true, rules)
+    if (lead.factsStatus !== 'loaded') throw new Refusal('projects.failure.factsUnreadable', [])
+    if (!folderName.numbered(rules.rootPattern)) throw new Error('projects.app.noPattern')
+    if (!Number.isInteger(year) || year < 1000 || year > 9999) throw new Refusal('projects.error.year', [String(year)])
+    const serial = folderName.nextSerial(year, located(base, rules).map((item) => item.record))
+    const name = checkSegment(folderName.name(rules.rootPattern, year, serial, lead.customer, lead.code))
+    const target = path.join(base, name)
+    if (fs.existsSync(target)) throw new Error('projects.app.exists')
+    const file = clean(rules.factsFile)
+    if (file) store(source, file, lead.facts, { ...lead.facts, lead: false })
+    fs.renameSync(source, target)
+    for (const here of folderPaths(rules.folders)) fs.mkdirSync(path.join(target, here), { recursive: true })
+    return { record: record({ name, url: target, folder: true, size: 0, modified: fs.statSync(target).mtimeMs }, false, rules) }
+  })
+}
+
+/** Takes a promotion back: the project returns to the lead folder under its old name and is a lead again. The folders the scheme laid in it stay. */
+export function demote(rules: FolderRules, ref: ProjectRef, leadName: string): { record: ProjectRecord } | Result {
+  return guarded(() => {
+    const base = root().path
+    const leads = clean(rules.leadFolder)
+    if (!base || !leads) throw new Error('projects.app.noLeadFolder')
+    const source = folderOf(ref, rules)
+    const here = record({ name: ref.name, url: source, folder: true, size: 0, modified: 0 }, false, rules)
+    const target = path.join(base, leads, checkSegment(leadName))
+    if (fs.existsSync(target)) throw new Error('projects.app.exists')
+    const file = clean(rules.factsFile)
+    if (file) store(source, file, here.facts, { ...here.facts, lead: true })
+    fs.mkdirSync(path.join(base, leads), { recursive: true })
+    fs.renameSync(source, target)
+    return { record: record({ name: path.basename(target), url: target, folder: true, size: 0, modified: fs.statSync(target).mtimeMs }, true, rules) }
+  })
+}
