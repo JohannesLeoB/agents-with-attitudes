@@ -13,6 +13,7 @@ import {
   Glyph,
   Hint,
   icons,
+  IdRow,
   Lane,
   LaneRow,
   Mark,
@@ -175,6 +176,8 @@ const scenes: Record<string, () => ReactNode> = {
   Chip: () => (
     <Plate line>
       <Chip icon="attach">Skizze_Fensterzeile.pdf</Chip>
+      <Chip>Vorschlag</Chip>
+      <Chip filled>Vorschlag</Chip>
       <Stateful initial="unread">
         {(v, set) => (
           <>
@@ -270,6 +273,42 @@ const scenes: Record<string, () => ReactNode> = {
   LaneRow: () => (
     <Plate>
       <Folders />
+    </Plate>
+  ),
+  IdRow: () => (
+    <Plate>
+      <Stateful initial="a">
+        {(v, set) => (
+          <>
+            <IdRow
+              id="ATM-BRD-0001"
+              title="Standardplatte für den Korpus ist 19 mm Dekorspan oder Furnierplatte."
+              chips={
+                <>
+                  <Chip>Platte · Muster</Chip>
+                  <Chip filled>Vorschlag</Chip>
+                  <Chip>vom Bauherrn</Chip>
+                </>
+              }
+              selected={v === 'a'}
+              onClick={() => set('a')}
+            />
+            <IdRow
+              id="ATM-DRW-0001"
+              title="Lichte Schubkastenweite = lichte Korpusweite minus 42 mm."
+              chips={
+                <>
+                  <Chip>Schubkasten · Regel</Chip>
+                  <Chip on>entschieden</Chip>
+                  <Chip>aus Quelle</Chip>
+                </>
+              }
+              selected={v === 'b'}
+              onClick={() => set('b')}
+            />
+          </>
+        )}
+      </Stateful>
     </Plate>
   ),
   RichRow: () => (

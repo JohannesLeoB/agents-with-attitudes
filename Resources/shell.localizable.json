@@ -1256,6 +1256,370 @@
   "shell.date.yesterday": {
    "de": "Gestern",
    "en": "Yesterday"
+  },
+  "area.knowledge": {
+   "de": "Wissen",
+   "en": "Knowledge"
+  },
+  "area.knowledge.lane.leading": {
+   "de": "Filter",
+   "en": "Filters"
+  },
+  "area.knowledge.lane.center": {
+   "de": "Atome",
+   "en": "Atoms"
+  },
+  "area.knowledge.lane.trailing": {
+   "de": "Atom",
+   "en": "Atom"
+  },
+  "knowledge.filter.clear": {
+   "de": "Alle",
+   "en": "All"
+  },
+  "knowledge.filter.clear.help": {
+   "de": "Alle Filter aufheben",
+   "en": "Clear all filters"
+  },
+  "knowledge.count": {
+   "de": "{1} von {2}",
+   "en": "{1} of {2}"
+  },
+  "knowledge.search": {
+   "de": "Finden",
+   "en": "Find"
+  },
+  "knowledge.search.label": {
+   "de": "Atome finden",
+   "en": "Find atoms"
+  },
+  "knowledge.empty.none": {
+   "de": "Noch kein Wissen da. Lege einen Wissensordner (mit atoms/*.jsonl) in den Ordner packs von alfa_os.",
+   "en": "No knowledge yet. Put a knowledge folder (with atoms/*.jsonl) into the packs folder of alfa_os."
+  },
+  "knowledge.empty.found": {
+   "de": "Nichts gefunden",
+   "en": "Nothing found"
+  },
+  "knowledge.empty.pick": {
+   "de": "Kein Atom gewählt",
+   "en": "No atom chosen"
+  },
+  "knowledge.problems": {
+   "de": "Zeilen übersprungen: {1}",
+   "en": "Lines skipped: {1}"
+  },
+  "knowledge.problem.json": {
+   "de": "{1}, Zeile {2}: kein JSON",
+   "en": "{1}, line {2}: not JSON"
+  },
+  "knowledge.problem.shape": {
+   "de": "{1}, Zeile {2}: kein Eintrag mit id",
+   "en": "{1}, line {2}: no record with an id"
+  },
+  "knowledge.hit.detail": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "knowledge.facet.domain": {
+   "de": "Bereich",
+   "en": "Domain"
+  },
+  "knowledge.facet.kind": {
+   "de": "Art",
+   "en": "Kind"
+  },
+  "knowledge.facet.status": {
+   "de": "Status",
+   "en": "Status"
+  },
+  "knowledge.facet.evidence": {
+   "de": "Belegstärke",
+   "en": "Evidence"
+  },
+  "knowledge.facet.stage": {
+   "de": "Stufe",
+   "en": "Stage"
+  },
+  "knowledge.domain.carcass": {
+   "de": "Korpus",
+   "en": "Carcass"
+  },
+  "knowledge.domain.drawer": {
+   "de": "Schubkasten",
+   "en": "Drawer"
+  },
+  "knowledge.domain.front": {
+   "de": "Front",
+   "en": "Front"
+  },
+  "knowledge.domain.board": {
+   "de": "Platte",
+   "en": "Board"
+  },
+  "knowledge.domain.edge": {
+   "de": "Kante",
+   "en": "Edge"
+  },
+  "knowledge.domain.hardware": {
+   "de": "Beschlag",
+   "en": "Hardware"
+  },
+  "knowledge.domain.appliance": {
+   "de": "Gerät",
+   "en": "Appliance"
+  },
+  "knowledge.domain.layout": {
+   "de": "Aufteilung",
+   "en": "Layout"
+  },
+  "knowledge.domain.drawing": {
+   "de": "Zeichnung",
+   "en": "Drawing"
+  },
+  "knowledge.domain.production": {
+   "de": "Fertigung",
+   "en": "Production"
+  },
+  "knowledge.domain.data": {
+   "de": "Daten",
+   "en": "Data"
+  },
+  "knowledge.domain.skill": {
+   "de": "Fähigkeit",
+   "en": "Skill"
+  },
+  "knowledge.kind.rule": {
+   "de": "Regel",
+   "en": "Rule"
+  },
+  "knowledge.kind.dimension": {
+   "de": "Maß",
+   "en": "Dimension"
+  },
+  "knowledge.kind.pattern": {
+   "de": "Muster",
+   "en": "Pattern"
+  },
+  "knowledge.kind.style": {
+   "de": "Stil",
+   "en": "Style"
+  },
+  "knowledge.kind.fact": {
+   "de": "Fakt",
+   "en": "Fact"
+  },
+  "knowledge.kind.problem": {
+   "de": "Problem",
+   "en": "Problem"
+  },
+  "knowledge.kind.solution": {
+   "de": "Lösung",
+   "en": "Solution"
+  },
+  "knowledge.kind.trick": {
+   "de": "Kniff",
+   "en": "Trick"
+  },
+  "knowledge.status.decided": {
+   "de": "entschieden",
+   "en": "decided"
+  },
+  "knowledge.status.proposed": {
+   "de": "Vorschlag",
+   "en": "proposed"
+  },
+  "knowledge.status.open": {
+   "de": "offen",
+   "en": "open"
+  },
+  "knowledge.evidence.verified": {
+   "de": "geprüft",
+   "en": "verified"
+  },
+  "knowledge.evidence.extracted": {
+   "de": "aus Quelle",
+   "en": "from source"
+  },
+  "knowledge.evidence.derived": {
+   "de": "abgeleitet",
+   "en": "derived"
+  },
+  "knowledge.evidence.uncertain": {
+   "de": "unsicher",
+   "en": "uncertain"
+  },
+  "knowledge.evidence.master_data": {
+   "de": "Stammdaten",
+   "en": "master data"
+  },
+  "knowledge.evidence.owner": {
+   "de": "vom Bauherrn",
+   "en": "from the owner"
+  },
+  "knowledge.evidence.interpretation": {
+   "de": "Deutung",
+   "en": "interpretation"
+  },
+  "knowledge.stage.design": {
+   "de": "Planung",
+   "en": "Design"
+  },
+  "knowledge.stage.production": {
+   "de": "Fertigung",
+   "en": "Production"
+  },
+  "knowledge.field.statement": {
+   "de": "Aussage",
+   "en": "Statement"
+  },
+  "knowledge.field.value": {
+   "de": "Wert",
+   "en": "Value"
+  },
+  "knowledge.field.condition": {
+   "de": "Bedingung",
+   "en": "Condition"
+  },
+  "knowledge.field.formula": {
+   "de": "Formel",
+   "en": "Formula"
+  },
+  "knowledge.field.applies_to": {
+   "de": "Gilt für",
+   "en": "Applies to"
+  },
+  "knowledge.field.rule": {
+   "de": "Regelfunktion",
+   "en": "Rule code"
+  },
+  "knowledge.field.proposed_by": {
+   "de": "Vorgeschlagen von",
+   "en": "Proposed by"
+  },
+  "knowledge.field.decided_by": {
+   "de": "Entschieden von",
+   "en": "Decided by"
+  },
+  "knowledge.field.added": {
+   "de": "Aufgenommen",
+   "en": "Added"
+  },
+  "knowledge.field.checked": {
+   "de": "Geprüft am",
+   "en": "Checked"
+  },
+  "knowledge.field.note": {
+   "de": "Anmerkung",
+   "en": "Note"
+  },
+  "knowledge.field.sources": {
+   "de": "Quellen",
+   "en": "Sources"
+  },
+  "knowledge.field.concepts": {
+   "de": "Begriffe",
+   "en": "Concepts"
+  },
+  "knowledge.field.links": {
+   "de": "Verweise",
+   "en": "Links"
+  },
+  "knowledge.value.single": {
+   "de": "{1} {2}",
+   "en": "{1} {2}"
+  },
+  "knowledge.value.range": {
+   "de": "{1} bis {2} {3}",
+   "en": "{1} to {2} {3}"
+  },
+  "knowledge.value.atLeast": {
+   "de": "ab {1} {2}",
+   "en": "from {1} {2}"
+  },
+  "knowledge.value.atMost": {
+   "de": "bis {1} {2}",
+   "en": "up to {1} {2}"
+  },
+  "knowledge.unit.mm": {
+   "de": "mm",
+   "en": "mm"
+  },
+  "knowledge.unit.kg": {
+   "de": "kg",
+   "en": "kg"
+  },
+  "knowledge.unit.deg": {
+   "de": "°",
+   "en": "°"
+  },
+  "knowledge.unit.count": {
+   "de": "Stück",
+   "en": "pcs"
+  },
+  "knowledge.unit.ratio": {
+   "de": "Verhältnis",
+   "en": "ratio"
+  },
+  "knowledge.link.same_rule_as": {
+   "de": "gleiche Regel wie",
+   "en": "same rule as"
+  },
+  "knowledge.link.variant_of": {
+   "de": "Variante von",
+   "en": "variant of"
+  },
+  "knowledge.link.extends": {
+   "de": "erweitert",
+   "en": "extends"
+  },
+  "knowledge.link.follows_from": {
+   "de": "folgt aus",
+   "en": "follows from"
+  },
+  "knowledge.link.conflicts_with": {
+   "de": "widerspricht",
+   "en": "conflicts with"
+  },
+  "knowledge.link.supersedes": {
+   "de": "ersetzt",
+   "en": "supersedes"
+  },
+  "knowledge.link.exception_to": {
+   "de": "Ausnahme von",
+   "en": "exception to"
+  },
+  "knowledge.link.related": {
+   "de": "verwandt mit",
+   "en": "related to"
+  },
+  "knowledge.link.solves": {
+   "de": "löst",
+   "en": "solves"
+  },
+  "knowledge.link.alternative_to": {
+   "de": "Alternative zu",
+   "en": "alternative to"
+  },
+  "knowledge.link.combines_with": {
+   "de": "passt zu",
+   "en": "combines with"
+  },
+  "knowledge.link.contrasts_with": {
+   "de": "Gegensatz zu",
+   "en": "contrasts with"
+  },
+  "knowledge.link.inspired_by": {
+   "de": "angeregt von",
+   "en": "inspired by"
+  },
+  "knowledge.source.locator": {
+   "de": "{1}: {2}",
+   "en": "{1}: {2}"
+  },
+  "knowledge.set.from": {
+   "de": "Wissensordner {1}",
+   "en": "Knowledge folder {1}"
   }
  }
 }

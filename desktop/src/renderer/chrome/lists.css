@@ -200,3 +200,65 @@
 .counter.signal {
   color: var(--color-signal);
 }
+
+/* IdRow */
+.id-row {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-step12);
+  padding: var(--spacing-step8);
+  border-radius: var(--radius-row);
+  line-height: var(--size-textLine);
+}
+.id-row:hover {
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+}
+.id-row.selected {
+  background: var(--color-inverse);
+  color: var(--color-onInverse);
+  box-shadow: none;
+}
+.id-column {
+  flex: none;
+  width: calc(var(--size-cardMetaMinWidth) + var(--spacing-step16));
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  font-variant-numeric: tabular-nums;
+}
+.id-row.selected .id-column {
+  color: var(--color-onInverseSecondary);
+}
+.id-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-step4);
+}
+.id-title {
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.id-row.selected .id-title {
+  font-weight: var(--typography-weight-medium);
+}
+.id-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-step4);
+}
+.id-row.selected .chip {
+  color: var(--color-onInverse);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-onInverseLine);
+}
+.id-row.selected .chip.filled {
+  background: var(--color-onInverseLine);
+  box-shadow: none;
+}
+.id-row.selected .chip.on {
+  background: var(--color-onInverse);
+  color: var(--color-inverse);
+  box-shadow: none;
+}

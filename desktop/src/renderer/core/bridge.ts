@@ -7,6 +7,8 @@ import type { Facts } from '../../shared/project_facts'
 import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef } from '../../shared/project_record'
 import type { Failure, Result } from '../../shared/result'
 import type { MailAccount, MailBody, MailFolder, MailMessage, MailPage } from '../../shared/mail_record'
+import type { KnowledgeSet } from '../../shared/knowledge_record'
+import * as sampleKnowledge from './sample/knowledge'
 import * as sampleMail from './sample/mail'
 import * as sampleProjects from './sample/projects'
 import * as sampleSettings from './sample/settings'
@@ -192,6 +194,10 @@ export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: s
   inApp() ? mailNotYet() : sampleMail.send(inlet, mail)
 export const mailUnsend = (inlet: string, folder: string, id: string): Promise<SettingsResult> =>
   inApp() ? mailNotYet() : sampleMail.unsend(inlet, folder, id)
+
+/** The knowledge sets: every pack folder with atoms in it in the app, the sample copy of the knowledge branch in a browser. */
+export type { KnowledgeSet }
+export const knowledgeRead = (): Promise<KnowledgeSet[]> => (inApp() ? json('/knowledge') : sampleKnowledge.read())
 
 export const fileURL = (path: string) => 'alfa://data/file?path=' + encodeURIComponent(path)
 

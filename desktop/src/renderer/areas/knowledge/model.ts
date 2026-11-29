@@ -1,0 +1,138 @@
+import { knowledgeRead } from "../../core/bridge";
+import { matches } from "../../core/format";
+import { go } from "../../core/navigate";
+import { createStore } from "../../core/store";
+import { language, t } from "../../core/texts";
+import type { Atom, Concept, KnowledgeSet, Problem, Source } from "../../../shared/knowledge_record";
+
+/** The facets an atom can be filtered by, in the order the left lane lists them. */
+export type Facet = "domain" | "kind" | "status" | "evidence" | "stage";
+export const FACETS: Facet[] = ["domain", "kind", "status", "evidence", "stage"];
+
+/** The values the schema names, in its order. Values found in the data that are not here are listed after them, with their own text as label. */
+const KNOWN: Record<Facet, string[]> = {
+  domain: ["carcass", "drawer", "front", "board", "edge", "hardware", "appliance", "layout", "drawing", "production", "data", "skill"],
+  kind: ["rule", "dimension", "pattern", "style", "fact", "problem", "solution", "trick"],
+  status: ["decided", "proposed", "open"],
+  evidence: ["verified", "extracted", "derived", "uncertain", "master_data", "owner", "interpretation"],
+  stage: ["design", "production"],
+};
+
+/** An atom with where it came from. `key` is unique over all sets. */
+export type Item = { key: string; set: string; atom: Atom; haystack: string };
+export type Facets = Partial<Record<Facet, string>>;
+
+type Data = { sets: KnowledgeSet[]; items: Item[]; concepts: Map<string, Concept>; sources: Map<string, Source>; done: boolean };
+const empty: Data = { sets: [], items: [], concepts: new Map(), sources: new Map(), done: false };
+
+/** What came through the bridge. Not kept between runs: the packs folder is the truth. */
+export const knowledge = createStore("knowledge-data", empty, false);
+/** What is only on screen. */
+export const view = createStore("knowledge-view", { facets: {} as Facets, needle: "", selected: "" }, false);
+
+const keyOf = (set: string, id: string) => `${set}/${id}`;
+const label = (concept: Concept) => (language === "en" ? concept.label_en || concept.label_de : concept.label_de || concept.label_en) || concept.id;
+
+function build(sets: KnowledgeSet[]): Data {
+  const concepts = new Map<string, Concept>();
+  const sources = new Map<string, Source>();
+  const items: Item[] = [];
+  for (const set of sets) {
+    for (const concept of set.concepts) concepts.set(keyOf(set.id, concept.id), concept);
+    for (const source of set.sources) sources.set(keyOf(set.id, source.id), source);
+    for (const atom of set.atoms) {
+      const words = (atom.concepts ?? []).flatMap((id) => {
+        const concept = concepts.get(keyOf(set.id, id));
+        return concept ? [concept.label_de, concept.label_en, ...(concept.synonyms_de ?? []), ...(concept.synonyms_en ?? [])] : [];
+      });
+      const haystack = [atom.id, atom.statement_de, atom.statement_en, atom.formula, atom.condition, atom.note, ...(atom.applies_to ?? []), ...words].filter(Boolean).join("\n");
+      items.push({ key: keyOf(set.id, atom.id), set: set.id, atom, haystack });
+    }
+  }
+  return { sets, items, concepts, sources, done: true };
+}
+
+/** Reads the knowledge sets. A set that cannot be read is no set; the area then shows its empty state. */
+export async function loadKnowledge() {
+  try {
+    knowledge.set(build(await knowledgeRead()));
+  } catch (error) {
+    console.error("Wissen nicht lesbar", error);
+    knowledge.set({ ...empty, done: true });
+  }
+}
+
+const valueOf = (item: Item, facet: Facet) => String(item.atom[facet] ?? "");
+
+/** The atoms that pass every facet but `except`, and the search text. */
+export function passing(items: Item[], facets: Facets, needle: string, except?: Facet) {
+  return items.filter(
+    (item) => FACETS.every((facet) => facet === except || !facets[facet] || valueOf(item, facet) === facets[facet]) && (!needle.trim() || matches(needle, item.haystack)),
+  );
+}
+
+export type FacetValue = { value: string; label: string; count: number };
+/** The values of a facet with the number of atoms each would show with the other facets and the search applied. */
+export function facetValues(items: Item[], facets: Facets, needle: string, facet: Facet): FacetValue[] {
+  const rest = passing(items, facets, needle, facet);
+  const seen = [...new Set(items.map((item) => valueOf(item, facet)).filter(Boolean))].filter((value) => !KNOWN[facet].includes(value)).sort();
+  return [...KNOWN[facet], ...seen].map((value) => ({ value, label: valueLabel(facet, value), count: rest.filter((item) => valueOf(item, facet) === value).length }));
+}
+
+/** The text for a facet value, or the value itself when no text names it. */
+export const valueLabel = (facet: Facet, value: string | undefined) => (value ? named(["knowledge", facet, value].join("."), value) : "");
+
+/** The text of a key, or `fallback` when no text names it (a value the data has and the texts do not know). */
+export function named(key: string, fallback: string) {
+  const text = t(key);
+  return text === key ? fallback : text;
+}
+
+export const shown = (item: Item) => (language === "en" ? item.atom.statement_en || item.atom.statement_de : item.atom.statement_de || item.atom.statement_en) ?? "";
+export const other = (item: Item) => (language === "en" ? item.atom.statement_de : item.atom.statement_en) ?? "";
+
+export const conceptLabel = (item: Item, id: string) => {
+  const concept = knowledge.get().concepts.get(keyOf(item.set, id));
+  return concept ? label(concept) : id;
+};
+export const sourceOf = (item: Item, id: string) => knowledge.get().sources.get(keyOf(item.set, id));
+/** The atom a link points to, when it is one and it is in the same set. */
+export const target = (item: Item, to: string) => knowledge.get().items.find((other) => other.key === keyOf(item.set, to));
+
+export function problems(): { set: string; problem: Problem }[] {
+  return knowledge.get().sets.flatMap((set) => set.problems.map((problem) => ({ set: set.id, problem })));
+}
+
+export const unitText = (unit: string | undefined) => (unit ? named("knowledge.unit." + unit, unit) : "");
+
+/** The value as a person reads it: "19 mm", "8 bis 9 mm". */
+export function valueText(value: Atom["value"]): string {
+  if (!value) return "";
+  const unit = unitText(value.unit);
+  const { start, min, max } = value;
+  if (min !== undefined && max !== undefined) return t("knowledge.value.range", min, max, unit).trim();
+  if (min !== undefined) return t("knowledge.value.atLeast", min, unit).trim();
+  if (max !== undefined) return t("knowledge.value.atMost", max, unit).trim();
+  return start !== undefined ? t("knowledge.value.single", start, unit).trim() : "";
+}
+
+/** Chooses an atom. One the facets or the search hide clears them, so the row is there to be seen. */
+export function select(key: string) {
+  const { facets, needle } = view.get();
+  const hidden = !passing(knowledge.get().items, facets, needle).some((item) => item.key === key);
+  view.set(hidden ? { selected: key, facets: {}, needle: "" } : { selected: key });
+}
+
+export const toggleFacet = (facet: Facet, value: string) =>
+  view.set((state) => ({ facets: { ...state.facets, [facet]: state.facets[facet] === value ? undefined : value } }));
+export const clearFacets = () => view.set({ facets: {}, needle: "" });
+
+/** The chosen atom; without a valid choice, the first one in the list. */
+export function chosen(items: Item[], list: Item[], selected: string) {
+  return items.find((item) => item.key === selected) ?? list[0];
+}
+
+export function open(key: string) {
+  go("knowledge");
+  select(key);
+}

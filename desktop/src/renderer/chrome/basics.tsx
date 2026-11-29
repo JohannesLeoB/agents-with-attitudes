@@ -68,12 +68,12 @@ export const TextButton = ({ children, onClick, accent, signal, disabled, icon }
   </button>
 )
 
-export type ChipProps = { children: ReactNode; icon?: Icon; onClick?: (event: MouseEvent) => void; on?: boolean }
+export type ChipProps = { children: ReactNode; icon?: Icon; onClick?: (event: MouseEvent) => void; on?: boolean; filled?: boolean }
 
-/** Without `onClick` a chip only shows; with it, it is a button and `on` marks the chosen one. */
-export const Chip = ({ children, icon, onClick, on }: ChipProps) => (
+/** Without `onClick` a chip only shows; with it, it is a button and `on` marks the chosen one. `filled` is the quiet third state between outlined (the default) and `on` (inverted): a well-coloured chip without a contour, e.g. a status that is proposed but not yet decided. */
+export const Chip = ({ children, icon, onClick, on, filled }: ChipProps) => (
   <span
-    className={cx('chip', on && 'on', !!onClick && 'clickable')}
+    className={cx('chip', on && 'on', filled && 'filled', !!onClick && 'clickable')}
     role={onClick ? 'button' : undefined}
     tabIndex={onClick ? 0 : undefined}
     onClick={

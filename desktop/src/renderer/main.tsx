@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { isCommandKey, MenuHost } from "./chrome";
 import { drawsArea } from "./areas/draws/pane";
 import { mailArea } from "./areas/mail/pane";
+import { knowledgeArea } from "./areas/knowledge/pane";
+import { loadKnowledge } from "./areas/knowledge/model";
 import { projectsArea } from "./areas/projects/pane";
 import { loadMail } from "./areas/mail/model";
 import { loadProjects } from "./areas/projects/model";
@@ -27,7 +29,7 @@ import { Search } from "./shell/Search";
 import "@resources/tokens.css";
 
 /** Every surface built here. Names, groups and order come from Resources/areas.json; Today is the start page. */
-const AREAS: Listed[] = listAreas([todayArea], [mailArea, projectsArea, drawsArea, stashArea, settingsArea]);
+const AREAS: Listed[] = listAreas([todayArea], [mailArea, projectsArea, drawsArea, knowledgeArea, stashArea, settingsArea]);
 reportToToday(AREAS);
 
 const current = (id: string) => AREAS.find((a) => a.id === id) ?? AREAS[0];
@@ -108,5 +110,6 @@ void hydrate()
     if (wanted) go(wanted);
     if (editor) view.set({ editor: editor as Editor });
     void loadStash();
+    void loadKnowledge();
     createRoot(document.getElementById("root")!).render(<App />);
   });

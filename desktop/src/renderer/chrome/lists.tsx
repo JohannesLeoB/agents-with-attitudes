@@ -22,7 +22,7 @@ export type LaneRowProps = {
   onDrop?: (event: DragEvent) => void
 }
 
-/** A row of the left lane: mark, name, count. `selected` inverts it; Return acts like a click. `trailing` shows quiet text at the end, `attention` turns the count to signal. */
+/** A row of the left lane: mark (left out when there is neither icon nor letters), name, count. `selected` inverts it; Return acts like a click. `trailing` shows quiet text at the end, `attention` turns the count to signal. */
 export const LaneRow = ({ icon, letters, label, selected, count, attention, trailing, onClick, onMenu, onDrop }: LaneRowProps) => (
   <div
     className={cx('lane-row', selected && 'selected')}
@@ -35,7 +35,7 @@ export const LaneRow = ({ icon, letters, label, selected, count, attention, trai
     onDragOver={onDrop && ((event) => event.preventDefault())}
     onDrop={onDrop}
   >
-    <Mark icon={icon} letters={letters} />
+    {(icon || letters) && <Mark icon={icon} letters={letters} />}
     <span className="label">{label}</span>
     {trailing !== undefined && <span className="trailing">{trailing}</span>}
     {!!count && <span className={cx('counter', attention && 'signal')}>{count}</span>}
@@ -83,6 +83,36 @@ export const RichRow = ({ mark, title, meta, lines = [], actions, selected, drag
         ))}
     </div>
     {actions && <div className="row-actions">{actions}</div>}
+  </div>
+)
+
+export type IdRowProps = {
+  /** The identifier in the fixed first column, e.g. ATM-BRD-0001. */
+  id: string
+  title: ReactNode
+  /** Chips under the title, e.g. a `Chip` each for domain, status and evidence. */
+  chips?: ReactNode
+  selected?: boolean
+  onClick: (event: MouseEvent) => void
+  onMenu?: (event: MouseEvent) => void
+}
+
+/** A row of the middle lane that is found by its identifier: a quiet id column of fixed width, the title that wraps, and chips under it. `selected` inverts the row and its chips; Return acts like a click. */
+export const IdRow = ({ id, title, chips, selected, onClick, onMenu }: IdRowProps) => (
+  <div
+    className={cx('id-row', selected && 'selected')}
+    role="button"
+    tabIndex={0}
+    aria-current={selected}
+    onClick={onClick}
+    onContextMenu={onMenu}
+    onKeyDown={onEnter(onClick)}
+  >
+    <span className="id-column">{id}</span>
+    <span className="id-body">
+      <span className="id-title">{title}</span>
+      {chips && <span className="id-chips">{chips}</span>}
+    </span>
   </div>
 )
 

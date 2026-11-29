@@ -8,6 +8,7 @@ import * as mail from './mail'
 import * as projects from './projects'
 import * as settings from './settings'
 import { support } from './sqlite'
+import * as knowledge from './knowledge'
 import * as stash from './stash'
 
 const renderer = path.join(__dirname, '../renderer')
@@ -85,6 +86,8 @@ function answer(request: Request): Response {
       return Response.json(stash.items(url.searchParams.get('dataset') ?? ''))
     case '/stash/packs':
       return Response.json(stash.packs())
+    case '/knowledge':
+      return Response.json(knowledge.read())
     case '/projects':
       return Response.json(projects.list(JSON.parse(url.searchParams.get('rules') ?? '{}')))
     case '/projects/root':

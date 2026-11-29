@@ -63,5 +63,20 @@
         }
       ]
     }
-  ]
+  ],
+  "desktop": {
+    "_about": "Areas only the desktop app has. The Swift app does not read this key. Each entry is merged into its group, behind the area named in after.",
+    "areas": [
+      {
+        "group": "work",
+        "after": "draws",
+        "id": "knowledge",
+        "titleKey": "area.knowledge",
+        "lanes": {
+          "leadingKey": "area.knowledge.lane.leading",
+          "trailingKey": "area.knowledge.lane.trailing"
+        }
+      }
+    ]
+  }
 }

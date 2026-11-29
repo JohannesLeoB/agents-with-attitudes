@@ -67,6 +67,10 @@
   "group": "Listen",
   "height": 200
  },
+ "IdRow": {
+  "group": "Listen",
+  "height": 220
+ },
  "Tiles": {
   "group": "Listen",
   "height": 220

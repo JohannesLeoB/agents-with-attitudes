@@ -152,6 +152,11 @@
   color: var(--color-onInverse);
   box-shadow: none;
 }
+.chip.filled {
+  background: var(--color-well);
+  color: var(--color-inkSecondary);
+  box-shadow: none;
+}
 
 /* Placeholder */
 .placeholder {
