@@ -67,8 +67,10 @@ function isAppPage(url: string) {
 
 /** Hands a link to the Mac: the browser, the mail program, the phone app. */
 function handOver(url: string) {
-  try { new URL(url) } catch { return }
-  void shell.openExternal(url)
+  let target: URL
+  try { target = new URL(url) } catch { return }
+  // A link is a web address, a mail address or a phone number; files open through openFile, never through a link.
+  if (['http:', 'https:', 'mailto:', 'tel:'].includes(target.protocol)) void shell.openExternal(url)
 }
 
 /** A file name as it is written to disk: a "/" becomes ":", which Finder shows as "/". */
