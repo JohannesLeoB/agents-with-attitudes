@@ -479,6 +479,7 @@ const undo = () => {
 
 export const drawsArea: Area = {
   id: "draws",
+  icon: "sketch",
   usePane: useDrawsPane,
   undo,
   search: (needle) =>

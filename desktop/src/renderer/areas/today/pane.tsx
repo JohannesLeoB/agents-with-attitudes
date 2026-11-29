@@ -117,4 +117,4 @@ function useTodayPane(): Pane {
   };
 }
 
-export const todayArea: Area = { id: "today", usePane: useTodayPane };
+export const todayArea: Area = { id: "today", icon: "clock", usePane: useTodayPane };

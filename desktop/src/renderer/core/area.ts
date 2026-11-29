@@ -2,7 +2,7 @@
 // code only says which surface fills an area. An area listed there without a surface here does not appear yet.
 import type { ReactNode } from "react";
 import directory from "@resources/areas.json";
-import type { RailMark } from "../chrome";
+import type { Icon, RailMark } from "../chrome";
 import { t } from "./texts";
 
 export type Side = "left" | "center" | "right";
@@ -16,7 +16,8 @@ export type Pane = {
   marks: Record<Side, RailMark[]>;
 };
 
-export type Hit = { id: string; title: string; detail?: string; open: () => void };
+/** A search hit; `icon` is its own mark when the area has one, else the area's icon stands for it. */
+export type Hit = { id: string; title: string; detail?: string; icon?: Icon; open: () => void };
 export type TodayEntry = {
   id: string;
   title: string;
@@ -29,6 +30,8 @@ export type TodayEntry = {
 /** One entry is all it takes: menu, shortcuts, search and the start page read from it. */
 export type Area = {
   id: string;
+  /** Stands for the area in search and wherever areas are listed. */
+  icon?: Icon;
   usePane: () => Pane;
   /** An area with its own history takes ⌘Z first; false hands it on. */
   undo?: () => boolean;

@@ -27,6 +27,8 @@ import {
   StackLane,
   Surface,
   CanvasWell,
+  CommandMenu,
+  Kbd,
   SwatchGrid,
   Swatches,
   SymbolButton,
@@ -58,6 +60,7 @@ const css = `
   .back i:nth-child(2) { background: var(--color-inverse); }
   .back i:nth-child(3) { background: var(--stack-4-surface); }
   .back i:nth-child(4) { background: var(--color-mood-apricot); }
+  .command-stage { position: relative; height: calc(var(--size-dialogHeightSmall) - var(--spacing-step16)); transform: translateZ(0); }
   .tall { display: flex; height: calc(var(--size-laneRestWidth) - var(--spacing-step8)); }
 `
 const Plate = ({ children, line }: { children: ReactNode; line?: boolean }) => <div className={line ? 'plate line' : 'plate column'}>{children}</div>
@@ -72,6 +75,23 @@ const Stage = ({ children, row }: { children: ReactNode; row?: boolean }) => (
     {children}
   </div>
 )
+const commandGroups = [
+  { heading: 'Bereiche', items: [{ id: 'mail', icon: 'envelope', label: 'Mail', trailing: '⌘1' }, { id: 'projects', icon: 'folder', label: 'Projekte', trailing: '⌘2' }] },
+  { heading: 'Projekte', items: [{ id: 'p1', icon: 'folder', label: 'Küche Huber', detail: 'Planung · 2024-017' }, { id: 'p2', icon: 'folder', label: 'Bad Hubertus', detail: 'Angebot · 2024-021' }] },
+]
+/** The command menu filtered by what is typed, over a stage that holds its fixed position. */
+const Commands = () => {
+  const [query, setQuery] = useState('')
+  const groups = commandGroups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())).map((item) => ({ ...item, icon: item.icon as Icon, run: noop })),
+  }))
+  return (
+    <div className="command-stage">
+      <CommandMenu groups={groups} query={query} onQuery={setQuery} placeholder="Gehe zu …" empty="Nichts gefunden." selectHint="Auswählen" onClose={noop} />
+    </div>
+  )
+}
 const folders: [string, Icon, string, number?][] = [['inbox', 'inbox', 'Eingang', 2], ['sent', 'sent', 'Gesendet'], ['archive', 'archive', 'Archiv'], ['bills', 'tag', 'Rechnungen']]
 
 function Folders() {
@@ -409,6 +429,15 @@ const scenes: Record<string, () => ReactNode> = {
     </Stage>
   ),
   ToolSheet: () => <Colours />,
+  CommandMenu: () => <Commands />,
+  Kbd: () => (
+    <div className="line">
+      <Kbd>↵</Kbd>
+      <Kbd>esc</Kbd>
+      <Kbd>⌘</Kbd>
+      <Kbd>K</Kbd>
+    </div>
+  ),
   SymbolGroup: () => (
     <Stage row>
       <SymbolGroup>

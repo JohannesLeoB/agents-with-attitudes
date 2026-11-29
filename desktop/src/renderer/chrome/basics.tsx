@@ -96,3 +96,6 @@ export const Placeholder = ({ text, children }: { text: string; children?: React
     {children}
   </div>
 )
+
+/** A key cap: names the key a hint speaks of, e.g. the return key in a footer. */
+export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="kbd">{children}</kbd>

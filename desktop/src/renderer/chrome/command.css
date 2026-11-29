@@ -1,0 +1,109 @@
+/* CommandMenu: a glass sheet, field, grouped rows, a footer naming the return key. */
+.command-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-glassSheet);
+}
+.command-menu {
+  position: fixed;
+  top: var(--size-glassSearchTop);
+  left: 50%;
+  z-index: var(--layer-glassSheet);
+  width: min(var(--size-dialogWidthMedium), calc(100vw - var(--size-edge) * 2));
+  max-height: calc(100vh - var(--size-glassSearchTop) - var(--size-edge));
+  transform: translateX(-50%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.command-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.command-field {
+  flex: none;
+  padding: var(--spacing-step8);
+}
+.command-field input {
+  width: 100%;
+  height: var(--size-headerHeight);
+  padding: 0 var(--spacing-step16);
+  border-radius: var(--radius-row);
+  background: var(--color-hover);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-line);
+}
+.command-list {
+  flex: 1;
+  min-height: var(--size-listMinHeight);
+  overflow-y: auto;
+  padding: 0 var(--spacing-step8) var(--spacing-step8);
+  scroll-padding: var(--spacing-step8);
+}
+.command-heading {
+  padding: var(--spacing-step12) var(--spacing-step12) var(--spacing-step4);
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}
+.command-row {
+  width: 100%;
+  height: var(--size-rowHeight);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  padding: 0 var(--spacing-step12);
+  border-radius: var(--radius-row);
+  box-shadow: inset 0 0 0 var(--size-hairline) transparent;
+}
+.command-row:hover,
+.command-row.selected {
+  background: var(--color-hover);
+  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
+}
+.command-lead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: var(--color-inkSecondary);
+}
+.command-label {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: var(--typography-weight-medium);
+}
+.command-detail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-inkTertiary);
+}
+.command-trailing {
+  margin-left: auto;
+  flex: none;
+  color: var(--color-inkTertiary);
+  font: var(--typography-weight-regular) var(--typography-size-small) / 1 var(--typography-family-code);
+  font-variant-numeric: tabular-nums;
+}
+.command-empty {
+  padding: var(--spacing-step40) 0;
+  text-align: center;
+  color: var(--color-inkTertiary);
+}
+.command-foot {
+  flex: none;
+  height: var(--size-headerHeight);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-step8);
+  padding: 0 var(--spacing-step16);
+  border-top: var(--size-hairline) solid var(--color-line);
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  font-weight: var(--typography-weight-medium);
+}

@@ -415,6 +415,7 @@ function useMailPane(): Pane {
 
 export const mailArea: Area = {
   id: "mail",
+  icon: "envelope",
   usePane: useMailPane,
   search: (needle) =>
     m.mail

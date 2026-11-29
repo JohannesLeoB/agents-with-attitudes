@@ -1097,6 +1097,10 @@
    "de": "Bereich",
    "en": "Area"
   },
+  "shell.search.select": {
+   "de": "Auswählen",
+   "en": "Select"
+  },
   "shell.avatar.profile": {
    "de": "Mein Profil",
    "en": "My profile"

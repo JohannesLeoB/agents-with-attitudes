@@ -50,10 +50,22 @@ function App() {
 
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
+      const typing = !!(event.target as HTMLElement).closest("input, textarea, select, [contenteditable=true], [contenteditable='']");
+      const inMenu = !!(event.target as HTMLElement).closest(".command-menu");
+      const bare = !event.metaKey && !event.ctrlKey && !event.altKey;
+      if (event.key === "/" && bare && !typing) {
+        event.preventDefault();
+        setSearching((open) => !open);
+        return;
+      }
+      if (event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "k" && (!typing || inMenu)) {
+        event.preventDefault();
+        setSearching((open) => !open);
+        return;
+      }
       if (!event.metaKey) return;
       const target = AREAS[Number(event.key) - 1];
-      const typing = !!(event.target as HTMLElement).closest("input, textarea, [contenteditable=true]");
-      if (event.key === "k") setSearching((open) => !open);
+      if (event.key.toLowerCase() === "k") setSearching((open) => !open);
       else if (event.key === ",") go("settings");
       else if (target) go(target.id);
       else if (event.key === "z" && !event.shiftKey && !typing) {

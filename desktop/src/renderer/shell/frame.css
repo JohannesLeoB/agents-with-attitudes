@@ -123,30 +123,3 @@
     transform: scaleY(var(--scale-blobBlink));
   }
 }
-
-/* Search sheet */
-.search-sheet {
-  position: fixed;
-  top: var(--raster-frameTop);
-  left: 50%;
-  z-index: var(--layer-glassSheet);
-  width: min(var(--size-dialogWidthMedium), calc(100vw - var(--size-edge) * 2));
-  max-height: calc(100vh - var(--raster-frameTop) - var(--size-edge) * 2);
-  display: flex;
-  flex-direction: column;
-  transform: translateX(-50%);
-  border-radius: var(--radius-lane);
-  background: var(--color-menu);
-  box-shadow: var(--shadow-floating);
-  overflow: hidden;
-}
-.search-sheet input {
-  flex: none;
-  height: var(--size-headerHeight);
-  padding: 0 var(--size-edge);
-  border-bottom: var(--size-hairline) solid var(--color-line);
-}
-.search-sheet .results {
-  overflow-y: auto;
-  padding: var(--spacing-step8);
-}
