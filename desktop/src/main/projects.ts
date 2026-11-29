@@ -78,14 +78,23 @@ const isFolder = (url: string) => { try { return fs.statSync(url).isDirectory() 
 /** A UTF-8 byte order mark in front of the text is not part of it. */
 const withoutMark = (text: string) => (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text)
 
-function readFile(file: string): { facts?: Record<string, unknown>; status: 'loaded' | 'unreadable' } {
-  if (!fs.existsSync(file)) return { status: 'loaded' }
+/**
+ * The facts file. Only a file whose content is no JSON object counts as `unreadable`: that is the one a change sets aside.
+ * A file that cannot be read at all (no permission, a folder, a failing disk) has no content to judge: `failure` says why, and nothing is changed on disk.
+ * A file that does not exist, or holds nothing but white space, has no facts yet.
+ */
+function readFile(file: string): { facts?: Record<string, unknown>; status: 'loaded' | 'unreadable'; failure?: string } {
+  let text: string
   try {
-    const parsed: unknown = JSON.parse(withoutMark(fs.readFileSync(file, 'utf8')))
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { facts: parsed as Record<string, unknown>, status: 'loaded' } : { status: 'unreadable' }
-  } catch {
-    return { status: 'unreadable' }
+    text = fs.readFileSync(file, 'utf8')
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' ? { status: 'loaded' } : { status: 'loaded', failure: String((error as Error).message ?? error) }
   }
+  const body = withoutMark(text)
+  if (!body.trim()) return { status: 'loaded' }
+  let parsed: unknown
+  try { parsed = JSON.parse(body) } catch { return { status: 'unreadable' } }
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { facts: parsed as Record<string, unknown>, status: 'loaded' } : { status: 'unreadable' }
 }
 
 function record(node: Node, lead: boolean, rules: FolderRules): ProjectRecord {
@@ -199,10 +208,12 @@ function asideName(folder: string, file: string) {
 }
 
 /** FolderProjectAdapter.store: lays what changed between `old` and `next` over the stored facts, atomically, and keeps the folder's date.
- * A file that cannot be read is moved aside first and the change is written as a new file; the aside name is returned. */
+ * A file whose content is no JSON is moved aside first and the change is written as a new file; the aside name is returned.
+ * A file that cannot be read is left as it is and the change fails with the reason. */
 function store(folder: string, file: string, old: Facts, next: Facts): string | undefined {
   const target = path.join(folder, file)
   const read = readFile(target)
+  if (read.failure) throw new Error(read.failure)
   const { merged, changed } = mergeFacts(read.facts ?? {}, old, next)
   if (!changed) return undefined
   const dated = fs.statSync(folder)

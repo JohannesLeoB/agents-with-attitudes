@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
+import { tidy } from '../shared/number'
 import type { Result } from '../shared/result'
 import { columns, open as openFile, stashSupport, support, text as storedText, transaction as inTransaction } from './sqlite'
 import { text as message } from './texts'
@@ -65,8 +66,11 @@ const PROPS: Prop[] = [
 const HIDDEN = new Set(['position', 'statusRaw', 'extraImages', 'extraFieldsJSON', 'originJSON', 'imageFile', 'customRank', 'sourceKey'])
 
 /** A column. `fixed` is an Item property: the model gives its name and role, so a person cannot rename or remove it. */
-type Field = { id: string; name: string; type: 'text' | 'number'; role?: string; fixed?: boolean }
-type Dataset = { id: string; name: string; mark: string; store: string; packs: string[]; images: string; attachments: string; folder: boolean }
+type FieldType = 'text' | 'number' | 'price' | 'link'
+type Field = { id: string; name: string; type: FieldType; role?: string; fixed?: boolean }
+/** An extra column of an area: its name and what it holds. Stored with the area's entry in datasets.json, so an area without items keeps it. */
+type Column = { name: string; type: FieldType }
+type Dataset = { id: string; name: string; mark: string; store: string; packs: string[]; images: string; attachments: string; folder: boolean; columns: Column[] }
 type Row = Record<string, unknown>
 class Refusal extends Error {
   constructor(readonly key: string, readonly args: string[] = []) { super(key) }
@@ -83,15 +87,55 @@ const statusOf = (raw: unknown) => STATUS[String(raw ?? '')] ?? 'active'
 
 const upper = (name: string) => 'Z' + name.toUpperCase()
 
+const datasetsFile = () => path.join(root, 'datasets.json')
+const readSaved = (): Row[] => (fs.existsSync(datasetsFile()) ? JSON.parse(fs.readFileSync(datasetsFile(), 'utf8')) : [])
+function writeSaved(saved: Row[]) {
+  fs.mkdirSync(root, { recursive: true })
+  const temporary = datasetsFile() + '.tmp'
+  fs.writeFileSync(temporary, JSON.stringify(saved, null, 2))
+  fs.renameSync(temporary, datasetsFile())
+}
+
+/** The time an aside file is named for: ISO 8601 to the millisecond, with ":" as "-". */
+const stamp = () => new Date().toISOString().replaceAll(':', '-')
+
+/**
+ * Makes the file or folder `<before><stamp><after>` that nothing else has: a name that is taken gets "_2", "_3" ... after the stamp.
+ * `make` creates it and must fail when it exists (flag 'wx', or a folder without `recursive`), so two writes in one millisecond never share a name.
+ */
+function claimAside<T>(folder: string, before: string, after: string, make: (target: string) => T): { name: string; made: T } {
+  fs.mkdirSync(folder, { recursive: true })
+  const time = stamp()
+  for (let number = 1; ; number++) {
+    const name = before + time + (number > 1 ? '_' + number : '') + after
+    try { return { name, made: make(path.join(folder, name)) } } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+    }
+  }
+}
+
+const FIELD_TYPES: FieldType[] = ['text', 'number', 'price', 'link']
+const typeOf = (value: unknown): FieldType => FIELD_TYPES.find((type) => type === value) ?? 'text'
+/** The extra columns an entry of datasets.json holds: what has a name, each name once. */
+const columnsOf = (value: unknown): Column[] => {
+  const seen = new Set<string>()
+  return (Array.isArray(value) ? value : []).flatMap((entry: Row) => {
+    const name = typeof entry?.name === 'string' ? entry.name : ''
+    if (!name || seen.has(name)) return []
+    seen.add(name)
+    return [{ name, type: typeOf(entry.type) }]
+  })
+}
+
 function datasets(): Dataset[] {
-  const file = path.join(root, 'datasets.json')
-  const saved: Partial<Dataset & { folder: unknown }>[] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []
+  const file = datasetsFile()
+  const saved = readSaved() as (Partial<Dataset> & { columns?: unknown })[]
   const anchor = saved.find((d) => d.id === mainDataset.id)
-  const first = { ...mainDataset, name: anchor?.name ?? mainDataset.name, mark: anchor?.mark ?? mainDataset.mark, packs: anchor?.packs ?? [] }
+  const first = { ...mainDataset, name: anchor?.name ?? mainDataset.name, mark: anchor?.mark ?? mainDataset.mark, packs: anchor?.packs ?? [], columns: anchor?.columns }
   // The first area is the default only while there is no list; once the list is written it has the first area when the first area is in it, so it can be removed like any other.
-  const all: Partial<Dataset & { folder: unknown }>[] = [...(anchor || !fs.existsSync(file) ? [first] : []), ...saved.filter((d) => d.id !== mainDataset.id && d.store !== mainDataset.store)]
+  const all: (Partial<Dataset> & { columns?: unknown })[] = [...(anchor || !fs.existsSync(file) ? [first] : []), ...saved.filter((d) => d.id !== mainDataset.id && d.store !== mainDataset.store)]
   return all.map((d) => ({
-    id: d.id!, name: d.name!, mark: d.mark ?? '', store: d.store!, packs: d.packs ?? [], folder: !!d.folder,
+    id: d.id!, name: d.name!, mark: d.mark ?? '', store: d.store!, packs: d.packs ?? [], folder: !!d.folder, columns: columnsOf(d.columns),
     images: d.id === mainDataset.id ? 'Images' : `Images-${d.id}`,
     attachments: d.id === mainDataset.id ? 'Attachments' : `Attachments-${d.id}`,
   }))
@@ -146,27 +190,36 @@ function markOf(name: string) {
   return words.length > 1 ? face(words[0]) + face(words[words.length - 1]) : face(words[0])
 }
 
-/** DatasetShelf.rename: the new name and its mark in datasets.json; every other entry and field stays as it is. */
+/** An entry of datasets.json, changed and written back; every other entry and field stays as it is. The first area has no entry while there is no list: it gets one here. */
+function updateEntry(id: string, change: (entry: Row) => void) {
+  const saved = readSaved()
+  let entry = saved.find((d) => d.id === id)
+  if (!entry) {
+    if (id !== mainDataset.id) throw new Refusal('stash.app.writeFailed', ['no dataset ' + id])
+    entry = { id, name: mainDataset.name, mark: mainDataset.mark, store: mainDataset.store, packs: [] }
+    saved.unshift(entry)
+  }
+  change(entry)
+  writeSaved(saved)
+}
+
+/** DatasetShelf.rename: the new name and its mark in datasets.json. */
 export function renameDataset(id: string, name: string): Result {
   return refused(() => {
     const trimmed = name.trim()
     if (!trimmed) return
-    const file = path.join(root, 'datasets.json')
-    const saved: Row[] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []
-    const found = saved.find((d) => d.id === id)
-    if (found) Object.assign(found, { name: trimmed, mark: markOf(trimmed) })
-    else if (id === mainDataset.id) saved.unshift({ id, name: trimmed, mark: markOf(trimmed), store: mainDataset.store, packs: [] })
-    else throw new Refusal('stash.app.writeFailed', ['no dataset ' + id])
-    fs.mkdirSync(root, { recursive: true })
-    const temporary = file + '.tmp'
-    fs.writeFileSync(temporary, JSON.stringify(saved, null, 2))
-    fs.renameSync(temporary, file)
+    updateEntry(id, (entry) => Object.assign(entry, { name: trimmed, mark: markOf(trimmed) }))
   })
 }
 
+const LINK_ROLES = new Set(['link', 'datasheet', 'referenceLink'])
 const fieldOf = (prop: Prop, name = prop.column.replaceAll('_', ' ')): Field => ({
-  id: prop.key, name, type: prop.kind === 'text' ? 'text' : 'number', role: prop.role, fixed: true,
+  id: prop.key, name, type: prop.kind !== 'text' ? 'number' : LINK_ROLES.has(prop.role ?? '') ? 'link' : 'text', role: prop.role, fixed: true,
 })
+
+/** An extra field's text as its column holds it: a number or price column reads as a number when the text is one. */
+const typedExtra = (field: Field, raw: string | undefined): string | number | undefined =>
+  raw !== undefined && raw !== '' && (field.type === 'number' || field.type === 'price') ? (decimal(raw) ?? raw) : raw
 
 /** Reads an item's extra fields. A text that is no JSON object is kept whole as the extra field "Zusatzfelder (unlesbar)", so that nothing of it is lost or refused. */
 function extrasOf(json: unknown): Record<string, string> {
@@ -185,17 +238,18 @@ const extrasJSON = (extra: Record<string, unknown>) => (Object.keys(extra).lengt
 
 /**
  * The columns of a dataset: every Item property and every extra field. The pack's `felder` decide the order and the names, never whether a column shows;
- * what the pack does not name follows in the order of the properties, then the extra fields some item holds.
+ * what the pack does not name follows in the order of the properties, then the extra columns the area defines, then the extra fields some item holds.
  */
 function fieldsFor(dataset: Dataset, rows: Row[]): Field[] {
   const named = packs().find((p) => dataset.packs.includes(p.id) && p.fields.length)
   const used = new Set<string>()
   const list: Field[] = []
   const seen = new Set<string>()
+  const defined = new Map(dataset.columns.map((c) => [c.name, c.type]))
   const extra = (name: string) => {
     if (seen.has(name)) return
     seen.add(name)
-    list.push({ id: 'extra:' + name, name, type: 'text' })
+    list.push({ id: 'extra:' + name, name, type: defined.get(name) ?? 'text' })
   }
   for (const entry of named?.fields ?? []) {
     if (entry.role === 'image') continue
@@ -207,6 +261,7 @@ function fieldsFor(dataset: Dataset, rows: Row[]): Field[] {
     } else extra(entry.column)
   }
   for (const prop of PROPS) if (!used.has(prop.key) && !HIDDEN.has(prop.key)) list.push(fieldOf(prop))
+  for (const column of dataset.columns) extra(column.name)
   for (const row of rows) for (const key of Object.keys(extrasOf(row.extraFieldsJSON))) extra(key)
   return list
 }
@@ -245,7 +300,7 @@ export function items(id: string) {
         const values: Record<string, string | number> = {}
         const extra = extrasOf(row.extraFieldsJSON)
         for (const field of fields) {
-          const value = field.id.startsWith('extra:') ? extra[field.id.slice(6)] : row[field.id]
+          const value = field.id.startsWith('extra:') ? typedExtra(field, extra[field.id.slice(6)]) : row[field.id]
           if (value !== undefined) values[field.id] = value as string | number
         }
         let origin = ''
@@ -294,9 +349,6 @@ function numberOf(kind: 'count' | 'real', value: string | number | null): number
   const number = typeof value === 'number' ? value : /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(value.trim()) ? Number(value.trim().replace(',', '.')) : NaN
   return Number.isFinite(number) ? number : undefined
 }
-
-/** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
-const tidy = (value: number) => Number(value.toPrecision(15))
 
 /** Changes one field of an item and counts the row's version (Z_OPT) up. `key` is an Item property, or `extra:<column>`. */
 /** Text typed into a number field is no number: the number stays, and the text is kept in the extra field "<label> (Originaltext)", which the result names. */
@@ -439,8 +491,23 @@ type Rows = Record<string, Record<string, string>[]>
 const tableOf = (entity: string) => 'Z' + entity.toUpperCase()
 const asideNames: Record<string, string> = { originJSON: '_origin', customRank: '_rank', sourceKey: '_source_key' }
 const asideKey = (prop: Prop) => asideNames[prop.key] ?? prop.column
-/** Item.reservedColumns, as the aside rows name them: what DatasetFileEngine.fill reads as a property; the rest of a row is the item's extra fields. */
-const reserved = new Set(PROPS.filter((p) => p.key !== 'extraFieldsJSON').map(asideKey))
+/** The key of an aside item row that holds the extra fields, as one JSON text of their own: an extra field named like a column (Status, Pos, Material) is no longer taken for that column. */
+const extrasKey = '_extra'
+/** Item.reservedColumns, as the aside rows name them: what DatasetFileEngine.fill reads as a property. In the old form (the Swift app's) the rest of a row is the item's extra fields. */
+const reserved = new Set([...PROPS.filter((p) => p.key !== 'extraFieldsJSON').map(asideKey), extrasKey])
+
+/** The extra fields of an aside item row: its own key when it has one, else (the old form) every key that is no property. */
+function asideExtras(row: Record<string, string>): Record<string, string> {
+  const own = row[extrasKey]
+  if (own !== undefined) {
+    try {
+      const object = JSON.parse(own)
+      if (object && typeof object === 'object' && !Array.isArray(object))
+        return Object.fromEntries(Object.entries(object).map(([key, value]) => [key, typeof value === 'string' ? value : String(value)]))
+    } catch { /* kept as an extra field below */ }
+  }
+  return Object.fromEntries(Object.entries(row).filter(([key]) => !reserved.has(key) || (key === extrasKey && own !== undefined)))
+}
 
 const whole = (text: string | undefined) => (/^[+-]?\d+$/.test((text ?? '').trim()) ? Number(text!.trim()) : undefined)
 /** NumberText.parse: a comma counts as the decimal point. */
@@ -514,20 +581,21 @@ function cellOf(piece: Piece, row: Record<string, string>): string | number | Ui
   }
 }
 
-/** DatasetFileEngine.row for one item: its extra fields, every column as text, then status, stock limits, further pictures, rank, source key and origin. */
+/** DatasetFileEngine.row for one item: every column as text, then status, stock limits, further pictures, rank, source key and origin, and its extra fields under their own key. */
 function itemRow(db: DatabaseSync, position: number): Record<string, string> | undefined {
   const { mapped } = resolve(db, 'ZITEM')
   const select = Object.entries(mapped).map(([key, column]) => `${column} as "${key}"`).join(', ')
   const stored = db.prepare(`select ${select} from ZITEM where ${mapped.position} = ?`).get(position) as Row | undefined
   if (!stored) return undefined
-  const row: Record<string, string> = { ...extrasOf(stored.extraFieldsJSON) }
+  const row: Record<string, string> = {}
   for (const prop of PROPS) {
     if (prop.key === 'extraFieldsJSON') continue
     const value = stored[prop.key]
-    row[asideKey(prop)] = prop.key === 'statusRaw' ? statusOf(value)
-      : prop.kind === 'text' ? String(value ?? '')
+    row[asideKey(prop)] = prop.kind === 'text' ? String(value ?? '')
       : value === null || value === undefined ? (prop.kind === 'count' ? '0' : '') : String(value)
   }
+  const extra = extrasOf(stored.extraFieldsJSON)
+  if (Object.keys(extra).length) row[extrasKey] = JSON.stringify(sortedJSON(extra))
   return row
 }
 
@@ -573,11 +641,12 @@ function binOf(dataset: Dataset, fields: Field[]) {
     const position = whole(row?.Pos)
     if (!row || position === undefined) continue
     const values: Record<string, string | number> = {}
+    const extra = asideExtras(row)
     for (const field of fields) {
       const prop = PROPS.find((p) => p.key === field.id)
-      const raw = field.id.startsWith('extra:') ? row[field.id.slice(6)] : prop ? row[asideKey(prop)] : undefined
+      const raw = field.id.startsWith('extra:') ? extra[field.id.slice(6)] : prop ? row[asideKey(prop)] : undefined
       if (raw === undefined || raw === '') continue
-      values[field.id] = prop && prop.kind !== 'text' ? (decimal(raw) ?? raw) : raw
+      values[field.id] = prop && prop.kind !== 'text' ? (decimal(raw) ?? raw) : field.id.startsWith('extra:') ? typedExtra(field, raw)! : raw
     }
     let origin = ''
     try { origin = row._origin ? JSON.parse(row._origin).src ?? '' : '' } catch { /* unreadable origin stays empty */ }
@@ -621,7 +690,7 @@ export function addItem(datasetId: string, name: string, preset: Preset = {}): R
 
 /** An entry as an import hands it over, and the columns it fills; a column that is no Item property is an extra field named like the column. */
 type Imported = { id: string; values: Record<string, string | number>; origin: string }
-type ImportField = { id: string; name: string }
+type ImportField = { id: string; name: string; type?: string }
 
 /**
  * Import creates: every row becomes its own item at the next position, active, with its origin. Values keep their text;
@@ -629,7 +698,22 @@ type ImportField = { id: string; name: string }
  * Returns the positions it made, so that the import can be undone by deleting them.
  */
 export function importRows(datasetId: string, fields: ImportField[], rows: Imported[]): Result & { positions?: number[] } {
-  return refused(() => transaction(find(datasetId), (db) => {
+  return refused(() => {
+    const dataset = find(datasetId)
+    const made = imported(dataset, fields, rows)
+    // The columns the import made are the area's own from now on, with the type chosen for them.
+    const known = new Set(dataset.columns.map((c) => c.name))
+    const fresh = fields.flatMap((f): Column[] => {
+      const name = f.id.startsWith('extra:') ? f.id.slice(6) : PROPS.some((p) => p.key === f.id && !HIDDEN.has(p.key)) ? '' : f.name
+      return name && !known.has(name) && known.add(name) ? [{ name, type: typeOf(f.type) }] : []
+    })
+    if (fresh.length) updateEntry(datasetId, (entry) => { entry.columns = [...dataset.columns, ...fresh] })
+    return made
+  })
+}
+
+function imported(dataset: Dataset, fields: ImportField[], rows: Imported[]) {
+  return transaction(dataset, (db) => {
     const positions: number[] = []
     let position = highest(db) ?? 0
     for (const row of rows) {
@@ -654,7 +738,7 @@ export function importRows(datasetId: string, fields: ImportField[], rows: Impor
       insertItem(db, values)
     }
     return { positions }
-  }))
+  })
 }
 
 /** AsideStore.move: files between the attachments folder and aside/; one that is not there is skipped, one that cannot move is reported. */
@@ -674,7 +758,7 @@ function moveFiles(files: string[], from: string, to: string) {
 }
 
 /**
- * ItemStore.delete: whatever the status, keeps the rows that touch the position as aside/pos_<n>_<iso>.json,
+ * ItemStore.delete: whatever the status, keeps the rows that touch the position as aside/pos_<n>_<iso>@<area>.json (every name its own),
  * deletes the item with its relations, parts, basket lines, stock entries, project lines and attachments in one transaction,
  * and moves the attachment files into aside/. The aside file is written before the commit, so a failed write rolls the delete back.
  */
@@ -696,10 +780,8 @@ export function deleteItem(datasetId: string, position: number): Result & { asid
         if (have) db.prepare(`delete from ${have.table} where ${positionClause(spec, have.found)}`).run(...spec.positions.map(() => position))
       }
       db.prepare(`delete from ZITEM where ${itemColumn(db, 'position')} = ?`).run(position)
-      const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z').replaceAll(':', '-')
-      file = path.join(folder, `pos_${position}_${stamp}${asideTag(dataset)}.json`)
-      fs.mkdirSync(folder, { recursive: true })
-      fs.writeFileSync(file, JSON.stringify(sortedJSON(kept), null, 2))
+      const body = JSON.stringify(sortedJSON(kept), null, 2)
+      file = path.join(folder, claimAside(folder, `pos_${position}_`, `${asideTag(dataset)}.json`, (target) => fs.writeFileSync(target, body, { flag: 'wx' })).name)
     })
     unmoved = moveFiles(files, attachments, folder).length
     return { aside: file }
@@ -716,8 +798,7 @@ function itemValues(row: Record<string, string>): Record<string, string | number
     if (prop.key === 'statusRaw') values[prop.key] = text ?? 'active'
     else values[prop.key] = prop.kind === 'text' ? (text ?? '') : prop.kind === 'count' ? (whole(text) ?? decimal(text) ?? 0) : decimal(text)
   }
-  const extra = Object.fromEntries(Object.entries(row).filter(([key]) => !reserved.has(key)))
-  values.extraFieldsJSON = Object.keys(extra).length ? JSON.stringify(sortedJSON(extra)) : ''
+  values.extraFieldsJSON = extrasJSON(asideExtras(row))
   return values
 }
 
@@ -774,15 +855,6 @@ export function restoreItem(datasetId: string, asideFile: string): Result & { po
 
 // Whole areas and the photo: DatasetShelf.create, remove and restore, the columns an area shows, and ImageStore.
 
-const datasetsFile = () => path.join(root, 'datasets.json')
-const readSaved = (): Row[] => (fs.existsSync(datasetsFile()) ? JSON.parse(fs.readFileSync(datasetsFile(), 'utf8')) : [])
-function writeSaved(saved: Row[]) {
-  fs.mkdirSync(root, { recursive: true })
-  const temporary = datasetsFile() + '.tmp'
-  fs.writeFileSync(temporary, JSON.stringify(saved, null, 2))
-  fs.renameSync(temporary, datasetsFile())
-}
-const stampNow = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z').replaceAll(':', '-')
 const asideRoot = () => path.join(root, 'aside')
 
 /**
@@ -866,11 +938,9 @@ export function removeDataset(id: string): Result & { aside?: string } {
     // The first area may have no entry in the list yet (no list at all): then it is written out for the aside file.
     const entry = saved.find((d) => d.id === id) ?? { id, name: dataset.name, mark: dataset.mark, store: dataset.store, packs: dataset.packs }
     if (!saved.some((d) => d.id === id) && fs.existsSync(datasetsFile())) throw new Error('no dataset ' + id)
-    const name = `area_${id}_${stampNow()}`
-    const folder = path.join(asideRoot(), name)
+    const { name, made: folder } = claimAside(asideRoot(), `area_${id}_`, '', (target) => (fs.mkdirSync(target), target))
     const moved: string[] = []
     const back = () => { for (const rel of moved.reverse()) fs.renameSync(path.join(folder, rel), path.join(root, rel)) }
-    fs.mkdirSync(folder, { recursive: true })
     fs.writeFileSync(path.join(folder, 'area.json'), JSON.stringify(entry, null, 2))
     try {
       for (const rel of owned(dataset)) {
@@ -888,18 +958,37 @@ export function removeDataset(id: string): Result & { aside?: string } {
   })
 }
 
-/** Takes back what removeDataset or changeColumns put aside: an area with everything it owned, or the extra fields of every item as they were. */
+/** Takes back what removeDataset or changeColumns put aside: an area with everything it owned, or the change of its columns (and only that) undone. */
 export function restoreDataset(aside: string): Result & { dataset?: string } {
   return refused(() => {
     const name = path.basename(aside)
     const note = path.join(asideRoot(), name)
     if (name.startsWith('columns_') && name.endsWith('.json')) {
-      let kept: { dataset: string; items: Record<string, string> }
+      let kept: ColumnUndo & { items?: Record<string, string> }
       try { kept = JSON.parse(fs.readFileSync(note, 'utf8')) } catch { throw new Refusal('stash.item.unrestored') }
       transaction(find(kept.dataset), (db) => {
         const where = itemColumn(db, 'position')
         const column = itemColumn(db, 'extraFieldsJSON')
-        for (const [position, raw] of Object.entries(kept.items)) db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(raw, Number(position))
+        // The old form of this file holds every item's extra fields as they were: it puts them all back.
+        if (kept.items) {
+          for (const [position, raw] of Object.entries(kept.items)) db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(raw, Number(position))
+          return
+        }
+        const back = new Map(kept.renamed.map(([from, to]) => [to, from]))
+        const added = new Set(kept.added)
+        for (const row of db.prepare(`select ${where} as pos, ${column} as json from ZITEM`).all() as { pos: number; json: unknown }[]) {
+          const extra = extrasOf(row.json)
+          const next: Record<string, string> = {}
+          for (const [key, value] of Object.entries(extra)) {
+            if (added.has(key)) continue
+            const target = back.get(key)
+            // A name that another, untouched extra field holds by now is not taken over.
+            next[target !== undefined && !(target in extra && !back.has(target)) ? target : key] = value
+          }
+          for (const [key, byPosition] of Object.entries(kept.removed)) if (String(row.pos) in byPosition && !(key in next)) next[key] = byPosition[String(row.pos)]
+          if (extrasJSON(next) !== extrasJSON(extra)) db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(extrasJSON(next), row.pos)
+        }
+        if (kept.columns) updateEntry(kept.dataset, (entry) => { if (kept.columns!.length) entry.columns = kept.columns; else delete entry.columns })
       })
       fs.rmSync(note, { force: true })
       return { dataset: kept.dataset }
@@ -928,12 +1017,26 @@ export function restoreDataset(aside: string): Result & { dataset?: string } {
   })
 }
 
+/** What changeColumns puts aside: the inverse of the change, so that taking it back touches only what the change touched. */
+type ColumnUndo = {
+  dataset: string
+  /** [from, to] of every extra field the change renamed. */
+  renamed: [string, string][]
+  /** The extra fields the change made. */
+  added: string[]
+  /** The extra fields the change took away: name, then position, then the value the item held. */
+  removed: Record<string, Record<string, string>>
+  /** The extra columns the area defined before. */
+  columns: Column[]
+}
+
 /**
  * Changes the columns an area shows. The Item properties are the model's and stay as they are; the extra fields are the area's own:
  * a column that is gone is taken from every item, a renamed one is renamed on every item, a new one is made on every item (empty).
- * What the items held before goes into aside/columns_<id>_<time>.json, which restoreDataset puts back.
+ * The area's extra columns (name and type, in order) are stored with its entry in datasets.json, so a column no item holds stays.
+ * aside/columns_<id>_<time>.json holds the inverse change (what was renamed, made, and the values of what was taken away); restoreDataset applies that and nothing else.
  */
-export function changeColumns(datasetId: string, fields: { id: string; name: string }[]): Result & { aside?: string } {
+export function changeColumns(datasetId: string, fields: { id: string; name: string; type?: string }[]): Result & { aside?: string } {
   return refused(() => {
     const dataset = find(datasetId)
     return transaction(dataset, (db) => {
@@ -944,19 +1047,29 @@ export function changeColumns(datasetId: string, fields: { id: string; name: str
       const keys = new Set(items.flatMap((i) => Object.keys(i.extra)))
       const wanted = new Map<string, string>()
       const added: string[] = []
+      const defined = new Map<string, FieldType>()
       for (const f of fields) {
-        if (f.id.startsWith('extra:')) wanted.set(f.id.slice(6), f.name.trim())
-        else if (!PROPS.some((p) => p.key === f.id)) added.push(f.name.trim())
+        if (PROPS.some((p) => p.key === f.id)) continue
+        const extra = f.id.startsWith('extra:')
+        const name = (extra && !f.name.trim() ? f.id.slice(6) : f.name.trim())
+        if (extra) wanted.set(f.id.slice(6), f.name.trim())
+        else added.push(name)
+        if (name && !defined.has(name)) defined.set(name, typeOf(f.type))
       }
       const renamed = new Map([...wanted].filter(([old, next]) => keys.has(old) && next && next !== old))
       const removed = new Set([...keys].filter((k) => !wanted.has(k)))
       const staying = new Set([...keys].filter((k) => !removed.has(k) && !renamed.has(k)))
       for (const next of [...renamed.values(), ...added]) if (staying.has(next) && !added.includes(next)) throw new Refusal('stash.error.fieldExists', [next])
-      const adding = added.filter((name) => name && !keys.has(name))
-      if (!removed.size && !renamed.size && !adding.length) return {}
-      const aside = `columns_${datasetId}_${stampNow()}.json`
-      fs.mkdirSync(asideRoot(), { recursive: true })
-      fs.writeFileSync(path.join(asideRoot(), aside), JSON.stringify({ dataset: datasetId, items: Object.fromEntries(items.map((i) => [i.pos, i.raw])) }, null, 2))
+      const adding = added.filter((name) => name && !keys.has(name) && ![...renamed.values()].includes(name))
+      const columns = [...defined].map(([name, type]) => ({ name, type }))
+      const changedColumns = JSON.stringify(columns) !== JSON.stringify(dataset.columns)
+      if (!removed.size && !renamed.size && !adding.length && !changedColumns) return {}
+      const undo: ColumnUndo = {
+        dataset: datasetId, renamed: [...renamed], added: adding, columns: dataset.columns,
+        removed: Object.fromEntries([...removed].map((key) => [key, Object.fromEntries(items.filter((i) => key in i.extra).map((i) => [String(i.pos), i.extra[key]]))])),
+      }
+      const body = JSON.stringify(undo, null, 2)
+      const { name: aside } = claimAside(asideRoot(), `columns_${datasetId}_`, '.json', (target) => fs.writeFileSync(target, body, { flag: 'wx' }))
       for (const item of items) {
         const next: Record<string, string> = {}
         for (const [key, value] of Object.entries(item.extra)) {
@@ -967,6 +1080,7 @@ export function changeColumns(datasetId: string, fields: { id: string; name: str
         const json = extrasJSON(next)
         if (json !== item.raw) db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(json, item.pos)
       }
+      if (changedColumns) updateEntry(datasetId, (entry) => { if (columns.length) entry.columns = columns; else delete entry.columns })
       return { aside }
     })
   })

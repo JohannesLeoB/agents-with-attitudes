@@ -7,12 +7,12 @@ import {
 import type { StoredFile } from "../../core/files";
 import { fail, notify } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
+import { tidy } from "../../../shared/number";
 import { createStore, newId, patch } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
 
 export type { Mapping };
-/** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
-export const tidy = (value: number) => Number(value.toPrecision(15));
+export { tidy };
 export type FieldType = "text" | "number" | "price" | "link";
 /** The Swift app's SourceRole, the one vocabulary for what a column is. */
 export type Role =

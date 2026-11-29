@@ -6,6 +6,7 @@ import packFile from "@resources/stash_packs.json";
 import sample from "@world/sample_stash.csv?raw";
 import type { StashDataset, StashField, StashItem, StashPack, StashPreset, StashResult, StashRow, StashStock } from "../bridge";
 import { parseCsv, parseNumber } from "../csv";
+import { tidy } from "../../../shared/number";
 import { keepFile, type StoredFile } from "../files";
 import { guessMapping, type ImportHints, planImport } from "../stash_import";
 import { language, t } from "../texts";
@@ -18,7 +19,9 @@ const localized = (pack: RawPack) => ({ id: pack.id, title: named(pack.name, pac
 type Entry = StashStock & { reverted: boolean; isUndo: boolean };
 type Row = Omit<StashItem, "stock"> & { image?: StoredFile; stock: Entry[] };
 type Table = { id: string; name: string; pack: string; fields: StashField[]; items: Row[]; bin: { file: string; item: Row }[] };
-type World = { tables: Table[]; asides: Record<string, Table> };
+/** What a change keeps to take it back: a whole area (removed), or only the part of it the change touched (its name and columns). */
+type Kept = Table | (Pick<Table, "id"> & Partial<Pick<Table, "name" | "fields">>);
+type World = { tables: Table[]; asides: Record<string, Kept> };
 
 /** A refusal the way main/stash.ts reports it: a text key and its values. */
 class Refusal extends Error {
@@ -27,8 +30,6 @@ class Refusal extends Error {
 
 const STATUSES = ["draft", "active", "locked", "archived"];
 const hints: ImportHints = { aliases: packFile.aliases, price: packFile.priceAliases };
-/** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
-const tidy = (value: number) => Number(value.toPrecision(15));
 const roleField = (table: Table, role: string) => table.fields.find((f) => f.role === role);
 const highest = (table: Table) => table.items.reduce((max, item) => Math.max(max, Number(item.id)), 0);
 const numbered = (list: Row[]) => list.sort((a, b) => Number(a.id) - Number(b.id));
@@ -175,7 +176,10 @@ export const deleteItem = (datasetId: string, position: number) =>
   change((w) => {
     const table = tableOf(w, datasetId);
     const row = rowOf(table, position);
-    const aside = `pos_${position}_${new Date().toISOString()}`;
+    // Every aside name is its own: the time to the millisecond, and a suffix when that name is taken.
+    const time = new Date().toISOString();
+    let aside = `pos_${position}_${time}`;
+    for (let number = 2; table.bin.some((b) => b.file === aside); number++) aside = `pos_${position}_${time}_${number}`;
     table.items = table.items.filter((i) => i !== row);
     table.bin.unshift({ file: aside, item: row });
     return { aside };
@@ -194,11 +198,11 @@ export const restoreItem = (datasetId: string, asideFile: string) =>
     return { position, was };
   });
 
-// What the main process does not offer yet: whole areas, columns, imports and photos. Each change keeps the area as it was, so one call undoes it.
+// What the main process does not offer yet: whole areas, columns, imports and photos. Each change keeps what it changed, so one call undoes it.
 
-const keep = (w: World, table: Table) => {
+const keep = (w: World, kept: Kept) => {
   const aside = crypto.randomUUID().slice(0, 8);
-  w.asides[aside] = structuredClone(table);
+  w.asides[aside] = structuredClone(kept);
   return aside;
 };
 
@@ -213,7 +217,8 @@ export const addDataset = (id: string, pack: string, name: string) =>
 export const changeDataset = (id: string, next: { name?: string; fields?: StashField[] }) =>
   change((w) => {
     const table = tableOf(w, id);
-    const aside = keep(w, table);
+    // Only the name and the columns go aside: what the entries hold is not touched, so an undo leaves every edit made since.
+    const aside = keep(w, { id, ...(next.name !== undefined ? { name: table.name } : {}), ...(next.fields ? { fields: table.fields } : {}) });
     Object.assign(table, next);
     return { aside };
   });
@@ -240,11 +245,12 @@ export const removeDataset = (id: string) =>
 
 export const restoreDataset = (aside: string) =>
   change((w) => {
-    const table = w.asides[aside];
-    if (!table) throw new Refusal("stash.item.unrestored");
+    const kept = w.asides[aside];
+    if (!kept) throw new Refusal("stash.item.unrestored");
     delete w.asides[aside];
-    w.tables = w.tables.some((d) => d.id === table.id) ? w.tables.map((d) => (d.id === table.id ? table : d)) : [...w.tables, table];
-    return { dataset: table.id };
+    if ("items" in kept) w.tables = w.tables.some((d) => d.id === kept.id) ? w.tables.map((d) => (d.id === kept.id ? kept : d)) : [...w.tables, kept];
+    else w.tables = w.tables.map((d) => (d.id === kept.id ? { ...d, ...(kept.name !== undefined ? { name: kept.name } : {}), ...(kept.fields ? { fields: kept.fields } : {}) } : d));
+    return { dataset: kept.id };
   });
 
 export async function setImage(datasetId: string, position: number, file: File | undefined) {

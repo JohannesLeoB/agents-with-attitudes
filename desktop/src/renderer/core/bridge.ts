@@ -39,11 +39,11 @@ declare global {
       stashDeleteItem: (dataset: string, position: number) => Promise<StashResult & { aside?: string }>
       stashRestoreItem: (dataset: string, asideFile: string) => Promise<StashResult & { position?: number; was?: number; unmoved?: string[] }>
       stashAddDataset: (id: string, pack: string, name: string) => Promise<StashResult & { dataset?: string }>
-      stashChangeColumns: (dataset: string, fields: { id: string; name: string }[]) => Promise<StashResult & { aside?: string }>
+      stashChangeColumns: (dataset: string, fields: { id: string; name: string; type?: string }[]) => Promise<StashResult & { aside?: string }>
       stashRemoveDataset: (dataset: string) => Promise<StashResult & { aside?: string }>
       stashRestoreDataset: (aside: string) => Promise<StashResult & { dataset?: string }>
       stashSetImage: (dataset: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined) => Promise<StashResult>
-      stashImport: (dataset: string, fields: { id: string; name: string }[], rows: StashRow[]) => Promise<StashResult & { positions?: number[] }>
+      stashImport: (dataset: string, fields: { id: string; name: string; type?: string }[], rows: StashRow[]) => Promise<StashResult & { positions?: number[] }>
     }
   }
 }
@@ -159,7 +159,7 @@ export interface StashContent {
 async function changeInApp(dataset: string, change: { name?: string; fields?: StashField[] }): Promise<StashResult & { aside?: string }> {
   const renamed = change.name !== undefined ? await window.alfaShell!.stashRenameDataset(dataset, change.name) : {}
   if (renamed.error || !change.fields) return renamed
-  return window.alfaShell!.stashChangeColumns(dataset, change.fields.map(({ id, name }) => ({ id, name })))
+  return window.alfaShell!.stashChangeColumns(dataset, change.fields.map(({ id, name, type }) => ({ id, name, type })))
 }
 
 export const stashDatasets = (): Promise<StashDataset[]> => (inApp() ? json('/stash/datasets') : sample.datasets())

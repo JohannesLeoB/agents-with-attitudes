@@ -19,7 +19,7 @@ export type ProjectRecord = {
   code: string
   modified?: number
   facts: Facts
-  /** `unreadable` when the facts file exists but is not JSON the app can read: a change sets it aside next to itself and writes a new one. */
+  /** `unreadable` when the facts file's content is no JSON object: a change sets it aside next to itself and writes a new one. A file that cannot be read at all is left alone; a change to it fails. */
   factsStatus: 'loaded' | 'unreadable'
   /** The browser's sample world keeps what only ClickUp and Clockodo know (tasks, times) here; the app leaves it out. */
   extras?: Record<string, unknown>

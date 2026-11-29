@@ -98,12 +98,16 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
               onChange={(v) => { m.setValue(dataset.id, item.id, field, v); setAgain((n) => n + 1); }}
             />
             {field.type === "link" && /^https?:\/\//.test(String(value)) && (
-              <SymbolButton
-                icon="openLink"
-                help={t("stash.linkKopieren")}
-                bare
-                onClick={() => void navigator.clipboard.writeText(String(value)).then(() => notify(t("stash.linkKopiert")))}
-              />
+              <>
+                {/* The main process hands a window.open link to the system browser. */}
+                <SymbolButton icon="openLink" help={t("shell.action.open")} bare onClick={() => void window.open(String(value), "_blank")} />
+                <SymbolButton
+                  icon="copy"
+                  help={t("stash.linkKopieren")}
+                  bare
+                  onClick={() => void navigator.clipboard.writeText(String(value)).then(() => notify(t("stash.linkKopiert")))}
+                />
+              </>
             )}
           </FieldRow>
         );
