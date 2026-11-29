@@ -123,9 +123,6 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           />
         </FieldRow>
       )}
-      <FieldRow label={t("stash.fact.group.origin")}>
-        <ValueText>{item.origin || t("stash.origin.unknown")}</ValueText>
-      </FieldRow>
       <Buttons>
         <TextButton icon="attach" onClick={() => void pickFiles("image/*", false).then(takePhoto)}>
           {item.image || item.imagePath ? t("shell.photo.replace") : t("shell.photo.choose")}
@@ -323,7 +320,7 @@ export async function exportPiecesPdf(pieces: Piece[]) {
     id: piece.id,
     picture: urls.get(piece.id),
     heading: piece.title,
-    lines: [t("stash.sampleList.line", piece.amount, piece.unit).trim(), piece.values.map(([, value]) => value).join(" · "), piece.origin].filter(Boolean),
+    lines: [t("stash.sampleList.line", piece.amount, piece.unit).trim(), piece.values.map(([, value]) => value).join(" · ")].filter(Boolean),
   }));
   const saved = await pdf(t("stash.sampleList.title"), <PrintedList title={t("stash.sampleList.title")} rows={rows} />);
   urls.forEach((url) => URL.revokeObjectURL(url));
