@@ -36,9 +36,9 @@ async function saveImage(url: string, path: string | undefined, ask: boolean) {
 }
 
 /** The photo of an entry: a file kept in the area, or the file of the Swift app's Images folder. */
-export function useItemImage(item: m.Item) {
+export function useItemImage(item: m.Item, thumb?: number) {
   const stored = useFileUrl(item.image?.id);
-  return stored ?? (item.imagePath ? fileURL(item.imagePath) : undefined);
+  return stored ?? (item.imagePath ? fileURL(item.imagePath, thumb) : undefined);
 }
 
 /** ItemStatus.allCases. */
@@ -161,6 +161,14 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
           label={t("stash.area.name")}
           value={dataset.name}
           onChange={(v) => v.trim() && m.changeDataset(dataset.id, { name: v.trim() })}
+        />
+      </FieldRow>
+      <FieldRow label={t("stash.area.pack")} sub={t("stash.area.pack.note")}>
+        <Choice
+          label={t("stash.area.pack")}
+          value={dataset.pack}
+          options={[["", t("stash.area.pack.none")], ...m.PACKS.map((pack): [string, string] => [pack.id, pack.name])]}
+          onChange={(pack) => m.setPack(dataset.id, pack)}
         />
       </FieldRow>
       <BlockNote>{t("stash.jedeSpalteIstEin")}</BlockNote>

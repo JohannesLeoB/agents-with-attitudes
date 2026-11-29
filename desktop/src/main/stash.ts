@@ -5,21 +5,26 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
+import { app } from 'electron'
+import diyPack from '../../../Resources/stash_diy_pack.json'
+import groupIcons from '../../../Resources/stash_groups.json'
 import { readNumber, tidy } from '../shared/basics'
 import type { Result } from '../shared/basics'
+import type { PackFilter, StashPack, ValueOrigin } from '../shared/stash_record'
 import { message } from './settings'
 import { columns, open as openFile, stashSupport, support, text as storedText, transaction as inTransaction } from './sqlite'
 
 const root = stashSupport
 const packsRoot = path.join(support, 'packs')
-const mainDataset = { id: 'main', name: 'DIY Stash', mark: 'DS', store: 'DIYStash.store', packs: [] as string[] }
+/** The first area is the one in DIYStash.store; what is DIY about it is the DIY pack's, so its name is the neutral one. */
+const mainDataset = { id: 'main', get name() { return message('stash.area.first') }, get mark() { return markOf(message('stash.area.first')) }, store: 'DIYStash.store', packs: [] as string[] }
 /** Core Data counts seconds from 2001-01-01. */
 const coreDataEpoch = 978307200
 
 /** text; count (a number every item has, decimals allowed, 0 when empty); real (a number an item may leave empty). */
 type Kind = 'text' | 'count' | 'real'
-/** One Item property: the Swift name, its German originalName, the export column and the pack role (SourceRole). */
-type Prop = { key: string; original?: string; column: string; role?: string; kind: Kind }
+/** One Item property: the Swift name, its German originalName, the export column and the pack role (SourceRole). `special`: a column only a pack names or the entries hold shows. */
+type Prop = { key: string; original?: string; column: string; role?: string; kind: Kind; special?: true }
 const PROPS: Prop[] = [
   { key: 'position', original: 'pos', column: 'Pos', kind: 'count' },
   { key: 'container', column: 'Container', role: 'place', kind: 'text' },
@@ -29,7 +34,7 @@ const PROPS: Prop[] = [
   { key: 'quantity', original: 'menge', column: 'Menge', role: 'quantity', kind: 'count' },
   { key: 'quantityConfirmed', original: 'mengeGesichert', column: 'Menge_gesichert', role: 'counted', kind: 'text' },
   { key: 'dimensionsNote', original: 'bauformMasse', column: 'Bauform_Masse', role: 'dimensions', kind: 'text' },
-  { key: 'electricalParameters', original: 'elektrischeParameter', column: 'Elektrische_Parameter', role: 'electrical', kind: 'text' },
+  { key: 'electricalParameters', original: 'elektrischeParameter', column: 'Elektrische_Parameter', role: 'electrical', kind: 'text', special: true },
   { key: 'manufacturer', original: 'hersteller', column: 'Hersteller', role: 'maker', kind: 'text' },
   { key: 'modelType', original: 'typModell', column: 'Typ_Modell', role: 'model', kind: 'text' },
   { key: 'manufacturerNumber', original: 'herstellerArtikelnr', column: 'Hersteller_Artikelnr', role: 'makerNumber', kind: 'text' },
@@ -39,9 +44,9 @@ const PROPS: Prop[] = [
   { key: 'heightMM', original: 'hoeheMM', column: 'Hoehe_mm', role: 'height', kind: 'real' },
   { key: 'depthMM', original: 'tiefeMM', column: 'Tiefe_mm', role: 'depth', kind: 'real' },
   { key: 'lengthMM', original: 'laengeMM', column: 'Laenge_mm', role: 'length', kind: 'real' },
-  { key: 'voltageV', original: 'spannungV', column: 'Spannung_V', role: 'voltage', kind: 'real' },
-  { key: 'currentA', original: 'stromA', column: 'Strom_A', role: 'current', kind: 'real' },
-  { key: 'pitchMM', original: 'rastermassMM', column: 'Rastermass_mm', role: 'pitch', kind: 'real' },
+  { key: 'voltageV', original: 'spannungV', column: 'Spannung_V', role: 'voltage', kind: 'real', special: true },
+  { key: 'currentA', original: 'stromA', column: 'Strom_A', role: 'current', kind: 'real', special: true },
+  { key: 'pitchMM', original: 'rastermassMM', column: 'Rastermass_mm', role: 'pitch', kind: 'real', special: true },
   { key: 'tags', column: 'Tags', role: 'tags', kind: 'text' },
   { key: 'productLink', original: 'produktlink', column: 'Produktlink', role: 'link', kind: 'text' },
   { key: 'datasheetLink', original: 'datenblattLink', column: 'Datenblatt_Link', role: 'datasheet', kind: 'text' },
@@ -162,20 +167,44 @@ function resolve(db: DatabaseSync, table: string) {
   return { mapped, unmapped, have }
 }
 
-export function packs() {
-  if (!fs.existsSync(packsRoot)) return []
-  const found: { id: string; title: string; fields: { column: string; role: string }[] }[] = []
-  for (const folder of fs.readdirSync(packsRoot).sort()) {
-    try {
-      const object = JSON.parse(fs.readFileSync(path.join(packsRoot, folder, 'pack.json'), 'utf8'))
-      const fields = (Array.isArray(object.felder) ? object.felder : [])
-        .filter((f: Row) => typeof f.spalte === 'string' && typeof f.rolle === 'string')
-        .map((f: Row) => ({ column: f.spalte as string, role: f.rolle as string }))
-      const id = typeof object.name === 'string' && object.name ? object.name : folder
-      found.push({ id, title: typeof object.anzeige === 'string' && object.anzeige ? object.anzeige : id, fields })
-    } catch { /* a folder without a readable pack.json is no pack */ }
+const english = () => app.getLocale().slice(0, 2) === 'en'
+const words = (value: unknown) => (Array.isArray(value) ? value.filter((w): w is string => typeof w === 'string') : undefined)
+
+/** The filters of a pack.json: `filter` entries with a role; the title in the app's language (`en` for English). */
+function filtersOf(list: unknown): PackFilter[] {
+  return (Array.isArray(list) ? list : []).flatMap((f: Row) => {
+    if (typeof f?.id !== 'string' || typeof f.rolle !== 'string') return []
+    const title = (english() && typeof f.en === 'string' ? f.en : typeof f.titel === 'string' ? f.titel : '') || f.id
+    return [{ id: f.id, title, icon: typeof f.symbol === 'string' ? f.symbol : 'filter', role: f.rolle, values: words(f.werte)?.map((w) => w.toLowerCase()), begins: words(f.beginnt) }]
+  })
+}
+
+/** What ships with the app: the DIY pack, with the icons Resources/stash_groups.json gives its groups. A pack of the same name in alfa_os/packs replaces it. */
+const shipped = (): StashPack => ({
+  id: diyPack.name,
+  title: english() ? diyPack.en : diyPack.anzeige,
+  fields: diyPack.felder.map((f) => ({ column: f.spalte, role: f.rolle })),
+  filters: filtersOf(diyPack.filter),
+  symbols: groupIcons.icons as Record<string, string>,
+})
+
+export function packs(): StashPack[] {
+  const found: StashPack[] = []
+  if (fs.existsSync(packsRoot)) {
+    for (const folder of fs.readdirSync(packsRoot).sort()) {
+      try {
+        const object = JSON.parse(fs.readFileSync(path.join(packsRoot, folder, 'pack.json'), 'utf8'))
+        const fields = (Array.isArray(object.felder) ? object.felder : [])
+          .filter((f: Row) => typeof f.spalte === 'string' && typeof f.rolle === 'string')
+          .map((f: Row) => ({ column: f.spalte as string, role: f.rolle as string }))
+        const id = typeof object.name === 'string' && object.name ? object.name : folder
+        const symbols = object.symbole && typeof object.symbole === 'object' ? Object.fromEntries(Object.entries(object.symbole).filter(([, icon]) => typeof icon === 'string')) as Record<string, string> : {}
+        found.push({ id, title: typeof object.anzeige === 'string' && object.anzeige ? object.anzeige : id, fields, filters: filtersOf(object.filter), symbols })
+      } catch { /* a folder without a readable pack.json is no pack */ }
+    }
   }
-  return found
+  const own = shipped()
+  return found.some((p) => p.id.toLowerCase() === own.id) ? found : [own, ...found]
 }
 
 export function listDatasets() {
@@ -201,6 +230,11 @@ function updateEntry(id: string, change: (entry: Row) => void) {
   }
   change(entry)
   writeSaved(saved)
+}
+
+/** The pack an area starts from, changed in datasets.json (none: an empty list). */
+export function setPack(id: string, pack: string): Result {
+  return refused(() => updateEntry(id, (entry) => { entry.packs = pack ? [pack] : [] }))
 }
 
 /** DatasetShelf.rename: the new name and its mark in datasets.json. */
@@ -236,6 +270,9 @@ function extrasOf(json: unknown): Record<string, string> {
 /** The extra fields as the column holds them: sorted keys, empty when there are none. */
 const extrasJSON = (extra: Record<string, unknown>) => (Object.keys(extra).length ? JSON.stringify(extra, Object.keys(extra).sort()) : '')
 
+/** A column name as a pack may write it: "Menge_gesichert" and "Menge gesichert" are one column. */
+const spoken = (name: string) => name.toLowerCase().replaceAll('_', ' ')
+
 /**
  * The columns of a dataset: every Item property and every extra field. The pack's `felder` decide the order and the names, never whether a column shows;
  * what the pack does not name follows in the order of the properties, then the extra columns the area defines, then the extra fields some item holds.
@@ -253,18 +290,50 @@ function fieldsFor(dataset: Dataset, rows: Row[]): Field[] {
   }
   for (const entry of named?.fields ?? []) {
     if (entry.role === 'image') continue
-    const prop = PROPS.find((p) => !used.has(p.key) && p.column.toLowerCase() === entry.column.toLowerCase())
+    const prop = PROPS.find((p) => !used.has(p.key) && spoken(p.column) === spoken(entry.column))
       ?? PROPS.find((p) => !used.has(p.key) && p.role && p.role === entry.role)
     if (prop) {
       used.add(prop.key)
       if (!HIDDEN.has(prop.key)) list.push(fieldOf(prop, entry.column))
     } else extra(entry.column)
   }
-  for (const prop of PROPS) if (!used.has(prop.key) && !HIDDEN.has(prop.key)) list.push(fieldOf(prop))
+  // A special column that no pack names shows once an entry holds a value in it.
+  for (const prop of PROPS) if (!used.has(prop.key) && !HIDDEN.has(prop.key) && (!prop.special || rows.some((row) => row[prop.key] !== undefined))) list.push(fieldOf(prop))
   for (const column of dataset.columns) extra(column.name)
   for (const row of rows) for (const key of Object.keys(extrasOf(row.extraFieldsJSON))) extra(key)
   return list
 }
+
+/** What no entry of an area holds as a value: a count of 0 that is no stock (a minimum or a target of 0 is none). */
+const NONE_IS_EMPTY = new Set(PROPS.filter((p) => p.kind === 'count' && p.role !== 'quantity' && !HIDDEN.has(p.key)).map((p) => p.key))
+
+/** ItemOrigin: where an entry came from (`src`), and for every imported column its text and the time it was first read like that. An origin that is no JSON object has nothing. */
+type Origin = { src: string; at: string; values: Record<string, string>; since: Record<string, string> }
+function readOrigin(raw: unknown): Origin {
+  const none: Origin = { src: '', at: '', values: {}, since: {} }
+  if (typeof raw !== 'string' || !raw) return none
+  try {
+    const object = JSON.parse(raw)
+    if (!object || typeof object !== 'object' || Array.isArray(object)) return none
+    const strings = (value: unknown): Record<string, string> =>
+      value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).filter(([, text]) => typeof text === 'string')) as Record<string, string> : {}
+    return { src: typeof object.src === 'string' ? object.src : '', at: typeof object.at === 'string' ? object.at : '', values: strings(object.values), since: strings(object.since) }
+  } catch { return none }
+}
+
+/** Whether a value is still the text it was imported as; a number is compared as a number. */
+function sameValue(now: string | number | undefined, first: string) {
+  if (now === undefined) return first === ''
+  if (typeof now === 'number') return Number(first.replace(',', '.')) === now
+  return now === first
+}
+
+/**
+ * An entry is counted when its stock says so: a quantity other than 0, a note in the counted column, a stock entry, or a quantity column its source gave.
+ * Anything else is a 0 that nobody typed, and the entry is "not counted", never "0".
+ */
+const isCounted = (row: Row, entries: number, origin: Origin, quantityName: string) =>
+  row.quantity !== 0 || !!row.quantityConfirmed || entries > 0 || quantityName in origin.values
 
 export function items(id: string) {
   const dataset = find(id)
@@ -287,7 +356,7 @@ export function items(id: string) {
     }
     const clean = rows.map((row) => {
       const out: Row = {}
-      for (const [key, value] of Object.entries(row)) if (value !== null && value !== undefined && value !== '') out[key] = value
+      for (const [key, value] of Object.entries(row)) if (value !== null && value !== undefined && value !== '' && !(value === 0 && NONE_IS_EMPTY.has(key))) out[key] = value
       return out
     })
     const fields = fieldsFor(dataset, clean)
@@ -299,18 +368,25 @@ export function items(id: string) {
       items: clean.map((row, index) => {
         const values: Record<string, string | number> = {}
         const extra = extrasOf(row.extraFieldsJSON)
+        const position = (row.position as number | undefined) ?? index
+        const origin = readOrigin(row.originJSON)
         for (const field of fields) {
+          if (field.id === 'quantity' && !isCounted(row, history.get(position)?.length ?? 0, origin, field.name)) continue
           const value = field.id.startsWith('extra:') ? typedExtra(field, extra[field.id.slice(6)]) : row[field.id]
           if (value !== undefined) values[field.id] = value as string | number
         }
-        let origin = ''
-        try { origin = row.originJSON ? JSON.parse(row.originJSON as string).src ?? '' : '' } catch { /* unreadable origin stays empty */ }
-        const position = (row.position as number | undefined) ?? index
+        const origins: Record<string, ValueOrigin> = {}
+        for (const field of fields) {
+          const first = origin.values[field.name]
+          if (first === undefined) continue
+          origins[field.id] = { source: origin.src, since: origin.since[field.name], changed: !sameValue(values[field.id], first) }
+        }
         const file = row.imageFile ? path.join(images, String(row.imageFile)) : ''
         return {
           id: String(position),
           values,
-          origin,
+          origin: origin.src,
+          origins,
           status: statusOf(row.statusRaw),
           imagePath: file && fs.existsSync(file) ? file : undefined,
           stock: history.get(position) ?? [],
@@ -727,9 +803,12 @@ function imported(dataset: Dataset, fields: ImportField[], rows: Imported[]) {
       }
       position += 1
       positions.push(position)
+      const at = new Date().toISOString().replace(/\.\d+Z$/, 'Z')
+      const named = Object.fromEntries(fields.flatMap((f) => (row.values[f.id] === undefined ? [] : [[f.name, String(row.values[f.id])]])))
+      const since = Object.fromEntries(Object.keys(named).map((name) => [name, at]))
       Object.assign(values, {
-        position, statusRaw: 'active', originJSON: JSON.stringify({ src: row.origin }),
-        extraFieldsJSON: extrasJSON(extra),
+        position, statusRaw: 'active', extraFieldsJSON: extrasJSON(extra),
+        originJSON: JSON.stringify(sortedJSON({ src: row.origin.includes('/') || !row.origin ? row.origin : 'datei/' + row.origin, at, values: named, since })),
       })
       insertItem(db, values)
     }
@@ -1083,7 +1162,7 @@ export function changeColumns(datasetId: string, fields: { id: string; name: str
 }
 
 /** ImageStore.importImage(position:tag:) with the tag "custom", or, without a picture, an empty imageFile as ItemEditorView does; the old file stays in Images. */
-export function setImage(datasetId: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined): Result {
+export function setImage(datasetId: string, position: number, picture: { name: string; bytes: Uint8Array } | undefined): Result & { was?: string; now?: string } {
   return refused(() => {
     const dataset = find(datasetId)
     const images = path.join(root, dataset.images)
@@ -1095,14 +1174,30 @@ export function setImage(datasetId: string, position: number, picture: { name: s
       fs.writeFileSync(path.join(images, file), picture.bytes)
     }
     try {
-      transaction(dataset, (db) => {
+      const was = transaction(dataset, (db) => {
         const where = itemColumn(db, 'position')
-        const done = db.prepare(`update ZITEM set ${itemColumn(db, 'imageFile')} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(file, position)
-        if (!done.changes) throw new Refusal('stash.error.positionGone', [String(position)])
+        const column = itemColumn(db, 'imageFile')
+        const before = db.prepare(`select ${column} as file from ZITEM where ${where} = ?`).get(position) as { file: unknown } | undefined
+        if (!before) throw new Refusal('stash.error.positionGone', [String(position)])
+        db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(file, position)
+        return storedText(before.file)
       })
+      return { was, now: file }
     } catch (error) {
       if (file) fs.rmSync(path.join(images, file), { force: true })
       throw error
     }
+  })
+}
+
+/** Puts a picture file that is already in the images folder back on an entry (taking a change of picture back), or none with ''. */
+export function setImageFile(datasetId: string, position: number, file: string): Result {
+  return refused(() => {
+    const dataset = find(datasetId)
+    if (file && !fs.existsSync(path.join(root, dataset.images, path.basename(file)))) throw new Refusal('stash.item.unrestored')
+    transaction(dataset, (db) => {
+      const done = db.prepare(`update ZITEM set ${itemColumn(db, 'imageFile')} = ?, Z_OPT = Z_OPT + 1 where ${itemColumn(db, 'position')} = ?`).run(path.basename(file), position)
+      if (!done.changes) throw new Refusal('stash.error.positionGone', [String(position)])
+    })
   })
 }

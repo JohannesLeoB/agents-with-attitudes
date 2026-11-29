@@ -1,0 +1,33 @@
+{
+ "_rule": "The DIY pack: what only a workshop stock knows. Without it an area shows none of it. Same shape as a pack.json in alfa_os/packs; the icons of its groups are Resources/stash_groups.json. The columns are listed in the order a workshop stock shows them.",
+ "name": "diy",
+ "anzeige": "DIY",
+ "en": "DIY",
+ "felder": [
+  {"spalte": "Container", "rolle": "place"},
+  {"spalte": "Hauptkategorie", "rolle": "group"},
+  {"spalte": "Unterkategorie", "rolle": "subgroup"},
+  {"spalte": "Artikelbezeichnung", "rolle": "title"},
+  {"spalte": "Menge", "rolle": "quantity"},
+  {"spalte": "Menge gesichert", "rolle": "counted"},
+  {"spalte": "Bauform Masse", "rolle": "dimensions"},
+  {"spalte": "Elektrische Parameter", "rolle": "electrical"},
+  {"spalte": "Hersteller", "rolle": "maker"},
+  {"spalte": "Typ Modell", "rolle": "model"},
+  {"spalte": "Hersteller Artikelnr", "rolle": "makerNumber"},
+  {"spalte": "EAN Barcode", "rolle": "barcode"},
+  {"spalte": "Einheit", "rolle": "unit"},
+  {"spalte": "Breite mm", "rolle": "width"},
+  {"spalte": "Hoehe mm", "rolle": "height"},
+  {"spalte": "Tiefe mm", "rolle": "depth"},
+  {"spalte": "Laenge mm", "rolle": "length"},
+  {"spalte": "Spannung V", "rolle": "voltage"},
+  {"spalte": "Strom A", "rolle": "current"},
+  {"spalte": "Rastermass mm", "rolle": "pitch"}
+ ],
+ "filter": [
+  {"id": "voltage", "titel": "Mit Spannungsangabe", "en": "With voltage", "symbol": "bolt", "rolle": "voltage"},
+  {"id": "defect", "titel": "Defekt", "en": "Defective", "symbol": "alert", "rolle": "condition", "werte": ["defekt", "defect", "broken"]},
+  {"id": "estimated", "titel": "Menge geschätzt", "en": "Quantity estimated", "symbol": "plusMinus", "rolle": "counted", "beginnt": ["Nein", "No"]}
+ ]
+}

@@ -17,6 +17,7 @@ import {
   projectsList,
   projectsRename,
   projectsWrite,
+  readServices,
   type Facts,
   type FolderRules,
   type ProjectFileEntry,
@@ -142,6 +143,9 @@ function toProject(record: ProjectRecord): Project {
 const shown = createStore("projects.view", { scope: "all" as Scope, view: "list" as View, cards: [] as string[] });
 const kept = createStore("projects.data", { list: [] as Project[] }, false);
 
+/** The providers of the connected services; what a section shows when its service is not among them. */
+export const services = createStore("projects.services", { list: [] as string[] }, false);
+
 export type ProjectsState = ReturnType<typeof shown.get> & ReturnType<typeof kept.get>;
 
 /** The same calls as any store (get, use, set). */
@@ -172,6 +176,7 @@ async function loadFiles(id: string) {
 
 /** Reads the projects through the bridge, after the settings (the folder scheme is among them). */
 export async function loadProjects() {
+  void readServices().then((list) => services.set({ list }), () => {});
   try {
     const { projects: records, problem } = await projectsList(rules());
     kept.set({ list: records.map(toProject) });

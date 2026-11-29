@@ -8,10 +8,10 @@ import { addMaterial, MATERIAL_PARTS, projectChoices } from "./areas/projects/mo
 import { exportPiecesPdf, placeApplianceList } from "./areas/stash/cards";
 import { exportPiecesCsv, exportPiecesZip, takeFromStock } from "./areas/stash/model";
 
-registerTarget({ id: "board", label: t("draws.editor.board"), choices: boardChoices, run: addPiecesToBoard });
+registerTarget({ id: "board", label: t("draws.editor.board"), choices: boardChoices, empty: t("stash.checkout.noBoard"), run: addPiecesToBoard });
 registerTarget({ id: "mail", label: t("mail.neueMailMitListe"), run: composeMaterialList });
 for (const part of MATERIAL_PARTS)
-  registerTarget({ id: part, label: t("projects.part." + part), choices: projectChoices, run: (pieces, choice) => addMaterial(pieces, choice, part) });
+  registerTarget({ id: part, label: t("projects.part." + part), choices: projectChoices, empty: t("stash.checkout.noProject"), run: (pieces, choice) => addMaterial(pieces, choice, part) });
 registerTarget({ id: "take", label: t("stash.ausDemLagerEntnehmen"), run: takeFromStock });
 registerTarget({ id: "csv", label: t("stash.listeAlsCsv"), run: exportPiecesCsv });
 registerTarget({ id: "samples", label: t("stash.musterlisteAlsPdf"), run: exportPiecesPdf });

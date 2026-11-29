@@ -88,7 +88,12 @@ export async function items(id: string) {
 }
 
 export const packs = async (): Promise<StashPack[]> =>
-  rawPacks.map(localized).map((p) => ({ id: p.id, title: p.title, fields: p.fields.map((f) => ({ column: f.name, role: f.role ?? "" })) }));
+  rawPacks.map(localized).map((p) => ({ id: p.id, title: p.title, fields: p.fields.map((f) => ({ column: f.name, role: f.role ?? "" })), filters: [], symbols: {} }));
+
+export const setPack = (datasetId: string, pack: string) =>
+  change((w) => {
+    tableOf(w, datasetId).pack = pack;
+  });
 
 export const importHints = async () => hints;
 

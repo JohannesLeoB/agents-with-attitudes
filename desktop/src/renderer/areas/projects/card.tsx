@@ -386,6 +386,20 @@ function Material({ project }: { project: m.Project }) {
   );
 }
 
+/** What a section of a service shows while the service is not connected: that it is not, and the way to connect it. */
+function NotConnected({ service }: { service: string }) {
+  const { list } = m.services.use();
+  if (list.includes(service)) return null;
+  return (
+    <>
+      <BlockNote>{t("projects.notConnected")}</BlockNote>
+      <Buttons>
+        <TextButton onClick={() => go("settings")}>{t("projects.connect")}</TextButton>
+      </Buttons>
+    </>
+  );
+}
+
 export function ProjectCard({ project }: { project: m.Project }) {
   mail.use();
   const messages = mailOf(project);
@@ -393,12 +407,14 @@ export function ProjectCard({ project }: { project: m.Project }) {
     <>
       <Head project={project} />
       <BlockHead>{t("projects.section.tasks")}</BlockHead>
+      <NotConnected service="clickup" />
       <Tasks project={project} />
       <BlockHead>{t("projects.milestones")}</BlockHead>
       <Milestones project={project} />
       <Fields project={project} />
       <Links project={project} />
       <BlockHead>{t("projects.zeiten")} {m.hours(project).toLocaleString(locale)} h</BlockHead>
+      <NotConnected service="clockodo" />
       <Times project={project} />
       <BlockHead>{t("projects.section.files")}</BlockHead>
       <Files project={project} />

@@ -16,6 +16,8 @@ type Props = {
   mark: (id: string) => void
   markAll: () => void
   menu?: (id: string, event: MouseEvent) => void
+  /** Placed after the rows: the end of a list that is pulled in pieces. */
+  end?: ReactNode
 }
 
 const Box = ({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) => (
@@ -34,7 +36,7 @@ const Box = ({ on, label, onClick }: { on: boolean; label: string; onClick: () =
 )
 
 /** Click opens, ⌘-click or space marks, Return opens. */
-export function Table({ columns, rows, sort, onSort, open, mark, markAll, menu }: Props) {
+export function Table({ columns, rows, sort, onSort, open, mark, markAll, menu, end }: Props) {
   const all = rows.length > 0 && rows.every((row) => row.marked)
   return (
     <div className="table-wrap">
@@ -87,6 +89,7 @@ export function Table({ columns, rows, sort, onSort, open, mark, markAll, menu }
           ))}
         </tbody>
       </table>
+      {end}
     </div>
   )
 }
