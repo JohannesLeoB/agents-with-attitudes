@@ -2,7 +2,7 @@ import { knowledgeRead } from "../../core/bridge";
 import { matchesItem } from "../../core/format";
 import { go } from "../../core/store";
 import { createStore } from "../../core/store";
-import { language, t } from "../../core/texts";
+import { language, named, statusLabel, t } from "../../core/texts";
 import type { Atom, Concept, KnowledgeSet, Problem, Source } from "../../../shared/knowledge_record";
 
 /** The facets an atom can be filtered by, in the order the left lane lists them. */
@@ -103,14 +103,8 @@ export function facetValues(items: Item[], facets: Facets, needle: string | null
 /** The text for a facet value, or the value itself when no text names it. */
 export const valueLabel = (facet: Facet, value: unknown) => {
   const text = str(value);
-  return text ? named(["knowledge", facet, text].join("."), text) : "";
+  return !text ? "" : facet === "status" ? statusLabel("knowledge", text) : named(["knowledge", facet, text].join("."), text);
 };
-
-/** The text of a key, or `fallback` when no text names it (a value the data has and the texts do not know). */
-export function named(key: string, fallback: string) {
-  const text = t(key);
-  return text === key ? fallback : text;
-}
 
 export const shown = (item: Item) => str(language === "en" ? item.atom.statement_en || item.atom.statement_de : item.atom.statement_de || item.atom.statement_en);
 export const other = (item: Item) => str(language === "en" ? item.atom.statement_de : item.atom.statement_en);

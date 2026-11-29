@@ -67,6 +67,10 @@
   "group": "Listen",
   "height": 200
  },
+ "FacetList": {
+  "group": "Listen",
+  "height": 260
+ },
  "RichRow": {
   "group": "Listen",
   "height": 200

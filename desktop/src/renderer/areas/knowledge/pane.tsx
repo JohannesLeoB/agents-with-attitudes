@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { BlockHead, Chip, FieldRow, Hint, IdRow, Lane, LaneRow, Placeholder, SectionHead, SymbolButton, TextButton, ValueText } from "../../chrome";
+import { BlockHead, Chip, FieldRow, Hint, FacetList, IdRow, Lane, Placeholder, SectionHead, SymbolButton, TextButton, ValueText } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
-import { t } from "../../core/texts";
+import { named, t } from "../../core/texts";
 import * as m from "./model";
 import "./knowledge.css";
 
@@ -30,22 +30,16 @@ function Left({ control }: { control: LaneControl }) {
         </TextButton>
       }
     >
-      {m.FACETS.map((facet) => ({ facet, values: m.facetValues(items, facets, needle, facet) }))
-        .filter(({ values }) => values.length > 0)
-        .map(({ facet, values }) => (
-        <div key={facet}>
-          <SectionHead>{t("knowledge.facet." + facet)}</SectionHead>
-          {values.map((entry) => (
-            <LaneRow
-              key={entry.value}
-              label={entry.label}
-              selected={facets[facet] === entry.value}
-              count={entry.count}
-              onClick={() => m.toggleFacet(facet, entry.value)}
-            />
-          ))}
-        </div>
-      ))}
+      <FacetList
+        groups={m.FACETS.map((facet) => ({ facet, values: m.facetValues(items, facets, needle, facet) }))
+          .filter(({ values }) => values.length > 0)
+          .map(({ facet, values }) => ({
+            id: facet,
+            heading: t("knowledge.facet." + facet),
+            facets: values.map((entry) => ({ id: entry.value, label: entry.label, selected: facets[facet] === entry.value, count: entry.count })),
+          }))}
+        onPick={(value, facet) => m.toggleFacet(facet as (typeof m.FACETS)[number], value)}
+      />
       {issues.length > 0 && (
         <div>
           <SectionHead>{t("knowledge.problems", issues.length)}</SectionHead>
@@ -207,7 +201,7 @@ function Detail({ item }: { item: m.Item }) {
             const linked = m.target(item, to);
             return (
               <div className="detail-link" key={`${to}/${index}`}>
-                <span className="detail-quiet">{m.named("knowledge.link." + m.str(link.rel), m.str(link.rel))}</span>
+                <span className="detail-quiet">{named("knowledge.link." + m.str(link.rel), m.str(link.rel))}</span>
                 {linked ? (
                   <>
                     <Chip onClick={() => m.select(linked.key)}>{to}</Chip>

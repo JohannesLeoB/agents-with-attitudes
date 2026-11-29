@@ -79,6 +79,9 @@ export function shown(field: Field, value: Value | undefined) {
 }
 
 /** What search looks at: the number of the entry and every value of every column. */
+/** ItemStatus.allCases. */
+export const STATUSES = ["draft", "active", "locked", "archived"];
+
 export const haystack = (item: Item) => [item.id, ...Object.values(item.values).map(String)];
 
 /** The stock of an entry as text: the count with all decimals and the unit as it is, none invented. */

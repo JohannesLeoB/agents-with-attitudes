@@ -1,7 +1,7 @@
-import { Fragment, type MouseEvent, useEffect, useRef } from "react";
-import { Chip, Glyph, Mark, Placeholder, SectionHead, SymbolButton, TextButton } from "../../chrome";
+import { type MouseEvent, useEffect, useRef } from "react";
+import { Chip, Glyph, Mark, Placeholder, SymbolButton, TextButton } from "../../chrome";
 import { Lane, type StackCard, StackLane } from "../../chrome";
-import { LaneRow, RichRow, Tiles } from "../../chrome";
+import { FacetList, RichRow, Tiles } from "../../chrome";
 import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
@@ -394,26 +394,21 @@ function useMailPane(): Pane {
             </button>
           }
         >
-          {state.accounts.map((a) => (
-            <Fragment key={a.id}>
-              {several && <SectionHead>{a.title}</SectionHead>}
-              {m.folderViews(a.id).map((f) => (
-                <LaneRow
-                  key={f.id}
-                  icon={f.icon}
-                  label={f.name}
-                  selected={a.id === state.inlet && f.id === state.folder}
-                  count={f.role === "drafts" ? state.drafts.length + f.unseen : f.unseen}
-                  onClick={() => m.openFolder(a.id, f.id)}
-                  onDrop={
-                    m.movable(a.id).some((target) => target.id === f.id)
-                      ? (event) => void m.moveTo(event.dataTransfer.getData("text/plain"), f.id)
-                      : undefined
-                  }
-                />
-              ))}
-            </Fragment>
-          ))}
+          <FacetList
+            groups={state.accounts.map((a) => ({
+              id: a.id,
+              heading: several ? a.title : undefined,
+              facets: m.folderViews(a.id).map((f) => ({
+                id: f.id,
+                icon: f.icon,
+                label: f.name,
+                selected: a.id === state.inlet && f.id === state.folder,
+                count: f.role === "drafts" ? state.drafts.length + f.unseen : f.unseen,
+                onDrop: m.movable(a.id).some((target) => target.id === f.id) ? (event) => void m.moveTo(event.dataTransfer.getData("text/plain"), f.id) : undefined,
+              })),
+            }))}
+            onPick={(folder, inlet) => m.openFolder(inlet, folder)}
+          />
         </Lane>
       );
     },

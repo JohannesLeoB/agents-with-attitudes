@@ -8,7 +8,7 @@ import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
 import * as m from "./model";
-import { locale, t, tn } from "../../core/texts";
+import { locale, statusLabel, t, tn } from "../../core/texts";
 
 export function useFileUrl(id: string | undefined) {
   const [url, setUrl] = useState<string>();
@@ -39,7 +39,6 @@ export function useItemImage(item: m.Item) {
 }
 
 /** ItemStatus.allCases. */
-const STATUSES = ["draft", "active", "locked", "archived"];
 /** What a new column from an import can be; text unless the user picks another. */
 const TYPES: m.FieldType[] = ["text", "number", "price", "link"];
 
@@ -118,7 +117,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
           <Choice
             label={t("stash.item.status")}
             value={item.status}
-            options={STATUSES.map((status): [string, string] => [status, t("stash.status." + status)])}
+            options={m.STATUSES.map((status): [string, string] => [status, statusLabel("stash", status)])}
             onChange={(status) => m.setStatus(dataset.id, item.id, status)}
           />
         </FieldRow>

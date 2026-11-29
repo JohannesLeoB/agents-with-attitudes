@@ -1,7 +1,7 @@
 import { Mark, SymbolButton } from "../../chrome";
 import { SectionHead } from "../../chrome";
 import { Lane, StackLane } from "../../chrome";
-import { LaneRow, RichRow, Tiles } from "../../chrome";
+import { FacetList, RichRow, Tiles } from "../../chrome";
 import type { Area, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { matches } from "../../core/format";
@@ -167,9 +167,7 @@ function useSettingsPane(): Pane {
       if (side === "left")
         return (
           <Lane name={t("area.settings")} title={t("area.settings")} onFold={control.fold}>
-            {GROUPS.map(([id, icon]) => (
-              <LaneRow key={id} icon={icon} label={groupName(id)} selected={id === s.group} onClick={() => pick(id)} />
-            ))}
+            <FacetList groups={[{ id: "groups", facets: GROUPS.map(([id, icon]) => ({ id, icon, label: groupName(id), selected: id === s.group })) }]} onPick={pick} />
           </Lane>
         );
       if (side === "center")

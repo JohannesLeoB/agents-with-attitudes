@@ -15,6 +15,7 @@ import {
   icons,
   IdRow,
   Lane,
+  FacetList,
   LaneRow,
   Mark,
   Menu,
@@ -253,6 +254,21 @@ const scenes: Record<string, () => ReactNode> = {
   LaneRow: () => (
     <Plate>
       <Folders />
+    </Plate>
+  ),
+  FacetList: () => (
+    <Plate>
+      <Stateful initial="all">
+        {(v, set) => (
+          <FacetList
+            onPick={(id) => set(id)}
+            groups={[
+              { id: 'filters', facets: [{ id: 'all', icon: 'box', label: 'Alle', count: 14, selected: v === 'all' }, { id: 'low', icon: 'alert', label: 'Nachbestellen', count: 2, selected: v === 'low' }] },
+              { id: 'places', heading: 'Container', facets: [{ id: 'k1', icon: 'box', label: 'Kiste 1', count: 6, selected: v === 'k1' }, { id: 'k3', icon: 'box', label: 'Kiste 3', count: 8, selected: v === 'k3' }] },
+            ]}
+          />
+        )}
+      </Stateful>
     </Plate>
   ),
   IdRow: () => (

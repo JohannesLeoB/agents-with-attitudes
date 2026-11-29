@@ -1,5 +1,5 @@
 import words from "@resources/name_words.json";
-import { locale, t } from "./texts";
+import { locale, statusLabel, t } from "./texts";
 
 const particles = new Set(words.particles);
 const titles = new Set(words.titles);
@@ -96,3 +96,9 @@ export const matchesItem = (needle: string, item: object, ...haystack: (string |
 /** A token's number from Resources/tokens.css at run time, for measures code needs (lane widths, thresholds). */
 export const token = (name: string, element: Element = document.documentElement) =>
   parseFloat(getComputedStyle(element).getPropertyValue(name)) || 0;
+
+/** A status as a list entry shows it: its label and the letters of its mark. */
+export const statusFace = (vocabulary: string, status: string) => {
+  const label = statusLabel(vocabulary, status);
+  return { label, letters: initials(label) || "–" };
+};

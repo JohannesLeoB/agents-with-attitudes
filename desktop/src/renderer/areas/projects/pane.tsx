@@ -3,7 +3,7 @@ import { cx, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome";
 import { Board } from "../../chrome";
 import { SectionHead } from "../../chrome";
 import { Lane, type StackCard, StackLane } from "../../chrome";
-import { LaneRow, RichRow, Tiles } from "../../chrome";
+import { FacetList, RichRow, Tiles } from "../../chrome";
 import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
@@ -311,28 +311,33 @@ function useProjectsPane(): Pane {
       if (side === "left")
         return (
           <Lane name={t("draws.files.projects")} title={t("draws.files.projects")} onFold={control.fold}>
-            {scopes.map((s) => (
-              <LaneRow
-                key={s.id}
-                icon={s.icon}
-                label={s.id === "all" ? t("settings.flows.connector.all") : title(s.id)}
-                selected={state.scope === s.id}
-                count={s.id === "tasks" ? m.openTasks().length : s.id === "dates" ? m.dated().length : count(s.id)}
-                onClick={() => pick(s.id)}
-              />
-            ))}
-            <SectionHead>{t("projects.form.phases")}</SectionHead>
-            {form.phases.map((phase) => (
-              <LaneRow
-                key={phase}
-                letters={phase.slice(0, 1)}
-                label={phase}
-                selected={state.scope === `phase:${phase}`}
-                count={count(`phase:${phase}`)}
-                onClick={() => pick(`phase:${phase}`)}
-                onDrop={(event) => m.setPhase(event.dataTransfer.getData("text/plain"), phase)}
-              />
-            ))}
+            <FacetList
+              groups={[
+                {
+                  id: "scope",
+                  facets: scopes.map((s) => ({
+                    id: s.id,
+                    icon: s.icon,
+                    label: s.id === "all" ? t("settings.flows.connector.all") : title(s.id),
+                    selected: state.scope === s.id,
+                    count: s.id === "tasks" ? m.openTasks().length : s.id === "dates" ? m.dated().length : count(s.id),
+                  })),
+                },
+                {
+                  id: "phase",
+                  heading: t("projects.form.phases"),
+                  facets: form.phases.map((phase) => ({
+                    id: `phase:${phase}`,
+                    letters: phase.slice(0, 1),
+                    label: phase,
+                    selected: state.scope === `phase:${phase}`,
+                    count: count(`phase:${phase}`),
+                    onDrop: (event) => m.setPhase(event.dataTransfer.getData("text/plain"), phase),
+                  })),
+                },
+              ]}
+              onPick={(id) => pick(id as m.Scope)}
+            />
           </Lane>
         );
       const cards: StackCard[] = state.cards.flatMap((id) => {

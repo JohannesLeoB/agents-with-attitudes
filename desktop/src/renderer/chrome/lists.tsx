@@ -1,6 +1,7 @@
 // What lanes list: plain rows, rich rows and tiles.
-import type { DragEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import { Fragment, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { cx, type Icon, Mark } from './basics'
+import { SectionHead } from './fields'
 import './lists.css'
 
 const onEnter = (run: (event: MouseEvent) => void) => (event: KeyboardEvent) => {
@@ -40,6 +41,27 @@ export const LaneRow = ({ icon, letters, label, selected, count, attention, trai
     {trailing !== undefined && <span className="trailing">{trailing}</span>}
     {!!count && <span className={cx('counter', attention && 'signal')}>{count}</span>}
   </div>
+)
+
+export type Facet = Omit<LaneRowProps, 'onClick'> & {
+  id: string
+  /** Acts instead of choosing the entry, e.g. a menu on the bin. */
+  onClick?: (event: MouseEvent) => void
+}
+export type FacetGroup = { id: string; heading?: ReactNode; facets: Facet[] }
+
+/** The facets of a left lane: groups with an optional heading, each entry a row with its count and its selection. The area passes its data; `onPick` hears which entry (and group) was chosen. */
+export const FacetList = ({ groups, onPick }: { groups: FacetGroup[]; onPick: (id: string, group: string) => void }) => (
+  <>
+    {groups.map((group) => (
+      <Fragment key={group.id}>
+        {group.heading !== undefined && <SectionHead>{group.heading}</SectionHead>}
+        {group.facets.map(({ id, onClick, ...row }) => (
+          <LaneRow key={id} {...row} onClick={onClick ?? (() => onPick(id, group.id))} />
+        ))}
+      </Fragment>
+    ))}
+  </>
 )
 
 export type RichRowProps = {

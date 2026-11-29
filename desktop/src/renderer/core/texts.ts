@@ -38,3 +38,11 @@ export function tn(key: string, count: number, ...values: (string | number)[]): 
   return fill(form.replace('%lld', new Intl.NumberFormat(locale).format(count)), values)
 }
 
+/** The text of a key, or `fallback` when no text names it (a value the data has and the texts do not know). */
+export function named(key: string, fallback: string) {
+  const text = t(key)
+  return text === key ? fallback : text
+}
+
+/** A status of a vocabulary kept as data (project tasks, stash items, knowledge atoms) as its label. The texts are `<vocabulary>.status.<status>`; a status the texts do not know shows as it is. */
+export const statusLabel = (vocabulary: string, status: string) => named(`${vocabulary}.status.${status}`, status)

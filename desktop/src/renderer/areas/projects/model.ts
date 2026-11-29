@@ -24,7 +24,7 @@ import * as folderName from "../../../shared/folder_name";
 import { emptyFacts, fieldText } from "../../../shared/project_facts";
 import { settings } from "../settings/model";
 import { fieldName } from "../settings/form";
-import { t } from "../../core/texts";
+import { statusLabel, t } from "../../core/texts";
 
 export type Status = "open" | "doing" | "done";
 export type Task = { id: string; title: string; status: Status; due?: string };
@@ -67,11 +67,7 @@ export type Project = {
 export type View = "list" | "tiles" | "board";
 export type Scope = "all" | "incomplete" | "tasks" | "dates" | "archive" | `phase:${string}`;
 
-export const STATUS: [Status, string][] = [
-  ["open", t("projects.status.open")],
-  ["doing", t("projects.status.doing")],
-  ["done", t("projects.status.done")],
-];
+export const STATUS = (["open", "doing", "done"] as Status[]).map((status): [Status, string] => [status, statusLabel("projects", status)]);
 
 const list = (value: unknown): never[] => (Array.isArray(value) ? (value as never[]) : []);
 

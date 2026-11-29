@@ -1,21 +1,20 @@
 import { type MouseEvent } from "react";
 import { Mark, Placeholder, SymbolButton, TextButton } from "../../chrome";
-import { SectionHead } from "../../chrome";
 import { Lane, type StackCard, StackLane } from "../../chrome";
-import { LaneRow, RichRow, Tiles } from "../../chrome";
-import { showMenu } from "../../chrome";
+import { RichRow, Tiles } from "../../chrome";
+import { type Facet, FacetList, type FacetGroup, showMenu } from "../../chrome";
 import { Table } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { checkoutMenu, checkoutTargets } from "../../core/checkout";
 import { exportFile } from "../../core/files";
-import { initials, matchesItem } from "../../core/format";
+import { initials, matchesItem, statusFace } from "../../core/format";
 import { go } from "../../core/store";
 import { createStore } from "../../core/store";
 import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useItemImage } from "./cards";
 import * as m from "./model";
 import "./stash.css";
-import { locale, t, tn } from "../../core/texts";
+import { locale, statusLabel, t, tn } from "../../core/texts";
 
 /** What is only on screen: the search text and a file waiting to be imported. */
 const view = createStore("stash-view", { needle: null as string | null });
@@ -51,9 +50,6 @@ function inGroup(d: m.Dataset, item: m.Item, group: string) {
   }
   return m.text(d, item, "group") === group.slice(2);
 }
-
-/** ItemStatus.allCases. */
-const STATUSES = ["draft", "active", "locked", "archived"];
 
 function visible(state: m.StashState, needle: string) {
   const d = m.dataset(state);
@@ -204,7 +200,7 @@ const groupTitle = (group: string) =>
           : group === "nopic"
             ? t("stash.filter.withoutPicture")
             : group.startsWith("st:")
-              ? t("stash.status." + group.slice(3))
+              ? statusLabel("stash", group.slice(3))
               : group.startsWith("u:")
                 ? split(group)[1] || t("stash.group.none")
                 : group.slice(2) || t("stash.group.none");
@@ -329,6 +325,68 @@ function Left({ control }: { control: LaneControl }) {
         run: () => m.addDataset(pack.id, pack.id === "plain" ? t("stash.area.new") : pack.name),
       })),
     ]);
+  const group = m.byRole(d, "group");
+  const row = (id: string, face: Omit<Facet, "id" | "selected" | "count">, count: number): Facet => ({ id, selected: state.group === id, count, ...face });
+  const facets: FacetGroup[] = [
+    {
+      id: "filters",
+      facets: [
+        row("all", { icon: "box", label: t("settings.flows.connector.all") }, d.items.length),
+        ...(m.byRole(d, "minimum") ? [row("low", { icon: "alert", label: t("stash.nachbestellen") }, size("low"))] : []),
+        ...(m.byRole(d, "quantity") && size("uncounted") > 0 ? [row("uncounted", { icon: "question", label: t("stash.nichtGezahlt") }, size("uncounted"))] : []),
+        ...(m.byRole(d, "counted") ? [row("estimated", { icon: "plusMinus", label: t("stash.filter.uncertainQuantity") }, size("estimated"))] : []),
+        ...(m.byRole(d, "voltage") ? [row("voltage", { icon: "bolt", label: t("stash.filter.withVoltage") }, size("voltage"))] : []),
+        row("nopic", { icon: "attach", label: t("stash.filter.withoutPicture") }, size("nopic")),
+        ...(m.byRole(d, "condition") ? [row("defect", { icon: "alert", label: t("stash.filter.defect") }, size("defect"))] : []),
+        ...m.STATUSES.map((status) => row(`st:${status}`, statusFace("stash", status), size(`st:${status}`))),
+      ],
+    },
+    ...(group && groups.length > 0
+      ? [
+          {
+            id: "group",
+            heading: group.name,
+            facets: groups.map((g) =>
+              row(`g:${g}`, {
+                letters: initials(g) || "–",
+                label: g || t("stash.group.none"),
+                onDrop: (event) => m.setValue(d.id, event.dataTransfer.getData("text/plain"), group, g),
+              }, size(`g:${g}`)),
+            ),
+          },
+        ]
+      : []),
+    ...(subgroups.length > 0
+      ? [{ id: "subgroup", heading: m.byRole(d, "subgroup")!.name, facets: subgroups.map((sub) => row(`u:${inside}\u0001${sub}`, { letters: initials(sub) || "–", label: sub }, size(`u:${inside}\u0001${sub}`))) }]
+      : []),
+    ...(places.length > 0
+      ? [{ id: "place", heading: m.byRole(d, "place")!.name, facets: places.map((place) => row(`c:${place}`, { icon: "box", label: place }, size(`c:${place}`))) }]
+      : []),
+    ...(d.bin.length > 0
+      ? [
+          {
+            id: "bin",
+            heading: t("stash.beiseite"),
+            facets: [
+              {
+                id: "bin",
+                icon: "trash" as const,
+                label: t("stash.geloschtes"),
+                count: d.bin.length,
+                onClick: (event: MouseEvent) =>
+                  showMenu(
+                    event,
+                    d.bin.map((item) => ({
+                      label: t("stash.zuruckholen", m.text(d, item, "title") || t("stash.noTitle")),
+                      run: () => void m.restore(d.id, [item.aside]),
+                    })),
+                  ),
+              },
+            ],
+          },
+        ]
+      : []),
+  ];
   return (
     <Lane
       name={t("stash.editor.stock")}
@@ -342,105 +400,7 @@ function Left({ control }: { control: LaneControl }) {
         </button>
       }
     >
-      <LaneRow
-        icon="box"
-        label={t("settings.flows.connector.all")}
-        count={d.items.length}
-        selected={state.group === "all"}
-        onClick={() => pick("all")}
-      />
-      {m.byRole(d, "minimum") && (
-        <LaneRow
-          icon="alert"
-          label={t("stash.nachbestellen")}
-          count={size("low")}
-          selected={state.group === "low"}
-          onClick={() => pick("low")}
-        />
-      )}
-      {m.byRole(d, "quantity") && size("uncounted") > 0 && (
-        <LaneRow
-          icon="question"
-          label={t("stash.nichtGezahlt")}
-          count={size("uncounted")}
-          selected={state.group === "uncounted"}
-          onClick={() => pick("uncounted")}
-        />
-      )}
-      {m.byRole(d, "counted") && (
-        <LaneRow icon="plusMinus" label={t("stash.filter.uncertainQuantity")} count={size("estimated")} selected={state.group === "estimated"} onClick={() => pick("estimated")} />
-      )}
-      {m.byRole(d, "voltage") && (
-        <LaneRow icon="bolt" label={t("stash.filter.withVoltage")} count={size("voltage")} selected={state.group === "voltage"} onClick={() => pick("voltage")} />
-      )}
-      <LaneRow icon="attach" label={t("stash.filter.withoutPicture")} count={size("nopic")} selected={state.group === "nopic"} onClick={() => pick("nopic")} />
-      {m.byRole(d, "condition") && (
-        <LaneRow icon="alert" label={t("stash.filter.defect")} count={size("defect")} selected={state.group === "defect"} onClick={() => pick("defect")} />
-      )}
-      {STATUSES.map((status) => (
-        <LaneRow
-          key={status}
-          letters={initials(t("stash.status." + status)) || "–"}
-          label={t("stash.status." + status)}
-          count={size(`st:${status}`)}
-          selected={state.group === `st:${status}`}
-          onClick={() => pick(`st:${status}`)}
-        />
-      ))}
-      {m.byRole(d, "group") && groups.length > 0 && <SectionHead>{m.byRole(d, "group")!.name}</SectionHead>}
-      {m.byRole(d, "group") &&
-        groups.map((g) => (
-          <LaneRow
-            key={g}
-            letters={initials(g) || "–"}
-            label={g || t("stash.group.none")}
-            count={size(`g:${g}`)}
-            selected={state.group === `g:${g}`}
-            onClick={() => pick(`g:${g}`)}
-            onDrop={(event) => m.setValue(d.id, event.dataTransfer.getData("text/plain"), m.byRole(d, "group")!, g)}
-          />
-        ))}
-      {subgroups.length > 0 && <SectionHead>{m.byRole(d, "subgroup")!.name}</SectionHead>}
-      {subgroups.map((sub) => (
-        <LaneRow
-          key={sub}
-          letters={initials(sub) || "–"}
-          label={sub}
-          count={size(`u:${inside}\u0001${sub}`)}
-          selected={state.group === `u:${inside}\u0001${sub}`}
-          onClick={() => pick(`u:${inside}\u0001${sub}`)}
-        />
-      ))}
-      {places.length > 0 && <SectionHead>{m.byRole(d, "place")!.name}</SectionHead>}
-      {places.map((place) => (
-        <LaneRow
-          key={place}
-          icon="box"
-          label={place}
-          count={size(`c:${place}`)}
-          selected={state.group === `c:${place}`}
-          onClick={() => pick(`c:${place}`)}
-        />
-      ))}
-      {d.bin.length > 0 && (
-        <>
-          <SectionHead>{t("stash.beiseite")}</SectionHead>
-          <LaneRow
-            icon="trash"
-            label={t("stash.geloschtes")}
-            count={d.bin.length}
-            onClick={(event) =>
-              showMenu(
-                event,
-                d.bin.map((item) => ({
-                  label: t("stash.zuruckholen", m.text(d, item, "title") || t("stash.noTitle")),
-                  run: () => void m.restore(d.id, [item.aside]),
-                })),
-              )
-            }
-          />
-        </>
-      )}
+      <FacetList groups={facets} onPick={(id) => pick(id)} />
     </Lane>
   );
 }
