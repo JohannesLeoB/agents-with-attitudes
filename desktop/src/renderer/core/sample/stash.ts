@@ -106,7 +106,12 @@ export const setValue = (datasetId: string, position: number, key: string, value
     if (!field) throw new Error("not writable: " + key);
     if (field.role === "quantity") throw new Error("quantity goes through setQuantity");
     if (value === null || value === "") delete row.values[key];
-    else row.values[key] = value;
+    else if (field.type === "number") {
+      // NumberText.parse: a comma is a decimal point; the sample world does not know whole-number columns.
+      const number = typeof value === "number" ? value : /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(value.trim()) ? Number(value.trim().replace(",", ".")) : NaN;
+      if (!Number.isFinite(number)) throw new Refusal("stash.error.fieldNumber", [key]);
+      row.values[key] = number;
+    } else row.values[key] = value;
   });
 
 /** Moves an entry to `target` and books the StockEntry, the way StockEngine.apply does. */

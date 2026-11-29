@@ -238,6 +238,15 @@ function itemColumn(db: DatabaseSync, key: string) {
   return column
 }
 
+/** A number the person typed, as NumberText.parse reads it (a comma is a decimal point). An empty value is 0 for a whole number and none for a measure. */
+function numberOf(key: string, kind: 'int' | 'real', value: string | number | null): number | null {
+  if (value === null || (typeof value === 'string' && !value.trim())) return kind === 'int' ? 0 : null
+  const number = typeof value === 'number' ? value : /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(value.trim()) ? Number(value.trim().replace(',', '.')) : NaN
+  if (!Number.isFinite(number)) throw new Refusal('stash.error.fieldNumber', [key])
+  if (kind === 'int' && !Number.isInteger(number)) throw new Refusal('stash.error.fieldWhole', [key])
+  return number
+}
+
 /** Changes one field of an item and counts the row's version (Z_OPT) up. `key` is an Item property, or `extra:<column>`. */
 export function setValue(datasetId: string, position: number, key: string, value: string | number | null): Result {
   return refused(() => transaction(find(datasetId), (db) => {
@@ -267,7 +276,7 @@ export function setValue(datasetId: string, position: number, key: string, value
     const prop = PROPS.find((p) => p.key === key)
     if (!prop || key === 'position') throw new Error('not writable: ' + key)
     if (key === 'quantity') throw new Error('quantity goes through setQuantity')
-    const stored = prop.kind === 'text' ? String(value ?? '') : value === null || value === '' ? (prop.kind === 'int' ? 0 : null) : Number(value)
+    const stored = prop.kind === 'text' ? String(value ?? '') : numberOf(key, prop.kind, value)
     db.prepare(`update ZITEM set ${itemColumn(db, key)} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(stored as string | number | null, position)
   }))
 }
