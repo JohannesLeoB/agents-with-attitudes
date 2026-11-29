@@ -7,24 +7,25 @@ import { support } from './sqlite'
 
 const packsRoot = path.join(support, 'packs')
 
-const text = (file: string) => {
+/** The text of a file; `undefined` when it is not there, `null` when it is there and cannot be read (a directory, no permission). */
+const text = (file: string): string | null | undefined => {
   try {
     return fs.readFileSync(file, 'utf8')
-  } catch {
-    return undefined
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' ? undefined : null
   }
 }
 
 /** The files of one pack folder that belong to a knowledge set, keyed by their path inside it. */
-function filesOf(folder: string): Record<string, string> {
-  const found: Record<string, string> = {}
+function filesOf(folder: string): Record<string, string | null> {
+  const found: Record<string, string | null> = {}
   let names: string[] = []
   try {
     names = fs.readdirSync(path.join(folder, 'atoms')).filter((name) => name.endsWith('.jsonl'))
   } catch {
     /* no atoms folder: not a knowledge set */
   }
-  for (const name of names) found[knowledgeFiles.atomsFolder + name] = text(path.join(folder, 'atoms', name)) ?? ''
+  for (const name of names) found[knowledgeFiles.atomsFolder + name] = text(path.join(folder, 'atoms', name)) ?? null
   for (const relative of [knowledgeFiles.sources, knowledgeFiles.concepts]) {
     const content = text(path.join(folder, relative))
     if (content !== undefined) found[relative] = content
@@ -32,10 +33,19 @@ function filesOf(folder: string): Record<string, string> {
   return found
 }
 
+/** A folder, or a link to one. */
+const isFolder = (name: string) => {
+  try {
+    return fs.statSync(path.join(packsRoot, name)).isDirectory()
+  } catch {
+    return false
+  }
+}
+
 export function read(): KnowledgeSet[] {
   let folders: string[] = []
   try {
-    folders = fs.readdirSync(packsRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
+    folders = fs.readdirSync(packsRoot).filter(isFolder).sort()
   } catch {
     return []
   }

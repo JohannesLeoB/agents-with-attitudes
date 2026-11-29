@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { BlockHead, Chip, FieldRow, Hint, IdRow, Lane, LaneRow, Placeholder, SectionHead, TextButton, ValueText } from "../../chrome";
+import { BlockHead, Chip, FieldRow, Hint, IdRow, Lane, LaneRow, Placeholder, SectionHead, SymbolButton, TextButton, ValueText } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { t } from "../../core/texts";
@@ -25,21 +25,22 @@ function Left({ control }: { control: LaneControl }) {
       title={t("area.knowledge.lane.leading")}
       onFold={control.fold}
       tools={
-        <TextButton onClick={m.clearFacets} disabled={!needle && !Object.values(facets).some(Boolean)}>
+        <TextButton onClick={m.clearFacets} disabled={needle === null && !Object.values(facets).some(Boolean)}>
           {CLEAR}
         </TextButton>
       }
     >
-      {m.FACETS.map((facet) => (
+      {m.FACETS.map((facet) => ({ facet, values: m.facetValues(items, facets, needle, facet) }))
+        .filter(({ values }) => values.length > 0)
+        .map(({ facet, values }) => (
         <div key={facet}>
           <SectionHead>{t("knowledge.facet." + facet)}</SectionHead>
-          {m.facetValues(items, facets, needle, facet).map((entry) => (
+          {values.map((entry) => (
             <LaneRow
               key={entry.value}
               label={entry.label}
               selected={facets[facet] === entry.value}
               count={entry.count}
-              trailing={entry.count === 0 ? "0" : undefined}
               onClick={() => m.toggleFacet(facet, entry.value)}
             />
           ))}
@@ -61,7 +62,7 @@ function Center({ control }: { control: LaneControl }) {
   const { facets, needle, selected } = m.view.use();
   const { items, done } = m.knowledge.use();
   const list = m.passing(items, facets, needle);
-  const current = m.chosen(items, list, selected);
+  const current = m.chosen(list, selected);
   // A choice made elsewhere (a link, the command menu) may lie outside what the lane shows.
   useEffect(() => {
     document.querySelector(".id-row[aria-current=true]")?.scrollIntoView({ block: "nearest" });
@@ -71,22 +72,28 @@ function Center({ control }: { control: LaneControl }) {
       name={t("area.knowledge.lane.center")}
       onFold={control.fold}
       head={
-        <>
-          <h2>
-            <span>{t("area.knowledge.lane.center")}</span>
-          </h2>
+        needle !== null ? (
           <input
+            autoFocus
             className="search"
             value={needle}
             placeholder={t("knowledge.search")}
             aria-label={t("knowledge.search.label")}
-            spellCheck={false}
             onChange={(event) => m.view.set({ needle: event.target.value })}
-            onKeyDown={(event) => event.key === "Escape" && m.view.set({ needle: "" })}
+            onKeyDown={(event) => event.key === "Escape" && m.view.set({ needle: null })}
           />
+        ) : (
+          <h2>
+            <span>{t("area.knowledge.lane.center")}</span>
+          </h2>
+        )
+      }
+      tools={
+        <>
+          {items.length > 0 && <span className="counter knowledge-count">{t("knowledge.count", list.length, items.length)}</span>}
+          <SymbolButton icon={needle === null ? "search" : "close"} help={t("knowledge.search.label")} onClick={() => m.view.set({ needle: needle === null ? "" : null })} />
         </>
       }
-      tools={items.length > 0 && <span className="counter knowledge-count">{t("knowledge.count", list.length, items.length)}</span>}
     >
       {done && items.length === 0 && <Placeholder text={t("knowledge.empty.none")} />}
       {items.length > 0 && list.length === 0 && <Placeholder text={t("knowledge.empty.found")} />}
@@ -165,8 +172,13 @@ function Detail({ item }: { item: m.Item }) {
             return (
               <div className="detail-source" key={`${entry.id}/${index}`}>
                 <span className="detail-title">{source?.title || entry.id}</span>
-                <span className="detail-quiet">{[source?.publisher, entry.id].filter(Boolean).join(" · ")}</span>
-                {entry.locator && <span className="detail-quiet">{entry.locator}</span>}
+                {source?.publisher && <span className="detail-quiet">{source.publisher}</span>}
+                {source?.title && <span className="detail-quiet detail-id">{entry.id}</span>}
+                {entry.locator && (
+                  <span className="detail-quiet">
+                    <b>{t("knowledge.field.locator")}</b> {entry.locator}
+                  </span>
+                )}
               </div>
             );
           })}
@@ -210,7 +222,7 @@ function Detail({ item }: { item: m.Item }) {
 function Right({ control }: { control: LaneControl }) {
   const { facets, needle, selected } = m.view.use();
   const { items } = m.knowledge.use();
-  const current = m.chosen(items, m.passing(items, facets, needle), selected);
+  const current = m.chosen(m.passing(items, facets, needle), selected);
   return (
     <Lane key={current?.key} name={t("area.knowledge.lane.trailing")} title={current?.atom.id ?? t("area.knowledge.lane.trailing")} onFold={control.fold}>
       {current ? <Detail item={current} /> : <Placeholder text={t("knowledge.empty.pick")} />}

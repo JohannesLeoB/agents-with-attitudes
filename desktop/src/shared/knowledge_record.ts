@@ -59,19 +59,39 @@ export type Concept = {
   [unknown: string]: unknown
 }
 
-/** A line that was not taken: the file it was in (relative to the set), its number from 1, and why. */
-export type Problem = { file: string; line: number; reason: 'json' | 'shape' }
+/** A line that was not taken: the file it was in (relative to the set), its number from 1 (0 for a whole file), and why: not JSON, not the shape of its record type, an id seen before in the set, or a file that could not be read. */
+export type Problem = { file: string; line: number; reason: 'json' | 'shape' | 'duplicate' | 'read' }
 
 /** One pack folder with knowledge in it. */
 export type KnowledgeSet = { id: string; atoms: Atom[]; sources: Source[]; concepts: Concept[]; problems: Problem[] }
 
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+type Json = Record<string, unknown>
+const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
+const absent = (value: unknown) => value === undefined
+const text = (value: unknown) => absent(value) || typeof value === 'string'
+const texts = (value: unknown) => absent(value) || (Array.isArray(value) && value.every((entry) => typeof entry === 'string'))
+const number = (value: unknown) => absent(value) || typeof value === 'number'
+const objects = (value: unknown, each: (entry: Json) => boolean) => absent(value) || (Array.isArray(value) && value.every((entry) => isObject(entry) && each(entry)))
+const allText = (record: Json, keys: string[]) => keys.every((key) => text(record[key]))
 
-/** Reads one jsonl text. A line that is not JSON, or not an object with a string id, is reported and left out; blank lines are no lines. */
-export function parseJsonl<T extends { id: string }>(text: string, file: string): { records: T[]; problems: Problem[] } {
+/** Whether a line has the shape of its record type: the fields the area reads are of the type it reads them as. Unknown fields are not looked at. */
+export const shapes = {
+  atom: (r: Json) =>
+    allText(r, ['kind', 'domain', 'statement_en', 'statement_de', 'condition', 'formula', 'rule', 'stage', 'status', 'evidence', 'proposed_by', 'decided_by', 'added', 'checked', 'note']) &&
+    texts(r.concepts) &&
+    texts(r.applies_to) &&
+    objects(r.sources, (source) => typeof source.id === 'string' && text(source.locator)) &&
+    objects(r.links, (link) => typeof link.rel === 'string' && typeof link.to === 'string') &&
+    (absent(r.value) || (isObject(r.value) && number(r.value.start) && number(r.value.min) && number(r.value.max) && text(r.value.unit))),
+  source: (r: Json) => allText(r, ['kind', 'publisher', 'title', 'edition', 'location', 'trust', 'added', 'note']),
+  concept: (r: Json) => allText(r, ['label_en', 'label_de', 'broader', 'definition_en', 'definition_de']) && texts(r.synonyms_en) && texts(r.synonyms_de),
+}
+
+/** Reads one jsonl text. A line that is not JSON, not an object with a string id, not of the record's shape, or whose id came before is reported and left out; blank lines are no lines. A leading BOM is dropped. `seen` holds the ids taken so far in the set. */
+export function parseJsonl<T extends { id: string }>(content: string, file: string, shape: (record: Json) => boolean, seen: Set<string> = new Set()): { records: T[]; problems: Problem[] } {
   const records: T[] = []
   const problems: Problem[] = []
-  text.split(/\r?\n/).forEach((raw, index) => {
+  content.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((raw, index) => {
     if (!raw.trim()) return
     let value: unknown
     try {
@@ -80,10 +100,15 @@ export function parseJsonl<T extends { id: string }>(text: string, file: string)
       problems.push({ file, line: index + 1, reason: 'json' })
       return
     }
-    if (!isObject(value) || typeof value.id !== 'string' || !value.id) {
+    if (!isObject(value) || typeof value.id !== 'string' || !value.id || !shape(value)) {
       problems.push({ file, line: index + 1, reason: 'shape' })
       return
     }
+    if (seen.has(value.id)) {
+      problems.push({ file, line: index + 1, reason: 'duplicate' })
+      return
+    }
+    seen.add(value.id)
     records.push(value as T)
   })
   return { records, problems }
@@ -95,18 +120,26 @@ const atomsFolder = 'atoms/'
 /** The files of a set that are read, relative to its folder: every `atoms/*.jsonl`, then these two. */
 export const knowledgeFiles = { sources: sourcesFile, concepts: conceptsFile, atomsFolder }
 
-/** Builds a set from the texts of its files, keyed by path relative to the set ("atoms/board.jsonl"). Main and the sample share this. Without an atoms file there is no set. */
-export function assembleKnowledge(id: string, files: Record<string, string>): KnowledgeSet | undefined {
+/** Builds a set from the texts of its files, keyed by path relative to the set ("atoms/board.jsonl"); `null` marks a file that exists but could not be read. Main and the sample share this. Without an atoms file there is no set. */
+export function assembleKnowledge(id: string, files: Record<string, string | null>): KnowledgeSet | undefined {
   const atomFiles = Object.keys(files).filter((path) => path.startsWith(atomsFolder) && path.endsWith('.jsonl')).sort()
   if (!atomFiles.length) return undefined
   const problems: Problem[] = []
-  const take = <T extends { id: string }>(path: string) => {
-    const parsed = parseJsonl<T>(files[path] ?? '', path)
-    problems.push(...parsed.problems)
-    return parsed.records
+  const take = <T extends { id: string }>(paths: string[], shape: (record: Json) => boolean) => {
+    const seen = new Set<string>()
+    return paths.flatMap((path) => {
+      const content = files[path]
+      if (content === null) {
+        problems.push({ file: path, line: 0, reason: 'read' })
+        return []
+      }
+      const parsed = parseJsonl<T>(content ?? '', path, shape, seen)
+      problems.push(...parsed.problems)
+      return parsed.records
+    })
   }
-  const atoms = atomFiles.flatMap((path) => take<Atom>(path))
-  const sources = take<Source>(sourcesFile)
-  const concepts = take<Concept>(conceptsFile)
+  const atoms = take<Atom>(atomFiles, shapes.atom)
+  const sources = take<Source>([sourcesFile], shapes.source)
+  const concepts = take<Concept>([conceptsFile], shapes.concept)
   return { id, atoms, sources, concepts, problems }
 }

@@ -1,4 +1,4 @@
-// What an area is, and which areas the window lists. Names, groups and order come from Resources/areas.json (its "desktop" key lists the areas only this app has);
+// What an area is, and which areas the window lists. Names, groups and order come from Resources/areas.json;
 // code only says which surface fills an area. An area listed there without a surface here does not appear yet.
 import type { ReactNode } from "react";
 import directory from "@resources/areas.json";
@@ -43,19 +43,9 @@ export type Area = {
 export type Listed = Area & { title: string; group: string };
 
 type Entry = { id: string; titleKey: string };
-type Directory = { groups: { id: string; areas: Entry[] }[]; desktop?: { areas: (Entry & { group: string; after?: string })[] } };
-const { groups, desktop } = directory as Directory;
-/** The areas of the file's groups, then the entries of its "desktop" key (which only this app reads) placed into their group behind the area named in `after`. */
-const entries = (() => {
-  const lists = new Map(groups.map((group) => [group.id, [...group.areas]]));
-  for (const { group, after, ...entry } of desktop?.areas ?? []) {
-    const list = lists.get(group);
-    if (!list) continue;
-    const at = list.findIndex((candidate) => candidate.id === after);
-    list.splice(at < 0 ? list.length : at + 1, 0, entry);
-  }
-  return groups.flatMap((group) => lists.get(group.id)!.map((entry) => ({ ...entry, group: group.id })));
-})();
+const entries = (directory as { groups: { id: string; areas: Entry[] }[] }).groups.flatMap((group) =>
+  group.areas.map((entry) => ({ ...entry, group: group.id })),
+);
 
 let listed: Listed[] = [];
 

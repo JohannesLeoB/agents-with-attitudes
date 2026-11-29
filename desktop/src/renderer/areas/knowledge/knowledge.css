@@ -52,3 +52,9 @@
   gap: var(--spacing-step4);
   margin: 0 var(--spacing-step16);
 }
+.detail-id {
+  font-family: var(--typography-family-code);
+}
+.detail-quiet b {
+  font-weight: var(--typography-weight-medium);
+}

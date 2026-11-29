@@ -1306,8 +1306,8 @@
    "en": "No atom chosen"
   },
   "knowledge.problems": {
-   "de": "Zeilen übersprungen: {1}",
-   "en": "Lines skipped: {1}"
+   "de": "Übersprungen: {1}",
+   "en": "Skipped: {1}"
   },
   "knowledge.problem.json": {
    "de": "{1}, Zeile {2}: kein JSON",
@@ -1613,13 +1613,17 @@
    "de": "angeregt von",
    "en": "inspired by"
   },
-  "knowledge.source.locator": {
-   "de": "{1}: {2}",
-   "en": "{1}: {2}"
+  "knowledge.problem.duplicate": {
+   "de": "{1}, Zeile {2}: id kommt schon vor",
+   "en": "{1}, line {2}: id already taken"
   },
-  "knowledge.set.from": {
-   "de": "Wissensordner {1}",
-   "en": "Knowledge folder {1}"
+  "knowledge.problem.read": {
+   "de": "{1}: Datei nicht lesbar",
+   "en": "{1}: file cannot be read"
+  },
+  "knowledge.field.locator": {
+   "de": "Fundstelle",
+   "en": "Locator"
   }
  }
 }

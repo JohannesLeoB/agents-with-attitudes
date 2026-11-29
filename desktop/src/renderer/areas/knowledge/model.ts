@@ -28,7 +28,7 @@ const empty: Data = { sets: [], items: [], concepts: new Map(), sources: new Map
 /** What came through the bridge. Not kept between runs: the packs folder is the truth. */
 export const knowledge = createStore("knowledge-data", empty, false);
 /** What is only on screen. */
-export const view = createStore("knowledge-view", { facets: {} as Facets, needle: "", selected: "" }, false);
+export const view = createStore("knowledge-view", { facets: {} as Facets, needle: null as string | null, selected: "" }, false);
 
 const keyOf = (set: string, id: string) => `${set}/${id}`;
 const label = (concept: Concept) => (language === "en" ? concept.label_en || concept.label_de : concept.label_de || concept.label_en) || concept.id;
@@ -65,18 +65,20 @@ export async function loadKnowledge() {
 const valueOf = (item: Item, facet: Facet) => String(item.atom[facet] ?? "");
 
 /** The atoms that pass every facet but `except`, and the search text. */
-export function passing(items: Item[], facets: Facets, needle: string, except?: Facet) {
+export function passing(items: Item[], facets: Facets, needle: string | null, except?: Facet) {
   return items.filter(
-    (item) => FACETS.every((facet) => facet === except || !facets[facet] || valueOf(item, facet) === facets[facet]) && (!needle.trim() || matches(needle, item.haystack)),
+    (item) => FACETS.every((facet) => facet === except || !facets[facet] || valueOf(item, facet) === facets[facet]) && (!needle?.trim() || matches(needle, item.haystack)),
   );
 }
 
 export type FacetValue = { value: string; label: string; count: number };
 /** The values of a facet with the number of atoms each would show with the other facets and the search applied. */
-export function facetValues(items: Item[], facets: Facets, needle: string, facet: Facet): FacetValue[] {
+export function facetValues(items: Item[], facets: Facets, needle: string | null, facet: Facet): FacetValue[] {
   const rest = passing(items, facets, needle, facet);
   const seen = [...new Set(items.map((item) => valueOf(item, facet)).filter(Boolean))].filter((value) => !KNOWN[facet].includes(value)).sort();
-  return [...KNOWN[facet], ...seen].map((value) => ({ value, label: valueLabel(facet, value), count: rest.filter((item) => valueOf(item, facet) === value).length }));
+  return [...KNOWN[facet], ...seen]
+    .map((value) => ({ value, label: valueLabel(facet, value), count: rest.filter((item) => valueOf(item, facet) === value).length }))
+    .filter((entry) => entry.count > 0 || facets[facet] === entry.value);
 }
 
 /** The text for a facet value, or the value itself when no text names it. */
@@ -120,17 +122,15 @@ export function valueText(value: Atom["value"]): string {
 export function select(key: string) {
   const { facets, needle } = view.get();
   const hidden = !passing(knowledge.get().items, facets, needle).some((item) => item.key === key);
-  view.set(hidden ? { selected: key, facets: {}, needle: "" } : { selected: key });
+  view.set(hidden ? { selected: key, facets: {}, needle: null } : { selected: key });
 }
 
 export const toggleFacet = (facet: Facet, value: string) =>
   view.set((state) => ({ facets: { ...state.facets, [facet]: state.facets[facet] === value ? undefined : value } }));
-export const clearFacets = () => view.set({ facets: {}, needle: "" });
+export const clearFacets = () => view.set({ facets: {}, needle: null });
 
-/** The chosen atom; without a valid choice, the first one in the list. */
-export function chosen(items: Item[], list: Item[], selected: string) {
-  return items.find((item) => item.key === selected) ?? list[0];
-}
+/** The chosen atom when the list shows it; otherwise the first one in the list, or none when the list is empty. */
+export const chosen = (list: Item[], selected: string) => list.find((item) => item.key === selected) ?? list[0];
 
 export function open(key: string) {
   go("knowledge");
