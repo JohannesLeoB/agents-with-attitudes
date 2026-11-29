@@ -1005,9 +1005,17 @@
    "de": "Rückgängig",
    "en": "Undo"
   },
-  "shell.action.redo": {
-   "de": "Wiederholen",
-   "en": "Redo"
+  "shell.file.openFailed": {
+   "de": "„{1}“ ließ sich nicht öffnen: {2}",
+   "en": "“{1}” could not be opened: {2}"
+  },
+  "shell.undoFailed": {
+   "de": "Rückgängig ging nicht: {1}",
+   "en": "Undo failed: {1}"
+  },
+  "shell.redoFailed": {
+   "de": "Wiederholen ging nicht: {1}",
+   "en": "Redo failed: {1}"
   },
   "shell.action.dismiss": {
    "de": "Schließen",

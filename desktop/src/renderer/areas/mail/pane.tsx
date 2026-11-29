@@ -6,7 +6,7 @@ import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { pickFiles } from "../../core/files";
-import { initials, listDate, longDate, matches } from "../../core/format";
+import { initials, listDate, longDate, matchesItem } from "../../core/format";
 import { print } from "../../core/print";
 import { place } from "../../core/navigate";
 import { t } from "../../core/texts";
@@ -425,7 +425,7 @@ export const mailArea: Area = {
   search: (needle) =>
     m.mail
       .get()
-      .messages.filter((x) => matches(needle, x.from, x.subject, x.body))
+      .messages.filter((x) => matchesItem(needle, x, x.from, x.subject, x.body))
       .map((x) => ({
         id: x.id,
         title: x.subject,

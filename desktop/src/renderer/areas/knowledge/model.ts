@@ -1,5 +1,5 @@
 import { knowledgeRead } from "../../core/bridge";
-import { matches } from "../../core/format";
+import { matchesItem } from "../../core/format";
 import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
 import { language, t } from "../../core/texts";
@@ -67,7 +67,7 @@ const valueOf = (item: Item, facet: Facet) => String(item.atom[facet] ?? "");
 /** The atoms that pass every facet but `except`, and the search text. */
 export function passing(items: Item[], facets: Facets, needle: string | null, except?: Facet) {
   return items.filter(
-    (item) => FACETS.every((facet) => facet === except || !facets[facet] || valueOf(item, facet) === facets[facet]) && (!needle?.trim() || matches(needle, item.haystack)),
+    (item) => FACETS.every((facet) => facet === except || !facets[facet] || valueOf(item, facet) === facets[facet]) && (!needle?.trim() || matchesItem(needle, item, item.haystack)),
   );
 }
 

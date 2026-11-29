@@ -201,7 +201,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
           ] as const
         ).map(([key, name]) => (
           <FieldRow key={key} label={t(`projects.folder.${name}`)} sub={t(`projects.folder.${name}.sub`)}>
-            <ValueField value={s.folder[key]} onChange={(v) => set({ folder: { ...s.folder, [key]: v } })} />
+            <ValueField single value={s.folder[key]} onChange={(v) => set({ folder: { ...s.folder, [key]: v } })} />
           </FieldRow>
         ))}
         <BlockHead>{t("projects.folder.tree")}</BlockHead>

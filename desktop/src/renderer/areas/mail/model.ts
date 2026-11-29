@@ -18,7 +18,7 @@ import {
 } from "../../core/bridge";
 import type { StoredFile } from "../../core/files";
 import { dropFile, keepFile } from "../../core/files";
-import { matches } from "../../core/format";
+import { matchesItem } from "../../core/format";
 import { fail, notify } from "../../core/notices";
 import { createStore, joinStores, newId, patch } from "../../core/store";
 import { t } from "../../core/texts";
@@ -230,7 +230,7 @@ export function visible(state: MailState, needle = ""): Message[] {
     (state.filter === "unread" ? m.unread : state.filter === "flagged" ? m.flagged : m.attachments.length > 0);
   return state.shown
     .filter(passes)
-    .filter((m) => !needle.trim() || matches(needle, m.from, m.subject, m.body));
+    .filter((m) => !needle.trim() || matchesItem(needle, m, m.from, m.subject, m.body));
 }
 
 const refused = (result: Result) => {

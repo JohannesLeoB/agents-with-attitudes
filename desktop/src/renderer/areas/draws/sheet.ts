@@ -3,7 +3,7 @@ import tokens from '@resources/tokens.json'
 import { locale, t, tn } from '../../core/texts'
 import { board, isoElevation, type Cell, type SheetItem, type ViewSpec } from './composer'
 import { generate, make } from './kitchen'
-import type { Front, Part, Variant, Zone } from './model'
+import { DrawsError, type Front, type Part, type Variant, type Zone } from './model'
 import { cabinetFor, cabinetParts, kitchenSpec, parseSegments } from './plan'
 import type { IsoStyle, Packs } from './setup'
 import { drawingScale, rowSize } from './scale'
@@ -199,7 +199,7 @@ export function inventory(variant: Variant, packs: Packs, library: Parameters<ty
     parseSegments(zone.segments).forEach((segment, index) => {
       const override = zone.overrides[index] ?? {}
       // A shelf is a shelf in every list: the shelf parts the cabinet's construction has, the ones Korpus draws.
-      try { inv.shelves += cabinetParts(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen, variant.heights).filter((p) => p.kind === 'shelf').length } catch { /* a cabinet that cannot be built has no shelves to count */ }
+      try { inv.shelves += cabinetParts(cabinetFor(zone, index, library, packs.kitchen), packs.kitchen, variant.heights).filter((p) => p.kind === 'shelf').length } catch (error) { if (!(error instanceof DrawsError)) throw error /* a cabinet that cannot be built has no shelves to count */ }
       const own = !!segment.code && library.some((cabinet) => cabinet.code === segment.code)
       if (override.split !== undefined || override.kind !== undefined || own) {
         const made = cabinetFor(zone, index, library, packs.kitchen)

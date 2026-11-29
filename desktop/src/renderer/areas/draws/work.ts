@@ -119,11 +119,10 @@ export function addVariant() {
 
 export function removeVariant(letter: string) {
   if (open.raws.length < 2) return;
-  const before = open.raws;
   apply(open.raws.filter((r) => r.letter !== letter));
-  const after = open.raws;
   if (view.get().letter === letter) view.set({ letter: String(open.raws[0]?.letter ?? "") });
-  notify(t("draws.variant.removed", letter), () => apply(before), { redo: () => apply(after) });
+  // One undo: the work's own stack, which ⌘Z and ⌘⇧Z in Draws use too.
+  notify(t("draws.variant.removed", letter), undoWork, { own: true });
 }
 
 /** Starts a work file with one empty variant; the name gets a number when it is taken. */

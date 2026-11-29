@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Glyph, SymbolButton } from "../../chrome";
 import { showMenu } from "../../chrome";
-import { openFile } from "../../core/bridge";
-import { fileEntries, saveStored, type StoredFile } from "../../core/files";
+import { fileEntries, saveStored, type StoredFile, showFile } from "../../core/files";
 import { fileSize, longDate } from "../../core/format";
 import { t } from "../../core/texts";
 import { projects } from "../projects/model";
@@ -14,7 +13,7 @@ export const Attachment = ({ file, remove }: { file: StoredFile; remove?: () => 
     <span className="file">
       <Glyph icon="doc" />
     </span>
-    <b title={file.name} onClick={() => file.path && void openFile(file.path)}>{file.name}</b>
+    <b title={file.name} onClick={() => file.path && void showFile("open", file.path)}>{file.name}</b>
     <span>{fileSize(file.size)}</span>
     {remove ? (
       <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={remove} />
