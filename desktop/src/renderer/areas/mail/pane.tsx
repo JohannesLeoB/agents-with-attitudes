@@ -4,6 +4,7 @@ import { Lane, type StackCard, StackLane } from "../../chrome";
 import { LaneRow, RichRow, Tiles } from "../../chrome";
 import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
+import { useSignalReady } from "../../core/bridge";
 import { pickFiles } from "../../core/files";
 import { initials, listDate, longDate, matches } from "../../core/format";
 import { print } from "../../core/print";
@@ -347,6 +348,7 @@ function keys(event: KeyboardEvent) {
 }
 
 function useMailPane(): Pane {
+  useSignalReady();
   const state = m.mail.use();
   useEffect(() => {
     addEventListener("keydown", keys);

@@ -6,6 +6,7 @@ import { Lane, type StackCard, StackLane } from "../../chrome";
 import { LaneRow, RichRow, Tiles } from "../../chrome";
 import { type MenuEntry, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
+import { useSignalReady } from "../../core/bridge";
 import { daysBetween, initials, matches, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";
 import { settings } from "../settings/model";
@@ -282,6 +283,7 @@ function Center({ control }: { control: LaneControl }) {
 }
 
 function useProjectsPane(): Pane {
+  useSignalReady();
   const state = m.projects.use();
   const { form } = settings.use();
   const count = (scope: m.Scope) => state.list.filter((p) => m.inScope(p, scope)).length;

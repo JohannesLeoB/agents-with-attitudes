@@ -1,6 +1,7 @@
 // The one seam to the machine. In the app, the renderer reaches the user's data only through alfa://data and the preload bridge.
 // In a plain browser (previews, checks) the same calls run on the sample world in acceptance/world, kept in the browser's store.
 import { get, set } from 'idb-keyval'
+import { useEffect } from 'react'
 import type { StoredFile } from './files'
 import type { Facts } from '../../shared/project_facts'
 import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef } from '../../shared/project_record'
@@ -202,6 +203,13 @@ export async function savePDF(name: string): Promise<string> {
 }
 
 export const signalReady = () => window.alfaShell?.ready()
+
+/** An area says its first data is on screen: a snapshot (ALFA_SNAPSHOT) is taken then. Without `ready` it waits. */
+export function useSignalReady(ready = true) {
+  useEffect(() => {
+    if (ready) setTimeout(signalReady, 0)
+  }, [ready])
+}
 
 /** Writes a file into Downloads (a number is added when the name is taken) and returns its path. In a browser it downloads instead. */
 export async function saveDownload(name: string, blob: Blob): Promise<string> {

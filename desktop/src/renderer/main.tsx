@@ -18,6 +18,7 @@ import "./areas/stash/targets";
 import { listAreas, type Listed } from "./core/area";
 import { flush, hydrate } from "./core/store";
 import { go, place } from "./core/navigate";
+import { view, type Editor } from "./areas/draws/work";
 import { undoLast } from "./core/notices";
 import { Paper } from "./core/print";
 import { Avatar, Blob } from "./shell/Blob";
@@ -94,6 +95,10 @@ void hydrate()
   .then(() => {
     const start = settings.get().start;
     if (start !== "lastOpen") go(start);
+    // A snapshot (ALFA_AREA) names its surface in the page's hash: "<area>" or "<area>/<editor>".
+    const [wanted, editor] = location.hash.slice(1).split("/");
+    if (wanted) go(wanted);
+    if (editor) view.set({ editor: editor as Editor });
     void loadStash();
     createRoot(document.getElementById("root")!).render(<App />);
   });

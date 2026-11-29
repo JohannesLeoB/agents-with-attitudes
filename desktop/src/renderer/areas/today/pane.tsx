@@ -3,6 +3,7 @@ import { SectionHead } from "../../chrome";
 import { Lane } from "../../chrome";
 import { LaneRow, RichRow } from "../../chrome";
 import type { Area, LaneControl, Listed, Pane } from "../../core/area";
+import { useSignalReady } from "../../core/bridge";
 import { initials } from "../../core/format";
 import { go } from "../../core/navigate";
 import { createStore } from "../../core/store";
@@ -71,6 +72,7 @@ function Center({ control }: { control: LaneControl }) {
 }
 
 function useTodayPane(): Pane {
+  useSignalReady()
   const { off } = board.use();
   useEverything();
   const toggle = (id: string) => board.set({ off: off.includes(id) ? off.filter((x) => x !== id) : [...off, id] });

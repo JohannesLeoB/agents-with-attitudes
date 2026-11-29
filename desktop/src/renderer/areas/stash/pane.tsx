@@ -6,6 +6,7 @@ import { LaneRow, RichRow, Tiles } from "../../chrome";
 import { showMenu } from "../../chrome";
 import { Table } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
+import { useSignalReady } from "../../core/bridge";
 import { checkoutMenu, checkoutTargets } from "../../core/checkout";
 import { exportFile } from "../../core/files";
 import { initials, matches } from "../../core/format";
@@ -438,6 +439,7 @@ function Right({ control }: { control: LaneControl }) {
 }
 
 function useStashPane(): Pane {
+  useSignalReady(m.stashLoaded.use().done);
   const state = m.stash.use();
   const d = m.dataset(state);
   return {

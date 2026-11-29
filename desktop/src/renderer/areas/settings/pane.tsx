@@ -3,6 +3,7 @@ import { SectionHead } from "../../chrome";
 import { Lane, StackLane } from "../../chrome";
 import { LaneRow, RichRow, Tiles } from "../../chrome";
 import type { Area, Pane } from "../../core/area";
+import { useSignalReady } from "../../core/bridge";
 import { matches } from "../../core/format";
 import { notify } from "../../core/notices";
 import { t } from "../../core/texts";
@@ -138,6 +139,7 @@ const face = (e: Entry) => (
 );
 
 function useSettingsPane(): Pane {
+  useSignalReady();
   const s = settings.use();
   stash.use();
   const list = entries(s);

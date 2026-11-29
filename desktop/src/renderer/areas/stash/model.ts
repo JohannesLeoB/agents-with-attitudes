@@ -90,6 +90,8 @@ export const stash = createStore("stash-app", {
   marked: [] as string[],
   sort: { field: "", down: false },
 });
+/** Set once the first read of the datasets has finished, whatever it found. Not kept between runs. */
+export const stashLoaded = createStore("stash-loaded", { done: false }, false);
 export type StashState = ReturnType<typeof stash.get>;
 
 export const dataset = (state: StashState = stash.get()) =>
@@ -135,6 +137,8 @@ export async function loadStash() {
     stash.set((s) => ({ datasets, current: datasets.some((d) => d.id === s.current) ? s.current : (datasets[0]?.id ?? "") }));
   } catch (error) {
     notify(t("stash.app.readFailed", String(error)));
+  } finally {
+    stashLoaded.set({ done: true });
   }
 }
 
