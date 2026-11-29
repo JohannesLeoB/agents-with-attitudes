@@ -1199,6 +1199,14 @@
    "de": "Den Ordner gibt es schon.",
    "en": "That folder exists already."
   },
+  "projects.error.folderName": {
+   "de": "Ungültiger Ordnername: {1}",
+   "en": "Invalid folder name: {1}"
+  },
+  "projects.error.year": {
+   "de": "Ungültiges Jahr: {1}",
+   "en": "Invalid year: {1}"
+  },
   "projects.app.fromFolder": {
    "de": "Nummer und Ordnername kommen aus dem Ordner und lassen sich hier nicht ändern.",
    "en": "Number and folder name come from the folder and cannot be changed here."

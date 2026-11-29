@@ -31,11 +31,16 @@ const clean = (value: string) => {
   return segment(trimmed) ? trimmed : undefined
 }
 
+/** A refusal with its own text: a key of Resources/projects.localizable.json and its values. */
+class Refusal extends Error {
+  constructor(readonly key: string, readonly args: string[]) { super(key) }
+}
+
 const within = (base: string, target: string) => target === base || target.startsWith(base + path.sep)
 
 /** Refuses a name that is not one segment (checked in the main process: the renderer's rules are only what it was told). */
 function checkSegment(value: string) {
-  if (!segment(value)) throw new Error('invalid folder name: ' + JSON.stringify(value))
+  if (!segment(value)) throw new Refusal('projects.error.folderName', [value])
   return value.trim()
 }
 
@@ -135,6 +140,7 @@ const guarded = <T extends object>(work: () => T): T | Result => {
   try {
     return work()
   } catch (error) {
+    if (error instanceof Refusal) return fail(error.key, ...error.args)
     const message = String((error as Error).message ?? error)
     return message.startsWith('projects.app.') ? fail(message) : fail('projects.app.writeFailed', message)
   }
@@ -204,7 +210,7 @@ export function create(rules: FolderRules, draft: ProjectDraft): { record: Proje
       name = checkSegment([facts.customer, facts.title].map(folderName.safeName).filter(Boolean).join(' '))
     } else {
       if (!folderName.numbered(rules.rootPattern)) throw new Error('projects.app.noPattern')
-      if (!Number.isInteger(draft.year) || draft.year < 1000 || draft.year > 9999) throw new Error('invalid year: ' + String(draft.year))
+      if (!Number.isInteger(draft.year) || draft.year < 1000 || draft.year > 9999) throw new Refusal('projects.error.year', [String(draft.year)])
       const serial = folderName.nextSerial(draft.year, located(base, rules).map((item) => item.record))
       name = checkSegment(folderName.name(rules.rootPattern, draft.year, serial, facts.customer, facts.code))
     }
