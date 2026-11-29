@@ -179,7 +179,7 @@ function StoredSketch({ sketch }: { sketch: Sketch }) {
     <Surface world={bounds} fitKey={JSON.stringify(bounds)}>
       <SketchLayer
         underlay={image && image.w > 0 && scale && url ? { href: url, width: image.w * scale, height: image.h * scale } : undefined}
-        strokes={sketch.strokes.map((s) => ({ id: s.id, from: s.from, to: s.to, dashed: s.certainty !== "measured" }))}
+        strokes={sketch.strokes.map((s) => ({ id: s.id, from: s.from, to: s.to, dashed: false }))}
         inks={sketch.inks.map((ink) => ink.points)}
         marks={sketch.marks.map((m) => ({ id: m.id, at: m.at, symbol: m.symbol }))}
         line={line}

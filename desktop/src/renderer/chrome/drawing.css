@@ -90,20 +90,6 @@
 .layer-button.on {
   font-weight: var(--typography-weight-semibold);
 }
-.origin-dot {
-  flex: none;
-  width: var(--size-12);
-  height: var(--size-12);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--size-1p5) var(--color-ink);
-}
-.origin-dot.measured {
-  background: var(--color-ink);
-}
-.origin-dot.adopted {
-  background: linear-gradient(to right, var(--color-ink) 50%, transparent 50%);
-}
-
 /* PageTabs and the moodboard page */
 .page-tabs {
   display: flex;
@@ -203,4 +189,38 @@
   object-fit: cover;
   white-space: pre-wrap;
   color: var(--color-sheetInk);
+}
+
+.printed-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--size-4) var(--size-16);
+  width: 100%;
+  margin: 0;
+  padding-bottom: var(--size-8);
+  border-bottom: var(--size-1) solid var(--color-sheetInk);
+}
+.printed-facts dt {
+  font-size: var(--typography-size-small);
+  color: var(--color-sheetInkSecondary);
+}
+.printed-facts dd {
+  margin: 0;
+  color: var(--color-sheetInk);
+}
+.printed-measures {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-sheetInk);
+}
+.printed-measures td {
+  padding: var(--size-4) var(--size-8);
+  border-bottom: var(--size-1) solid var(--color-sheetLine);
+}
+.printed-measures td:last-child {
+  text-align: right;
+}
+.printed-measures .total td {
+  font-weight: var(--typography-weight-medium);
+  border-bottom: none;
 }

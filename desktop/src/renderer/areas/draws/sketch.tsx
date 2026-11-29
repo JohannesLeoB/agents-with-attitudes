@@ -1,5 +1,5 @@
-import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { CanvasStage, GlassPanel, LayerButton, OriginDot, PrintedSketch, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
+import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { CanvasStage, GlassPanel, LayerButton, PrintedSketch, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
 import { BlockHead, BlockNote, Buttons, FieldRow, Slider, Toggle, ValueField } from "../../chrome";
 import { readNumber } from "../../../shared/basics";
 import { exportFile, fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
@@ -13,8 +13,6 @@ import {
   editSketch,
   LAYERS,
   type Layer,
-  ORIGINS,
-  type Origin,
   type Point,
   sketchOf,
   type Stroke,
@@ -99,6 +97,16 @@ export function SketchCanvas() {
     return ctx;
   };
 
+  // Finished strokes and measures are painted once into a picture of their own; panning and zooming only draw that picture, so long sketches stay smooth.
+  const work = useMemo(() => {
+    const picture = Object.assign(document.createElement("canvas"), { width: s.SHEET_WIDTH * 2, height: height * 2 });
+    const ctx = picture.getContext("2d")!;
+    ctx.scale(2, 2);
+    sketch.strokes.filter((x) => s.shownIn(sketch, x.layer)).forEach((x) => s.paintStroke(ctx, x));
+    sketch.measures.filter((x) => s.shownIn(sketch, x.layer)).forEach((x) => s.paintMeasure(ctx, sketch, x));
+    return picture;
+  }, [sketch.strokes, sketch.measures, sketch.hidden, sketch.scale, height]);
+
   // Finished work sits on its own canvas; while drawing only the new stroke is painted.
   useEffect(() => {
     const ctx = prepare(base.current!);
@@ -110,10 +118,9 @@ export function SketchCanvas() {
       ctx.globalAlpha = 1;
     }
     if (sketch.vanishing.on) s.paintGrid(ctx, sketch, height);
-    sketch.strokes.filter((x) => s.shownIn(sketch, x.layer)).forEach((x) => s.paintStroke(ctx, x));
-    sketch.measures.filter((x) => s.shownIn(sketch, x.layer)).forEach((x) => s.paintMeasure(ctx, sketch, x));
+    ctx.drawImage(work, 0, 0, s.SHEET_WIDTH, height);
     prepare(live.current!);
-  }, [sketch, photo, view.zoom, view.x, view.y, size.w, size.h]);
+  }, [work, sketch.vanishing, sketch.opacity, photo, view.zoom, view.x, view.y, size.w, size.h]);
 
   const screen = (event: { clientX: number; clientY: number }): Point => {
     const rect = box.current!.getBoundingClientRect();
@@ -315,7 +322,18 @@ async function exportSketch(as: "png" | "pdf") {
   const picture = canvas.toDataURL("image/png");
   const saved = await pdf(
     title,
-    <PrintedSketch picture={picture} caption={t("draws.sketch.paper", title, new Date().toLocaleDateString())} />,
+    <PrintedSketch
+      picture={picture}
+      caption={t("draws.sketch.paper", title, new Date().toLocaleDateString())}
+      facts={[
+        [t("draws.print.project"), title],
+        [t("draws.print.date"), new Date().toLocaleDateString()],
+        [t("draws.print.scale"), sketch.scale ? t("draws.print.calibrated") : t("draws.print.uncalibrated")],
+        [t("draws.print.sheet"), "1"],
+      ]}
+      rows={sketch.measures.filter((m) => s.shownIn(sketch, m.layer) && m.layer !== "note").map((m, i): [string, string] => [t("draws.ma", i + 1), `${s.measureText(sketch, m)} mm`])}
+      total={sketch.measures.some((m) => m.value !== undefined) ? [t("draws.chain.sum"), `${sketch.measures.reduce((sum, m) => sum + (m.value ?? 0), 0).toLocaleString()} mm`] : undefined}
+    />,
     "297mm 210mm",
   );
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
@@ -396,15 +414,6 @@ export function SketchInspector() {
       )}
       {sketch.measures.map((measure, i) => (
         <FieldRow key={measure.id} label={t("draws.ma", i + 1)}>
-          <OriginDot
-            origin={measure.origin}
-            title={t("draws.certainty." + measure.origin)}
-            label={t("draws.herkunftAndern")}
-            onClick={() => {
-              const next: Origin = ORIGINS[(ORIGINS.indexOf(measure.origin) + 1) % ORIGINS.length];
-              editSketch((d) => ({ ...d, measures: patch(d.measures, measure.id, { origin: next }) }));
-            }}
-          />
           <ValueField
             single
             label={t("draws.maInMm", i + 1)}

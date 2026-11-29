@@ -2788,6 +2788,30 @@
   "draws.problem.noCorner": {
    "de": "Es gibt keinen Eckschrank am Ende der Zeile davor, an dem sie anschließt; die Zeile steht am Anfang der ersten.",
    "en": "There is no corner cabinet at the end of the zone before to join to; the zone starts where the first one starts."
+  },
+  "draws.print.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "draws.print.date": {
+   "de": "Datum",
+   "en": "Date"
+  },
+  "draws.print.scale": {
+   "de": "Maßstab",
+   "en": "Scale"
+  },
+  "draws.print.calibrated": {
+   "de": "kalibriert",
+   "en": "calibrated"
+  },
+  "draws.print.uncalibrated": {
+   "de": "nicht kalibriert",
+   "en": "not calibrated"
+  },
+  "draws.print.sheet": {
+   "de": "Blatt",
+   "en": "Sheet"
   }
  }
 }
