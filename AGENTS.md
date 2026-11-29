@@ -11,7 +11,7 @@ This repo builds alfa_os. `README.md` says where things are.
 
 ## Building
 
-- New work happens in `desktop/` (Electron, React, TypeScript); SwiftUI stays until an area is replaced there.
+- Swift is frozen. New work happens in `desktop/` (Electron, React, TypeScript); SwiftUI stays until an area is replaced there.
 - Build on `main`, commit by commit; push after each finished slice. Branches are for experiments and for agents in their own worktree.
 - `awa_coder` builds itself, one thing after another, and reads every result at the code before reporting it. Agents and workflows only when the owner asks for them.
 - Make new things visible early, in a build or a throwaway prototype. The owner judges the whole, not each detail.
@@ -38,7 +38,7 @@ This repo builds alfa_os. `README.md` says where things are.
 - One app for many companies. Carpet test: would this code make sense for a company selling rugs and soap? If not, it belongs in a pack or in settings.
 - Three layers: machine (code, same for all), settings (company and user), pack (domain knowledge, swappable).
 - Code holds mechanism, not attitude: tone, language, preferences and business rules come from settings, a pack, memory or the model. A parameter is a setting.
-- Data belongs to its sources. The app keeps a small store of its own: caches, assistant notes and journal, settings, estimator ledger. What the user touches lives in alfa_earth; secrets live in the Keychain. No cloud of ours.
+- Data belongs to its sources. The app keeps a small store of its own: caches, assistant notes and journal, settings, estimator ledger. What the user touches lives in alfa_earth; secrets live in the Keychain or in 1Password, as the user chooses in settings. No cloud of ours.
 - Provenance: keep what comes in as it came; carry origin and certainty; leave unknown values empty. What a user brings (links, values, old data) is information with origin, not a violation. Quantities are no measure of quality. Import creates, sync previews and can be undone, deleted things go aside.
 - What others do much better (tasks, cent-exact accounting), alfa_os connects, shows and hands over.
 - Predecessors are a function template, not a code source: what works there is rebuilt here, nicer, in English code with Chrome components and tokens.
