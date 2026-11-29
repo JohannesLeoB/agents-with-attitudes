@@ -34,6 +34,7 @@ import { pdf } from "../../core/print";
 import { language, locale, named, t, tn } from "../../core/texts";
 import { BoardCanvas, BoardFoot, BoardInspector, BoardLibrary } from "./board";
 import type { SheetItem } from "./composer";
+import { CompareCanvas, CompareList, CompareDifferences, useOther } from "./compare";
 import { CarcassCanvas, CarcassFoot, CarcassList, CarcassPanel } from "./carcass";
 import { ConfiguratorCanvas, SegmentPanel, type Editing } from "./configure";
 import { drafts, redoDraft, showDraft, undoDraft } from "./drafts";
@@ -68,6 +69,7 @@ const editors: { id: w.Editor; icon: DeckEntry["icon"] }[] = [
   { id: "draw", icon: "sketch" },
   { id: "board", icon: "board" },
   { id: "carcass", icon: "box" },
+  { id: "compare", icon: "compare" },
   { id: "files", icon: "folder" },
 ];
 /** A stored editor id this build does not know falls back to the configurator. */
@@ -265,6 +267,8 @@ function Left({ control }: { control: LaneControl }) {
     <Files />
   ) : editor === "board" ? (
     <BoardLibrary />
+  ) : editor === "compare" ? (
+    <CompareList raws={open.raws} />
   ) : editor === "carcass" ? (
     <CarcassList variant={variant} packs={packs} library={library} selection={view.selection} onSelect={(selection) => w.view.set({ selection })} />
   ) : (
@@ -285,7 +289,8 @@ function Left({ control }: { control: LaneControl }) {
 }
 
 function Center({ control }: { control: LaneControl }) {
-  const { view, variant, drawn } = useOpen();
+  const { view, variant, drawn, open } = useOpen();
+  const { other } = useOther(open.raws);
   const [stored, setStored] = useState(false);
   const editor = view.editor === "files" ? "plan" : view.editor;
   useEffect(() => {
@@ -302,6 +307,8 @@ function Center({ control }: { control: LaneControl }) {
       )
     ) : editor === "board" ? (
       <BoardCanvas />
+    ) : editor === "compare" ? (
+      <CompareCanvas variant={variant} other={other} packs={packs} library={library} style={style} />
     ) : editor === "carcass" ? (
       <CanvasWell>
         <CarcassCanvas variant={variant} packs={packs} library={library} style={style} selection={view.selection} mode={view.carcassView} render={(items) => <SheetItems items={items} />} />
@@ -524,6 +531,7 @@ function VariantPanel() {
 
 function Right({ control }: { control: LaneControl }) {
   const { view, variant, open } = useOpen();
+  const { other } = useOther(open.raws);
   const segments = variant ? variant.zones.flatMap((zone) => parseSegments(zone.segments)) : [];
   const total = segments.reduce((sum, s) => sum + s.width, 0);
   const rows = variant ? variant.zones.length : 0;
@@ -538,7 +546,7 @@ function Right({ control }: { control: LaneControl }) {
       onFold={control.fold}
       foot={editor === "draw" ? <SketchFoot /> : editor === "board" ? <BoardFoot /> : undefined}
     >
-      {editor === "draw" ? <SketchInspector /> : editor === "board" ? <BoardInspector /> : <VariantPanel />}
+      {editor === "draw" ? <SketchInspector /> : editor === "board" ? <BoardInspector /> : editor === "compare" ? <CompareDifferences variant={variant} other={other} packs={packs} library={library} /> : <VariantPanel />}
       {!open.raws.length && <Hint>{t("draws.files.none")}</Hint>}
     </Lane>
   );

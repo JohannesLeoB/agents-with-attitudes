@@ -7,7 +7,7 @@ import { createStore } from "../../core/store";
 import { t } from "../../core/texts";
 import type { RawVariant } from "./edits";
 
-export type Editor = "configurator" | "plan" | "draw" | "board" | "files" | "carcass";
+export type Editor = "configurator" | "plan" | "draw" | "board" | "files" | "carcass" | "compare";
 export type Selection = { zone: number; segment: number };
 
 /** What the user chose, remembered across starts. */

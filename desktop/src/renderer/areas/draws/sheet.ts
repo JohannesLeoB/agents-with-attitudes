@@ -34,7 +34,7 @@ export interface PlanResult { items: SheetItem[]; problems: string[]; flaws: Fla
 const drawn = (zone: Zone) => parseSegments(zone.segments).length > 0
 
 /** The rows of the plan: a zone drawn on its own, or several zones joined round corners into one kitchen. */
-function rowsOf(variant: Variant): number[][] {
+export function rowsOf(variant: Variant): number[][] {
   const rows: number[][] = []
   variant.zones.forEach((zone, index) => {
     if (!drawn(zone)) return
@@ -47,7 +47,7 @@ function rowsOf(variant: Variant): number[][] {
 type Library = Parameters<typeof kitchenSpec>[1]
 
 /** One row as a kitchen; a joined zone is a second run that starts at the corner of the one before it. */
-function rowKitchen(row: number[], packs: Packs, library: Library, variant: Variant): { parts: Part[]; problems: Problem[] } | undefined {
+export function rowKitchen(row: number[], packs: Packs, library: Library, variant: Variant): { parts: Part[]; problems: Problem[] } | undefined {
   const specs = row.map((index) => kitchenSpec(variant.zones[index], library, packs.kitchen, 'z' + row[0], variant.heights, lookOf(variant)))
   const first = specs[0]
   if (!first) return undefined

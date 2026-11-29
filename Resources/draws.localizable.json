@@ -724,8 +724,8 @@
    "en": "Plan comparison needs a second variant"
   },
   "draws.compare.same": {
-   "de": "Keine Änderungen",
-   "en": "No changes"
+   "de": "Kein Unterschied in Breite, Typ, Teilung, Anschlag, Höhe und Tiefe.",
+   "en": "No difference in width, type, split, hinge, height or depth."
   },
   "draws.compare.change": {
    "de": "{1}: {2}",
@@ -736,14 +736,8 @@
    "en": "segment {1}"
   },
   "draws.compare.removed": {
-   "de": {
-    "one": "%lld Schrank entfernt",
-    "other": "%lld Schränke entfernt"
-   },
-   "en": {
-    "one": "%lld segment removed",
-    "other": "%lld segments removed"
-   }
+   "de": "{1}, Schrank {2} ({3}, {4} mm) fehlt im Vergleich.",
+   "en": "{1}, cabinet {2} ({3}, {4} mm) is missing in the comparison."
   },
   "draws.compare.dropped": {
    "de": "{1} entfällt",
@@ -2812,6 +2806,38 @@
   "draws.print.sheet": {
    "de": "Blatt",
    "en": "Sheet"
+  },
+  "draws.compare.differences": {
+   "de": "Unterschiede",
+   "en": "Differences"
+  },
+  "draws.compare.pick": {
+   "de": "Wähle links eine Arbeit und Variante zum Vergleich.",
+   "en": "Choose a work and variant on the left to compare."
+  },
+  "draws.compare.clear": {
+   "de": "Geklärt",
+   "en": "Cleared"
+  },
+  "draws.compare.plan": {
+   "de": "Alter Plan",
+   "en": "Old plan"
+  },
+  "draws.compare.addPlan": {
+   "de": "PDF oder Bild dahinter",
+   "en": "PDF or picture behind"
+  },
+  "draws.compare.added": {
+   "de": "{1}, Schrank {2} ({3}, {4} mm) ist neu.",
+   "en": "{1}, cabinet {2} ({3}, {4} mm) is new."
+  },
+  "draws.compare.width": {
+   "de": "{1}, Schrank {2} ({3}): Breite {4} mm, im Vergleich {5} mm.",
+   "en": "{1}, cabinet {2} ({3}): width {4} mm, {5} mm in the comparison."
+  },
+  "draws.compare.changed": {
+   "de": "{1}, Schrank {2}: {3}, im Vergleich {4}, anders ausgeführt.",
+   "en": "{1}, cabinet {2}: {3}, {4} in the comparison, built differently."
   }
  }
 }
