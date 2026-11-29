@@ -69,3 +69,7 @@
   overflow-y: auto;
   box-sizing: border-box;
 }
+/* A veil that dims the page, under a sheet that takes the whole attention (CommandMenu). */
+.veil.dim {
+  background: var(--color-veil);
+}

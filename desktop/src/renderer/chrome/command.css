@@ -1,10 +1,6 @@
-/* CommandMenu: a glass sheet, field, grouped rows, a footer naming the return key. */
-.command-veil {
-  position: fixed;
-  inset: 0;
-  z-index: var(--layer-glassSheet);
-}
-.command-menu {
+/* CommandMenu: a glass sheet over the dimming veil (menu.css), field, grouped rows, a footer naming the return key.
+   Two classes, so the sheet's place and ring win over .glass whatever order the files load in. */
+.glass.command-menu {
   position: fixed;
   top: var(--size-glassSearchTop);
   left: 50%;
@@ -15,6 +11,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--surface-glass-card), var(--shadow-dialog);
 }
 .command-body {
   flex: 1;
@@ -53,13 +50,13 @@
   align-items: center;
   gap: var(--spacing-step8);
   padding: 0 var(--spacing-step12);
+  border: var(--size-hairline) solid transparent;
   border-radius: var(--radius-row);
-  box-shadow: inset 0 0 0 var(--size-hairline) transparent;
 }
-.command-row:hover,
-.command-row.selected {
+/* One row is lit: the selection, which the keyboard and a moving pointer set alike. No separate hover look. */
+.command-row[aria-selected="true"] {
+  border-color: var(--color-lineStrong);
   background: var(--color-hover);
-  box-shadow: inset 0 0 0 var(--size-hairline) var(--color-lineStrong);
 }
 .command-lead {
   flex: none;
@@ -94,6 +91,10 @@
   padding: var(--spacing-step40) 0;
   text-align: center;
   color: var(--color-inkTertiary);
+}
+/* The status stays in place while rows answer, so a screen reader hears it when it fills. */
+.command-empty:empty {
+  padding: 0;
 }
 .command-foot {
   flex: none;

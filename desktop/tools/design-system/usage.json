@@ -42,7 +42,8 @@
   "stackGlossFront": "Glanzkante der vordersten Stapelkarte.",
   "stackSeamFront": "Naht unter der vordersten Stapelkarte.",
   "stackRing": "Ring um Stapelkarten.",
-  "dragImageRing": "Ring um das Zugbild beim Ziehen."
+  "dragImageRing": "Ring um das Zugbild beim Ziehen.",
+  "veil": "Schleier unter einem Dialog: dunkelt die Seite ab, damit das Blatt davor absteht (Befehlsmenü)."
  },
  "mood": {
   "coral": "Stimmung des Blob; keine UI-Fläche, solange kein Farbwelt-Auftrag da ist.",
@@ -57,7 +58,8 @@
   "stackFlatDrop": "Flacher Stapelschatten.",
   "stackFlatFront": "Flacher Stapel, vorderste Karte.",
   "dragImage": "Zugbild beim Ziehen.",
-  "overviewHover": "Übersichtskachel unter dem Zeiger."
+  "overviewHover": "Übersichtskachel unter dem Zeiger.",
+  "dialog": "Ring und tiefer Schatten eines Dialogs über dem Schleier (Befehlsmenü)."
  },
  "spacing": {
   "step2": "Kleinster Abstand.",

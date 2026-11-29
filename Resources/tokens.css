@@ -715,6 +715,7 @@
     --color-stackSeamFront: rgba(0, 0, 0, 0.14);
     --color-stackRing: rgba(0, 0, 0, 0.06);
     --color-dragImageRing: rgba(0, 0, 0, 0.06);
+    --color-veil: rgba(0, 0, 0, 0.5);
     --color-mood-coral: #f95c4b;
     --color-mood-apricot: #f39f5a;
     --color-mood-rose: #e8bcb9;
@@ -726,6 +727,7 @@
     --shadow-stackFlatFront: 0px -8px 24px -12px rgba(0, 0, 0, 0.22);
     --shadow-dragImage: 0px 8px 24px -12px rgba(0, 0, 0, 0.22);
     --shadow-overviewHover: 0px 14px 28px -18px rgba(0, 0, 0, 0.4);
+    --shadow-dialog: 0px 0px 0px 4px rgba(229, 229, 229, 0.8), 0px 25px 50px -12px rgba(0, 0, 0, 0.25);
     --stack-0-surface: #f5f5f5;
     --stack-0-ink: #171717;
     --stack-0-gloss: rgba(255, 255, 255, 0.9);
@@ -747,6 +749,7 @@
     --stack-4-gloss: rgba(255, 255, 255, 0.22);
     --stack-4-seam: rgba(0, 0, 0, 0.2);
     --surface-glass-card: inset 0px 0px 0px 1px rgba(255, 255, 255, 0.7), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.9), 0px -8px 24px -14px rgba(0, 0, 0, 0.22), 0px 0px 0px 1px rgba(0, 0, 0, 0.04);
+    color-scheme: light;
 }
 
 :root[data-theme="light-gray"] {
@@ -797,6 +800,7 @@
     --color-stackSeamFront: rgba(0, 0, 0, 0.7);
     --color-stackRing: rgba(0, 0, 0, 0.06);
     --color-dragImageRing: rgba(0, 0, 0, 0.06);
+    --color-veil: rgba(0, 0, 0, 0.5);
     --color-mood-coral: #f95c4b;
     --color-mood-apricot: #f39f5a;
     --color-mood-rose: #e8bcb9;
@@ -808,6 +812,7 @@
     --shadow-stackFlatFront: 0px -8px 24px -12px rgba(0, 0, 0, 0.22);
     --shadow-dragImage: 0px 8px 24px -12px rgba(0, 0, 0, 0.22);
     --shadow-overviewHover: 0px 14px 28px -18px rgba(0, 0, 0, 0.4);
+    --shadow-dialog: 0px 0px 0px 4px rgba(38, 38, 38, 1.0), 0px 25px 50px -12px rgba(0, 0, 0, 0.25);
     --stack-0-surface: #1f1f1f;
     --stack-0-ink: #fafafa;
     --stack-0-gloss: rgba(255, 255, 255, 0.22);
@@ -829,6 +834,7 @@
     --stack-4-gloss: rgba(255, 255, 255, 0.22);
     --stack-4-seam: rgba(0, 0, 0, 0.7);
     --surface-glass-card: inset 0px 0px 0px 1px rgba(255, 255, 255, 0.12), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.18), 0px -8px 24px -14px rgba(0, 0, 0, 0.6), 0px 0px 0px 1px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
 }
 }
 
@@ -875,6 +881,7 @@
     --color-stackSeamFront: rgba(0, 0, 0, 0.7);
     --color-stackRing: rgba(0, 0, 0, 0.06);
     --color-dragImageRing: rgba(0, 0, 0, 0.06);
+    --color-veil: rgba(0, 0, 0, 0.5);
     --color-mood-coral: #f95c4b;
     --color-mood-apricot: #f39f5a;
     --color-mood-rose: #e8bcb9;
@@ -886,6 +893,7 @@
     --shadow-stackFlatFront: 0px -8px 24px -12px rgba(0, 0, 0, 0.22);
     --shadow-dragImage: 0px 8px 24px -12px rgba(0, 0, 0, 0.22);
     --shadow-overviewHover: 0px 14px 28px -18px rgba(0, 0, 0, 0.4);
+    --shadow-dialog: 0px 0px 0px 4px rgba(38, 38, 38, 1.0), 0px 25px 50px -12px rgba(0, 0, 0, 0.25);
     --stack-0-surface: #1f1f1f;
     --stack-0-ink: #fafafa;
     --stack-0-gloss: rgba(255, 255, 255, 0.22);
@@ -907,4 +915,5 @@
     --stack-4-gloss: rgba(255, 255, 255, 0.22);
     --stack-4-seam: rgba(0, 0, 0, 0.7);
     --surface-glass-card: inset 0px 0px 0px 1px rgba(255, 255, 255, 0.12), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.18), 0px -8px 24px -14px rgba(0, 0, 0, 0.6), 0px 0px 0px 1px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
 }

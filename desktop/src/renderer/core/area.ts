@@ -16,8 +16,8 @@ export type Pane = {
   marks: Record<Side, RailMark[]>;
 };
 
-/** A search hit; `icon` is its own mark when the area has one, else the area's icon stands for it. */
-export type Hit = { id: string; title: string; detail?: string; icon?: Icon; open: () => void };
+/** A search hit; the area's icon stands for it in the command menu. */
+export type Hit = { id: string; title: string; detail?: string; open: () => void };
 export type TodayEntry = {
   id: string;
   title: string;

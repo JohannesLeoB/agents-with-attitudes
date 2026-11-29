@@ -421,6 +421,9 @@ def css_file(source):
     def block(selector, pairs):
         return [selector + " {"] + ["%s%s: %s;" % (INDENT, k, v) for k, v in pairs] + ["}", ""]
 
+    # Each theme also names its scheme, so native scrollbars and controls follow the active theme.
+    light.append(("color-scheme", "light"))
+    dark.append(("color-scheme", "dark"))
     out = ["/* Erzeugt aus Resources/tokens.json durch utils/generate_tokens.py. Nicht von Hand ändern. */", ""]
     out += block(":root", base + light)
     out += block(":root[data-theme=\"light-gray\"]", gray)
