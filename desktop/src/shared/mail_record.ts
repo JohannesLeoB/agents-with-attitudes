@@ -2,7 +2,8 @@
 // Every mail_* table is keyed by `inlet`, the connector id of the account.
 
 /** A connector that can carry mail: its capabilities hold `mail` (ConnectorsState.configured(for: .mail)). */
-export type MailAccount = { id: string; provider: string; title: string; account: string }
+/** `title` is the name the user chose for the mailbox (settings.mailbox.name.<inlet>) when there is one, else the connector's title; `chosen` is that chosen name alone, which also names the sender. */
+export type MailAccount = { id: string; provider: string; title: string; account: string; chosen: string }
 
 /** FolderRole, as Swift stores it in mail_folder.role. */
 export type FolderRole = 'inbox' | 'sent' | 'drafts' | 'trash' | 'spam' | 'archive' | 'starred' | 'outbox' | 'later' | 'all' | 'other'
@@ -23,6 +24,8 @@ export type MailMessage = {
   fromRaw: string
   toRaw: string
   ccRaw: string
+  bccRaw: string
+  replyToRaw: string
   snippet: string
   receivedAt: number | null
   flags: string[]
@@ -32,8 +35,9 @@ export type MailMessage = {
 
 export type MailPage = { messages: MailMessage[]; more: boolean }
 
-/** mail_body of one message (it exists only for cached ones) and the paths of its stored attachments (mail_attachment_file), by attachment id. */
-export type MailBody = { text: string | null; html: string | null; files: Record<string, string> }
+/** mail_body of one message (it exists only for cached ones) and the paths of its stored attachments (mail_attachment_file), by attachment id.
+ *  `images` are the inline images by content id (data URLs, as Swift stores them); `attachments` are the ones the body lists besides the message row's. */
+export type MailBody = { text: string | null; html: string | null; images: Record<string, string>; attachments: MailAttachment[]; files: Record<string, string> }
 
 /** The folders Swift keeps only in the app (Folder.starredID, laterID, outboxID). */
 export const starredFolder = 'local:starred'
