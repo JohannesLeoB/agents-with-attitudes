@@ -1,9 +1,9 @@
 // Korpus: the construction view of the one cabinet picked in the open variant.
 // Center draws its real parts (sides, bottom, top, back, shelves) in iso or front view; the lanes list the cabinets and hold the measures.
-import { type ReactNode, useMemo } from 'react'
+import { type PointerEvent, type ReactNode, useMemo, useState } from 'react'
 import { Chip, FieldRow, Fold, Hint, LaneRow, Placeholder, Stepper, Surface, ValueText } from '../../chrome'
 import { t } from '../../core/texts'
-import { board, frontWorld, onPaper, type SheetItem, type ViewSpec } from './composer'
+import { board, frontWorld, isoProjector, onPaper, type SheetItem, type ViewSpec } from './composer'
 import * as edit from './edits'
 import { isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
 import { type CabinetMeasures, MeasureField, measuresOf } from './configure'
@@ -47,12 +47,111 @@ function carcassParts(variant: Variant, picked: Picked, packs: Packs): Part[] | 
   }
 }
 
-/** The carcass in iso or front view at the center, on paper. */
-export function CarcassCanvas({ variant, packs, library, style, selection, mode, render }: {
-  variant: Variant | undefined; packs: Packs; library: LibraryCabinet[]; style: { view: ViewSpec; iso: IsoStyle }; selection: Selection
-  mode: 'iso' | 'front'; render: (items: SheetItem[]) => ReactNode
+type Vec3 = [number, number, number]
+/** The sizes the pack knows, to snap to while dragging; the drag is never held by them. */
+export interface Snaps { width: number[]; height: number[]; depth: number[] }
+
+/** Corners and edges of the carcass's bounding box as handles: dragging one moves the box's faces along the axes it touches. Sizes near a pack size snap to it. */
+function Handles({ box, project, sizes, snaps, onCommit }: {
+  box: { min: Vec3; max: Vec3 }; project: (p: Vec3) => [number, number]; sizes: Vec3; snaps: Snaps; onCommit: (sizes: Vec3) => void
 }) {
+  const [live, setLive] = useState<{ at: [number, number]; sizes: Vec3 } | null>(null)
+  const signs: Vec3[] = []
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    const touched = Math.abs(x) + Math.abs(y) + Math.abs(z)
+    if (touched >= 2) signs.push([x, y, z])
+  }
+  const pointAt = (s: Vec3): Vec3 => [0, 1, 2].map((a) => (s[a] < 0 ? box.min[a] : s[a] > 0 ? box.max[a] : (box.min[a] + box.max[a]) / 2)) as Vec3
+  const lists = [snaps.width, snaps.depth, snaps.height]
+  const start = (event: PointerEvent<SVGCircleElement>, s: Vec3) => {
+    event.stopPropagation()
+    const target = event.currentTarget
+    target.setPointerCapture(event.pointerId)
+    const scale = target.ownerSVGElement!.getScreenCTM()!.a
+    const origin = pointAt(s), from = project(origin)
+    const unit = [0, 1, 2].map((a) => {
+      const moved = project(origin.map((v, i) => (i === a ? v + 1 : v)) as Vec3)
+      return [(moved[0] - from[0]) * s[a], (moved[1] - from[1]) * s[a]] as [number, number]
+    })
+    const down = { x: event.clientX, y: event.clientY }
+    const move = (e: globalThis.PointerEvent) => {
+      const d: [number, number] = [(e.clientX - down.x) / scale, (e.clientY - down.y) / scale]
+      const axes = [0, 1, 2].filter((a) => s[a] !== 0)
+      // The drag on the paper is shared among the axes the handle touches, the way a least-squares move would: delta = Jᵀ (J Jᵀ)⁻¹ d.
+      let a00 = 0, a01 = 0, a11 = 0
+      for (const a of axes) { a00 += unit[a][0] * unit[a][0]; a01 += unit[a][0] * unit[a][1]; a11 += unit[a][1] * unit[a][1] }
+      const det = a00 * a11 - a01 * a01
+      if (Math.abs(det) < 1e-9) return
+      const x0 = (a11 * d[0] - a01 * d[1]) / det, x1 = (a00 * d[1] - a01 * d[0]) / det
+      const next = [...sizes] as Vec3
+      for (const a of axes) {
+        const size = sizes[a] + unit[a][0] * x0 + unit[a][1] * x1
+        const px = Math.hypot(unit[a][0], unit[a][1]) * scale
+        const tolerance = px > 0 ? 6 / px : 0
+        const near = lists[a].filter((c) => Math.abs(c - size) <= tolerance).sort((p, q) => Math.abs(p - size) - Math.abs(q - size))[0]
+        next[a] = Math.max(1, Math.round(near ?? size))
+      }
+      setLive({ at: project(origin), sizes: next })
+      latest = next
+    }
+    let latest: Vec3 | undefined
+    const up = () => {
+      removeEventListener('pointermove', move)
+      removeEventListener('pointerup', up)
+      setLive(null)
+      if (latest && latest.some((v, i) => v !== sizes[i])) onCommit(latest)
+    }
+    addEventListener('pointermove', move)
+    addEventListener('pointerup', up)
+  }
+  return (
+    <g>
+      {signs.map((s, k) => {
+        const [x, y] = project(pointAt(s))
+        const corner = Math.abs(s[0]) + Math.abs(s[1]) + Math.abs(s[2]) === 3
+        return <circle key={k} cx={x} cy={y} r={corner ? 1.6 : 1.2} className="carcass-handle" onPointerDown={(event) => start(event, s)} />
+      })}
+      {live && (
+        <text x={live.at[0] + 3} y={live.at[1] - 3} fontSize={4} className="carcass-handle-value">
+          {Math.round(live.sizes[0])} × {Math.round(live.sizes[1])} × {Math.round(live.sizes[2])}
+        </text>
+      )}
+    </g>
+  )
+}
+
+/** The carcass in iso or front view at the center, on paper. A double click in iso shows corners and edges to drag. */
+export function CarcassCanvas({ variant, packs, library, style, selection, mode, render, editing, snaps }: {
+  variant: Variant | undefined; packs: Packs; library: LibraryCabinet[]; style: { view: ViewSpec; iso: IsoStyle }; selection: Selection
+  mode: 'iso' | 'front'; render: (items: SheetItem[]) => ReactNode; editing: Editing; snaps: Snaps
+}) {
+  const [handles, setHandles] = useState(false)
   const picked = useMemo(() => pickedOf(variant, selection, library, packs), [variant, selection, library, packs])
+  const carcass = useMemo(() => {
+    if (!variant || !picked) return undefined
+    const parts = carcassParts(variant, picked, packs)
+    return 'error' in parts ? undefined : parts
+  }, [variant, picked, packs])
+  const cell = { view: 'iso' as const, x: 0, y: 0, w: isoWorld, h: isoWorld, dims: false }
+  const project = useMemo(() => (carcass ? isoProjector(carcass, packs, style.view, style.iso, cell) : undefined), [carcass, packs, style])
+  const box = useMemo(() => {
+    const own = (carcass ?? []).filter((p) => p.role === packs.kitchen.roles['carcass'])
+    if (!own.length) return undefined
+    return {
+      min: [Math.min(...own.map((p) => p.x)), Math.min(...own.map((p) => p.y)), Math.min(...own.map((p) => p.z))] as Vec3,
+      max: [Math.max(...own.map((p) => p.x + p.w)), Math.max(...own.map((p) => p.y + p.d)), Math.max(...own.map((p) => p.z + p.h))] as Vec3,
+    }
+  }, [carcass, packs]),
+  /* sizes in the order of the axes: width (x), depth (y), height (z) */
+  sizes = picked?.measures ? ([picked.measures.width, picked.measures.depth, picked.measures.height] as Vec3) : undefined
+  const commit = ([w, d, h]: Vec3) => {
+    const { raws, index: v, apply } = editing
+    let next = raws
+    if (w !== sizes?.[0]) next = edit.setWidth(next, v, selection.zone, selection.segment, w)
+    if (h !== sizes?.[2]) next = edit.setMeasure(next, v, selection.zone, selection.segment, 'height', h)
+    if (d !== sizes?.[1]) next = edit.setMeasure(next, v, selection.zone, selection.segment, 'depth', d)
+    apply(next)
+  }
   const picture = useMemo(() => {
     if (!variant || !picked) return undefined
     const parts = carcassParts(variant, picked, packs)
@@ -64,8 +163,10 @@ export function CarcassCanvas({ variant, packs, library, style, selection, mode,
   if (!picked || !picture) return <Placeholder text={t('draws.carcass.pick')} />
   if ('error' in picture) return <Hint>{picture.error}</Hint>
   return (
-    <Surface world={picture.world} fitKey={`${variant?.id}-${mode}-${picture.world.w}-${picture.world.h}`} poseKey={`carcass-${variant?.id}-${mode}-${selection.zone}-${selection.segment}`}>
+    <Surface world={picture.world} fitKey={`${variant?.id}-${mode}-${picture.world.w}-${picture.world.h}`} poseKey={`carcass-${variant?.id}-${mode}-${selection.zone}-${selection.segment}`}
+      onDouble={mode === 'iso' ? () => setHandles(!handles) : undefined}>
       {render(picture.items)}
+      {handles && mode === 'iso' && box && project && sizes && <Handles box={box} project={project} sizes={sizes} snaps={snaps} onCommit={commit} />}
     </Surface>
   )
 }

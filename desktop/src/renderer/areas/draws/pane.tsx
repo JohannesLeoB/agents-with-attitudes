@@ -62,6 +62,13 @@ const style = defaultStyle(packs, (raw as { look: { azimuth: number; tilt: numbe
 const layouts = packs.layouts.map((layout) => layout.id);
 const widths: number[] = ((raw as { widths?: number[] }).widths ?? []).filter((width) => width > 0);
 const stages = ["planning", "proof", "final"];
+/** The sizes of the pack's kinds and the usual widths, for dragged corners to snap to. */
+const snaps = {
+  width: [...new Set([...widths, ...Object.values(packs.kitchen.kinds).map((k) => Math.round(k.width))])],
+  height: [...new Set(Object.values(packs.kitchen.kinds).map((k) => Math.round(k.height)))],
+  depth: [...new Set(Object.values(packs.kitchen.kinds).map((k) => Math.round(k.depth)))],
+};
+
 const sheetBox = (format: string): Box => {
   const at = sheetAt(packs, format);
   return { x: 0, y: 0, w: at.width, h: at.height };
@@ -305,7 +312,7 @@ function Left({ control }: { control: LaneControl }) {
 }
 
 function Center({ control }: { control: LaneControl }) {
-  const { view, variant, drawn, open } = useOpen();
+  const { view, variant, drawn, open, editing } = useOpen();
   const { other } = useOther(open.raws);
   const [stored, setStored] = useState(false);
   const editor = view.editor === "files" ? "plan" : view.editor;
@@ -327,7 +334,7 @@ function Center({ control }: { control: LaneControl }) {
       <CompareCanvas variant={variant} other={other} packs={packs} library={library} style={style} />
     ) : editor === "carcass" ? (
       <CanvasWell>
-        <CarcassCanvas variant={variant} packs={packs} library={library} style={style} selection={view.selection} mode={view.carcassView} render={(items) => <SheetItems items={items} />} />
+        <CarcassCanvas variant={variant} packs={packs} library={library} style={style} selection={view.selection} mode={view.carcassView} render={(items) => <SheetItems items={items} />} editing={editing} snaps={snaps} />
       </CanvasWell>
     ) : editor === "configurator" ? (
       <CanvasWell>

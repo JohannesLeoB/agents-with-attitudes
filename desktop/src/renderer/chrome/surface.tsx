@@ -22,13 +22,15 @@ export const CanvasStage = ({ cursor = 'crosshair', ...rest }: Omit<ComponentPro
 )
 
 /** Zoom and pan over an SVG world in millimetres: pinch or ⌘-scroll zooms around the pointer, scroll and drag pan, double click fits. A click without movement picks the element that carries data-pick. */
-export function Surface({ world, children, fitKey, poseKey, onPick }: {
+export function Surface({ world, children, fitKey, poseKey, onPick, onDouble }: {
   world: Box
   children: ReactNode
   /** Fits the world again whenever this changes. */
   fitKey: string
   /** Names this surface: its zoom and pan are kept under it and come back after a restart. */
   poseKey?: string
+  /** A double click does this instead of fitting the world. */
+  onDouble?: () => void
   onPick?: (pick: string | undefined) => void
 }) {
   const host = useRef<HTMLDivElement>(null)
@@ -109,6 +111,7 @@ export function Surface({ world, children, fitKey, poseKey, onPick }: {
         onPick(hit?.getAttribute('data-pick') ?? undefined)
       }}
       onDoubleClick={() => {
+        if (onDouble) return onDouble()
         moved.current = false
         keep(undefined)
         fit()
