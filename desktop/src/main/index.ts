@@ -1,15 +1,15 @@
 // The Electron main process: one window, the alfa:// scheme for the UI and the user's data, and the few
 // things only the main process may do (PDF, save dialog, snapshot for checks without a visible window).
-import { app, BrowserWindow, dialog, ipcMain, protocol, screen, session, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, protocol, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent, type MenuItemConstructorOptions } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
-import { allowed } from './file_roots'
 import * as mail from './mail'
 import * as projects from './projects'
 import * as settings from './settings'
 import { support } from './sqlite'
 import * as knowledge from './knowledge'
 import * as stash from './stash'
+import { text } from './texts'
 
 const renderer = path.join(__dirname, '../renderer')
 const works = path.join(support, 'Draws/Arbeiten')
@@ -53,6 +53,26 @@ function handle(channel: string, work: (event: IpcMainInvokeEvent, ...args: any[
     return work(event, ...args)
   })
 }
+
+/** Whether a URL is the app's own page. */
+function isAppPage(url: string) {
+  try {
+    const page = appPage()
+    const target = new URL(url)
+    return target.protocol === page.protocol && target.host === page.host
+  } catch {
+    return false
+  }
+}
+
+/** Hands a link to the Mac: the browser, the mail program, the phone app. */
+function handOver(url: string) {
+  try { new URL(url) } catch { return }
+  void shell.openExternal(url)
+}
+
+/** A file name as it is written to disk: a "/" becomes ":", which Finder shows as "/". */
+const diskName = (name: string) => name.replaceAll('/', ':').replaceAll('\0', '')
 
 function inside(root: string, file: string) {
   return file === root || file.startsWith(root + path.sep)
@@ -104,8 +124,10 @@ function answer(request: Request): Response {
       return Response.json(mail.body(url.searchParams.get('inlet') ?? '', url.searchParams.get('id') ?? ''))
     case '/file':
     {
-      const file = allowed(url.searchParams.get('path') ?? '', inside)
-      return file ? send(file) : new Response('', { status: 403 })
+      // A relative path is one a Draws work stored: it resolves against the folder of the work files.
+      const wanted = url.searchParams.get('path') ?? ''
+      const file = path.resolve(works, wanted)
+      return fs.existsSync(file) && fs.statSync(file).isFile() ? send(file) : new Response('', { status: 404 })
     }
   }
   return new Response('', { status: 404 })
@@ -150,16 +172,37 @@ function open() {
     webPreferences: { preload: path.join(__dirname, '../preload/index.cjs'), contextIsolation: true, sandbox: true },
   })
   window.on('page-title-updated', (event) => event.preventDefault())
-  // The window shows the app's page and nothing else: no other navigation, no new windows.
+  // The window stays on the app's page; every other target goes to the Mac, which opens it in its program.
   window.webContents.on('will-navigate', (event, url) => {
-    try {
-      const page = appPage()
-      const target = new URL(url)
-      if (target.protocol === page.protocol && target.host === page.host) return
-    } catch { /* not a URL: refused */ }
+    if (isAppPage(url)) return
     event.preventDefault()
+    handOver(url)
   })
-  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    handOver(url)
+    return { action: 'deny' }
+  })
+  window.webContents.on('context-menu', (_event, params) => {
+    const entries: MenuItemConstructorOptions[] = []
+    if (params.isEditable && params.misspelledWord) {
+      for (const word of params.dictionarySuggestions)
+        entries.push({ label: word, click: () => window.webContents.replaceMisspelling(word) })
+      entries.push({ label: text('shell.menu.addWord'), click: () => window.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord) })
+      entries.push({ type: 'separator' })
+    }
+    if (params.linkURL) {
+      entries.push({ label: text('shell.menu.openLink'), click: () => handOver(params.linkURL) })
+      entries.push({ label: text('shell.menu.copyLink'), click: () => clipboard.writeText(params.linkURL) })
+      entries.push({ type: 'separator' })
+    }
+    const edit = params.editFlags
+    if (params.isEditable) entries.push({ label: text('shell.menu.cut'), role: 'cut', enabled: edit.canCut })
+    if (params.isEditable || params.selectionText) entries.push({ label: text('shell.menu.copy'), role: 'copy', enabled: edit.canCopy })
+    if (params.isEditable) entries.push({ label: text('shell.menu.paste'), role: 'paste', enabled: edit.canPaste })
+    if (params.isEditable || params.selectionText) entries.push({ label: text('shell.menu.selectAll'), role: 'selectAll', enabled: edit.canSelectAll })
+    while (entries.at(-1)?.type === 'separator') entries.pop()
+    if (entries.length) Menu.buildFromTemplate(entries).popup({ window })
+  })
   const query = process.env.ALFA_AREA ? '#' + process.env.ALFA_AREA : ''
   if (process.env.ELECTRON_RENDERER_URL) window.loadURL(process.env.ELECTRON_RENDERER_URL + query)
   else window.loadURL('alfa://app/index.html' + query)
@@ -180,9 +223,10 @@ function open() {
 }
 
 app.whenReady().then(() => {
-  // No permission (camera, location, notifications ...) is given to any page.
-  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
-  session.defaultSession.setPermissionCheckHandler(() => false)
+  // The app's own page is given every permission it asks for (the clipboard, for one); any other origin none.
+  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback, details) => callback(isAppPage(details.requestingUrl)))
+  session.defaultSession.setPermissionCheckHandler((_contents, _permission, origin, details) =>
+    isAppPage(details.requestingUrl ?? origin))
   protocol.handle('alfa', async (request) => {
     try {
       return answer(request)
@@ -214,15 +258,22 @@ app.whenReady().then(() => {
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
     projects.write(rules, ref, old as never, next as never))
   handle('projectsCreate', (_event, rules: projects.Rules, draft: projects.Draft) => projects.create(rules, draft))
-  handle('saveDownload', (_event, name: string, bytes: Uint8Array) => {
-    const folder = app.getPath('downloads')
-    const wanted = path.basename(name)
-    const ending = path.extname(wanted)
-    const stem = wanted.slice(0, wanted.length - ending.length)
-    let target = path.join(folder, wanted)
-    for (let number = 2; fs.existsSync(target); number++) target = path.join(folder, `${stem} ${number}${ending}`)
-    fs.writeFileSync(target, bytes)
-    return target
+  handle('saveDownload', async (event, name: string, bytes: Uint8Array) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const target = await dialog.showSaveDialog(window!, { defaultPath: path.join(app.getPath('downloads'), diskName(name)) })
+    if (target.canceled || !target.filePath) return ''
+    fs.writeFileSync(target.filePath, bytes)
+    return target.filePath
+  })
+  handle('openFile', async (_event, file: string) => {
+    const problem = await shell.openPath(file)
+    if (problem) throw new Error(problem)
+    return true
+  })
+  handle('revealFile', (_event, file: string) => { shell.showItemInFolder(file); return true })
+  handle('previewFile', (event, file: string) => {
+    BrowserWindow.fromWebContents(event.sender)?.previewFile(file, path.basename(file))
+    return true
   })
   handle('pdf', async (event, name: string) => {
     const window = BrowserWindow.fromWebContents(event.sender)

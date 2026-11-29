@@ -22,6 +22,9 @@ declare global {
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
       saveDownload: (name: string, bytes: Uint8Array) => Promise<string>
+      openFile: (path: string) => Promise<boolean>
+      revealFile: (path: string) => Promise<boolean>
+      previewFile: (path: string) => Promise<boolean>
       settingsWrite: (key: string, value: unknown) => Promise<SettingsResult>
       settingsSetPermission: (name: string, on: boolean) => Promise<SettingsResult>
       projectsWrite: (rules: FolderRules, ref: ProjectRef, old: Facts, next: Facts) => Promise<SettingsResult>
@@ -217,7 +220,12 @@ export function useSignalReady(ready = true) {
   }, [ready])
 }
 
-/** Writes a file into Downloads (a number is added when the name is taken) and returns its path. In a browser it downloads instead. */
+/** The Mac opens the file in its program, shows it in Finder, or previews it with Quick Look. A browser has no disk path: nothing happens. */
+export const openFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.openFile(path) : Promise.resolve(false))
+export const revealFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.revealFile(path) : Promise.resolve(false))
+export const previewFile = (path: string): Promise<boolean> => (inApp() ? window.alfaShell!.previewFile(path) : Promise.resolve(false))
+
+/** Saves a file where the user chooses (the dialog starts in Downloads with the full name) and returns its path, or '' when cancelled. In a browser it downloads instead. */
 export async function saveDownload(name: string, blob: Blob): Promise<string> {
   if (inApp()) return window.alfaShell!.saveDownload(name, new Uint8Array(await blob.arrayBuffer()))
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name })

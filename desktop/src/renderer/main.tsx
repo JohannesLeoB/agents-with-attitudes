@@ -76,12 +76,7 @@ function App() {
   }, []);
 
   return (
-    <div
-      onContextMenu={(event) => {
-        if (!(event.target as HTMLElement).closest("input, textarea, [contenteditable=true], .body"))
-          event.preventDefault();
-      }}
-    >
+    <div>
       <Blob areas={AREAS} current={area.id} onSearch={() => setSearching(true)} />
       <Avatar code={s.profile.code} onClick={() => openSettings("me", "profile")} />
       <Stage key={area.id} area={area} />

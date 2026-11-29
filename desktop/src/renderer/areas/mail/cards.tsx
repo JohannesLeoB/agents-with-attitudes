@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Glyph, SymbolButton } from "../../chrome";
 import { showMenu } from "../../chrome";
-import { saveStored, type StoredFile } from "../../core/files";
+import { openFile } from "../../core/bridge";
+import { fileEntries, saveStored, type StoredFile } from "../../core/files";
 import { fileSize, longDate } from "../../core/format";
 import { t } from "../../core/texts";
 import { projects } from "../projects/model";
@@ -9,11 +10,11 @@ import { settings } from "../settings/model";
 import { account, attach, type Draft, editDraft, hasRole, mail, type Message } from "./model";
 
 export const Attachment = ({ file, remove }: { file: StoredFile; remove?: () => void }) => (
-  <div className="attachment">
+  <div className="attachment" onContextMenu={(e) => showMenu(e, fileEntries(file.path, () => void saveStored(file)))}>
     <span className="file">
       <Glyph icon="doc" />
     </span>
-    <b title={file.name}>{file.name}</b>
+    <b title={file.name} onClick={() => file.path && void openFile(file.path)}>{file.name}</b>
     <span>{fileSize(file.size)}</span>
     {remove ? (
       <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={remove} />

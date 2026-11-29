@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { cx, Glyph, Mark, SymbolButton, TextButton } from "../../chrome";
+import { cx, Glyph, Mark, showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
 import { RichRow } from "../../chrome";
-import { pickFiles } from "../../core/files";
+import { openFile } from "../../core/bridge";
+import { fileEntries, pickFiles } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
 import { go } from "../../core/navigate";
 import { newId, patch } from "../../core/store";
@@ -265,9 +266,13 @@ function Files({ project }: { project: m.Project }) {
           {project.files
             .filter((f) => f.folder === folder)
             .map((file) => (
-              <div key={file.id} className="folder-row file">
+              <div
+                key={file.id}
+                className="folder-row file"
+                onContextMenu={(e) => showMenu(e, fileEntries(file.absolute, () => void m.saveFile(file)))}
+              >
                 <Glyph icon="doc" />
-                <span title={file.name}>{file.name}</span>
+                <span title={file.name} onClick={() => file.absolute && void openFile(file.absolute)}>{file.name}</span>
                 <small>{fileSize(file.size)}</small>
                 <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void m.saveFile(file)} />
                 <SymbolButton

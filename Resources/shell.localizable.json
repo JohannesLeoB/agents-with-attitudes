@@ -1624,6 +1624,38 @@
   "knowledge.field.locator": {
    "de": "Fundstelle",
    "en": "Locator"
+  },
+  "shell.menu.cut": {
+   "de": "Ausschneiden",
+   "en": "Cut"
+  },
+  "shell.menu.copy": {
+   "de": "Kopieren",
+   "en": "Copy"
+  },
+  "shell.menu.paste": {
+   "de": "Einsetzen",
+   "en": "Paste"
+  },
+  "shell.menu.selectAll": {
+   "de": "Alles auswählen",
+   "en": "Select all"
+  },
+  "shell.menu.addWord": {
+   "de": "Zum Wörterbuch hinzufügen",
+   "en": "Add to dictionary"
+  },
+  "shell.menu.openLink": {
+   "de": "Link öffnen",
+   "en": "Open link"
+  },
+  "shell.menu.copyLink": {
+   "de": "Link kopieren",
+   "en": "Copy link"
+  },
+  "shell.file.saveAs": {
+   "de": "Sichern unter …",
+   "en": "Save as …"
   }
  }
 }

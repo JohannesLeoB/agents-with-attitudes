@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { SymbolButton, TextButton } from "../../chrome";
+import { showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
-import { fileURL } from "../../core/bridge";
+import { fileURL, openFile } from "../../core/bridge";
 import { parseCsv } from "../../core/csv";
-import { fileBlob, pickFiles } from "../../core/files";
+import { exportFile, fileBlob, fileEntries, pickFiles } from "../../core/files";
 import { longDate } from "../../core/format";
 import { notify } from "../../core/notices";
 import { newId, patch } from "../../core/store";
@@ -24,6 +24,12 @@ export function useFileUrl(id: string | undefined) {
     };
   }, [id]);
   return url;
+}
+
+/** Saves a photo under its own file name. */
+async function saveImage(url: string, path: string | undefined) {
+  const blob = await fetch(url).then((r) => r.blob());
+  await exportFile(path?.split("/").pop() ?? "image", blob);
 }
 
 /** The photo of an entry: a file kept in the area, or the file of the Swift app's Images folder. */
@@ -53,7 +59,15 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
         void takePhoto(Array.from(e.dataTransfer.files));
       }}
     >
-      {image && <img className="item-photo" src={image} alt="" />}
+      {image && (
+        <img
+          className="item-photo"
+          src={image}
+          alt=""
+          onClick={() => item.imagePath && void openFile(item.imagePath)}
+          onContextMenu={(e) => showMenu(e, fileEntries(item.imagePath, () => void saveImage(image, item.imagePath)))}
+        />
+      )}
       {amount && (
         <FieldRow
           label={amount.name}

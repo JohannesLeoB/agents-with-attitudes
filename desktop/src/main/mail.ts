@@ -1,6 +1,8 @@
 // Reads the mail the Swift app caches in alfa.sqlite, the way MailboxStore reads it. Read only: Swift syncs with IMAP and SMTP,
 // so a local change would be overwritten. It never runs migrations and never creates a table or the file: what is missing reads as empty.
 import path from 'node:path'
+import { bookmarkPath } from './bookmark'
+import * as settings from './settings'
 import { laterFolder, outboxFolder, starredFolder, type FolderRole, type MailAccount, type MailAttachment, type MailBody, type MailFolder, type MailMessage, type MailPage } from '../shared/mail_record'
 import { columns, hasTable, open as openFile, support, text } from './sqlite'
 import type { DatabaseSync } from 'node:sqlite'
@@ -121,6 +123,18 @@ export function messages(inlet: string, folder: string, offset: number, limit: n
   })
 }
 
+const mailFolderKey = 'settings.mailStore.folder'
+/** AppIdentity.mailAttachmentFolder */
+const mailAttachmentFolder = 'mail-attachments'
+
+/** AttachmentFileStore.root(for:): `mail-attachments` inside the stored bookmark's folder, or in the support folder when no bookmark is set. A bookmark that cannot be read gives none. */
+function attachmentRoot(): string | undefined {
+  const stored = settings.read([mailFolderKey])[mailFolderKey]
+  if (stored === undefined || stored === null) return path.join(support, mailAttachmentFolder)
+  const resolved = typeof stored === 'string' ? bookmarkPath(Buffer.from(stored, 'base64')) : undefined
+  return resolved && path.join(resolved, mailAttachmentFolder)
+}
+
 /** The cached body of one message and the stored files of its attachments. A message Swift never opened has no body: the text is null. */
 export function body(inlet: string, id: string): MailBody {
   return reading<MailBody>({ text: null, html: null, files: {} }, (db) => {
@@ -131,6 +145,9 @@ export function body(inlet: string, id: string): MailBody {
     if (hasTable(db, 'mail_attachment_file'))
       for (const entry of db.prepare('select attachment, path from mail_attachment_file where inlet = ? and message = ?').all(inlet, id) as { attachment: string; path: string }[])
         files[entry.attachment] = entry.path
+    // Swift stores each file's path relative to the attachment folder (digest/digest/digest/name): the app hands out the full path.
+    const root = attachmentRoot()
+    if (root) for (const id of Object.keys(files)) if (!path.isAbsolute(files[id])) files[id] = path.join(root, files[id])
     return { text: row?.text ?? null, html: row?.html ?? null, files }
   })
 }

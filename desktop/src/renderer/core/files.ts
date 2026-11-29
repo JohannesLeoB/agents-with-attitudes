@@ -1,4 +1,5 @@
-import { fileURL, saveDownload } from "./bridge";
+import { fileURL, openFile, previewFile, revealFile, saveDownload } from "./bridge";
+import type { MenuEntry } from "../chrome";
 import { del, get, set } from "idb-keyval";
 import { notify } from "./notices";
 import { newId } from "./store";
@@ -26,15 +27,29 @@ export function pickFiles(accept = "", multiple = true): Promise<File[]> {
   });
 }
 
-/** Writes into the Downloads folder in the app, or downloads in a browser. */
+/** Opens the save dialog in the app, or downloads in a browser. */
 export async function exportFile(name: string, content: Blob | string) {
   const blob = typeof content === "string" ? new Blob([content], { type: "text/plain;charset=utf-8" }) : content;
   try {
     const path = await saveDownload(name, blob);
+    if (!path) return;
     notify(t("shell.file.saved", path.split("/").pop() ?? path));
   } catch (error) {
     notify(t("shell.sichernGingNicht", String(error)));
   }
+}
+
+/** The entries every file offers: open in its program, preview, show in Finder, save as. `save` is the file's own save. A file without a place on disk offers only saving. */
+export function fileEntries(path: string | undefined, save: () => void): MenuEntry[] {
+  const save_ = { label: t("shell.file.saveAs"), run: save };
+  if (!path) return [save_];
+  return [
+    { label: t("shell.action.open"), run: () => void openFile(path) },
+    { label: t("projects.file.preview"), run: () => void previewFile(path) },
+    { label: t("projects.file.finder"), run: () => void revealFile(path) },
+    "separator",
+    save_,
+  ];
 }
 
 export async function saveStored(file: StoredFile) {
