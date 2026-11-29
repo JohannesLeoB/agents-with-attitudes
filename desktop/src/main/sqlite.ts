@@ -10,9 +10,12 @@ export const support = path.join(supportRoot, 'alfa_os')
 /** Where the Stash keeps its stores. */
 export const stashSupport = path.join(supportRoot, 'DIYStash')
 
-/** Opens a database file; `undefined` when it is not there. It never creates a file. */
-export function open(file: string, write = false): DatabaseSync | undefined {
-  if (!fs.existsSync(file)) return undefined
+/** Opens a database file; `undefined` when it is not there. Only a write that asks for `create` makes the file (and its folder). */
+export function open(file: string, write = false, create = false): DatabaseSync | undefined {
+  if (!fs.existsSync(file)) {
+    if (!(write && create)) return undefined
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+  }
   const db = new DatabaseSync(file, write ? {} : { readOnly: true })
   db.exec('PRAGMA busy_timeout = 5000')
   return db
@@ -24,9 +27,9 @@ export const hasTable = (db: DatabaseSync, name: string) =>
 export const columns = (db: DatabaseSync, table: string) =>
   new Set((db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name))
 
-/** Runs one write as Swift's database does: an immediate transaction, so the two apps never interleave. A failed write is rolled back and rethrown as it was. */
-export function transaction<T>(file: string, work: (db: DatabaseSync) => T): T {
-  const db = open(file, true)
+/** Runs one write as Swift's database does: an immediate transaction, so the two apps never interleave. With `create` a missing file is made first. A failed write is rolled back and rethrown as it was. */
+export function transaction<T>(file: string, work: (db: DatabaseSync) => T, create = false): T {
+  const db = open(file, true, create)
   if (!db) throw new Error('missing ' + path.basename(file))
   try {
     db.exec('BEGIN IMMEDIATE')

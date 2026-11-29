@@ -253,6 +253,7 @@ app.whenReady().then(() => {
   handle('stashRestoreItem', (_event, dataset: string, asideFile: string) => stash.restoreItem(dataset, asideFile))
   handle('stashUndoStock', (_event, dataset: string, position: number, who: string, undo: string, undoOf: string) =>
     stash.undoStock(dataset, position, who, undo, undoOf))
+  handle('stashRenameDataset', (_event, dataset: string, name: string) => stash.renameDataset(dataset, name))
   handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))
   handle('settingsSetPermission', (_event, name: string, on: boolean) => settings.setPermission(name, on))
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>
