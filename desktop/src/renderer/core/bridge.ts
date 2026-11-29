@@ -3,7 +3,8 @@
 import { get, set } from 'idb-keyval'
 import type { StoredFile } from './files'
 import type { Facts } from '../../shared/project_facts'
-import type { Failure, FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef } from '../../shared/project_record'
+import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef } from '../../shared/project_record'
+import type { Failure, Result } from '../../shared/result'
 import type { MailAccount, MailBody, MailFolder, MailMessage, MailPage } from '../../shared/mail_record'
 import * as sampleMail from './sample/mail'
 import * as sampleProjects from './sample/projects'
@@ -33,7 +34,7 @@ declare global {
 }
 
 /** A refusal from the Stash writes: a text key and its values, shown with t(). */
-export interface StashResult { error?: { key: string; args: string[] } }
+export type StashResult = Result
 /** What the current filter hands a new item: its group, subgroup and place. */
 export interface StashPreset { group?: string; subgroup?: string; place?: string }
 
@@ -76,7 +77,7 @@ export async function saveWork(name: string, data: unknown) {
 }
 
 /** The settings, keyed the way the Swift app keeps them in alfa.sqlite (values are the JSON it stores). In the app they are the Swift app's, in a browser the sample world. */
-export type SettingsResult = StashResult
+export type SettingsResult = Result
 export const readSettings = (keys: string[]): Promise<Record<string, unknown>> =>
   inApp() ? json('/settings?keys=' + encodeURIComponent(keys.join(','))) : sampleSettings.read(keys)
 /** What each permission shares; `missing` names a table or column of the Swift database that is not there, the rest are the defaults. */

@@ -33,6 +33,3 @@ export type ProjectFileEntry = { id: string; name: string; size: number; type: s
 
 /** What a new folder starts from, as ProjectDraft.facts. */
 export type ProjectDraft = { start: 'project' | 'lead' | 'supplement'; year: number; facts: Facts }
-
-export type Failure = { error: { key: string; args: string[] } }
-export type Result = { error?: { key: string; args: string[] } }

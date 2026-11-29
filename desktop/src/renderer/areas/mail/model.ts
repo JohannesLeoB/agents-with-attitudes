@@ -1,6 +1,7 @@
 // The mail area's state. The mail is the Swift app's cache (in a plain browser, the sample world); both come through the bridge, read per folder.
 // In the app it is read only: a change would be overwritten by Swift's sync, so every write is refused with a notice and changes nothing.
 // Only what is on screen (folder, open cards, drafts, filter) and which messages were filed to a project is kept by this app itself.
+import type { Result } from "../../../shared/result";
 import type { Icon } from "../../chrome";
 import {
   mailAccounts,
@@ -232,7 +233,7 @@ export function visible(state: MailState, needle = ""): Message[] {
     .filter((m) => !wanted || [m.from, m.subject, m.body].some((text) => text.toLowerCase().includes(wanted)));
 }
 
-const refused = (result: { error?: { key: string; args: string[] } }) => {
+const refused = (result: Result) => {
   if (!result.error) return false;
   notify(t(result.error.key, ...result.error.args));
   return true;

@@ -5,7 +5,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import * as folderName from '../shared/folder_name'
 import { appleJSON, emptyFacts, mergeFacts, readFacts, type Facts } from '../shared/project_facts'
-import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, Result, SchemeFolder } from '../shared/project_record'
+import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, SchemeFolder } from '../shared/project_record'
+import type { Failure, Result } from '../shared/result'
 import { bookmarkPath } from './bookmark'
 import * as settings from './settings'
 
@@ -13,7 +14,7 @@ export type { FolderRules as Rules, ProjectDraft as Draft, ProjectRef as Ref }
 
 const rootKey = 'projects.folder.root'
 
-const fail = (key: string, ...args: string[]): { error: { key: string; args: string[] } } => ({ error: { key, args } })
+const fail = (key: string, ...args: string[]): Failure => ({ error: { key, args } })
 
 /** The root folder: the path inside Swift's bookmark. `none` when there is no bookmark or it gives no path. */
 export function root(): { path?: string; source: 'bookmark' | 'none' } {

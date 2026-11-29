@@ -1,25 +1,11 @@
 // Reads the mail the Swift app caches in alfa.sqlite, the way MailboxStore reads it. Read only: Swift syncs with IMAP and SMTP,
 // so a local change would be overwritten. It never runs migrations and never creates a table or the file: what is missing reads as empty.
-import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
 import { laterFolder, outboxFolder, starredFolder, type FolderRole, type MailAccount, type MailAttachment, type MailBody, type MailFolder, type MailMessage, type MailPage } from '../shared/mail_record'
+import { columns, hasTable, open as openFile, support, text } from './sqlite'
+import type { DatabaseSync } from 'node:sqlite'
 
-const file = () => path.join(os.homedir(), 'Library/Application Support/alfa_os/alfa.sqlite')
-
-function open() {
-  if (!fs.existsSync(file())) return undefined
-  const db = new DatabaseSync(file(), { readOnly: true })
-  db.exec('PRAGMA busy_timeout = 5000')
-  return db
-}
-
-const hasTable = (db: DatabaseSync, name: string) =>
-  !!db.prepare("select 1 from sqlite_master where type = 'table' and name = ?").get(name)
-
-const columns = (db: DatabaseSync, table: string) =>
-  new Set((db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name))
+const open = () => openFile(path.join(support, 'alfa.sqlite'))
 
 function reading<T>(empty: T, work: (db: DatabaseSync) => T): T {
   const db = open()
@@ -31,7 +17,6 @@ function reading<T>(empty: T, work: (db: DatabaseSync) => T): T {
   }
 }
 
-const text = (value: unknown) => (typeof value === 'string' ? value : value ? Buffer.from(value as Uint8Array).toString('utf8') : '')
 
 /** The mail accounts: the connectors whose capabilities hold `mail` (ConnectorsState.configured(for: .mail)), and the time the screen counts from. */
 export function accounts(): { accounts: MailAccount[]; now: string; missing?: string } {

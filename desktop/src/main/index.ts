@@ -2,16 +2,15 @@
 // things only the main process may do (PDF, save dialog, snapshot for checks without a visible window).
 import { app, BrowserWindow, dialog, ipcMain, protocol, screen } from 'electron'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { allowed } from './file_roots'
 import * as mail from './mail'
 import * as projects from './projects'
 import * as settings from './settings'
+import { support } from './sqlite'
 import * as stash from './stash'
 
 const renderer = path.join(__dirname, '../renderer')
-const support = path.join(os.homedir(), 'Library/Application Support/alfa_os')
 const works = path.join(support, 'Draws/Arbeiten')
 const snapshot = process.env.ALFA_SNAPSHOT
 

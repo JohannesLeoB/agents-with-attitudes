@@ -2,13 +2,14 @@
 // and the packs in alfa_os/packs. Column names are not known in advance: every property is looked up in PRAGMA table_info,
 // first as Z + PROPERTY, then as Z + ORIGINALNAME, and what maps to neither is reported, never an error.
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
-import { DatabaseSync } from 'node:sqlite'
+import type { DatabaseSync } from 'node:sqlite'
+import type { Result } from '../shared/result'
+import { columns, open as openFile, stashSupport, support, transaction as inTransaction } from './sqlite'
 
-const root = path.join(os.homedir(), 'Library/Application Support/DIYStash')
-const packsRoot = path.join(os.homedir(), 'Library/Application Support/alfa_os/packs')
+const root = stashSupport
+const packsRoot = path.join(support, 'packs')
 const mainDataset = { id: 'main', name: 'DIY Stash', mark: 'DS', store: 'DIYStash.store', packs: [] as string[] }
 /** Core Data counts seconds from 2001-01-01. */
 const coreDataEpoch = 978307200
@@ -64,8 +65,6 @@ const HIDDEN = new Set(['position', 'statusRaw', 'extraImages', 'extraFieldsJSON
 type Field = { id: string; name: string; type: 'text' | 'number'; role?: string }
 type Dataset = { id: string; name: string; mark: string; store: string; packs: string[]; images: string; attachments: string; folder: boolean }
 type Row = Record<string, unknown>
-/** A refusal the person reads: a key of Resources/stash.localizable.json and its values. */
-export type Result = { error?: { key: string; args: string[] } }
 class Refusal extends Error {
   constructor(readonly key: string, readonly args: string[] = []) { super(key) }
 }
@@ -102,17 +101,7 @@ function find(id: string) {
   return found
 }
 
-function open(dataset: Dataset, write = false) {
-  const file = path.join(root, dataset.store)
-  if (!fs.existsSync(file)) return undefined
-  const db = new DatabaseSync(file, write ? {} : { readOnly: true })
-  db.exec('PRAGMA busy_timeout = 5000')
-  return db
-}
-
-function columns(db: DatabaseSync, table: string) {
-  return new Set((db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name))
-}
+const open = (dataset: Dataset) => openFile(path.join(root, dataset.store))
 
 /** Property key to column name, and the properties that map to neither candidate. */
 function resolve(db: DatabaseSync, table: string) {
@@ -241,23 +230,7 @@ function stockColumns(db: DatabaseSync) {
 const entryColumns = (db: DatabaseSync) => Object.entries(stockColumns(db)).map(([key, column]) => `${column} as "${key}"`).join(', ')
 
 /** Runs a write the way Core Data does: one immediate transaction, so the Swift app and this one never interleave. */
-function transaction<T>(dataset: Dataset, work: (db: DatabaseSync) => T): T {
-  const db = open(dataset, true)
-  if (!db) throw new Error('no store for ' + dataset.id)
-  try {
-    db.exec('BEGIN IMMEDIATE')
-    try {
-      const result = work(db)
-      db.exec('COMMIT')
-      return result
-    } catch (error) {
-      db.exec('ROLLBACK')
-      throw error
-    }
-  } finally {
-    db.close()
-  }
-}
+const transaction = <T>(dataset: Dataset, work: (db: DatabaseSync) => T): T => inTransaction(path.join(root, dataset.store), work)
 
 function itemColumn(db: DatabaseSync, key: string) {
   const column = resolve(db, 'ZITEM').mapped[key]

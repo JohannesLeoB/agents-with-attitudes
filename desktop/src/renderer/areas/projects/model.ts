@@ -1,5 +1,6 @@
 // The projects area's state. The projects are the Swift app's folders (in a plain browser, the sample world); both come through the bridge:
 // loaded at start, every change written back into the project's facts file. Only what is on screen (scope, view, open cards) is kept by this app itself.
+import type { Result } from "../../../shared/result";
 import {
   projectFileBlob,
   projectsAddFiles,
@@ -102,7 +103,7 @@ const rules = (): FolderRules => {
   return { rootPattern, factsFile, leadFolder, folders: folders as FolderRules["folders"] };
 };
 const refOf = (p: Pick<Project, "name" | "lead">): ProjectRef => ({ name: p.name, lead: !!p.lead });
-const refused = (result: { error?: { key: string; args: string[] } }) => {
+const refused = (result: Result) => {
   if (!result.error) return false;
   notify(t(result.error.key, ...result.error.args));
   return true;
