@@ -1,4 +1,6 @@
-/* Lane */
+/* Lane. A head or foot that begins or ends with a mark sets it in from the corner by the corner inset (the raster in base.css), so the mark's
+   centre is the corner's centre; a head that begins with text indents the text itself. The rules under a head and over a foot are inset shadows, not
+   borders, so the 44 of head and foot stay content and a mark sits at 22 from the edge on both axes. */
 .lane {
   flex: 1;
   min-width: 0;
@@ -6,7 +8,7 @@
   display: flex;
   flex-direction: column;
   background: var(--color-lane);
-  border-radius: var(--radius-22);
+  border-radius: var(--raster-laneRadius);
   box-shadow: var(--shadow-lane);
   overflow: hidden;
 }
@@ -16,18 +18,23 @@
   align-items: center;
   gap: var(--size-8);
   height: var(--size-44);
-  padding: 0 var(--size-8) 0 var(--size-16);
-  border-bottom: var(--size-1) solid transparent;
-  transition: border-color var(--motion-duration-hover) var(--motion-easing-ease);
+  padding: 0 var(--raster-cornerInset);
+  box-shadow: inset 0 calc(var(--size-1) * -1) 0 transparent;
+  transition: box-shadow var(--motion-duration-short) var(--motion-easing-ease);
 }
 .lane-head.scrolled {
-  border-color: var(--color-line);
+  box-shadow: inset 0 calc(var(--size-1) * -1) 0 var(--color-line);
+}
+.lane-head > h2,
+.lane-head > .lane-switch,
+.lane-head > .search,
+.lane-head > .stack-title:not(:has(.mark)) {
+  margin-left: var(--raster-rowInset);
 }
 .lane-head h2 {
   display: flex;
   gap: var(--size-20);
   min-width: 0;
-  margin: 0;
   font-size: inherit;
   font-weight: var(--typography-weight-medium);
   white-space: nowrap;
@@ -51,21 +58,19 @@
   align-items: center;
   gap: var(--size-8);
   min-height: var(--size-44);
-  padding: 0 var(--size-8);
-  border-top: var(--size-1) solid var(--color-line);
+  padding: 0 var(--raster-cornerInset);
+  box-shadow: inset 0 var(--size-1) 0 var(--color-line);
 }
 
 /* Rail: a folded lane */
 .lane.rail {
   align-items: center;
   gap: var(--size-8);
-  padding-top: var(--size-8);
+  border-radius: var(--raster-railRadius);
+  padding-top: calc(var(--raster-railRadius) - var(--size-28) / 2);
 }
 .lane.rail > .symbol:first-child .glyph {
   transform: rotate(calc(var(--ratio-quarterTurn) * -1turn));
-}
-.lane-head:has(.stack-title) {
-  padding-left: var(--size-8);
 }
 .lane-head .search {
   flex: 1;
@@ -150,7 +155,6 @@
   align-items: center;
   gap: var(--size-20);
   min-width: 0;
-  padding-left: var(--size-8);
 }
 .foot-action b {
   white-space: nowrap;

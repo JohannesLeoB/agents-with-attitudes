@@ -5,7 +5,7 @@
   max-height: var(--size-228);
   margin: 0 var(--size-8) var(--size-8);
   object-fit: contain;
-  border-radius: var(--radius-14);
+  border-radius: var(--raster-rowRadius);
   background: var(--color-well);
 }
 .detail-body {

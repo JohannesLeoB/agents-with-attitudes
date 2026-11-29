@@ -308,11 +308,6 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
       <FieldRow label={t("settings.socket.head")}>
         <ValueText>{connector.text}</ValueText>
       </FieldRow>
-      <FieldRow label={t("settings.row.access")}>
-        <TextButton accent onClick={later}>
-          {t("settings.action.connect")}
-        </TextButton>
-      </FieldRow>
     </>
   );
 }

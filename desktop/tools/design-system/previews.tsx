@@ -99,18 +99,18 @@ import {
 const noop = () => {}
 const css = `
   body { padding: var(--size-16); background: var(--color-ground); }
-  .plate { background: var(--color-lane); border-radius: var(--radius-22); box-shadow: var(--shadow-lane); padding: var(--size-8); }
+  .plate { background: var(--color-lane); border-radius: var(--raster-laneRadius); box-shadow: var(--shadow-lane); padding: var(--size-8); }
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-8); }
   .column { display: flex; flex-direction: column; }
-  .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--size-16); padding: var(--size-24); border-radius: var(--radius-22); overflow: hidden; background: var(--color-well); }
+  .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--size-16); padding: var(--size-24); border-radius: var(--raster-laneRadius); overflow: hidden; background: var(--color-well); }
   .stage > *:not(.back) { position: relative; }
   .back { position: absolute; inset: 0; display: grid; grid-template-columns: 3fr 1fr 2fr 1fr; }
   .back i:nth-child(1) { background: var(--stack-2-surface); }
-  .back i:nth-child(2) { background: var(--color-inverse); }
+  .back i:nth-child(2) { background: var(--color-ink); }
   .back i:nth-child(3) { background: var(--stack-4-surface); }
-  .back i:nth-child(4) { background: var(--color-handle); }
-  .command-stage { position: relative; height: calc(var(--size-248) * 2); transform: translateZ(0); }
-  .tall { display: flex; height: calc(var(--size-280) - var(--size-8)); }
+  .back i:nth-child(4) { background: var(--color-mark); }
+  .command-stage { position: relative; height: calc(var(--raster-laneRest) * 2); transform: translateZ(0); }
+  .tall { display: flex; height: calc(var(--raster-laneRest) - var(--size-8)); }
 `
 const Plate = ({ children, line }: { children: ReactNode; line?: boolean }) => <div className={line ? 'plate line' : 'plate column'}>{children}</div>
 const Stage = ({ children, row }: { children: ReactNode; row?: boolean }) => (
@@ -430,7 +430,7 @@ const scenes: Record<string, () => ReactNode> = {
     </div>
   ),
   Lane: () => (
-    <div className="tall" style={{ maxWidth: 'var(--size-280)' }}>
+    <div className="tall" style={{ maxWidth: 'var(--raster-laneRest)' }}>
       <Lane name="Postfächer" title="Werkstatt" count={2} onFold={noop} tools={<SymbolButton icon="compose" help="Neue Mail" />} foot={<TextButton icon="plus">Konto</TextButton>}>
         <Folders />
       </Lane>
@@ -442,7 +442,7 @@ const scenes: Record<string, () => ReactNode> = {
     </div>
   ),
   StackLane: () => (
-    <div className="tall" style={{ maxWidth: 'var(--size-280)' }}>
+    <div className="tall" style={{ maxWidth: 'var(--raster-laneRest)' }}>
       <StackLane
         name="Karten"
         empty="Ein Projekt wählen, dann öffnet es sich hier."
@@ -457,7 +457,7 @@ const scenes: Record<string, () => ReactNode> = {
     </div>
   ),
   CardDeck: () => (
-    <div className="tall" style={{ maxWidth: 'var(--size-280)' }}>
+    <div className="tall" style={{ maxWidth: 'var(--raster-laneRest)' }}>
       <Lane
         name="Schränke"
         title="Schränke"
@@ -504,7 +504,7 @@ const scenes: Record<string, () => ReactNode> = {
   GlassPanel: () => (
     <Stage>
       <GlassPanel>
-        <div style={{ padding: 'var(--size-16)', width: 'var(--size-280)' }}>Was über Inhalt schwebt, liegt auf Glas.</div>
+        <div style={{ padding: 'var(--size-16)', width: 'var(--raster-laneRest)' }}>Was über Inhalt schwebt, liegt auf Glas.</div>
       </GlassPanel>
       <GlassPanel round>
         <div className="line" style={{ padding: 'var(--size-8)' }}>
@@ -536,7 +536,7 @@ const scenes: Record<string, () => ReactNode> = {
       <Stateful initial="var(--color-signal)">
         {(v, set) => (
           <Swatches
-            colors={['var(--color-ink)', 'var(--color-signal)', 'var(--color-handle)', 'var(--color-lineStrong)']}
+            colors={['var(--color-ink)', 'var(--color-signal)', 'var(--color-mark)', 'var(--color-lineStrong)']}
             names={['Tinte', 'Signal', 'Aprikose', 'Rosé']}
             value={v}
             onChange={set}
@@ -556,7 +556,7 @@ const scenes: Record<string, () => ReactNode> = {
               value={v}
               onChange={set}
               tools={[{ id: 'pen', icon: 'pen', help: 'Stift' }, { id: 'line', icon: 'line', help: 'Linie' }, { id: 'measure', icon: 'measure', help: 'Maß' }, { id: 'eraser', icon: 'eraser', help: 'Radierer' }]}
-              trail={<Swatches colors={['var(--color-handle)']} value="var(--color-handle)" onChange={noop} onAdd={noop} addHelp="Werkzeug hinzufügen" />}
+              trail={<Swatches colors={['var(--color-mark)']} value="var(--color-mark)" onChange={noop} onAdd={noop} addHelp="Werkzeug hinzufügen" />}
             />
           )}
         </Stateful>
@@ -944,7 +944,7 @@ scenes.PageTabs = () => (
 )
 const pageSample = (children: ReactNode) => (
   <Plate>
-    <PageStage style={{ height: 'var(--size-248)' }}>
+    <PageStage style={{ height: 'var(--raster-laneRest)' }}>
       <PageSheet width={280} height={200}>
         {children}
       </PageSheet>

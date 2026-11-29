@@ -3,7 +3,7 @@
   flex: 1;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(var(--size-248), 1fr);
+  grid-auto-columns: minmax(var(--raster-laneRest), 1fr);
   gap: var(--size-8);
   min-height: 0;
   overflow-x: auto;
@@ -14,7 +14,7 @@
   gap: var(--size-8);
   min-height: 0;
   padding: var(--size-4);
-  border-radius: var(--radius-14);
+  border-radius: var(--raster-rowRadius);
   overflow-y: auto;
 }
 .board-column.over {
@@ -38,7 +38,7 @@
   flex-direction: column;
   gap: var(--size-4);
   padding: var(--size-12);
-  border-radius: var(--radius-14);
+  border-radius: var(--raster-rowRadius);
   background: var(--color-well);
   box-shadow: inset 0 0 0 var(--size-1) var(--color-line);
   overflow-wrap: anywhere;

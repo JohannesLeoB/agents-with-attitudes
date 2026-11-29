@@ -240,7 +240,19 @@ function useSettingsPane(): Pane {
         );
       const cards = s.open.flatMap((id) => {
         const e = find(s, id);
-        return e ? [{ id, mark: face(e), title: e.title, meta: e.meta, body: <SettingsCard id={id} /> }] : [];
+        const connect = CONNECTORS.some((c) => c.id === id);
+        return e
+          ? [
+              {
+                id,
+                mark: face(e),
+                title: e.title,
+                meta: e.meta,
+                tools: connect && <SymbolButton icon="plug" help={t("settings.action.connect")} onClick={() => notify(t("settings.imNeuenBauNoch"))} />,
+                body: <SettingsCard id={id} />,
+              },
+            ]
+          : [];
       });
       return (
         <StackLane

@@ -2,7 +2,7 @@
 .lane-foot:has(.deck) {
   display: block;
   padding: 0;
-  border-top: 0;
+  box-shadow: none;
 }
 .deck {
   flex: none;
@@ -27,11 +27,11 @@
 }
 .deck-head {
   background: var(--color-lane);
-  border-top: var(--size-1) solid var(--color-line);
+  box-shadow: inset 0 var(--size-1) 0 var(--color-line);
 }
 .deck-card {
   margin-top: calc(var(--size-8) * -1);
-  border-radius: var(--radius-22) var(--radius-22) 0 0;
+  border-radius: var(--raster-laneRadius) var(--raster-laneRadius) 0 0;
   background: var(--deck-surface);
   color: var(--deck-ink);
   box-shadow: var(--shadow-stackDrop);

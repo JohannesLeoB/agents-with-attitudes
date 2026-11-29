@@ -188,4 +188,8 @@ const unique = [...new Set(problems)]
 if (unique.length) {
   console.error(unique.join('\n'))
 }
+// --- sizes off the ladder: boxes, gaps, heights and widths lie on multiples of 4, with 2 for special cases. Strokes (1, 1.3) are not boxes. Font sizes, icon sizes,
+// motion and foreign sizes are not size tokens. The list only reports; it stops nothing.
+const offLadder = [...read(join(root, '../Resources/tokens.css')).matchAll(/--size-[0-9p]+:\s*([0-9.]+)px/g)].map((m) => Number(m[1])).filter((n) => n > 2 && n % 4)
+if (offLadder.length) console.error(`off the 4 ladder: ${offLadder.map((n) => `size ${n}`).join(', ')}`)
 console.log(`styles: ${styles.length} css files and ${sources.length} scripts on ${tokens.size} tokens, no literal values`)

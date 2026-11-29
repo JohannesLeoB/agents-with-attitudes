@@ -6,11 +6,18 @@
   font-weight: 100 900;
 }
 :root {
-  /* The raster of a lane, derived from tokens: a control in the corner shares the corner's centre, rows sit on the list inset. */
+  /* The raster of a lane, derived from tokens so that one system moves everything. A control in a corner sits in from both edges by the corner inset
+     (head 44 less mark 28, halved), so its centre is the corner's centre when the corner's radius is that inset plus half the mark.
+     Whatever sits on the list inset takes the lane's radius less that inset. A lane at rest is five 56 steps wide. */
   --raster-cornerInset: calc((var(--size-44) - var(--size-28)) / 2);
-  --raster-listInset: var(--size-8);
+  --raster-laneRadius: calc(var(--raster-cornerInset) + var(--size-28) / 2);
+  --raster-listInset: var(--raster-cornerInset);
+  --raster-rowRadius: calc(var(--raster-laneRadius) - var(--raster-listInset));
   --raster-rowInset: calc(var(--size-16) - var(--raster-listInset));
   --raster-markGap: calc(var(--size-64) - var(--size-16) - var(--size-28));
+  --raster-laneRest: calc(var(--size-56) * 5);
+  /* A folded lane is a pill one step wide: its mark at the top is concentric to the half circle. */
+  --raster-railRadius: calc(var(--size-56) / 2);
 }
 * {
   box-sizing: border-box;

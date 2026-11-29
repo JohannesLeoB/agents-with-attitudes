@@ -2,7 +2,7 @@
 .glass {
   position: relative;
   isolation: isolate;
-  border-radius: var(--radius-22);
+  border-radius: var(--raster-laneRadius);
   background: var(--color-glaze);
   box-shadow: var(--surface-glass-card);
   -webkit-backdrop-filter: blur(var(--size-24)) saturate(var(--scale-glassSaturate));
@@ -37,11 +37,11 @@
   gap: var(--size-12);
 }
 .slider-track {
-  --knob: calc(var(--size-18) + var(--size-2) * 2);
+  --knob: var(--size-20);
   position: relative;
   flex: 1;
-  height: var(--size-26);
-  border-radius: calc(var(--size-26) / 2);
+  height: var(--size-28);
+  border-radius: calc(var(--size-28) / 2);
   touch-action: none;
 }
 .slider-track.plain {
@@ -51,10 +51,10 @@
 }
 .slider-knob {
   position: absolute;
-  top: calc((var(--size-26) - var(--knob)) / 2);
+  top: calc((var(--size-28) - var(--knob)) / 2);
   left: calc(var(--share) * (100% - var(--knob)));
-  width: var(--size-18);
-  height: var(--size-18);
+  width: var(--size-20);
+  height: var(--size-20);
   border: var(--size-2) solid var(--color-lane);
   border-radius: 50%;
   box-shadow: var(--shadow-knob);
@@ -123,11 +123,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-14);
+  border-radius: var(--raster-rowRadius);
   color: var(--color-inkTertiary);
   transition:
     transform var(--motion-duration-expand) var(--motion-easing-bloom),
-    color var(--motion-duration-hover) var(--motion-easing-ease);
+    color var(--motion-duration-short) var(--motion-easing-ease);
 }
 .tool:hover {
   color: var(--color-ink);

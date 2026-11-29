@@ -377,7 +377,7 @@ function useMailPane(): Pane {
       return (
         <Lane
           name={t("mail.lane.title")}
-          title={several ? undefined : account.title}
+          title={several ? t("mail.lane.title") : account.title}
           onFold={control.fold}
           foot={
             <FootAction icon="compose" label={t("mail.action.compose")} note={account.title} onClick={() => m.compose()} />

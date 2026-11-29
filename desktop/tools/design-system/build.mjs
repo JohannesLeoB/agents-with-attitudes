@@ -33,7 +33,7 @@ const gray = source.color.lightGrayOverrides
 const colors = [
   ...Object.keys(source.color.light).map((name) => ({
     name: `color-${name}`,
-    value: { light: hex(source.color.light[name].$value), dark: hex(source.color.dark[name].$value), ...(gray[name] && { 'light-gray': hex(gray[name].$value) }) },
+    value: { light: hex(source.color.light[name].$value), dark: hex((source.color.dark[name] ?? source.color.light[name]).$value), ...(gray[name] && { 'light-gray': hex(gray[name].$value) }) },
     usage: usage.color[name],
   })),
   ...source.stack.light.flatMap((step, i) =>

@@ -2,12 +2,12 @@
 .menu,
 .menu-panel {
   min-width: var(--size-168);
-  max-width: var(--size-280);
+  max-width: var(--raster-laneRest);
   padding: var(--size-8);
 }
 .menu {
-  background: var(--color-menu);
-  border-radius: var(--radius-16);
+  background: var(--color-lane);
+  border-radius: var(--raster-laneRadius);
   box-shadow: var(--shadow-floating);
 }
 .menu button,
@@ -18,7 +18,7 @@
   width: 100%;
   min-height: var(--size-28);
   padding: 0 var(--size-12);
-  border-radius: var(--radius-8);
+  border-radius: var(--raster-rowRadius);
   white-space: nowrap;
 }
 .menu button > span,

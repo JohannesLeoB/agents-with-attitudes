@@ -92,6 +92,8 @@ export type StackCard = {
   mark: ReactNode
   title: string
   meta?: ReactNode
+  /** Commands of the card that belong in the lane's head, e.g. connect; they sit before the more menu and the close button. */
+  tools?: ReactNode
   menu?: MenuEntry[]
   foot?: ReactNode
   body: ReactNode
@@ -115,7 +117,7 @@ export function StackLane({ name, cards, empty, bring, close, onFold }: StackPro
   const behind = cards.slice(0, -1)
   if (!front)
     return (
-      <Lane name={name} onFold={onFold}>
+      <Lane name={name} title={name} onFold={onFold}>
         <div className="placeholder">
           <p>{empty}</p>
         </div>
@@ -136,6 +138,7 @@ export function StackLane({ name, cards, empty, bring, close, onFold }: StackPro
       }
       tools={
         <>
+          {front.tools}
           {front.menu && <SymbolButton icon="more" help={t('chrome.lane.more')} onClick={(event) => showMenu(event, front.menu!)} />}
           <SymbolButton icon="close" help={t('chrome.close')} onClick={() => close(front.id)} />
         </>

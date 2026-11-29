@@ -225,7 +225,7 @@ def colors_file(source):
         return "Colors(" + ", ".join(items) + ")"
 
     out.append("%sstatic let light = %s" % (INDENT, value(light)))
-    out.append("%sstatic let dark = %s" % (INDENT, value(source["color"]["dark"])))
+    out.append("%sstatic let dark = %s" % (INDENT, value(source["color"]["dark"], light)))
     out.append("}")
     return out, keys
 

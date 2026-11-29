@@ -25,8 +25,8 @@ function useWindowWidth() {
 /** Three lanes with drag handles. Widths and folding are remembered per area; every measure is a token. */
 export function Frame({ area, pane }: { area: string; pane: Pane }) {
   const FOLDED = token("--size-56");
-  const REST = token("--size-280");
-  const MIN = token("--size-280");
+  const REST = 5 * FOLDED; // five raster steps, the same as --raster-laneRest
+  const MIN = REST;
   const GAP = token("--size-12");
   const EDGE = token("--size-16");
   const SNAP = token("--size-112");
@@ -49,15 +49,14 @@ export function Frame({ area, pane }: { area: string; pane: Pane }) {
 
   let left = folded.left ? FOLDED : saved.left;
   let right = folded.right ? FOLDED : saved.right;
-  const narrowest = (side: "left" | "right") => token(side === "left" ? "--size-280" : "--size-280");
   const centerNeeds = folded.center ? FOLDED : MIN;
-  if (left + right + centerNeeds > room && !folded.right) right = Math.max(narrowest("right"), room - left - centerNeeds);
-  if (left + right + centerNeeds > room && !folded.left) left = Math.max(narrowest("left"), room - right - centerNeeds);
+  if (left + right + centerNeeds > room && !folded.right) right = Math.max(MIN, room - left - centerNeeds);
+  if (left + right + centerNeeds > room && !folded.left) left = Math.max(MIN, room - right - centerNeeds);
   const columns = folded.center ? `${left}px ${FOLDED}px minmax(0, 1fr)` : `${left}px minmax(0, 1fr) ${right}px`;
 
   const resize = (side: "left" | "right", width: number) => {
     const max = room - (side === "left" ? right : left) - MIN;
-    change({ [side]: Math.max(narrowest(side), Math.min(max, width)), folded: { ...folded, [side]: false } });
+    change({ [side]: Math.max(MIN, Math.min(max, width)), folded: { ...folded, [side]: false } });
   };
 
   const handle = (side: "left" | "right", at: number) => (

@@ -3,17 +3,13 @@
 :root {
     --size-1: 1px;
     --size-1p3: 1.3px;
-    --size-1p5: 1.5px;
     --size-2: 2px;
     --size-4: 4px;
     --size-8: 8px;
     --size-12: 12px;
-    --size-14: 14px;
     --size-16: 16px;
-    --size-18: 18px;
     --size-20: 20px;
     --size-24: 24px;
-    --size-26: 26px;
     --size-28: 28px;
     --size-32: 32px;
     --size-36: 36px;
@@ -22,7 +18,6 @@
     --size-48: 48px;
     --size-56: 56px;
     --size-64: 64px;
-    --size-70: 70px;
     --size-80: 80px;
     --size-96: 96px;
     --size-112: 112px;
@@ -30,17 +25,10 @@
     --size-168: 168px;
     --size-200: 200px;
     --size-228: 228px;
-    --size-248: 248px;
-    --size-280: 280px;
-    --size-320: 320px;
     --size-600: 600px;
     --radius-2: 2px;
     --radius-4: 4px;
     --radius-8: 8px;
-    --radius-14: 14px;
-    --radius-16: 16px;
-    --radius-20: 20px;
-    --radius-22: 22px;
     --typography-size-small: 11.5px;
     --typography-size-body: 13px;
     --typography-size-title: 18px;
@@ -53,12 +41,10 @@
     --typography-weight-semibold: 600;
     --typography-weight-bold: 700;
     --typography-lineHeight-small: 16px;
-    --typography-lineHeight-body: 1.35;
-    --typography-lineHeight-title: 1.25;
-    --typography-lineHeight-mailBody: 1.6;
+    --typography-lineHeight-body: 20px;
+    --typography-lineHeight-title: 24px;
+    --typography-lineHeight-mailBody: 24px;
     --typography-lineHeight-counter: 1;
-    --typography-lineHeight-control: 18px;
-    --typography-lineHeight-heading: 24px;
     --typography-family-text: "Geist", "SF Pro Text", system-ui;
     --typography-family-code: "SF Mono", "ui-monospace", monospace;
     --typography-tracking-control: 0.01;
@@ -134,9 +120,7 @@
     --typography-textStyle-display-fontWeight: var(--typography-weight-light);
     --typography-textStyle-display-letterSpacing: 0px;
     --typography-textStyle-display-lineHeight: var(--typography-lineHeight-counter);
-    --motion-duration-hover: 160ms;
     --motion-duration-short: 150ms;
-    --motion-duration-toggle: 200ms;
     --motion-duration-expand: 240ms;
     --motion-duration-blobBlinkInterval: 3000ms;
     --motion-duration-toast: 1800ms;
@@ -257,6 +241,7 @@
     --ratio-arrowShiftStep: 10;
     --ratio-surfaceScale: 0.1;
     --ratio-focusShare: 0.25;
+    --ratio-dataTextLine: 1.25;
     --glyph-stack-box: 20;
     --glyph-stack-width: 14;
     --glyph-stack-height: 10;
@@ -293,10 +278,6 @@
     --color-mark: #8a8a8a;
     --color-well: #f5f5f5;
     --color-hover: rgba(0, 0, 0, 0.05);
-    --color-handle: #a3a3a3;
-    --color-inverse: #171717;
-    --color-onInverse: #ffffff;
-    --color-menu: #ffffff;
     --color-signal: #b3412e;
     --color-sheet: #ffffff;
     --color-sheetInk: #171717;
@@ -306,13 +287,13 @@
     --color-glaze: rgba(255, 255, 255, 0.75);
     --color-sheetWell: #f5f5f5;
     --color-sheetLineStrong: #d9d9d9;
-    --color-onInverseSecondary: rgba(255, 255, 255, 0.8);
-    --color-onInverseTertiary: rgba(255, 255, 255, 0.6);
-    --color-onInverseLine: rgba(255, 255, 255, 0.3);
     --color-orb: #0d0d0d;
     --color-orbEye: #fafafa;
     --color-lane: #ffffff;
     --color-veil: rgba(0, 0, 0, 0.5);
+    --color-onInkSecondary: rgba(255, 255, 255, 0.8);
+    --color-onInkTertiary: rgba(255, 255, 255, 0.6);
+    --color-onInkLine: rgba(255, 255, 255, 0.3);
     --shadow-lane: 0px 0px 0px 1px var(--color-line);
     --shadow-knob: 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
     --shadow-floating: 0px 0px 0px 1px rgba(0, 0, 0, 0.08), 0px 8px 24px 0px rgba(0, 0, 0, 0.1);
@@ -352,7 +333,7 @@
 }
 
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="light-gray"]) {
-    --color-ground: #0d0d0d;
+    --color-ground: #141414;
     --color-line: #2a2a2a;
     --color-lineStrong: #3a3a3a;
     --color-ink: #fafafa;
@@ -361,26 +342,15 @@
     --color-mark: #8a8a8a;
     --color-well: #1f1f1f;
     --color-hover: rgba(255, 255, 255, 0.08);
-    --color-handle: #6b6b6b;
-    --color-inverse: #f5f5f5;
-    --color-onInverse: #0d0d0d;
-    --color-menu: #1f1f1f;
     --color-signal: #e08a74;
-    --color-sheet: #ffffff;
-    --color-sheetInk: #171717;
-    --color-sheetInkSecondary: #4d4d4d;
-    --color-sheetInkTertiary: #6b6b6b;
-    --color-sheetLine: #e8e8e8;
     --color-glaze: rgba(255, 255, 255, 0.07);
-    --color-sheetWell: #f5f5f5;
-    --color-sheetLineStrong: #d9d9d9;
-    --color-onInverseSecondary: rgba(0, 0, 0, 0.72);
-    --color-onInverseTertiary: rgba(0, 0, 0, 0.55);
-    --color-onInverseLine: rgba(0, 0, 0, 0.22);
     --color-orb: #0d0d0d;
     --color-orbEye: #fafafa;
     --color-lane: #141414;
     --color-veil: rgba(0, 0, 0, 0.5);
+    --color-onInkSecondary: rgba(0, 0, 0, 0.72);
+    --color-onInkTertiary: rgba(0, 0, 0, 0.55);
+    --color-onInkLine: rgba(0, 0, 0, 0.22);
     --shadow-lane: 0px 0px 0px 1px var(--color-line);
     --shadow-knob: 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
     --shadow-floating: 0px 0px 0px 1px rgba(255, 255, 255, 0.1), 0px 8px 24px 0px rgba(0, 0, 0, 0.5);
@@ -416,7 +386,7 @@
 }
 
 :root[data-theme="dark"] {
-    --color-ground: #0d0d0d;
+    --color-ground: #141414;
     --color-line: #2a2a2a;
     --color-lineStrong: #3a3a3a;
     --color-ink: #fafafa;
@@ -425,26 +395,15 @@
     --color-mark: #8a8a8a;
     --color-well: #1f1f1f;
     --color-hover: rgba(255, 255, 255, 0.08);
-    --color-handle: #6b6b6b;
-    --color-inverse: #f5f5f5;
-    --color-onInverse: #0d0d0d;
-    --color-menu: #1f1f1f;
     --color-signal: #e08a74;
-    --color-sheet: #ffffff;
-    --color-sheetInk: #171717;
-    --color-sheetInkSecondary: #4d4d4d;
-    --color-sheetInkTertiary: #6b6b6b;
-    --color-sheetLine: #e8e8e8;
     --color-glaze: rgba(255, 255, 255, 0.07);
-    --color-sheetWell: #f5f5f5;
-    --color-sheetLineStrong: #d9d9d9;
-    --color-onInverseSecondary: rgba(0, 0, 0, 0.72);
-    --color-onInverseTertiary: rgba(0, 0, 0, 0.55);
-    --color-onInverseLine: rgba(0, 0, 0, 0.22);
     --color-orb: #0d0d0d;
     --color-orbEye: #fafafa;
     --color-lane: #141414;
     --color-veil: rgba(0, 0, 0, 0.5);
+    --color-onInkSecondary: rgba(0, 0, 0, 0.72);
+    --color-onInkTertiary: rgba(0, 0, 0, 0.55);
+    --color-onInkLine: rgba(0, 0, 0, 0.22);
     --shadow-lane: 0px 0px 0px 1px var(--color-line);
     --shadow-knob: 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
     --shadow-floating: 0px 0px 0px 1px rgba(255, 255, 255, 0.1), 0px 8px 24px 0px rgba(0, 0, 0, 0.5);

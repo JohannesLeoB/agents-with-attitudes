@@ -6,7 +6,7 @@
   display: flex;
   gap: var(--size-20);
   padding: 0 var(--size-8);
-  border-radius: var(--radius-14);
+  border-radius: var(--raster-rowRadius);
 }
 .lane-row {
   height: var(--size-36);
@@ -28,20 +28,20 @@
 }
 .lane-row.selected,
 .rich-row.selected {
-  background: var(--color-inverse);
-  color: var(--color-onInverse);
+  background: var(--color-ink);
+  color: var(--color-ground);
   box-shadow: none;
 }
 .lane-row.selected .label {
   font-weight: var(--typography-weight-medium);
 }
 .selected .mark {
-  color: var(--color-onInverse);
-  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInverseLine);
+  color: var(--color-ground);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInkLine);
 }
 .selected .counter,
 .selected .rich-meta {
-  color: var(--color-onInverseSecondary);
+  color: var(--color-onInkSecondary);
 }
 .rich-row {
   align-items: flex-start;
@@ -82,14 +82,14 @@
   color: var(--color-inkSecondary);
 }
 .rich-row.selected .rich-line {
-  color: var(--color-onInverse);
+  color: var(--color-ground);
 }
-/* A line that stands out from the others (a subject over its snippet): ink on the lane, onInverse in a selected row. */
+/* A line that stands out from the others (a subject over its snippet): ink on the lane, ground in a selected row. */
 .rich-emphasis {
   color: var(--color-ink);
 }
 .rich-row.selected .rich-emphasis {
-  color: var(--color-onInverse);
+  color: var(--color-ground);
 }
 .rich-row:not(.selected):has(+ .rich-row:not(.selected)) .rich-body::after {
   content: "";
@@ -116,11 +116,11 @@
   visibility: hidden;
 }
 .rich-row.selected .row-actions {
-  background: var(--color-inverse);
+  background: var(--color-ink);
 }
 .rich-row.selected .symbol {
-  color: var(--color-onInverse);
-  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInverseLine);
+  color: var(--color-ground);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInkLine);
 }
 
 /* Tiles */
@@ -130,6 +130,8 @@
   gap: var(--size-8);
   align-content: start;
 }
+/* A tile sits on the list inset like a row, so it takes the row radius (lane less inset): nested radii win over a corner mark here. A mark in a tile's
+   corner cannot be concentric to it as well, since that would ask for the lane's radius on a surface inside the lane. */
 .tile {
   display: flex;
   flex-direction: column;
@@ -138,7 +140,7 @@
   min-width: 0;
   min-height: calc(var(--size-36) * 3);
   padding: var(--size-8);
-  border-radius: var(--radius-14);
+  border-radius: var(--raster-rowRadius);
   background: var(--color-well);
   box-shadow: inset 0 0 0 var(--size-1) var(--color-line);
   transition: transform var(--motion-duration-short) var(--motion-easing-ease);
@@ -199,7 +201,7 @@
   font-size: var(--typography-size-small);
 }
 .lane-row.selected .trailing {
-  color: var(--color-onInverseSecondary);
+  color: var(--color-onInkSecondary);
 }
 .counter.signal {
   color: var(--color-signal);
@@ -213,15 +215,15 @@
   align-items: flex-start;
   gap: var(--size-12);
   padding: var(--size-8);
-  border-radius: var(--radius-14);
+  border-radius: var(--raster-rowRadius);
   line-height: var(--size-20);
 }
 .id-row:hover {
   box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .id-row.selected {
-  background: var(--color-inverse);
-  color: var(--color-onInverse);
+  background: var(--color-ink);
+  color: var(--color-ground);
   box-shadow: none;
 }
 .id-column {
@@ -232,7 +234,7 @@
   font-variant-numeric: tabular-nums;
 }
 .id-row.selected .id-column {
-  color: var(--color-onInverseSecondary);
+  color: var(--color-onInkSecondary);
 }
 .id-body {
   flex: 1;
@@ -254,15 +256,15 @@
   gap: var(--size-4);
 }
 .id-row.selected .chip {
-  color: var(--color-onInverse);
-  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInverseLine);
+  color: var(--color-ground);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-onInkLine);
 }
 .id-row.selected .chip.filled {
-  background: var(--color-onInverseLine);
+  background: var(--color-onInkLine);
   box-shadow: none;
 }
 .id-row.selected .chip.on {
-  background: var(--color-onInverse);
-  color: var(--color-inverse);
+  background: var(--color-ground);
+  color: var(--color-ink);
   box-shadow: none;
 }

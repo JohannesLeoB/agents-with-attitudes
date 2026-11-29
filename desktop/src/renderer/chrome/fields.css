@@ -46,7 +46,7 @@ textarea.value-field {
   box-sizing: border-box;
   height: auto;
   min-height: var(--size-28);
-  padding-block: calc((var(--size-28) - var(--typography-size-body) * var(--typography-lineHeight-body)) / 2);
+  padding-block: calc((var(--size-28) - var(--typography-lineHeight-body)) / 2);
   overflow: hidden;
   resize: none;
 }
@@ -92,28 +92,28 @@ textarea.value-field {
   box-shadow: none;
 }
 .toggle.on i {
-  left: var(--size-14);
+  left: calc(var(--size-32) - var(--size-16) - var(--size-2));
   background: var(--color-lane);
 }
 
 /* Segmented */
 .segmented {
   display: inline-flex;
-  border-radius: calc(var(--size-24) / 2);
+  border-radius: calc(var(--size-28) / 2);
   box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .segmented button {
-  height: var(--size-24);
+  height: var(--size-28);
   padding: 0 var(--size-8);
-  border-radius: calc(var(--size-24) / 2);
+  border-radius: calc(var(--size-28) / 2);
   color: var(--color-inkSecondary);
   font-size: var(--typography-size-small);
   font-weight: var(--typography-weight-medium);
   letter-spacing: var(--typography-tracking-control);
 }
 .segmented button.on {
-  background: var(--color-inverse);
-  color: var(--color-onInverse);
+  background: var(--color-ink);
+  color: var(--color-ground);
 }
 
 /* SectionHead */
@@ -215,7 +215,7 @@ textarea.value-field {
 }
 .fold-chevron {
   color: var(--color-inkTertiary);
-  transition: transform var(--motion-duration-hover) var(--motion-easing-ease);
+  transition: transform var(--motion-duration-short) var(--motion-easing-ease);
 }
 .fold-chevron.open {
   transform: scaleY(-1);
@@ -266,7 +266,7 @@ textarea.value-field {
   gap: var(--size-4);
 }
 .stepper-value {
-  min-width: var(--size-70);
+  min-width: var(--size-64);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }

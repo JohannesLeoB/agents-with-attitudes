@@ -26,7 +26,7 @@
   white-space: nowrap;
 }
 .table-wrap td {
-  max-width: var(--size-280);
+  max-width: var(--raster-laneRest);
   overflow: hidden;
   text-overflow: ellipsis;
   border-bottom: var(--size-1) solid var(--color-line);
@@ -43,14 +43,14 @@
   background: var(--color-hover);
 }
 .table-wrap tbody tr.current td {
-  background: var(--color-inverse);
-  color: var(--color-onInverse);
+  background: var(--color-ink);
+  color: var(--color-ground);
 }
 .table-wrap tbody tr.current td:first-child {
-  border-radius: var(--radius-14) 0 0 var(--radius-14);
+  border-radius: var(--raster-rowRadius) 0 0 var(--raster-rowRadius);
 }
 .table-wrap tbody tr.current td:last-child {
-  border-radius: 0 var(--radius-14) var(--radius-14) 0;
+  border-radius: 0 var(--raster-rowRadius) var(--raster-rowRadius) 0;
 }
 .table-wrap td.alert {
   color: var(--color-signal);
@@ -65,11 +65,11 @@
   box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
 }
 .box.on {
-  background: var(--color-inverse);
-  color: var(--color-onInverse);
+  background: var(--color-ink);
+  color: var(--color-ground);
   box-shadow: none;
 }
 .current .box.on {
-  background: var(--color-onInverse);
-  color: var(--color-inverse);
+  background: var(--color-ground);
+  color: var(--color-ink);
 }
