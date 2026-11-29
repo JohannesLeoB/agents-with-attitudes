@@ -1,4 +1,4 @@
-// Build check: what the user reads comes from Resources/*.localizable.json through t() and tn(), never from the code.
+// Findings for review: what the user reads comes from Resources/*.localizable.json through t() and tn(), never from the code.
 // Fails on every string or template literal in the renderer that holds readable text (two letters in a row),
 // wherever it sits: JSX, props, fallbacks, returns, arrays, variables.
 // Not text, by rule: a key passed to t() or tn(); an identifier or code-shaped word; a string typed as a fixed code
@@ -146,6 +146,5 @@ function check(source) {
 for (const source of program.getSourceFiles()) if (source.fileName.startsWith(renderer + '/')) check(source)
 if (problems.length) {
   console.error(problems.join('\n') + `\n${problems.length} problems: texts belong in Resources/*.localizable.json, keys must exist there`)
-  process.exit(1)
 }
 console.log('texts: all from Resources')

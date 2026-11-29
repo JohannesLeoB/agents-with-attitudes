@@ -18,7 +18,7 @@ Eine macOS-App für Firmen, die planen, anbieten und bauen: Mail, Projekte, Lage
 
 ## Bauen
 
-`desktop/`: `npm install`, dann `npm run build` (prüft Tokens und Texte, dann Typen, dann Bau), danach `npm start` (zeigt den gebauten Stand). Swift: `xcodegen`, dann `xcodebuild` oder `bash utils/build_app.sh`. Die genauen Schritte stehen im Skill `awa-coder`.
+`desktop/`: `npm install`, dann `npm run build` (prüft Typen, dann Bau), danach `npm start` (zeigt den gebauten Stand). Swift: `xcodegen`, dann `xcodebuild` oder `bash utils/build_app.sh`. Die genauen Schritte stehen im Skill `awa-coder`.
 
 ## Offenes
 
