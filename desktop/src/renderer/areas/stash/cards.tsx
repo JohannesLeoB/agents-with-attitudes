@@ -40,7 +40,7 @@ export function ItemCard({ dataset, item }: { dataset: m.Dataset; item: m.Item }
   const amount = m.byRole(dataset, "quantity");
   const unit = m.text(dataset, item, "unit") || t("stash.unit.Stk");
   const have = m.number(dataset, item, "quantity");
-  const step = (by: number) => amount && m.setValue(dataset.id, item.id, amount, String((have ?? 0) + by));
+  const step = (by: number) => amount && m.setValue(dataset.id, item.id, amount, String((have ?? 0) + by), by > 0 ? "incoming" : "outgoing");
   const takePhoto = async (files: File[]) => {
     const file = files.find((f) => f.type.startsWith("image/"));
     if (file) m.setImage(dataset.id, item.id, file);

@@ -177,13 +177,13 @@ const changeItem = (datasetId: string, itemId: string, change: (item: Item) => I
 
 const omit = (values: Record<string, Value>, id: string) => Object.fromEntries(Object.entries(values).filter(([key]) => key !== id));
 
-/** The stock goes through setQuantity, every other value through setValue. The screen follows at once; the reload shows what was kept. */
-export function setValue(datasetId: string, itemId: string, field: Field, raw: string) {
+/** The stock goes through setQuantity (typed: a correction; the step buttons pass StockReason.of(delta)), every other value through setValue. The screen follows at once; the reload shows what was kept. */
+export function setValue(datasetId: string, itemId: string, field: Field, raw: string, reason = "") {
   const value = typed(field, raw);
   const counted = field.role === "quantity";
   if (counted && typeof value !== "number") return;
   const write = counted
-    ? stashSetQuantity(datasetId, Number(itemId), Math.round(value as number), t("stash.history.me"), "", "")
+    ? stashSetQuantity(datasetId, Number(itemId), Math.round(value as number), t("stash.history.me"), "", reason)
     : stashSetValue(datasetId, Number(itemId), field.id, value ?? null);
   changeItem(datasetId, itemId, (item) => ({ ...item, values: value === undefined ? omit(item.values, field.id) : { ...item.values, [field.id]: value } }));
   void written(datasetId, [write]);
