@@ -3328,6 +3328,26 @@
     "one": "%lld entry created",
     "other": "%lld entries created"
    }
+  },
+  "stash.extra.unreadable": {
+   "de": "Zusatzfelder (unlesbar)",
+   "en": "Extra fields (unreadable)"
+  },
+  "stash.field.textKept": {
+   "de": "„{1}“ ist kein Zahlwert. Der Text steht in „{2}“, die Zahl bleibt.",
+   "en": "“{1}” is not a number. The text is kept in “{2}”, the number stays."
+  },
+  "stash.error.fieldExists": {
+   "de": "Ein Feld „{1}“ gibt es schon.",
+   "en": "A field “{1}” already exists."
+  },
+  "stash.error.firstArea": {
+   "de": "Der erste Bereich bleibt.",
+   "en": "The first area stays."
+  },
+  "stash.error.noTemplate": {
+   "de": "Es gibt noch keinen Stash, nach dessen Aufbau ein Bereich entstehen könnte.",
+   "en": "There is no Stash yet whose layout a new area could follow."
   }
  }
 }

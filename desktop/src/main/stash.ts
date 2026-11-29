@@ -6,7 +6,8 @@ import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Result } from '../shared/result'
-import { columns, open as openFile, stashSupport, support, transaction as inTransaction } from './sqlite'
+import { columns, open as openFile, stashSupport, support, text as storedText, transaction as inTransaction } from './sqlite'
+import { text as message } from './texts'
 
 const root = stashSupport
 const packsRoot = path.join(support, 'packs')
@@ -165,15 +166,20 @@ const fieldOf = (prop: Prop, name = prop.column.replaceAll('_', ' ')): Field => 
   id: prop.key, name, type: prop.kind === 'text' ? 'text' : 'number', role: prop.role,
 })
 
-/** Reads an item's extra fields; a text that is no JSON object is unreadable (undefined) and stays as stored. */
-function extrasOf(json: unknown): Record<string, string> | undefined {
-  if (!json) return {}
+/** Reads an item's extra fields. A text that is no JSON object is kept whole as the extra field "Zusatzfelder (unlesbar)", so that nothing of it is lost or refused. */
+function extrasOf(json: unknown): Record<string, string> {
+  const raw = storedText(json)
+  if (!raw) return {}
   try {
-    const object = JSON.parse(String(json))
-    if (!object || typeof object !== 'object' || Array.isArray(object)) return undefined
-    return Object.fromEntries(Object.entries(object).map(([key, value]) => [key, typeof value === 'string' ? value : String(value)]))
-  } catch { return undefined }
+    const object = JSON.parse(raw)
+    if (object && typeof object === 'object' && !Array.isArray(object))
+      return Object.fromEntries(Object.entries(object).map(([key, value]) => [key, typeof value === 'string' ? value : String(value)]))
+  } catch { /* kept as a field below */ }
+  return { [message('stash.extra.unreadable')]: raw }
 }
+
+/** The extra fields as the column holds them: sorted keys, empty when there are none. */
+const extrasJSON = (extra: Record<string, unknown>) => (Object.keys(extra).length ? JSON.stringify(extra, Object.keys(extra).sort()) : '')
 
 /**
  * The columns of a dataset: every Item property and every extra field. The pack's `felder` decide the order and the names, never whether a column shows;
@@ -199,7 +205,7 @@ function fieldsFor(dataset: Dataset, rows: Row[]): Field[] {
     } else extra(entry.column)
   }
   for (const prop of PROPS) if (!used.has(prop.key) && !HIDDEN.has(prop.key)) list.push(fieldOf(prop))
-  for (const row of rows) for (const key of Object.keys(extrasOf(row.extraFieldsJSON) ?? {})) extra(key)
+  for (const row of rows) for (const key of Object.keys(extrasOf(row.extraFieldsJSON))) extra(key)
   return list
 }
 
@@ -234,7 +240,7 @@ export function items(id: string) {
       unmapped,
       items: clean.map((row, index) => {
         const values: Record<string, string | number> = {}
-        const extra = extrasOf(row.extraFieldsJSON) ?? {}
+        const extra = extrasOf(row.extraFieldsJSON)
         for (const field of fields) {
           const value = field.id.startsWith('extra:') ? extra[field.id.slice(6)] : row[field.id]
           if (value !== undefined) values[field.id] = value as string | number
@@ -297,13 +303,12 @@ export function setValue(datasetId: string, position: number, key: string, value
     if (key.startsWith('extra:')) {
       const column = itemColumn(db, 'extraFieldsJSON')
       const row = db.prepare(`select ${column} as json from ZITEM where ${where} = ?`).get(position) as { json: string } | undefined
-      // The stored text stays as it is when it cannot be read: an edit never overwrites it.
-      const extra: Record<string, unknown> | undefined = extrasOf(row?.json)
-      if (!extra) throw new Refusal('stash.error.extraUnreadable', [String(position)])
+      // An unreadable text is already an extra field of its own here, so the edit writes next to it and loses nothing.
+      const extra: Record<string, unknown> = extrasOf(row?.json)
       // null takes the field away from this item; an empty text keeps the field (a field just added) with no value.
       if (value === null) delete extra[key.slice(6)]
       else extra[key.slice(6)] = String(value)
-      const json = Object.keys(extra).length ? JSON.stringify(extra, Object.keys(extra).sort()) : ''
+      const json = extrasJSON(extra)
       db.prepare(`update ZITEM set ${column} = ?, Z_OPT = Z_OPT + 1 where ${where} = ?`).run(json, position)
       return
     }
@@ -504,12 +509,7 @@ function itemRow(db: DatabaseSync, position: number): Record<string, string> | u
   const select = Object.entries(mapped).map(([key, column]) => `${column} as "${key}"`).join(', ')
   const stored = db.prepare(`select ${select} from ZITEM where ${mapped.position} = ?`).get(position) as Row | undefined
   if (!stored) return undefined
-  let extra: Record<string, string> = {}
-  const readable = extrasOf(stored.extraFieldsJSON)
-  if (readable) extra = readable
-  // An unreadable text goes aside as it is, under its own name, so that nothing of it is lost.
-  else extra = { extraFieldsJSON: String(stored.extraFieldsJSON) }
-  const row: Record<string, string> = { ...extra }
+  const row: Record<string, string> = { ...extrasOf(stored.extraFieldsJSON) }
   for (const prop of PROPS) {
     if (prop.key === 'extraFieldsJSON') continue
     const value = stored[prop.key]
@@ -599,7 +599,7 @@ export function importRows(datasetId: string, fields: ImportField[], rows: Impor
       positions.push(position)
       Object.assign(values, {
         position, statusRaw: 'active', originJSON: JSON.stringify({ src: row.origin }),
-        extraFieldsJSON: Object.keys(extra).length ? JSON.stringify(extra, Object.keys(extra).sort()) : '',
+        extraFieldsJSON: extrasJSON(extra),
       })
       insertItem(db, values)
     }
