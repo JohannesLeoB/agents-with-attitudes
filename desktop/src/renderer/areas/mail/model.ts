@@ -445,7 +445,10 @@ export function discard(id: string) {
 
 export function plainText(html: string) {
   const marked = html.replace(/<br\s*\/?>|<\/(p|div|li|blockquote)>/g, "$&\n");
-  return new DOMParser().parseFromString(marked, "text/html").body.textContent?.trim() ?? "";
+  const document = new DOMParser().parseFromString(marked, "text/html");
+  // What is not shown to a reader (scripts, styles, the head, templates, the fallback of scripts) is not text.
+  document.querySelectorAll("script, style, head, template, noscript").forEach((element) => element.remove());
+  return document.body.textContent?.trim() ?? "";
 }
 
 /** Sends a draft. The app refuses and the draft stays open; the sample world files the mail under sent. */
