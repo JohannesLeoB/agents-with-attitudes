@@ -6,7 +6,7 @@ import sample from "@world/sample_projects.json";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts, mergeFacts, readFacts, type Facts } from "../../../shared/project_facts";
 import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename } from "../../../shared/project_record";
-import type { Failure } from "../../../shared/project_record";
+import type { Failure } from "../../../shared/basics";
 import type { SettingsResult } from "../bridge";
 import { fileBlob, keepFile } from "../files";
 

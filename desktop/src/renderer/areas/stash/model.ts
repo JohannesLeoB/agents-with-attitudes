@@ -1,5 +1,6 @@
 import type { Piece } from "../../core/checkout";
-import { parseNumber, plainNumber, toCsv } from "../../core/csv";
+import { plainNumber, toCsv } from "../../core/csv";
+import { readNumber } from "../../../shared/basics";
 import {
   type StashContent, type StashDataset, type StashItem, type StashResult, stashAddDataset, stashAddItem, stashChangeDataset, stashDatasets, stashDeleteItem, stashHints,
   stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetQuantity, stashSetValue, stashUndoStock,
@@ -7,7 +8,7 @@ import {
 import { exportFile, type StoredFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
-import { tidy } from "../../../shared/stash_record";
+import { tidy } from "../../../shared/basics";
 import { createStore, newId, onTop, patch, without } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
 
@@ -418,7 +419,7 @@ export async function takeFromStock(pieces: Piece[]) {
 
 /** Takes the amount the user typed on an entry's card out of its stock: any number, decimals included. */
 export function takeAmount(d: Dataset, item: Item, raw: string) {
-  const amount = parseNumber(raw);
+  const amount = readNumber(raw, { kind: "guess" });
   if (amount === undefined) return void fail(t("stash.import.noNumber", raw.trim()));
   void takeFromStock([piece(d, item, amount)]);
 }

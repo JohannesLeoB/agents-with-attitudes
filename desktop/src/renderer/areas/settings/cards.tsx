@@ -17,8 +17,7 @@ import { exportFile } from "../../core/files";
 import { listedAreas } from "../../core/area";
 import { go } from "../../core/store";
 import { fail, notify } from "../../core/notices";
-import { parseNumber } from "../../core/csv";
-import { today } from "../../core/format";
+import { readNumber, today } from "../../../shared/basics";
 import { t } from "../../core/texts";
 import { mail } from "../mail/model";
 import { loadProjects, projects } from "../projects/model";
@@ -86,7 +85,7 @@ function ProjectFolder() {
           value={days === undefined ? "" : String(days)}
           onChange={(v) => {
             // Empty means none; any number is taken, decimals included.
-            const days = v.trim() ? parseNumber(v) : undefined;
+            const days = v.trim() ? readNumber(v, { kind: "guess" }) : undefined;
             if (!v.trim() || days !== undefined) settings.set({ todayDays: days });
           }}
         />

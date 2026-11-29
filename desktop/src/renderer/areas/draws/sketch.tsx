@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { cx, SymbolButton, TextButton, GlassPanel, Slider, Swatches, ToolTray } from "../../chrome";
 import { BlockHead, BlockNote, Buttons, FieldRow, Toggle, ValueField } from "../../chrome";
-import { parseNumber } from "../../core/csv";
+import { readNumber } from "../../../shared/basics";
 import { exportFile, fileBlob, keepFile, pickFiles } from "../../core/files";
 import { fail, notify } from "../../core/notices";
 import { createStore, newId, patch } from "../../core/store";
@@ -272,7 +272,7 @@ export function SketchCanvas() {
                 e.stopPropagation();
                 if (e.key === "Escape") pending.set({ calibrate: null });
                 if (e.key !== "Enter") return;
-                const mm = parseNumber(e.currentTarget.value);
+                const mm = readNumber(e.currentTarget.value, { kind: "guess" });
                 if (!mm || mm <= 0) return;
                 editSketch((d) => ({
                   ...d,
@@ -428,8 +428,8 @@ export function SketchInspector() {
               editSketch((d) => ({
                 ...d,
                 measures: patch(d.measures, measure.id, {
-                  value: parseNumber(v),
-                  origin: parseNumber(v) ? "measured" : "estimated",
+                  value: readNumber(v, { kind: "guess" }),
+                  origin: readNumber(v, { kind: "guess" }) ? "measured" : "estimated",
                 }),
               }))
             }

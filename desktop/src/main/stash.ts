@@ -5,8 +5,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import { tidy } from '../shared/stash_record'
-import type { Result } from '../shared/project_record'
+import { readNumber, tidy } from '../shared/basics'
+import type { Result } from '../shared/basics'
 import { message } from './settings'
 import { columns, open as openFile, stashSupport, support, text as storedText, transaction as inTransaction } from './sqlite'
 
@@ -281,7 +281,7 @@ export function items(id: string) {
       const entry = entryColumns(db)
       for (const row of db.prepare(`select ${entry} from ZSTOCKENTRY order by ZDATE desc`).all() as Row[]) {
         const list = history.get(row.pos as number) ?? []
-        list.push({ at: new Date(((row.date as number) + coreDataEpoch) * 1000).toISOString(), who: row.who, text: row.text, delta: row.delta, after: row.after, reason: row.reason })
+        list.push({ at: day(row.date as number), who: row.who, text: row.text, delta: row.delta, after: row.after, reason: row.reason })
         history.set(row.pos as number, list)
       }
     }
@@ -346,8 +346,8 @@ function itemColumn(db: DatabaseSync, key: string) {
 /** A number the person typed, as NumberText.parse reads it (a comma is a decimal point), decimals included. An empty value is 0 for a count and none for a measure; text that is no number is undefined. */
 function numberOf(kind: 'count' | 'real', value: string | number | null): number | null | undefined {
   if (value === null || (typeof value === 'string' && !value.trim())) return kind === 'count' ? 0 : null
-  const number = typeof value === 'number' ? value : /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(value.trim()) ? Number(value.trim().replace(',', '.')) : NaN
-  return Number.isFinite(number) ? number : undefined
+  const number = typeof value === 'number' ? value : readNumber(value, { kind: 'comma', strict: true })
+  return number !== undefined && Number.isFinite(number) ? number : undefined
 }
 
 /** Changes one field of an item and counts the row's version (Z_OPT) up. `key` is an Item property, or `extra:<column>`. */
@@ -509,13 +509,9 @@ function asideExtras(row: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(row).filter(([key]) => !reserved.has(key) || (key === extrasKey && own !== undefined)))
 }
 
-const whole = (text: string | undefined) => (/^[+-]?\d+$/.test((text ?? '').trim()) ? Number(text!.trim()) : undefined)
+const whole = (text: string | undefined) => readNumber(text ?? '', { kind: 'whole' })
 /** NumberText.parse: a comma counts as the decimal point. */
-const decimal = (text: string | undefined) => {
-  const cleaned = (text ?? '').trim().replace(',', '.')
-  const value = cleaned === '' ? NaN : Number(cleaned)
-  return Number.isFinite(value) ? value : null
-}
+const decimal = (text: string | undefined) => readNumber(text ?? '', { kind: 'comma' }) ?? null
 /** DatasetFileEngine.day: ISO 8601 with fractional seconds. */
 const day = (since2001: number) => new Date(Math.round((since2001 + coreDataEpoch) * 1000)).toISOString()
 const parseDay = (text: string | undefined) => {

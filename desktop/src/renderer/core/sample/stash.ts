@@ -5,8 +5,9 @@ import { keptWorld } from "../store";
 import packFile from "@resources/stash_packs.json";
 import sample from "@world/sample_stash.csv?raw";
 import type { StashDataset, StashField, StashItem, StashPack, StashPreset, StashResult, StashRow, StashStock } from "../bridge";
-import { parseCsv, parseNumber } from "../csv";
-import { tidy } from "../../../shared/stash_record";
+import { parseCsv } from "../csv";
+import { readNumber } from "../../../shared/basics";
+import { tidy } from "../../../shared/basics";
 import { keepFile, type StoredFile } from "../files";
 import { guessMapping, type ImportHints, planImport } from "../stash_import";
 import { language, t } from "../texts";
@@ -106,7 +107,7 @@ export const setValue = (datasetId: string, position: number, key: string, value
     const field = table.fields.find((f) => f.id === key);
     if (!field) throw new Error("not writable: " + key);
     // Text that is no number stays out of a number field: the number stays, the text goes to the extra field "<name> (Originaltext)".
-    if ((field.type === "number" || field.type === "price") && typeof value === "string" && value.trim() && parseNumber(value) === undefined) {
+    if ((field.type === "number" || field.type === "price") && typeof value === "string" && value.trim() && readNumber(value, { kind: "guess" }) === undefined) {
       const name = t("stash.import.original", label || field.name);
       if (!table.fields.some((f) => f.id === `extra:${name}`)) table.fields.push({ id: `extra:${name}`, name, type: "text" });
       row.values[`extra:${name}`] = value;
@@ -116,7 +117,7 @@ export const setValue = (datasetId: string, position: number, key: string, value
     if (value === null || (value === "" && !key.startsWith("extra:"))) delete row.values[key];
     else if (field.type === "number" || field.type === "price") {
       // NumberText.parse: a comma is a decimal point; decimals are kept.
-      const number = typeof value === "number" ? value : value.trim() ? parseNumber(value) : undefined;
+      const number = typeof value === "number" ? value : value.trim() ? readNumber(value, { kind: "guess" }) : undefined;
       if (number === undefined) throw new Refusal("stash.error.fieldNumber", [field.name]);
       row.values[key] = number;
     } else row.values[key] = value;

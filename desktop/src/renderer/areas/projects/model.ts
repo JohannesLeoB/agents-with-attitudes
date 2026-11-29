@@ -1,7 +1,7 @@
 // The projects area's state. The projects are the Swift app's folders (in a plain browser, the sample world); both come through the bridge:
 // loaded at start, every change written back into the project's facts file. Only what is on screen (scope, view, open cards) is kept by this app itself.
 import type { Piece } from "../../core/checkout";
-import type { Result } from "../../../shared/project_record";
+import type { Result } from "../../../shared/basics";
 import {
   projectFileBlob,
   projectsAddFiles,

@@ -3,7 +3,8 @@ import { cx, Glyph, Mark, showMenu, SymbolButton, TextButton } from "../../chrom
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, Toggle, ValueField, ValueText } from "../../chrome";
 import { RichRow } from "../../chrome";
 import { fileEntries, pickFiles, showFile } from "../../core/files";
-import { fileSize, initials, listDate, shortDate, today } from "../../core/format";
+import { fileSize, initials, listDate, shortDate } from "../../core/format";
+import { readNumber, today } from "../../../shared/basics";
 import { go } from "../../core/store";
 import { newId, patch } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
@@ -246,7 +247,7 @@ function Milestones({ project }: { project: m.Project }) {
 function Times({ project }: { project: m.Project }) {
   const [hours, setHours] = useState("");
   const [text, setText] = useState("");
-  const amount = Number(hours.replace(",", "."));
+  const amount = readNumber(hours, { kind: "comma" }) ?? 0;
   const book = () => {
     if (!(amount > 0)) return;
     m.change(project.id, {

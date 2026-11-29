@@ -1,5 +1,5 @@
 // Planning an import into a Stash area: pure functions over data, used by the area (to preview) and by the sample adapter (to read its CSV).
-import { parseNumber } from "./csv";
+import { readNumber } from "../../shared/basics";
 import { newId } from "./store";
 import { t } from "./texts";
 
@@ -16,7 +16,7 @@ export type ImportHints = { aliases: Partial<Record<string, string[]>>; price: s
 export const typed = (column: Column, raw: string): Value | undefined => {
   const value = raw.trim();
   if (!value) return undefined;
-  if (column.type === "number" || column.type === "price") return parseNumber(value) ?? value;
+  if (column.type === "number" || column.type === "price") return readNumber(value, { kind: "guess" }) ?? value;
   return value;
 };
 
@@ -24,7 +24,7 @@ export const typed = (column: Column, raw: string): Value | undefined => {
 const cell = (column: Column, raw: string): { value?: Value; unreadable?: string } => {
   if (!raw.trim()) return {};
   if (column.type === "number" || column.type === "price") {
-    const number = parseNumber(raw);
+    const number = readNumber(raw, { kind: "guess" });
     return number === undefined ? { unreadable: raw } : { value: number };
   }
   return { value: raw };

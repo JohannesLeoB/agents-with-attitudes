@@ -1,4 +1,5 @@
 // Settings rows and their controls: value field, toggle, segments, choice, add row, block heads.
+import { readNumber } from '../../shared/basics'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { locale, t } from '../core/texts'
 import { cx, Glyph, SymbolButton, TextButton } from './basics'
@@ -224,12 +225,6 @@ const group = marks.find((p) => p.type === 'group')?.value ?? ''
 const decimal = marks.find((p) => p.type === 'decimal')?.value ?? '.'
 const written = new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 })
 
-/** Reads a number the way the language writes it: "720,5" and "1.200" in German, "720.5" and "1,200" in English. */
-function readNumber(text: string): number {
-  const plain = text.replace(/\s/g, '').split(group).join('').split(decimal).join('.')
-  return /^-?\d*\.?\d+$/.test(plain) ? Number(plain) : NaN
-}
-
 /**
  * A number with its unit, right-aligned. Return or leaving commits, Escape restores; numbers are read in the app's language.
  * Something that is not a number, or lies outside `min`..`max`, is not committed: the shown value comes back.
@@ -255,7 +250,7 @@ export function NumberField({ value, placeholder, unit, label, min, max, onCommi
       return setText(shown)
     }
     if (text === shown) return
-    const parsed = text.trim() === '' ? undefined : readNumber(text)
+    const parsed = text.trim() === '' ? undefined : (readNumber(text, { kind: 'locale', group, decimal }) ?? NaN)
     const valid = parsed === undefined || (Number.isFinite(parsed) && (min === undefined || parsed >= min) && (max === undefined || parsed <= max))
     if (!valid) return setText(shown)
     if (parsed !== value) onCommit(parsed)

@@ -5,7 +5,7 @@ import { app } from 'electron'
 import path from 'node:path'
 import shell from '../../../Resources/shell.localizable.json'
 import stashTexts from '../../../Resources/stash.localizable.json'
-import type { Result } from '../shared/project_record'
+import type { Result } from '../shared/basics'
 import { columns, hasTable, open, support, text, transaction } from './sqlite'
 
 // The few texts the main process shows (the native context menu, the names of fields it makes), from the same Resources files as the app.

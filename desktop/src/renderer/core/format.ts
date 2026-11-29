@@ -96,6 +96,3 @@ export const matchesItem = (needle: string, item: object, ...haystack: (string |
 /** A token's number from Resources/tokens.css at run time, for measures code needs (lane widths, thresholds). */
 export const token = (name: string, element: Element = document.documentElement) =>
   parseFloat(getComputedStyle(element).getPropertyValue(name)) || 0;
-
-/** Today as yyyy-mm-dd. */
-export const today = () => new Date().toISOString().slice(0, 10);

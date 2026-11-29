@@ -1,10 +1,7 @@
-// What the main process and the browser's sample world hand the Stash area, and the one number helper both processes use for quantities.
+// What the main process and the browser's sample world hand the Stash area.
 
 /** A file the app keeps, or, with `path`, a file the Swift app stored on disk. */
 export type StoredFile = { id: string; name: string; size: number; type: string; path?: string }
-
-/** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
-export const tidy = (value: number) => Number(value.toPrecision(15))
 
 export interface StashField { id: string; name: string; type: 'text' | 'number' | 'price' | 'link'; role?: string; fixed?: boolean }
 export interface StashStock { at: string; who: string; text: string; delta: number; after: number; reason: string }

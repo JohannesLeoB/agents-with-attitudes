@@ -2,7 +2,7 @@
 // In the app it is read only: a change would be overwritten by Swift's sync, so every write is refused with a notice and changes nothing.
 // Only what is on screen (folder, open cards, drafts, filter) and which messages were filed to a project is kept by this app itself.
 import type { Piece } from "../../core/checkout";
-import type { Result } from "../../../shared/project_record";
+import type { Result } from "../../../shared/basics";
 import type { Icon } from "../../chrome";
 import {
   mailAccounts,
