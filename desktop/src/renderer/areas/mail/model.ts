@@ -34,17 +34,26 @@ export type Message = {
   uid: string;
   from: string;
   address: string;
+  /** The From header as written, with the name. */
+  fromRaw: string;
   to: string;
   cc: string;
+  bcc: string;
+  /** The Reply-To header; empty when the mail has none. */
+  replyTo: string;
   subject: string;
   snippet: string;
-  /** The cached body, else the snippet. */
+  /** The cached body as text (the text part, else the HTML as text), else the snippet. */
   body: string;
+  /** The HTML part as the sender wrote it, shown in a frame; a plain-text mail has none. */
+  html?: string;
+  /** The inline images of the HTML by content id (data URLs). */
+  images: Record<string, string>;
   /** ISO time of receivedAt; empty when the mail has none. */
   at: string;
   unread: boolean;
   flagged: boolean;
-  attachments: (StoredFile & { path?: string })[];
+  attachments: (StoredFile & { path?: string; dataUrl?: string })[];
   projectId?: string;
 };
 export type Draft = {
@@ -150,6 +159,24 @@ const data = createStore(
 
 const bodyText = (body: MailBody | undefined) => body?.text ?? (body?.html ? plainText(body.html) : undefined);
 
+const contentId = (cid: string) => cid.replace(/^cid:/i, "").replace(/^<|>$/g, "").toLowerCase();
+const mentions = (html: string, cid: string) => html.toLowerCase().includes(["cid", contentId(cid)].join(String.fromCharCode(58)));
+const dataSize = (url: string) => Math.floor(((url.split(",")[1] ?? "").length * 3) / 4);
+
+/** What the mail carries: the attachments of its row, those its body lists besides, and the inline images the HTML does not show. */
+function attachmentsOf(raw: MailMessage, body: MailBody | undefined): Message["attachments"] {
+  const listed = [...raw.attachments];
+  for (const a of body?.attachments ?? []) if (!listed.some((x) => x.id === a.id)) listed.push(a);
+  const files: Message["attachments"] = listed.map((a) => ({ id: a.id, name: a.filename, size: a.sizeBytes, type: a.mimeType, path: body?.files[a.id] }));
+  for (const [cid, dataUrl] of Object.entries(body?.images ?? {})) {
+    if (body?.html && mentions(body.html, cid)) continue;
+    const type = /^data:([^;,]+)/.exec(dataUrl)?.[1] ?? "";
+    const name = contentId(cid) || cid;
+    files.push({ id: "image-" + cid, name: /\.\w+$/.test(name) ? name : name + "." + (type.split("/")[1] ?? "img"), size: dataSize(dataUrl), type, dataUrl });
+  }
+  return files;
+}
+
 function toMessage(raw: MailMessage, body: MailBody | undefined, project: string | undefined): Message {
   return {
     id: messageId(raw),
@@ -158,15 +185,20 @@ function toMessage(raw: MailMessage, body: MailBody | undefined, project: string
     uid: raw.id,
     from: raw.sender || addressOf(raw.fromRaw) || raw.toRaw,
     address: addressOf(raw.fromRaw),
+    fromRaw: raw.fromRaw,
     to: raw.toRaw,
     cc: raw.ccRaw,
+    bcc: raw.bccRaw,
+    replyTo: raw.replyToRaw.trim(),
     subject: raw.subject,
     snippet: raw.snippet,
     body: bodyText(body) ?? raw.snippet,
+    html: body?.html?.trim() ? body.html : undefined,
+    images: body?.images ?? {},
     at: raw.receivedAt === null ? "" : new Date(raw.receivedAt * 1000).toISOString(),
     unread: !raw.seen,
     flagged: raw.flags.includes("flagged"),
-    attachments: raw.attachments.map((a) => ({ id: a.id, name: a.filename, size: a.sizeBytes, type: a.mimeType, path: body?.files[a.id] })),
+    attachments: attachmentsOf(raw, body),
     projectId: project,
   };
 }
@@ -207,12 +239,16 @@ export type MailState = ReturnType<typeof mail.get>;
 
 export const search = createStore("mail-search", { open: false, needle: "" });
 
-const nothing: MailAccount = { id: "", provider: "", title: "", account: "" };
+const nothing: MailAccount = { id: "", provider: "", title: "", account: "", chosen: "" };
 /** The account on screen, else the first. */
 export const account = (): MailAccount => {
   const { accounts } = data.get();
   return accounts.find((a) => a.id === view.get().inlet) ?? accounts[0] ?? nothing;
 };
+
+/** The name a mail goes out under: the one chosen for the mailbox (SenderEngine.merged), else the profile's. */
+export const senderName = (inlet: string) =>
+  data.get().accounts.find((a) => a.id === inlet)?.chosen.trim() || settings.get().profile.name;
 
 export const folderViews = (inlet: string): FolderView[] => (data.get().folders[inlet] ?? []).map((f) => viewOf(inlet, f));
 
@@ -423,16 +459,60 @@ export function compose(start: Partial<Draft> = {}) {
 
 export const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export async function reply(message: Message, forward = false) {
+/** SenderEngine / Draft refusal: a mail needs at least one recipient, in To, Cc or Bcc. */
+export const hasRecipient = (draft: Pick<Draft, "to" | "cc" | "bcc">) => [draft.to, draft.cc, draft.bcc].some((raw) => splitAddresses(raw ?? "").length > 0);
+
+/** An address list split at commas and semicolons outside quotes and angle brackets. */
+export function splitAddresses(raw: string): string[] {
+  const parts: string[] = [];
+  let current = "";
+  let quoted = false;
+  let angle = false;
+  for (const char of raw) {
+    if (char === '"') quoted = !quoted;
+    else if (!quoted && char === "<") angle = true;
+    else if (!quoted && char === ">") angle = false;
+    if (!quoted && !angle && (char === "," || char === ";")) {
+      parts.push(current);
+      current = "";
+    } else current += char;
+  }
+  parts.push(current);
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+const emailOf = (raw: string) => addressOf(raw).trim().toLowerCase();
+
+/** Words that already mark a subject as a reply (Re, AW) or a forward (Fwd, Fw, WG): the subject is not prefixed again. */
+const MARKS = { reply: /^(re|aw)\s*:/i, forward: /^(fwd?|wg)\s*:/i };
+const prefixed = (kind: keyof typeof MARKS, subject: string) => {
+  const trimmed = subject.trim();
+  return MARKS[kind].test(trimmed) ? trimmed : `${t(`mail.prefix.${kind}`)}: ${trimmed}`;
+};
+
+export async function reply(message: Message, mode: "reply" | "all" | "forward" = "reply") {
   await loadBody(message);
   const full = mail.get().messages.find((m) => m.id === message.id) ?? message;
   const quote = escapeHtml(full.body).replace(/\n/g, "<br>");
+  const forward = mode === "forward";
+  const own = data.get().accounts.find((a) => a.id === full.inlet)?.account.toLowerCase() ?? "";
+  const fromOwn = (!!own && emailOf(full.fromRaw) === own) || hasRole(full, "sent");
+  // The Reply-To address wins over From; a mail of one's own goes back to its recipients (InboxState.reply).
+  const to = fromOwn ? full.to : full.replyTo || full.fromRaw;
+  let cc: string | undefined;
+  if (mode === "all") {
+    const taken = new Set([...splitAddresses(to).map(emailOf), own]);
+    const others = splitAddresses([full.fromRaw, full.to, full.cc].join(",")).filter((a) => !taken.has(emailOf(a)));
+    const unique = others.filter((a, at) => others.findIndex((b) => emailOf(b) === emailOf(a)) === at);
+    cc = unique.length ? unique.join(", ") : undefined;
+  }
   compose({
     inlet: full.inlet,
-    to: forward ? "" : full.address,
-    subject: `${forward ? t("mail.prefix.forward") : t("mail.prefix.reply")}: ${full.subject.replace(/^(Re|Fwd): /, "")}`,
+    to: forward ? "" : to,
+    ...(cc ? { cc } : {}),
+    subject: prefixed(forward ? "forward" : "reply", full.subject),
     html: `<p><br></p><blockquote>${t("mail.quote.wrote", escapeHtml(full.from))}<br>${quote}</blockquote>`,
-    attachments: forward ? full.attachments : [],
+    attachments: forward ? full.attachments.filter((a) => !a.dataUrl) : [],
   });
 }
 
@@ -470,13 +550,14 @@ export function plainText(html: string) {
 export async function send(id: string) {
   const draft = mail.get().drafts.find((d) => d.id === id);
   if (!draft) return;
-  if (!draft.to.trim()) return void notify(t("mail.toast.recipientMissing"));
+  if (!hasRecipient(draft)) return void notify(t("mail.toast.recipientMissing"));
   const inlet = draft.inlet ?? account().id;
-  const from = `${settings.get().profile.name} <${mail.get().accounts.find((a) => a.id === inlet)?.account ?? ""}>`;
+  const from = `${senderName(inlet)} <${mail.get().accounts.find((a) => a.id === inlet)?.account ?? ""}>`;
   const result = await mailSend(inlet, {
     from,
     to: draft.to,
     cc: draft.cc,
+    bcc: draft.bcc,
     subject: draft.subject,
     text: plainText(draft.html),
     attachments: draft.attachments.map((a) => ({ id: a.id, filename: a.name, mimeType: a.type, sizeBytes: a.size })),

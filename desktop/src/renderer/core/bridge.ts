@@ -193,7 +193,7 @@ const mailNotYet = async (): Promise<SettingsResult> => ({ error: { key: 'mail.a
 export const mailChange = (inlet: string, folder: string, id: string, next: { seen?: boolean; flagged?: boolean; folder?: string }): Promise<SettingsResult> =>
   inApp() ? mailNotYet() : sampleMail.change(inlet, folder, id, next)
 /** Sends a mail; the sample world files it under sent. The app refuses. */
-export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: string; subject: string; text: string; attachments: MailMessage['attachments'] }): Promise<SettingsResult & { sent?: { folder: string; id: string } }> =>
+export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; attachments: MailMessage['attachments'] }): Promise<SettingsResult & { sent?: { folder: string; id: string } }> =>
   inApp() ? mailNotYet() : sampleMail.send(inlet, mail)
 export const mailUnsend = (inlet: string, folder: string, id: string): Promise<SettingsResult> =>
   inApp() ? mailNotYet() : sampleMail.unsend(inlet, folder, id)

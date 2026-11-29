@@ -64,6 +64,11 @@
   user-select: text;
   -webkit-user-select: text;
 }
+.mail-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+}
 .attachment {
   display: flex;
   align-items: center;

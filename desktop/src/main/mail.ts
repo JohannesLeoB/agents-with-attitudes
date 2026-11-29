@@ -20,6 +20,9 @@ function reading<T>(empty: T, work: (db: DatabaseSync) => T): T {
 }
 
 
+/** SettingsKey.mailboxNamePrefix */
+const mailboxNamePrefix = 'settings.mailbox.name.'
+
 /** The mail accounts: the connectors whose capabilities hold `mail` (ConnectorsState.configured(for: .mail)), and the time the screen counts from. */
 export function accounts(): { accounts: MailAccount[]; now: string; missing?: string } {
   const now = new Date().toISOString()
@@ -31,8 +34,13 @@ export function accounts(): { accounts: MailAccount[]; now: string; missing?: st
     for (const row of db.prepare('select id, json from inlet order by rowid').all() as { id: string; json: unknown }[]) {
       try {
         const connector = JSON.parse(text(row.json)) as { provider?: string; capabilities?: string[]; title?: string; account?: string }
-        if (connector.capabilities?.includes('mail'))
-          found.push({ id: row.id, provider: connector.provider ?? '', title: connector.title ?? '', account: connector.account ?? '' })
+        if (connector.capabilities?.includes('mail')) {
+          // MailboxStore.accounts: the name the user chose for the mailbox replaces the connector's title.
+          const key = mailboxNamePrefix + row.id
+          const stored = settings.read([key])[key]
+          const chosen = typeof stored === 'string' ? stored.trim() : ''
+          found.push({ id: row.id, provider: connector.provider ?? '', title: chosen || (connector.title ?? ''), account: connector.account ?? '', chosen })
+        }
       } catch { /* an inlet the app cannot read is not listed */ }
     }
     return { accounts: found, now }
@@ -85,8 +93,18 @@ function attachmentsOf(value: unknown): MailAttachment[] {
   }
 }
 
+/** mail_body.images: a JSON object of content id to data URL. */
+function imagesOf(value: unknown): Record<string, string> {
+  try {
+    const found = JSON.parse(text(value) || '{}') as Record<string, unknown>
+    return Object.fromEntries(Object.entries(found).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
+  } catch {
+    return {}
+  }
+}
+
 type Row = {
-  inlet: string; folder: string; id: string; subject: string; sender: string; fromRaw: string; toRaw: string; ccRaw: string
+  inlet: string; folder: string; id: string; subject: string; sender: string; fromRaw: string; toRaw: string; ccRaw: string; bccRaw: string; replyToRaw: string
   snippet: string; receivedAt: number | null; flags: string; seen: number; attachments: unknown
 }
 
@@ -98,10 +116,10 @@ export function messages(inlet: string, folder: string, offset: number, limit: n
     if (folder === laterFolder || folder === outboxFolder) {
       const rows = queued(db, inlet, folder === laterFolder)
       const page = rows.slice(from, from + take).map((row): MailMessage => {
-        let draft: { to?: string; cc?: string; subject?: string; body?: string } = {}
+        let draft: { to?: string; cc?: string; bcc?: string; subject?: string; body?: string } = {}
         try { draft = JSON.parse(text(row.draft)) } catch { /* shown empty */ }
         return {
-          inlet, folder, id: row.id, subject: draft.subject ?? '', sender: '', fromRaw: '', toRaw: draft.to ?? '', ccRaw: draft.cc ?? '',
+          inlet, folder, id: row.id, subject: draft.subject ?? '', sender: '', fromRaw: '', toRaw: draft.to ?? '', ccRaw: draft.cc ?? '', bccRaw: draft.bcc ?? '', replyToRaw: '',
           snippet: draft.body ?? '', receivedAt: row.sendAt, flags: ['seen'], seen: true, attachments: [],
         }
       })
@@ -109,13 +127,13 @@ export function messages(inlet: string, folder: string, offset: number, limit: n
     }
     if (!hasTable(db, 'mail_message')) return { messages: [], more: false }
     const optional = (name: string) => (columns(db, 'mail_message').has(name) ? name : `'' as ${name}`)
-    const select = `select inlet, folder, id, subject, sender, fromRaw, toRaw, ${optional('ccRaw')}, snippet, receivedAt, flags, seen, attachments from mail_message`
+    const select = `select inlet, folder, id, subject, sender, fromRaw, toRaw, ${optional('ccRaw')}, ${optional('bccRaw')}, ${optional('replyToRaw')}, snippet, receivedAt, flags, seen, attachments from mail_message`
     const starred = folder === starredFolder
     const rows = db.prepare(`${select} where ${starred ? starredWhere : 'inlet = ?1 and folder = ?2'} order by receivedAt desc, id desc limit ${take + 1} offset ${from}`)
       .all(...(starred ? [inlet] : [inlet, folder])) as Row[]
     return {
       messages: rows.slice(0, take).map((row) => ({
-        inlet: row.inlet, folder: row.folder, id: row.id, subject: row.subject, sender: row.sender, fromRaw: row.fromRaw, toRaw: row.toRaw, ccRaw: row.ccRaw,
+        inlet: row.inlet, folder: row.folder, id: row.id, subject: row.subject, sender: row.sender, fromRaw: row.fromRaw, toRaw: row.toRaw, ccRaw: row.ccRaw, bccRaw: row.bccRaw, replyToRaw: row.replyToRaw,
         snippet: row.snippet, receivedAt: row.receivedAt, flags: row.flags.split(',').filter(Boolean), seen: row.seen !== 0, attachments: attachmentsOf(row.attachments),
       })),
       more: rows.length > take,
@@ -137,9 +155,11 @@ function attachmentRoot(): string | undefined {
 
 /** The cached body of one message and the stored files of its attachments. A message Swift never opened has no body: the text is null. */
 export function body(inlet: string, id: string): MailBody {
-  return reading<MailBody>({ text: null, html: null, files: {} }, (db) => {
-    const row = hasTable(db, 'mail_body')
-      ? db.prepare('select text, html from mail_body where inlet = ? and id = ?').get(inlet, id) as { text: string | null; html: string | null } | undefined
+  return reading<MailBody>({ text: null, html: null, images: {}, attachments: [], files: {} }, (db) => {
+    const has = hasTable(db, 'mail_body') ? columns(db, 'mail_body') : new Set<string>()
+    const row = has.size
+      ? db.prepare(`select text, html, ${has.has('images') ? 'images' : 'null as images'}, ${has.has('attachments') ? 'attachments' : 'null as attachments'} from mail_body where inlet = ? and id = ?`)
+        .get(inlet, id) as { text: string | null; html: string | null; images: unknown; attachments: unknown } | undefined
       : undefined
     const files: Record<string, string> = {}
     if (hasTable(db, 'mail_attachment_file'))
@@ -148,6 +168,6 @@ export function body(inlet: string, id: string): MailBody {
     // Swift stores each file's path relative to the attachment folder (digest/digest/digest/name): the app hands out the full path.
     const root = attachmentRoot()
     if (root) for (const id of Object.keys(files)) if (!path.isAbsolute(files[id])) files[id] = path.join(root, files[id])
-    return { text: row?.text ?? null, html: row?.html ?? null, files }
+    return { text: row?.text ?? null, html: row?.html ?? null, images: imagesOf(row?.images), attachments: attachmentsOf(row?.attachments), files }
   })
 }

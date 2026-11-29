@@ -4,13 +4,21 @@ import { showMenu } from "../../chrome";
 import { openFile } from "../../core/bridge";
 import { fileEntries, saveStored, type StoredFile } from "../../core/files";
 import { fileSize, longDate } from "../../core/format";
+import { exportFile } from "../../core/files";
 import { t } from "../../core/texts";
 import { projects } from "../projects/model";
 import { settings } from "../settings/model";
-import { account, attach, type Draft, editDraft, hasRole, mail, type Message } from "./model";
+import { MailFrame } from "./frame";
+import { attach, type Draft, editDraft, hasRole, mail, type Message, senderName } from "./model";
 
-export const Attachment = ({ file, remove }: { file: StoredFile; remove?: () => void }) => (
-  <div className="attachment" onContextMenu={(e) => showMenu(e, fileEntries(file.path, (ask) => void saveStored(file, ask)))}>
+/** An inline image the HTML does not show carries its bytes as a data URL instead of a file on disk. */
+type Carried = StoredFile & { dataUrl?: string };
+
+const saveCarried = async (file: Carried, ask: boolean) =>
+  file.dataUrl ? exportFile(file.name, await fetch(file.dataUrl).then((r) => r.blob()), ask) : saveStored(file, ask);
+
+export const Attachment = ({ file, remove }: { file: Carried; remove?: () => void }) => (
+  <div className="attachment" onContextMenu={(e) => showMenu(e, fileEntries(file.path, (ask) => void saveCarried(file, ask)))}>
     <span className="file">
       <Glyph icon="doc" />
     </span>
@@ -19,13 +27,14 @@ export const Attachment = ({ file, remove }: { file: StoredFile; remove?: () => 
     {remove ? (
       <SymbolButton icon="close" help={t("draws.menu.remove")} bare onClick={remove} />
     ) : (
-      <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void saveStored(file)} />
+      <SymbolButton icon="export" help={t("shell.file.saveDownloads")} bare onClick={() => void saveCarried(file, false)} />
     )}
   </div>
 );
 
 export function MessageBody({ message }: { message: Message }) {
   const project = projects.use().list.find((p) => p.id === message.projectId);
+  const remote = settings.use().images;
   return (
     <div className="message">
       <div className="head-line">
@@ -53,7 +62,7 @@ export function MessageBody({ message }: { message: Message }) {
         <b>{message.from}</b>
         <span>{longDate(message.at)}</span>
       </div>
-      <div className="body">{message.body}</div>
+      {message.html ? <MailFrame message={message} remote={remote} /> : <div className="body">{message.body}</div>}
       {message.attachments.map((file) => (
         <Attachment key={file.id} file={file} />
       ))}
@@ -105,7 +114,8 @@ function Recipients({ draft, field }: { draft: Draft; field: "to" | "cc" | "bcc"
 export function DraftBody({ draft }: { draft: Draft }) {
   const editor = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
-  const profile = settings.use().profile;
+  const { accounts } = mail.use();
+  const current = accounts.find((a) => a.id === draft.inlet) ?? accounts[0];
   useEffect(() => {
     if (editor.current) editor.current.innerHTML = draft.html;
   }, [draft.id]);
@@ -127,9 +137,19 @@ export function DraftBody({ draft }: { draft: Draft }) {
         <span>{t("mail.compose.from")}</span>
         <button
           className="from"
-          onClick={(event) => showMenu(event, [{ label: profile.name, hint: account().account, checked: true }])}
+          onClick={(event) =>
+            showMenu(
+              event,
+              accounts.map((a) => ({
+                label: senderName(a.id),
+                hint: a.account,
+                checked: a.id === current?.id,
+                run: () => editDraft(draft.id, { inlet: a.id }),
+              })),
+            )
+          }
         >
-          {profile.name}
+          {senderName(current?.id ?? "")}
           <Glyph icon="chevron" small />
         </button>
       </div>
@@ -155,6 +175,9 @@ export function DraftBody({ draft }: { draft: Draft }) {
         onInput={(event) => editDraft(draft.id, { html: event.currentTarget.innerHTML })}
         onPaste={(event) => {
           event.preventDefault();
+          // Pasted images and files become attachments; pasted text stays text.
+          const files = Array.from(event.clipboardData.files);
+          if (files.length) return void attach(draft.id, files);
           document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
         }}
       />
