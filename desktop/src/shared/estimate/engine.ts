@@ -120,11 +120,7 @@ export class Estimator {
         basis: cabinet.basis.map(basisOf), setup, request: request.text, origin: request.origin, madeAt: made,
       }
       if (!keep) return card
-      const session = ledger.saveSession({ requestText: input.rawText, baseLow: cabinet.range.low, baseMid: cabinet.range.expected, baseHigh: cabinet.range.high, laborValue: cabinet.installationShare, evidenceIDs: [], lines: [] })
-      ledger.saveCabinetSnapshot(session.id, cabinet.parameterSnapshot)
-      const kept = { ...card, estimateID: session.id }
-      ledger.saveCard(session.id, projectID, kept)
-      return kept
+      return ledger.keepEstimate({ requestText: input.rawText, baseLow: cabinet.range.low, baseMid: cabinet.range.expected, baseHigh: cabinet.range.high, laborValue: cabinet.installationShare, evidenceIDs: [], lines: [] }, projectID, card, cabinet.parameterSnapshot)
     }
 
     const { anchors, setup } = await this.anchors()
@@ -144,13 +140,10 @@ export class Estimator {
       excludes: result.excludedRisks, basis, setup, request: request.text, origin: request.origin, madeAt: made,
     }
     if (!keep) return card
-    const session = ledger.saveSession({
+    return ledger.keepEstimate({
       requestText: input.rawText, baseLow: result.baseTotal.low, baseMid: result.baseTotal.expected, baseHigh: result.baseTotal.high, laborValue: result.baseLabor, evidenceIDs: result.evidence.map((e) => e.priceAnchorID),
       lines: result.lines.map((line) => ({ componentClass: line.component.componentClass, componentType: line.component.type, target: targetOf(line.component), low: line.priceRange.low, mid: line.priceRange.expected, high: line.priceRange.high, evidenceIDs: line.evidence.map((e) => e.priceAnchorID) })),
-    })
-    const kept = { ...card, estimateID: session.id }
-    ledger.saveCard(session.id, projectID, kept)
-    return kept
+    }, projectID, card)
   }
 
   private isKitchenInput(components: Component[]): boolean {

@@ -11,6 +11,10 @@ export type Row = Record<string, string | number | null>
 export interface Tables {
   /** The rows of a table in the order they were added. */
   all(table: string): Row[]
+  /** The rows of a table whose column holds the value, in the order they were added: a read of its own, not of the whole table. */
+  find(table: string, column: string, value: string | number): Row[]
+  /** How many rows a table holds. */
+  count(table: string): number
   add(table: string, row: Row): void
   /** Several adds that stand or fall together. */
   transact<T>(work: () => T): T
@@ -129,7 +133,7 @@ export class Ledger {
     return this.tables.all('pdf_extracted_positions').map((r) => ({ id: String(r.recordID), sourceFile: String(r.sourceFile), pageNumber: num(r.pageNumber), title: String(r.title), componentType: r.componentType as ComponentType, netPrice: num(r.netPrice), unit: String(r.unit), quantity: num(r.quantity), confidence: num(r.confidence), extractedAt: String(r.extractedAt) }))
   }
   private confirmedIDs(): Set<string> {
-    return new Set(this.tables.all('review_actions').filter((r) => r.kind === 'releaseAsActiveAnchor').map((r) => String(r.candidateID)))
+    return new Set(this.tables.find('review_actions', 'kind', 'releaseAsActiveAnchor').map((r) => String(r.candidateID)))
   }
 
   activeFactors(): Factor[] { return latest(this.factors()).filter((f) => f.status === 'active') }
@@ -142,7 +146,7 @@ export class Ledger {
   summary(): Summary {
     const adjustments = this.adjustments()
     return {
-      sessions: this.tables.all('estimate_sessions').length, adjustments: adjustments.length, outliers: adjustments.filter((a) => a.status === 'review_outlier').length,
+      sessions: this.tables.count('estimate_sessions'), adjustments: adjustments.length, outliers: adjustments.filter((a) => a.status === 'review_outlier').length,
       candidates: latest(this.candidates()), activeFactors: this.activeFactors(), cabinetCandidates: latest(this.cabinetCandidates()),
     }
   }
@@ -160,16 +164,26 @@ export class Ledger {
   saveCabinetSnapshot(sessionID: string, snapshot: Record<string, number>) {
     this.tables.add('carcass_session_snapshots', { recordID: uuid(), sessionID, snapshotJSON: json(snapshot), createdAt: stamp() })
   }
+  /** Keeps an estimate: the session, the kitchen model's snapshot (when it has one) and the card, in one transaction: all of it or none. Answers the card with the session's id. */
+  keepEstimate<C extends object>(made: Parameters<Ledger['saveSession']>[0], projectID: string, card: C, snapshot?: Record<string, number>): C & { estimateID: string } {
+    return this.tables.transact(() => {
+      const session = this.saveSession(made)
+      if (snapshot) this.saveCabinetSnapshot(session.id, snapshot)
+      const kept = { ...card, estimateID: session.id }
+      this.saveCard(session.id, projectID, kept)
+      return kept
+    })
+  }
   /** The estimate card kept for a project (the card as the page shows it). */
   saveCard(sessionID: string, projectID: string, card: unknown) {
     this.tables.add('estimate_cards', { recordID: uuid(), sessionID, projectID, createdAt: stamp(), cardJSON: json(card) })
   }
   cardOfSession(sessionID: string): unknown {
-    const row = this.tables.all('estimate_cards').filter((r) => r.sessionID === sessionID).pop()
+    const row = this.tables.find('estimate_cards', 'sessionID', sessionID).pop()
     return row ? JSON.parse(String(row.cardJSON)) : undefined
   }
   cardsOf(projectID: string): { sessionID: string; createdAt: string; card: unknown }[] {
-    return this.tables.all('estimate_cards').filter((r) => r.projectID === projectID).map((r) => ({ sessionID: String(r.sessionID), createdAt: String(r.createdAt), card: JSON.parse(String(r.cardJSON)) })).reverse()
+    return this.tables.find('estimate_cards', 'projectID', projectID).map((r) => ({ sessionID: String(r.sessionID), createdAt: String(r.createdAt), card: JSON.parse(String(r.cardJSON)) })).reverse()
   }
 
   // ------------------------------------------------------------------------------------------------------------------------------ corrections
@@ -227,7 +241,7 @@ export class Ledger {
   appendCabinetAdjustment(a: { sessionID: string; key: string; observedValue: number; reason: Reason; note: string; learn: boolean }): CabinetAdjustment {
     if (!cabinetTargetKnown(a.key)) throw new LearningFailure('unknownCabinetTarget', [a.key])
     return this.tables.transact(() => {
-      const row = this.tables.all('carcass_session_snapshots').find((r) => r.sessionID === a.sessionID)
+      const row = this.tables.find('carcass_session_snapshots', 'sessionID', a.sessionID)[0]
       if (!row) throw new LearningFailure('cabinetSnapshotMissing', [a.sessionID])
       const snapshot = JSON.parse(String(row.snapshotJSON)) as Record<string, number>
       const modelValue = snapshot[a.key]
@@ -300,8 +314,11 @@ export class Ledger {
   /** Takes in positions read from an offer; each position id once. */
   importPositions(positions: Position[]): { imported: number; skippedDuplicate: number } {
     let imported = 0, skipped = 0
+    // The positions already there are read once, not once per position.
+    const known = new Set(this.positions().map((p) => p.id))
     for (const position of positions) {
-      if (this.positions().some((p) => p.id === position.id)) { skipped++; continue }
+      if (known.has(position.id)) { skipped++; continue }
+      known.add(position.id)
       this.tables.transact(() => {
         this.tables.add('pdf_extracted_positions', { recordID: position.id, sourceFile: position.sourceFile, pageNumber: position.pageNumber, title: position.title, componentType: position.componentType, netPrice: String(position.netPrice), unit: position.unit, quantity: position.quantity, confidence: position.confidence, extractedAt: position.extractedAt })
         this.audit(position.id, 'pdf_extracted_positions', 'pdf_extracted', position.sourceFile)

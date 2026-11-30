@@ -53,38 +53,6 @@
    "de": "Sonstiges",
    "en": "Other"
   },
-  "estimate.front.melamin": {
-   "de": "Dekorspan/Melamin",
-   "en": "Decor chipboard/melamine"
-  },
-  "estimate.front.linoleum": {
-   "de": "Linoleum auf MDF/Träger",
-   "en": "Linoleum on MDF/substrate"
-  },
-  "estimate.front.furnier": {
-   "de": "Furnier",
-   "en": "Veneer"
-  },
-  "estimate.front.lack": {
-   "de": "Lack",
-   "en": "Lacquer"
-  },
-  "estimate.front.edelstahl": {
-   "de": "Edelstahl",
-   "en": "Stainless steel"
-  },
-  "estimate.front.massivholz": {
-   "de": "Massivholz",
-   "en": "Solid wood"
-  },
-  "estimate.front.glas": {
-   "de": "Glas",
-   "en": "Glass"
-  },
-  "estimate.front.unbekannt": {
-   "de": "unbekannt",
-   "en": "unknown"
-  },
   "estimate.reason.material_underestimated": {
    "de": "Material unterschätzt",
    "en": "Material underestimated"
@@ -153,57 +121,9 @@
    "de": "Logistik",
    "en": "Logistics"
   },
-  "estimate.stage.preparation": {
-   "de": "AV/Aufmaß",
-   "en": "Work prep/measuring"
-  },
-  "estimate.stage.cutting": {
-   "de": "Zuschnitt",
-   "en": "Cutting"
-  },
-  "estimate.stage.edging": {
-   "de": "Kante",
-   "en": "Edging"
-  },
-  "estimate.stage.cnc": {
-   "de": "CNC/BHX",
-   "en": "CNC/BHX"
-  },
-  "estimate.stage.bench": {
-   "de": "Bankraum",
-   "en": "Bench room"
-  },
   "estimate.stage.stock": {
    "de": "Lager",
    "en": "Stock"
-  },
-  "estimate.stage.loading": {
-   "de": "Laden",
-   "en": "Loading"
-  },
-  "estimate.stage.installation": {
-   "de": "Anliefern/Montage",
-   "en": "Delivery/installation"
-  },
-  "estimate.frontMaterial.veneer": {
-   "de": "Furnierspan",
-   "en": "Veneered chipboard"
-  },
-  "estimate.frontMaterial.lacquer": {
-   "de": "Fertiglackiert/PM",
-   "en": "Pre-lacquered/PM"
-  },
-  "estimate.frontMaterial.linoleum": {
-   "de": "Linoleum auf MDF",
-   "en": "Linoleum on MDF"
-  },
-  "estimate.frontMaterial.mdf": {
-   "de": "MDF",
-   "en": "MDF"
-  },
-  "estimate.frontMaterial.decor": {
-   "de": "Dekor",
-   "en": "Decor"
   },
   "estimate.cabinetTarget.fixkosten_sockel": {
    "de": "Fixkosten-Sockel",
@@ -826,10 +746,6 @@
   "estimate.card.retry": {
    "de": "Neu laden",
    "en": "Load again"
-  },
-  "estimate.card.retryNext": {
-   "de": "Die Firmenwerte werden bei der nächsten Schätzung neu gelesen.",
-   "en": "The company values are read again with the next estimate."
   },
   "estimate.card.summary": {
    "de": "Schätzung ({1}): {2} bis {4} netto, Mitte {3}, Sicherheit {5} %.",

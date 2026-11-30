@@ -43,13 +43,14 @@ const estimate: Tool = {
     workshop: text('The workshop that builds it, when known'),
     distance_km: number('Distance to the site in kilometres'),
     project: text('Project id to keep the estimate under; the project open in the app when left out'),
+    keep: { type: 'boolean', description: 'Keep the estimate in the ledger under the project. Only when the user asked to keep it; an exploratory estimate is not kept' },
   }, ['description']),
   async run(input, context: Context): Promise<Outcome> {
     const language = context.grounding.language
     const selected = context.grounding.selection?.kind === 'project' ? context.grounding.selection.key : undefined
     try {
       const card = await estimator.estimate({
-        text: input.description, projectID: input.project ?? selected, origin: 'assistant',
+        text: input.description, projectID: input.project ?? selected, origin: 'assistant', keep: input.keep === true,
         override: { cabinetCount: input.cabinet_count, frontExecution: input.front_finish, drawersLegrabox: input.legrabox_drawers, drawersSolid: input.wood_drawers, workshop: input.workshop, distanceKm: input.distance_km },
       })
       const lines = summary(card, language)
@@ -80,7 +81,7 @@ const importPositions: Tool = {
   async run(input, context): Promise<Outcome> {
     const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z')
     const positions: Position[] = (input.positions as any[]).map((entry) => ({
-      id: 'POS-' + createHash('sha1').update(`${input.file}|${entry.page ?? 0}|${entry.title}|${entry.net_price}`).digest('hex').slice(0, 12), sourceFile: input.file, pageNumber: entry.page ?? 0, title: entry.title,
+      id: 'POS-' + createHash('sha1').update(`${input.file}|${entry.page ?? 0}|${entry.title}|${entry.net_price}|${entry.quantity ?? 1}`).digest('hex').slice(0, 12), sourceFile: input.file, pageNumber: entry.page ?? 0, title: entry.title,
       componentType: COMPONENT_TYPES.includes(entry.type) ? entry.type : 'other', netPrice: entry.net_price, unit: entry.unit ?? '', quantity: entry.quantity ?? 1, confidence: Math.min(1, Math.max(0, entry.confidence ?? 0.5)), extractedAt: stamp,
     }))
     const report = theLedger.importPositions(positions)

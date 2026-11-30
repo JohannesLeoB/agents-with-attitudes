@@ -48,10 +48,6 @@
   "connector.secret.kept": {
    "de": "gespeichert",
    "en": "saved"
-  },
-  "connector.secret.prompt": {
-   "de": "Neu eintragen",
-   "en": "Enter again"
   }
  }
 }

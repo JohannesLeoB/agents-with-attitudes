@@ -39,6 +39,22 @@ export const sentence = (value: Note, language: 'de' | 'en' = languageOf()) => n
 const integers = new Set(['componentIndex', 'sampleCount', 'pageNumber'])
 const reals = new Set(['percentDelta', 'weightedPercentDelta', 'modelValue', 'observedValue', 'currentValue', 'proposedValue', 'quantity', 'confidence', 'value'])
 const nullable = new Set(['euroDelta', 'sessionComponentID', 'offerDate'])
+/** The columns Swift's migration `calculation` indexes (`.indexed()`), by table; GRDB names the index `<table>_on_<column>`. */
+const indexed: Record<string, string[]> = {
+  estimate_sessions: ['recordID'],
+  estimate_session_components: ['recordID', 'sessionID'],
+  estimate_adjustments: ['recordID', 'sessionID'],
+  estimate_adjustment_component_targets: ['recordID', 'adjustmentID'],
+  calibration_factor_candidates: ['recordID'],
+  active_calibration_factors: ['recordID'],
+  learning_audit_log: ['entityID'],
+  review_actions: ['candidateID'],
+  carcass_session_snapshots: ['recordID'],
+  carcass_adjustments: ['recordID', 'sessionID', 'key'],
+  carcass_calibration_candidates: ['recordID'],
+}
+/** Where this app reads by one column (the cards, the snapshots, the confirmations): the tables only this app writes get an index for it too. */
+const alsoIndexed: Record<string, string[]> = { estimate_cards: ['sessionID', 'projectID'], cabinet_learned_values: ['key'] }
 const unique: Record<string, Record<string, string>> = {
   carcass_session_snapshots: { sessionID: 'UNIQUE' },
   supplier_offer_sync: { sourceRecordID: 'UNIQUE' },
@@ -52,6 +68,7 @@ function ensure(db: DatabaseSync) {
     if (hasTable(db, table)) continue
     const definitions = columns.map((column) => `${column} ${integers.has(column) ? 'INTEGER' : reals.has(column) ? 'DOUBLE' : 'TEXT'} ${nullable.has(column) ? '' : 'NOT NULL'} ${unique[table]?.[column] ?? ''}`.replace(/\s+/g, ' ').trim())
     db.exec(`CREATE TABLE ${table} (pk INTEGER PRIMARY KEY AUTOINCREMENT, ${definitions.join(', ')})`)
+    for (const column of [...(indexed[table] ?? []), ...(alsoIndexed[table] ?? [])]) db.exec(`CREATE INDEX ${table}_on_${column} ON ${table}(${column})`)
   }
   if (fresh) {
     db.exec('CREATE TABLE IF NOT EXISTS grdb_migrations (identifier TEXT NOT NULL PRIMARY KEY)')
@@ -64,15 +81,31 @@ function insert(db: DatabaseSync, table: string, row: Row) {
   db.prepare(`insert into ${table} (${columns.join(', ')}) values (${columns.map(() => '?').join(', ')})`).run(...columns.map((column) => row[column] ?? null))
 }
 
+/** Reads once from the ledger's file: what a missing file or table gives is `empty`. */
+function reading<T>(empty: T, work: (db: DatabaseSync) => T, table: string): T {
+  const db = open(file())
+  if (!db) return empty
+  try { return hasTable(db, table) ? work(db) : empty } finally { db.close() }
+}
+
 /** The ledger's tables on alfa.sqlite. Several adds inside `transact` are one immediate transaction. */
 export function sqliteTables(): Tables {
   let current: DatabaseSync | undefined
   return {
     all(table) {
       if (current) return current.prepare(`select * from ${table} order by pk`).all() as Row[]
-      const db = open(file())
-      if (!db) return []
-      try { return hasTable(db, table) ? (db.prepare(`select * from ${table} order by pk`).all() as Row[]) : [] } finally { db.close() }
+      return reading([] as Row[], (db) => (db.prepare(`select * from ${table} order by pk`).all() as Row[]), table)
+    },
+    find(table, column, value) {
+      if (!schema[table]?.includes(column)) throw new Error(`no column ${column} in ${table}`)
+      const select = (db: DatabaseSync) => db.prepare(`select * from ${table} where ${column} = ? order by pk`).all(value) as Row[]
+      if (current) return select(current)
+      return reading([] as Row[], select, table)
+    },
+    count(table) {
+      const count = (db: DatabaseSync) => (db.prepare(`select count(*) as n from ${table}`).get() as { n: number }).n
+      if (current) return count(current)
+      return reading(0, count, table)
     },
     add(table, row) {
       if (current) return insert(current, table, row)
