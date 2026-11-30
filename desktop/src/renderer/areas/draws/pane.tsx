@@ -35,8 +35,8 @@ import { BoardCanvas, BoardFoot, BoardInspector, BoardLibrary } from "./board";
 import type { SheetItem } from "./composer";
 import { SheetItems } from "./render";
 import { CompareCanvas, CompareList, CompareDifferences, useOther } from "./compare";
-import { CarcassCanvas, CarcassFoot, CarcassList, CarcassPanel } from "./carcass";
-import { ConfiguratorCanvas, SegmentPanel, type Editing } from "./configure";
+import { CarcassCanvas, CarcassFoot, CarcassList, CarcassInspector } from "./carcass";
+import { ConfiguratorCanvas, SegmentInspector, type Editing } from "./configure";
 import { drafts, redoDraft, showDraft, undoDraft } from "./drafts";
 import * as edit from "./edits";
 import { insertCabinet, type RawVariant, setStage } from "./edits";
@@ -44,8 +44,7 @@ import { cabinetGroups, decodeVariant, standardStart, type LibraryCabinet, type 
 import { packLibrary, parseSegments } from "./plan";
 import { type Flaw } from "./problems";
 import { hintsOf } from "./rules";
-import { templates, templateZone } from "./archetypes";
-import { catalogueTypes, ownTypes } from "./catalogue";
+import { catalogueTypes, ownTypes, templates, templateZone } from "./catalogue"
 import { EstimateOfVariant, estimateRequest } from "./price";
 import { loadPacks } from "./setup";
 import { defaultStyle, inventory, planSheet, sheetAt } from "./sheet";
@@ -395,7 +394,7 @@ function Look({ variant, editing }: { variant: Variant; editing: Editing }) {
   );
 }
 
-function VariantPanel() {
+function VariantInspector() {
   const { open, view, variants, index, variant, layout, drawn, editing, hints } = useOpen();
   const listed = [...drawn.flaws, ...hints];
   const [folds, setFolds] = useState({ variants: true, sheet: true, checkout: true });
@@ -445,9 +444,9 @@ function VariantPanel() {
           <SymbolButton icon="more" help={t("chrome.lane.more")} onClick={variantMenu} />
         </FieldRow>
       </Fold>
-      {variant && view.editor === "carcass" && <CarcassPanel variant={variant} packs={packs} library={library} selection={view.selection} editing={editing} />}
+      {variant && view.editor === "carcass" && <CarcassInspector variant={variant} packs={packs} library={library} selection={view.selection} editing={editing} />}
       {variant && (view.editor === "configurator" || view.editor === "plan") && (
-        <SegmentPanel
+        <SegmentInspector
           variant={variant}
           packs={packs}
           library={library}
@@ -532,7 +531,7 @@ function Right({ control }: { control: LaneControl }) {
       onFold={control.fold}
       foot={editor === "draw" ? <SketchFoot /> : editor === "board" ? <BoardFoot /> : undefined}
     >
-      {editor === "draw" ? <SketchInspector /> : editor === "board" ? <BoardInspector /> : editor === "compare" ? <CompareDifferences variant={variant} other={other} packs={packs} library={library} /> : <VariantPanel />}
+      {editor === "draw" ? <SketchInspector /> : editor === "board" ? <BoardInspector /> : editor === "compare" ? <CompareDifferences variant={variant} other={other} packs={packs} library={library} /> : <VariantInspector />}
       {!open.raws.length && <Hint>{t("draws.files.none")}</Hint>}
     </Lane>
   );

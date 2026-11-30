@@ -216,3 +216,34 @@
   box-shadow: inset 0 0 0 var(--size-1) var(--color-ground);
   font-weight: var(--typography-weight-medium);
 }
+
+/* The stack of toasts: at the bottom of the window, over the lanes. */
+.toasts {
+  position: fixed;
+  left: 0;
+  right: 0;
+  /* Inside the window: from under the blob row down to the bottom edge; a taller stack scrolls. */
+  top: var(--raster-frameTop);
+  bottom: calc(var(--size-16) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  z-index: var(--layer-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-8);
+  pointer-events: none;
+}
+.toasts > .toast {
+  pointer-events: auto;
+}
+/* The stack sits at the bottom; a margin instead of justify-content keeps the top of a taller stack reachable. */
+.toasts > :first-child {
+  margin-top: auto;
+}
+
+/* Figures of equal width, so a running clock does not jump. */
+.digits {
+  font-variant-numeric: tabular-nums;
+}

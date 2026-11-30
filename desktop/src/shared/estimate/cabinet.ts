@@ -1,8 +1,7 @@
 // The kitchen model: a fixed base plus a price per cabinet, times the front's factor, plus drawers, times the workshop's factor, plus travel.
 // Its numbers come in layers (the pack's, the company's, the ones the user's corrections promoted) and each value remembers which layer it came from.
-import { amount, fixed, note, type Note } from './notes'
+import { amount, type Component, fixed, note, type Note, type Range, type Scope } from './types'
 import type { Front, Pack } from './pack'
-import type { Component, Range, Scope } from './types'
 
 /** Where a base value came from: the pack, the company's own table, a promoted correction, or what the user typed for this estimate. */
 export type Source = 'pack' | 'company' | 'learned' | 'input'

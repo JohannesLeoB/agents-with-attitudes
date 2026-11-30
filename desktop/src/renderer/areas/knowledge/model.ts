@@ -1,7 +1,6 @@
 import { knowledgeRead } from "../../core/bridge";
 import { matchesItem } from "../../core/format";
-import { go } from "../../core/store";
-import { createStore } from "../../core/store";
+import { createStore, go } from "../../core/store"
 import { language, named, statusLabel, t } from "../../core/texts";
 import type { Atom, Concept, KnowledgeSet, Problem, Source } from "../../../shared/knowledge_record";
 

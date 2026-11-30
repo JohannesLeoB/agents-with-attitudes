@@ -1,11 +1,6 @@
 // Microsoft, as Sources/Connectors/Microsoft has it: Outlook mail only. OAuth with PKCE and a loopback redirect on `localhost` (the client from microsoft-client.json or the field),
+import { type Definition, type Token, type Values, microsoftClient, object, refuse, renewedAccess, send, signInBrowser, tokenGrant } from './registry'
 // the mail itself over IMAP and SMTP on Office 365 with the access token (XOAUTH2). The server files sent mail itself (OutlookAccess.endpoints.serverFilesSent).
-import { microsoftClient } from './company'
-import { refuse } from './failure'
-import * as oauth from './oauth'
-import { object, send } from './http'
-import type { Definition } from './types'
-import type { Values } from './store'
 
 const hosts = {
   authorize: () => 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
@@ -42,10 +37,10 @@ function identity(idToken: string | undefined): { address: string; name: string 
 }
 
 /** The grant, and the account the id token names. */
-const shape = (values: Values, token: oauth.Token): Values => ({ ...oauth.grant(values, token), ...identity(typeof token.id_token === 'string' ? token.id_token : undefined) })
+const shape = (values: Values, token: Token): Values => ({ ...tokenGrant(values, token), ...identity(typeof token.id_token === 'string' ? token.id_token : undefined) })
 
 /** The access token while it holds, else a renewed one. Microsoft rotates the refresh token: one renewal is in flight per refresh token, and its result is kept. */
-export const access = (values: Values, keep: (next: Values) => void) => oauth.access(values, keep, (refreshToken) => post(values, { refresh_token: refreshToken, grant_type: 'refresh_token' }), shape)
+export const access = (values: Values, keep: (next: Values) => void) => renewedAccess(values, keep, (refreshToken) => post(values, { refresh_token: refreshToken, grant_type: 'refresh_token' }), shape)
 
 /** What the mail module needs to open the mailbox: the servers, the address and the token. */
 export async function mailValues(values: Values, keep: (next: Values) => void): Promise<Values> {
@@ -61,7 +56,7 @@ export async function mailValues(values: Values, keep: (next: Values) => void): 
 async function signIn(values: Values, keep: (next: Values) => void): Promise<string> {
   const { clientId } = client(values)
   if (!clientId) return refuse('connector.fail.field', 'clientId')
-  const next = await oauth.signIn({
+  const next = await signInBrowser({
     authorize: hosts.authorize(),
     host: 'localhost',
     query: (redirect) => ({ client_id: clientId, redirect_uri: redirect, response_type: 'code', response_mode: 'query', scope, prompt: 'select_account' }),

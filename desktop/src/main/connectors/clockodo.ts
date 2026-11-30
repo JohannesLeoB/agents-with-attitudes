@@ -1,9 +1,6 @@
 // Clockodo, as Sources/Connectors/Clockodo has it: API v2, the user and key in the X-Clockodo headers, pages counted in `paging.count_pages`.
 import type { ClockodoChoice, ClockodoChoices, ClockodoEntry } from '../../shared/connector_record'
-import { refuse } from './failure'
-import { num, object, send, str, url, type Call, type Query } from './http'
-import type { Definition } from './types'
-import type { Values } from './store'
+import { type Call, type Definition, type Query, type Values, num, object, refuse, send, str, url } from './registry'
 
 const base = () => 'https://my.clockodo.com/api/v2'
 const application = 'alfa_os'

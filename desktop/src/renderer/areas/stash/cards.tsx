@@ -1,7 +1,6 @@
 import { pageSize } from "../../core/paper";
 import { useEffect, useState } from "react";
-import { Picture, PrintedList, showMenu, SymbolButton, TextButton } from "../../chrome";
-import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
+import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, Picture, PrintedList, showMenu, SymbolButton, TextButton, ValueField, ValueText } from "../../chrome"
 import { fileURL } from "../../core/bridge";
 import { parseCsv, plainNumber, toCsv } from "../../core/csv";
 import { exportFile, fileBlob, fileEntries, pickFiles, showFile } from "../../core/files";

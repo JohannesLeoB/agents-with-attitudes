@@ -101,6 +101,9 @@ export const Placeholder = ({ text, children }: { text: string; children?: React
 )
 
 /** A key cap: names the key a hint speaks of, e.g. the return key in a footer. */
+/** Figures of equal width, so a running clock does not jump. */
+export const Digits = ({ children }: { children: ReactNode }) => <span className="digits">{children}</span>
+
 export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="kbd">{children}</kbd>
 
 /** The short note after a gesture, at the bottom centre, with an optional way back (`action`). */

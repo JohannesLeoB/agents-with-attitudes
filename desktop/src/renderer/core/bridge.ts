@@ -10,14 +10,13 @@ import type { KnowledgeSet } from '../../shared/knowledge_record'
 import type { ConnectorReply, ConnectorState } from '../../shared/connector_record'
 import type { PackFilter, StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock, ValueOrigin } from '../../shared/stash_record'
 import * as sampleAssistant from './sample/assistant'
-import * as sampleEstimate from './sample/estimate'
 import * as sampleKnowledge from './sample/knowledge'
 import * as sampleMail from './sample/mail'
 import * as sampleProjects from './sample/projects'
 import * as sampleSettings from './sample/settings'
 import * as sample from './sample/stash'
 import type { ImportHints } from './stash_import'
-import type { Note } from '../../shared/estimate/notes'
+import type { Note } from '../../shared/estimate/types'
 import type { Said, Checked, Conversation, ConversationSummary, Envelope, KeyKind, KeyState, McpServer, ModelEntry, NoticeKind, Send } from '../../shared/assistant_record'
 
 /** The assistant's calls: in the app they go to the main process, which holds the keys and runs the turns; in a browser a recorded conversation answers. */
@@ -174,7 +173,7 @@ export const readServices = (): Promise<string[]> => (inApp() ? json('/settings/
 export type EstimateReply = { value: unknown } | { error: Note }
 /** One call of the estimator (ops are those of src/shared/estimate/calls.ts). In the app the main process answers; in a browser the same code does, on a ledger in memory. */
 export const estimateCall = <T>(op: string, args?: unknown): Promise<{ value: T } | { error: Note }> =>
-  (inApp() ? window.alfaShell!.estimate(op, args) : sampleEstimate.call(op, args)) as Promise<{ value: T } | { error: Note }>
+  (inApp() ? window.alfaShell!.estimate(op, args) : sampleProjects.estimate(op, args)) as Promise<{ value: T } | { error: Note }>
 
 /** The service connections: their state, the entry of their credentials and their calls. A browser has none set up; its projects carry the sample world's tasks and times. */
 const notSet = { error: { key: 'connector.fail.notSet', args: [] as string[] } }

@@ -2,29 +2,7 @@
 // loaded at start, every change written back into the project's facts file. Only what is on screen (scope, view, open cards) is kept by this app itself.
 import type { Piece } from "../../core/checkout";
 import type { Result } from "../../../shared/basics";
-import {
-  connectable,
-  projectFileBlob,
-  projectsAddFiles,
-  projectsAddFolder,
-  projectsDemote,
-  projectsPromote,
-  projectsRemoveFile,
-  projectsRemoveFolder,
-  projectsRestoreFile,
-  projectsCreate,
-  projectsFiles,
-  projectsKeep,
-  projectsList,
-  projectsRename,
-  projectsWrite,
-  readServices,
-  type Facts,
-  type FolderRules,
-  type ProjectFileEntry,
-  type ProjectRecord,
-  type ProjectRef,
-} from "../../core/bridge";
+import { connect, connectable, type Facts, type FolderRules, projectFileBlob, type ProjectFileEntry, type ProjectRecord, type ProjectRef, projectsAddFiles, projectsAddFolder, projectsCreate, projectsDemote, projectsFiles, projectsKeep, projectsList, projectsPromote, projectsRemoveFile, projectsRemoveFolder, projectsRename, projectsRestoreFile, projectsWrite, readServices } from "../../core/bridge"
 import { exportFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
 import { createStore, joinStores, newId, onTop, patch, without } from "../../core/store";
@@ -34,7 +12,6 @@ import { onConnectionsChange } from "../../core/connectors";
 import { settings } from "../settings/model";
 import * as service from "./services";
 import type { CalendarEvent } from "../../../shared/connector_record";
-import { connect } from "../../core/bridge";
 import { fieldName } from "../settings/form";
 import { statusLabel, t } from "../../core/texts";
 import { registerProjects } from "../../core/estimate";

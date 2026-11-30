@@ -6,7 +6,7 @@ import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Result } from '../shared/basics'
-import * as keychain from './connectors/keychain'
+import { keychainRead, keychainRemove, keychainWrite } from './connectors/registry'
 import * as settings from './settings'
 import { support } from './sqlite'
 
@@ -20,7 +20,7 @@ const hash = (code: string, salt: Buffer) => new Promise<Buffer>((resolve, rejec
 
 /** "salt:hash" in hex, or nothing when no passcode is set. */
 async function stored(): Promise<string | undefined> {
-  if (process.platform === 'darwin') return keychain.read(service, account)
+  if (process.platform === 'darwin') return keychainRead(service, account)
   try {
     if (safeStorage.isEncryptionAvailable()) {
       const sealed = JSON.parse(fs.readFileSync(file(), 'utf8')).passcode
@@ -32,8 +32,8 @@ async function stored(): Promise<string | undefined> {
 
 async function keep(value: string | undefined): Promise<Result> {
   if (process.platform === 'darwin') {
-    if (value === undefined) await keychain.remove(service, account)
-    else if (!(await keychain.write(service, account, value))) return { error: { key: 'shell.lock.passcodeNotSaved', args: [] } }
+    if (value === undefined) await keychainRemove(service, account)
+    else if (!(await keychainWrite(service, account, value))) return { error: { key: 'shell.lock.passcodeNotSaved', args: [] } }
     return {}
   }
   try {

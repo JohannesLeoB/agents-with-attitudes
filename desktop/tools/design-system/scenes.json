@@ -27,6 +27,26 @@
   "group": "Felder",
   "height": 130
  },
+ "BlockHead": {
+  "group": "Felder",
+  "height": 88
+ },
+ "BlockNote": {
+  "group": "Felder",
+  "height": 96
+ },
+ "Buttons": {
+  "group": "Felder",
+  "height": 96
+ },
+ "SectionHead": {
+  "group": "Felder",
+  "height": 88
+ },
+ "Digits": {
+  "group": "Grundteile",
+  "height": 88
+ },
  "Toggle": {
   "group": "Felder",
   "height": 88

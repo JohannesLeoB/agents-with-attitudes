@@ -1,7 +1,4 @@
-import { Mark, SymbolButton } from "../../chrome";
-import { SectionHead } from "../../chrome";
-import { Lane, StackLane } from "../../chrome";
-import { FacetList, RichRow, Tiles } from "../../chrome";
+import { FacetList, Lane, Mark, RichRow, SectionHead, StackLane, SymbolButton, Tiles } from "../../chrome"
 import type { Area, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { matches } from "../../core/format";

@@ -1,8 +1,5 @@
 import { type MouseEvent, useEffect, useRef } from "react";
-import { Chip, ChipRow, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome";
-import { FootAction, Lane, LoadMore, PrintedLetter, type StackCard, StackLane } from "../../chrome";
-import { FacetList, RichEmphasis, RichRow, Tiles } from "../../chrome";
-import { type MenuEntry, MenuChevron, showMenu } from "../../chrome";
+import { Chip, ChipRow, FacetList, FootAction, Glyph, Lane, LoadMore, Mark, MenuChevron, type MenuEntry, Placeholder, PrintedLetter, RichEmphasis, RichRow, showMenu, type StackCard, StackLane, SymbolButton, Tiles } from "../../chrome"
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { pickFiles } from "../../core/files";

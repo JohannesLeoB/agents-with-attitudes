@@ -1,9 +1,13 @@
-// A column of the window: the lane, its folded rail, and the stack of opened cards on the right.
-import { type MouseEvent, type ReactNode, useState } from 'react'
+// A column of the window: the lane, its folded rail, and the stack of opened cards on the right; what a card shows about one thing (picture, statements, texts, citations, chips);
+// and the deck at a lane's foot: the current entry on top, the others fan out above it on demand.
+import { type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode, useState } from 'react'
 import { t } from '../core/texts'
 import { cx, type Icon, Mark, SymbolButton } from './basics'
-import { type MenuEntry, showMenu } from './menu'
+import { BlockHead } from './fields'
 import './lane.css'
+import { type MenuEntry, showMenu } from './menu'
+
+// ======== lane ========
 
 export type RailMark = { id: string; icon: Icon; help: string; on?: boolean; run: () => void }
 
@@ -168,5 +172,99 @@ export function StackLane({ name, cards, empty, bring, close, onFold }: StackPro
         {front.body}
       </div>
     </Lane>
+  )
+}
+
+// ======== What a card shows ========
+
+// What a card shows about one thing: its picture, statements, texts, citations and chips.
+
+/** The picture of a thing, as wide as the card, never taller than a tile. */
+export const Picture = (props: Omit<ComponentProps<'img'>, 'className' | 'alt'>) => <img className="photo" alt="" {...props} />
+
+/** The body of a detail card: its parts one under the other. */
+export const DetailBody = ({ children }: { children: ReactNode }) => <div className="detail-body">{children}</div>
+
+/** The main statement of a detail, with quiet ones under it. */
+export const Statements = ({ children }: { children: ReactNode }) => <div className="statements">{children}</div>
+
+/** A quiet small text; `code` is for identifiers. */
+export const Quiet = ({ children, code }: { children: ReactNode; code?: boolean }) => <span className={cx('quiet', code && 'code')}>{children}</span>
+
+/** A longer text under its own head; `code` sets it in the code face. Empty text shows nothing. */
+export const TextBlock = ({ name, children, code }: { name: string; children?: string; code?: boolean }) =>
+  children ? (
+    <>
+      <BlockHead>{name}</BlockHead>
+      <p className={cx('text-block', code && 'code')}>{children}</p>
+    </>
+  ) : null
+
+/** A cited thing: a title and quiet lines under it, set in from the card edge. */
+export const Citation = ({ title, children }: { title?: ReactNode; children?: ReactNode }) => (
+  <div className="citation">
+    {title !== undefined && <span className="citation-title">{title}</span>}
+    {children}
+  </div>
+)
+
+/** Chips side by side. `inset` sets them in from the card edge and lets them wrap. */
+export const ChipRow = ({ children, inset }: { children: ReactNode; inset?: boolean }) => <span className={cx('chip-row', inset && 'inset')}>{children}</span>
+
+// ======== The deck at a lane's foot ========
+
+// The deck at a lane's foot: the current entry on top, the others fan out above it on demand.
+
+export type DeckEntry = { id: string; icon: Icon; name: string; help?: string }
+
+/** The deck at a lane's foot: the current entry on top; the others fan out above it on demand, like cards. */
+export function CardDeck({ current, entries, onPick, help }: {
+  current: DeckEntry
+  entries: DeckEntry[]
+  onPick: (id: string) => void
+  /** The toggle's text, for open and closed. */
+  help: (open: boolean) => string
+}) {
+  const [open, setOpen] = useState(false)
+  const others = entries.filter((entry) => entry.id !== current.id)
+  return (
+    <div className="deck">
+      {open &&
+        others.map((entry, index) => {
+          const depth = Math.min(index, 4)
+          const style = { '--deck-surface': `var(--stack-${depth}-surface)`, '--deck-ink': `var(--stack-${depth}-ink)` } as CSSProperties
+          return (
+            <div
+              key={entry.id}
+              className="deck-card"
+              style={style}
+              role="button"
+              tabIndex={0}
+              title={entry.help ?? entry.name}
+              onClick={() => {
+                onPick(entry.id)
+                setOpen(false)
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return
+                onPick(entry.id)
+                setOpen(false)
+              }}
+            >
+              <Mark icon={entry.icon} />
+              <b>{entry.name}</b>
+            </div>
+          )
+        })}
+      <div className="deck-head">
+        <Mark icon={current.icon} />
+        <b>{current.name}</b>
+        <button className="symbol" title={help(open)} aria-label={help(open)} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <svg className="glyph" viewBox="0 0 16 16" aria-hidden="true">
+            <path d={open ? 'M2.5 4.5h11v9h-11ZM2.5 10.5h11' : 'M2.5 2.5h11v11h-11ZM2.5 10.5h11'} />
+          </svg>
+        </button>
+      </div>
+    </div>
   )
 }

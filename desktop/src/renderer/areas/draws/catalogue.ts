@@ -1,10 +1,13 @@
 // What a pack brings to Draws besides the generator's own values: the cabinet types of its catalogue and the drawer runners.
 // Both are data in Resources; the code knows no cabinet and no maker by name. Rules here only hint, they never refuse.
+import archetypes from '@resources/draws_archetypes.json'
 import catalogue from '@resources/draws_catalogue.json'
 import runners from '@resources/draws_runners.json'
 import { createStore } from '../../core/store'
-import type { CabinetGroup, CabinetKind, FrontType } from './model'
+import type { CabinetGroup, CabinetKind, Compartment, FrontType, LibraryCabinet } from './model'
 import type { OwnType } from './plan'
+
+// ======== catalogue ========
 
 interface CatalogueType {
   id: string; de: string; en: string; kind: CabinetKind; group: CabinetGroup; width: number; height?: number
@@ -47,3 +50,33 @@ export function runnerFor(insideDepth: number, system?: string): { name: string;
 
 /** The cabinet types the user defined, one click each from a cabinet of a design. Kept in the app, listed in the library next to the catalogue. */
 export const ownTypes = createStore('draws-own-types', { types: [] as OwnType[] })
+
+// ======== Zone templates ========
+
+// Zone templates of the pack (Resources/draws_archetypes.json): a zone's worth of cabinets, each a width and the Fächer it holds.
+
+interface TemplateCabinet {
+  width: number; kind?: string; type?: string; short?: string; height?: number; depth?: number; fits?: Compartment[]
+}
+interface Archetype { id: string; de: string; en: string; name: { de: string; en: string }; cabinets: TemplateCabinet[] }
+
+export function templates(language: 'de' | 'en') {
+  return (archetypes as { archetypes: Archetype[] }).archetypes.map((a) => ({ id: a.id, title: a[language] || a.de, zoneName: a.name[language] || a.name.de, count: a.cabinets.length, cabinets: a.cabinets }))
+}
+export type Template = ReturnType<typeof templates>[number]
+
+/** The stored zone a template stands for. The shorthand after each width is the code of the cabinet's type in the library; everything else is typed values. */
+export function templateZone(template: Template, library: LibraryCabinet[]) {
+  const code = (c: TemplateCabinet) =>
+    c.short ?? (c.type ? library.find((l) => l.id === 'catalogue/' + c.type)?.code : undefined) ?? (c.kind ? library.find((l) => l.id === 'pack/' + c.kind)?.code : undefined) ?? ''
+  return {
+    id: crypto.randomUUID().toUpperCase(),
+    name: template.zoneName,
+    segments: template.cabinets.map((c) => `${c.width}${code(c)}`).join(' '),
+    compartments: template.cabinets.map((c) => c.fits ?? []),
+    overrides: template.cabinets.map((c) => ({
+      ...(c.height ? { height: c.height } : {}), ...(c.depth ? { depth: c.depth } : {}),
+      origin: { width: 'typed', ...(c.height ? { height: 'typed' } : {}), ...(c.depth ? { depth: 'typed' } : {}) },
+    })),
+  }
+}

@@ -4,9 +4,13 @@ import { type ReactNode, useState } from 'react'
 import {
   AddRow,
   Board,
+  BlockHead,
+  BlockNote,
+  Buttons,
   CardDeck,
   Chip,
   Choice,
+  Digits,
   FieldRow,
   Fold,
   GlassPanel,
@@ -24,6 +28,7 @@ import {
   Placeholder,
   Rail,
   RichRow,
+  SectionHead,
   Segmented,
   Slider,
   Stepper,
@@ -257,6 +262,35 @@ const scenes: Record<string, () => ReactNode> = {
       <FieldRow label="Adresse">
         <ValueField value="" prompt="Straße, PLZ Ort" wide onChange={noop} />
       </FieldRow>
+    </Plate>
+  ),
+  BlockHead: () => (
+    <Plate>
+      <BlockHead>Beschläge</BlockHead>
+    </Plate>
+  ),
+  BlockNote: () => (
+    <Plate>
+      <BlockNote>Gilt für alle Schränke dieser Zeile, bis ein Schrank etwas anderes sagt.</BlockNote>
+    </Plate>
+  ),
+  Buttons: () => (
+    <Plate>
+      <Buttons>
+        <TextButton accent>Speichern</TextButton>
+        <TextButton>Abbrechen</TextButton>
+      </Buttons>
+    </Plate>
+  ),
+  SectionHead: () => (
+    <Plate>
+      <Stateful initial={true}>{(open, set) => <SectionHead note="3" open={open} onToggle={() => set(!open)}>Vorlagen</SectionHead>}</Stateful>
+    </Plate>
+  ),
+  Digits: () => (
+    <Plate line>
+      <Digits>01:23:45</Digits>
+      <Digits>11:11:11</Digits>
     </Plate>
   ),
   Toggle: () => (

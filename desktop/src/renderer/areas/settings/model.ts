@@ -2,9 +2,8 @@
 // Both come through the bridge: loaded at start, every change written back under the key Swift uses. Only what is on screen (group, open cards, tiles)
 // is kept by this app itself.
 import { readPermissions, readSettings, setPermission, writeSetting, type SettingsResult } from "../../core/bridge";
-import { go } from "../../core/store";
+import { createStore, go, joinStores } from "../../core/store"
 import { fail, reason, record } from "../../core/notices";
-import { createStore, joinStores } from "../../core/store";
 import { t } from "../../core/texts";
 import pkg from "../../../../package.json";
 import type { McpServer } from "../../../shared/assistant_record";

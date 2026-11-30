@@ -99,11 +99,6 @@ textarea:focus-visible,
 [contenteditable]:focus-visible {
   outline: 0;
 }
-.counter {
-  color: var(--color-inkTertiary);
-  font-weight: var(--typography-weight-regular);
-  font-variant-numeric: tabular-nums;
-}
 .muted {
   color: var(--color-inkTertiary);
 }

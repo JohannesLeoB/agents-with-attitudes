@@ -7,9 +7,8 @@ import { createStore } from "../../core/store";
 import { t } from "../../core/texts";
 import { useFileUrl } from "../stash/cards";
 import { board, frontWorld, type SheetItem, type ViewSpec } from "./composer";
-import { cabinetFor, cabinetTitle, parseSegments } from "./plan";
+import { cabinetFor, cabinetTitle, kitchenSpec, lookOf, parseSegments } from "./plan"
 import { generate } from "./kitchen";
-import { kitchenSpec, lookOf } from "./plan";
 import { rowsOf, flawColor } from "./sheet";
 import type { RawVariant } from "./edits";
 import { decodeVariant, type LibraryCabinet, type Variant } from "./model";

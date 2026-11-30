@@ -4,8 +4,7 @@
 import world from "@world/assistant.json";
 import pkg from "../../../../package.json";
 import replay from "../../../../../acceptance/replay_assistant.json";
-import type { AssistantEvent, Block, Conversation, ConversationSummary, Envelope, SearchHit, SourceRef, Turn } from "../../../shared/assistant_record";
-import { fold } from "../../../shared/assistant_record";
+import { type AssistantEvent, type Block, type Conversation, type ConversationSummary, type Envelope, fold, type SearchHit, type SourceRef, type Turn } from "../../../shared/assistant_record"
 import type { AssistantApi } from "../bridge";
 
 const w = world;

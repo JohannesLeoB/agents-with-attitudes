@@ -1,7 +1,5 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { Mark, PageHandle, PageItem, PagePicture, PageSheet, PageStage, PageTabs, PageText, PageTextArea, PrintedPage, SymbolButton, TextButton } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, Slider } from "../../chrome";
-import { RichRow, MenuChevron, showMenu } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, Mark, MenuChevron, PageHandle, PageItem, PagePicture, PageSheet, PageStage, PageTabs, PageText, PageTextArea, PrintedPage, RichRow, showMenu, Slider, SymbolButton, TextButton } from "../../chrome"
 import { fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { initials } from "../../core/format";
 import { notify } from "../../core/notices";

@@ -1,12 +1,7 @@
 // Google, as Sources/Connectors/Google has it: OAuth with PKCE and a loopback redirect (the client from google-client.json or the fields), Calendar v3, People v1, Drive v3 and Gmail v1.
 // The tokens are kept next to the client in the connection's encrypted values; an access token that is about to end is renewed with the refresh token.
 import type { CalendarEvent, DriveEntry, PeopleContact } from '../../shared/connector_record'
-import { driveConfig, googleClient } from './company'
-import { refuse } from './failure'
-import * as oauth from './oauth'
-import { list, object, send, str, url, type Call, type Query } from './http'
-import type { Definition } from './types'
-import type { Values } from './store'
+import { type Call, type Definition, type Query, type Values, driveConfig, googleClient, list, object, refuse, renewedAccess, send, signInBrowser, str, tokenGrant, url } from './registry'
 
 /** The services of Google by the base they answer on. */
 const hosts = {
@@ -43,7 +38,7 @@ async function post(values: Values, target: string, form: Record<string, string>
 }
 
 /** TokenClient.accessToken: the kept token while it holds, else a renewed one (one renewal in flight per refresh token, kept). */
-const access = (values: Values, keep: (next: Values) => void) => oauth.access(values, keep, (refreshToken) => post(values, hosts.token(), { refresh_token: refreshToken, grant_type: 'refresh_token' }))
+const access = (values: Values, keep: (next: Values) => void) => renewedAccess(values, keep, (refreshToken) => post(values, hosts.token(), { refresh_token: refreshToken, grant_type: 'refresh_token' }))
 
 async function call(values: Values, keep: (next: Values) => void, target: string, options: Call = {}) {
   const token = await access(values, keep)
@@ -54,11 +49,11 @@ async function call(values: Values, keep: (next: Values) => void, target: string
 async function signIn(values: Values, keep: (next: Values) => void): Promise<string> {
   const { clientId } = client(values)
   if (!clientId) return refuse('connector.fail.field', 'clientId')
-  const next = await oauth.signIn({
+  const next = await signInBrowser({
     authorize: hosts.authorize(),
     host: '127.0.0.1',
     query: (redirect) => ({ client_id: clientId, redirect_uri: redirect, response_type: 'code', scope: scopes.join(' '), access_type: 'offline', prompt: 'select_account consent' }),
-    exchange: async (code, verifier, redirect) => oauth.grant(values, await post(values, hosts.token(), { code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirect })),
+    exchange: async (code, verifier, redirect) => tokenGrant(values, await post(values, hosts.token(), { code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirect })),
   })
   keep(next)
   Object.assign(values, next)

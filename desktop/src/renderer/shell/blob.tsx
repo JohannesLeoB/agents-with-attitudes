@@ -8,7 +8,6 @@ import { createStore, go, place as stage } from "../core/store";
 import { t } from "../core/texts";
 import { data as assistantData, running, view as assistantView } from "../areas/assistant/model";
 import { settings } from "../areas/settings/model";
-import "./blob.css";
 
 /** Where the blob stands: at home above the first lane, or docked to a side edge at a height. */
 type Edge = "top" | "leading" | "trailing";

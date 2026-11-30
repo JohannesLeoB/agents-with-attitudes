@@ -1,8 +1,7 @@
 // Free text to components: numbers the German way, the material words of the pack's lexicon, and the request's kitchen, run, island, drawers and scope.
 // Every word and unit comes from the pack. What the text says is taken as written: a size the pack finds unusual gets a hint, never a different number.
-import { measure, note } from './notes'
+import { type Component, emptyScope, type Input, makeComponent, measure, note, type Scope } from './types'
 import type { Pack } from './pack'
-import { emptyScope, makeComponent, type Component, type Input, type Scope } from './types'
 
 /** A number as people write it: "1.234,56 €", "12,5", "7.5", "99 EUR". */
 export function decimal(input: string): number | undefined {

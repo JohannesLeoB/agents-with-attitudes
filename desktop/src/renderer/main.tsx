@@ -19,16 +19,14 @@ import { stashArea } from "./areas/stash/pane";
 import { reportToToday, todayArea } from "./areas/today/pane";
 import "./checkout";
 import { listAreas, type Listed } from "./core/area";
-import { flush, hydrate } from "./core/store";
-import { go, place } from "./core/store";
+import { flush, go, hydrate, place } from "./core/store"
 import { view, type Editor } from "./areas/draws/work";
-import { redoLast, undoLast } from "./core/notices";
+import { fail, redoLast, undoLast } from "./core/notices"
 import { onShellCommand, tellShell } from "./core/bridge";
 import * as locking from "./core/lock";
-import { fail } from "./core/notices";
 import { t } from "./core/texts";
 import { Paper } from "./core/print";
-import { Avatar, Frame, Search } from "./shell/Frame";
+import { Avatar, Frame, Search } from "./shell/frame";
 import { Blob } from "./shell/blob";
 import "@resources/tokens.css";
 

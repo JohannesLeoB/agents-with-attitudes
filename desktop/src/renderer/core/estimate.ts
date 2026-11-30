@@ -6,8 +6,7 @@ import { createStore } from "./store";
 import { sentence, t } from "./texts";
 import type { Card, Override } from "../../shared/estimate/engine";
 import type { OfferEntry, Position, Summary } from "../../shared/estimate/learning";
-import type { Note } from "../../shared/estimate/notes";
-import type { Reason } from "../../shared/estimate/types";
+import type { Note, Reason } from "../../shared/estimate/types"
 
 /** A note of the estimator as a sentence in the app's language. */
 export const say = (note: Note) => sentence(note);

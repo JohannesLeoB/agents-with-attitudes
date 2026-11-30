@@ -1,7 +1,6 @@
 // A message to read or write: its lines, title, sender, body, files, and the place to compose.
 import { type ComponentProps, type DragEvent, type MouseEvent, type ReactNode, useState } from 'react'
-import { cx, Glyph } from './basics'
-import { TextButton } from './basics'
+import { cx, Glyph, TextButton } from './basics'
 import './letter.css'
 
 /** A message laid out to read or write: lines, title, sender and body one under the other. */

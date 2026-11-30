@@ -22,14 +22,16 @@ const rel = (file) => relative(repo, file)
 for (const file of [...walk(src), ...walk(join(desktop, 'tools'))])
   if (!/^[a-z0-9_]+(\.[a-z0-9]+)+$/.test(basename(file))) report('file names', `${rel(file)}: lower case and "_" only`)
 
-// 2. Area folders: every area has pane.tsx, model.ts and <area>.css, and its folder is an area in Resources/areas.json.
+// 2. Area folders: every area has pane.tsx and model.ts and no CSS of its own (styles live in chrome/), and its folder is an area in Resources/areas.json.
+// The start page (today) is no area of the list: it holds what the areas report and has no model.
 const listed = new Set(JSON.parse(read(join(resources, 'areas.json'))).groups.flatMap((g) => g.areas.map((a) => a.id)))
 for (const area of readdirSync(areasDir)) {
   const files = new Set(readdirSync(join(areasDir, area)))
-  for (const needed of ['pane.tsx', 'model.ts', `${area}.css`])
+  for (const needed of area === 'today' ? ['pane.tsx'] : ['pane.tsx', 'model.ts'])
     if (!files.has(needed)) report('area folders', `desktop/src/renderer/areas/${area}: ${needed} missing`)
+  for (const file of files) if (file.endsWith('.css')) report('area folders', `desktop/src/renderer/areas/${area}/${file}: styles belong in chrome/`)
   if (files.has('card.tsx')) report('area folders', `desktop/src/renderer/areas/${area}/card.tsx: the other areas call it cards.tsx`)
-  if (!listed.has(area)) report('area folders', `desktop/src/renderer/areas/${area}: no area "${area}" in Resources/areas.json`)
+  if (area !== 'today' && !listed.has(area)) report('area folders', `desktop/src/renderer/areas/${area}: no area "${area}" in Resources/areas.json`)
 }
 
 // 3. Text files: a key starts with its file's name, so every area has one text file.
@@ -53,9 +55,12 @@ const swiftText = ['Sources', 'App']
   .flatMap((dir) => walk(join(repo, dir)))
   .filter((f) => f.endsWith('.swift') && !f.includes('Sources/Design/Model'))
   .map(read).join('\n')
+// A text style is one token whole: the design system page shows its members together (tools/design-system/build.mjs), so its members are in use.
+const styleUsed = (token) => token.startsWith('typography-textStyle-')
 for (const token of tokens) {
-  if (desktopText.includes(`--${token}`) || built.some((p) => token.startsWith(p))) continue
+  if (desktopText.includes(`--${token}`) || built.some((p) => token.startsWith(p)) || styleUsed(token)) continue
   const leaf = token.split('-').pop()
+  if (token.startsWith('glyph-') && new RegExp(`\\b${leaf}\\b`).test(desktopText)) continue // read from tokens.json (orb.tsx)
   if (new RegExp(`\\.${leaf}\\b`).test(swiftText)) continue
   report('tokens', `--${token}: used neither in desktop/ nor in Swift`)
 }
@@ -67,14 +72,16 @@ for (const file of walk(src).filter((f) => f.endsWith('.css')))
     owners.set(m[1], new Set([...(owners.get(m[1]) ?? []), basename(file)]))
 for (const [name, files] of owners) if (files.size > 1) report('css classes', `.${name}: styled in ${[...files].join(' and ')}`)
 
-// 6. Parts register: every part in chrome/ is on the design system page and used by the app.
+// 6. Parts register: every part in chrome/ is on the design system page and used by an area, the shell or another part.
 const parts = walk(chrome).filter(code).flatMap((f) => [...read(f).matchAll(/^export (?:function|const) ([A-Z][A-Za-z0-9]*)/gm)].map((m) => m[1]))
 const page = walk(join(desktop, 'tools/design-system')).map(read).join('\n')
-const app = walk(renderer).filter((f) => code(f) && !f.startsWith(chrome)).map(read).join('\n')
+const files = walk(renderer).filter(code)
+const app = files.filter((f) => !f.startsWith(chrome)).map(read).join('\n')
 const mounted = new Set(['MenuHost'])
 for (const part of parts) {
   if (!new RegExp(`\\b${part}\\b`).test(page) && !mounted.has(part)) report('parts register', `${part}: not on the design system page`)
-  if (!new RegExp(`\\b${part}\\b`).test(app)) report('parts register', `${part}: used by no area or shell`)
+  const inParts = files.filter((f) => f.startsWith(chrome)).map(read).join('\n').replace(new RegExp(`^export (?:function|const) ${part}\\b`, 'm'), '')
+  if (!new RegExp(`\\b${part}\\b`).test(app + inParts)) report('parts register', `${part}: used by no area or shell`)
 }
 
 // 7. Parts in areas: a component in an area does not carry a part's name or a part's kind.

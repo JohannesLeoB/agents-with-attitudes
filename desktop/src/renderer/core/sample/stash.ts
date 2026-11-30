@@ -6,8 +6,7 @@ import packFile from "@resources/stash_packs.json";
 import sample from "@world/sample_stash.csv?raw";
 import type { StashDataset, StashField, StashItem, StashPack, StashPreset, StashResult, StashRow, StashStock } from "../bridge";
 import { parseCsv } from "../csv";
-import { readNumber } from "../../../shared/basics";
-import { tidy } from "../../../shared/basics";
+import { readNumber, tidy } from "../../../shared/basics"
 import { keepFile, type StoredFile } from "../files";
 import { guessMapping, type ImportHints, planImport } from "../stash_import";
 import { language, t } from "../texts";

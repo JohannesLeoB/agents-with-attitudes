@@ -11,11 +11,10 @@ import { Estimator, type Card, type Deps, type Loaded } from '../shared/estimate
 import { anchorFromRow } from '../shared/estimate/evidence'
 import { answer } from '../shared/estimate/calls'
 import { Ledger, schema, type Offer, type OfferStatus, type Row, type Tables } from '../shared/estimate/learning'
-import { note, noteText, type Note } from '../shared/estimate/notes'
+import { type Anchor, note, type Note, noteText } from '../shared/estimate/types'
 import { readPack } from '../shared/estimate/pack'
 import { decimal } from '../shared/estimate/parse'
-import type { Anchor } from '../shared/estimate/types'
-import { value as company } from './connectors/company'
+import { companyValue as company } from './connectors/registry'
 import * as registry from './connectors/registry'
 import { hasTable, open, support, transaction } from './sqlite'
 

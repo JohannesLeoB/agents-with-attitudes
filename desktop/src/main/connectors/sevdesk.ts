@@ -2,10 +2,7 @@
 // It reads contacts and offers (orders of type AN), looks into the account for what an offer needs (TenantFinding) and files an offer draft (OfferDraftClient).
 import type { OfferDraft, SevdeskContact, SevdeskOrder } from '../../shared/connector_record'
 import { message } from '../settings'
-import { refuse } from './failure'
-import { list, num, object, send, str, url, type Call, type Query } from './http'
-import type { Definition } from './types'
-import type { Values } from './store'
+import { type Call, type Definition, type Query, type Values, list, num, object, refuse, send, str, url } from './registry'
 
 const base = () => 'https://my.sevdesk.de/api/v1'
 const versionPath = 'Tools/bookkeepingSystemVersion'

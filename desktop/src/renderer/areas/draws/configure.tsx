@@ -2,7 +2,7 @@
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Buttons, Choice, Slider, Toggle, FieldRow, FieldStack, Fold, Hint, NumberField, PickBox, PickName, Segmented, Stepper, Surface, SymbolButton, TextButton, TextField, type Box } from '../../chrome'
 import { named, t, tn } from '../../core/texts'
-import { board, frontWorld, onPaper, type SheetItem } from './composer'
+import { board, frontWorld, onPaper, type SheetItem, type ViewSpec } from './composer'
 import * as edit from './edits'
 import { cabinetSize, frontLeaves, generate, make, shelfLimit, shelvesFor } from './kitchen'
 import { drawerSystems, ownTypes, runnerFor, systemMinFront } from './catalogue'
@@ -14,7 +14,6 @@ import { flawColor } from './sheet'
 import { splitFromName, type Cabinet, type CabinetKind, type Compartment, type CompartmentKind, type LibraryCabinet, type Split, type KitchenSetup, type Variant, type VariantHeights } from './model'
 import { cabinetFor, cabinetTitle, kitchenSpec, lookOf, parseSegments, shelfFallback } from './plan'
 import type { IsoStyle, Packs } from './setup'
-import type { ViewSpec } from './composer'
 
 // Measures of a cabinet and of the kitchen: every field shows the value that is in force.
 // The chain is always: typed on the cabinet, else typed on the variant, else the pack (draws_setup.json layers).
@@ -38,7 +37,7 @@ export function measuresOf(cab: Cabinet, width: number, setup: KitchenSetup, own
 }
 
 /** A field row with the value in force. Emptying it takes the inherited value over; something invalid brings the shown value back. */
-export function MeasureField({ label, value, field, open, travel, onCommit }: {
+export function MeasureEntry({ label, value, field, open, travel, onCommit }: {
   label: string
   /** Empty where the pack does not know the value yet. */
   value: number | undefined
@@ -212,8 +211,8 @@ export interface Editing {
   raws: edit.RawVariant[]; index: number; apply: (next: edit.RawVariant[], selection?: Selection) => void
 }
 
-/** SegmentPanel and the zone controls: everything about the picked cabinet and its zone. */
-export function SegmentPanel({ variant, packs, library, selection, onSelect, editing, widths, snaps }: {
+/** SegmentInspector and the zone controls: everything about the picked cabinet and its zone. */
+export function SegmentInspector({ variant, packs, library, selection, onSelect, editing, widths, snaps }: {
   variant: Variant; packs: Packs; library: LibraryCabinet[]; selection: Selection; onSelect: (selection: Selection) => void
   editing: Editing; widths: number[]; snaps: { width: number[]; height: number[]; depth: number[] }
 }) {
@@ -296,7 +295,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
       </Fold>
       <Fold label={t('draws.kitchen.heights')}>
         {(['plinth', 'carcass', 'worktop'] as const).map((key) => (
-          <MeasureField key={key} label={t('draws.kitchen.' + key)} value={kitchen[key]} field={key} onCommit={(value) => apply(edit.setOwn(raws, v, key, value))} />
+          <MeasureEntry key={key} label={t('draws.kitchen.' + key)} value={kitchen[key]} field={key} onCommit={(value) => apply(edit.setOwn(raws, v, key, value))} />
         ))}
       </Fold>
       {segment && cabinet ? (
@@ -312,8 +311,8 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           </FieldRow>
           {measures && (
             <>
-              <MeasureField label={t('draws.field.height')} value={measures.height} field="height" travel={reach(snaps.height)} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
-              <MeasureField label={t('draws.field.depth')} value={measures.depth} field="depth" travel={reach(snaps.depth)} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
+              <MeasureEntry label={t('draws.field.height')} value={measures.height} field="height" travel={reach(snaps.height)} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'height', value))} />
+              <MeasureEntry label={t('draws.field.depth')} value={measures.depth} field="depth" travel={reach(snaps.depth)} onCommit={(value) => apply(edit.setMeasure(raws, v, z, i, 'depth', value))} />
             </>
           )}
           <FieldRow label={t('draws.field.split')}>
@@ -362,7 +361,7 @@ export function SegmentPanel({ variant, packs, library, selection, onSelect, edi
           {runner && <Hint>{t('draws.runner.fits', runner.name, runner.length, runner.needs)}</Hint>}
           {!runner && drawered && <Hint>{t('draws.runner.none', Math.round(inside))}</Hint>}
           {leaves.map((leaf, k) => (
-            <MeasureField key={leaf.index} label={t('draws.front.number', k + 1, t('draws.front.' + leaf.type))} value={Math.round(leaf.height * 10) / 10} field="frontHeight"
+            <MeasureEntry key={leaf.index} label={t('draws.front.number', k + 1, t('draws.front.' + leaf.type))} value={Math.round(leaf.height * 10) / 10} field="frontHeight"
               onCommit={(value) => apply(edit.setFrontHeight(raws, v, z, i, leaf.index, value))} />
           ))}
         </Fold>

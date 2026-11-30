@@ -6,11 +6,10 @@ import { t } from '../../core/texts'
 import { board, frontWorld, isoProjector, onPaper, type SheetItem, type ViewSpec } from './composer'
 import * as edit from './edits'
 import { isOpening, shelfLimit, shelvesFor, SizeError } from './kitchen'
-import { type CabinetMeasures, MeasureField, measuresOf } from './configure'
+import { type CabinetMeasures, type Editing, MeasureEntry, measuresOf } from './configure'
 import type { Cabinet, KindSetup, LibraryCabinet, Part, Variant } from './model'
 import { cabinetFor, cabinetParts, cabinetTitle, parseSegments, shelfFallback } from './plan'
 import type { IsoStyle, Packs } from './setup'
-import type { Editing } from './configure'
 import type { Selection } from './work'
 
 const scale = 10
@@ -247,7 +246,7 @@ export function CarcassList({ variant, packs, library, selection, onSelect }: {
 }
 
 /** Right lane "Maße": the measures in force, the shelf count and the pack's construction values. */
-export function CarcassPanel({ variant, packs, library, selection, editing }: {
+export function CarcassInspector({ variant, packs, library, selection, editing }: {
   variant: Variant | undefined; packs: Packs; library: LibraryCabinet[]; selection: Selection; editing: Editing
 }) {
   const picked = useMemo(() => pickedOf(variant, selection, library, packs), [variant, selection, library, packs])
@@ -258,7 +257,7 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
   const value = (n: number | undefined) => <ValueText>{n === undefined ? t('draws.carcass.open') : `${n} mm`}</ValueText>
   /** A construction value of the variant: the typed one, else the pack's, else empty with "open". Emptying the field puts the pack's value back. */
   const typed = (key: edit.OwnKeyName, label: string, fallback: number | undefined) => (
-    <MeasureField key={key} label={label} value={own[key] ?? fallback} field={key} open={t('draws.carcass.open')} onCommit={(n) => apply(edit.setOwn(raws, v, key, n))} />
+    <MeasureEntry key={key} label={label} value={own[key] ?? fallback} field={key} open={t('draws.carcass.open')} onCommit={(n) => apply(edit.setOwn(raws, v, key, n))} />
   )
   const m = picked?.measures
   const z = selection.zone, i = selection.segment
@@ -269,9 +268,9 @@ export function CarcassPanel({ variant, packs, library, selection, editing }: {
       <Fold label={t('draws.carcass.measures')}>
         {picked && m ? (
           <>
-            <MeasureField label={t('draws.field.width')} value={m.width} field="width" onCommit={(n) => n !== undefined && apply(edit.setWidth(raws, v, z, i, n))} />
-            <MeasureField label={t('draws.field.height')} value={m.height} field="height" onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'height', n))} />
-            <MeasureField label={t('draws.field.depth')} value={m.depth} field="depth" onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'depth', n))} />
+            <MeasureEntry label={t('draws.field.width')} value={m.width} field="width" onCommit={(n) => n !== undefined && apply(edit.setWidth(raws, v, z, i, n))} />
+            <MeasureEntry label={t('draws.field.height')} value={m.height} field="height" onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'height', n))} />
+            <MeasureEntry label={t('draws.field.depth')} value={m.depth} field="depth" onCommit={(n) => apply(edit.setMeasure(raws, v, z, i, 'depth', n))} />
             {shelved && (
               <FieldRow label={t('draws.carcass.shelves')}>
                 <Stepper value={shelvesFor(picked.cabinet, pack, variant?.heights.carcass)} min={0} max={Number.isFinite(limit) ? limit : undefined} label={t('draws.carcass.shelves')} unit={t('draws.carcass.shelves.unit')}

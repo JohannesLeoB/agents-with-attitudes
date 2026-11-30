@@ -1,8 +1,7 @@
 // The one menu: a panel of entries, and the host that opens it below a control or at the pointer.
 import { Fragment, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { matches } from '../core/format'
+import { matches, token } from '../core/format'
 import { t } from '../core/texts'
-import { token } from '../core/format'
 import { cx, Glyph } from './basics'
 import { GlassPanel } from './tools'
 import './menu.css'

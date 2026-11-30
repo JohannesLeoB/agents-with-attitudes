@@ -1,6 +1,5 @@
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
-import { CanvasStage, GlassPanel, LayerButton, PrintedSketch, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, Slider, Toggle, ValueField, MenuChevron, showMenu } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, CanvasStage, FieldRow, GlassPanel, LayerButton, MenuChevron, PrintedSketch, showMenu, Slider, StageCorner, StageHandle, StageNotice, StageTray, Swatches, SymbolButton, TextButton, Toggle, ToolTray, ValueField } from "../../chrome"
 import { readNumber } from "../../../shared/basics";
 import { exportFile, fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { fail, notify } from "../../core/notices";

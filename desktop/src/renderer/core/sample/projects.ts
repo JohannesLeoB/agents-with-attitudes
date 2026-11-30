@@ -1,14 +1,21 @@
 // The projects in a plain browser: the same calls as desktop/src/main/projects.ts, run on the sample world in acceptance/world, kept in IndexedDB.
 // Only the bridge imports this. A sample project is a record like the app's (folder name parts and facts) plus `extras`: the tasks, milestones and
 // times that in the app come from ClickUp and Clockodo, and the files the browser keeps itself.
-import { keptWorld } from "../store";
-import sample from "@world/sample_projects.json";
-import * as folderName from "../../../shared/folder_name";
-import { emptyFacts, mergeFacts, readFacts, type Facts } from "../../../shared/project_facts";
-import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename } from "../../../shared/project_record";
-import type { Failure } from "../../../shared/basics";
-import type { SettingsResult } from "../bridge";
-import { fileBlob, keepFile } from "../files";
+import pack from '@resources/estimate_pack.json'
+import sample from '@world/sample_projects.json'
+import type { Failure } from '../../../shared/basics'
+import { answer } from '../../../shared/estimate/calls'
+import { Estimator } from '../../../shared/estimate/engine'
+import { readPack } from '../../../shared/estimate/pack'
+import * as folderName from '../../../shared/folder_name'
+import { emptyFacts, type Facts, mergeFacts, readFacts } from '../../../shared/project_facts'
+import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, ProjectRef, ProjectRename } from '../../../shared/project_record'
+import type { SettingsResult } from '../bridge'
+import { fileBlob, keepFile } from '../files'
+import { keptWorld } from '../store'
+import { Ledger, memoryTables } from '../../../shared/estimate/learning'
+
+// ======== projects ========
 
 type Raw = {
   id: string;
@@ -236,3 +243,20 @@ export async function demote(rules: FolderRules, ref: ProjectRef, leadName: stri
   await save(records);
   return { record: structuredClone(record) };
 }
+
+// ======== The estimator ========
+
+// The estimator in a browser: the same engine and ledger code as the main process, with the ledger kept in memory while the page lives. A browser has no company tables, so it
+// estimates with the pack's numbers and says so on the card.
+
+const ledger = new Ledger(memoryTables());
+const estimator = new Estimator({
+  pack: readPack(pack),
+  ledger,
+  company: async () => ({ state: "notSet" }),
+  corpus: async () => ({ state: "notSet" }),
+  referenceYear: () => new Date().getFullYear(),
+});
+
+export const estimate = (op: string, args?: unknown) =>
+  answer(estimator, ledger, { offers: async () => ({ state: "notSet" }), refresh: () => estimator.refresh(), failure: (note) => note.key }, op, args);

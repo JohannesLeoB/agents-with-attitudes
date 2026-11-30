@@ -1,18 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { showMenu, SymbolButton, TextButton } from "../../chrome";
-import {
-  AddRow,
-  BlockHead,
-  BlockNote,
-  Buttons,
-  Choice,
-  FieldRow,
-  Segmented,
-  SecretField,
-  Toggle,
-  ValueField,
-  ValueText,
-} from "../../chrome";
+import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, SecretField, Segmented, showMenu, SymbolButton, TextButton, Toggle, ValueField, ValueText } from "../../chrome"
 import { lockSetPasscode, projectsChooseFolder, projectsRoot } from "../../core/bridge";
 import * as locking from "../../core/lock";
 import { exportFile } from "../../core/files";
@@ -22,11 +9,10 @@ import { go } from "../../core/store";
 import { fail, notify } from "../../core/notices";
 import { readNumber, today } from "../../../shared/basics";
 import { t } from "../../core/texts";
-import { mail } from "../mail/model";
+import { account, mail } from "../mail/model"
 import { loadProjects, projects } from "../projects/model";
 import { changeDataset, stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
-import { account } from "../mail/model";
 import { AddMcpCard, AssistantCard, ClaudeCredential, GithubCard, McpCard } from "./assistant";
 import { CONNECTORS } from "./entries";
 import { ConnectorCard } from "./connection";

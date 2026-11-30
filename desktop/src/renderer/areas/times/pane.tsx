@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BlockHead, BlockNote, Buttons, Choice, FacetList, FieldRow, Lane, Mark, Placeholder, RichRow, SectionHead, SymbolButton, TextButton, Toggle, ValueField, ValueText } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, Choice, Digits, FacetList, FieldRow, Lane, Mark, Placeholder, RichRow, SectionHead, SymbolButton, TextButton, Toggle, ValueField, ValueText } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { connections, isConnected } from "../../core/connectors";
@@ -7,7 +7,6 @@ import { initials } from "../../core/format";
 import { go } from "../../core/store";
 import { locale, t } from "../../core/texts";
 import * as m from "./model";
-import "./times.css";
 
 const dayName = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 const clockTime = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
@@ -105,7 +104,7 @@ function Right({ control }: { control: LaneControl }) {
         <>
           <BlockHead>{t("times.clock")}</BlockHead>
           {running ? (
-            <FieldRow label={<span className="times-clock">{clock(now - new Date(running.since).getTime())}</span>} sub={t("times.clock.running", clockTime(running.since), [label(running.project, choices?.projects), label(running.service, choices?.services)].filter(Boolean).join(" · "))}>
+            <FieldRow label={<Digits>{clock(now - new Date(running.since).getTime())}</Digits>} sub={t("times.clock.running", clockTime(running.since), [label(running.project, choices?.projects), label(running.service, choices?.services)].filter(Boolean).join(" · "))}>
               <TextButton accent disabled={busy} onClick={() => void m.stopClock()}>
                 {t("times.clock.stop")}
               </TextButton>

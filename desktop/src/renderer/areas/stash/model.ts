@@ -1,6 +1,6 @@
 import type { Piece } from "../../core/checkout";
 import { plainNumber, toCsv } from "../../core/csv";
-import { readNumber } from "../../../shared/basics";
+import { readNumber, tidy } from "../../../shared/basics"
 import {
   type PackFilter, type StashContent, type StashDataset, type StashItem, type StashPack, type StashResult, type ValueOrigin, stashAddDataset, stashAddItem, stashChangeDataset, stashDatasets, stashDeleteItem, stashHints,
   stashImport, stashItems, stashPacks, stashRemoveDataset, stashRestoreDataset, stashRestoreItem, stashSetImage, stashSetImageFile, stashSetPack, stashSetQuantity, stashSetValue, stashUndoStock, saveZip,
@@ -8,7 +8,6 @@ import {
 import { exportFile, fileBlob, type StoredFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
-import { tidy } from "../../../shared/basics";
 import { createStore, newId, onTop, patch, without } from "../../core/store";
 import { locale, money, t, tn } from "../../core/texts";
 import { shortDate } from "../../core/format";

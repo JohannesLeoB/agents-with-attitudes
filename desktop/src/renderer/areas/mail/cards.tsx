@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Composer, FileCard, Letter, LetterBody, LetterInput, LetterLine, LetterPick, LetterSender, LetterTitle, RichText, showMenu, SymbolButton } from "../../chrome";
-import { fileEntries, saveStored, type StoredFile, showFile } from "../../core/files";
+import { exportFile, fileEntries, saveStored, showFile, type StoredFile } from "../../core/files"
 import { fileSize, longDate } from "../../core/format";
-import { exportFile } from "../../core/files";
 import { t } from "../../core/texts";
 import { projects } from "../projects/model";
 import { settings } from "../settings/model";

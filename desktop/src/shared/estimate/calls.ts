@@ -2,9 +2,7 @@
 // the browser's sample world answers it with the same code on a ledger in memory.
 import type { Estimator, Loaded, Override } from './engine'
 import { LearningFailure, type Ledger, type Offer, type Position } from './learning'
-import { note, type Note } from './notes'
-import type { Reason } from './types'
-import { reasons } from './types'
+import { note, type Note, type Reason, reasons } from './types'
 
 export type Reply<T> = { value: T } | { error: Note }
 export type Offers = { state: 'notSet' } | { state: 'loaded'; report: ReturnType<Ledger['syncOffers']> }

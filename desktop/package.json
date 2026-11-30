@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && electron-vite build",
-    "findings": "node tools/check-tokens.mjs; node tools/check-texts.mjs; node tools/check-order.mjs",
+    "findings": "node tools/check_tokens.mjs; node tools/check_texts.mjs; node tools/check_order.mjs",
     "start": "electron-vite preview",
     "snapshot": "electron-vite build && ALFA_SNAPSHOT=out/snapshot electron ."
   },

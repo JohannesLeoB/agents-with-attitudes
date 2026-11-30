@@ -1,25 +1,20 @@
 // The assistant: the Claude client and the conversation loop of the main process. Every request streams; thinking is adaptive and summarized; client
 // tools stream their input eagerly and are validated before they run; tools and system are the cached prefix; refusal, max_tokens and pause_turn are
 // handled by name; errors are the SDK's typed ones. The loop has no cap of its own: it ends when the model ends or the user stops it.
-// The events go to the renderer as a stream (text and thinking deltas, a step per tool, blocks); the same events are folded here into the stored turn.
+// The assistant is four files: this loop (with the stand-in client for checks), assistant_tools (what a tool is, the tools that read, the estimator's),
+// assistant_changes (the tools that change something: the app's own, the connected services, MCP servers) and assistant_services (what it keeps and what it reaches out to).
 import Anthropic, { toFile } from '@anthropic-ai/sdk'
 import { app, type WebContents } from 'electron'
-import fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { fold, takeSuggestions, type AssistantEvent, type Block, type Checked, type Conversation, type Grounding, type KeyKind, type McpServer, type Said, type ModelEntry, type NoticeKind, type Send, type SourceRef, type Turn, type TurnStatus } from '../shared/assistant_record'
-import { actionTools } from './assistant_actions'
-import { estimateTools } from './assistant_estimate'
-import { writes } from './assistant_changes'
-import { connectorTools } from './assistant_connect'
-import { say } from './assistant_say'
-import * as github from './assistant_github'
-import { keyState, readKey, setKey } from './assistant_keys'
+import fs from 'node:fs'
+import { type AssistantEvent, type Block, type Checked, type Conversation, fold, type Grounding, type KeyKind, type McpServer, type ModelEntry, type NoticeKind, type Said, type Send, type SourceRef, takeSuggestions, type Turn, type TurnStatus } from '../shared/assistant_record'
+import { actionTools, closeMcp, connectorTools, mcpCheck, mcpTools, writes } from './assistant_changes'
+import { attachedFile, attachFile, changeConversation, createConversation, getConversation, githubCall, keyState, listConversations, listIssues, readKey, releaseConversation, removeConversation, setKey, type Stored, viewConversation, writeConversation } from './assistant_services'
+import { checkToolInput, type Context, estimateTools, foreign, type Outcome, readTools, SaidError, saidOf, say } from './assistant_tools'
 import * as lock from './lock'
-import * as mcp from './assistant_mcp'
-import * as store from './assistant_store'
-import { stubClient } from './assistant_stub'
-import * as tools from './assistant_tools'
 import * as stash from './stash'
+
+// ======== The loop ========
 
 const DEFAULT_MODEL = 'claude-opus-5-5'
 // A test-only override: a packaged app ignores it, and nothing in the app's texts or settings mentions it.
@@ -63,7 +58,7 @@ export async function models(fresh = false): Promise<{ models: ModelEntry[]; err
 export async function check(kind: 'claude' | 'github' | 'mcp', server?: McpServer): Promise<Checked> {
   if (kind === 'mcp') {
     if (!server) return { ok: false, detail: '', said: { key: 'assistant.check.failed.error', args: [''] } }
-    const made = await mcp.check(server)
+    const made = await mcpCheck(server)
     return made.ok ? made : { ...made, said: { key: 'assistant.check.failed.mcp', args: [made.detail] } }
   }
   if (kind === 'claude') {
@@ -73,10 +68,10 @@ export async function check(kind: 'claude' | 'github' | 'mcp', server?: McpServe
   const token = await githubToken()
   if (!token) return { ok: false, detail: '', said: { key: 'assistant.check.failed.no_key', args: [''] } }
   try {
-    const me = await github.call(token, 'GET', '/user')
+    const me = await githubCall(token, 'GET', '/user')
     return { ok: true, detail: me.login }
   } catch (error) {
-    const said = tools.saidOf(error)
+    const said = saidOf(error)
     return { ok: false, detail: said.args[0] ?? '', said }
   }
 }
@@ -123,7 +118,7 @@ function contextText(grounding: Grounding, mentions: Send['mentions']): string {
   const all = [...(grounding.selection ? [grounding.selection] : []), ...mentions]
   if (all.length) {
     lines.push(say('assistant.desktop.context.mentions', language))
-    for (const mention of all) lines.push(`- ${mention.kind}: ${tools.foreign('mention', `${mention.name} (key: ${mention.key}${mention.sub ? `, ${mention.sub}` : ''})`)}`)
+    for (const mention of all) lines.push(`- ${mention.kind}: ${foreign('mention', `${mention.name} (key: ${mention.key}${mention.sub ? `, ${mention.sub}` : ''})`)}`)
   }
   return lines.join('\n')
 }
@@ -152,7 +147,7 @@ async function uploaded(client: Client, conversation: string, message: any) {
     const file = block.__attachment as { id: string; name: string; type: string; size: number; fileId?: string } | undefined
     if (!file || file.fileId || !(IMAGE.test(file.type) || file.type === 'application/pdf')) continue
     try {
-      const bytes = fs.readFileSync(store.attachedFile(conversation, file.id, file.name))
+      const bytes = fs.readFileSync(attachedFile(conversation, file.id, file.name))
       const made = await (client as Anthropic).files.upload({ file: await toFile(bytes, file.name, { type: file.type === 'image/jpg' ? 'image/jpeg' : file.type }) })
       file.fileId = made.id
     } catch { /* it goes inline below */ }
@@ -170,10 +165,10 @@ function resolved(conversation: string, message: any): any {
       const type = file.type === 'image/jpg' ? 'image/jpeg' : file.type
       if (file.fileId) return IMAGE.test(file.type) ? { type: 'image', source: { type: 'file', file_id: file.fileId } } : { type: 'document', source: { type: 'file', file_id: file.fileId }, title: file.name }
       let bytes: Buffer
-      try { bytes = fs.readFileSync(store.attachedFile(conversation, file.id, file.name)) } catch { return { type: 'text', text: `[attachment ${file.name} is no longer on disk]` } }
+      try { bytes = fs.readFileSync(attachedFile(conversation, file.id, file.name)) } catch { return { type: 'text', text: `[attachment ${file.name} is no longer on disk]` } }
       if (IMAGE.test(file.type)) return { type: 'image', source: { type: 'base64', media_type: type, data: bytes.toString('base64') } }
       if (file.type === 'application/pdf') return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: bytes.toString('base64') }, title: file.name }
-      if (TEXTUAL.test(file.type) || TEXTUAL.test(file.name)) return { type: 'text', text: tools.foreign(`file ${file.name}`, bytes.toString('utf8')) }
+      if (TEXTUAL.test(file.type) || TEXTUAL.test(file.name)) return { type: 'text', text: foreign(`file ${file.name}`, bytes.toString('utf8')) }
       return { type: 'text', text: `[attachment ${file.name} (${file.type || 'unknown type'}, ${file.size} bytes) cannot be read as text]` }
     }),
   }
@@ -189,8 +184,8 @@ const acting = new Map<string, (answer: { value?: unknown; error?: string; said?
 let counter = 0
 
 const isRunning = (conversation: string) => [...running.values()].some((entry) => entry.conversation === conversation)
-export const list = () => store.list(isRunning)
-export const read = (id: string): Conversation | undefined => store.view(id)
+export const list = () => listConversations(isRunning)
+export const read = (id: string): Conversation | undefined => viewConversation(id)
 
 export function install(handle: (channel: string, work: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) => void) {
   handle('assistantSend', (event, input: Send) => send(event.sender, input))
@@ -208,16 +203,16 @@ export function install(handle: (channel: string, work: (event: Electron.IpcMain
   handle('assistantList', () => list())
   handle('assistantIssues', async (_event, repo: string) => {
     const token = await githubToken()
-    return token ? (await github.listIssues(token, repo, {})).map((issue) => ({ number: issue.number, title: issue.title })) : []
+    return token ? (await listIssues(token, repo, {})).map((issue) => ({ number: issue.number, title: issue.title })) : []
   })
   handle('assistantRead', (_event, id: string) => read(id))
-  handle('assistantChange', (_event, id: string, edit: { title?: string; pinned?: boolean }) => { store.change(id, edit); return true })
-  handle('assistantRemove', (_event, id: string) => { stop(id); store.remove(id); return true })
+  handle('assistantChange', (_event, id: string, edit: { title?: string; pinned?: boolean }) => { changeConversation(id, edit); return true })
+  handle('assistantRemove', (_event, id: string) => { stop(id); removeConversation(id); return true })
   // The renderer's answer to a request of the main process (a drawing, an opened area, an edit of a work).
   handle('assistantActed', (_event, id: string, answer: { value?: unknown; error?: string; said?: Said }) => { acting.get(id)?.(answer); acting.delete(id); return true })
   // The servers of the settings connect once, now, in the background.
-  void mcp.tools(new AbortController().signal).catch(() => undefined)
-  app.on('before-quit', () => mcp.closeAll())
+  void mcpTools(new AbortController().signal).catch(() => undefined)
+  app.on('before-quit', () => closeMcp())
 }
 
 function stop(conversation: string) {
@@ -230,45 +225,45 @@ async function undo(conversation: string, card: string): Promise<{ said: Said; e
   undoing.delete(card)
   try {
     const said = await how()
-    const stored = store.get(conversation)
+    const stored = getConversation(conversation)
     if (stored) {
       for (const turn of stored.turns) turn.blocks = turn.blocks.map((block) => (block.type === 'card' && block.id === card ? { ...block, state: 'declined' as const, undo: false, result: said } : block))
-      store.write(stored)
+      writeConversation(stored)
     }
     return { said }
   } catch (error) {
-    return { said: tools.saidOf(error), error: true }
+    return { said: saidOf(error), error: true }
   }
 }
 
 async function send(sender: WebContents, input: Send): Promise<{ conversation: string; turn: string }> {
   const now = Date.now()
-  const stored = (input.conversation && store.get(input.conversation)) || store.create(randomUUID().slice(0, 8), input.text.split('\n')[0].trim().slice(0, 60) || '…', input.grounding.area, now)
+  const stored = (input.conversation && getConversation(input.conversation)) || createConversation(randomUUID().slice(0, 8), input.text.split('\n')[0].trim().slice(0, 60) || '…', input.grounding.area, now)
   const turn: Turn = {
     id: randomUUID().slice(0, 8), at: now, text: input.text, mentions: input.mentions, area: input.grounding.area, blocks: [], status: 'running', attachments: [],
   }
   for (const file of input.attachments) {
     const ref = { id: randomUUID().slice(0, 8), name: file.name, type: file.type, size: file.bytes.length }
-    store.attach(stored.id, ref.id, file.name, file.bytes)
+    attachFile(stored.id, ref.id, file.name, file.bytes)
     turn.attachments.push(ref)
   }
   stored.turns.push(turn)
   stored.updated = now
   stored.mentions = [...stored.mentions.filter((have) => !input.mentions.some((mention) => mention.kind === have.kind && mention.key === have.key)), ...input.mentions]
   stored.wire[turn.id] = [userMessage(turn, contextText(input.grounding, input.mentions))]
-  store.write(stored)
+  writeConversation(stored)
   const abort = new AbortController()
   running.set(turn.id, { abort, conversation: stored.id, turn: turn.id })
   void run(sender, stored, turn, input.grounding, abort).finally(() => {
     running.delete(turn.id)
-    if (!isRunning(stored.id)) store.release(stored.id)
+    if (!isRunning(stored.id)) releaseConversation(stored.id)
   })
   return { conversation: stored.id, turn: turn.id }
 }
 
 const secondsSince = (from: number) => Math.round((Date.now() - from) / 100) / 10
 
-async function run(sender: WebContents, stored: store.Stored, turn: Turn, grounding: Grounding, abort: AbortController) {
+async function run(sender: WebContents, stored: Stored, turn: Turn, grounding: Grounding, abort: AbortController) {
   const language = grounding.language
   let status: TurnStatus = 'running'
   const emit = (event: AssistantEvent) => {
@@ -278,12 +273,12 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
   const block = (made: Block) => emit({ type: 'block', block: made })
   const id = () => `${turn.id}-${(++counter).toString(36)}`
   const notice = (kind: NoticeKind, text = '') => block({ type: 'notice', id: id(), kind, text })
-  const save = () => { stored.updated = Date.now(); store.write(stored) }
+  const save = () => { stored.updated = Date.now(); writeConversation(stored) }
   const wire = stored.wire[turn.id]
   // What this turn has read from outside. Once it is not empty, a change shows its card first and names the source (assistant_changes.changing).
   const taint: SourceRef[] = []
   if (turn.attachments.length) taint.push({ kind: 'file', label: turn.attachments.map((file) => file.name).join(', ') })
-  const reading = (outcome: tools.Outcome, tool: string) => {
+  const reading = (outcome: Outcome, tool: string) => {
     for (const [, name] of outcome.text.matchAll(/<foreign source="([^"]*)">/g))
       if (TAINTING.test(name)) taint.push(outcome.sources?.find((source) => source.kind !== 'web' || tool.startsWith('mcp')) ?? { kind: 'web', label: name.replace(/^mcp:/, '') })
   }
@@ -305,14 +300,14 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
     }
     turn.model = model.id
 
-    const all = [...tools.tools, ...writes, ...actionTools, ...estimateTools, ...(await connectorTools()), ...(await mcp.tools(abort.signal))].sort((a, b) => a.name.localeCompare(b.name))
+    const all = [...readTools, ...writes, ...actionTools, ...estimateTools, ...(await connectorTools()), ...(await mcpTools(abort.signal))].sort((a, b) => a.name.localeCompare(b.name))
     const definitions = [
       ...all.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema as { type: 'object' }, eager_input_streaming: true })),
       { type: 'web_search_20260209', name: 'web_search' },
       { type: 'web_fetch_20260209', name: 'web_fetch' },
     ]
     const system = [{ type: 'text', text: systemText(grounding), cache_control: { type: 'ephemeral' } }]
-    const context: tools.Context = {
+    const context: Context = {
       conversation: stored.id, grounding, signal: abort.signal, sender, emit: block, id, token: githubToken,
       decide: (card) => new Promise<boolean>((resolve) => {
         deciding.set(card.id, (accept) => { deciding.delete(card.id); resolve(accept) })
@@ -323,7 +318,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
       act: (kind, args) => new Promise((resolve, reject) => {
         const request = `act-${process.pid}-${++counter}`
         abort.signal.addEventListener('abort', () => { acting.delete(request); reject(new Error('stopped')) }, { once: true })
-        acting.set(request, (answer) => (answer.error ? reject(answer.said ? new tools.SaidError(answer.said) : new Error(answer.error)) : resolve(answer.value)))
+        acting.set(request, (answer) => (answer.error ? reject(answer.said ? new SaidError(answer.said) : new Error(answer.error)) : resolve(answer.value)))
         sender.send('assistant:act', { id: request, kind, args })
       }),
     }
@@ -444,7 +439,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
           const started = step?.started ?? Date.now()
           const settle = (state: 'done' | 'failed', sources?: SourceRef[], fail?: Said) => block({ type: 'step', id: step.id, tool: call.name, label: current(turn, step.id), state, seconds: secondsSince(started), sources, source: sources?.[0], fail })
           if (!tool) { settle('failed', undefined, { key: 'assistant.fail.unknownTool', args: [call.name] }); return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: `No tool named ${call.name}.` } }
-          const problems = tools.check(tool, call.input)
+          const problems = checkToolInput(tool, call.input)
           if (problems.length) {
             settle('failed', undefined, { key: 'assistant.fail.invalid', args: [problems.join('; ')] })
             return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: `The input is not valid: ${problems.join('; ')}. Input was: ${JSON.stringify(call.input)}` }
@@ -458,7 +453,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
             return { type: 'tool_result', tool_use_id: call.id, ...(outcome.error ? { is_error: true } : {}), content: outcome.text }
           } catch (error) {
             const why = String((error as Error).message ?? error)
-            settle('failed', undefined, tools.saidOf(error))
+            settle('failed', undefined, saidOf(error))
             return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: why }
           }
         }),
@@ -511,3 +506,76 @@ const current = (turn: Turn, stepId: string) => {
 /** The kinds of foreign text that can steer a change: what other people wrote (mail, issues, files, tasks, calendar and contact entries, the answers of other servers). */
 const TAINTING = /^(mail|github|project file|file |calendar|contacts|clickup|airtable|mcp:)/
 const hostOf = (url: string) => { try { return new URL(url).host.replace(/^www\./, '') } catch { return url } }
+
+// ======== A stand-in for the Anthropic client ========
+
+// A stand-in for the Anthropic client at the SDK's boundary, for checks without a key: ALFA_ASSISTANT_STUB names a JSON script of rounds, each the
+// content blocks the model would answer with. The stub turns them into the stream events the API sends (message_start, content_block_start, deltas,
+// content_block_stop, message_delta, message_stop) and the final message, so the loop under test is the real one. It also writes every request it got to
+// the script's `log` file, so a check can read what the loop sent (tools, system, cache markers).
+
+type Round = { content: any[]; stop_reason: string; stop_details?: unknown; error?: { status: number; message: string } }
+type Script = { models?: any[]; rounds: Round[]; log?: string; githubToken?: string; delay?: number }
+
+const chunks = (text: string, size = 24) => (text.match(new RegExp(`[\\s\\S]{1,${size}}`, 'g')) ?? [])
+
+export function stubClient(file: string) {
+  const script = JSON.parse(fs.readFileSync(file, 'utf8')) as Script
+  let round = 0
+  const log = (entry: unknown) => script.log && fs.appendFileSync(script.log, JSON.stringify(entry) + '\n')
+  const pause = (ms = script.delay ?? 12) => new Promise((resolve) => setTimeout(resolve, ms))
+
+  async function* events(made: Round): AsyncGenerator<any> {
+    yield { type: 'message_start', message: { id: 'msg_stub', type: 'message', role: 'assistant', model: 'stub', content: [], stop_reason: null, usage: { input_tokens: 10, output_tokens: 0 } } }
+    for (const [index, block] of made.content.entries()) {
+      if (block.type === 'text') {
+        yield { type: 'content_block_start', index, content_block: { type: 'text', text: '' } }
+        for (const piece of chunks(block.text)) { await pause(); yield { type: 'content_block_delta', index, delta: { type: 'text_delta', text: piece } } }
+      } else if (block.type === 'thinking') {
+        yield { type: 'content_block_start', index, content_block: { type: 'thinking', thinking: '', signature: '' } }
+        for (const piece of chunks(block.thinking)) { await pause(); yield { type: 'content_block_delta', index, delta: { type: 'thinking_delta', thinking: piece } } }
+        yield { type: 'content_block_delta', index, delta: { type: 'signature_delta', signature: 'sig' } }
+      } else if (block.type === 'tool_use' || block.type === 'server_tool_use') {
+        yield { type: 'content_block_start', index, content_block: { ...block, input: {} } }
+        for (const piece of chunks(JSON.stringify(block.input ?? {}), 16)) { await pause(4); yield { type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: piece } } }
+      } else yield { type: 'content_block_start', index, content_block: block }
+      yield { type: 'content_block_stop', index }
+    }
+    yield { type: 'message_delta', delta: { stop_reason: made.stop_reason, stop_details: made.stop_details ?? null }, usage: { output_tokens: 20 } }
+    yield { type: 'message_stop' }
+  }
+
+  const messages = {
+    stream(params: unknown, options?: { signal?: AbortSignal }) {
+        const made = script.rounds[Math.min(round++, script.rounds.length - 1)]
+        log({ round: round - 1, params })
+        const generator = events(made)
+        const final = {
+          id: 'msg_stub', type: 'message', role: 'assistant', model: 'stub', content: made.content, stop_reason: made.stop_reason, stop_details: made.stop_details ?? null,
+          usage: { input_tokens: 10, output_tokens: 20, cache_read_input_tokens: round > 1 ? 8 : 0, cache_creation_input_tokens: round > 1 ? 0 : 8 },
+        }
+        const failure = made.error
+        return {
+          async *[Symbol.asyncIterator]() {
+            if (failure) throw Anthropic.APIError.generate(failure.status, { type: 'error', error: { type: 'stub', message: failure.message } }, failure.message, new Headers())
+            for await (const event of generator) {
+              if (options?.signal?.aborted) throw Object.assign(new Error('aborted'), { aborted: true })
+              yield event
+            }
+          },
+          finalMessage: async () => final,
+        }
+      },
+  }
+  let uploads = 0
+  return {
+    githubToken: script.githubToken,
+    models: {
+      list: async () => ({ data: script.models ?? [{ id: 'claude-opus-5-5', display_name: 'Claude Opus 5.5', max_tokens: 64000, lifecycle: 'active', capabilities: { thinking: { supported: true, types: { adaptive: { supported: true } } }, context_management: { compact_20260112: { supported: true } } } }] }),
+    },
+    // The loop streams through the beta namespace (Files API references, compaction); both names reach the same script.
+    messages,
+    beta: { messages },
+    files: { upload: async (params: { file: { name?: string } }) => { log({ upload: params.file?.name }); return { id: `file_stub_${++uploads}` } } },
+  }
+}

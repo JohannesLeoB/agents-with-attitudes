@@ -1,5 +1,5 @@
 // App texts come from Resources/*.localizable.json, the same files the Swift app reads.
-import { noteText } from '../../shared/estimate/notes'
+import { noteText } from '../../shared/estimate/types'
 const files = import.meta.glob('@resources/*.localizable.json', { eager: true, import: 'default' }) as Record<
   string,
   { keys: Record<string, Record<string, Text>> }

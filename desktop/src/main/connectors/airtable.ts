@@ -4,11 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { AirtableRecord, AirtableSpace } from '../../shared/connector_record'
 import { support } from '../sqlite'
-import { value as company } from './company'
-import { Refused, refuse } from './failure'
-import { list, object, send, str, url, type Call, type Query } from './http'
-import type { Definition } from './types'
-import type { Values } from './store'
+import { type Call, type Definition, type Query, Refused, type Values, companyValue, list, object, refuse, send, str, url } from './registry'
 
 const base = () => 'https://api.airtable.com/v0'
 const pageSize = 100
@@ -121,7 +117,7 @@ export const airtable: Definition = {
   async check(values) {
     const id = values.base ?? ''
     if (!id.startsWith('app') || id.length < 15 || id.length > 22) return refuse('connector.fail.field', 'base')
-    const table = company('airtable.table.projects')
+    const table = companyValue('airtable.table.projects')
     if (!table) await whoami(values)
     else await records(values, id, table, 'FALSE()')
     return id

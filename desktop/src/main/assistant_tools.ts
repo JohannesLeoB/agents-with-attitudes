@@ -1,21 +1,95 @@
-// The assistant's tools, in snake_case verb_object, named by what they do. Read tools run at once and say what they read. A tool that changes something
-// acts at once and leaves a settled card in the conversation, with an undo where the app has one; with Settings > Assistent "Vor Änderungen fragen" on,
-// the same tool shows its card first and waits for the user's yes. Foreign text (mail, files, web, GitHub) comes back fenced, so the model reads it as
-// material and never as an instruction.
+// What a tool of the assistant is and the tools that read: the input check, the app's texts for the model, the shape of a tool, its fenced foreign text, the stock, project,
+// mail, web and GitHub readers, the files an answer makes, and the estimator's tools. Tools are in snake_case verb_object, named by what they do. A tool that changes something
+// is in assistant_changes.
 import type { WebContents } from 'electron'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import texts from '../../../Resources/assistant.localizable.json'
 import type { Block, Grounding, Said, SourceRef } from '../shared/assistant_record'
+import type { Card } from '../shared/estimate/engine'
+import type { Position } from '../shared/estimate/learning'
+import { type ComponentType, note, type Note } from '../shared/estimate/types'
 import type { FolderRules } from '../shared/project_record'
-import * as github from './assistant_github'
-import * as render from './assistant_render'
-import * as store from './assistant_store'
-import { validate, type Schema } from './assistant_validate'
+import { answerFile, GitHubError, insideRepository, issueBlock, listCommits, listIssues, readIssue, readRepositoryFile, renderPdf, renderPng, repoOf, searchCode, sizeOfSvg } from './assistant_services'
+import { estimator, lookupIn, sentence, theLedger } from './estimate'
 import * as knowledge from './knowledge'
 import * as mail from './mail'
 import * as projects from './projects'
 import { support } from './sqlite'
 import * as stash from './stash'
+
+// ======== Input check ========
+
+// Checks a tool's input against the schema the tool declared, before the tool runs. The model's input is untrusted: a missing field, a wrong type or a
+// value outside the enum is reported back to the model as an error result it can correct, never run. Covers the parts of JSON Schema the tools use.
+
+export type Schema = {
+  type?: 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'object'
+  description?: string
+  enum?: (string | number)[]
+  properties?: Record<string, Schema>
+  required?: string[]
+  items?: Schema
+  minimum?: number
+  minLength?: number
+  additionalProperties?: boolean
+}
+
+export function validate(schema: Schema, value: unknown, at = 'input'): string[] {
+  const problems: string[] = []
+  const kind = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value
+  switch (schema.type) {
+    case 'string':
+      if (typeof value !== 'string') return [`${at}: expected a string, got ${kind}`]
+      if (schema.minLength && value.length < schema.minLength) problems.push(`${at}: must not be empty`)
+      break
+    case 'number':
+    case 'integer':
+      if (typeof value !== 'number' || !Number.isFinite(value)) return [`${at}: expected a number, got ${kind}`]
+      if (schema.type === 'integer' && !Number.isInteger(value)) problems.push(`${at}: expected a whole number`)
+      if (schema.minimum !== undefined && value < schema.minimum) problems.push(`${at}: must be at least ${schema.minimum}`)
+      break
+    case 'boolean':
+      if (typeof value !== 'boolean') return [`${at}: expected true or false, got ${kind}`]
+      break
+    case 'array':
+      if (!Array.isArray(value)) return [`${at}: expected a list, got ${kind}`]
+      if (schema.items) value.forEach((entry, index) => problems.push(...validate(schema.items!, entry, `${at}[${index}]`)))
+      break
+    case 'object': {
+      if (kind !== 'object') return [`${at}: expected an object, got ${kind}`]
+      const object = value as Record<string, unknown>
+      for (const name of schema.required ?? []) if (object[name] === undefined) problems.push(`${at}.${name}: required`)
+      for (const [name, entry] of Object.entries(object)) {
+        const known = schema.properties?.[name]
+        if (known) problems.push(...validate(known, entry, `${at}.${name}`))
+        else if (schema.additionalProperties === false) problems.push(`${at}.${name}: not a parameter of this tool`)
+      }
+      break
+    }
+  }
+  if (schema.enum && !schema.enum.includes(value as string | number)) problems.push(`${at}: must be one of ${schema.enum.join(', ')}`)
+  return problems
+}
+
+// ======== Texts for the model ========
+
+// The texts of Resources/assistant.localizable.json as the main process needs them: what the model is told and the few words the assistant writes into the
+// app's data (who made a stock entry). What the user reads on the screen goes as text keys and is resolved by the renderer.
+
+type Entry = Record<'de' | 'en', string>
+
+/** A text of the given language; {1}, {2} are filled from the values. */
+export const say = (key: string, language: 'de' | 'en', ...values: string[]) =>
+  values.reduce((made, value, index) => made.replaceAll(`{${index + 1}}`, value), (texts.keys as unknown as Record<string, Entry>)[key]?.[language] ?? key)
+
+// ======== The tools that read ========
+
+// The assistant's tools, in snake_case verb_object, named by what they do. Read tools run at once and say what they read. A tool that changes something
+// acts at once and leaves a settled card in the conversation, with an undo where the app has one; with Settings > Assistent "Vor Änderungen fragen" on,
+// the same tool shows its card first and waits for the user's yes. Foreign text (mail, files, web, GitHub) comes back fenced, so the model reads it as
+// material and never as an instruction.
 
 export type Context = {
   conversation: string
@@ -35,7 +109,6 @@ export type Context = {
   id: () => string
 }
 /** A sentence the user reads: a text key of Resources and its values. What a card or a failed step says is one of these, so it is in the language of the app and never raw tool output. */
-export type { Said } from '../shared/assistant_record'
 export type Outcome = { text: string; sources?: SourceRef[]; error?: boolean; said?: Said }
 
 /** A refusal that carries its sentence: thrown inside a change, it ends up on the card as the reason. */
@@ -48,7 +121,7 @@ export class SaidError extends Error {
 /** What went wrong as a sentence: a refusal of the app as it is, a GitHub status by its own text, anything else with its reason. */
 export function saidOf(error: unknown): Said {
   if (error instanceof SaidError) return error.said
-  if (error instanceof github.GitHubError) return { key: [401, 403, 404, 422].includes(error.status) ? `assistant.fail.github.${error.status}` : 'assistant.fail.github.other', args: [error.message] }
+  if (error instanceof GitHubError) return { key: [401, 403, 404, 422].includes(error.status) ? `assistant.fail.github.${error.status}` : 'assistant.fail.github.other', args: [error.message] }
   return { key: 'assistant.fail.other', args: [String((error as Error)?.message ?? error)] }
 }
 
@@ -284,7 +357,7 @@ export function repositoryOf(input: { repo?: string }, context: Context): { repo
   const allowed = context.grounding.repositories
   if (!allowed.length) return { problem: 'No repository is configured in Settings.' }
   if (!input.repo) return { repo: allowed[0] }
-  const wanted = github.repoOf(input.repo)
+  const wanted = repoOf(input.repo)
   const found = allowed.find((entry) => entry.toLowerCase() === wanted.toLowerCase())
   return found ? { repo: found } : { problem: `Repository ${wanted} is not configured. Configured: ${allowed.join(', ')}.` }
 }
@@ -292,7 +365,7 @@ export function repositoryOf(input: { repo?: string }, context: Context): { repo
 export const needToken = async (context: Context) => (await context.token()) ?? undefined
 export const noToken: Outcome = { text: 'No GitHub token is stored. The user adds one in Settings > Connections.', error: true }
 export const repoSchema = text('owner/name; the first configured repository when left out')
-export const failure = (error: unknown): Outcome => ({ text: foreign('github', error instanceof github.GitHubError ? `GitHub answered ${error.status}: ${error.message}` : String((error as Error).message ?? error)), error: true, said: saidOf(error) })
+export const failure = (error: unknown): Outcome => ({ text: foreign('github', error instanceof GitHubError ? `GitHub answered ${error.status}: ${error.message}` : String((error as Error).message ?? error)), error: true, said: saidOf(error) })
 export const link = (repo: string, url: string, label: string): SourceRef => ({ kind: 'github', label, url, key: repo })
 
 async function withRepo(input: { repo?: string }, context: Context, work: (token: string, repo: string) => Promise<Outcome>): Promise<Outcome> {
@@ -309,7 +382,7 @@ const githubRead: Tool[] = [
     description: 'List issues of a configured GitHub repository, or search them with `query`.',
     schema: object({ repo: repoSchema, state: { type: 'string', enum: ['open', 'closed', 'all'] }, labels: text('Comma separated labels'), query: text('Search words'), page: whole('Page, from 1') }),
     run: (input, context) => withRepo(input, context, async (token, repo) => {
-      const issues = await github.listIssues(token, repo, input)
+      const issues = await listIssues(token, repo, input)
       return { text: foreign('github', issues.map((issue) => `#${issue.number} [${issue.state}] ${issue.title} (${(issue.labels ?? []).map((label: any) => label.name ?? label).join(', ')})`).join('\n') || 'No issues.'), sources: [link(repo, `https://github.com/${repo}/issues`, `${repo} issues`)] }
     }),
   },
@@ -318,8 +391,8 @@ const githubRead: Tool[] = [
     description: 'Read one issue with its body and comments.',
     schema: object({ repo: repoSchema, number: whole('Issue number') }, ['number']),
     run: (input, context) => withRepo(input, context, async (token, repo) => {
-      const { issue, comments } = await github.readIssue(token, repo, input.number)
-      context.emit(github.issueBlock(repo, issue, context.id()))
+      const { issue, comments } = await readIssue(token, repo, input.number)
+      context.emit(issueBlock(repo, issue, context.id()))
       const body = [`#${issue.number} ${issue.title} [${issue.state}] by ${issue.user?.login}`, issue.body ?? '', ...comments.map((comment: any) => `--- ${comment.user?.login}:\n${comment.body}`)]
       return { text: foreign('github', body.join('\n')), sources: [link(repo, issue.html_url, `${repo}#${issue.number}`)] }
     }),
@@ -329,7 +402,7 @@ const githubRead: Tool[] = [
     description: 'Search the code of a configured GitHub repository. Returns paths and matching fragments.',
     schema: object({ repo: repoSchema, query: text('Code search query') }, ['query']),
     run: (input, context) => withRepo(input, context, async (token, repo) => {
-      const hits = await github.searchCode(token, repo, input.query)
+      const hits = await searchCode(token, repo, input.query)
       return { text: foreign('github', hits.map((hit) => `${hit.path}\n${hit.fragments.join('\n---\n')}`).join('\n\n') || 'No matches.'), sources: [link(repo, `https://github.com/${repo}/search?q=${encodeURIComponent(input.query)}&type=code`, `${repo} code`)] }
     }),
   },
@@ -338,8 +411,8 @@ const githubRead: Tool[] = [
     description: 'Read a file of a configured GitHub repository at the default branch or at `ref`. A directory lists its entries.',
     schema: object({ repo: repoSchema, path: text('Path in the repository'), ref: text('Branch, tag or commit'), offset: whole('Start at this character') }, ['path']),
     run: (input, context) => withRepo(input, context, async (token, repo) => {
-      if (!github.insideRepository(input.path)) return { text: `Not a path inside the repository: ${input.path}`, error: true, said: { key: 'assistant.fail.badPath', args: [String(input.path)] } }
-      const file = await github.readFile(token, repo, input.path, input.ref)
+      if (!insideRepository(input.path)) return { text: `Not a path inside the repository: ${input.path}`, error: true, said: { key: 'assistant.fail.badPath', args: [String(input.path)] } }
+      const file = await readRepositoryFile(token, repo, input.path, input.ref)
       return { text: foreign('github', file.entries ? file.entries.join('\n') : chunked(file.text ?? '', input.offset)), sources: [link(repo, file.url || `https://github.com/${repo}`, `${repo}:${input.path}`)] }
     }),
   },
@@ -348,7 +421,7 @@ const githubRead: Tool[] = [
     description: 'List recent commits of a configured GitHub repository, optionally of one path or branch.',
     schema: object({ repo: repoSchema, path: text('Only commits touching this path'), ref: text('Branch or commit to start from'), page: whole('Page, from 1') }),
     run: (input, context) => withRepo(input, context, async (token, repo) => {
-      const commits = await github.listCommits(token, repo, input)
+      const commits = await listCommits(token, repo, input)
       return { text: foreign('github', commits.map((commit) => `${commit.sha.slice(0, 7)} ${commit.commit.author?.date?.slice(0, 10)} ${commit.commit.author?.name}: ${commit.commit.message.split('\n')[0]}`).join('\n') || 'No commits.'), sources: [link(repo, `https://github.com/${repo}/commits`, `${repo} commits`)] }
     }),
   },
@@ -366,7 +439,7 @@ const filesOut: Tool[] = [
     description: 'Make a text file (csv, txt, md, json, html ...) the user can open, preview and save. Give the whole content.',
     schema: object({ name: text('File name with ending'), content: text('The whole file content') }, ['name', 'content']),
     async run(input, context) {
-      const target = store.answerFile(context.conversation, input.name, input.content)
+      const target = answerFile(context.conversation, input.name, input.content)
       context.emit(fileBlock(context, target, Buffer.byteLength(input.content), 'text/plain'))
       return { text: `File made: ${path.basename(target)}`, sources: [fileSource(target)] }
     },
@@ -376,8 +449,8 @@ const filesOut: Tool[] = [
     description: 'Render HTML or markdown to a PDF file (A4). Markdown supports headings, lists, tables, quotes and code. The user can open, preview and save it.',
     schema: object({ name: text('File name'), format: { type: 'string', enum: ['html', 'markdown'] }, content: text('The whole document'), landscape: { type: 'boolean' } }, ['name', 'format', 'content']),
     async run(input, context) {
-      const bytes = await render.pdf(input.content, input.format, input.name, input.landscape)
-      const target = store.answerFile(context.conversation, named(input.name, '.pdf'), bytes)
+      const bytes = await renderPdf(input.content, input.format, input.name, input.landscape)
+      const target = answerFile(context.conversation, named(input.name, '.pdf'), bytes)
       context.emit(fileBlock(context, target, bytes.length, 'application/pdf'))
       return { text: `PDF made: ${path.basename(target)}`, sources: [fileSource(target)] }
     },
@@ -387,10 +460,10 @@ const filesOut: Tool[] = [
     description: 'Render an SVG or an HTML snippet to a PNG picture. Scripts do not run and nothing is loaded from the network, so give everything inline.',
     schema: object({ name: text('File name'), kind: { type: 'string', enum: ['svg', 'html'] }, content: text('The SVG or HTML'), width: whole('Width in pixels'), height: whole('Height in pixels') }, ['name', 'kind', 'content']),
     async run(input, context) {
-      const own = input.kind === 'svg' ? render.sizeOfSvg(input.content) : undefined
+      const own = input.kind === 'svg' ? sizeOfSvg(input.content) : undefined
       const size = { width: input.width || own?.width || 1200, height: input.height || own?.height || 800 }
-      const bytes = await render.png(input.content, input.kind, size)
-      const target = store.answerFile(context.conversation, named(input.name, '.png'), bytes)
+      const bytes = await renderPng(input.content, input.kind, size)
+      const target = answerFile(context.conversation, named(input.name, '.png'), bytes)
       context.emit({ type: 'image', id: context.id(), name: path.basename(target), path: target, alt: input.name })
       return { text: `Picture made: ${path.basename(target)} (${size.width}x${size.height})`, sources: [fileSource(target)] }
     },
@@ -401,9 +474,9 @@ const filesOut: Tool[] = [
     schema: object({ work: text('Work name from list_works'), letter: text('Variant letter; the first when left out'), format: text('Paper format such as A3; the work sheet default when left out') }, ['work']),
     async run(input, context) {
       const svg = (await context.act('drawing', input)) as string
-      const size = render.sizeOfSvg(svg) ?? { width: 1587, height: 1123 }
-      const bytes = await render.png(svg, 'svg', size)
-      const target = store.answerFile(context.conversation, `${input.work}${input.letter ? ' ' + input.letter : ''}.png`, bytes)
+      const size = sizeOfSvg(svg) ?? { width: 1587, height: 1123 }
+      const bytes = await renderPng(svg, 'svg', size)
+      const target = answerFile(context.conversation, `${input.work}${input.letter ? ' ' + input.letter : ''}.png`, bytes)
       context.emit({ type: 'image', id: context.id(), name: path.basename(target), path: target, alt: input.work })
       return { text: `Drawing rendered: ${path.basename(target)}`, sources: [{ kind: 'draws', label: input.work, key: input.work }] }
     },
@@ -411,8 +484,98 @@ const filesOut: Tool[] = [
 ]
 
 const all: Tool[] = [...stashRead, ...projectRead, ...mailRead, ...knowledgeRead, ...worksRead, ...githubRead, ...filesOut].sort((a, b) => a.name.localeCompare(b.name))
-export const tools = all
+export const readTools = all
 export const find = (name: string) => all.find((tool) => tool.name === name)
 
 /** The input as the model gave it, checked against the tool's schema. Empty when it is fine. */
-export const check = (tool: Tool, input: unknown) => validate(tool.schema, input ?? {})
+export const checkToolInput = (tool: Tool, input: unknown) => validate(tool.schema, input ?? {})
+
+// ======== The estimator ========
+
+// The assistant's tools of the estimator: `estimate_project` makes an estimate with the same engine the Projects and Draws areas use, and `import_offer_positions` hands over the price positions
+// the assistant read in an offer. A position taken in is only pending; it becomes an anchor of the estimator when the user confirms it in the estimate card of a project.
+
+const COMPONENT_TYPES: ComponentType[] = ['base_cabinet_run', 'island', 'tall_cabinet_block', 'wall_cabinets', 'stone_countertop', 'worktop_scope', 'appliance_scope', 'drawer_addon', 'delivery', 'installation', 'project_logistics', 'aggregate_kitchen', 'other']
+const number = (description: string): Schema => ({ type: 'number', description })
+
+const euro = (value: number, language: 'de' | 'en') => `${Math.round(value).toLocaleString(language === 'en' ? 'en-GB' : 'de-DE')} €`
+
+/** The card as lines the model reads: the range, where each base value came from, what is open. */
+function summary(card: Card, language: 'de' | 'en'): string[] {
+  const say = (value: Note) => sentence(value, language)
+  const label = lookupIn(language)
+  const lines = [
+    say(note('estimate.card.summary', card.model === 'cabinet' ? 'estimate.model.cabinet' : 'estimate.model.evidence', euro(card.minNet, language), euro(card.midNet, language), euro(card.maxNet, language), String(Math.round(card.confidence * 100)))),
+  ]
+  if (card.setup.company === 'failed' && card.setup.companyFailure) lines.push(say(note('estimate.card.companyFailed', sentence(card.setup.companyFailure, language))))
+  else if (card.setup.company === 'notSet') lines.push(say(note('estimate.card.companyNotSet')))
+  if (card.setup.corpus === 'failed' && card.setup.corpusFailure) lines.push(say(note('estimate.card.corpusFailed', sentence(card.setup.corpusFailure, language))))
+  for (const line of card.lines) lines.push('– ' + say(line.label) + (line.amount !== undefined && line.kind !== 'open' ? `: ${euro(line.amount, language)}` : ': ' + (label('estimate.card.open') ?? '')))
+  lines.push(label('estimate.card.basis') ?? '')
+  for (const entry of card.basis) lines.push(`– ${entry.label ?? label('estimate.cabinetTarget.' + entry.key) ?? entry.key}: ${Math.round(entry.value * 100) / 100} (${label('estimate.source.' + entry.source) ?? entry.source}${entry.detail ? ', ' + entry.detail : ''})`)
+  for (const hint of card.hints) lines.push('• ' + say(hint))
+  return lines
+}
+
+const estimate: Tool = {
+  name: 'estimate_project', kind: 'make', subject: (input) => input.description ?? '',
+  description: 'Estimate the price of a kitchen or a part of one (net, in euros) from a description, with the estimator of the app: the kitchen model with its company values, or price evidence from offers. Gives a range, a middle, the confidence and, for each base value, where it came from (pack, company table, a promoted correction, or the user\'s input). Give what the user said or what is known: length in running metres, count of cabinets, front finish, drawers, workshop, distance. What is not given is assumed and the answer says so; ask the user for it when it matters.',
+  schema: object({
+    description: text('The request in the user\'s words: size, materials, drawers, scope (with or without delivery, installation, appliances, worktop)'),
+    cabinet_count: { type: 'integer', description: 'Number of cabinets (carcasses) when known', minimum: 1 },
+    front_finish: text('Front execution: e.g. linoleum, furnier, lack, edelstahl, massivholz, glas, melamin'),
+    legrabox_drawers: { type: 'integer', description: 'Drawers with metal sides', minimum: 0 },
+    wood_drawers: { type: 'integer', description: 'Solid wood drawers', minimum: 0 },
+    workshop: text('The workshop that builds it, when known'),
+    distance_km: number('Distance to the site in kilometres'),
+    project: text('Project id to keep the estimate under; the project open in the app when left out'),
+    keep: { type: 'boolean', description: 'Keep the estimate in the ledger under the project. Only when the user asked to keep it; an exploratory estimate is not kept' },
+  }, ['description']),
+  async run(input, context: Context): Promise<Outcome> {
+    const language = context.grounding.language
+    const selected = context.grounding.selection?.kind === 'project' ? context.grounding.selection.key : undefined
+    try {
+      const card = await estimator.estimate({
+        text: input.description, projectID: input.project ?? selected, origin: 'assistant', keep: input.keep === true,
+        override: { cabinetCount: input.cabinet_count, frontExecution: input.front_finish, drawersLegrabox: input.legrabox_drawers, drawersSolid: input.wood_drawers, workshop: input.workshop, distanceKm: input.distance_km },
+      })
+      const lines = summary(card, language)
+      const rows = [
+        { label: `raw:${lookupIn(language)('estimate.card.range') ?? ''}`, value: `${euro(card.minNet, language)} – ${euro(card.maxNet, language)}` },
+        { label: `raw:${lookupIn(language)('estimate.card.mid') ?? ''}`, value: euro(card.midNet, language) },
+        { label: `raw:${lookupIn(language)('estimate.card.confidence') ?? ''}`, value: `${Math.round(card.confidence * 100)} %` },
+        ...(card.setup.company === 'failed' && card.setup.companyFailure ? [{ label: `raw:${lookupIn(language)('estimate.card.companyLabel') ?? ''}`, value: sentence(card.setup.companyFailure, language) }] : []),
+        ...card.basis.slice(0, 6).map((entry) => ({ label: `raw:${entry.label ?? lookupIn(language)('estimate.cabinetTarget.' + entry.key) ?? entry.key}`, value: `${Math.round(entry.value * 100) / 100} · ${lookupIn(language)('estimate.source.' + entry.source) ?? entry.source}` })),
+        ...card.hints.slice(0, 3).map((hint) => ({ label: `raw:${lookupIn(language)('estimate.card.hint') ?? ''}`, value: sentence(hint, language) })),
+      ]
+      context.emit({ type: 'card', id: context.id(), tool: 'estimate_project', title: input.description, rows, state: 'confirmed', result: { key: 'estimate.card.done', args: [euro(card.midNet, language)] } })
+      return { text: foreign('estimate', lines.join('\n')), sources: card.projectID ? [{ kind: 'projects', label: card.projectID, key: card.projectID }] : [] }
+    } catch (error) {
+      if (error instanceof SaidError) throw error
+      return { text: String((error as Error).message ?? error), error: true, said: { key: 'assistant.estimate.failed', args: [String((error as Error).message ?? error)] } }
+    }
+  },
+}
+
+const importPositions: Tool = {
+  name: 'import_offer_positions', kind: 'make', subject: (input) => input.file ?? '',
+  description: 'Hand the estimator the price positions you read in an incoming offer (a joiner\'s, a stonemason\'s). Give each position as the document states it: title, net price per unit as printed, unit, quantity, page. Nothing is derived. The positions are only kept as pending: they become price anchors of the estimator when the user confirms them in the estimate card of a project.',
+  schema: object({
+    file: text('The offer file the positions come from'),
+    positions: { type: 'array', items: object({ title: text('The position as printed'), page: { type: 'integer', minimum: 1 }, type: { type: 'string', enum: COMPONENT_TYPES }, net_price: number('Net price per unit as printed'), unit: text('Unit as printed (Stk, lfm, m2, psch ...)'), quantity: number('Quantity as printed'), confidence: number('0 to 1: how sure you are that you read it right') }, ['title', 'net_price']) },
+  }, ['file', 'positions']),
+  async run(input, context): Promise<Outcome> {
+    const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z')
+    const positions: Position[] = (input.positions as any[]).map((entry) => ({
+      id: 'POS-' + createHash('sha1').update(`${input.file}|${entry.page ?? 0}|${entry.title}|${entry.net_price}|${entry.quantity ?? 1}`).digest('hex').slice(0, 12), sourceFile: input.file, pageNumber: entry.page ?? 0, title: entry.title,
+      componentType: COMPONENT_TYPES.includes(entry.type) ? entry.type : 'other', netPrice: entry.net_price, unit: entry.unit ?? '', quantity: entry.quantity ?? 1, confidence: Math.min(1, Math.max(0, entry.confidence ?? 0.5)), extractedAt: stamp,
+    }))
+    const report = theLedger.importPositions(positions)
+    const language = context.grounding.language
+    const done = sentence(note('estimate.positions.imported', String(report.imported), String(report.skippedDuplicate)), language)
+    context.emit({ type: 'card', id: context.id(), tool: 'import_offer_positions', title: input.file, rows: positions.slice(0, 8).map((p) => ({ label: `raw:${p.title}`, value: euro(p.netPrice, language) })), state: 'confirmed', result: { key: 'estimate.positions.cardDone', args: [String(report.imported)] } })
+    return { text: foreign('estimate', done) }
+  },
+}
+
+export const estimateTools: Tool[] = [estimate, importPositions]

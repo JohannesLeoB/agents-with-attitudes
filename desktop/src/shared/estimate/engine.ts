@@ -4,10 +4,9 @@
 import { cabinetEstimate, frontInfer, frontNamed, layer, seed, specOf, type Basis, type Parameters, type Source } from './cabinet'
 import { estimateFromEvidence, seedAnchors } from './evidence'
 import { type Ledger, type Summary } from './learning'
-import { note, type Note } from './notes'
+import { type Anchor, type Component, type Factor, note, type Note, type Reason, type Target } from './types'
 import type { Pack } from './pack'
 import { requestParser } from './parse'
-import type { Anchor, Component, Factor, Reason, Target } from './types'
 
 /** What the user fixes for one estimate; whatever is left out the estimator takes from the text or assumes, and says so. */
 export type Override = { cabinetCount?: number; frontExecution?: string; drawersLegrabox?: number; drawersSolid?: number; workshop?: string; distanceKm?: number }

@@ -1,4 +1,0 @@
-/* The Times area: the running clock counts in figures of equal width, so the digits do not jump. */
-.times-clock {
-  font-variant-numeric: tabular-nums;
-}

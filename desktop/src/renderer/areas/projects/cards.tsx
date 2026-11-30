@@ -1,14 +1,11 @@
 import { Fragment, useEffect, useState } from "react";
-import { CheckRow, Mark, showMenu, SymbolButton, TextButton, TreeRow } from "../../chrome";
-import { AddRow, BlockHead, BookRow, BlockNote, Buttons, Choice, FieldRow, Toggle, ValueField, ValueText } from "../../chrome";
-import { RichRow } from "../../chrome";
+import { AddRow, BlockHead, BlockNote, BookRow, Buttons, CheckRow, Choice, FieldRow, Mark, RichRow, showMenu, SymbolButton, TextButton, Toggle, TreeRow, ValueField, ValueText } from "../../chrome"
 import { connectable } from "../../core/bridge";
 import { isConnected } from "../../core/connectors";
 import { fileEntries, pickFiles, showFile } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
 import { readNumber, today } from "../../../shared/basics";
-import { go } from "../../core/store";
-import { newId, patch } from "../../core/store";
+import { go, newId, patch } from "../../core/store"
 import { locale, money, t, tn } from "../../core/texts";
 import { mail, showMessage } from "../mail/model";
 import * as stashModel from "../stash/model";

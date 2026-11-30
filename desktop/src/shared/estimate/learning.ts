@@ -1,11 +1,11 @@
 // The estimator's ledger: every estimate made, every correction, the candidates that grow from similar corrections, the factors the user promoted, the offers and positions read in
 // and the confirmations that turn them into anchors. It only appends; what is newer for the same id wins. The tables are the ones the Swift app keeps in alfa.sqlite (stored names stay),
 // so one ledger serves both apps. The storage is behind `Tables`: the main process puts SQLite behind it, a browser preview keeps rows in memory.
-import { inflationConfidence, inflationFactor, yearIn } from './evidence'
-import { note, type Note } from './notes'
-import type { Anchor, ComponentClass, ComponentType, Factor, Reason, Status, Target } from './types'
-import { reasonWeight } from './types'
 import { frontPrefix, workshopPrefix } from './cabinet'
+import { inflationConfidence, inflationFactor, yearIn } from './evidence'
+import { type Anchor, type ComponentClass, type ComponentType, type Factor, note, type Note, type Reason, reasonWeight, type Status, type Target } from './types'
+
+// ======== learning ========
 
 export type Row = Record<string, string | number | null>
 export interface Tables {
@@ -366,4 +366,19 @@ function noteOf(text: unknown): Note {
     const args = (v.arguments ?? []).map(String).map(current)
     return key.startsWith('estimate.hint.excluded.') ? { key: 'estimate.hint.excluded', arguments: ['estimate.exclude.' + key.slice('estimate.hint.excluded.'.length)] } : { key, arguments: args }
   } catch { return note('') }
+}
+
+// ======== The ledger in memory ========
+
+// The ledger's tables in memory: what a browser preview and a check keep while the page lives.
+
+export function memoryTables(): Tables {
+  const rows = new Map<string, Row[]>()
+  return {
+    all: (table) => [...(rows.get(table) ?? [])],
+    find: (table, column, value) => (rows.get(table) ?? []).filter((row) => row[column] === value),
+    count: (table) => (rows.get(table) ?? []).length,
+    add: (table, row) => void rows.set(table, [...(rows.get(table) ?? []), { ...row }]),
+    transact: (work) => work(),
+  }
 }

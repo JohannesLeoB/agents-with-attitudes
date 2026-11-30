@@ -65,6 +65,12 @@
   padding: 0 var(--raster-cornerInset);
   box-shadow: inset 0 var(--size-1) 0 var(--color-line);
 }
+/* A foot that holds a deck: the deck's entries are the foot. */
+.lane-foot:has(.deck) {
+  display: block;
+  padding: 0;
+  box-shadow: none;
+}
 
 /* Rail: a folded lane */
 .lane.rail {
@@ -169,4 +175,161 @@
   white-space: nowrap;
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
+}
+
+/* The window: three lanes under the blob row, handles between them. */
+:root {
+  /* The lanes start under the blob row. */
+  --raster-frameTop: calc(var(--size-16) + var(--size-44) + var(--size-12));
+}
+.frame {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--size-12);
+  padding: var(--raster-frameTop) var(--size-16) var(--size-16);
+}
+.slot {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.handle {
+  user-select: none;
+  -webkit-user-select: none;
+  position: fixed;
+  z-index: var(--layer-handle);
+  top: var(--raster-frameTop);
+  bottom: var(--size-16);
+  width: var(--size-12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+.handle i {
+  width: var(--size-1);
+  height: var(--size-64);
+  border-radius: var(--radius-2);
+  background: var(--color-mark);
+  transition:
+    height var(--motion-duration-short) var(--motion-easing-ease),
+    width var(--motion-duration-short) var(--motion-easing-ease);
+}
+.handle:hover i,
+.handle.active i {
+  width: var(--size-2);
+  height: var(--size-96);
+  background: var(--color-ink);
+}
+
+/* Photo, DetailBody, Statements, Quiet, TextBlock, Citation, ChipRow: what a card shows about one thing. */
+.photo {
+  display: block;
+  width: calc(100% - var(--size-16));
+  max-height: var(--size-228);
+  margin: 0 var(--size-8) var(--size-8);
+  object-fit: contain;
+  border-radius: var(--raster-rowRadius);
+  background: var(--color-well);
+}
+.detail-body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--size-16);
+}
+.statements {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-8);
+  margin: 0 var(--size-8) var(--size-8);
+  line-height: var(--size-20);
+}
+.statements p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.quiet {
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.quiet.code {
+  font-family: var(--typography-family-code);
+}
+.text-block {
+  margin: 0 var(--size-16);
+  line-height: var(--size-20);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.text-block.code {
+  font-family: var(--typography-family-code);
+  font-size: var(--typography-size-small);
+}
+.citation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--size-2);
+  margin: 0 var(--size-16) var(--size-8);
+  line-height: var(--size-20);
+}
+.citation-title {
+  font-weight: var(--typography-weight-medium);
+  text-wrap: pretty;
+}
+.chip-row {
+  display: flex;
+  gap: var(--size-8);
+  padding-top: var(--size-8);
+}
+.chip-row.inset {
+  flex-wrap: wrap;
+  gap: var(--size-4);
+  padding-top: 0;
+  margin: 0 var(--size-16);
+}
+
+/* CardDeck: entries stack above the lane's foot like cards; the current one is the foot itself. */
+.deck {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.deck-card,
+.deck-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--size-64) - var(--raster-cornerInset) - var(--size-28));
+  height: var(--size-44);
+  padding: 0 var(--raster-cornerInset);
+}
+.deck-card b,
+.deck-head b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.deck-head {
+  background: var(--color-lane);
+  box-shadow: inset 0 var(--size-1) 0 var(--color-line);
+}
+.deck-card {
+  margin-top: calc(var(--size-8) * -1);
+  border-radius: var(--raster-laneRadius) var(--raster-laneRadius) 0 0;
+  background: var(--deck-surface);
+  color: var(--deck-ink);
+  box-shadow: var(--shadow-stackDrop);
+}
+.deck-card:first-child {
+  margin-top: 0;
+}
+.deck-card .mark {
+  color: inherit;
 }

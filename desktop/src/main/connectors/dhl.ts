@@ -1,8 +1,5 @@
 // DHL shipment tracking, as Sources/Connectors/Shipping has it: api-eu.dhl.com/track/shipments with the key in the DHL-API-Key header, language de.
-import { refuse } from './failure'
-import { list, object, send, str, url } from './http'
-import type { Definition } from './types'
-import type { Values } from './store'
+import { type Definition, type Values, list, object, refuse, send, str, url } from './registry'
 
 const base = () => 'https://api-eu.dhl.com/track/shipments'
 /** ShippingCheck.probeNumber: a number that does not exist; a 404 for it means the key is accepted. */

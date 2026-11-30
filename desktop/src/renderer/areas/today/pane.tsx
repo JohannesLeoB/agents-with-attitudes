@@ -1,12 +1,8 @@
-import { CardGrid, cx, Mark, Placeholder, SummaryCard, SymbolButton } from "../../chrome";
-import { SectionHead } from "../../chrome";
-import { Lane } from "../../chrome";
-import { LaneRow, RichRow } from "../../chrome";
+import { CardGrid, cx, Lane, LaneRow, Mark, Placeholder, RichRow, SectionHead, SummaryCard, SymbolButton } from "../../chrome"
 import type { Area, LaneControl, Listed, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { initials } from "../../core/format";
-import { go } from "../../core/store";
-import { createStore } from "../../core/store";
+import { createStore, go } from "../../core/store"
 import { drafts } from "../draws/drafts";
 import { mail } from "../mail/model";
 import { openProject, projects } from "../projects/model";

@@ -8,7 +8,7 @@ import * as m from "./model";
 const CLEAR = t("knowledge.filter.clear");
 
 /** Status decided is inverted, proposed filled, open outlined. */
-const StatusChip = ({ item }: { item: m.Item }) => (
+const StatusTag = ({ item }: { item: m.Item }) => (
   <Chip on={item.atom.status === "decided"} filled={item.atom.status === "proposed"}>
     {m.valueLabel("status", item.atom.status)}
   </Chip>
@@ -102,7 +102,7 @@ function Center({ control }: { control: LaneControl }) {
           chips={
             <>
               <Chip>{[m.valueLabel("domain", item.atom.domain), m.valueLabel("kind", item.atom.kind)].filter(Boolean).join(" · ")}</Chip>
-              <StatusChip item={item} />
+              <StatusTag item={item} />
               <Chip>{m.valueLabel("evidence", item.atom.evidence)}</Chip>
             </>
           }

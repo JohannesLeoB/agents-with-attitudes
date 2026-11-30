@@ -1,17 +1,12 @@
 import { type MouseEvent, useState } from "react";
-import { cx, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome";
-import { Board } from "../../chrome";
-import { SectionHead } from "../../chrome";
-import { Lane, type StackCard, StackLane } from "../../chrome";
-import { FacetList, RichRow, Tiles } from "../../chrome";
-import { type MenuEntry, showMenu } from "../../chrome";
+import { Board, cx, FacetList, Glyph, Lane, Mark, type MenuEntry, Placeholder, RichRow, SectionHead, showMenu, type StackCard, StackLane, SymbolButton, Tiles } from "../../chrome"
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { daysBetween, initials, matches, shortDate } from "../../core/format";
 import { go } from "../../core/store";
 import { settings } from "../settings/model";
 import { STARTS } from "../settings/form";
-import { ProjectCard } from "./card";
+import { ProjectCard } from "./cards";
 import * as m from "./model";
 import { locale, t, tn } from "../../core/texts";
 

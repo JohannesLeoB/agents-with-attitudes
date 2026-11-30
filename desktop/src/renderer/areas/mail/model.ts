@@ -18,8 +18,7 @@ import {
   type MailFolder,
   type MailMessage,
 } from "../../core/bridge";
-import type { StoredFile } from "../../core/files";
-import { dropFile, keepFile } from "../../core/files";
+import { dropFile, keepFile, type StoredFile } from "../../core/files"
 import { matchesItem } from "../../core/format";
 import { fail, notify, reason } from "../../core/notices";
 import { createStore, go, joinStores, newId, onTop, patch, without } from "../../core/store";

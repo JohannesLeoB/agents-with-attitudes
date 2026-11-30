@@ -1,8 +1,10 @@
-// What lanes list: plain rows, rich rows and tiles.
-import { Fragment, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+// What lanes list: plain rows, rich rows and tiles, and the cards of the start page.
+import { type DragEvent, Fragment, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx, type Icon, Mark } from './basics'
 import { SectionHead } from './fields'
 import './lists.css'
+
+// ======== lists ========
 
 const onEnter = (run: (event: MouseEvent) => void) => (event: KeyboardEvent) => {
   if (event.key === 'Enter' && event.target === event.currentTarget) run(event as unknown as MouseEvent)
@@ -197,4 +199,23 @@ export const Tiles = ({ entries, end }: { entries: TileEntry[]; end?: ReactNode 
     ))}
     {end}
   </div>
+)
+
+// ======== The start page ========
+
+// The start page: cards side by side, each reporting for one area.
+
+/** The cards of the start page side by side, as many to a row as fit. */
+export const CardGrid = ({ children }: { children: ReactNode }) => <div className="card-grid">{children}</div>
+
+/** A card of the start page: its head opens the area the card reports for and shows how many entries wait there; below come the entries, or a quiet note (`empty`) when there are none. */
+export const SummaryCard = ({ title, count, empty, onOpen, children }: { title: string; count: number; empty?: string; onOpen: () => void; children?: ReactNode }) => (
+  <section className="summary-card" aria-label={title}>
+    <button className="summary-head" onClick={onOpen}>
+      <b>{title}</b>
+      <span className="counter">{count || ''}</span>
+    </button>
+    {empty !== undefined && <p className="muted summary-empty">{empty}</p>}
+    {children}
+  </section>
 )

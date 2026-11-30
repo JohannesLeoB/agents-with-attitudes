@@ -1,16 +1,11 @@
 import { type MouseEvent, useMemo } from "react";
-import { type Icon, Mark, Placeholder, SymbolButton, TextButton } from "../../chrome";
-import { FootLabel, Lane, LaneSwitch, type StackCard, StackLane } from "../../chrome";
-import { RichRow, Tiles, usePulled } from "../../chrome";
-import { type Facet, FacetList, type FacetGroup, showMenu } from "../../chrome";
-import { Table } from "../../chrome";
+import { type Facet, type FacetGroup, FacetList, FootLabel, type Icon, Lane, LaneSwitch, Mark, Placeholder, RichRow, showMenu, type StackCard, StackLane, SymbolButton, Table, TextButton, Tiles, usePulled } from "../../chrome"
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { checkoutMenu, checkoutTargets } from "../../core/checkout";
 import { exportFile } from "../../core/files";
 import { initials, matchesItem, statusFace } from "../../core/format";
-import { go } from "../../core/store";
-import { createStore } from "../../core/store";
+import { createStore, go } from "../../core/store"
 import { FieldsCard, ImportCard, ItemCard, type Pending, readImport, useItemImage } from "./cards";
 import * as m from "./model";
 import { locale, statusLabel, t, tn } from "../../core/texts";

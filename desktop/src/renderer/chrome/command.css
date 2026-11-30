@@ -1,6 +1,6 @@
 /* CommandMenu: a glass sheet over the dimming veil (menu.css), field, grouped rows, a footer naming the return key.
    Two classes, so the sheet's place and ring win over .glass whatever order the files load in. */
-.glass.command-menu {
+.command-menu.glass {
   position: fixed;
   top: var(--size-96);
   left: 50%;

@@ -5,7 +5,6 @@ import { dismiss, useNotices } from "../core/notices";
 import { createStore, go } from "../core/store";
 import { fold, token } from "../core/format";
 import { t } from "../core/texts";
-import "./frame.css";
 
 const SIDES: Side[] = ["left", "center", "right"];
 

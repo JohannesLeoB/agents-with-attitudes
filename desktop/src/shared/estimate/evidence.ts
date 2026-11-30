@@ -1,10 +1,8 @@
 // The estimate from price evidence: what the request asks for is split into parts, each part is priced from the anchors that fit it (offers read in, rules of the pack),
 // the parts are summed with a correlated spread, and the confirmed calibration factors lie over the result.
-import { amount, fixed, note, type Note } from './notes'
+import { amount, type Anchor, type BottomUp, type Component, type ComponentClass, type Density, type Evidence, type Factor, fixed, type Input, type Line, makeComponent, note, type Note, type Range, type Requirement, targetMatches } from './types'
 import type { Pack } from './pack'
 import { decimal } from './parse'
-import type { Anchor, BottomUp, Component, ComponentClass, Density, Evidence, Factor, Input, Line, Range, Requirement } from './types'
-import { makeComponent, targetMatches } from './types'
 
 // ---------------------------------------------------------------------------------------------------------------------------------- anchors
 
