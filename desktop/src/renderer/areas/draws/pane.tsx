@@ -46,6 +46,7 @@ import { type Flaw } from "./problems";
 import { hintsOf } from "./rules";
 import { templates, templateZone } from "./archetypes";
 import { catalogueTypes, ownTypes } from "./catalogue";
+import { EstimateOfVariant, estimateRequest } from "./price";
 import { loadPacks } from "./setup";
 import { defaultStyle, inventory, planSheet, sheetAt } from "./sheet";
 import { escapeSketch, SketchCanvas, SketchFoot, SketchInspector, sketchKeys } from "./sketch";
@@ -418,6 +419,7 @@ function VariantPanel() {
     if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
   };
   const modified = open.works.find((entry) => entry.name === view.work)?.modified;
+  const estimated = useMemo(() => (variant ? estimateRequest(variant, packs, library, t("estimate.draws.text")) : undefined), [variant]);
   return (
     <>
       {open.note && <Hint>{open.note}</Hint>}
@@ -487,6 +489,9 @@ function VariantPanel() {
             />
           </FieldRow>
         </Fold>
+      )}
+      {variant && view.editor !== "carcass" && estimated && (
+        <EstimateOfVariant request={estimated} origin={`draws:${view.work} ${view.letter}`} />
       )}
       {view.editor !== "carcass" && (
       <Fold label={t("draws.compile")} open={folds.checkout} onToggle={fold("checkout")}>

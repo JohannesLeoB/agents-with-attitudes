@@ -3921,5 +3921,41 @@
     "componentClass": "island"
    }
   ]
+ },
+ "source": {
+  "parameters": {
+   "key": "Schlüssel",
+   "value": "Wert"
+  },
+  "anchors": {
+   "id": "candidate_id",
+   "price": "price_net",
+   "confidence": "confidence",
+   "componentClass": "component_class",
+   "materials": "materials",
+   "dimension": "dimension_raw",
+   "text": "original_text",
+   "page": "page_start",
+   "document": "document",
+   "project": "project",
+   "docType": "doc_type",
+   "scope": "scope_json",
+   "status": "status",
+   "supersededBy": "superseded_by_candidate"
+  },
+  "offers": {
+   "columns": {
+    "direction": "Richtung",
+    "partner": "Lieferant",
+    "net": "Netto-Summe",
+    "project": "Projekt-Nr",
+    "file": "Datei-Name",
+    "date": "Importiert-am",
+    "status": ""
+   },
+   "incomingWords": [
+    "eingehend"
+   ]
+  }
  }
 }

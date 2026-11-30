@@ -108,7 +108,7 @@ const rootBlock = `:root {\n${[...new Map(missing.map(([, name, value]) => [name
 // The texts the parts read (chrome.*, assistant.*, the open and preview words), in German, so the bundle needs no Resources at run time.
 const texts = {}
 for (const file of readdirSync(resources).filter((f) => f.endsWith('.localizable.json')))
-  for (const [key, entry] of Object.entries(JSON.parse(readFileSync(join(resources, file), 'utf8')).keys)) if (/^(chrome\.|assistant\.|shell\.action\.|projects\.file\.preview)/.test(key)) texts[key] = entry.de
+  for (const [key, entry] of Object.entries(JSON.parse(readFileSync(join(resources, file), 'utf8')).keys)) if (/^(chrome\.|assistant\.|estimate\.|shell\.action\.|projects\.file\.preview)/.test(key)) texts[key] = entry.de
 
 const plugins = [
   {
@@ -130,6 +130,8 @@ const plugins = [
           export const locale = 'de-DE';
           export const named = (k, f) => (table[k] === undefined ? f : t(k));
           export const language = 'de';
+          export const money = (v) => v.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+          export const sentence = (n) => n.arguments.map((a) => (a.startsWith('estimate.') ? table[a] ?? a : a)).reduce((x, a, i) => x.replaceAll('{' + (i + 1) + '}', a), table[n.key] ?? n.key);
           export const statusLabel = (v, s) => named(v + '.status.' + s, s);
           export const t = (k, ...v) => { const s = table[k]; return fill(typeof s === 'string' ? s : s?.other ?? k, v) };
           export const tn = (k, n, ...v) => { const s = table[k]; const f = typeof s === 'string' ? s : n === 1 ? s?.one ?? s?.other : s?.other; return fill((f ?? k).replace('%lld', String(n)), v) };`,

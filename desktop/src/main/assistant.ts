@@ -8,6 +8,7 @@ import fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { fold, takeSuggestions, type AssistantEvent, type Block, type Checked, type Conversation, type Grounding, type KeyKind, type McpServer, type Said, type ModelEntry, type NoticeKind, type Send, type SourceRef, type Turn, type TurnStatus } from '../shared/assistant_record'
 import { actionTools } from './assistant_actions'
+import { estimateTools } from './assistant_estimate'
 import { writes } from './assistant_changes'
 import { connectorTools } from './assistant_connect'
 import { say } from './assistant_say'
@@ -263,7 +264,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
     }
     turn.model = model.id
 
-    const all = [...tools.tools, ...writes, ...actionTools, ...(await connectorTools()), ...(await mcp.tools())].sort((a, b) => a.name.localeCompare(b.name))
+    const all = [...tools.tools, ...writes, ...actionTools, ...estimateTools, ...(await connectorTools()), ...(await mcp.tools())].sort((a, b) => a.name.localeCompare(b.name))
     const definitions = [
       ...all.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema as { type: 'object' }, eager_input_streaming: true })),
       { type: 'web_search_20260209', name: 'web_search' },

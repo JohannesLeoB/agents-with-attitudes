@@ -14,6 +14,7 @@ import { mail, showMessage } from "../mail/model";
 import * as stashModel from "../stash/model";
 import { fieldName, required, sectionName } from "../settings/form";
 import { settings } from "../settings/model";
+import { EstimateBlock } from "./estimate";
 import * as m from "./model";
 import * as service from "./services";
 
@@ -487,6 +488,7 @@ export function ProjectCard({ project }: { project: m.Project }) {
       <Files project={project} />
       <BlockHead>{t("draws.materials")}</BlockHead>
       <Material project={project} />
+      <EstimateBlock projectID={project.id} />
       <BlockHead>{t("projects.field.mail")}</BlockHead>
       {!messages.length && <BlockNote>{t("projects.keineMailZuDiesem")}</BlockNote>}
       {messages.map((msg) => (
