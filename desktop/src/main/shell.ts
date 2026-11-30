@@ -4,13 +4,13 @@
 import { app, BrowserWindow, Menu, Notification, screen, type MenuItemConstructorOptions } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
+import { isLocked } from './lock'
 import { message } from './settings'
 
 /** What the page sends: the areas of the window in their order, whether the app is locked, how many unread mails. */
 export type Report = { areas?: { id: string; title: string }[]; locked?: boolean; unread?: number }
 
 let areas: { id: string; title: string }[] = []
-let locked = false
 let target: BrowserWindow | undefined
 
 const command = (name: string, value?: string) => target?.webContents.send('shell:command', name, value)
@@ -18,7 +18,7 @@ const command = (name: string, value?: string) => target?.webContents.send('shel
 /** The menu bar. Under the lock nothing in it acts, as in the Swift app; the shortcuts shown are the ones the page already handles. */
 function build() {
   const mac = process.platform === 'darwin'
-  const open = !locked
+  const open = !isLocked()
   const item = (key: string, name: string, accelerator?: string, value?: string): MenuItemConstructorOptions => ({
     label: message(key),
     accelerator,
@@ -89,11 +89,13 @@ function build() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
+/** The menu is built again (the lock changed).  */
+export const rebuild = () => build()
+
 /** The page's report: the menu follows the areas and the lock, the Dock icon carries the unread mails. */
 export function report(next: Report) {
-  const menu = (next.areas && JSON.stringify(next.areas) !== JSON.stringify(areas)) || (next.locked !== undefined && next.locked !== locked)
+  const menu = next.areas && JSON.stringify(next.areas) !== JSON.stringify(areas)
   if (next.areas) areas = next.areas
-  if (next.locked !== undefined) locked = next.locked
   if (menu) build()
   if (next.unread !== undefined) {
     const label = next.unread > 0 ? String(next.unread) : ''
@@ -105,7 +107,7 @@ export function report(next: Report) {
 /** A system notification, only while the window is in the background; under the lock it names nothing. A click brings the window forward. */
 export function notify(title: string, body: string) {
   if (!target || target.isDestroyed() || target.isFocused() || !Notification.isSupported()) return false
-  const shown = new Notification({ title, body: locked ? '' : body })
+  const shown = new Notification({ title, body: isLocked() ? '' : body })
   shown.on('click', () => {
     if (target?.isMinimized()) target.restore()
     target?.show()

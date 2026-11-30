@@ -1396,6 +1396,10 @@
   "mail.app.sendFailed": {
    "de": "Die Mail konnte nicht gesendet werden: {1}",
    "en": "The mail could not be sent: {1}"
+  },
+  "mail.app.copyFailed": {
+   "de": "Die Mail ist gesendet, aber die Kopie im Ordner Gesendet ließ sich nicht ablegen: {1}",
+   "en": "The mail was sent, but its copy could not be filed in Sent: {1}"
   }
  }
 }

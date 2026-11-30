@@ -16,7 +16,7 @@ const PAUSES: Record<string, { leaving: boolean; idle: number }> = {
 /** The system's own sheets (Touch ID) take the focus for a moment after an unlock; leaving the app in that moment is no leaving. */
 const GRACE = 1000;
 
-const store = createStore("lock", { phase: "open" as LockPhase, touchID: false, passcode: false }, false);
+const store = createStore("lock", { phase: "open" as LockPhase, touchID: false, passcode: false, wait: 0 }, false);
 export const lock = { get: store.get, use: store.use };
 
 let on = false;
@@ -39,10 +39,12 @@ const enter = (phase: LockPhase) => {
   tellShell({ locked: phase !== "open" });
 };
 
-/** What the Mac can unlock with is read again whenever it may have changed. */
+/** What the Mac can unlock with is read again whenever it may have changed. With nothing to unlock with the main process has opened the app, and so does the page: no state is left that only a restart ends. */
 export async function refresh() {
   const means = await lockState();
   store.set({ touchID: means.touchID, passcode: means.passcode });
+  if (!means.touchID && !means.passcode && store.get().phase !== "open") opened();
+  return means;
 }
 
 function arm() {
@@ -95,11 +97,13 @@ export function configure(next: { on: boolean; delay: string }) {
   arm();
 }
 
-/** At the start: shut when the switch is on and there is a way to open. */
+/** At the start: shut when the main process holds the app locked (it decided from the settings, and from a settings table it could not read it decides closed). */
 export async function launch() {
-  await refresh();
-  if (engaged()) close();
-  else arm();
+  const means = await refresh();
+  if (means.locked && available()) {
+    attempt++;
+    store.set({ phase: store.get().touchID ? "locked" : "password" });
+  } else arm();
 }
 
 /** Input of the person: the idle time starts again, unless it has run out while nobody looked (the computer slept). */
@@ -164,8 +168,12 @@ export function backToTouch() {
 export async function submit(code: string) {
   if (!store.get().phase.startsWith("password")) return;
   const current = ++attempt;
-  const right = await lockCheck(code);
+  const result = await lockCheck(code);
   if (current !== attempt) return;
-  if (right) opened();
-  else enter("passwordWrong");
+  if (result.ok) opened();
+  else {
+    store.set({ wait: result.wait });
+    if (store.get().phase === "passwordWrong") tellShell({});
+    store.set({ phase: "passwordWrong" });
+  }
 }

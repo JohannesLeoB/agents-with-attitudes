@@ -92,8 +92,9 @@ export const clockodo: Definition = {
       return (await entriesIn(values, project)).reduce((sum, row) => sum + row.seconds, 0)
     },
     /** ClockodoClient.createEntry: the customer is the project's. Answers the new entry's id. */
-    async book(values, [booking]: [{ project: number; service: number; start: string; end: string; text?: string; billable: boolean }]) {
-      const customer = (await choices(values)).projects.find((project) => project.id === booking.project)?.customer
+    async book(values, [booking]: [{ project?: number; customer?: number; service: number; start: string; end: string; text?: string; billable: boolean }]) {
+      // The customer is the project's; an entry that had no project is booked for the customer it had.
+      const customer = booking.customer ?? (await choices(values)).projects.find((project) => project.id === booking.project)?.customer
       if (customer === undefined) return refuse('connector.fail.unknown', String(booking.project))
       const body: Record<string, unknown> = {
         customers_id: customer,
@@ -101,8 +102,8 @@ export const clockodo: Definition = {
         billable: booking.billable ? 1 : 0,
         time_since: stamp(new Date(booking.start)),
         time_until: stamp(new Date(booking.end)),
-        projects_id: booking.project,
       }
+      if (booking.project !== undefined) body.projects_id = booking.project
       if (booking.text?.trim()) body.text = booking.text
       const created = object(object((await call(values, 'entries', { method: 'POST', json: body })).json()).entry)
       return str(created.id) ?? refuse('connector.fail.shape')

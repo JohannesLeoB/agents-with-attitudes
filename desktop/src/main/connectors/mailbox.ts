@@ -9,6 +9,7 @@ import { hasTable, open, support, text, transaction } from '../sqlite'
 import { refuse, failureOf } from './failure'
 import { gmail } from './google'
 import { mailValues } from './microsoft'
+import * as outbox from './outbox'
 import * as store from './store'
 import type { Definition } from './types'
 
@@ -23,7 +24,7 @@ export type Outgoing = {
   attachments: { filename: string; mimeType: string; bytes: Uint8Array }[]
 }
 
-export type Change = { seen?: boolean; flagged?: boolean; folder?: string; deleted?: boolean }
+export type Change = { seen?: boolean; flagged?: boolean; folder?: string; deleted?: boolean; /** Gmail: put the labels back to exactly these (the undo of a move). */ restoreLabels?: string[] }
 
 /** Where a connection's values live: an account of the IMAP kind has its own, a Google account uses the Google connection. */
 const connection = (inlet: string, provider: string) => (provider === 'google' || provider === 'microsoft' ? provider : `mail:${inlet}`)
@@ -120,10 +121,14 @@ function reference(id: string): { validity: number; uid: number; folder: string 
 
 const flagName = { seen: '\\Seen', flagged: '\\Flagged' } as const
 
-/** What IMAPSMTPClient.setFlags and relocate do: flags are stored on the message, a move is MOVE (or copy, mark and expunge). Answers the message's new id after a move. */
+/** What IMAPSMTPClient.setFlags and relocate do: flags are stored on the message, a move is MOVE (or copy, mark and expunge). Answers the message's new id after a move:
+ * from the server's COPYUID answer when it gives one, else by looking for the message's Message-ID in the target folder. */
 async function imapChange(values: store.Values, id: string, next: Change): Promise<string | undefined> {
   const ref = reference(id)
-  return withImap(values, async (client) => {
+  const moving = !!next.folder && next.folder !== ref.folder && !next.deleted
+  let messageId: string | undefined
+  let target: number | undefined
+  await withImap(values, async (client) => {
     const lock = await client.getMailboxLock(ref.folder)
     try {
       if (Number((client.mailbox || undefined)?.uidValidity) !== ref.validity) return refuse('connector.fail.unknown', id)
@@ -133,18 +138,26 @@ async function imapChange(values: store.Values, id: string, next: Change): Promi
         if (wanted) await client.messageFlagsAdd(String(ref.uid), [flagName[key]], { uid: true })
         else await client.messageFlagsRemove(String(ref.uid), [flagName[key]], { uid: true })
       }
-      if (next.deleted) {
-        await client.messageDelete(String(ref.uid), { uid: true })
-        return undefined
+      if (next.deleted) return void (await client.messageDelete(String(ref.uid), { uid: true }))
+      if (moving) {
+        messageId = (await client.fetchOne(String(ref.uid), { envelope: true }, { uid: true }) || undefined)?.envelope?.messageId
+        const moved = await client.messageMove(String(ref.uid), next.folder!, { uid: true })
+        target = (moved && moved.uidMap?.get(ref.uid)) || undefined
       }
-      if (next.folder && next.folder !== ref.folder) {
-        const moved = await client.messageMove(String(ref.uid), next.folder, { uid: true })
-        const target = moved && moved.uidMap?.get(ref.uid)
-        if (!target) return undefined
-        const status = await client.status(next.folder, { uidValidity: true })
-        return `${(status as { uidValidity?: bigint }).uidValidity}:${target}:${next.folder}`
+    } finally {
+      lock.release()
+    }
+  })
+  if (!moving) return undefined
+  return withImap(values, async (client) => {
+    const lock = await client.getMailboxLock(next.folder!)
+    try {
+      const validity = (client.mailbox || undefined)?.uidValidity
+      if (!target && messageId) {
+        const found = await client.search({ header: { 'message-id': messageId } }, { uid: true })
+        target = found && found.length ? Math.max(...found) : undefined
       }
-      return undefined
+      return target ? `${validity}:${target}:${next.folder}` : undefined
     } finally {
       lock.release()
     }
@@ -165,8 +178,11 @@ const composer = (mail: Outgoing, messageId: string) =>
 
 const addresses = (field: string | undefined) => (field ?? '').split(',').map((part) => /<(.*)>/.exec(part)?.[1] ?? part).map((part) => part.trim()).filter(Boolean)
 
-/** IMAPSMTPClient.send and fileSent: the message goes out over SMTP, a copy is filed into the sent folder. Answers where the copy lies. */
-async function imapSend(values: store.Values, mail: Outgoing): Promise<{ folder: string; id: string } | undefined> {
+/** What a send leaves: where the Sent copy lies, or the reason the copy could not be filed (the mail itself went out). */
+export type Sent = { sent?: { folder: string; id: string }; copyFailed?: ReturnType<typeof failureOf> }
+
+/** IMAPSMTPClient.send and fileSent: the message goes out over SMTP (`afterSend` hears it at once), then a copy is filed into the sent folder. A copy that fails does not make the send fail. */
+async function imapSend(values: store.Values, mail: Outgoing, afterSend: () => void): Promise<Sent> {
   const domain = (values.address ?? 'alfa_os').split('@').pop()
   const messageId = `<${crypto.randomUUID()}@${domain}>`
   const raw = await composer(mail, messageId).compile().build()
@@ -177,14 +193,20 @@ async function imapSend(values: store.Values, mail: Outgoing): Promise<{ folder:
     const failed = error as { responseCode?: number; code?: string }
     return failed.code === 'EAUTH' ? refuse('connector.fail.status', 401) : failed.responseCode ? refuse('connector.fail.status', failed.responseCode) : refuse('connector.fail.offline')
   }
+  afterSend()
   // A server that files sent mail itself (Outlook) is not given a copy.
-  if (values.serverFiles === 'sent') return undefined
-  return withImap(values, async (client) => {
-    const folder = await sentFolder(client)
-    if (!folder) return undefined
-    const filed = await client.append(folder, raw, ['\\Seen'])
-    return filed && filed.uid ? { folder, id: `${filed.uidValidity}:${filed.uid}:${folder}` } : undefined
-  })
+  if (values.serverFiles === 'sent') return {}
+  try {
+    const sent = await withImap(values, async (client) => {
+      const folder = await sentFolder(client)
+      if (!folder) return undefined
+      const filed = await client.append(folder, raw, ['\\Seen'])
+      return filed && filed.uid ? { folder, id: `${filed.uidValidity}:${filed.uid}:${folder}` } : undefined
+    })
+    return { sent }
+  } catch (error) {
+    return { copyFailed: failureOf(error) }
+  }
 }
 
 /** ConnectionCheck: IMAP login and the folder list, then SMTP login. */
@@ -226,28 +248,44 @@ export function mail(inlet: string): Definition {
 
 const gmailLabel = { unread: 'UNREAD', starred: 'STARRED', inbox: 'INBOX', spam: 'SPAM', trash: 'TRASH', all: 'ALL', draft: 'DRAFT', sent: 'SENT' }
 
-/** GmailMailClient.setFlags and move. */
-async function gmailChange(values: store.Values, id: string, next: Change) {
+/** GmailMailClient.setFlags and move, with one change: a move from label X to label Y takes X off (INBOX and SPAM stay taken off as Swift does when the message is not in a label of its own).
+ * Answers the labels the message had before, for the undo (`restoreLabels`). */
+async function gmailChange(values: store.Values, folder: string, id: string, next: Change): Promise<string[] | undefined> {
   const keep = (changed: store.Values) => store.write('google', changed)
+  if (next.restoreLabels) {
+    const now = await gmail.labels(values, keep, id)
+    const add = next.restoreLabels.filter((label) => !now.includes(label))
+    const remove = now.filter((label) => !next.restoreLabels!.includes(label))
+    if (add.length || remove.length) await gmail.modify(values, keep, id, add, remove)
+    return undefined
+  }
+  const before = next.folder || next.deleted ? await gmail.labels(values, keep, id) : undefined
   const add: string[] = []
   const remove: string[] = []
   if (next.seen !== undefined) (next.seen ? remove : add).push(gmailLabel.unread)
   if (next.flagged !== undefined) (next.flagged ? add : remove).push(gmailLabel.starred)
   if (add.length || remove.length) await gmail.modify(values, keep, id, add, remove)
-  if (next.deleted) return gmail.remove(values, keep, id)
+  if (next.deleted) {
+    await gmail.remove(values, keep, id)
+    return before
+  }
   const to = next.folder
-  if (!to) return
+  if (!to) return undefined
+  // The label of the folder the mail is in (a label of its own or INBOX or SPAM) is taken off; "all mail" and the starred view are no label to take off.
+  const leaving = folder && ![gmailLabel.all, gmailLabel.starred, gmailLabel.sent, gmailLabel.draft, gmailLabel.trash, to].includes(folder) ? [folder] : []
   if (to === gmailLabel.trash) await gmail.trash(values, keep, id)
-  else if (to === gmailLabel.spam) await gmail.modify(values, keep, id, [gmailLabel.spam], [gmailLabel.inbox])
-  else if (to === gmailLabel.all) await gmail.modify(values, keep, id, [], [gmailLabel.inbox, gmailLabel.spam])
-  else if (to === gmailLabel.inbox) await gmail.modify(values, keep, id, [gmailLabel.inbox], [gmailLabel.spam])
+  else if (to === gmailLabel.spam) await gmail.modify(values, keep, id, [gmailLabel.spam], [gmailLabel.inbox, ...leaving])
+  else if (to === gmailLabel.all) await gmail.modify(values, keep, id, [], [gmailLabel.inbox, gmailLabel.spam, ...leaving])
+  else if (to === gmailLabel.inbox) await gmail.modify(values, keep, id, [gmailLabel.inbox], [gmailLabel.spam, ...leaving])
   else if ([gmailLabel.starred, gmailLabel.sent, gmailLabel.draft].includes(to)) refuse('connector.fail.unknown', to)
-  else await gmail.modify(values, keep, id, [to], [gmailLabel.inbox, gmailLabel.spam])
+  else await gmail.modify(values, keep, id, [to], [gmailLabel.inbox, gmailLabel.spam, ...leaving])
+  return before
 }
 
-async function gmailSend(values: store.Values, mail: Outgoing) {
+async function gmailSend(values: store.Values, mail: Outgoing, afterSend: () => void) {
   const raw = await composer(mail, `<${crypto.randomUUID()}@alfa_os>`).compile().build()
   await gmail.send(values, (changed) => store.write('google', changed), raw)
+  afterSend()
 }
 
 // ---- the Swift app's cache
@@ -284,46 +322,91 @@ function remember(inlet: string, folder: string, id: string, next: Change, moved
 
 // ---- the calls of the app
 
-/** Marks a message read or flagged, moves it, or deletes it for good. Answers the message's id after a move. */
-export async function change(inlet: string, folder: string, id: string, next: Change): Promise<{ id: string }> {
+/** Marks a message read or flagged, moves it, or deletes it for good. Answers the message's id after a move, and for Gmail the labels it had before (give them back as `restoreLabels` to undo). */
+export async function change(inlet: string, folder: string, id: string, next: Change): Promise<{ id: string; labels?: string[] }> {
   const provider = providerOf(inlet)
   const values = await opened(inlet, provider)
   let now = id
-  if (provider === 'google') await gmailChange(values, id, next)
+  let labels: string[] | undefined
+  if (provider === 'google') labels = await gmailChange(values, folder, id, next)
   else now = (await imapChange(values, id, next)) ?? id
   try { remember(inlet, folder, id, next, now) } catch { /* the cache is a courtesy; the server has it */ }
-  return { id: now }
+  return { id: now, ...(labels ? { labels } : {}) }
 }
 
-const pending = new Map<string, { timer: ReturnType<typeof setTimeout>; mail: Outgoing }>()
+/** What a held mail's outcome tells the page: the send failed, or only the Sent copy could not be filed. */
+type Heard = (failure?: ReturnType<typeof failureOf>, copyFailure?: ReturnType<typeof failureOf>) => void
 
-/** UndoSend: the message is held for `delay` seconds and then sent; `unsend` inside that time takes it back. Without a delay it goes at once. The sent callback hears how a held send went. */
-export async function send(inlet: string, mail: Outgoing, delay: number, done: (failure?: ReturnType<typeof failureOf>) => void): Promise<{ sent?: { folder: string; id: string }; held?: string }> {
+const timers = new Map<string, ReturnType<typeof setTimeout>>()
+const heard = new Map<string, Heard>()
+let anyone: Heard = () => {}
+/** Who is told about a held mail that was sent after a restart, when no call is waiting for it. */
+export const onSendDone = (listen: Heard) => void (anyone = listen)
+
+const stored = (mail: Outgoing): outbox.StoredMail => ({ ...mail, attachments: mail.attachments.map((a) => ({ filename: a.filename, mimeType: a.mimeType, data: Buffer.from(a.bytes).toString('base64') })) })
+const unstored = (mail: outbox.StoredMail): Outgoing => ({ ...mail, attachments: mail.attachments.map((a) => ({ filename: a.filename, mimeType: a.mimeType, bytes: Buffer.from(a.data, 'base64') })) })
+
+/** The mail goes out through the account's own way; `afterSend` runs the moment the server has taken it. */
+async function transmit(inlet: string, mail: Outgoing, afterSend: () => void): Promise<Sent> {
   const provider = providerOf(inlet)
   const values = await opened(inlet, provider)
-  const deliver = async () => {
-    if (provider === 'google') await gmailSend(values, mail)
-    else return imapSend(values, mail)
-    return undefined
+  if (provider === 'google') {
+    await gmailSend(values, mail, afterSend)
+    return {}
   }
-  if (delay > 0) {
-    const token = crypto.randomUUID()
-    const timer = setTimeout(() => {
-      pending.delete(token)
-      deliver().then(() => done(), (error) => done(failureOf(error)))
-    }, delay * 1000)
-    pending.set(token, { timer, mail })
-    return { held: token }
-  }
-  return { sent: await deliver() }
+  return imapSend(values, mail, afterSend)
 }
 
-/** Takes back a held message; false when it is already out. */
+/** A held mail is due: it leaves the disk once the server took it (so it can never go twice), a failure keeps it marked. */
+async function fire(token: string) {
+  timers.delete(token)
+  const entry = outbox.read(token)
+  if (!entry || entry.failure) return
+  const tell = heard.get(token) ?? anyone
+  heard.delete(token)
+  try {
+    const result = await transmit(entry.inlet, unstored(entry.mail), () => outbox.remove(token))
+    tell(undefined, result.copyFailed)
+  } catch (error) {
+    outbox.write({ ...entry, failure: failureOf(error) })
+    tell(failureOf(error))
+  }
+}
+
+function schedule(entry: outbox.Held) {
+  if (entry.failure) return
+  timers.set(entry.token, setTimeout(() => void fire(entry.token), Math.max(0, entry.dueAt - Date.now())))
+}
+
+/** At the start of the app: what was held when it quit is sent when it is due. */
+export function resume() {
+  for (const entry of outbox.all()) if (!timers.has(entry.token)) schedule(entry)
+}
+
+/** The mails waiting in their hold, or failed, for the Outbox folder. */
+export const held = () => outbox.all()
+
+/** UndoSend: the message is held for `delay` seconds (on disk, so a quit does not lose it) and then sent; `unsend` inside that time takes it back. Without a delay it goes at once.
+ * `done` hears how a held send went. */
+export async function send(inlet: string, mail: Outgoing, delay: number, done: Heard): Promise<Sent & { held?: string }> {
+  const provider = providerOf(inlet)
+  await opened(inlet, provider)
+  if (delay > 0) {
+    const entry: outbox.Held = { token: crypto.randomUUID(), inlet, mail: stored(mail), dueAt: Date.now() + delay * 1000 }
+    outbox.write(entry)
+    heard.set(entry.token, done)
+    schedule(entry)
+    return { held: entry.token }
+  }
+  return transmit(inlet, mail, () => {})
+}
+
+/** Takes back a held mail, or discards one that failed; false when it is already out. */
 export function unsend(token: string): boolean {
-  const held = pending.get(token)
-  if (!held) return false
-  clearTimeout(held.timer)
-  pending.delete(token)
+  if (!outbox.read(token)) return false
+  clearTimeout(timers.get(token))
+  timers.delete(token)
+  heard.delete(token)
+  outbox.remove(token)
   return true
 }
-

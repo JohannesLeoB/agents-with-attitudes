@@ -424,6 +424,8 @@ export async function moveTo(id: string, to: string) {
   const moved = await mailChange(message.inlet, message.folder, message.uid, { folder: to });
   if (refused(moved)) return;
   const uid = moved.id ?? message.uid;
+  // Gmail: the labels the mail had, which the undo puts back exactly.
+  const labels = moved.labels;
   closeCard(id);
   await refresh();
   if (next && state.selected === id) openMessage(next.id);
@@ -434,7 +436,7 @@ export async function moveTo(id: string, to: string) {
   notify(
     t(said),
     async () => {
-      const result = await mailChange(message.inlet, to, there, { folder: message.folder });
+      const result = await mailChange(message.inlet, to, there, labels ? { restoreLabels: labels } : { folder: message.folder });
       if (refused(result)) return;
       back = result.id ?? back;
       await refresh();
@@ -584,6 +586,8 @@ export async function send(id: string) {
     seconds,
   );
   if (refused(result)) return;
+  // The mail went out; a copy that could not be filed is its own notice and no reason to send again.
+  if (result.copyFailed) fail(t("mail.app.copyFailed", t(result.copyFailed.key, ...result.copyFailed.args)));
   const { folder, id: uid } = result.sent ?? { folder: "", id: result.held ?? "" };
   if (!uid) return;
   closeCard(id);
@@ -610,7 +614,10 @@ export function composeMaterialList(pieces: Piece[]) {
 }
 
 // A mail that was held for the undo time went out, or did not: the page hears it from the main process.
-onMailSendDone((failure) => {
+onMailSendDone(({ failure, copyFailure }) => {
   if (failure) fail(t("mail.app.sendFailed", t(failure.key, ...failure.args)));
-  else void refresh();
+  else {
+    if (copyFailure) fail(t("mail.app.copyFailed", t(copyFailure.key, ...copyFailure.args)));
+    void refresh();
+  }
 });

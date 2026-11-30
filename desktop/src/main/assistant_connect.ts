@@ -34,9 +34,12 @@ const lines = (rows: string[]) => rows.join('\n') || 'Nothing.'
 
 // ---------------------------------------------------------------------------------------------------------------------------------- mail
 
+/** The account a tool names; with none named the first. An id that is none of the accounts is no account: the reason says which ones there are. */
 const accountOf = (id: string | undefined) => {
   const all = mail.accounts().accounts
-  return all.find((account) => account.id === id) ?? all[0]
+  if (id === undefined || id === '') return { account: all[0] }
+  const found = all.find((account) => account.id === id)
+  return found ? { account: found } : { account: undefined, unknown: `Unknown mail account "${id}". Accounts: ${all.map((account) => account.id).join(', ') || 'none'}.` }
 }
 const holdSeconds = () => {
   const stored = settings.read(['settings.mail.undoSend'])['settings.mail.undoSend']
@@ -58,8 +61,8 @@ const mailTools: Tool[] = [
     description: 'Send a mail from a connected account. It is held for the undo-send time of the settings, so the user can take it back from its card; without a hold it goes at once.',
     schema: object({ account: accountSchema, to: text('Recipient address(es), comma separated'), cc: { type: 'string' }, bcc: { type: 'string' }, subject: text('Subject'), body: text('Plain text body') }, ['to', 'subject', 'body']),
     async run(input, context) {
-      const account = accountOf(input.account)
-      if (!account) return failed('No mail account.', 'assistant.fail.noAccount')
+      const { account, unknown } = accountOf(input.account)
+      if (!account) return failed(unknown ?? 'No mail account.', 'assistant.fail.noAccount')
       const rows = [{ label: 'from', value: account.account }, { label: 'to', value: input.to }, ...(input.cc ? [{ label: 'cc', value: input.cc }] : []), { label: 'subject', value: input.subject }, { label: 'text', value: input.body }]
       return changing(context, { tool: 'send_mail', title: input.subject, rows }, async () => {
         const delay = holdSeconds()
@@ -69,6 +72,8 @@ const mailTools: Tool[] = [
           if (failure) context.emit({ type: 'card', id: card, tool: 'send_mail', title: input.subject, rows, state: 'failed', result: failure })
         })
         const held = sent.held
+        // Stopping the turn takes back a mail that is still in its hold.
+        if (held) context.signal.addEventListener('abort', () => void mailbox.unsend(held), { once: true })
         return {
           said: held ? { key: 'assistant.done.send_mail.held', args: [input.to, String(delay)] } : { key: 'assistant.done.send_mail', args: [input.to] },
           text: held ? `Mail to ${input.to} is held for ${delay} s and then sent` : `Mail to ${input.to} sent`,
@@ -85,14 +90,14 @@ const mailTools: Tool[] = [
     description: 'Move a mail to another folder of its account.',
     schema: object({ account: accountSchema, folder: text('Folder id the mail is in'), id: text('Mail id'), to: text('Folder id to move it to') }, ['folder', 'id', 'to']),
     async run(input, context) {
-      const account = accountOf(input.account)
-      if (!account) return failed('No mail account.', 'assistant.fail.noAccount')
+      const { account, unknown } = accountOf(input.account)
+      if (!account) return failed(unknown ?? 'No mail account.', 'assistant.fail.noAccount')
       if (input.folder === input.to) return failed('The mail is already there.', 'assistant.fail.sameFolder')
       return changing(context, { tool: 'move_mail', title: input.id, rows: [{ label: 'folder', value: `${input.folder} → ${input.to}` }] }, async () => {
         const moved = await mailbox.change(account.id, input.folder, input.id, { folder: input.to })
         return {
           said: { key: 'assistant.done.move_mail', args: [input.to] }, text: `Mail moved to ${input.to}`,
-          undo: async () => { await mailbox.change(account.id, input.to, moved.id, { folder: input.folder }); return { key: 'assistant.undone.move_mail', args: [input.folder] } },
+          undo: async () => { await mailbox.change(account.id, input.to, moved.id, moved.labels ? { restoreLabels: moved.labels } : { folder: input.folder }); return { key: 'assistant.undone.move_mail', args: [input.folder] } },
         }
       })
     },
@@ -102,8 +107,8 @@ const mailTools: Tool[] = [
     description: 'Mark a mail read or unread, flagged or not.',
     schema: object({ account: accountSchema, folder: text('Folder id the mail is in'), id: text('Mail id'), seen: { type: 'boolean' }, flagged: { type: 'boolean' } }, ['folder', 'id']),
     async run(input, context) {
-      const account = accountOf(input.account)
-      if (!account) return failed('No mail account.', 'assistant.fail.noAccount')
+      const { account, unknown } = accountOf(input.account)
+      if (!account) return failed(unknown ?? 'No mail account.', 'assistant.fail.noAccount')
       const change = { ...(input.seen !== undefined ? { seen: input.seen } : {}), ...(input.flagged !== undefined ? { flagged: input.flagged } : {}) }
       if (!Object.keys(change).length) return failed('Give seen or flagged.', 'assistant.fail.noFlag')
       const rows = Object.entries(change).map(([label, value]) => ({ label, value: value ? 'yes' : 'no' }))
@@ -302,7 +307,7 @@ export async function connectorTools(): Promise<Tool[]> {
   const connected = registry.connected()
   const has = (id: string) => connected.includes(id)
   const found: Tool[] = []
-  if (has('google') || connected.some((id) => id.startsWith('mail:'))) found.push(...mailTools)
+  if (has('google') || has('microsoft') || connected.some((id) => id.startsWith('mail:'))) found.push(...mailTools)
   if (has('clickup')) found.push(...clickupTools)
   if (has('clockodo')) found.push(...clockodoTools)
   if (has('google')) found.push(...googleTools)

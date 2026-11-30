@@ -25,6 +25,7 @@ import { view, type Editor } from "./areas/draws/work";
 import { redoLast, undoLast } from "./core/notices";
 import { onShellCommand, tellShell } from "./core/bridge";
 import * as locking from "./core/lock";
+import { fail } from "./core/notices";
 import { t } from "./core/texts";
 import { Paper } from "./core/print";
 import { Avatar, Blob, Frame, Search } from "./shell/Frame";
@@ -60,6 +61,35 @@ const once = (command: Command, value = "") => {
 
 const typingIn = (target: EventTarget | null) =>
   !!(target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable=true], [contenteditable='']");
+
+/** The lock screen over the window, or alone before anything is loaded. */
+function LockView({ initials, name }: { initials: string; name: string }) {
+  const phase = locking.lock.use();
+  const asking = phase.phase === "password" || phase.phase === "passwordWrong";
+  const wrong = phase.wait > 0 ? t("shell.lock.passwordWait", phase.wait) : t("shell.lock.passwordWrong");
+  return (
+    <LockScreen
+      initials={initials}
+      name={name}
+      asking={asking}
+      touch={phase.touchID}
+      waiting={phase.phase === "touchID"}
+      error={phase.phase === "touchIDFailed" ? t("shell.lock.touchFailed") : phase.phase === "passwordWrong" ? wrong : undefined}
+      labels={{
+        touch: t("shell.lock.touch"),
+        touchWaiting: t("shell.lock.touchWaiting"),
+        password: t("shell.lock.usePassword"),
+        unlock: t("shell.lock.unlock"),
+        useTouch: t("shell.lock.useTouch"),
+        prompt: t("shell.lock.passcode.enter"),
+      }}
+      onTouch={() => void locking.useTouch()}
+      onAsk={phase.passcode ? locking.usePassword : undefined}
+      onSubmit={(code) => void locking.submit(code)}
+      onBack={locking.backToTouch}
+    />
+  );
+}
 
 function App() {
   const area = current(place.use().area);
@@ -153,7 +183,6 @@ function App() {
     };
   }, []);
 
-  const asking = phase.phase === "password" || phase.phase === "passwordWrong";
   return (
     <div className={shut ? "locked" : undefined}>
       <Blob areas={AREAS} current={area.id} onSearch={() => setSearching(true)} onAssistant={() => assistantView.set((state) => ({ panel: !state.panel }))} />
@@ -163,28 +192,7 @@ function App() {
       {searching && <Search areas={AREAS} close={() => setSearching(false)} />}
       <MenuHost />
       <Paper />
-      {shut && (
-        <LockScreen
-          initials={s.profile.code}
-          name={s.profile.name}
-          asking={asking}
-          touch={phase.touchID}
-          waiting={phase.phase === "touchID"}
-          error={phase.phase === "touchIDFailed" ? t("shell.lock.touchFailed") : phase.phase === "passwordWrong" ? t("shell.lock.passwordWrong") : undefined}
-          labels={{
-            touch: t("shell.lock.touch"),
-            touchWaiting: t("shell.lock.touchWaiting"),
-            password: t("shell.lock.usePassword"),
-            unlock: t("shell.lock.unlock"),
-            useTouch: t("shell.lock.useTouch"),
-            prompt: t("shell.lock.passcode.enter"),
-          }}
-          onTouch={() => void locking.useTouch()}
-          onAsk={phase.passcode ? locking.usePassword : undefined}
-          onSubmit={(code) => void locking.submit(code)}
-          onBack={locking.backToTouch}
-        />
-      )}
+      {shut && <LockView initials={s.profile.code} name={s.profile.name} />}
     </div>
   );
 }
@@ -194,17 +202,34 @@ for (const type of ["dragover", "drop"]) addEventListener(type, (event) => event
 addEventListener("pagehide", () => void flush());
 document.addEventListener("visibilitychange", () => void flush());
 
+const root = createRoot(document.getElementById("root")!);
+const failures: string[] = [];
+/** A load that fails is told after the window is up; it does not stop the others or the window. */
+const guarded = (what: string, load: () => Promise<unknown>) => () =>
+  load().catch((error) => void failures.push(t("shell.start.failed", what, error instanceof Error ? error.message : String(error))));
+
+/** Nothing of the user's is read before the main process lets it: while it holds the app locked, only the lock screen shows. */
+async function unlockFirst() {
+  await locking.launch();
+  if (!locking.shut()) return;
+  root.render(<LockView initials="" name="" />);
+  await new Promise<void>((resolve) => {
+    const watch = () => (locking.shut() ? void setTimeout(watch, 200) : resolve());
+    watch();
+  });
+}
+
 void hydrate()
-  .catch((error) => console.error("Gespeicherter Stand nicht lesbar", error))
-  .then(() => loadSettings())
-  .then(() => loadConnections())
-  .then(() => loadProjects())
-  .then(() => loadMail())
+  .catch((error) => failures.push(t("shell.start.failed", "state", String(error))))
+  .then(() => unlockFirst())
+  .then(guarded("settings", loadSettings))
+  .then(guarded("connections", loadConnections))
+  .then(guarded("projects", loadProjects))
+  .then(guarded("mail", loadMail))
   .then(() => {
-    // The lock is shut before the first paint when it is on.
+    // The lock follows its settings from here.
     const { lock, lockDelay } = settings.get();
     locking.configure({ on: lock, delay: lockDelay });
-    return locking.launch();
   })
   .then(() => {
     const start = settings.get().start;
@@ -216,5 +241,6 @@ void hydrate()
     void loadStash();
     void loadKnowledge();
     void loadAssistant();
-    createRoot(document.getElementById("root")!).render(<App />);
+    root.render(<App />);
+    failures.forEach((text) => fail(text));
   });

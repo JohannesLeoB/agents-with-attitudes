@@ -46,10 +46,10 @@ declare global {
       pdf: (name: string) => Promise<string>
       ready: () => void
       lock: {
-        state: () => Promise<{ touchID: boolean; passcode: boolean }>
+        state: () => Promise<UnlockMeans>
         touch: (reason: string) => Promise<'granted' | 'refused' | 'cancelled' | 'unavailable'>
-        setPasscode: (code: string) => Promise<SettingsResult>
-        check: (code: string) => Promise<boolean>
+        setPasscode: (code: string, old?: string) => Promise<SettingsResult>
+        check: (code: string) => Promise<{ ok: boolean; wait: number }>
       }
       shell: {
         report: (next: { areas?: { id: string; title: string }[]; locked?: boolean; unread?: number }) => Promise<void>
@@ -85,10 +85,10 @@ declare global {
       connectorsDisconnect: (id: string) => Promise<ConnectorState | Failure>
       connectorsTakeOver: (id: string) => Promise<ConnectorState | Failure>
       connectorsCall: (id: string, op: string, args: unknown[]) => Promise<ConnectorReply<unknown>>
-      mailChange: (inlet: string, folder: string, id: string, next: MailChange) => Promise<SettingsResult & { id?: string }>
-      mailSend: (inlet: string, mail: unknown, delay: number) => Promise<SettingsResult & { sent?: { folder: string; id: string }; held?: string }>
+      mailChange: (inlet: string, folder: string, id: string, next: MailChange) => Promise<SettingsResult & { id?: string; labels?: string[] }>
+      mailSend: (inlet: string, mail: unknown, delay: number) => Promise<MailSent>
       mailUnsend: (token: string) => Promise<boolean>
-      onMailSendDone: (listen: (failure: Failure['error'] | null) => void) => void
+      onMailSendDone: (listen: (done: MailDone) => void) => void
       stashRenameDataset: (dataset: string, name: string) => Promise<StashResult>
       stashSetPack: (dataset: string, pack: string) => Promise<StashResult>
       stashSetImageFile: (dataset: string, position: number, file: string) => Promise<StashResult>
@@ -314,13 +314,17 @@ export const mailMessages = (inlet: string, folder: string, offset: number, limi
 export const mailBody = (inlet: string, id: string): Promise<MailBody> =>
   inApp() ? json(`/mail/body?inlet=${encodeURIComponent(inlet)}&id=${encodeURIComponent(id)}`) : sampleMail.body(inlet, id)
 /** What a change to a mail can be: read or unread, flagged, moved to another folder, deleted for good. */
-export type MailChange = { seen?: boolean; flagged?: boolean; folder?: string; deleted?: boolean }
+export type MailChange = { seen?: boolean; flagged?: boolean; folder?: string; deleted?: boolean; restoreLabels?: string[] }
+/** What a send answers: where the copy lies, the token of a held mail, or the reason only the copy could not be filed (the mail itself went out). */
+export type MailSent = SettingsResult & { sent?: { folder: string; id: string }; held?: string; copyFailed?: Failure['error'] }
+/** How a held mail's send ended: the send failed, or only the copy in the sent folder. */
+export type MailDone = { failure: Failure['error'] | null; copyFailure: Failure['error'] | null }
 /** Marks a message read or flagged, moves it, or deletes it. In the app the server changes first; the result's id is the message's id after a move. */
-export const mailChange = (inlet: string, folder: string, id: string, next: MailChange): Promise<SettingsResult & { id?: string }> =>
+export const mailChange = (inlet: string, folder: string, id: string, next: MailChange): Promise<SettingsResult & { id?: string; labels?: string[] }> =>
   inApp() ? window.alfaShell!.mailChange(inlet, folder, id, next) : sampleMail.change(inlet, folder, id, next)
 export type MailOut = { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; html?: string; attachments: MailMessage['attachments'] }
 /** Sends a mail. In the app it goes out after `delay` seconds (held: the result's `held` takes it back) or at once (`sent` names the copy in the sent folder); the sample world files it under sent. */
-export async function mailSend(inlet: string, mail: MailOut, delay = 0): Promise<SettingsResult & { sent?: { folder: string; id: string }; held?: string }> {
+export async function mailSend(inlet: string, mail: MailOut, delay = 0): Promise<MailSent> {
   if (!inApp()) return sampleMail.send(inlet, mail)
   const attachments = await Promise.all(mail.attachments.map(async (a) => {
     const blob = await get<Blob>(`file:${a.id}`)
@@ -332,7 +336,7 @@ export async function mailSend(inlet: string, mail: MailOut, delay = 0): Promise
 export const mailUnsend = async (inlet: string, folder: string, id: string): Promise<SettingsResult> =>
   inApp() ? ((await window.alfaShell!.mailUnsend(id)) ? {} : { error: { key: 'mail.app.alreadySent', args: [] } }) : sampleMail.unsend(inlet, folder, id)
 /** Tells the page when a held mail went out or failed (null: it went out). */
-export const onMailSendDone = (listen: (failure: Failure['error'] | null) => void) => window.alfaShell?.onMailSendDone(listen)
+export const onMailSendDone = (listen: (done: MailDone) => void) => window.alfaShell?.onMailSendDone(listen)
 
 /** The assistant. */
 export const assistantApi = (): AssistantApi => (inApp() ? window.alfaShell!.assistant : sampleAssistant.api)
@@ -387,11 +391,13 @@ export async function saveDownload(name: string, blob: Blob, ask = false): Promi
 }
 
 /** The lock's means: what the Mac can unlock with, Touch ID, and the passcode the user set. A browser has none, so nothing locks there. */
-export type UnlockMeans = { touchID: boolean; passcode: boolean }
-export const lockState = (): Promise<UnlockMeans> => (inApp() ? window.alfaShell!.lock.state() : Promise.resolve({ touchID: false, passcode: false }))
+export type UnlockMeans = { touchID: boolean; passcode: boolean; /** The main process holds the app locked: it was locked at the start, or the page asked and it agreed. */ locked: boolean }
+export const lockState = (): Promise<UnlockMeans> => (inApp() ? window.alfaShell!.lock.state() : Promise.resolve({ touchID: false, passcode: false, locked: false }))
 export const lockTouch = (reason: string) => (inApp() ? window.alfaShell!.lock.touch(reason) : Promise.resolve('unavailable' as const))
-export const lockSetPasscode = (code: string): Promise<SettingsResult> => (inApp() ? window.alfaShell!.lock.setPasscode(code) : Promise.resolve({}))
-export const lockCheck = (code: string) => (inApp() ? window.alfaShell!.lock.check(code) : Promise.resolve(false))
+/** Sets the passcode (an empty one removes it); when there is one, the old one has to be given. */
+export const lockSetPasscode = (code: string, old?: string): Promise<SettingsResult> => (inApp() ? window.alfaShell!.lock.setPasscode(code, old) : Promise.resolve({}))
+/** One try of the passcode: `ok` opens the app (in the main process), else `wait` is the seconds before the next try is taken. */
+export const lockCheck = (code: string): Promise<{ ok: boolean; wait: number }> => (inApp() ? window.alfaShell!.lock.check(code) : Promise.resolve({ ok: false, wait: 0 }))
 
 /** What the window tells the Mac: the areas for the menu bar, the lock, the unread mails for the Dock icon. */
 export const tellShell = (next: { areas?: { id: string; title: string }[]; locked?: boolean; unread?: number }) => void window.alfaShell?.shell.report(next)

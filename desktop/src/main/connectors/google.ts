@@ -1,12 +1,9 @@
 // Google, as Sources/Connectors/Google has it: OAuth with PKCE and a loopback redirect (the client from google-client.json or the fields), Calendar v3, People v1, Drive v3 and Gmail v1.
 // The tokens are kept next to the client in the connection's encrypted values; an access token that is about to end is renewed with the refresh token.
-import { createHash, randomBytes } from 'node:crypto'
-import http from 'node:http'
-import { shell } from 'electron'
 import type { CalendarEvent, DriveEntry, PeopleContact } from '../../shared/connector_record'
-import { message } from '../settings'
 import { driveConfig, googleClient } from './company'
 import { refuse } from './failure'
+import * as oauth from './oauth'
 import { list, object, send, str, url, type Call, type Query } from './http'
 import type { Definition } from './types'
 import type { Values } from './store'
@@ -33,9 +30,6 @@ const scopes = [
   'https://www.googleapis.com/auth/drive',
 ]
 
-const urlSafe = (bytes: Buffer) => bytes.toString('base64url')
-const renewBefore = 60_000
-
 /** The client: what the user entered, else google-client.json. */
 const client = (values: Values) => {
   const own = { clientId: values.clientId ?? '', clientSecret: values.clientSecret ?? '' }
@@ -48,69 +42,27 @@ async function post(values: Values, target: string, form: Record<string, string>
   return object((await send(target, { method: 'POST', form: { client_id: clientId, ...form, ...(clientSecret ? { client_secret: clientSecret } : {}) } })).json())
 }
 
-/** Keeps a token answer in the values: the access token, when it ends, and the refresh token (the old one stays when the answer holds none). */
-function grant(values: Values, token: Record<string, unknown>): Values {
-  const access = str(token.access_token) ?? refuse('connector.fail.shape')
-  const seconds = Number(token.expires_in ?? 3600)
-  return { ...values, accessToken: access, refreshToken: str(token.refresh_token) ?? values.refreshToken ?? '', expiresAt: String(Date.now() + seconds * 1000) }
-}
-
-/** TokenClient.accessToken: the kept token while it holds, else a renewed one (and kept). */
-async function access(values: Values, keep: (next: Values) => void): Promise<string> {
-  if (!values.accessToken) return refuse('connector.fail.notSet')
-  if (Number(values.expiresAt ?? 0) - renewBefore > Date.now()) return values.accessToken
-  if (!values.refreshToken) return refuse('connector.fail.signIn')
-  const next = grant(values, await post(values, hosts.token(), { refresh_token: values.refreshToken, grant_type: 'refresh_token' }))
-  keep(next)
-  Object.assign(values, next)
-  return next.accessToken
-}
+/** TokenClient.accessToken: the kept token while it holds, else a renewed one (one renewal in flight per refresh token, kept). */
+const access = (values: Values, keep: (next: Values) => void) => oauth.access(values, keep, (refreshToken) => post(values, hosts.token(), { refresh_token: refreshToken, grant_type: 'refresh_token' }))
 
 async function call(values: Values, keep: (next: Values) => void, target: string, options: Call = {}) {
   const token = await access(values, keep)
   return send(target, { ...options, headers: { ...options.headers, Authorization: 'Bearer ' + token } })
 }
 
-const open = (target: string) => void shell.openExternal(target)
-
-const page = (body: string) => `<!doctype html><meta charset="utf-8"><title></title><body style="font-family:system-ui;margin:3em">${body}</body>`
-
-/** SignInClient.signIn: opens the browser on Google's page, waits for the redirect on 127.0.0.1, checks the state and trades the code for the tokens. */
+/** SignInClient.signIn: the browser on Google's page, the redirect on 127.0.0.1, the code traded for the tokens. */
 async function signIn(values: Values, keep: (next: Values) => void): Promise<string> {
   const { clientId } = client(values)
   if (!clientId) return refuse('connector.fail.field', 'clientId')
-  const verifier = urlSafe(randomBytes(64))
-  const challenge = urlSafe(createHash('sha256').update(verifier).digest())
-  const state = randomBytes(16).toString('hex')
-  const server = http.createServer()
-  const redirect = await new Promise<string>((resolve) => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${(server.address() as { port: number }).port}`)))
-  try {
-    const waiting = new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('timeout')), 5 * 60_000)
-      server.on('request', (request, response) => {
-        const query = new URL(request.url ?? '/', redirect).searchParams
-        const code = query.get('code')
-        const good = !!code && query.get('state') === state
-        response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page(message(good ? 'google.oauth.accepted' : 'google.oauth.unreadable')))
-        if (!code && !query.get('error')) return
-        clearTimeout(timer)
-        if (good) resolve(code)
-        else reject(new Error('state'))
-      })
-    })
-    open(url(hosts.authorize(), '', {
-      client_id: clientId, redirect_uri: redirect, response_type: 'code', scope: scopes.join(' '), code_challenge: challenge, code_challenge_method: 'S256',
-      state, access_type: 'offline', prompt: 'select_account consent',
-    }))
-    let code: string
-    try { code = await waiting } catch { return refuse('connector.fail.signIn') }
-    const next = grant(values, await post(values, hosts.token(), { code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirect }))
-    keep(next)
-    Object.assign(values, next)
-    return await account(values, keep)
-  } finally {
-    server.close()
-  }
+  const next = await oauth.signIn({
+    authorize: hosts.authorize(),
+    host: '127.0.0.1',
+    query: (redirect) => ({ client_id: clientId, redirect_uri: redirect, response_type: 'code', scope: scopes.join(' '), access_type: 'offline', prompt: 'select_account consent' }),
+    exchange: async (code, verifier, redirect) => oauth.grant(values, await post(values, hosts.token(), { code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirect })),
+  })
+  keep(next)
+  Object.assign(values, next)
+  return account(values, keep)
 }
 
 async function account(values: Values, keep: (next: Values) => void): Promise<string> {
@@ -265,6 +217,11 @@ async function download(values: Values, keep: (next: Values) => void, file: stri
 
 /** The Gmail calls the mail writes use. */
 export const gmail = {
+  /** The labels a message has now. */
+  labels: async (values: Values, keep: (next: Values) => void, id: string): Promise<string[]> => {
+    const answer = object((await call(values, keep, `${hosts.gmail()}/messages/${encodeURIComponent(id)}?format=minimal`)).json())
+    return Array.isArray(answer.labelIds) ? answer.labelIds.map(String) : []
+  },
   modify: async (values: Values, keep: (next: Values) => void, id: string, add: string[], remove: string[]) => {
     const body: Record<string, string[]> = {}
     if (add.length) body.addLabelIds = add

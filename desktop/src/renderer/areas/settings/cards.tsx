@@ -67,9 +67,12 @@ const exportAll = () =>
 function LockCard() {
   const s = settings.use();
   const means = locking.lock.use();
+  const [old, setOld] = useState("");
+  // A passcode that is set is changed or removed only with the old one.
   const setPasscode = async (code: string) => {
-    const result = await lockSetPasscode(code);
+    const result = await lockSetPasscode(code, old);
     if (result.error) fail(t(result.error.key, ...result.error.args));
+    else setOld("");
     await locking.refresh();
   };
   const unlockable = means.touchID || means.passcode;
@@ -88,6 +91,11 @@ function LockCard() {
               s.lockDelay,
             )}
           />
+        </FieldRow>
+      )}
+      {means.passcode && (
+        <FieldRow label={t("shell.lock.passcode.old")}>
+          <ValueField single type="password" label={t("shell.lock.passcode.old")} value={old} onChange={setOld} />
         </FieldRow>
       )}
       <FieldRow label={t("shell.lock.passcode.label")} sub={t("shell.lock.passcode.sub")}>

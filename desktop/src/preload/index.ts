@@ -5,10 +5,10 @@ contextBridge.exposeInMainWorld('alfaShell', {
   pdf: (name: string): Promise<string> => ipcRenderer.invoke('pdf', name),
   ready: () => ipcRenderer.send('ready'),
   lock: {
-    state: (): Promise<{ touchID: boolean; passcode: boolean }> => ipcRenderer.invoke('lockState'),
+    state: (): Promise<{ touchID: boolean; passcode: boolean; locked: boolean }> => ipcRenderer.invoke('lockState'),
     touch: (reason: string): Promise<'granted' | 'refused' | 'cancelled' | 'unavailable'> => ipcRenderer.invoke('lockTouch', reason),
-    setPasscode: (code: string): Promise<Result> => ipcRenderer.invoke('lockSetPasscode', code),
-    check: (code: string): Promise<boolean> => ipcRenderer.invoke('lockCheck', code),
+    setPasscode: (code: string, old?: string): Promise<Result> => ipcRenderer.invoke('lockSetPasscode', code, old),
+    check: (code: string): Promise<{ ok: boolean; wait: number }> => ipcRenderer.invoke('lockCheck', code),
   },
   shell: {
     report: (next: { areas?: { id: string; title: string }[]; locked?: boolean; unread?: number }): Promise<void> => ipcRenderer.invoke('shellReport', next),
@@ -75,8 +75,8 @@ contextBridge.exposeInMainWorld('alfaShell', {
   mailChange: (inlet: string, folder: string, id: string, next: unknown): Promise<unknown> => ipcRenderer.invoke('mailChange', inlet, folder, id, next),
   mailSend: (inlet: string, mail: unknown, delay: number): Promise<unknown> => ipcRenderer.invoke('mailSend', inlet, mail, delay),
   mailUnsend: (token: string): Promise<boolean> => ipcRenderer.invoke('mailUnsend', token),
-  onMailSendDone: (listen: (failure: { key: string; args: string[] } | null) => void) => {
-    ipcRenderer.on('mailSendDone', (_event, failure) => listen(failure))
+  onMailSendDone: (listen: (done: { failure: { key: string; args: string[] } | null; copyFailure: { key: string; args: string[] } | null }) => void) => {
+    ipcRenderer.on('mailSendDone', (_event, done) => listen(done))
   },
   openFile: (file: string): Promise<boolean> => ipcRenderer.invoke('openFile', file),
   revealFile: (file: string): Promise<boolean> => ipcRenderer.invoke('revealFile', file),

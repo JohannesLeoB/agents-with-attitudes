@@ -14,6 +14,7 @@ import { connectorTools } from './assistant_connect'
 import { say } from './assistant_say'
 import * as github from './assistant_github'
 import { keyState, readKey, setKey } from './assistant_keys'
+import * as lock from './lock'
 import * as mcp from './assistant_mcp'
 import * as store from './assistant_store'
 import { stubClient } from './assistant_stub'
@@ -289,6 +290,8 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
     const history = () => stored.turns.flatMap((past) => (stored.wire[past.id] ?? []).map((message) => resolved(stored.id, message)))
     let finished = false
     while (!finished) {
+      // A locked app holds its turns between the model's steps.
+      await lock.whenOpen()
       const stream = (client as Anthropic).messages.stream(
         {
           model: model.id,
@@ -392,6 +395,8 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
             return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: `The input is not valid: ${problems.join('; ')}. Input was: ${JSON.stringify(call.input)}` }
           }
           try {
+            // A locked app holds its tools.
+            await lock.whenOpen()
             const outcome = await tool.run(call.input, context)
             settle(outcome.error ? 'failed' : 'done', outcome.sources, outcome.error ? (outcome.said ?? { key: 'assistant.fail.other', args: [outcome.text.slice(0, 200)] }) : undefined)
             return { type: 'tool_result', tool_use_id: call.id, ...(outcome.error ? { is_error: true } : {}), content: outcome.text }

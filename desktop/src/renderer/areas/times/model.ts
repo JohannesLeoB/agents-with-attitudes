@@ -37,8 +37,12 @@ const refused = (result: Failure | { value: unknown }) => {
   return true;
 };
 
+/** The newest read: an answer that comes after a newer read was asked for (the period was switched quickly) is dropped. */
+let latest = 0;
+
 /** Reads the period's entries, the choices and the clock. */
 export async function load() {
+  const mine = ++latest;
   if (!isConnected("clockodo")) return times.set({ entries: [], clock: null, loaded: true, failed: false });
   const { period } = times.get();
   const [report, choices, clock] = await Promise.all([
@@ -46,6 +50,7 @@ export async function load() {
     times.get().choices ? Promise.resolve({ value: times.get().choices! }) : connect<ClockodoChoices>("clockodo", "choices"),
     connect<Clock | null>("clockodo", "clock"),
   ]);
+  if (mine !== latest) return;
   if ("error" in report || "error" in choices) {
     times.set({ loaded: true, failed: true });
     return;
@@ -62,15 +67,24 @@ export function setPeriod(period: Period) {
   void load();
 }
 
-/** "1:30", "1,5", "90m" or "1h 30m" as seconds; undefined when it is none of them. */
+/** DurationText.seconds of the Swift app: "1:30" is hours and minutes, a number with min, m, std or h is that unit, a bare number is hours ("1,5" is an hour and a half); a comma is a decimal point. */
 export function seconds(text: string): number | undefined {
-  const value = text.trim().toLowerCase();
-  let found = /^(\d+):(\d{1,2})$/.exec(value);
-  if (found) return Number(found[1]) * 3600 + Number(found[2]) * 60;
-  found = /^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m(?:in)?)?$/.exec(value);
-  if (found && (found[1] || found[2])) return Number(found[1] ?? 0) * 3600 + Number(found[2] ?? 0) * 60;
-  found = /^(\d+(?:[.,]\d+)?)$/.exec(value);
-  return found ? Math.round(Number(found[1].replace(",", ".")) * 3600) : undefined;
+  const clean = text.trim().toLowerCase().replace(",", ".");
+  if (!clean) return undefined;
+  const positive = (value: number) => (Math.round(value) > 0 ? Math.round(value) : undefined);
+  const number = (part: string) => (part.trim() !== "" && Number.isFinite(Number(part)) ? Number(part) : undefined);
+  const parts = clean.split(":");
+  if (parts.length === 2) {
+    const [hours, minutes] = [number(parts[0]), number(parts[1])];
+    if (hours !== undefined && minutes !== undefined) return positive(hours * 3600 + minutes * 60);
+  }
+  for (const [suffix, unit] of [["min", 60], ["m", 60], ["std", 3600], ["h", 3600]] as const) {
+    if (!clean.endsWith(suffix)) continue;
+    const value = number(clean.slice(0, -suffix.length));
+    return value === undefined ? undefined : positive(value * unit);
+  }
+  const value = number(clean);
+  return value === undefined ? undefined : positive(value * 3600);
 }
 
 export const hours = (total: number) => (total / 3600).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -92,9 +106,15 @@ export async function book() {
   await load();
 }
 
+/** Removes an entry and keeps a copy: the undo books it again, the same customer, project, service, start and length. */
 export async function remove(entry: Entry) {
   if (refused(await connect("clockodo", "remove", entry.id))) return;
-  notify(t("projects.entfernt"));
+  const again = async () => {
+    const end = new Date(new Date(entry.start).getTime() + entry.seconds * 1000);
+    const result = await connect("clockodo", "book", { project: entry.project, customer: entry.customer, service: entry.service, start: entry.start, end: end.toISOString(), text: entry.text, billable: entry.billable });
+    if (!refused(result)) await load();
+  };
+  notify(t("projects.entfernt"), again);
   await load();
 }
 

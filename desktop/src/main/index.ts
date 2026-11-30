@@ -52,10 +52,15 @@ function fromApp(event: IpcMainEvent | IpcMainInvokeEvent) {
   }
 }
 
+/** The calls that are answered while the app is locked: the lock's own, and the page's report (menu, lock request). */
+const whileLocked = new Set(['lockState', 'lockTouch', 'lockCheck', 'shellReport'])
+
 /** ipcMain.handle for the app's page only. */
 function handle(channel: string, work: (event: IpcMainInvokeEvent, ...args: any[]) => unknown) {
   ipcMain.handle(channel, (event, ...args) => {
     if (!fromApp(event)) throw new Error('not the app page')
+    // While the app is locked the page may only ask what the lock screen needs.
+    if (lock.isLocked() && !whileLocked.has(channel)) throw new Error('locked')
     return work(event, ...args)
   })
 }
@@ -114,6 +119,8 @@ function answer(request: Request): Response {
     const file = path.join(renderer, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname))
     return within(renderer, file) ? send(file) : new Response('', { status: 403 })
   }
+  // The user's data is not served while the app is locked.
+  if (lock.isLocked()) return new Response('locked', { status: 423 })
   switch (url.pathname) {
     case '/works': {
       if (!fs.existsSync(works)) return Response.json([])
@@ -285,6 +292,9 @@ function open() {
 }
 
 app.whenReady().then(() => {
+  connectors.start()
+  lock.onChange(() => shellParts.rebuild())
+  void lock.start()
   // The app's own page is given every permission it asks for (the clipboard, for one); any other origin none.
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback, details) => callback(isAppPage(details.requestingUrl)))
   session.defaultSession.setPermissionCheckHandler((_contents, _permission, origin, details) =>
@@ -309,9 +319,13 @@ app.whenReady().then(() => {
   handle('saveWork', (_event, name: string, text: string) => writeWork(name, text))
   handle('lockState', () => lock.state())
   handle('lockTouch', (_event, reason: string) => lock.touch(reason))
-  handle('lockSetPasscode', (_event, code: string) => lock.setPasscode(code))
+  handle('lockSetPasscode', (_event, code: string, old?: string) => lock.setPasscode(code, old))
   handle('lockCheck', (_event, code: string) => lock.check(code))
-  handle('shellReport', (_event, next: shellParts.Report) => shellParts.report(next))
+  handle('shellReport', (_event, next: shellParts.Report) => {
+    // The page can ask to lock; only the lock itself opens.
+    if (next.locked) void lock.engage()
+    return shellParts.report({ ...next, locked: undefined })
+  })
   handle('shellNotify', (_event, title: string, body: string) => shellParts.notify(title, body))
   // The first page of a PDF as a picture: the system's own PDF viewer shows it in a window nobody sees, and the page is captured.
   handle('pdfPage', async (_event, bytes: Uint8Array) => {

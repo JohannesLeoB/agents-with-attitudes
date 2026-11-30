@@ -1038,8 +1038,8 @@
    "en": "The assistant isn’t connected yet. Connect in Settings."
   },
   "shell.start.failed": {
-   "de": "Fehler · {1}",
-   "en": "Error · {1}"
+   "de": "{1} ließ sich nicht laden: {2}",
+   "en": "{1} could not be loaded: {2}"
   },
   "shell.start.quit": {
    "de": "Beenden",
@@ -1832,6 +1832,22 @@
   "settings.paper.turn.landscape": {
    "de": "Querformat",
    "en": "Landscape"
+  },
+  "shell.lock.passwordWait": {
+   "de": "Zu viele Versuche. Bitte {1} s warten.",
+   "en": "Too many tries. Please wait {1} s."
+  },
+  "shell.lock.passcodeWait": {
+   "de": "Zu viele Versuche. Bitte {1} s warten.",
+   "en": "Too many tries. Please wait {1} s."
+  },
+  "shell.lock.passcodeOldWrong": {
+   "de": "Der bisherige Code stimmt nicht.",
+   "en": "The current passcode is not right."
+  },
+  "shell.lock.passcode.old": {
+   "de": "Bisheriger Code",
+   "en": "Current passcode"
   }
  }
 }

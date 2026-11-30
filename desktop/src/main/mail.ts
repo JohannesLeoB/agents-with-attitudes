@@ -4,6 +4,7 @@ import path from 'node:path'
 import { bookmarkPath } from './bookmark'
 import * as settings from './settings'
 import { laterFolder, outboxFolder, starredFolder, type FolderRole, type MailAccount, type MailAttachment, type MailBody, type MailFolder, type MailMessage, type MailPage } from '../shared/mail_record'
+import { held } from './connectors/mailbox'
 import { columns, hasTable, open as openFile, support, text } from './sqlite'
 import type { DatabaseSync } from 'node:sqlite'
 
@@ -55,11 +56,15 @@ type Queued = { id: string; draft: unknown; state: string; sendAt: number | null
 
 /** What mail_outbox holds for the account, as InboxState.outboxSummaries splits it: planned or missed ones are "later", the rest "outbox". */
 function queued(db: DatabaseSync, inlet: string, later: boolean): Queued[] {
-  if (!hasTable(db, 'mail_outbox')) return []
+  // The mails this app holds for the undo time (or could not send) wait in the outbox next to Swift's own.
+  const own = later ? [] : held().filter((entry) => entry.inlet === inlet).map((entry): Queued => ({
+    id: entry.token, draft: JSON.stringify({ to: entry.mail.to, cc: entry.mail.cc, bcc: entry.mail.bcc, subject: entry.mail.subject, body: entry.mail.text }), state: entry.failure ? 'failed' : 'held', sendAt: entry.dueAt / 1000,
+  }))
+  if (!hasTable(db, 'mail_outbox')) return own
   const sendAt = columns(db, 'mail_outbox').has('sendAt') ? 'sendAt' : 'null'
   const rows = db.prepare(`select id, draft, state, ${sendAt} as sendAt from mail_outbox where inlet = ? and state != 'sent' order by position`).all(inlet) as Queued[]
   const listed = rows.filter((row) => (row.state === 'planned' || row.state === 'missed') === later)
-  return later ? listed.sort((a, b) => (a.sendAt ?? 0) - (b.sendAt ?? 0)) : listed
+  return later ? listed.sort((a, b) => (a.sendAt ?? 0) - (b.sendAt ?? 0)) : [...own, ...listed]
 }
 
 /** The folders of one account by position; Swift's local folders are added where it adds them: starred after a non-empty list, later and outbox when something is queued. */
