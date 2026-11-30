@@ -1,11 +1,11 @@
 // Clockodo, as Sources/Connectors/Clockodo has it: API v2, the user and key in the X-Clockodo headers, pages counted in `paging.count_pages`.
 import type { ClockodoChoice, ClockodoChoices, ClockodoEntry } from '../../shared/connector_record'
 import { refuse } from './failure'
-import { endpoint, num, object, send, str, url, type Call, type Query } from './http'
+import { num, object, send, str, url, type Call, type Query } from './http'
 import type { Definition } from './types'
 import type { Values } from './store'
 
-const base = () => endpoint('clockodo', 'https://my.clockodo.com/api/v2')
+const base = () => 'https://my.clockodo.com/api/v2'
 const application = 'alfa_os'
 
 /** Format.isoString: whole seconds, UTC. */
@@ -107,6 +107,30 @@ export const clockodo: Definition = {
       const created = object(object((await call(values, 'entries', { method: 'POST', json: body })).json()).entry)
       return str(created.id) ?? refuse('connector.fail.shape')
     },
+    /** The clock that is running, or null (GET /clock). */
+    async clock(values) {
+      const running = object((await call(values, 'clock')).json()).running
+      if (!running || typeof running !== 'object') return null
+      const entry = running as Record<string, unknown>
+      return {
+        id: num(entry.id) ?? refuse('connector.fail.shape'), customer: num(entry.customers_id), project: num(entry.projects_id), service: num(entry.services_id),
+        text: str(entry.text) ?? '', since: str(entry.time_since) ?? new Date().toISOString(), billable: (num(entry.billable) ?? 1) >= 1,
+      }
+    },
+    /** Starts the clock on a project and service (POST /clock); the customer is the project's. */
+    async clockStart(values, [start]: [{ project: number; service: number; text?: string; billable: boolean }]) {
+      const customer = (await choices(values)).projects.find((project) => project.id === start.project)?.customer
+      if (customer === undefined) return refuse('connector.fail.unknown', String(start.project))
+      const body: Record<string, unknown> = { customers_id: customer, projects_id: start.project, services_id: start.service, billable: start.billable ? 1 : 0 }
+      if (start.text?.trim()) body.text = start.text
+      const running = object(object((await call(values, 'clock', { method: 'POST', json: body })).json()).running)
+      return num(running.id) ?? refuse('connector.fail.shape')
+    },
+    /** Stops the running clock (DELETE /clock/<id>); what it timed becomes an entry. */
+    async clockStop(values, [id]) {
+      await call(values, 'clock/' + encodeURIComponent(String(id)), { method: 'DELETE' })
+      return true
+    },
     async remove(values, [id]) {
       await call(values, 'entries/' + encodeURIComponent(String(id)), { method: 'DELETE' })
       return true
@@ -125,6 +149,7 @@ export const clockodo: Definition = {
         .map((row) => ({
           ...row,
           customerName: known.customers.find((customer) => customer.id === row.customer)?.name ?? String(row.customer),
+          projectName: known.projects.find((project) => project.id === row.project)?.name ?? '',
           serviceName: known.services.find((service) => service.id === row.service)?.name ?? String(row.service),
         }))
     },

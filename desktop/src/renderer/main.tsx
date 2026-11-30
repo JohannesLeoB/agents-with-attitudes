@@ -11,6 +11,7 @@ import { loadProjects } from "./areas/projects/model";
 import { loadConnections } from "./core/connectors";
 import { loadSettings, openSettings, settings } from "./areas/settings/model";
 import { settingsArea } from "./areas/settings/pane";
+import { timesArea } from "./areas/times/pane";
 import { loadStash } from "./areas/stash/model";
 import { stashArea } from "./areas/stash/pane";
 import { reportToToday, todayArea } from "./areas/today/pane";
@@ -25,7 +26,7 @@ import { Avatar, Blob, Frame, Search } from "./shell/Frame";
 import "@resources/tokens.css";
 
 /** Every surface built here. Names, groups and order come from Resources/areas.json; Today is the start page. */
-const AREAS: Listed[] = listAreas([todayArea], [mailArea, projectsArea, drawsArea, knowledgeArea, stashArea, settingsArea]);
+const AREAS: Listed[] = listAreas([todayArea], [mailArea, projectsArea, timesArea, drawsArea, knowledgeArea, stashArea, settingsArea]);
 reportToToday(AREAS);
 
 const current = (id: string) => AREAS.find((a) => a.id === id) ?? AREAS[0];

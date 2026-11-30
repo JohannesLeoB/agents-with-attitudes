@@ -3,11 +3,11 @@
 import type { OfferDraft, SevdeskContact, SevdeskOrder } from '../../shared/connector_record'
 import { message } from '../settings'
 import { refuse } from './failure'
-import { endpoint, list, num, object, send, str, url, type Call, type Query } from './http'
+import { list, num, object, send, str, url, type Call, type Query } from './http'
 import type { Definition } from './types'
 import type { Values } from './store'
 
-const base = () => endpoint('sevdesk', 'https://my.sevdesk.de/api/v1')
+const base = () => 'https://my.sevdesk.de/api/v1'
 const versionPath = 'Tools/bookkeepingSystemVersion'
 const offerType = 'AN'
 const draftStatus = 100

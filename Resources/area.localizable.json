@@ -1,0 +1,17 @@
+{
+ "_rule": "Keys used by area; text is resolved by the app.",
+ "keys": {
+  "area.times": {
+   "de": "Zeiten",
+   "en": "Times"
+  },
+  "area.times.lane.leading": {
+   "de": "Zeitraum",
+   "en": "Period"
+  },
+  "area.times.lane.trailing": {
+   "de": "Buchen",
+   "en": "Book"
+  }
+ }
+}

@@ -1,11 +1,11 @@
 // ClickUp, as Sources/Connectors/ClickUp has it: the same endpoints, fields and paging. The token goes in the Authorization header as it is.
 import type { ClickUpList, ClickUpMember, ClickUpStatus, ClickUpTask } from '../../shared/connector_record'
 import { refuse } from './failure'
-import { endpoint, list, num, object, send, str, url, type Call } from './http'
+import { list, num, object, send, str, url, type Call } from './http'
 import type { Definition } from './types'
 import type { Values } from './store'
 
-const base = () => endpoint('clickup', 'https://api.clickup.com/api/v2')
+const base = () => 'https://api.clickup.com/api/v2'
 const pageSize = 100
 /** ClickUpResponseParser.milestoneItem: the custom task type that marks a milestone. */
 const milestoneItem = 1

@@ -1,30 +1,27 @@
 // Microsoft, as Sources/Connectors/Microsoft has it: Outlook mail only. OAuth with PKCE and a loopback redirect on `localhost` (the client from microsoft-client.json or the field),
 // the mail itself over IMAP and SMTP on Office 365 with the access token (XOAUTH2). The server files sent mail itself (OutlookAccess.endpoints.serverFilesSent).
 import { createHash, randomBytes } from 'node:crypto'
-import { execFile } from 'node:child_process'
 import http from 'node:http'
 import { shell } from 'electron'
 import { message } from '../settings'
 import { microsoftClient } from './company'
 import { refuse } from './failure'
-import { endpoint, object, send, str, url } from './http'
+import { object, send, str, url } from './http'
 import type { Definition } from './types'
 import type { Values } from './store'
 
 const hosts = {
-  authorize: () => endpoint('microsoft.authorize', 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'),
-  token: () => endpoint('microsoft.token', 'https://login.microsoftonline.com/common/oauth2/v2.0/token'),
+  authorize: () => 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+  token: () => 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
 }
 
 /** OAuthScope.allCases. */
 const scope = ['https://outlook.office.com/IMAP.AccessAsUser.All', 'https://outlook.office.com/SMTP.Send', 'offline_access', 'openid', 'profile', 'email'].join(' ')
 const renewBefore = 60_000
 
-/** OutlookAccess.endpoints: implicit TLS on 993, STARTTLS on 587. `ALFA_ENDPOINTS` can name another `host:port:security` for the checks. */
-const server = (id: 'microsoft.imap' | 'microsoft.smtp', host: string, port: number, security: string) => {
-  const own = endpoint(id, `${host}:${port}:${security}`).split(':')
-  return { host: own[0], port: Number(own[1]), security: own[2] }
-}
+/** OutlookAccess.endpoints: implicit TLS on 993 for IMAP, STARTTLS on 587 for SMTP. */
+const imap = { host: 'outlook.office365.com', port: 993, security: 'ssl' }
+const smtp = { host: 'smtp.office365.com', port: 587, security: 'starttls' }
 
 const client = (values: Values) => (values.clientId ? { clientId: values.clientId } : { clientId: microsoftClient().clientId })
 
@@ -74,8 +71,6 @@ export async function access(values: Values, keep: (next: Values) => void): Prom
 /** What the mail module needs to open the mailbox: the servers, the address and the token. */
 export async function mailValues(values: Values, keep: (next: Values) => void): Promise<Values> {
   const token = await access(values, keep)
-  const imap = server('microsoft.imap', 'outlook.office365.com', 993, 'ssl')
-  const smtp = server('microsoft.smtp', 'smtp.office365.com', 587, 'starttls')
   return {
     address: values.address ?? '', name: values.name ?? '', username: values.address ?? '', accessToken: token, serverFiles: 'sent',
     incomingHost: imap.host, incomingPort: String(imap.port), incomingSecurity: imap.security,
@@ -83,10 +78,7 @@ export async function mailValues(values: Values, keep: (next: Values) => void): 
   }
 }
 
-function open(target: string) {
-  if (process.env.ALFA_BROWSER) execFile(process.env.ALFA_BROWSER, [target], () => {})
-  else void shell.openExternal(target)
-}
+const open = (target: string) => void shell.openExternal(target)
 
 const page = (body: string) => `<!doctype html><meta charset="utf-8"><title></title><body style="font-family:system-ui;margin:3em">${body}</body>`
 
