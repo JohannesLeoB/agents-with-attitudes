@@ -1153,10 +1153,6 @@
    "de": "Nur diese Bahn",
    "en": "Only this lane"
   },
-  "settings.imNeuenBauNoch": {
-   "de": "Im neuen Bau noch nicht angeschlossen.",
-   "en": "Not connected in the new build yet."
-  },
   "settings.app.readFailed": {
    "de": "Die Einstellungen ließen sich nicht lesen: {1}",
    "en": "The settings could not be read: {1}"

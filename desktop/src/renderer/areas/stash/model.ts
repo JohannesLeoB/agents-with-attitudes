@@ -383,7 +383,7 @@ export function addDataset(packId: string, name: string) {
     cards: [],
     marked: [],
   }));
-  void stashAddDataset(id, packId, name).then(async (result) => {
+  return stashAddDataset(id, packId, name).then(async (result) => {
     refusal(result);
     await loadStash();
     // The store gives the area its own id; open that one.

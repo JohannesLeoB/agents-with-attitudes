@@ -223,7 +223,7 @@ export function FieldsCard({ dataset }: { dataset: m.Dataset }) {
 
 export type Pending = { file: string; headers: string[]; rows: string[][]; mapping: m.Mapping[] };
 
-export async function readImport(dataset: m.Dataset): Promise<Pending | undefined> {
+export async function readImport(dataset: Pick<m.Dataset, "fields">): Promise<Pending | undefined> {
   const [file] = await pickFiles(".csv,.tsv,.txt", false);
   if (!file) return;
   const bytes = await file.arrayBuffer();

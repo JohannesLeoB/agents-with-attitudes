@@ -3139,10 +3139,6 @@
    "de": "Liste als CSV",
    "en": "List as CSV"
   },
-  "stash.app.notYet": {
-   "de": "Das geht hier noch nicht: Bereiche anlegen und löschen, Einträge einlesen sowie Spalten und Fotos ändern. Einträge, Bestand, Werte und Status lassen sich ändern.",
-   "en": "Not possible here yet: adding and deleting areas, importing entries, and changing columns and photos. Entries, stock, values and status can be changed."
-  },
   "stash.app.readFailed": {
    "de": "Der Stash ließ sich nicht lesen: {1}",
    "en": "The Stash could not be read: {1}"

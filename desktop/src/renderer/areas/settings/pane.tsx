@@ -5,11 +5,11 @@ import { FacetList, RichRow, Tiles } from "../../chrome";
 import type { Area, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { matches } from "../../core/format";
-import { notify } from "../../core/notices";
 import { onTop, without } from "../../core/store";
 import { t } from "../../core/texts";
 import { account as mailAccount } from "../mail/model";
 import { addDataset, stash } from "../stash/model";
+import { areaFromCassette } from "../stash/pane";
 import { SettingsCard } from "./cards";
 import { checkConnection, connections, statusText } from "../../core/connectors";
 import { data as assistantData } from "../assistant/model";
@@ -200,7 +200,7 @@ function useSettingsPane(): Pane {
                   <SymbolButton
                     icon="save"
                     help={t("settings.ausKassette")}
-                    onClick={() => notify(t("settings.imNeuenBauNoch"))}
+                    onClick={() => void areaFromCassette()}
                   />
                 )}
               </>

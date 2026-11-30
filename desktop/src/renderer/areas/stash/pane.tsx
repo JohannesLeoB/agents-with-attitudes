@@ -251,6 +251,16 @@ async function startImport() {
   m.openItem(IMPORT);
 }
 
+/** A new area from a file: the area is named after the file, its columns are made by the import, and the preview is shown before anything is read in. */
+export async function areaFromCassette() {
+  const pending = await readImport({ fields: [] });
+  if (!pending) return;
+  await m.addDataset("plain", pending.file.replace(/\.[^.]+$/, ""));
+  pendingImport.set({ pending });
+  m.openItem(IMPORT);
+  go("stash");
+}
+
 function Center({ control }: { control: LaneControl }) {
   const state = m.stash.use();
   const { needle } = view.use();

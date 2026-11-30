@@ -103,12 +103,9 @@ function LockCard() {
   );
 }
 
-const later = () => notify(t("settings.imNeuenBauNoch"));
-
-/** The project folder the app resolved: from the Swift app's bookmark, else the folder chosen here. It can be chosen here with the folder dialog. */
-function ProjectFolder() {
+/** The folder the app resolved: from the Swift app's bookmark, else the folder chosen here; the folder dialog changes it. */
+function useFolder() {
   const [root, setRoot] = useState<Awaited<ReturnType<typeof projectsRoot>>>();
-  const days = settings.use().todayDays;
   const read = () => void projectsRoot().then(setRoot).catch(() => setRoot({ source: "none" }));
   useEffect(read, []);
   const choose = async () => {
@@ -119,6 +116,25 @@ function ProjectFolder() {
     await loadProjects();
     read();
   };
+  return { root, choose };
+}
+
+/** Where alfa_earth lives: the folder everything the user touches is kept in. */
+function EarthPlace() {
+  const { root, choose } = useFolder();
+  if (!root) return null;
+  return (
+    <FieldRow label={t("settings.places.earth")}>
+      <ValueText>{root.path ?? t("projects.app.noRoot")}</ValueText>
+      <TextButton onClick={() => void choose()}>{t("settings.projectFolder.choose")}</TextButton>
+    </FieldRow>
+  );
+}
+
+/** The project folder: the same folder. It can be chosen here with the folder dialog. */
+function ProjectFolder() {
+  const { root, choose } = useFolder();
+  const days = settings.use().todayDays;
   if (!root) return null;
   return (
     <>
@@ -319,9 +335,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
     return (
       <>
         <BlockNote>{t("settings.places.note")}</BlockNote>
-        <FieldRow label={t("settings.places.earth")}>
-          <TextButton onClick={later}>{t("settings.projectFolder.choose")}</TextButton>
-        </FieldRow>
+        <EarthPlace />
       </>
     );
   if (id === "flows") return <BlockNote>{t("settings.flows.none")}</BlockNote>;
