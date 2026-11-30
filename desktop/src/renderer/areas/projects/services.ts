@@ -1,7 +1,7 @@
 // What a project takes from the services it is linked to: its ClickUp list (tasks and milestones) and its Clockodo project (times). The link is an entry of the facts file's `links`
 // ({service, kind: "tasks" | "time", id, name, origin, chosen}), as the Swift app writes it. Changes to tasks, milestones and times go to the service, then the project is read again.
 import type { Failure } from "../../../shared/basics";
-import type { ClickUpList, ClickUpTask, ClockodoChoices, ClockodoEntry } from "../../../shared/connector_record";
+import type { ClickUpList, ClickUpStatus, ClickUpTask, ClockodoChoices, ClockodoEntry } from "../../../shared/connector_record";
 import { connect } from "../../core/bridge";
 import type { Milestone, Task, Time } from "./model";
 
@@ -19,20 +19,19 @@ export const linked = (links: unknown[], service: string, kind: string, id: stri
 ];
 
 /** The statuses of each list, first to last. */
-const statuses = new Map<string, string[]>();
+const statuses = new Map<string, ClickUpStatus[]>();
 
-/** A task's status as the area knows it: the list's first status is open, its last is done, those between are doing. */
-export function statusOf(name: string, list: string[]): Task["status"] {
-  const at = list.indexOf(name);
-  if (at <= 0 || list.length < 2) return "open";
-  return at === list.length - 1 ? "done" : "doing";
+/** A status as the area knows it, from ClickUp's type of the status: open is open, custom is doing, done and closed are done. */
+export function statusOf(type: string): Task["status"] {
+  return type === "done" || type === "closed" ? "done" : type === "custom" ? "doing" : "open";
 }
 
-/** The list's status an area status stands for. */
-export function nameOf(status: Task["status"], list: string[]): string | undefined {
-  if (status === "open") return list[0];
-  if (status === "done") return list[list.length - 1];
-  return list.length > 2 ? list[1] : list[0];
+/** The list's status an area status stands for: the first of its type (done before closed), else a neighbour. */
+export function nameOf(status: Task["status"], list: ClickUpStatus[]): string | undefined {
+  const first = (...types: string[]) => types.map((type) => list.find((entry) => entry.type === type)).find(Boolean)?.status;
+  if (status === "open") return first("open") ?? list[0]?.status;
+  if (status === "done") return first("done", "closed") ?? list[list.length - 1]?.status;
+  return first("custom") ?? first("open") ?? list[0]?.status;
 }
 
 const day = (ms: number) => {
@@ -46,14 +45,14 @@ export type Fetched = { tasks: Task[]; milestones: Milestone[] };
 export type Outcome<T> = { value: T } | Failure;
 
 export async function fetchTasks(link: Link): Promise<Outcome<Fetched>> {
-  const [found, list] = await Promise.all([connect<ClickUpTask[]>("clickup", "tasks", link.id), connect<string[]>("clickup", "statuses", link.id)]);
+  const [found, list] = await Promise.all([connect<ClickUpTask[]>("clickup", "tasks", link.id), connect<ClickUpStatus[]>("clickup", "statuses", link.id)]);
   if ("error" in found) return found;
   if ("error" in list) return list;
   statuses.set(link.id, list.value);
   const tasks: Task[] = [];
   const milestones: Milestone[] = [];
   for (const task of found.value) {
-    const status = statusOf(task.status, list.value);
+    const status = statusOf(task.statusType);
     if (task.milestone) milestones.push({ id: task.id, title: task.name, date: task.due !== undefined ? day(task.due) : "", done: status === "done" });
     else tasks.push({ id: task.id, title: task.name, status, due: task.due !== undefined ? day(task.due) : undefined });
   }
@@ -84,7 +83,7 @@ const failed = (...results: ({ error?: unknown } | Failure | { value: unknown })
 export async function sync(links: unknown[], before: { tasks: Task[]; milestones: Milestone[]; times: Time[] }, next: Partial<{ tasks: Task[]; milestones: Milestone[]; times: Time[] }>): Promise<Failure | undefined> {
   const tasks = linkOf(links, TASKS);
   const time = linkOf(links, TIME);
-  const unsupported: Failure = { error: { key: "projects.app.notYet", args: [] } };
+  const unsupported: Failure = { error: { key: "projects.link.missing", args: [] } };
   const list = tasks ? statuses.get(tasks.id) ?? [] : [];
   const calls: Promise<Outcome<unknown>>[] = [];
   const known = (items: { id: string }[]) => new Set(items.map((item) => item.id));
@@ -93,13 +92,12 @@ export async function sync(links: unknown[], before: { tasks: Task[]; milestones
     for (const [was, now] of [[before.tasks, next.tasks], [before.milestones, next.milestones]] as [(Task | Milestone)[], (Task | Milestone)[] | undefined][]) {
       if (!now) continue;
       const kept = known(now);
-      // ClickUp's tasks are not deleted by this app, and a milestone is made in ClickUp.
-      if (was.some((item) => !kept.has(item.id))) return unsupported;
+      for (const gone of was.filter((item) => !kept.has(item.id))) calls.push(connect("clickup", "deleteTask", gone.id));
       for (const item of now) {
         const old = was.find((entry) => entry.id === item.id);
         if (!old) {
-          if (!("status" in item)) return unsupported;
-          calls.push(connect("clickup", "createTask", tasks.id, item.title, undefined, item.due ? moment(item.due) : undefined));
+          const due = "due" in item ? item.due : "date" in item ? item.date : undefined;
+          calls.push(connect("clickup", "createTask", tasks.id, item.title, undefined, due ? moment(due) : undefined, !("status" in item)));
           continue;
         }
         if ("status" in item && "status" in old && item.status !== old.status) {

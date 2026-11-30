@@ -240,7 +240,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
         <FieldRow label={t("settings.account.email")}>
           <ValueText>{account().account}</ValueText>
         </FieldRow>
-        {account().provider === "imap" ? <ConnectorCard id={`mail:${account().id}`} hosts="" supplies="" /> : <BlockNote>{t("settings.beispielpostfachEchtePostfacherSind")}</BlockNote>}
+        <ConnectorCard id={account().provider === "imap" ? `mail:${account().id}` : account().provider} hosts="" supplies="" />
       </>
     );
   if (id === "addaccount") return <BlockNote>{t("settings.dasAnschlieenEinesPostfachs")}</BlockNote>;

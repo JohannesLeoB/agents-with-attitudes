@@ -1181,10 +1181,6 @@
    "de": "Daten",
    "en": "Data"
   },
-  "settings.beispielpostfachEchtePostfacherSind": {
-   "de": "Beispielpostfach. Echte Postfächer sind noch nicht angeschlossen.",
-   "en": "Sample mailbox. Real mailboxes are not connected yet."
-  },
   "settings.dasAnschlieenEinesPostfachs": {
    "de": "Das Anschließen eines Postfachs kommt mit dem Mail-Kern.",
    "en": "Connecting a mailbox comes with the mail core."

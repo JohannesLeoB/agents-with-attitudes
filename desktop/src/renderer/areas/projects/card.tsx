@@ -220,7 +220,7 @@ function Tasks({ project }: { project: m.Project }) {
           }}
           onToggle={() => m.moveTask(project.id, task.id, task.status === "done" ? "open" : "done")}
           removeHelp={t("projects.aufgabeEntfernen")}
-          onRemove={connectable() ? undefined : () => m.remove(project.id, "tasks", task.id)}
+          onRemove={() => m.remove(project.id, "tasks", task.id)}
         />
       ))}
       <AddRow prompt={t("projects.neueAufgabe")} add={(title) => m.addTask(project.id, title)} />
@@ -248,17 +248,17 @@ function Milestones({ project }: { project: m.Project }) {
             }}
             onToggle={() => set(stone.id, { done: !stone.done })}
             removeHelp={t("projects.meilensteinEntfernen")}
-            onRemove={connectable() ? undefined : () => m.remove(project.id, "milestones", stone.id)}
+            onRemove={() => m.remove(project.id, "milestones", stone.id)}
           />
         ))}
-      {!connectable() && <AddRow
+      <AddRow
         prompt={t("projects.neuerMeilenstein")}
         add={(title) =>
           m.change(project.id, {
             milestones: [...project.milestones, { id: newId(), title, date: today(), done: false }],
           })
         }
-      />}
+      />
     </>
   );
 }
