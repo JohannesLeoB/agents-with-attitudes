@@ -12,24 +12,36 @@ const answers = path.join(root, 'Files')
 const attachments = path.join(root, 'Attachments')
 
 /** A conversation as stored: the screen's part, and the model's part of each turn (what came after the user's message). */
-export type Stored = Conversation & { version: 1; wire: Record<string, unknown[]> }
+export type Stored = Conversation & { version: 1; wire: Record<string, unknown[]>; /** The server compacts this conversation's earlier turns: switched on when it grew past the model's window. */ compact?: boolean }
 
 const fileOf = (id: string) => path.join(conversations, id.replace(/[^\w-]/g, '') + '.json')
 
-export function read(id: string): Stored | undefined {
-  try {
-    const stored = JSON.parse(fs.readFileSync(fileOf(id), 'utf8')) as Stored
-    // A turn that was running when the app closed did not finish: it is settled as interrupted, its open cards as declined.
-    for (const turn of stored.turns)
-      if (turn.status === 'running') {
-        turn.status = 'failed'
-        turn.blocks = turn.blocks.map((block) => (block.type === 'card' && block.state === 'pending' ? { ...block, state: 'declined' as const } : block.type === 'thinking' ? { ...block, live: false } : block))
-      }
-    return stored
-  } catch {
-    return undefined
-  }
+/** One object per conversation while it is in use: a running turn, a rename, a pin, an undo and a second question all change this one object, so none of them writes over another's change.
+ * It is dropped when nothing runs in the conversation any more (`release`). */
+const open = new Map<string, Stored>()
+
+const parse = (id: string): Stored | undefined => {
+  try { return JSON.parse(fs.readFileSync(fileOf(id), 'utf8')) as Stored } catch { return undefined }
 }
+
+/** The conversation, from memory when it is in use, else from disk. A turn that was running when the app closed did not finish: it is settled as interrupted and its open cards as declined.
+ * A turn that is running now is never touched (a conversation in memory is the live one). */
+export function get(id: string): Stored | undefined {
+  const have = open.get(id)
+  if (have) return have
+  const stored = parse(id)
+  if (!stored) return undefined
+  for (const turn of stored.turns)
+    if (turn.status === 'running') {
+      turn.status = 'failed'
+      turn.blocks = turn.blocks.map((block) => (block.type === 'card' && block.state === 'pending' ? { ...block, state: 'declined' as const } : block.type === 'thinking' ? { ...block, live: false } : block))
+    }
+  open.set(id, stored)
+  return stored
+}
+
+/** Lets go of the in-memory object when nothing is running in it. */
+export const release = (id: string) => void open.delete(id)
 
 export function write(stored: Stored) {
   fs.mkdirSync(conversations, { recursive: true })
@@ -40,7 +52,9 @@ export function write(stored: Stored) {
 }
 
 export function create(id: string, title: string, area: string, now: number): Stored {
-  return { version: 1, id, title, created: now, updated: now, pinned: false, area, mentions: [], turns: [], wire: {} }
+  const made: Stored = { version: 1, id, title, created: now, updated: now, pinned: false, area, mentions: [], turns: [], wire: {}, compact: false }
+  open.set(id, made)
+  return made
 }
 
 const previewOf = (turns: Turn[]) => {
@@ -53,7 +67,8 @@ export function list(running: (id: string) => boolean): ConversationSummary[] {
   if (!fs.existsSync(conversations)) return []
   const found: ConversationSummary[] = []
   for (const name of fs.readdirSync(conversations).filter((entry) => entry.endsWith('.json'))) {
-    const stored = read(name.slice(0, -5))
+    const id = name.slice(0, -5)
+    const stored = open.get(id) ?? parse(id)
     if (stored) found.push({ id: stored.id, title: stored.title, created: stored.created, updated: stored.updated, pinned: stored.pinned, area: stored.area, preview: previewOf(stored.turns), turns: stored.turns.length, running: running(stored.id) })
   }
   return found.sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated - a.updated)
@@ -61,14 +76,14 @@ export function list(running: (id: string) => boolean): ConversationSummary[] {
 
 /** Without the model's part: what the renderer needs. */
 export function view(id: string): Conversation | undefined {
-  const stored = read(id)
+  const stored = get(id)
   if (!stored) return undefined
-  const { version: _version, wire: _wire, ...shown } = stored
-  return shown
+  const { version: _version, wire: _wire, compact: _compact, ...shown } = stored
+  return structuredClone(shown)
 }
 
 export function change(id: string, edit: { title?: string; pinned?: boolean }) {
-  const stored = read(id)
+  const stored = get(id)
   if (!stored) return
   if (edit.title !== undefined && edit.title.trim()) stored.title = edit.title.trim()
   if (edit.pinned !== undefined) stored.pinned = edit.pinned
@@ -77,6 +92,7 @@ export function change(id: string, edit: { title?: string; pinned?: boolean }) {
 
 /** A conversation goes aside, never away: its file moves into the folder of deleted ones. */
 export function remove(id: string) {
+  open.delete(id)
   const file = fileOf(id)
   if (!fs.existsSync(file)) return
   const aside = path.join(root, 'Deleted')
@@ -115,5 +131,12 @@ export function attach(conversation: string, id: string, name: string, bytes: Ui
 export const attachedFile = (conversation: string, id: string, name: string) =>
   path.join(attachments, conversation.replace(/[^\w-]/g, ''), id.replace(/[^\w-]/g, ''), cleanName(name))
 
-/** Whether a path lies in what the assistant keeps (answers and attachments). */
-export const kept = (file: string) => within(answers, file) || within(attachments, file)
+/** Whether a path lies in what the assistant keeps (answers and attachments), after `..` and links are resolved. */
+export function kept(file: string): boolean {
+  try {
+    const real = fs.realpathSync(file)
+    return [answers, attachments].some((folder) => fs.existsSync(folder) && within(fs.realpathSync(folder), real))
+  } catch {
+    return false
+  }
+}

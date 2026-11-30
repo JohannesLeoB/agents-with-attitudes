@@ -19,6 +19,7 @@ import {
   LaneRow,
   Mark,
   Menu,
+  MenuChevron,
   NumberField,
   Placeholder,
   Rail,
@@ -31,6 +32,8 @@ import {
   CanvasWell,
   CommandMenu,
   Kbd,
+  LockScreen,
+  OrbFace,
   Swatches,
   SymbolButton,
   Table,
@@ -512,6 +515,31 @@ const scenes: Record<string, () => ReactNode> = {
           <rect x={60} y={120} width={300} height={80} fill="none" stroke="var(--color-ink)" />
         </Surface>
       </CanvasWell>
+    </div>
+  ),
+  LockScreen: () => (
+    <div style={{ position: 'relative', height: 320, overflow: 'hidden', borderRadius: 'var(--raster-laneRadius)' }}>
+      <LockScreen
+        inline
+        initials="JP"
+        name="Johanna Prüfer"
+        asking={false}
+        touch
+        waiting={false}
+        labels={{ touch: 'Mit Touch ID entsperren', touchWaiting: 'Warte auf Touch ID', password: 'Passwort eingeben', unlock: 'Entsperren', useTouch: 'Touch ID', prompt: 'Passwort' }}
+        onTouch={noop}
+        onAsk={noop}
+        onSubmit={noop}
+        onBack={noop}
+      />
+    </div>
+  ),
+  OrbFace: () => (
+    <div className="line" style={{ background: 'var(--color-lane)', padding: 'var(--size-16)', gap: 'var(--size-16)' }}>
+      {(['open', 'curious', 'sleep', 'closed', 'listen', 'joy', 'low'] as const).map((mood) => (
+        <OrbFace key={mood} mood={mood} />
+      ))}
+      <OrbFace busy look="work" />
     </div>
   ),
   Toast: () => (
@@ -1043,7 +1071,15 @@ scenes.PrintedPage = () => (
 /** The menu panel on its own, without the host that places it. */
 scenes.Menu = () => (
   <div className="menu" style={{ display: 'inline-block' }}>
-    <Menu entries={[{ label: 'Antworten', hint: '⌘R' }, { label: 'Weiterleiten' }, { label: 'Ungelesen', checked: true }, 'separator', { label: 'In Rechnungen legen', disabled: true }, { label: 'Löschen', signal: true }]} />
+    <Menu entries={[{ label: 'Antworten', hint: '⌘R' }, { label: 'Drucken', more: [{ label: 'A4', checked: true }, { label: 'A3' }, { label: 'Letter' }] }, { label: 'Weiterleiten' }, { label: 'Ungelesen', checked: true }, 'separator', { label: 'In Rechnungen legen', disabled: true }, { label: 'Löschen', signal: true }]} />
+  </div>
+)
+
+/** A button that does its thing at once, with the chevron beside it for the other ways. */
+scenes.MenuChevron = () => (
+  <div className="line">
+    <TextButton accent icon="export">PDF</TextButton>
+    <MenuChevron help="Papierformat wählen" entries={[{ label: 'A4', checked: true }, { label: 'A3' }, { label: 'Letter' }]} />
   </div>
 )
 

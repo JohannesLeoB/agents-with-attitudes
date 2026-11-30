@@ -245,7 +245,7 @@ export function DiffBlock({ files }: { files: DiffFile[] }) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------- the card of a change
 
-export type CardView = { id: string; tool: string; title: string; rows: CardRow[]; diff?: DiffFile[]; state: 'pending' | 'confirmed' | 'declined' | 'failed' | 'unchanged'; result?: Said; link?: string; undo?: boolean }
+export type CardView = { id: string; tool: string; title: string; rows: CardRow[]; diff?: DiffFile[]; state: 'pending' | 'confirmed' | 'declined' | 'failed' | 'unchanged'; result?: Said; link?: string; undo?: boolean; from?: SourceRef }
 
 const CARD_ICON: Record<string, Icon> = {
   change_stock: 'box', change_project: 'folder', create_project: 'folder', rename_project: 'folder', add_project_file: 'doc', draft_mail: 'compose', send_mail: 'send', move_mail: 'archive', flag_mail: 'flag',
@@ -268,6 +268,7 @@ export function ConfirmCard({ card, onDecide, onUndo, onOpen, fieldName }: { car
         <span><small>{named(`assistant.card.${card.tool}`, card.tool)}</small><b>{card.title}</b></span>
         {card.state !== 'pending' && <Chip filled={card.state === 'confirmed'}>{t(`assistant.card.state.${card.state}`)}</Chip>}
       </header>
+      {card.from && <p className="card-from"><Glyph icon="alert" small />{t('assistant.card.after', card.from.label)}</p>}
       {!!card.rows.length && (
         <dl>
           {card.rows.map((row, index) => (

@@ -67,7 +67,7 @@ export function setPeriod(period: Period) {
   void load();
 }
 
-/** DurationText.seconds of the Swift app: "1:30" is hours and minutes, a number with min, m, std or h is that unit, a bare number is hours ("1,5" is an hour and a half); a comma is a decimal point. */
+/** Like DurationText.seconds of the Swift app ("1:30" is hours and minutes, a number with min, m, std or h is that unit, a comma is a decimal point), with one difference: a bare number is minutes ("90" is 1:30), as short entries are what gets booked. "1,5" is an hour and a half. */
 export function seconds(text: string): number | undefined {
   const clean = text.trim().toLowerCase().replace(",", ".");
   if (!clean) return undefined;
@@ -84,7 +84,9 @@ export function seconds(text: string): number | undefined {
     return value === undefined ? undefined : positive(value * unit);
   }
   const value = number(clean);
-  return value === undefined ? undefined : positive(value * 3600);
+  if (value === undefined) return undefined;
+  // A bare number with a decimal point is hours ("1,5"), a whole number is minutes ("90").
+  return positive(Number.isInteger(value) ? value * 60 : value * 3600);
 }
 
 export const hours = (total: number) => (total / 3600).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });

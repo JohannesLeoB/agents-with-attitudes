@@ -23,8 +23,10 @@ public enum Tokens {
         public static let _120 = 120.0
         public static let _168 = 168.0
         public static let _200 = 200.0
+        public static let _212 = 212.0
         public static let _228 = 228.0
         public static let _600 = 600.0
+        public static let _900 = 900.0
     }
     public enum Radius {
         public static let _2 = 2.0
@@ -102,9 +104,15 @@ public enum Tokens {
         public static let overlayScaleDigits = 3
     }
     public enum Opacity {
+        public static let _12 = 0.12
+        public static let _14 = 0.14
+        public static let _28 = 0.28
         public static let _35 = 0.35
         public static let _40 = 0.4
+        public static let _55 = 0.55
         public static let _72 = 0.72
+        public static let _75 = 0.75
+        public static let _95 = 0.95
     }
     public enum Confirm {
         public static let eraseEdge = 0.2

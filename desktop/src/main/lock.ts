@@ -2,11 +2,11 @@
 // refuses the page's data calls and holds the assistant. The page decides when to lock (idle time, leaving the app, on demand) and tells; it can never tell the main process to open.
 // The passcode is kept as a salted hash (scrypt), never as it was typed: in the Keychain on the Mac, in an encrypted file (safeStorage) elsewhere; never in the settings table.
 import { safeStorage, systemPreferences } from 'electron'
-import { execFile } from 'node:child_process'
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Result } from '../shared/basics'
+import * as keychain from './connectors/keychain'
 import * as settings from './settings'
 import { support } from './sqlite'
 
@@ -18,14 +18,9 @@ const file = () => path.join(support, 'lock.json')
 
 const hash = (code: string, salt: Buffer) => new Promise<Buffer>((resolve, reject) => scrypt(code, salt, 32, (error, key) => (error ? reject(error) : resolve(key))))
 
-const security = (...args: string[]) =>
-  new Promise<string | undefined>((resolve) => {
-    execFile('security', args, (error, stdout) => resolve(error ? undefined : stdout.replace(/\n$/, '')))
-  })
-
 /** "salt:hash" in hex, or nothing when no passcode is set. */
 async function stored(): Promise<string | undefined> {
-  if (process.platform === 'darwin') return (await security('find-generic-password', '-s', service, '-a', account, '-w')) || undefined
+  if (process.platform === 'darwin') return keychain.read(service, account)
   try {
     if (safeStorage.isEncryptionAvailable()) {
       const sealed = JSON.parse(fs.readFileSync(file(), 'utf8')).passcode
@@ -37,8 +32,8 @@ async function stored(): Promise<string | undefined> {
 
 async function keep(value: string | undefined): Promise<Result> {
   if (process.platform === 'darwin') {
-    if (value === undefined) await security('delete-generic-password', '-s', service, '-a', account)
-    else if ((await security('add-generic-password', '-U', '-s', service, '-a', account, '-w', value)) === undefined) return { error: { key: 'shell.lock.passcodeNotSaved', args: [] } }
+    if (value === undefined) await keychain.remove(service, account)
+    else if (!(await keychain.write(service, account, value))) return { error: { key: 'shell.lock.passcodeNotSaved', args: [] } }
     return {}
   }
   try {

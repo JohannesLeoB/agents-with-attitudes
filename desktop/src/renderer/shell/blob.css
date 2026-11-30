@@ -1,0 +1,272 @@
+/* The blob: a dark shape above the first lane that holds the areas menu. The code places it (left, top or bottom, width); its widths are the raster's. */
+.blob {
+  position: fixed;
+  z-index: var(--layer-blob);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--raster-laneRadius);
+  background: var(--color-orb);
+  color: var(--color-orbEye);
+  box-shadow: var(--shadow-floating);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    width var(--motion-duration-expand) var(--motion-easing-bloom),
+    left var(--motion-duration-expand) var(--motion-easing-bloom),
+    top var(--motion-duration-expand) var(--motion-easing-bloom),
+    border-radius var(--motion-duration-short) var(--motion-easing-ease);
+}
+.blob.dragging {
+  transition: none;
+  cursor: grabbing;
+  box-shadow: var(--shadow-dragImage);
+}
+/* Docked to a side edge: a tab that shows only its inner rounding, and grows under the pointer. */
+.blob.docked.leading {
+  border-radius: 0 var(--raster-laneRadius) var(--raster-laneRadius) 0;
+}
+.blob.docked.trailing {
+  border-radius: var(--raster-laneRadius) 0 0 var(--raster-laneRadius);
+}
+.blob.docked .blob-face {
+  justify-content: center;
+  padding: 0;
+}
+.blob.docked.trailing .blob-face {
+  flex-direction: row-reverse;
+}
+.blob.breathing {
+  animation: blob-breath calc(var(--motion-duration-blobBlinkInterval) / 2) ease-in-out infinite alternate;
+}
+.blob.hop {
+  animation: blob-hop var(--motion-duration-expand) ease-out 2 alternate;
+}
+.blob.shake {
+  animation: blob-shake calc(var(--motion-duration-expand) * 2 / var(--count-blobShakes)) ease-in-out var(--count-blobShakes);
+}
+@keyframes blob-breath {
+  to {
+    scale: var(--scale-blobBreath);
+  }
+}
+@keyframes blob-hop {
+  to {
+    translate: 0 calc(var(--size-4) * -1);
+  }
+}
+@keyframes blob-shake {
+  25% {
+    translate: var(--size-2) 0;
+  }
+  75% {
+    translate: calc(var(--size-2) * -1) 0;
+  }
+}
+
+/* The face row: the face, the name or the search field, the dot. */
+.blob-face {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  height: var(--size-44);
+  padding: 0 var(--raster-cornerInset);
+  cursor: grab;
+  outline: 0;
+}
+.blob-face:focus-visible {
+  box-shadow: inset 0 0 0 var(--size-2) var(--color-inkTertiary);
+  border-radius: var(--raster-laneRadius);
+}
+.blob.menu-open .blob-face {
+  cursor: default;
+}
+.blob .face {
+  position: relative;
+  flex: none;
+  width: var(--size-28);
+  height: var(--size-28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-orbEye);
+}
+.blob .face:has(.orb) {
+  box-shadow: none;
+}
+.blob .name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--typography-textStyle-bodyEmphasis-fontSize);
+  font-weight: var(--typography-textStyle-bodyEmphasis-fontWeight);
+  opacity: 0;
+  transition: opacity var(--motion-duration-short) var(--motion-easing-ease);
+}
+.blob.awake .name {
+  opacity: 1;
+  transition-delay: var(--motion-duration-short);
+}
+.blob-search {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-28);
+  color: inherit;
+  font-size: var(--typography-textStyle-body-fontSize);
+}
+.blob-search::placeholder {
+  color: color-mix(in srgb, var(--color-orbEye) calc(var(--opacity-55) * 100%), transparent);
+}
+
+/* The eyes follow the pointer: the code sets where to look. Mood sets how open they are. */
+.blob em {
+  display: flex;
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform var(--motion-duration-short) var(--motion-easing-ease);
+}
+.blob i {
+  width: var(--size-4);
+  height: calc(var(--size-8) * var(--scale-blobEyeShut));
+  margin: 0 calc(var(--size-4) / 2);
+  border-radius: var(--radius-2);
+  background: var(--color-orbEye);
+  transition:
+    height var(--motion-duration-expand) var(--motion-easing-ease),
+    transform var(--motion-duration-expand) var(--motion-easing-ease);
+}
+.blob .face[data-eyes="open"] i,
+.blob .face[data-eyes="wide"] i {
+  height: var(--size-8);
+  animation: blink calc(var(--motion-duration-blobBlinkInterval) * 2) infinite;
+}
+.blob .face[data-eyes="wide"] em {
+  scale: var(--scale-blobEyeListen);
+}
+.blob .face[data-eyes="low"] i {
+  height: calc(var(--size-8) * var(--scale-blobEyeLow));
+  transform: translateY(var(--size-2));
+}
+.blob .face[data-eyes="shut"] i {
+  transform: translateY(var(--size-1p3));
+}
+/* Joy: the eyes are arcs. */
+.blob .face[data-eyes="joy"] i {
+  width: var(--size-8);
+  height: var(--size-4);
+  margin: 0 calc(var(--size-2) / 2);
+  border-radius: 50% 50% 0 0;
+  background: none;
+  border-top: var(--size-2) solid var(--color-orbEye);
+}
+/* A wink: both lids close and open once. */
+.blob .face[data-wink] i {
+  animation: wink calc(var(--motion-duration-expand) * 2) ease-in-out;
+}
+@keyframes blink {
+  0%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  98% {
+    transform: scaleY(var(--scale-blobBlink));
+  }
+}
+@keyframes wink {
+  40%,
+  60% {
+    transform: scaleY(var(--scale-blobWink));
+  }
+}
+
+/* News: a dot at the corner; a failure's dot is the signal colour. */
+.blob .dot {
+  position: absolute;
+  top: var(--size-8);
+  right: var(--size-8);
+  width: var(--size-4);
+  height: var(--size-4);
+  border-radius: 50%;
+  background: var(--color-orbEye);
+  animation: pulse var(--motion-duration-blobBlinkInterval) infinite;
+}
+.blob .dot.signal {
+  background: var(--color-signal);
+}
+/* Something syncs: a ring turns around the face. */
+.blob.syncing .face::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--size-4) * -1);
+  border-radius: 50%;
+  border: var(--size-1) solid transparent;
+  border-top-color: var(--color-orbEye);
+  animation: turn calc(var(--motion-duration-expand) * 4) linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(calc(var(--ratio-quarterTurn) * 4 * 1turn));
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(var(--scale-blobPulse));
+  }
+}
+
+/* The areas, out of the blob's own shape. */
+.blob-menu {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--size-8) var(--size-8);
+  scrollbar-width: none;
+}
+.blob-menu button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+  width: 100%;
+  min-height: var(--size-28);
+  padding: 0 var(--size-12);
+  border-radius: var(--raster-rowRadius);
+  color: inherit;
+  white-space: nowrap;
+}
+.blob-menu button > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.blob-menu button.current {
+  font-weight: var(--typography-textStyle-bodyStrong-fontWeight);
+}
+.blob-menu button.hot {
+  background: color-mix(in srgb, var(--color-orbEye) calc(var(--opacity-12) * 100%), transparent);
+}
+.blob-menu small {
+  color: color-mix(in srgb, var(--color-orbEye) calc(var(--opacity-72) * 100%), transparent);
+}
+.blob-menu hr {
+  flex: none;
+  border: 0;
+  border-top: var(--size-1) solid color-mix(in srgb, var(--color-orbEye) calc(var(--opacity-28) * 100%), transparent);
+  margin: var(--size-4) var(--size-12);
+}
+.blob-menu p {
+  padding: 0 var(--size-12);
+  line-height: var(--size-28);
+  color: color-mix(in srgb, var(--color-orbEye) calc(var(--opacity-55) * 100%), transparent);
+}

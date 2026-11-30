@@ -1848,6 +1848,14 @@
   "shell.lock.passcode.old": {
    "de": "Bisheriger Code",
    "en": "Current passcode"
+  },
+  "chrome.paper": {
+   "de": "Papierformat wählen",
+   "en": "Choose paper format"
+  },
+  "chrome.more": {
+   "de": "Weitere Möglichkeiten",
+   "en": "More ways"
   }
  }
 }

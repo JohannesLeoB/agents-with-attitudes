@@ -5,20 +5,19 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { SourceRef } from '../shared/assistant_record'
 import { emptyFacts } from '../shared/project_facts'
-import type { FolderRules } from '../shared/project_record'
 import * as store from './assistant_store'
 import { changing, unchanged } from './assistant_changes'
-import { find, refusal, type Context, type Outcome, type Tool } from './assistant_tools'
+import { find, foreign, object, refusal, rulesOf, text, whole, type Outcome, type Tool } from './assistant_tools'
 import type { Schema } from './assistant_validate'
 import * as projects from './projects'
 import * as settings from './settings'
 import { hasTable, open, support } from './sqlite'
 
-const object = (properties: Record<string, Schema>, required: string[] = []): Schema => ({ type: 'object', properties, required, additionalProperties: false })
-const text = (description: string): Schema => ({ type: 'string', description })
-const whole = (description: string): Schema => ({ type: 'integer', description, minimum: 0 })
-const rulesOf = (context: Context) => context.grounding.rules as FolderRules | undefined
 const failed = (reason: string, key = 'assistant.fail.other', ...args: string[]): Outcome => ({ text: reason, error: true, said: { key, args: args.length ? args : [reason] } })
+
+/** Settings the assistant neither writes nor reads: the keys that hold MCP server commands, the repositories it may work in, its own ask switch, the lock and the passcode are changed in Settings by the user. */
+const guarded = (key: string) => /passcode/i.test(key) || /^settings\.lock/.test(key) || /^assistant\.(mcp|ask|repositories)/.test(key)
+const secret = (key: string) => /passcode/i.test(key)
 
 const AREAS = ['today', 'mail', 'assistant', 'projects', 'draws', 'stash', 'knowledge', 'settings']
 
@@ -58,10 +57,10 @@ export const actionTools: Tool[] = [
     async run(input, context) {
       const rows = [{ label: 'op', value: input.op }, ...Object.entries(input).filter(([key]) => key !== 'op' && key !== 'work').map(([label, value]) => ({ label, value: String(value) }))]
       return changing(context, { tool: 'edit_work', title: input.work, rows }, async () => {
-        await context.act('draws', input)
+        const made = (await context.act('draws', input)) as { undoId?: string }
         return {
           said: { key: `assistant.done.edit_work.${input.op}`, args: [input.work] }, text: `${input.work}: ${input.op}`, sources: [{ kind: 'draws', label: input.work, key: input.work }],
-          undo: async () => { await context.act('draws', { op: 'undo', work: input.work }); return { key: 'assistant.undone.edit_work', args: [input.work] } },
+          undo: async () => { await context.act('draws', { op: 'undo', work: input.work, undoId: made.undoId }); return { key: 'assistant.undone.edit_work', args: [input.work] } },
         }
       })
     },
@@ -120,8 +119,8 @@ export const actionTools: Tool[] = [
       if (!project) return failed(`No project ${input.id}.`, 'assistant.fail.noProject', String(input.id))
       let bytes: Uint8Array
       if (input.answer_file) {
-        if (!store.kept(input.answer_file) || !fs.existsSync(input.answer_file)) return failed('That is not a file this assistant made.', 'assistant.fail.notMine')
-        bytes = fs.readFileSync(input.answer_file)
+        if (!store.kept(input.answer_file)) return failed('That is not a file this assistant made.', 'assistant.fail.notMine')
+        bytes = fs.readFileSync(fs.realpathSync(input.answer_file))
       } else if (typeof input.content === 'string') bytes = Buffer.from(input.content, 'utf8')
       else return failed('Give content or answer_file.', 'assistant.fail.noContentFile')
       return changing(context, { tool: 'add_project_file', title: input.name, rows: [{ label: 'project', value: project.name }, { label: 'file', value: input.name }, { label: 'size', value: `${bytes.length} bytes` }] }, async () => {
@@ -148,9 +147,9 @@ export const actionTools: Tool[] = [
       if (!input.keys?.length) {
         const db = open(path.join(support, 'alfa.sqlite'))
         if (!db) return { text: 'No settings stored.' }
-        try { return { text: hasTable(db, 'setting') ? (db.prepare('select key from setting order by key').all() as { key: string }[]).map((row) => row.key).join('\n') : 'No settings stored.' } } finally { db.close() }
+        try { return { text: foreign('settings', hasTable(db, 'setting') ? (db.prepare('select key from setting order by key').all() as { key: string }[]).map((row) => row.key).filter((key) => !secret(key)).join('\n') : 'No settings stored.') } } finally { db.close() }
       }
-      return { text: JSON.stringify(settings.read(input.keys), null, 1) }
+      return { text: foreign('settings', JSON.stringify(settings.read((input.keys as string[]).filter((key) => !secret(key))), null, 1)) }
     },
   },
   {
@@ -159,6 +158,7 @@ export const actionTools: Tool[] = [
     schema: object({ key: text('Setting key'), value: { description: 'The new value' } as Schema }, ['key']),
     async run(input, context) {
       if (!/^[\w.-]{1,120}$/.test(input.key)) return failed('Not a setting key.', 'assistant.fail.badKey', input.key)
+      if (guarded(input.key)) return failed(`${input.key} is changed in Settings by the user, not by the assistant.`, 'assistant.fail.keyGuarded', input.key)
       const before = settings.read([input.key])[input.key]
       if (JSON.stringify(before) === JSON.stringify(input.value ?? null)) return unchanged(context, { tool: 'change_setting', title: input.key, rows: [] })
       return changing(context, { tool: 'change_setting', title: input.key, rows: [{ label: `raw:${input.key}`, value: `${JSON.stringify(before) ?? '-'} → ${JSON.stringify(input.value)}` }] }, async () => {

@@ -68,7 +68,9 @@
   "168": "Mindestbreite des Menüs.",
   "200": "Mindestbreite einer Kachel.",
   "228": "Höchste Höhe des Bildes einer Karte.",
-  "600": "Breite des Suchblatts (höchstens Fensterbreite minus Ränder)."
+  "600": "Breite des Suchblatts (höchstens Fensterbreite minus Ränder).",
+  "212": "Der Zeiger weckt den Blob, wenn er näher als so weit kommt.",
+  "900": "Schneller als so viele Pixel je Sekunde fliegt der Zeiger vorbei und weckt den Blob nicht; ein losgelassener Blob fliegt mit dieser Geschwindigkeit weiter."
  },
  "scale": {
   "pressButton": "Symbol- und Textknopf beim Drücken.",

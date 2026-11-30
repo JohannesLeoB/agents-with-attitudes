@@ -1,3 +1,4 @@
+import { pageSize } from "../../core/paper";
 import { useEffect, useState } from "react";
 import { Picture, PrintedList, showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
@@ -310,7 +311,7 @@ export function ImportCard({
 }
 
 /** Checkout to a sample list: the pieces as a PDF, each with its picture, its values and its amount. */
-export async function exportPiecesPdf(pieces: Piece[]) {
+export async function exportPiecesPdf(pieces: Piece[], _choice?: string, format?: string) {
   const urls = new Map<string, string>();
   for (const piece of pieces) {
     const blob = piece.image ? await fileBlob(piece.image) : undefined;
@@ -322,13 +323,13 @@ export async function exportPiecesPdf(pieces: Piece[]) {
     heading: piece.title,
     lines: [t("stash.sampleList.line", piece.amount, piece.unit).trim(), piece.values.map(([, value]) => value).join(" · ")].filter(Boolean),
   }));
-  const saved = await pdf(t("stash.sampleList.title"), <PrintedList title={t("stash.sampleList.title")} rows={rows} />);
+  const saved = await pdf(t("stash.sampleList.title"), <PrintedList title={t("stash.sampleList.title")} rows={rows} />, pageSize("portrait", format));
   urls.forEach((url) => URL.revokeObjectURL(url));
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }
 
 /** Checkout to an appliance list for the joiner: position, maker number, title, maker, group and amount, as a PDF and a CSV in the project's folder for the trades (the project folder when the scheme names none). */
-export async function placeApplianceList(pieces: Piece[], projectId?: string) {
+export async function placeApplianceList(pieces: Piece[], projectId?: string, format?: string) {
   if (!projectId) return;
   const head = [t("projects.appliances.position"), t("stash.role.makerNumber"), t("stash.role.title"), t("stash.role.maker"), t("stash.role.group"), t("projects.appliances.quantity")];
   const rows = pieces.map((piece, index) => [String(index + 1), piece.roles?.makerNumber ?? "", piece.title, piece.roles?.maker ?? "", piece.roles?.group ?? "", String(piece.amount)]);
@@ -338,6 +339,7 @@ export async function placeApplianceList(pieces: Piece[], projectId?: string) {
       title={title}
       rows={rows.map((row) => ({ id: row[0], heading: `${row[0]} · ${row[2]}`, lines: [[row[1], row[3], row[4]].filter(Boolean).join(" · "), `${head[5]}: ${row[5]}`].filter(Boolean) }))}
     />,
+    pageSize("portrait", format),
   );
   const files = [new File([toCsv([head, ...rows])], `${title}.csv`, { type: "text/csv" })];
   if (pdf) files.unshift(new File([pdf], `${title}.pdf`, { type: "application/pdf" }));

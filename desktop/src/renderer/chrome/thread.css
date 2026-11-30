@@ -717,3 +717,20 @@
 .thread.side .confirm-card dd {
   margin-bottom: var(--size-8);
 }
+
+/* A change that follows what was read from outside: the card names where. */
+.confirm-card .card-from {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-8);
+  padding: var(--size-8) var(--size-12);
+  border-radius: var(--raster-rowRadius);
+  background: var(--color-well);
+  color: var(--color-inkSecondary);
+  font-size: var(--typography-size-compact);
+  overflow-wrap: anywhere;
+}
+.confirm-card .card-from .glyph {
+  flex: none;
+  margin-top: var(--size-2);
+}

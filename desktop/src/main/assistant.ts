@@ -2,8 +2,8 @@
 // tools stream their input eagerly and are validated before they run; tools and system are the cached prefix; refusal, max_tokens and pause_turn are
 // handled by name; errors are the SDK's typed ones. The loop has no cap of its own: it ends when the model ends or the user stops it.
 // The events go to the renderer as a stream (text and thinking deltas, a step per tool, blocks); the same events are folded here into the stored turn.
-import Anthropic from '@anthropic-ai/sdk'
-import { app, ipcMain, type WebContents } from 'electron'
+import Anthropic, { toFile } from '@anthropic-ai/sdk'
+import { app, type WebContents } from 'electron'
 import fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { fold, takeSuggestions, type AssistantEvent, type Block, type Checked, type Conversation, type Grounding, type KeyKind, type McpServer, type Said, type ModelEntry, type NoticeKind, type Send, type SourceRef, type Turn, type TurnStatus } from '../shared/assistant_record'
@@ -40,7 +40,11 @@ async function githubToken() {
   return stubFile ? (stub ??= stubClient(stubFile)).githubToken : readKey('github')
 }
 
-export async function models(): Promise<{ models: ModelEntry[]; error?: { kind: NoticeKind; text: string } }> {
+let modelList: { models: ModelEntry[]; error?: { kind: NoticeKind; text: string } } | undefined
+
+/** The models the server lists. Kept after the first answer: a question does not ask again; Settings asks fresh (`fresh`), and a new key forgets the list. */
+export async function models(fresh = false): Promise<{ models: ModelEntry[]; error?: { kind: NoticeKind; text: string } }> {
+  if (modelList && !fresh && !modelList.error) return modelList
   const client = await clientFor()
   if (!client) return { models: [], error: { kind: 'no_key', text: '' } }
   try {
@@ -48,8 +52,8 @@ export async function models(): Promise<{ models: ModelEntry[]; error?: { kind: 
     const page = (await client.models.list({ limit: 1000 } as never)) as { data: any[] }
     for (const model of page.data)
       if (!model.lifecycle || model.lifecycle === 'active')
-        found.push({ id: model.id, name: model.display_name || model.id, maxTokens: model.max_tokens ?? null, adaptive: !!model.capabilities?.thinking?.types?.adaptive?.supported })
-    return { models: found }
+        found.push({ id: model.id, name: model.display_name || model.id, maxTokens: model.max_tokens ?? null, adaptive: !!model.capabilities?.thinking?.types?.adaptive?.supported, compacts: !!model.capabilities?.context_management?.compact_20260112?.supported })
+    return (modelList = { models: found })
   } catch (error) {
     return { models: [], error: classify(error) }
   }
@@ -101,9 +105,6 @@ function systemText(grounding: Grounding): string {
   if (grounding.role.trim()) parts.push(say('assistant.desktop.prompt.role', language, grounding.role.trim()))
   if (grounding.tone.trim()) parts.push(say('assistant.desktop.prompt.tone', language, grounding.tone.trim()))
   parts.push(say('assistant.desktop.prompt.language', language, say(language === 'en' ? 'assistant.desktop.language.en' : 'assistant.desktop.language.de', language)))
-  const packs = [...new Set(stash.listDatasets().flatMap((dataset) => dataset.packs))]
-  const titles = stash.packs().filter((pack) => packs.includes(pack.id)).map((pack) => pack.title)
-  if (titles.length) parts.push(say('assistant.desktop.prompt.packs', language, titles.join(', ')))
   parts.push(say('assistant.desktop.prompt.foreign', language), say('assistant.desktop.prompt.tools', language), say('assistant.desktop.prompt.style', language))
   if (grounding.repositories.length) parts.push(say('assistant.desktop.prompt.repositories', language, grounding.repositories.join(', ')))
   return parts.join('\n\n')
@@ -115,6 +116,10 @@ function contextText(grounding: Grounding, mentions: Send['mentions']): string {
   const lines = [say('assistant.desktop.context.today', language, new Date().toLocaleDateString(language === 'en' ? 'en-GB' : 'de-DE', { dateStyle: 'full' })), say('assistant.desktop.context.area', language, grounding.area)]
   if (grounding.profile.name) lines.push(say('assistant.desktop.context.user', language, grounding.profile.name, grounding.profile.role))
   if (grounding.company) lines.push(say('assistant.desktop.context.company', language, grounding.company))
+  // The packs in use come with the question, not in the cached prefix: they change when a dataset takes another pack.
+  const used = [...new Set(stash.listDatasets().flatMap((dataset) => dataset.packs))]
+  const titles = stash.packs().filter((pack) => used.includes(pack.id)).map((pack) => pack.title)
+  if (titles.length) lines.push(say('assistant.desktop.prompt.packs', language, titles.join(', ')))
   const all = [...(grounding.selection ? [grounding.selection] : []), ...mentions]
   if (all.length) {
     lines.push(say('assistant.desktop.context.mentions', language))
@@ -137,17 +142,36 @@ function userMessage(turn: Turn, context: string) {
 
 const TEXTUAL = /^(text\/|application\/(json|xml|x-yaml|yaml|csv))|\.(txt|md|csv|json|xml|yaml|yml|html|css|js|ts|tsx|swift|py)$/i
 
-/** Replaces the attachment markers of a message by what the API takes: a picture, a PDF, or the text of the file. */
+const IMAGE = /^image\/(png|jpe?g|gif|webp)$/
+
+/** Uploads each picture or PDF of a message once through the Files API and keeps its id with the attachment, so a later request names it instead of sending its bytes again.
+ * A file that cannot be uploaded stays inline. */
+async function uploaded(client: Client, conversation: string, message: any) {
+  if (!Array.isArray(message.content)) return
+  for (const block of message.content) {
+    const file = block.__attachment as { id: string; name: string; type: string; size: number; fileId?: string } | undefined
+    if (!file || file.fileId || !(IMAGE.test(file.type) || file.type === 'application/pdf')) continue
+    try {
+      const bytes = fs.readFileSync(store.attachedFile(conversation, file.id, file.name))
+      const made = await (client as Anthropic).files.upload({ file: await toFile(bytes, file.name, { type: file.type === 'image/jpg' ? 'image/jpeg' : file.type }) })
+      file.fileId = made.id
+    } catch { /* it goes inline below */ }
+  }
+}
+
+/** Replaces the attachment markers of a message by what the API takes: a file id, or the bytes when there is none, or the text of the file. */
 function resolved(conversation: string, message: any): any {
   if (!Array.isArray(message.content)) return message
   return {
     ...message,
     content: message.content.map((block: any) => {
       if (!block.__attachment) return block
-      const file = block.__attachment as { id: string; name: string; type: string; size: number }
+      const file = block.__attachment as { id: string; name: string; type: string; size: number; fileId?: string }
+      const type = file.type === 'image/jpg' ? 'image/jpeg' : file.type
+      if (file.fileId) return IMAGE.test(file.type) ? { type: 'image', source: { type: 'file', file_id: file.fileId } } : { type: 'document', source: { type: 'file', file_id: file.fileId }, title: file.name }
       let bytes: Buffer
       try { bytes = fs.readFileSync(store.attachedFile(conversation, file.id, file.name)) } catch { return { type: 'text', text: `[attachment ${file.name} is no longer on disk]` } }
-      if (/^image\/(png|jpe?g|gif|webp)$/.test(file.type)) return { type: 'image', source: { type: 'base64', media_type: file.type === 'image/jpg' ? 'image/jpeg' : file.type, data: bytes.toString('base64') } }
+      if (IMAGE.test(file.type)) return { type: 'image', source: { type: 'base64', media_type: type, data: bytes.toString('base64') } }
       if (file.type === 'application/pdf') return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: bytes.toString('base64') }, title: file.name }
       if (TEXTUAL.test(file.type) || TEXTUAL.test(file.name)) return { type: 'text', text: tools.foreign(`file ${file.name}`, bytes.toString('utf8')) }
       return { type: 'text', text: `[attachment ${file.name} (${file.type || 'unknown type'}, ${file.size} bytes) cannot be read as text]` }
@@ -173,9 +197,13 @@ export function install(handle: (channel: string, work: (event: Electron.IpcMain
   handle('assistantStop', (_event, conversation: string) => stop(conversation))
   handle('assistantDecide', (_event, card: string, accept: boolean) => { deciding.get(card)?.(accept); return true })
   handle('assistantUndo', async (_event, conversation: string, card: string) => undo(conversation, card))
-  handle('assistantModels', () => models())
+  handle('assistantModels', () => models(true))
   handle('assistantKeyState', () => keyState())
-  handle('assistantSetKey', (_event, kind: KeyKind, value: string) => setKey(kind, value))
+  handle('assistantSetKey', (_event, kind: KeyKind, value: string) => {
+    const done = setKey(kind, value)
+    if (kind === 'claude') modelList = undefined
+    return done
+  })
   handle('assistantCheck', (_event, kind: 'claude' | 'github' | 'mcp', server?: McpServer) => check(kind, server))
   handle('assistantList', () => list())
   handle('assistantIssues', async (_event, repo: string) => {
@@ -186,7 +214,9 @@ export function install(handle: (channel: string, work: (event: Electron.IpcMain
   handle('assistantChange', (_event, id: string, edit: { title?: string; pinned?: boolean }) => { store.change(id, edit); return true })
   handle('assistantRemove', (_event, id: string) => { stop(id); store.remove(id); return true })
   // The renderer's answer to a request of the main process (a drawing, an opened area, an edit of a work).
-  ipcMain.handle('assistantActed', (_event, id: string, answer: { value?: unknown; error?: string; said?: Said }) => { acting.get(id)?.(answer); acting.delete(id); return true })
+  handle('assistantActed', (_event, id: string, answer: { value?: unknown; error?: string; said?: Said }) => { acting.get(id)?.(answer); acting.delete(id); return true })
+  // The servers of the settings connect once, now, in the background.
+  void mcp.tools(new AbortController().signal).catch(() => undefined)
   app.on('before-quit', () => mcp.closeAll())
 }
 
@@ -200,7 +230,7 @@ async function undo(conversation: string, card: string): Promise<{ said: Said; e
   undoing.delete(card)
   try {
     const said = await how()
-    const stored = store.read(conversation)
+    const stored = store.get(conversation)
     if (stored) {
       for (const turn of stored.turns) turn.blocks = turn.blocks.map((block) => (block.type === 'card' && block.id === card ? { ...block, state: 'declined' as const, undo: false, result: said } : block))
       store.write(stored)
@@ -213,7 +243,7 @@ async function undo(conversation: string, card: string): Promise<{ said: Said; e
 
 async function send(sender: WebContents, input: Send): Promise<{ conversation: string; turn: string }> {
   const now = Date.now()
-  const stored = (input.conversation && store.read(input.conversation)) || store.create(randomUUID().slice(0, 8), input.text.split('\n')[0].trim().slice(0, 60) || '…', input.grounding.area, now)
+  const stored = (input.conversation && store.get(input.conversation)) || store.create(randomUUID().slice(0, 8), input.text.split('\n')[0].trim().slice(0, 60) || '…', input.grounding.area, now)
   const turn: Turn = {
     id: randomUUID().slice(0, 8), at: now, text: input.text, mentions: input.mentions, area: input.grounding.area, blocks: [], status: 'running', attachments: [],
   }
@@ -229,7 +259,10 @@ async function send(sender: WebContents, input: Send): Promise<{ conversation: s
   store.write(stored)
   const abort = new AbortController()
   running.set(turn.id, { abort, conversation: stored.id, turn: turn.id })
-  void run(sender, stored, turn, input.grounding, abort).finally(() => running.delete(turn.id))
+  void run(sender, stored, turn, input.grounding, abort).finally(() => {
+    running.delete(turn.id)
+    if (!isRunning(stored.id)) store.release(stored.id)
+  })
   return { conversation: stored.id, turn: turn.id }
 }
 
@@ -247,6 +280,13 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
   const notice = (kind: NoticeKind, text = '') => block({ type: 'notice', id: id(), kind, text })
   const save = () => { stored.updated = Date.now(); store.write(stored) }
   const wire = stored.wire[turn.id]
+  // What this turn has read from outside. Once it is not empty, a change shows its card first and names the source (assistant_changes.changing).
+  const taint: SourceRef[] = []
+  if (turn.attachments.length) taint.push({ kind: 'file', label: turn.attachments.map((file) => file.name).join(', ') })
+  const reading = (outcome: tools.Outcome, tool: string) => {
+    for (const [, name] of outcome.text.matchAll(/<foreign source="([^"]*)">/g))
+      if (TAINTING.test(name)) taint.push(outcome.sources?.find((source) => source.kind !== 'web' || tool.startsWith('mcp')) ?? { kind: 'web', label: name.replace(/^mcp:/, '') })
+  }
 
   try {
     const client = await clientFor()
@@ -265,7 +305,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
     }
     turn.model = model.id
 
-    const all = [...tools.tools, ...writes, ...actionTools, ...estimateTools, ...(await connectorTools()), ...(await mcp.tools())].sort((a, b) => a.name.localeCompare(b.name))
+    const all = [...tools.tools, ...writes, ...actionTools, ...estimateTools, ...(await connectorTools()), ...(await mcp.tools(abort.signal))].sort((a, b) => a.name.localeCompare(b.name))
     const definitions = [
       ...all.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema as { type: 'object' }, eager_input_streaming: true })),
       { type: 'web_search_20260209', name: 'web_search' },
@@ -279,6 +319,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
         abort.signal.addEventListener('abort', () => { if (deciding.delete(card.id)) resolve(false) }, { once: true })
       }),
       undoWith: (card, how) => void undoing.set(card, how),
+      tainted: () => taint[0],
       act: (kind, args) => new Promise((resolve, reject) => {
         const request = `act-${process.pid}-${++counter}`
         abort.signal.addEventListener('abort', () => { acting.delete(request); reject(new Error('stopped')) }, { once: true })
@@ -287,19 +328,26 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
       }),
     }
 
-    const history = () => stored.turns.flatMap((past) => (stored.wire[past.id] ?? []).map((message) => resolved(stored.id, message)))
+    const history = async () => {
+      for (const past of stored.turns) for (const message of stored.wire[past.id] ?? []) await uploaded(client, stored.id, message)
+      return stored.turns.flatMap((past) => (stored.wire[past.id] ?? []).map((message) => resolved(stored.id, message)))
+    }
     let finished = false
     while (!finished) {
       // A locked app holds its turns between the model's steps.
       await lock.whenOpen()
-      const stream = (client as Anthropic).messages.stream(
+      const messages = await history()
+      const stream = (client as Anthropic).beta.messages.stream(
         {
           model: model.id,
+          betas: ['files-api-2025-04-14', ...(stored.compact ? ['compact-2026-01-12'] : [])],
+          cache_control: { type: 'ephemeral' },
+          ...(stored.compact ? { context_management: { edits: [{ type: 'compact_20260112' }] } } : {}),
           max_tokens: model.maxTokens ?? 64000,
           ...(model.adaptive ? { thinking: { type: 'adaptive', display: 'summarized' } } : {}),
           system,
           tools: definitions,
-          messages: history(),
+          messages,
         } as never,
         { signal: abort.signal },
       )
@@ -319,6 +367,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
             const step = steps.get(start.tool_use_id)
             const content = start.content
             const failed = !Array.isArray(content) && content?.type?.endsWith('_error')
+            if (!failed) taint.push({ kind: 'web', label: current(turn, step?.id ?? '') || hostOf(String(content?.url ?? '')) || 'web' })
             if (step) block({ type: 'step', id: step.id, tool: step.tool, label: current(turn, step.id), state: failed ? 'failed' : 'done', seconds: secondsSince(step.started), fail: failed ? { key: 'assistant.fail.web', args: [String(content.error_code)] } : undefined, ...(start.type === 'web_fetch_tool_result' && !failed ? { source: { kind: 'web', label: content.content?.title || content.url, url: content.url } as SourceRef } : {}) })
             if (start.type === 'web_search_tool_result' && Array.isArray(content))
               block({ type: 'search', id: id(), query: current(turn, step?.id ?? ''), hits: content.map((hit: any) => ({ url: hit.url, title: hit.title, site: hostOf(hit.url), age: hit.page_age ?? undefined })) })
@@ -362,6 +411,12 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
         break
       }
       // A turn cut off at the limit may hold a tool call that was never finished: such a call is not kept, and not run.
+      if (reason === 'model_context_window_exceeded' && !stored.compact && model.compacts) {
+        // The conversation outgrew the window: the server compacts its earlier turns from now on, and this request is made again.
+        stored.compact = true
+        save()
+        continue
+      }
       const calls = message.content.filter((part: any) => part.type === 'tool_use')
       const kept = reason === 'max_tokens' ? message.content.filter((part: any) => part.type !== 'tool_use') : message.content
       if (kept.length) wire.push({ role: 'assistant', content: kept })
@@ -398,6 +453,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
             // A locked app holds its tools.
             await lock.whenOpen()
             const outcome = await tool.run(call.input, context)
+            reading(outcome, call.name)
             settle(outcome.error ? 'failed' : 'done', outcome.sources, outcome.error ? (outcome.said ?? { key: 'assistant.fail.other', args: [outcome.text.slice(0, 200)] }) : undefined)
             return { type: 'tool_result', tool_use_id: call.id, ...(outcome.error ? { is_error: true } : {}), content: outcome.text }
           } catch (error) {
@@ -416,7 +472,9 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
     const last = [...turn.blocks].reverse().find((entry) => entry.type === 'text')
     if (finished && last?.type === 'text') {
       const taken = takeSuggestions(last.text)
-      if (taken.items.length) {
+      // A turn that read foreign text offers no buttons: what it wrote there could have put the words in the answer.
+      if (taint.length) block({ ...last, text: taken.text })
+      else if (taken.items.length) {
         block({ ...last, text: taken.text })
         block({ type: 'suggestions', id: id(), items: taken.items })
       }
@@ -450,4 +508,6 @@ const current = (turn: Turn, stepId: string) => {
   const found = turn.blocks.find((entry) => entry.id === stepId)
   return found?.type === 'step' ? found.label : ''
 }
+/** The kinds of foreign text that can steer a change: what other people wrote (mail, issues, files, tasks, calendar and contact entries, the answers of other servers). */
+const TAINTING = /^(mail|github|project file|file |calendar|contacts|clickup|airtable|mcp:)/
 const hostOf = (url: string) => { try { return new URL(url).host.replace(/^www\./, '') } catch { return url } }

@@ -56,6 +56,7 @@ export const SymbolButton = ({ icon, help, onClick, on, signal, bare, ...rest }:
 export type TextButtonProps = {
   children: ReactNode
   onClick?: (event: MouseEvent) => void
+  onContextMenu?: (event: MouseEvent) => void
   accent?: boolean
   signal?: boolean
   disabled?: boolean
@@ -63,8 +64,8 @@ export type TextButtonProps = {
 }
 
 /** Pill button with a verb. `accent` for the one main action of a surface, `signal` for delete, `disabled` while there is nothing to do. */
-export const TextButton = ({ children, onClick, accent, signal, disabled, icon }: TextButtonProps) => (
-  <button className={cx('text-button', accent && 'accent', signal && 'signal')} disabled={disabled} onClick={onClick}>
+export const TextButton = ({ children, onClick, onContextMenu, accent, signal, disabled, icon }: TextButtonProps) => (
+  <button className={cx('text-button', accent && 'accent', signal && 'signal')} disabled={disabled} onClick={onClick} onContextMenu={onContextMenu}>
     {icon && <Glyph icon={icon} small />}
     {children}
   </button>

@@ -62,6 +62,36 @@
   border-bottom: var(--size-1) solid var(--color-line);
 }
 
+/* A row with more: the chevron at its end; MenuChevron: the same beside a button. */
+.menu-panel button .menu-more {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-20);
+  height: var(--size-20);
+  margin-right: calc(var(--size-4) * -1);
+  border-radius: 50%;
+  color: var(--color-inkTertiary);
+}
+.menu-panel button .menu-more:hover {
+  background: var(--color-hover);
+}
+.menu-chevron {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-20);
+  height: var(--size-28);
+  border-radius: calc(var(--size-20) / 2);
+  color: var(--color-inkTertiary);
+}
+.menu-chevron:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+
 /* MenuHost: the menu floats over everything but the lock screen. */
 .veil {
   position: fixed;

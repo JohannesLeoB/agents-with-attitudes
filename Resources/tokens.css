@@ -24,8 +24,10 @@
     --size-120: 120px;
     --size-168: 168px;
     --size-200: 200px;
+    --size-212: 212px;
     --size-228: 228px;
     --size-600: 600px;
+    --size-900: 900px;
     --radius-2: 2px;
     --radius-4: 4px;
     --radius-8: 8px;
@@ -163,9 +165,15 @@
     --count-blobReleaseSamples: 6;
     --count-boardStackDepth: 3;
     --count-overlayScaleDigits: 3;
+    --opacity-12: 0.12;
+    --opacity-14: 0.14;
+    --opacity-28: 0.28;
     --opacity-35: 0.35;
     --opacity-40: 0.4;
+    --opacity-55: 0.55;
     --opacity-72: 0.72;
+    --opacity-75: 0.75;
+    --opacity-95: 0.95;
     --layer-lane: 1;
     --layer-handle: 2;
     --layer-syncButton: 3;

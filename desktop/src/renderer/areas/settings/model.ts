@@ -17,7 +17,7 @@ const SETTING_KEYS = [
   'appearance', 'settings.startView', 'settings.lock.on', 'settings.lock.delay', 'settings.privacy.loadImages', 'settings.mail.undoSend', 'settings.gait', 'settings.export.paper', 'settings.export.turn',
   'projects.folder.scheme', 'projects.company.form',
   'projects.folder.path', 'projects.today.days',
-  'assistant.role', 'assistant.tone', 'assistant.model', 'assistant.repositories', 'assistant.ask', 'assistant.mcp',
+  'assistant.face', 'assistant.role', 'assistant.tone', 'assistant.model', 'assistant.repositories', 'assistant.ask', 'assistant.mcp',
 ] as const
 
 export type SettingKey = (typeof SETTING_KEYS)[number]
@@ -26,8 +26,7 @@ export type SettingKey = (typeof SETTING_KEYS)[number]
 export const GAITS = ["playful", "sober"] as const;
 export const LOCK_DELAYS = ["immediately", "minute1", "minutes5", "minutes15"] as const;
 export const UNDO_SENDS = ["off", "seconds10", "seconds20", "seconds30"] as const;
-/** The seconds an undo-send value stands for; "off" and anything unknown is none. */
-export const undoSeconds = (value: string) => Number(value.replace("seconds", "")) || 0;
+export { undoSeconds } from "../../../shared/basics";
 
 /** The permissions of the assistant, named as PrivacyCategory names them. */
 const PERMISSIONS = [
@@ -78,6 +77,8 @@ const defaults = {
   /** The projects folder chosen in this app: used when Swift's bookmark gives no folder. Written by the main process, shown here. */
   projectPath: "",
   /** The assistant: the company's role and tone for it (empty is neutral), the model chosen from the server's list (empty takes the default), the repositories it may work in (the app's own by default), whether changes show a card first, and the MCP servers whose tools it gets. */
+  /** The face the blob shows while the assistant is open: an orb or two eyes. */
+  assistantFace: "orb" as string,
   assistantRole: "",
   assistantTone: "",
   assistantModel: "",
@@ -121,6 +122,7 @@ function toKeys(d: Data): Record<SettingKey, unknown> {
     "projects.folder.path": d.projectPath,
     // Empty means none: written as null, so a cleared field stays cleared and is not read as a missing key (which takes the preset).
     "projects.today.days": d.todayDays ?? null,
+    "assistant.face": d.assistantFace,
     "assistant.role": d.assistantRole,
     "assistant.tone": d.assistantTone,
     "assistant.model": d.assistantModel,
@@ -177,6 +179,7 @@ function fromKeys(found: Record<string, unknown>): Data {
       })),
     },
     projectPath: text(found["projects.folder.path"], d.projectPath),
+    assistantFace: choice(found["assistant.face"], d.assistantFace),
     assistantRole: text(found["assistant.role"], d.assistantRole),
     assistantTone: text(found["assistant.tone"], d.assistantTone),
     assistantModel: text(found["assistant.model"], d.assistantModel),

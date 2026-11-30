@@ -28,7 +28,8 @@ import * as locking from "./core/lock";
 import { fail } from "./core/notices";
 import { t } from "./core/texts";
 import { Paper } from "./core/print";
-import { Avatar, Blob, Frame, Search } from "./shell/Frame";
+import { Avatar, Frame, Search } from "./shell/Frame";
+import { Blob } from "./shell/blob";
 import "@resources/tokens.css";
 
 /** Every surface built here. Names, groups and order come from Resources/areas.json; Today is the start page. */

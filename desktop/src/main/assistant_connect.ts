@@ -1,6 +1,7 @@
 // The connected services as the assistant's tools: mail writes (send with the hold-and-undo path, move, flag), ClickUp, Clockodo, Google calendar and
 // contacts, sevDesk offers and Airtable. Every call is the connector's own (src/main/connectors): the assistant adds no second path. A service is offered only
 // while its connection is set up and answered its last check.
+import { undoSeconds } from '../shared/basics'
 import type { ConnectorReply } from '../shared/connector_record'
 import type { SourceRef } from '../shared/assistant_record'
 import { changing } from './assistant_changes'
@@ -43,7 +44,7 @@ const accountOf = (id: string | undefined) => {
 }
 const holdSeconds = () => {
   const stored = settings.read(['settings.mail.undoSend'])['settings.mail.undoSend']
-  return typeof stored === 'string' ? Number(stored.replace('seconds', '')) || 0 : 10
+  return typeof stored === 'string' ? undoSeconds(stored) : 10
 }
 const accountSchema = text('Mail account id from list_mail_accounts; the first when left out')
 
@@ -63,7 +64,7 @@ const mailTools: Tool[] = [
     async run(input, context) {
       const { account, unknown } = accountOf(input.account)
       if (!account) return failed(unknown ?? 'No mail account.', 'assistant.fail.noAccount')
-      const rows = [{ label: 'from', value: account.account }, { label: 'to', value: input.to }, ...(input.cc ? [{ label: 'cc', value: input.cc }] : []), { label: 'subject', value: input.subject }, { label: 'text', value: input.body }]
+      const rows = [{ label: 'from', value: account.account }, { label: 'to', value: input.to }, ...(input.cc ? [{ label: 'cc', value: input.cc }] : []), ...(input.bcc ? [{ label: 'bcc', value: input.bcc }] : []), { label: 'subject', value: input.subject }, { label: 'text', value: input.body }]
       return changing(context, { tool: 'send_mail', title: input.subject, rows }, async () => {
         const delay = holdSeconds()
         const card = context.id()
