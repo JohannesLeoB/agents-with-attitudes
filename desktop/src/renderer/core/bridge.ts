@@ -10,12 +10,14 @@ import type { KnowledgeSet } from '../../shared/knowledge_record'
 import type { ConnectorReply, ConnectorState } from '../../shared/connector_record'
 import type { PackFilter, StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock, ValueOrigin } from '../../shared/stash_record'
 import * as sampleAssistant from './sample/assistant'
+import * as sampleEstimate from './sample/estimate'
 import * as sampleKnowledge from './sample/knowledge'
 import * as sampleMail from './sample/mail'
 import * as sampleProjects from './sample/projects'
 import * as sampleSettings from './sample/settings'
 import * as sample from './sample/stash'
 import type { ImportHints } from './stash_import'
+import type { Note } from '../../shared/estimate/notes'
 import type { Said, Checked, Conversation, ConversationSummary, Envelope, KeyKind, KeyState, McpServer, ModelEntry, NoticeKind, Send } from '../../shared/assistant_record'
 
 /** The assistant's calls: in the app they go to the main process, which holds the keys and runs the turns; in a browser a recorded conversation answers. */
@@ -65,6 +67,7 @@ declare global {
       projectsPromote: (rules: FolderRules, ref: ProjectRef, year: number) => Promise<{ record: ProjectRecord } | Failure>
       projectsDemote: (rules: FolderRules, ref: ProjectRef, leadName: string) => Promise<{ record: ProjectRecord } | Failure>
       projectsChooseFolder: () => Promise<SettingsResult & { path?: string }>
+      estimate: (op: string, args?: unknown) => Promise<EstimateReply>
       connectorsStates: () => Promise<ConnectorState[] | Failure>
       connectorsSave: (id: string, values: Record<string, string>) => Promise<ConnectorState | Failure>
       connectorsCheck: (id: string) => Promise<ConnectorState | Failure>
@@ -155,6 +158,12 @@ export const readSettings = (keys: string[]): Promise<Record<string, unknown>> =
   inApp() ? json('/settings?keys=' + encodeURIComponent(keys.join(','))) : sampleSettings.read(keys)
 /** The providers of the services the user connected (clickup, clockodo, google ...). A browser has the sample world's. */
 export const readServices = (): Promise<string[]> => (inApp() ? json('/settings/services') : Promise.resolve(['clickup', 'clockodo']))
+
+/** What the estimator answers: a value, or the sentence (a note of Resources/estimate.localizable.json) of why not. */
+export type EstimateReply = { value: unknown } | { error: Note }
+/** One call of the estimator (ops are those of src/shared/estimate/calls.ts). In the app the main process answers; in a browser the same code does, on a ledger in memory. */
+export const estimateCall = <T>(op: string, args?: unknown): Promise<{ value: T } | { error: Note }> =>
+  (inApp() ? window.alfaShell!.estimate(op, args) : sampleEstimate.call(op, args)) as Promise<{ value: T } | { error: Note }>
 
 /** The service connections: their state, the entry of their credentials and their calls. A browser has none set up; its projects carry the sample world's tasks and times. */
 const notSet = { error: { key: 'connector.fail.notSet', args: [] as string[] } }

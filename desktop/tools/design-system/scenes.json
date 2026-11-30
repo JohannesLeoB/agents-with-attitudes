@@ -442,5 +442,17 @@
  "SecretField": {
   "group": "Assistent",
   "height": 130
+ },
+ "EstimateCard": {
+  "group": "Felder",
+  "height": 640
+ },
+ "EstimateCorrection": {
+  "group": "Felder",
+  "height": 420
+ },
+ "EstimateLearning": {
+  "group": "Felder",
+  "height": 380
  }
 }

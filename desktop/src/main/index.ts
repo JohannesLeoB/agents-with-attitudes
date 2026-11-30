@@ -6,6 +6,7 @@ import path from 'node:path'
 import * as assistant from './assistant'
 import * as mail from './mail'
 import * as connectors from './connectors'
+import * as estimate from './estimate'
 import * as projects from './projects'
 import * as settings from './settings'
 import { message } from './settings'
@@ -342,6 +343,7 @@ app.whenReady().then(() => {
   handle('stashSetImageFile', (_event, dataset: string, position: number, file: string) => stash.setImageFile(dataset, position, file))
   handle('stashSetPack', (_event, dataset: string, pack: string) => stash.setPack(dataset, pack))
   connectors.install(handle)
+  estimate.install(handle)
   handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))
   handle('settingsSetPermission', (_event, name: string, on: boolean) => settings.setPermission(name, on))
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>

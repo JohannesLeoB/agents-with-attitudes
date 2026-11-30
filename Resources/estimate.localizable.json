@@ -630,6 +630,402 @@
   "estimate.hint.excluded": {
    "de": "Nicht enthalten: {1}",
    "en": "Not included: {1}"
+  },
+  "estimate.note.sizeUnusual": {
+   "de": "Ungewöhnliche Größe ({1} {2}, üblich bis {3}); gerechnet wie angegeben — bitte prüfen.",
+   "en": "Unusual size ({1} {2}, usually up to {3}); estimated as given — please check."
+  },
+  "estimate.gap.sizeUnusual": {
+   "de": "Ungewöhnliche Größe bei {1} — gerechnet wie angegeben, bitte prüfen.",
+   "en": "Unusual size for {1} — estimated as given, please check."
+  },
+  "estimate.model.evidence": {
+   "de": "Preisbelege aus Angeboten",
+   "en": "Price evidence from offers"
+  },
+  "estimate.hint.companyFailed": {
+   "de": "Die Firmenwerte konnten nicht geladen werden; diese Schätzung rechnet mit den Zahlen des Packs.",
+   "en": "The company values could not be loaded; this estimate uses the pack's numbers."
+  },
+  "estimate.hint.corpusFailed": {
+   "de": "Die Preisbelege der Firma konnten nicht geladen werden; es zählen nur die Regeln des Packs und bestätigte Angebote.",
+   "en": "The company's price evidence could not be loaded; only the pack's rules and confirmed offers count."
+  },
+  "estimate.hint.factorApplied": {
+   "de": "Bestätigte Korrektur angewandt: {1} {2} %.",
+   "en": "Confirmed correction applied: {1} {2} %."
+  },
+  "estimate.setup.failed": {
+   "de": "Die Firmentabelle ließ sich nicht lesen: {1}",
+   "en": "The company table could not be read: {1}"
+  },
+  "estimate.setup.empty": {
+   "de": "Die Firmentabelle enthält keinen Wert.",
+   "en": "The company table holds no value."
+  },
+  "estimate.note.cabinetPromoted": {
+   "de": "Wert {1} aus Korrekturen übernommen.",
+   "en": "Value {1} taken over from corrections."
+  },
+  "estimate.fail.sessionNotFound": {
+   "de": "Zu {1} gibt es keine Schätzung.",
+   "en": "There is no estimate {1}."
+  },
+  "estimate.fail.candidateNotFound": {
+   "de": "Kandidat {1} gibt es nicht.",
+   "en": "There is no candidate {1}."
+  },
+  "estimate.fail.candidateNotPromotable": {
+   "de": "Kandidat {1} ist schon übernommen oder zurückgestellt.",
+   "en": "Candidate {1} is already taken over or held back."
+  },
+  "estimate.fail.recordNotFound": {
+   "de": "Eintrag {1} gibt es nicht.",
+   "en": "There is no entry {1}."
+  },
+  "estimate.fail.cabinetSnapshotMissing": {
+   "de": "Zu {1} liegt kein Korpusmodell-Stand vor; es war keine Korpusschätzung.",
+   "en": "No kitchen model values were kept for {1}; it was not a kitchen model estimate."
+  },
+  "estimate.fail.cabinetTargetNotInSession": {
+   "de": "Der Wert {1} kam in Schätzung {2} nicht vor.",
+   "en": "The value {1} was not used in estimate {2}."
+  },
+  "estimate.fail.unknownCabinetTarget": {
+   "de": "Der Wert {1} gehört nicht zum Korpusmodell.",
+   "en": "The value {1} is not part of the kitchen model."
+  },
+  "estimate.fail.other": {
+   "de": "Die Schätzung ging nicht: {1}",
+   "en": "The estimate did not work: {1}"
+  },
+  "estimate.cabinetTarget.band_low": {
+   "de": "Untere Spanne (Faktor)",
+   "en": "Lower band (factor)"
+  },
+  "estimate.cabinetTarget.band_high": {
+   "de": "Obere Spanne (Faktor)",
+   "en": "Upper band (factor)"
+  },
+  "estimate.cabinetTarget.band_low_thin": {
+   "de": "Untere Spanne, dünne Datenlage (Faktor)",
+   "en": "Lower band, thin data (factor)"
+  },
+  "estimate.cabinetTarget.band_high_thin": {
+   "de": "Obere Spanne, dünne Datenlage (Faktor)",
+   "en": "Upper band, thin data (factor)"
+  },
+  "estimate.cabinetTarget.anfahrt_frei_km": {
+   "de": "Anfahrt frei bis",
+   "en": "Travel free up to"
+  },
+  "estimate.cabinetTarget.montage_stunden_pro_korpus": {
+   "de": "Montagestunden je Korpus",
+   "en": "Installation hours per cabinet"
+  },
+  "estimate.source.pack": {
+   "de": "Pack",
+   "en": "Pack"
+  },
+  "estimate.source.company": {
+   "de": "Firmentabelle",
+   "en": "Company table"
+  },
+  "estimate.source.learned": {
+   "de": "Aus Korrekturen oder bestätigten Angeboten",
+   "en": "From corrections or confirmed offers"
+  },
+  "estimate.source.input": {
+   "de": "Deine Angabe",
+   "en": "Your input"
+  },
+  "estimate.source.offer": {
+   "de": "Angebot",
+   "en": "Offer"
+  },
+  "estimate.offerStatus.draft": {
+   "de": "Entwurf",
+   "en": "Draft"
+  },
+  "estimate.offerStatus.received": {
+   "de": "Eingegangen",
+   "en": "Received"
+  },
+  "estimate.offerStatus.open": {
+   "de": "Offen",
+   "en": "Open"
+  },
+  "estimate.offerStatus.accepted": {
+   "de": "Angenommen",
+   "en": "Accepted"
+  },
+  "estimate.offerStatus.rejected": {
+   "de": "Abgelehnt",
+   "en": "Rejected"
+  },
+  "estimate.offerStatus.order": {
+   "de": "Beauftragt",
+   "en": "Ordered"
+  },
+  "estimate.offerStatus.final_invoice": {
+   "de": "Schlussrechnung",
+   "en": "Final invoice"
+  },
+  "estimate.unit.hours": {
+   "de": "h",
+   "en": "h"
+  },
+  "estimate.unit.km": {
+   "de": "km",
+   "en": "km"
+  },
+  "estimate.card.range": {
+   "de": "Spanne",
+   "en": "Range"
+  },
+  "estimate.card.mid": {
+   "de": "Mitte",
+   "en": "Middle"
+  },
+  "estimate.card.confidence": {
+   "de": "Sicherheit",
+   "en": "Confidence"
+  },
+  "estimate.card.beforeFactors": {
+   "de": "Vor bestätigten Korrekturen: {1}",
+   "en": "Before confirmed corrections: {1}"
+  },
+  "estimate.card.open": {
+   "de": "offen",
+   "en": "open"
+  },
+  "estimate.card.floor": {
+   "de": "Bodenpreis",
+   "en": "Cost floor"
+  },
+  "estimate.card.floorNote": {
+   "de": "Material und Lohn, ohne Arbeitsplatte, Geräte, Beschläge und Marge",
+   "en": "Material and labour, without worktop, appliances, fittings and margin"
+  },
+  "estimate.card.basis": {
+   "de": "Grundwerte und ihre Quelle",
+   "en": "Base values and their source"
+  },
+  "estimate.card.companyFailed": {
+   "de": "Die Firmenwerte konnten nicht geladen werden ({1}). Die Zahlen dieser Schätzung stammen aus dem Pack, nicht aus der Firmentabelle.",
+   "en": "The company values could not be loaded ({1}). The numbers of this estimate come from the pack, not from the company table."
+  },
+  "estimate.card.companyNotSet": {
+   "de": "Keine Firmentabelle eingerichtet: die Zahlen stammen aus dem Pack.",
+   "en": "No company table is set up: the numbers come from the pack."
+  },
+  "estimate.card.corpusFailed": {
+   "de": "Die Preisbelege der Firma konnten nicht geladen werden ({1}).",
+   "en": "The company's price evidence could not be loaded ({1})."
+  },
+  "estimate.card.retry": {
+   "de": "Neu laden",
+   "en": "Load again"
+  },
+  "estimate.card.retryNext": {
+   "de": "Die Firmenwerte werden bei der nächsten Schätzung neu gelesen.",
+   "en": "The company values are read again with the next estimate."
+  },
+  "estimate.card.summary": {
+   "de": "Schätzung ({1}): {2} bis {4} netto, Mitte {3}, Sicherheit {5} %.",
+   "en": "Estimate ({1}): {2} to {4} net, middle {3}, confidence {5} %."
+  },
+  "estimate.card.hint": {
+   "de": "Hinweis",
+   "en": "Note"
+  },
+  "estimate.card.companyLabel": {
+   "de": "Firmenwerte",
+   "en": "Company values"
+  },
+  "estimate.card.done": {
+   "de": "Mitte {1} netto.",
+   "en": "Middle {1} net."
+  },
+  "estimate.positions.imported": {
+   "de": "{1} Positionen aufgenommen, {2} waren schon da. Sie warten auf die Bestätigung im Schätzblock des Projekts.",
+   "en": "{1} positions taken in, {2} were already there. They wait for confirmation in the project's estimate block."
+  },
+  "estimate.positions.cardDone": {
+   "de": "{1} Positionen warten auf Bestätigung.",
+   "en": "{1} positions wait for confirmation."
+  },
+  "estimate.correct.head": {
+   "de": "Korrigieren",
+   "en": "Correct"
+  },
+  "estimate.correct.what": {
+   "de": "Was war anders?",
+   "en": "What was different?"
+  },
+  "estimate.correct.whole": {
+   "de": "Die ganze Schätzung",
+   "en": "The whole estimate"
+  },
+  "estimate.correct.wholeValue": {
+   "de": "Richtiger Gesamtpreis",
+   "en": "Correct total"
+  },
+  "estimate.correct.value": {
+   "de": "Richtiger Wert",
+   "en": "Correct value"
+  },
+  "estimate.correct.reason": {
+   "de": "Grund",
+   "en": "Reason"
+  },
+  "estimate.correct.ground": {
+   "de": "Notiz",
+   "en": "Note"
+  },
+  "estimate.correct.learn": {
+   "de": "Daraus lernen",
+   "en": "Learn from it"
+  },
+  "estimate.correct.learnNote": {
+   "de": "Ähnliche Korrekturen wachsen zu einem Kandidaten, den du übernehmen kannst.",
+   "en": "Similar corrections grow into a candidate you can take over."
+  },
+  "estimate.correct.save": {
+   "de": "Korrektur festhalten",
+   "en": "Record correction"
+  },
+  "estimate.learning.head": {
+   "de": "Gelernt",
+   "en": "Learned"
+  },
+  "estimate.learning.none": {
+   "de": "Noch nichts gelernt: {1} Schätzungen, {2} Korrekturen.",
+   "en": "Nothing learned yet: {1} estimates, {2} corrections."
+  },
+  "estimate.learning.candidate": {
+   "de": "{1} ähnliche Korrekturen, im Mittel {2} %",
+   "en": "{1} similar corrections, {2} % on average"
+  },
+  "estimate.learning.valueCandidate": {
+   "de": "{1} Korrekturen: von {2} auf {3}",
+   "en": "{1} corrections: from {2} to {3}"
+  },
+  "estimate.learning.active": {
+   "de": "Übernommen, aus {1} Korrekturen",
+   "en": "Taken over, from {1} corrections"
+  },
+  "estimate.learning.taken": {
+   "de": "Aus Korrekturen übernommen; gilt über der Firmentabelle",
+   "en": "Taken over from corrections; counts above the company table"
+  },
+  "estimate.learning.promote": {
+   "de": "Übernehmen",
+   "en": "Take over"
+  },
+  "estimate.learning.withdraw": {
+   "de": "Zurücknehmen",
+   "en": "Withdraw"
+  },
+  "estimate.learning.confirm": {
+   "de": "Bestätigen",
+   "en": "Confirm"
+  },
+  "estimate.learning.offer": {
+   "de": "{1} · {2}",
+   "en": "{1} · {2}"
+  },
+  "estimate.learning.position": {
+   "de": "Aus {1}, Seite {2}",
+   "en": "From {1}, page {2}"
+  },
+  "estimate.learning.sync": {
+   "de": "Angebote der Firma einlesen",
+   "en": "Read in the company's offers"
+  },
+  "estimate.offers.notSet": {
+   "de": "Keine Angebotstabelle eingerichtet.",
+   "en": "No offer table is set up."
+  },
+  "estimate.offers.synced": {
+   "de": "{1} Angebote aufgenommen, {2} ohne Lernwert, {3} schon bekannt.",
+   "en": "{1} offers taken in, {2} without a lesson, {3} already known."
+  },
+  "estimate.block": {
+   "de": "Schätzung",
+   "en": "Estimate"
+  },
+  "estimate.request": {
+   "de": "Anfrage",
+   "en": "Request"
+  },
+  "estimate.request.prompt": {
+   "de": "z. B. Küche 4,2 lfm Linoleum mit 6 Schubkästen",
+   "en": "e.g. kitchen 4.2 running metres linoleum with 6 drawers"
+  },
+  "estimate.make": {
+   "de": "Schätzen",
+   "en": "Estimate"
+  },
+  "estimate.none": {
+   "de": "Noch keine Schätzung zu diesem Projekt.",
+   "en": "No estimate for this project yet."
+  },
+  "estimate.latest": {
+   "de": "Letzte Schätzung",
+   "en": "Latest estimate"
+  },
+  "estimate.origin.draws": {
+   "de": "Aus Draws: {1}",
+   "en": "From Draws: {1}"
+  },
+  "estimate.origin.project": {
+   "de": "Aus dem Projekt",
+   "en": "From the project"
+  },
+  "estimate.origin.assistant": {
+   "de": "Vom Assistenten",
+   "en": "By the assistant"
+  },
+  "estimate.fold": {
+   "de": "Schätzung der Variante",
+   "en": "Estimate of the variant"
+  },
+  "estimate.keep": {
+   "de": "Bei Projekt festhalten",
+   "en": "Keep with a project"
+  },
+  "estimate.keep.none": {
+   "de": "Es gibt noch kein Projekt, bei dem sich die Schätzung festhalten ließe.",
+   "en": "There is no project yet to keep the estimate with."
+  },
+  "estimate.kept": {
+   "de": "Schätzung bei {1} festgehalten.",
+   "en": "Estimate kept with {1}."
+  },
+  "estimate.draws.text": {
+   "de": "Küche aus einer Draws-Variante",
+   "en": "Kitchen from a Draws variant"
+  },
+  "estimate.noted": {
+   "de": "Korrektur festgehalten.",
+   "en": "Correction recorded."
+  },
+  "estimate.promoted": {
+   "de": "Als Faktor übernommen.",
+   "en": "Taken over as a factor."
+  },
+  "estimate.promotedValue": {
+   "de": "Wert übernommen; er gilt ab der nächsten Schätzung.",
+   "en": "Value taken over; it counts from the next estimate."
+  },
+  "estimate.withdrawn": {
+   "de": "Wert zurückgenommen.",
+   "en": "Value withdrawn."
+  },
+  "estimate.confirmed": {
+   "de": "Bestätigt: zählt ab jetzt als Preisbeleg.",
+   "en": "Confirmed: counts as price evidence from now on."
   }
  }
 }

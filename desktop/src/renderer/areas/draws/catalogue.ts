@@ -21,7 +21,7 @@ export function catalogueTypes(language: 'de' | 'en') {
 export type CatalogueEntry = ReturnType<typeof catalogueTypes>[number]
 
 interface Runner { key: string; maker: string; series: string; model: string; lengths: number[]; allowance: number; system: string }
-interface System { id: string; name: string; minFront?: number; runners?: string[] }
+interface System { id: string; name: string; /** What the system is made of: `legrabox` (metal sides) or `wood`. */ material?: string; minFront?: number; runners?: string[] }
 
 /** The drawer systems of the pack (Legrabox, Tandem, Movento, solid wood). */
 export const drawerSystems = (runners as { systems: System[] }).systems

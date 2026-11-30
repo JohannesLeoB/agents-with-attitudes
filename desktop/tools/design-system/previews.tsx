@@ -99,6 +99,9 @@ import {
   ConfirmCard,
   DiffBlock,
   Enter,
+  EstimateCard,
+  EstimateCorrection,
+  EstimateLearning,
   EvidenceFoot,
   FileBlock,
   FloatingLane,
@@ -1106,6 +1109,29 @@ scenes.MentionMenu = () => (
   </div>
 )
 scenes.SecretField = () => <Spaced><SecretField stored prompt="Schlüssel eintragen" label="Schlüssel" onCommit={noop} /><SecretField stored={false} prompt="Schlüssel eintragen" label="Schlüssel" onCommit={noop} /></Spaced>
+
+const estimateSample: Parameters<typeof EstimateCard>[0]['card'] = {
+  estimateID: 'sample', projectID: '', model: 'cabinet', minNet: 8133, midNet: 11295, maxNet: 15813, baseMidNet: 11295, confidence: 0.65, evidenceCount: 0, costFloor: 0, costFloorRatio: 0,
+  hints: [{ key: 'estimate.hint.openFields', arguments: ['estimate.field.cabinetCount', 'estimate.field.workshop'] }],
+  lines: [{ label: { key: 'estimate.line.furniture', arguments: [] }, amount: 9424, kind: 'estimated' }, { label: { key: 'estimate.line.installation', arguments: [] }, amount: 1871, kind: 'estimated' }, { label: { key: 'estimate.exclude.margin.label', arguments: [] }, kind: 'open' }],
+  excludes: [], request: 'Küche 4,2 lfm Linoleum',
+  basis: [{ key: 'fixkosten_sockel', value: 6500, unit: 'eur', source: 'company' }, { key: 'variabel_pro_korpus', value: 685, unit: 'eur', source: 'pack' }, { key: 'front_faktor_linoleum', value: 1, unit: 'factor', source: 'pack' }],
+  setup: { company: 'failed', companyFailure: { key: 'estimate.setup.failed', arguments: ['Airtable antwortet nicht'] }, corpus: 'notSet' }, madeAt: '2026-11-30T09:00:00Z',
+}
+scenes.EstimateCard = () => <Plate><EstimateCard card={estimateSample} onRetry={noop} /></Plate>
+scenes.EstimateCorrection = () => <Plate><EstimateCorrection card={estimateSample} onWhole={noop} onValue={noop} /></Plate>
+scenes.EstimateLearning = () => (
+  <Plate>
+    <EstimateLearning
+      learned={{
+        summary: { sessions: 4, adjustments: 3, outliers: 0, activeFactors: [], candidates: [{ id: 'CAL-gut_feeling-whole_estimate', createdAt: '', reason: 'gut_feeling', target: 'whole_estimate', sampleCount: 3, weightedPercentDelta: 10, multiplier: 1.1, adjustmentIDs: [], status: 'candidate', note: { key: '', arguments: [] } }], cabinetCandidates: [] },
+        pendingOffers: [{ id: 'o', sourceRecordID: 'rec1', offerKind: 'incoming', netEur: 14800, offerStatus: 'accepted', partner: 'Tischlerei Weber', importedAt: '', offerDate: '03.05.2025' }],
+        pendingPositions: [], learnedValues: {},
+      }}
+      actions={{ promote: noop, promoteValue: noop, withdraw: noop, confirmOffer: noop, confirmPosition: noop, sync: noop }}
+    />
+  </Plate>
+)
 
 export function mount(name: string, element: HTMLElement) {
   const style = document.createElement('style')

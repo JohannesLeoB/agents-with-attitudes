@@ -1,4 +1,5 @@
 // App texts come from Resources/*.localizable.json, the same files the Swift app reads.
+import { noteText } from '../../shared/estimate/notes'
 const files = import.meta.glob('@resources/*.localizable.json', { eager: true, import: 'default' }) as Record<
   string,
   { keys: Record<string, Record<string, Text>> }
@@ -46,3 +47,10 @@ export function named(key: string, fallback: string) {
 
 /** A status of a vocabulary kept as data (project tasks, stash items, knowledge atoms) as its label. The texts are `<vocabulary>.status.<status>`; a status the texts do not know shows as it is. */
 export const statusLabel = (vocabulary: string, status: string) => named(`${vocabulary}.status.${status}`, status)
+
+/** A sentence kept as data (a key and its values; a value that is itself a key is resolved first), as the estimator and its ledger keep them. */
+export const sentence = (note: { key: string; arguments: string[] }) =>
+  noteText(note, (key) => {
+    const text = t(key)
+    return text === key ? undefined : text
+  })

@@ -37,6 +37,7 @@ import type { CalendarEvent } from "../../../shared/connector_record";
 import { connect } from "../../core/bridge";
 import { fieldName } from "../settings/form";
 import { statusLabel, t } from "../../core/texts";
+import { registerProjects } from "../../core/estimate";
 
 export type Status = "open" | "doing" | "done";
 export type Task = { id: string; title: string; status: Status; due?: string };
@@ -649,3 +650,5 @@ export const projectChoices = () =>
     .get()
     .list.filter((p) => !p.archived)
     .map((p) => ({ id: p.id, label: label(p) }));
+
+registerProjects(projectChoices);

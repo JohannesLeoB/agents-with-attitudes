@@ -4562,6 +4562,30 @@
   "assistant.fail.drawNothing": {
    "de": "Nichts hat sich geändert: der Wert ist nicht erlaubt oder den Schrank gibt es nicht.",
    "en": "Nothing changed: the value is not allowed or the cabinet is not there."
+  },
+  "assistant.step.estimate_project": {
+   "de": "Schätzt {1}",
+   "en": "Estimating {1}"
+  },
+  "assistant.step.import_offer_positions": {
+   "de": "Nimmt Positionen aus {1} auf",
+   "en": "Taking in positions from {1}"
+  },
+  "assistant.card.estimate_project": {
+   "de": "Schätzung",
+   "en": "Estimate"
+  },
+  "assistant.card.import_offer_positions": {
+   "de": "Angebotspositionen",
+   "en": "Offer positions"
+  },
+  "assistant.running.import_offer_positions": {
+   "de": "Nimmt Positionen auf …",
+   "en": "Taking in positions …"
+  },
+  "assistant.activity.import_offer_positions": {
+   "de": "Angebotspositionen aufgenommen",
+   "en": "Offer positions taken in"
   }
  }
 }

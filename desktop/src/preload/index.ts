@@ -49,6 +49,7 @@ contextBridge.exposeInMainWorld('alfaShell', {
   projectsPromote: (rules: unknown, ref: unknown, year: number): Promise<unknown> => ipcRenderer.invoke('projectsPromote', rules, ref, year),
   projectsDemote: (rules: unknown, ref: unknown, leadName: string): Promise<unknown> => ipcRenderer.invoke('projectsDemote', rules, ref, leadName),
   projectsChooseFolder: (): Promise<unknown> => ipcRenderer.invoke('projectsChooseFolder'),
+  estimate: (op: string, args?: unknown): Promise<unknown> => ipcRenderer.invoke('estimate', op, args),
   connectorsStates: (): Promise<unknown> => ipcRenderer.invoke('connectorsStates'),
   connectorsSave: (id: string, values: Record<string, string>): Promise<unknown> => ipcRenderer.invoke('connectorsSave', id, values),
   connectorsCheck: (id: string): Promise<unknown> => ipcRenderer.invoke('connectorsCheck', id),
