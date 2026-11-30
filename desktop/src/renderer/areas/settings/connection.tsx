@@ -1,7 +1,7 @@
 // The card of a service connection in Settings: its state, the fields of its credentials, and what can be done (check, sign in, take over the Swift app's key, disconnect).
 import { BlockNote, Buttons, FieldRow, TextButton, ValueField, ValueText } from "../../chrome";
 import { checkConnection, connections, disconnectConnection, saveConnection, signInConnection, statusText, takeOverConnection } from "../../core/connectors";
-import { t } from "../../core/texts";
+import { said, t } from "../../core/texts";
 
 /** The label of a field: `settings.service.<service>.field.<field>`, and for a mail account the field texts of the IMAP form. */
 const fieldLabel = (id: string, field: string) => (id.startsWith("mail:") ? t(`field.imap.${field}`) : t(`settings.service.${id}.field.${field}`));
@@ -34,7 +34,7 @@ export function ConnectorCard({ id, hosts, supplies }: { id: string; hosts: stri
           <ValueText>{state.account}</ValueText>
         </FieldRow>
       )}
-      {state.status === "failed" && state.failure && <BlockNote>{t(state.failure.key, ...state.failure.args)}</BlockNote>}
+      {state.status === "failed" && state.failure && <BlockNote>{said(state.failure)}</BlockNote>}
       {state.fields.map((field) => (
         <FieldRow key={field.id} label={fieldLabel(id, field.id)}>
           <ValueField

@@ -10,9 +10,9 @@ export type FrontType = 'door' | 'drawers' | 'appliance' | 'open' | 'glass'
 export type HingeSide = 'left' | 'right' | 'pair'
 /** A key of the pack's appliances. */
 export type Appliance = string
-export type GripStyle = 'handle' | 'channel' | 'push'
-export type FrontStyle = 'flat' | 'frame' | 'glass'
-export type PlinthStyle = 'panel' | 'legs'
+type GripStyle = 'handle' | 'channel' | 'push'
+type FrontStyle = 'flat' | 'frame' | 'glass'
+type PlinthStyle = 'panel' | 'legs'
 
 export interface Front {
   type: FrontType
@@ -27,8 +27,8 @@ export interface Front {
 /** What a counted shorthand such as `3s` means: a count for the segment before it. Every other number is a width, whatever its size. */
 export const isDrawerCount = (number: number, letters: string, counted: string[]): boolean => counted.includes(letters) && number > 0 && number < 10
 
-export interface Features { grip?: GripStyle; style?: FrontStyle; plinth?: PlinthStyle; edge?: boolean }
-export interface Materials { front?: string; cabinet?: string; worktop?: string; plinth?: string }
+interface Features { grip?: GripStyle; style?: FrontStyle; plinth?: PlinthStyle; edge?: boolean }
+interface Materials { front?: string; cabinet?: string; worktop?: string; plinth?: string }
 
 export interface Cabinet {
   kind: CabinetKind
@@ -113,10 +113,10 @@ export interface Zone {
   join: boolean
 }
 
-export interface SketchPoint { x: number; y: number }
-export interface SketchStroke { id: string; kind: 'line' | 'measure'; layer: string; from: SketchPoint; to: SketchPoint; certainty: string }
-export interface SketchMark { id: string; symbol: string; layer: string; at: SketchPoint }
-export interface SketchInk { id?: string; layer?: string; points: SketchPoint[]; widths?: number[] }
+interface SketchPoint { x: number; y: number }
+interface SketchStroke { id: string; kind: 'line' | 'measure'; layer: string; from: SketchPoint; to: SketchPoint; certainty: string }
+interface SketchMark { id: string; symbol: string; layer: string; at: SketchPoint }
+interface SketchInk { id?: string; layer?: string; points: SketchPoint[]; widths?: number[] }
 export interface Sketch {
   underlay?: { path: string; scale?: number; calibrated: boolean }
   strokes: SketchStroke[]
@@ -130,7 +130,7 @@ export interface VariantHeights {
   panel?: number; back?: number
   grooveOffset?: number; backAllowance?: number; shelfPlay?: number; shelfSetback?: number
 }
-export const heightKeys = ['plinth', 'carcass', 'worktop'] as const
+const heightKeys = ['plinth', 'carcass', 'worktop'] as const
 export const constructionKeys = ['panel', 'back', 'grooveOffset', 'backAllowance', 'shelfPlay', 'shelfSetback'] as const
 export type OwnKey = (typeof heightKeys)[number] | (typeof constructionKeys)[number]
 
@@ -152,7 +152,7 @@ export interface Variant {
 }
 
 /** A shorthand after a width in the zone text: the fronts it stands for; a counted one (drawers) takes its count from the text. */
-export interface Shorthand { fronts: Front[]; counted?: boolean }
+interface Shorthand { fronts: Front[]; counted?: boolean }
 
 export interface KitchenSetup {
   /** The kind a plain width stands for, and the one that sets the wall line. */
@@ -181,7 +181,7 @@ export interface KitchenSetup {
 }
 
 /** Back groove offset (rear edge of the sides to the back's rear face), back allowance (how far the back reaches into the groove), shelf play (each side) and shelf setback (from the front edge), all in mm. */
-export interface Construction { grooveOffset?: number; backAllowance?: number; shelfPlay?: number; shelfSetback?: number }
+interface Construction { grooveOffset?: number; backAllowance?: number; shelfPlay?: number; shelfSetback?: number }
 
 export interface KindSetup {
   mount: CabinetMount
@@ -193,7 +193,7 @@ export interface KindSetup {
   cornerDepths?: Record<string, number>
 }
 
-export interface StartSetup {
+interface StartSetup {
   grip: GripStyle; style: FrontStyle; plinth: PlinthStyle; edge: boolean
   handleLength: number; handleWidth: number; handleReach: number; handleInset: number
   channel: number; rail: number; railReach: number; leg: number; legInset: number; edgeWidth: number
@@ -204,7 +204,7 @@ export const standardStart: StartSetup = {
   handleInset: 40, channel: 20, rail: 50, railReach: 4, leg: 40, legInset: 30, edgeWidth: 4,
 }
 
-export interface ApplianceSetup {
+interface ApplianceSetup {
   name: string; material: string; height: number; motion: string
   inlay?: { w: number; d: number; h: number; fromFront: number }
 }

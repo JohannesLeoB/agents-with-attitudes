@@ -1,4 +1,4 @@
-// The one place that opens the SQLite files of the Swift app and reads them the way it does: paths, open, transaction, tables, columns, text.
+// The one place that opens the SQLite files of the Swift app and reads them the way it does: paths, open, transaction, tables, columns, text. Also the one way the app reads and writes its own JSON files.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -22,6 +22,13 @@ export function open(file: string, write = false, create = false): DatabaseSync 
   const db = new DatabaseSync(file, write ? {} : { readOnly: true })
   db.exec('PRAGMA busy_timeout = 5000')
   return db
+}
+
+/** Reads once from a database file: what a missing file (or a missing `table`) gives is `empty`. */
+export function reading<T>(file: string, empty: T, work: (db: DatabaseSync) => T, table?: string): T {
+  const db = open(file)
+  if (!db) return empty
+  try { return !table || hasTable(db, table) ? work(db) : empty } finally { db.close() }
 }
 
 export const hasTable = (db: DatabaseSync, name: string) =>
@@ -51,3 +58,18 @@ export function transaction<T>(file: string, work: (db: DatabaseSync) => T, crea
 
 /** A stored text: Swift keeps JSON and strings as BLOBs, SQLite may hand either. */
 export const text = (value: unknown) => (typeof value === 'string' ? value : value ? Buffer.from(value as Uint8Array).toString('utf8') : '')
+
+/** A JSON file, or `empty` when it is missing or cannot be read. */
+export function readJson<T>(file: string, empty: T): T {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return empty }
+}
+
+/** Writes a file whole: next to it first, then renamed over it, so a reader never sees half of it. Its folder is made. */
+export function writeFileAtomic(file: string, data: string | Uint8Array, mode?: number) {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const temporary = file + '.tmp'
+  fs.writeFileSync(temporary, data, mode === undefined ? undefined : { mode })
+  fs.renameSync(temporary, file)
+}
+
+export const writeJson = (file: string, value: unknown, indent?: number, mode?: number) => writeFileAtomic(file, JSON.stringify(value, null, indent), mode)

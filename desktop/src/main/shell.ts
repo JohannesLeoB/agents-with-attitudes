@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { isLocked } from './lock'
 import { message } from './settings'
+import { writeJson } from './sqlite'
 
 /** What the page sends: the areas of the window in their order, whether the app is locked, how many unread mails. */
 export type Report = { areas?: { id: string; title: string }[]; locked?: boolean; unread?: number }
@@ -151,8 +152,7 @@ export function attach(window: BrowserWindow, remembered: boolean) {
     // While maximized or in full screen the normal bounds are the ones to come back to.
     const bounds = full || maximized ? window.getNormalBounds() : window.getBounds()
     try {
-      fs.mkdirSync(path.dirname(stateFile()), { recursive: true })
-      fs.writeFileSync(stateFile(), JSON.stringify({ ...bounds, maximized, fullScreen: full } satisfies Saved))
+      writeJson(stateFile(), { ...bounds, maximized, fullScreen: full } satisfies Saved)
     } catch {
       // The place is a convenience; a disk that refuses it costs only the next start's place.
     }

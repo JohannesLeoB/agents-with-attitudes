@@ -6,7 +6,7 @@ import type { FolderEntry, FolderScheme } from "./model";
 export const ROLES = ["inbox", "infos", "offersOut", "offersIn", "questionnaire", "presentation", "cad", "trades", "defectPhotos"];
 
 /** The roles every company has; the others (questionnaire, trades, ...) show once a folder has them, or when a company asks for them. */
-export const COMMON_ROLES = ["inbox", "infos", "offersOut", "offersIn"];
+const COMMON_ROLES = ["inbox", "infos", "offersOut", "offersIn"];
 /** The roles a scheme shows: the common ones, then every role it holds, built in or the company's own. */
 export const shownRoles = (scheme: FolderScheme) => [...new Set([...COMMON_ROLES, ...Object.keys(scheme.roles)])];
 /** A role renamed keeps its folder; a stored name is never rewritten by anything else. */

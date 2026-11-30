@@ -3,7 +3,7 @@ import { AddRow, BlockHead, BlockNote, BookRow, Buttons, CheckRow, Choice, Field
 import { connectable } from "../../core/bridge";
 import { isConnected } from "../../core/connectors";
 import { fileEntries, pickFiles, showFile } from "../../core/files";
-import { fileSize, initials, listDate, shortDate } from "../../core/format";
+import { fileSize, initials, listDate, plain, shortDate } from "../../core/format";
 import { readNumber, today } from "../../../shared/basics";
 import { go, newId, patch } from "../../core/store"
 import { locale, money, t, tn } from "../../core/texts";
@@ -399,7 +399,6 @@ function Files({ project }: { project: m.Project }) {
 }
 
 /** Without case, accents and the like, as ProjectTerms compares. */
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const holds = (text: string, word: string) =>
   !!word && new RegExp("(?<![\\p{L}\\p{N}])" + plain(word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "u").test(plain(text));
 

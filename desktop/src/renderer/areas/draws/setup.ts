@@ -33,7 +33,7 @@ function applyLayers(layers: Layer[], kitchen: Tree): Tree {
   return out
 }
 
-export interface CIPack {
+interface CIPack {
   ink: string; paper: string; lineEdge: number; lineDimension: number; lineExtension: number; lineTick: number
   textDimension: number; textTitle: number; weightTitle: number; tints: Record<string, string>; colorDimension: string
   accent: string; iso: IsoStyle
@@ -45,21 +45,21 @@ export interface IsoStyle {
   faces?: string[]; accent?: string; accentColor?: string
 }
 
-export interface LayoutCell { view: 'front' | 'back' | 'top' | 'left' | 'right' | 'iso' | 'perspective'; x: number; y: number; width: number; height: number }
+interface LayoutCell { view: 'front' | 'back' | 'top' | 'left' | 'right' | 'iso' | 'perspective'; x: number; y: number; width: number; height: number }
 export interface Layout { id: string; cells: LayoutCell[] }
 
-export interface TemplatePack {
+interface TemplatePack {
   band: number; chainOffset: number; chainStep: number; minPaperLength: number; tick: number; extensionGap: number
   titleOffset: number; scales: number[]; isoScales: number[]; viewTitles: Record<string, string>; titles: Record<string, string>
   dim?: { stub: number; overrun: number; tick: number; text: number }
 }
 
-export interface TitleField { id: string; label: string; source?: string; text?: string; wide?: boolean }
+interface TitleField { id: string; label: string; source?: string; text?: string; wide?: boolean }
 
 /** A paper size the sheet can take; the template's other values scale with it. */
-export interface SheetFormat { id: string; name: string; width: number; height: number }
+interface SheetFormat { id: string; name: string; width: number; height: number }
 
-export interface SheetTemplate {
+interface SheetTemplate {
   name?: string; format?: string; defaultFormat?: string; formats?: SheetFormat[]; width: number; height: number; margin: number; column: number; gap: number
   logoHeight: number; thin: number; thick: number; labelSize: number; textSize: number; titleSize: number; stampSize: number
   dateFormat: string; logo: string; fields: TitleField[]

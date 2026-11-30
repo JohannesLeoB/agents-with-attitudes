@@ -8,50 +8,6 @@
   "google.oauth.unreadable": {
    "de": "Google-Anmeldung nicht lesbar",
    "en": "Google sign-in not readable"
-  },
-  "google.offer.type.depositInvoice": {
-   "de": "Abschlagsrechnungen",
-   "en": "Deposit invoices"
-  },
-  "google.offer.type.finalInvoice": {
-   "de": "Schlussrechnungen",
-   "en": "Final invoices"
-  },
-  "google.offer.type.incomingOffer": {
-   "de": "Eingehende Angebote",
-   "en": "Incoming offers"
-  },
-  "google.offer.type.offer": {
-   "de": "Angebote",
-   "en": "Offers"
-  },
-  "google.offer.type.orderConfirmation": {
-   "de": "Aufträge",
-   "en": "Orders"
-  },
-  "google.offer.type.other": {
-   "de": "Sonstige Dokumente",
-   "en": "Other documents"
-  },
-  "google.offer.type.purchaseOrder": {
-   "de": "Bestellungen",
-   "en": "Purchase orders"
-  },
-  "google.hint.grant": {
-   "de": "Anmeldung fehlgeschlagen",
-   "en": "Sign-in failed"
-  },
-  "google.hint.labels": {
-   "de": "Ordner unlesbar",
-   "en": "Folders unreadable"
-  },
-  "google.hint.token": {
-   "de": "Anmeldung fehlgeschlagen",
-   "en": "Sign-in failed"
-  },
-  "google.hint.userinfo": {
-   "de": "Konto unlesbar",
-   "en": "Account unreadable"
   }
  }
 }

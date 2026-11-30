@@ -8,7 +8,7 @@ export type ComponentType =
   | 'drawer_addon' | 'delivery' | 'installation' | 'project_logistics' | 'aggregate_kitchen' | 'other'
 export type ComponentClass = 'base_unit' | 'kitchen_run' | 'island' | 'tall_cabinet_block' | 'aggregate_kitchen' | 'worktop_surface' | 'logistics' | 'appliance_handling' | 'alternative' | 'unknown_review'
 export type Unit = 'lfm' | 'piece' | 'scope' | 'm2'
-export type SizeQuality = 'measured' | 'estimated' | 'implausible'
+type SizeQuality = 'measured' | 'estimated' | 'implausible'
 export type Density = 'none' | 'low' | 'medium' | 'high' | 'very_high' | 'unknown'
 
 export type Component = {
@@ -63,7 +63,7 @@ export const targetMatches = (target: Target, component: Component, frontMateria
   }
 }
 
-export const defaultClass = (type: ComponentType, unit: Unit): ComponentClass => {
+const defaultClass = (type: ComponentType, unit: Unit): ComponentClass => {
   switch (type) {
     case 'base_cabinet_run': return unit === 'piece' ? 'base_unit' : 'kitchen_run'
     case 'island': return 'island'
@@ -87,7 +87,6 @@ export const emptyScope = (): Scope => ({ includesDelivery: false, includesInsta
 // A sentence the estimator says, as data: a text key of Resources/estimate.localizable.json and its values. An argument that starts with `estimate.` is itself a key, resolved before it is filled in.
 export type Note = { key: string; arguments: string[] }
 export const note = (key: string, ...args: string[]): Note => ({ key, arguments: args })
-export const sameNote = (a: Note, b: Note) => a.key === b.key && a.arguments.length === b.arguments.length && a.arguments.every((value, index) => value === b.arguments[index])
 
 /** Half-even whole number, as the notices have always shown amounts. */
 export function amount(value: number): string {

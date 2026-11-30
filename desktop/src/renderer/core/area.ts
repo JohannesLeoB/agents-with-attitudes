@@ -18,7 +18,7 @@ export type Pane = {
 
 /** A search hit; the area's icon stands for it in the command menu. */
 export type Hit = { id: string; title: string; detail?: string; open: () => void };
-export type TodayEntry = {
+type TodayEntry = {
   id: string;
   title: string;
   detail?: string;

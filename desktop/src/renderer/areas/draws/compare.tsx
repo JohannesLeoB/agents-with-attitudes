@@ -131,7 +131,7 @@ export function CompareCanvas({ variant, other, packs, library, style }: { varia
 }
 
 /** What differs between two variants, cabinet by cabinet, as sentences. */
-export function differences(a: Variant, b: Variant, packs: Packs, library: LibraryCabinet[]): string[] {
+function differences(a: Variant, b: Variant, packs: Packs, library: LibraryCabinet[]): string[] {
   const found: string[] = [];
   const zones = Math.max(a.zones.length, b.zones.length);
   for (let z = 0; z < zones; z++) {

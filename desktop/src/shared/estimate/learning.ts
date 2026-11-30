@@ -1,6 +1,7 @@
 // The estimator's ledger: every estimate made, every correction, the candidates that grow from similar corrections, the factors the user promoted, the offers and positions read in
 // and the confirmations that turn them into anchors. It only appends; what is newer for the same id wins. The tables are the ones the Swift app keeps in alfa.sqlite (stored names stay),
 // so one ledger serves both apps. The storage is behind `Tables`: the main process puts SQLite behind it, a browser preview keeps rows in memory.
+import { isoSeconds } from '../basics'
 import { frontPrefix, workshopPrefix } from './cabinet'
 import { inflationConfidence, inflationFactor, yearIn } from './evidence'
 import { type Anchor, type ComponentClass, type ComponentType, type Factor, note, type Note, type Reason, reasonWeight, type Status, type Target } from './types'
@@ -40,7 +41,7 @@ export const schema: Record<string, string[]> = {
   estimate_cards: ['recordID', 'sessionID', 'projectID', 'createdAt', 'cardJSON'],
 }
 
-export type FailureCode = 'sessionNotFound' | 'candidateNotFound' | 'candidateNotPromotable' | 'recordNotFound' | 'cabinetSnapshotMissing' | 'cabinetTargetNotInSession' | 'unknownCabinetTarget'
+type FailureCode = 'sessionNotFound' | 'candidateNotFound' | 'candidateNotPromotable' | 'recordNotFound' | 'cabinetSnapshotMissing' | 'cabinetTargetNotInSession' | 'unknownCabinetTarget'
 /** A refusal of the ledger: the code names the sentence (`estimate.fail.<code>`), the arguments fill it. */
 export class LearningFailure extends Error {
   constructor(readonly code: FailureCode, readonly args: string[] = []) { super(`${code} ${args.join(' ')}`) }
@@ -48,7 +49,6 @@ export class LearningFailure extends Error {
 }
 
 const outlierPercent = 25, cabinetOutlierPercent = 50, minimumSamples = 3, strongSamples = 5
-const stamp = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z')
 const uuid = () => crypto.randomUUID().toUpperCase()
 const json = (value: unknown) => JSON.stringify(value)
 const list = (text: unknown): string[] => { try { const v = JSON.parse(String(text)); return Array.isArray(v) ? v.map(String) : [] } catch { return [] } }
@@ -62,30 +62,29 @@ export function latest<T extends { id: string }>(records: T[]): T[] {
   return order.map((id) => found.get(id)!)
 }
 
-export type Session = { id: string; createdAt: string; requestText: string; baseLow: number; baseMid: number; baseHigh: number; laborValue: number; evidenceIDs: string[] }
-export type SessionComponent = { id: string; sessionID: string; index: number; componentClass: ComponentClass; componentType: ComponentType; target: Target; baseMid: number }
-export type Adjustment = { id: string; sessionID: string; percentDelta: number; reason: Reason; target: Target; status: Status }
+type Session = { id: string; createdAt: string; requestText: string; baseLow: number; baseMid: number; baseHigh: number; laborValue: number; evidenceIDs: string[] }
+type SessionComponent = { id: string; sessionID: string; index: number; componentClass: ComponentClass; componentType: ComponentType; target: Target; baseMid: number }
+type Adjustment = { id: string; sessionID: string; percentDelta: number; reason: Reason; target: Target; status: Status }
 export type Candidate = { id: string; createdAt: string; reason: Reason; target: Target; sampleCount: number; weightedPercentDelta: number; multiplier: number; adjustmentIDs: string[]; status: Status; note: Note }
-export type CabinetTargetKey = string
-export type CabinetAdjustment = { id: string; sessionID: string; key: string; modelValue: number; observedValue: number; reason: Reason; note: string; status: Status; percentDelta: number }
-export type CabinetCandidate = { id: string; createdAt: string; key: string; sampleCount: number; weightedPercentDelta: number; currentValue: number; proposedValue: number; adjustmentIDs: string[]; status: Status; note: Note }
-export type OfferKind = 'incoming' | 'outgoing'
+type CabinetAdjustment = { id: string; sessionID: string; key: string; modelValue: number; observedValue: number; reason: Reason; note: string; status: Status; percentDelta: number }
+type CabinetCandidate = { id: string; createdAt: string; key: string; sampleCount: number; weightedPercentDelta: number; currentValue: number; proposedValue: number; adjustmentIDs: string[]; status: Status; note: Note }
+type OfferKind = 'incoming' | 'outgoing'
 export type OfferStatus = 'draft' | 'received' | 'open' | 'accepted' | 'rejected' | 'order' | 'final_invoice'
 export type Offer = { sourceRecordID: string; kind: OfferKind; partner: string; date: string; netEur: number; status: OfferStatus }
 export type OfferEntry = { id: string; sourceRecordID: string; offerKind: OfferKind; netEur: number; offerStatus: OfferStatus; partner: string; importedAt: string; offerDate?: string }
 export type Position = { id: string; sourceFile: string; pageNumber: number; title: string; componentType: ComponentType; netPrice: number; unit: string; quantity: number; confidence: number; extractedAt: string }
-export type SyncReport = { fetched: number; imported: number; skippedNoSignal: number; skippedDuplicate: number; errors: string[] }
+type SyncReport = { fetched: number; imported: number; skippedNoSignal: number; skippedDuplicate: number; errors: string[] }
 export type Summary = { sessions: number; adjustments: number; outliers: number; candidates: Candidate[]; activeFactors: Factor[]; cabinetCandidates: CabinetCandidate[] }
 
 /** What an offer's status teaches: a final invoice is the best proof, an accepted or ordered offer a real one; a rejected outgoing offer says what the market refused. */
-export function learningReason(kind: OfferKind, status: OfferStatus): Reason | undefined {
+function learningReason(kind: OfferKind, status: OfferStatus): Reason | undefined {
   if (kind === 'incoming') return status === 'final_invoice' || status === 'order' ? 'final_invoice_received' : status === 'accepted' ? 'real_offer_received' : undefined
   return status === 'accepted' || status === 'order' ? 'real_offer_received' : status === 'rejected' ? 'market_price' : undefined
 }
 const baseConfidence = (reason: Reason) => (reason === 'final_invoice_received' ? 0.9 : reason === 'real_offer_received' ? 0.75 : 0.6)
 
 /** The component class of a position by its type. */
-export const positionClass = (type: ComponentType): ComponentClass => ({
+const positionClass = (type: ComponentType): ComponentClass => ({
   base_cabinet_run: 'kitchen_run', island: 'island', tall_cabinet_block: 'tall_cabinet_block', wall_cabinets: 'unknown_review', drawer_addon: 'unknown_review', stone_countertop: 'worktop_surface',
   worktop_scope: 'worktop_surface', appliance_scope: 'appliance_handling', delivery: 'logistics', installation: 'logistics', project_logistics: 'logistics', aggregate_kitchen: 'aggregate_kitchen', other: 'unknown_review',
 } as Record<ComponentType, ComponentClass>)[type]
@@ -101,7 +100,7 @@ export class Ledger {
   constructor(private readonly tables: Tables) {}
 
   private audit(entityID: string, table: string, action: string, detail = '') {
-    this.tables.add('learning_audit_log', { recordID: uuid(), createdAt: stamp(), entityID, entityTable: table, action, detail })
+    this.tables.add('learning_audit_log', { recordID: uuid(), createdAt: isoSeconds(), entityID, entityTable: table, action, detail })
   }
 
   // ------------------------------------------------------------------------------------------------------------------------------ reading
@@ -153,7 +152,7 @@ export class Ledger {
 
   // ------------------------------------------------------------------------------------------------------------------------------ sessions
   saveSession(made: { requestText: string; baseLow: number; baseMid: number; baseHigh: number; laborValue: number; evidenceIDs: string[]; lines: { componentClass: ComponentClass; componentType: ComponentType; target: Target; low: number; mid: number; high: number; evidenceIDs: string[] }[] }): Session {
-    const session: Session = { id: uuid(), createdAt: stamp(), requestText: made.requestText, baseLow: made.baseLow, baseMid: made.baseMid, baseHigh: made.baseHigh, laborValue: made.laborValue, evidenceIDs: made.evidenceIDs }
+    const session: Session = { id: uuid(), createdAt: isoSeconds(), requestText: made.requestText, baseLow: made.baseLow, baseMid: made.baseMid, baseHigh: made.baseHigh, laborValue: made.laborValue, evidenceIDs: made.evidenceIDs }
     this.tables.transact(() => {
       this.tables.add('estimate_sessions', { recordID: session.id, createdAt: session.createdAt, requestText: session.requestText, baseLowNet: String(session.baseLow), baseMidNet: String(session.baseMid), baseHighNet: String(session.baseHigh), laborValueNet: String(session.laborValue), evidenceIDs: json(session.evidenceIDs), status: 'active' })
       made.lines.forEach((line, index) => this.tables.add('estimate_session_components', { recordID: uuid(), sessionID: session.id, componentIndex: index, componentClass: line.componentClass, componentType: line.componentType, adjustmentTarget: line.target, baseLowNet: String(line.low), baseMidNet: String(line.mid), baseHighNet: String(line.high), evidenceIDs: json(line.evidenceIDs) }))
@@ -162,7 +161,7 @@ export class Ledger {
     return session
   }
   saveCabinetSnapshot(sessionID: string, snapshot: Record<string, number>) {
-    this.tables.add('carcass_session_snapshots', { recordID: uuid(), sessionID, snapshotJSON: json(snapshot), createdAt: stamp() })
+    this.tables.add('carcass_session_snapshots', { recordID: uuid(), sessionID, snapshotJSON: json(snapshot), createdAt: isoSeconds() })
   }
   /** Keeps an estimate: the session, the kitchen model's snapshot (when it has one) and the card, in one transaction: all of it or none. Answers the card with the session's id. */
   keepEstimate<C extends object>(made: Parameters<Ledger['saveSession']>[0], projectID: string, card: C, snapshot?: Record<string, number>): C & { estimateID: string } {
@@ -176,7 +175,7 @@ export class Ledger {
   }
   /** The estimate card kept for a project (the card as the page shows it). */
   saveCard(sessionID: string, projectID: string, card: unknown) {
-    this.tables.add('estimate_cards', { recordID: uuid(), sessionID, projectID, createdAt: stamp(), cardJSON: json(card) })
+    this.tables.add('estimate_cards', { recordID: uuid(), sessionID, projectID, createdAt: isoSeconds(), cardJSON: json(card) })
   }
   cardOfSession(sessionID: string): unknown {
     const row = this.tables.find('estimate_cards', 'sessionID', sessionID).pop()
@@ -201,7 +200,7 @@ export class Ledger {
       const percent = basis === 0 ? a.percentDelta : ((adjustedMid - basis) / basis) * 100
       const status: Status = Math.abs(percent) > outlierPercent ? 'review_outlier' : a.learn ? 'active' : 'inactive'
       const adjustment: Adjustment = { id: uuid(), sessionID: a.sessionID, percentDelta: percent, reason: a.reason, target: a.target, status }
-      this.tables.add('estimate_adjustments', { recordID: adjustment.id, sessionID: a.sessionID, createdAt: stamp(), percentDelta: percent, euroDelta: a.euroDelta === undefined ? null : String(a.euroDelta), adjustedMidNet: String(adjustedMid), reason: a.reason, target: a.target, status, note: a.note })
+      this.tables.add('estimate_adjustments', { recordID: adjustment.id, sessionID: a.sessionID, createdAt: isoSeconds(), percentDelta: percent, euroDelta: a.euroDelta === undefined ? null : String(a.euroDelta), adjustedMidNet: String(adjustedMid), reason: a.reason, target: a.target, status, note: a.note })
       const matching = this.components().filter((c) => c.sessionID === a.sessionID && (a.target === 'whole_estimate' || c.target === a.target))
       for (const component of matching.length ? matching : [undefined])
         this.tables.add('estimate_adjustment_component_targets', { recordID: uuid(), adjustmentID: adjustment.id, sessionComponentID: component?.id ?? null, target: a.target, percentDelta: percent, status })
@@ -216,7 +215,7 @@ export class Ledger {
     const weighted = weightedPercent(similar.map((x) => ({ percent: x.percentDelta, weight: reasonWeight(x.reason) })))
     const status = candidateStatus(similar.length)
     const id = `CAL-${reason}-${target}`
-    this.tables.add('calibration_factor_candidates', { recordID: id, createdAt: stamp(), reason, target, sampleCount: similar.length, weightedPercentDelta: weighted, multiplier: String(1 + weighted / 100), adjustmentIDs: json(similar.map((x) => x.id)), status, note: json(note('estimate.note.candidate', String(similar.length))) })
+    this.tables.add('calibration_factor_candidates', { recordID: id, createdAt: isoSeconds(), reason, target, sampleCount: similar.length, weightedPercentDelta: weighted, multiplier: String(1 + weighted / 100), adjustmentIDs: json(similar.map((x) => x.id)), status, note: json(note('estimate.note.candidate', String(similar.length))) })
     this.audit(id, 'calibration_factor_candidates', status, String(similar.length))
   }
   /** Makes a candidate an active factor; an earlier factor of the same candidate is superseded. */
@@ -226,9 +225,9 @@ export class Ledger {
       if (!candidate) throw new LearningFailure('candidateNotFound', [candidateID])
       if (candidate.status !== 'candidate' && candidate.status !== 'strong_candidate') throw new LearningFailure('candidateNotPromotable', [candidateID])
       for (const earlier of latest(this.factors())) if (earlier.candidateID === candidate.id && earlier.status === 'active') this.addFactor({ ...earlier, status: 'superseded' })
-      const factor: Factor = { id: uuid(), candidateID: candidate.id, createdAt: stamp(), reason: candidate.reason, target: candidate.target, multiplier: candidate.multiplier, weightedPercentDelta: candidate.weightedPercentDelta, sampleCount: candidate.sampleCount, status: 'active' }
+      const factor: Factor = { id: uuid(), candidateID: candidate.id, createdAt: isoSeconds(), reason: candidate.reason, target: candidate.target, multiplier: candidate.multiplier, weightedPercentDelta: candidate.weightedPercentDelta, sampleCount: candidate.sampleCount, status: 'active' }
       this.addFactor(factor)
-      this.tables.add('calibration_factor_candidates', { recordID: candidate.id, createdAt: stamp(), reason: candidate.reason, target: candidate.target, sampleCount: candidate.sampleCount, weightedPercentDelta: candidate.weightedPercentDelta, multiplier: String(candidate.multiplier), adjustmentIDs: json(candidate.adjustmentIDs), status: 'promoted', note: json(note('estimate.note.promoted', factor.id)) })
+      this.tables.add('calibration_factor_candidates', { recordID: candidate.id, createdAt: isoSeconds(), reason: candidate.reason, target: candidate.target, sampleCount: candidate.sampleCount, weightedPercentDelta: candidate.weightedPercentDelta, multiplier: String(candidate.multiplier), adjustmentIDs: json(candidate.adjustmentIDs), status: 'promoted', note: json(note('estimate.note.promoted', factor.id)) })
       this.audit(factor.id, 'active_calibration_factors', 'promoted', candidate.id)
       return factor
     })
@@ -249,7 +248,7 @@ export class Ledger {
       const percentDelta = modelValue === 0 ? 0 : ((a.observedValue - modelValue) / modelValue) * 100
       const status: Status = Math.abs(percentDelta) > cabinetOutlierPercent ? 'review_outlier' : a.learn ? 'active' : 'inactive'
       const adjustment: CabinetAdjustment = { id: uuid(), sessionID: a.sessionID, key: a.key, modelValue, observedValue: a.observedValue, reason: a.reason, note: a.note, status, percentDelta }
-      this.tables.add('carcass_adjustments', { recordID: adjustment.id, sessionID: a.sessionID, createdAt: stamp(), key: a.key, modelValue, observedValue: a.observedValue, reason: a.reason, note: a.note, status })
+      this.tables.add('carcass_adjustments', { recordID: adjustment.id, sessionID: a.sessionID, createdAt: isoSeconds(), key: a.key, modelValue, observedValue: a.observedValue, reason: a.reason, note: a.note, status })
       this.audit(adjustment.id, 'carcass_adjustments', a.learn ? 'learning_saved' : 'estimate_adjusted', a.key)
       if (a.learn) this.regenerateCabinetCandidate(a.key)
       return adjustment
@@ -262,7 +261,7 @@ export class Ledger {
     const status = candidateStatus(similar.length)
     const current = similar[similar.length - 1].modelValue
     const id = `CARCASS-CAL-${key}`
-    this.tables.add('carcass_calibration_candidates', { recordID: id, createdAt: stamp(), key, sampleCount: similar.length, weightedPercentDelta: weighted, currentValue: current, proposedValue: current * (1 + weighted / 100), adjustmentIDs: json(similar.map((x) => x.id)), status, note: json(note('estimate.note.cabinetCandidate', String(similar.length), key)) })
+    this.tables.add('carcass_calibration_candidates', { recordID: id, createdAt: isoSeconds(), key, sampleCount: similar.length, weightedPercentDelta: weighted, currentValue: current, proposedValue: current * (1 + weighted / 100), adjustmentIDs: json(similar.map((x) => x.id)), status, note: json(note('estimate.note.cabinetCandidate', String(similar.length), key)) })
     this.audit(id, 'carcass_calibration_candidates', status, String(similar.length))
   }
   /** Makes the proposed value of a kitchen-model candidate the value the estimator uses from now on (above the company's own). */
@@ -271,15 +270,15 @@ export class Ledger {
       const candidate = latest(this.cabinetCandidates()).find((c) => c.id === candidateID)
       if (!candidate) throw new LearningFailure('candidateNotFound', [candidateID])
       if (candidate.status !== 'candidate' && candidate.status !== 'strong_candidate') throw new LearningFailure('candidateNotPromotable', [candidateID])
-      this.tables.add('cabinet_learned_values', { recordID: uuid(), createdAt: stamp(), key: candidate.key, value: candidate.proposedValue, candidateID: candidate.id, status: 'active' })
-      this.tables.add('carcass_calibration_candidates', { recordID: candidate.id, createdAt: stamp(), key: candidate.key, sampleCount: candidate.sampleCount, weightedPercentDelta: candidate.weightedPercentDelta, currentValue: candidate.currentValue, proposedValue: candidate.proposedValue, adjustmentIDs: json(candidate.adjustmentIDs), status: 'promoted', note: json(note('estimate.note.cabinetPromoted', candidate.key)) })
+      this.tables.add('cabinet_learned_values', { recordID: uuid(), createdAt: isoSeconds(), key: candidate.key, value: candidate.proposedValue, candidateID: candidate.id, status: 'active' })
+      this.tables.add('carcass_calibration_candidates', { recordID: candidate.id, createdAt: isoSeconds(), key: candidate.key, sampleCount: candidate.sampleCount, weightedPercentDelta: candidate.weightedPercentDelta, currentValue: candidate.currentValue, proposedValue: candidate.proposedValue, adjustmentIDs: json(candidate.adjustmentIDs), status: 'promoted', note: json(note('estimate.note.cabinetPromoted', candidate.key)) })
       this.audit(candidate.id, 'carcass_calibration_candidates', 'promoted', candidate.key)
       return { key: candidate.key, value: candidate.proposedValue }
     })
   }
   /** Takes a promoted value back: the model falls back to the layer below. */
   withdrawLearnedValue(key: string) {
-    this.tables.add('cabinet_learned_values', { recordID: uuid(), createdAt: stamp(), key, value: 0, candidateID: '', status: 'withdrawn' })
+    this.tables.add('cabinet_learned_values', { recordID: uuid(), createdAt: isoSeconds(), key, value: 0, candidateID: '', status: 'withdrawn' })
     this.audit(key, 'cabinet_learned_values', 'withdrawn')
   }
 
@@ -293,7 +292,7 @@ export class Ledger {
         if (this.offerEntries().some((e) => e.sourceRecordID === offer.sourceRecordID)) { report.skippedDuplicate++; continue }
         const id = uuid()
         this.tables.transact(() => {
-          this.tables.add('supplier_offer_sync', { recordID: id, sourceRecordID: offer.sourceRecordID, offerKind: offer.kind, netEur: String(offer.netEur), offerStatus: offer.status, partner: offer.partner, importedAt: stamp(), offerDate: offer.date || null })
+          this.tables.add('supplier_offer_sync', { recordID: id, sourceRecordID: offer.sourceRecordID, offerKind: offer.kind, netEur: String(offer.netEur), offerStatus: offer.status, partner: offer.partner, importedAt: isoSeconds(), offerDate: offer.date || null })
           this.audit(id, 'supplier_offer_sync', 'offer_imported', offer.partner)
         })
         report.imported++
@@ -304,7 +303,7 @@ export class Ledger {
   private confirm(table: 'supplier_offer_sync' | 'pdf_extracted_positions', recordID: string, known: boolean, action: string, text: string) {
     if (!known) throw new LearningFailure('recordNotFound', [recordID])
     this.tables.transact(() => {
-      this.tables.add('review_actions', { recordID: uuid(), createdAt: stamp(), candidateID: recordID, kind: 'releaseAsActiveAnchor', note: text })
+      this.tables.add('review_actions', { recordID: uuid(), createdAt: isoSeconds(), candidateID: recordID, kind: 'releaseAsActiveAnchor', note: text })
       this.audit(recordID, table, action, text)
     })
   }

@@ -45,6 +45,9 @@ export function named(key: string, fallback: string) {
   return text === key ? fallback : text
 }
 
+/** A refusal or failure kept as data (a key and its values) as a sentence. */
+export const said = (failure: { key: string; args: string[] }) => t(failure.key, ...failure.args)
+
 /** A status of a vocabulary kept as data (project tasks, stash items, knowledge atoms) as its label. The texts are `<vocabulary>.status.<status>`; a status the texts do not know shows as it is. */
 export const statusLabel = (vocabulary: string, status: string) => named(`${vocabulary}.status.${status}`, status)
 

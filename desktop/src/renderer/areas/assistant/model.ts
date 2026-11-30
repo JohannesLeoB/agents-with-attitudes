@@ -11,7 +11,7 @@ import { checkoutTargets, type Piece } from "../../core/checkout";
 import { showFile } from "../../core/files";
 import { fail } from "../../core/notices";
 import { createStore, go, newId, place } from "../../core/store";
-import { language, t } from "../../core/texts";
+import { language, said, t } from "../../core/texts";
 import { fold, type Conversation, type ConversationSummary, type Envelope, type Grounding, type KeyState, type Mention, type ModelEntry, type SourceRef, type Turn } from "../../../shared/assistant_record";
 import { decodeVariant } from "../draws/model";
 import * as edits from "../draws/edits";
@@ -89,7 +89,7 @@ export function grounding(): Grounding {
 const patchThread = (id: string, change: (thread: Conversation) => Conversation) =>
   data.set((state) => (state.threads[id] ? { threads: { ...state.threads, [id]: change(state.threads[id]) } } : {}));
 
-export async function reloadList() {
+async function reloadList() {
   try {
     data.set({ list: await api().list() });
   } catch (error) {
@@ -199,7 +199,7 @@ export async function decide(card: string, accept: boolean) {
 
 export async function undo(card: string) {
   const answer = await api().undo(view.get().current, card);
-  if (answer.error) fail(t(answer.said.key, ...answer.said.args));
+  if (answer.error) fail(said(answer.said));
   void Promise.all([loadStash(), loadProjects(), loadSettings(false)]);
 }
 

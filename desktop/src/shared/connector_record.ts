@@ -4,7 +4,7 @@ import type { Failure } from './basics'
 /** A field the user enters for a connection; secret ones are never handed back to the renderer. */
 export type ConnectorField = { id: string; secret: boolean; optional?: boolean }
 
-export type ConnectorStatus = 'connected' | 'failed' | 'notSet'
+type ConnectorStatus = 'connected' | 'failed' | 'notSet'
 
 /** One connection as Settings shows it: its fields (the text values of the plain ones, which secret ones are filled), the last check, and whether a key from the Swift app's Keychain can be taken over. */
 export type ConnectorState = {
@@ -43,5 +43,5 @@ export type AirtableSpace = { id: string; name: string; permissionLevel?: string
 
 export type SevdeskContact = { id: string; name: string; customerNumber?: string }
 export type SevdeskOrder = { id: string; number?: string; type: string; status: string; net: number; tax: number; gross: number; contact?: string; note?: string; header?: string }
-export type OfferPosition = { label: string; amountNet: number }
+type OfferPosition = { label: string; amountNet: number }
 export type OfferDraft = { customer: string; title: string; positions: OfferPosition[] }

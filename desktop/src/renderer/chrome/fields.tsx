@@ -17,7 +17,7 @@ export const FieldRow = ({ label, sub, children }: { label: ReactNode; sub?: Rea
   </div>
 )
 
-export type ValueFieldProps = {
+type ValueFieldProps = {
   value: string
   prompt?: string
   label?: string
@@ -201,7 +201,7 @@ export function AddRow({ prompt, action, add }: { prompt: string; action?: strin
   )
 }
 
-export type BookField = { value: string; placeholder: string; label: string; decimal?: boolean; onChange: (value: string) => void }
+type BookField = { value: string; placeholder: string; label: string; decimal?: boolean; onChange: (value: string) => void }
 
 /** A row to book something: a short field first (an amount), then what it is for, and the button; Return books. */
 export function BookRow({ lead, text, action, enabled, onBook }: { lead: BookField; text: BookField; action: string; enabled: boolean; onBook: () => void }) {

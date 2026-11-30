@@ -1,6 +1,7 @@
 // ProjectFacts, the small JSON file (default projekt.json) the Swift app keeps in each project folder: every key optional, decoding tolerant.
 // `mergeFacts` is FolderProjectAdapter.store: only what changed between `old` and `next` is laid over what is stored, so keys nobody here knows survive.
 // Pure functions: the main process lays them over the file, the browser's sample adapter over its kept copy.
+import { sameJson } from './basics'
 
 export type Facts = {
   title: string; customer: string; code: string; phase: string; kind: string
@@ -41,8 +42,6 @@ export function readFacts(raw: unknown): Facts {
   return facts
 }
 
-const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right)
-
 /** Lays the difference between `old` and `next` over `stored` (the parsed file, or {} when there is none). */
 export function mergeFacts(stored: Record<string, unknown>, old: Facts, next: Facts): { merged: Record<string, unknown>; changed: boolean } {
   const merged: Record<string, unknown> = { ...stored }
@@ -51,13 +50,13 @@ export function mergeFacts(stored: Record<string, unknown>, old: Facts, next: Fa
   for (const [key, value] of Object.entries(next)) {
     const past = before[key]
     if (isObject(value) && isObject(past)) {
-      if (same(past, value)) continue
+      if (sameJson(past, value)) continue
       const kept: Record<string, unknown> = isObject(merged[key]) ? { ...merged[key] } : {}
-      for (const [name, entry] of Object.entries(value)) if (!same(past[name], entry)) kept[name] = entry
+      for (const [name, entry] of Object.entries(value)) if (!sameJson(past[name], entry)) kept[name] = entry
       for (const name of Object.keys(past)) if (value[name] === undefined) delete kept[name]
       merged[key] = kept
       changed = true
-    } else if (!same(past, value)) {
+    } else if (!sameJson(past, value)) {
       merged[key] = value
       changed = true
     }

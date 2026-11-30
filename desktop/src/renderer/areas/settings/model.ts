@@ -1,12 +1,13 @@
 // The settings area's state. What the user set lives in the Swift app's database (alfa.sqlite); in a plain browser the sample world stands in.
 // Both come through the bridge: loaded at start, every change written back under the key Swift uses. Only what is on screen (group, open cards, tiles)
 // is kept by this app itself.
-import { readPermissions, readSettings, setPermission, writeSetting, type SettingsResult } from "../../core/bridge";
+import { readPermissions, readSettings, setPermission, writeSetting } from "../../core/bridge";
 import { createStore, go, joinStores } from "../../core/store"
-import { fail, reason, record } from "../../core/notices";
+import { fail, reason, record, refused } from "../../core/notices";
 import { t } from "../../core/texts";
 import pkg from "../../../../package.json";
 import type { McpServer } from "../../../shared/assistant_record";
+import { sameJson } from "../../../shared/basics";
 import { FORM, TODAY_DAYS, type ProjectForm } from "./form";
 
 // The Swift setting keys the settings area reads and shows. It is a list of what the area has fields for, not a limit: the main process writes any key.
@@ -19,7 +20,7 @@ const SETTING_KEYS = [
   'assistant.face', 'assistant.role', 'assistant.tone', 'assistant.model', 'assistant.repositories', 'assistant.ask', 'assistant.mcp',
 ] as const
 
-export type SettingKey = (typeof SETTING_KEYS)[number]
+type SettingKey = (typeof SETTING_KEYS)[number]
 
 /** The vocabularies are Swift's: LockDelay, UndoSend, Gait, AppearanceChoice. The start view is "lastOpen" or any area. */
 export const GAITS = ["playful", "sober"] as const;
@@ -194,20 +195,12 @@ const values = createStore("settings.values", defaults, false);
 
 const joined = joinStores(view, values, { dataKeys: DATA_KEYS, onData: (before, after) => void persist(before, after) });
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-function refused(result: SettingsResult) {
-  if (!result.error) return false;
-  fail(t(result.error.key, ...result.error.args));
-  return true;
-}
-
 /** Writes what changed between two states: each changed field under its Swift key, each changed permission into its column. */
 async function persist(before: Data, after: Data) {
   const was = toKeys(before);
   const now = toKeys(after);
   const writes = (Object.keys(now) as SettingKey[])
-    .filter((key) => !same(was[key], now[key]))
+    .filter((key) => !sameJson(was[key], now[key]))
     .map((key) => writeSetting(key, now[key]));
   const grants = Object.keys(after.permissions)
     .filter((name) => before.permissions[name] !== after.permissions[name])
@@ -239,9 +232,9 @@ function difference(before: Data, after: Data) {
   for (const key of DATA_KEYS) {
     const was = before[key];
     const is = after[key];
-    if (same(was, is)) continue;
+    if (sameJson(was, is)) continue;
     if (key === "profile" || key === "company" || key === "permissions") {
-      const names = Object.keys({ ...(was as object), ...(is as object) }).filter((name) => !same((was as Record<string, unknown>)[name], (is as Record<string, unknown>)[name]));
+      const names = Object.keys({ ...(was as object), ...(is as object) }).filter((name) => !sameJson((was as Record<string, unknown>)[name], (is as Record<string, unknown>)[name]));
       old[key] = Object.fromEntries(names.map((name) => [name, (was as Record<string, unknown>)[name]]));
       now[key] = Object.fromEntries(names.map((name) => [name, (is as Record<string, unknown>)[name]]));
     } else {

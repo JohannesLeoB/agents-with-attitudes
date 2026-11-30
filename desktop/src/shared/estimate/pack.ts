@@ -3,13 +3,13 @@
 
 export type Front = { id: string; label: string; multiplier: number; thin: boolean; solidDrawers: boolean; signals: string[] }
 export type Stage = { label: string; ratePerHour: number; minutesPerCabinet: number }
-export type FrontMaterial = { label: string; perM2: number; materials: string[] }
-export type LexiconEntry = { canonical: string; category: string; emit?: string; surfaces: string[] }
-export type Cost = {
+type FrontMaterial = { label: string; perM2: number; materials: string[] }
+type LexiconEntry = { canonical: string; category: string; emit?: string; surfaces: string[] }
+type Cost = {
   stages: Stage[]; cabinetWidthM: number; islandFactor: number; laborShare: number; cabinetSurfaceM2: number; baseFrontHeightM: number; tallHeightM: number
   islandMinWidthM: number; islandFrontHeightM: number; islandFrontSides: number; boardPerM2: number; frontMaterials: FrontMaterial[]
 }
-export type Pricing = {
+type Pricing = {
   addonMaterials: string[]; addonWords: string[]; addonAnchorWords: string[]; addonRejectWords: string[]; singleUnitWords: string[]; largeUnitWords: string[]
   ruleAnchorPrefix: string; alternativeWords: string[]; singleUnitAtomMax?: number; singleUnitMin: number; logisticsMax?: number
   materials: { material: string; missingFactor: number; bonus: number; addonBonus?: number }[]
@@ -20,7 +20,7 @@ export type Pricing = {
   spread: { unmeasured: number; floorSingleUnit: number; floor: number; max: number; singleUnit: number; manyFrom: number; many: number; fewFrom: number; few: number; one: number }
   densityBands: number[]; anchorClasses: { componentClass: string; words: string[] }[]; sumWords: string[]; frontMaterials: string[]
 }
-export type SeedAnchor = { id: string; component: string; price: number; title: string; quote: string; componentClass: string }
+type SeedAnchor = { id: string; component: string; price: number; title: string; quote: string; componentClass: string }
 export type Request = {
   kitchenWords: string[]; runUnits: string[]; lengthUnits: string[]; runWords: string[]; runSuffixes: string[]; runGuessWords: string[]; runGuessM: number
   singleUnitWords: string[]; singleUnitShort: string; aggregateWords: string[]; islandWords: string[]; tallStandaloneWords: string[]; tallWords: string[]
@@ -50,7 +50,7 @@ export type Pack = {
 }
 
 const none = [] as string[]
-export const emptyPack: Pack = {
+const emptyPack: Pack = {
   name: '',
   lexicon: { rewrites: [], worktopCategories: [], entries: [] },
   cost: { stages: [], cabinetWidthM: 0, islandFactor: 1, laborShare: 0, cabinetSurfaceM2: 0, baseFrontHeightM: 0, tallHeightM: 0, islandMinWidthM: 0, islandFrontHeightM: 0, islandFrontSides: 0, boardPerM2: 0, frontMaterials: [] },

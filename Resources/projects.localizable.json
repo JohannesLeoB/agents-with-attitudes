@@ -1,14 +1,6 @@
 {
  "_rule": "Keys used by the Project area and its folder connector; text is resolved by the app.",
  "keys": {
-  "projects.detail.none": {
-   "de": "Ein Projekt links wählen, dann öffnet es sich hier.",
-   "en": "Pick a project on the left and it opens here."
-  },
-  "projects.connector.folder": {
-   "de": "Projektordner",
-   "en": "Project folder"
-  },
   "projects.search": {
    "de": "Suchen",
    "en": "Search"
@@ -33,38 +25,6 @@
    "de": "Archiviert",
    "en": "Archived"
   },
-  "projects.order": {
-   "de": "Ordnen",
-   "en": "Arrange"
-  },
-  "projects.order.sort": {
-   "de": "Sortieren nach",
-   "en": "Sort by"
-  },
-  "projects.order.group": {
-   "de": "Gruppieren nach",
-   "en": "Group by"
-  },
-  "projects.sort.number": {
-   "de": "Nummer",
-   "en": "Number"
-  },
-  "projects.sort.name": {
-   "de": "Name",
-   "en": "Name"
-  },
-  "projects.sort.date": {
-   "de": "Datum",
-   "en": "Date"
-  },
-  "projects.sort.kind": {
-   "de": "Art",
-   "en": "Kind"
-  },
-  "projects.sort.custom": {
-   "de": "Eigene Reihenfolge",
-   "en": "Custom order"
-  },
   "projects.group.none": {
    "de": "Nicht gruppieren",
    "en": "Don't group"
@@ -85,14 +45,6 @@
    "de": "Ohne {1}",
    "en": "No {1}"
   },
-  "projects.card.lead": {
-   "de": "Lead",
-   "en": "Lead"
-  },
-  "projects.card.favorite": {
-   "de": "Favorit",
-   "en": "Favorite"
-  },
   "projects.phase": {
    "de": "Phase",
    "en": "Phase"
@@ -104,14 +56,6 @@
   "projects.note": {
    "de": "Notiz",
    "en": "Note"
-  },
-  "projects.choose": {
-   "de": "Wählen",
-   "en": "Choose"
-  },
-  "projects.fields.empty": {
-   "de": "Leer · {1}",
-   "en": "Empty · {1}"
   },
   "projects.section.infos": {
    "de": "Infos",
@@ -229,10 +173,6 @@
    "de": "Wieder aktiv",
    "en": "Make active again"
   },
-  "projects.archived": {
-   "de": "Archiviert",
-   "en": "Archived"
-  },
   "projects.start.project": {
    "de": "Neues Projekt",
    "en": "New project"
@@ -245,121 +185,9 @@
    "de": "Neuer Nachtrag",
    "en": "New supplement"
   },
-  "projects.new.customer": {
-   "de": "Kunde",
-   "en": "Customer"
-  },
-  "projects.new.customer.prompt": {
-   "de": "Name",
-   "en": "Name"
-  },
-  "projects.new.code": {
-   "de": "Straßenkürzel",
-   "en": "Street code"
-  },
-  "projects.new.code.prompt": {
-   "de": "STR-Nr",
-   "en": "STR-No"
-  },
-  "projects.new.title": {
-   "de": "Projektname",
-   "en": "Project name"
-  },
-  "projects.new.title.prompt": {
-   "de": "Name",
-   "en": "Name"
-  },
-  "projects.new.parent": {
-   "de": "Nachtrag zu",
-   "en": "Supplement to"
-  },
-  "projects.new.number.none": {
-   "de": "keine",
-   "en": "none"
-  },
-  "projects.new.tree": {
-   "de": "Ordnerbaum",
-   "en": "Folder tree"
-  },
-  "projects.new.tree.none": {
-   "de": "keiner",
-   "en": "none"
-  },
-  "projects.new.note.lead": {
-   "de": "Ein Lead bekommt keine Nummer und keinen Ordnerbaum. Er liegt im Ordner für Leads, bis er zum Projekt wird.",
-   "en": "A lead gets no number and no folder tree. It stays in the leads folder until it becomes a project."
-  },
-  "projects.new.note.supplement": {
-   "de": "Ein Nachtrag ist ein eigenes Projekt mit Nummer und Ordner. Es merkt sich, zu welchem Projekt es gehört.",
-   "en": "A supplement is a project of its own with number and folder. It remembers which project it belongs to."
-  },
-  "projects.new.number": {
-   "de": "Nummer",
-   "en": "Number"
-  },
-  "projects.new.name": {
-   "de": "Ordnername",
-   "en": "Folder name"
-  },
-  "projects.new.note": {
-   "de": "Der Ordnerbaum aus dem Ordnerschema wird mit angelegt.",
-   "en": "The folder tree from the folder scheme is created with it."
-  },
-  "projects.create": {
-   "de": "Anlegen",
-   "en": "Create"
-  },
   "projects.connect": {
    "de": "Verbinden …",
    "en": "Connect …"
-  },
-  "projects.none.title": {
-   "de": "Kein Projektordner",
-   "en": "No project folder"
-  },
-  "projects.none.text": {
-   "de": "Projekte kommen aus einem Ordner. Er wird in den Einstellungen unter Projekte gewählt.",
-   "en": "Projects come from a folder. It is chosen in Settings under Projects."
-  },
-  "projects.loading": {
-   "de": "Projekte werden gelesen …",
-   "en": "Reading projects …"
-  },
-  "projects.unreadable": {
-   "de": "Der Projektordner ließ sich nicht lesen.",
-   "en": "The project folder could not be read."
-  },
-  "projects.unreachable": {
-   "de": "Der Ordner der Projekte ist gerade nicht erreichbar, etwa weil Google Drive nicht läuft oder das Laufwerk nicht verbunden ist.",
-   "en": "The projects folder cannot be reached right now, for example because Google Drive is not running or the drive is not connected."
-  },
-  "projects.empty": {
-   "de": "Noch keine Projekte im Projektordner.",
-   "en": "No projects in the project folder yet."
-  },
-  "projects.noResults": {
-   "de": "Keine Projekte passen.",
-   "en": "No matching projects."
-  },
-  "projects.detail.loading": {
-   "de": "Wird gelesen …",
-   "en": "Reading …"
-  },
-  "projects.detail.failed": {
-   "de": "Das Projekt ließ sich nicht lesen. Vielleicht wurde sein Ordner umbenannt oder entfernt.",
-   "en": "The project could not be read. Its folder may have been renamed or removed."
-  },
-  "projects.recent": {
-   "de": "Zuletzt geändert",
-   "en": "Recently changed"
-  },
-  "projects.tree": {
-   "de": "Ordner",
-   "en": "Folders"
-  },
-  "projects.missing": {
-   "de": "Fehlt laut Ordnerschema",
-   "en": "Missing per folder scheme"
   },
   "projects.roles": {
    "de": "Anschlüsse",
@@ -408,14 +236,6 @@
   "projects.role.defectPhotos": {
    "de": "Fotos Mängel",
    "en": "Defect photos"
-  },
-  "projects.trade.add": {
-   "de": "+ Gewerk",
-   "en": "+ Trade"
-  },
-  "projects.trade.prompt": {
-   "de": "Name des Gewerks",
-   "en": "Trade name"
   },
   "projects.file.preview": {
    "de": "Vorschau",
@@ -468,18 +288,6 @@
   "projects.failure.unreadable": {
    "de": "Die Datei lässt sich nicht lesen",
    "en": "The file cannot be read"
-  },
-  "projects.facts.cloud": {
-   "de": "Die Angaben dieses Projekts liegen nur in der Cloud und werden geladen. Geändert wird erst, wenn sie da sind.",
-   "en": "This project's details are only in the cloud and are loading. Nothing changes until they are here."
-  },
-  "projects.card.cloud": {
-   "de": "Angaben in der Cloud",
-   "en": "Details in the cloud"
-  },
-  "projects.card.unreadable": {
-   "de": "Angaben nicht lesbar",
-   "en": "Details unreadable"
   },
   "projects.folder.state.unreachable": {
    "de": "Nicht erreichbar",
@@ -641,25 +449,9 @@
    "de": "Projektordner einstellen …",
    "en": "Set up project folder …"
   },
-  "projects.deck.show": {
-   "de": "Anlagearten zeigen",
-   "en": "Show what to create"
-  },
-  "projects.deck.hide": {
-   "de": "Anlagearten ausblenden",
-   "en": "Hide what to create"
-  },
   "projects.search.placeholder": {
    "de": "Projekte durchsuchen",
    "en": "Search projects"
-  },
-  "projects.card.latest": {
-   "de": "Zuletzt: {1}",
-   "en": "Latest: {1}"
-  },
-  "projects.card.noDetails": {
-   "de": "Phase und Art fehlen",
-   "en": "No phase or type yet"
   },
   "projects.action.edit": {
    "de": "Bearbeiten",
@@ -677,10 +469,6 @@
    "de": "Zurück zum Stapel",
    "en": "Back to the stack"
   },
-  "projects.cart": {
-   "de": "Warenkorb",
-   "en": "Cart"
-  },
   "projects.cart.unknown": {
    "de": "{1}× #{2} · Stash nicht gefunden",
    "en": "{1}× #{2} · Stash not found"
@@ -688,14 +476,6 @@
   "projects.cart.line": {
    "de": "{1}× #{2} {3}",
    "en": "{1}× #{2} {3}"
-  },
-  "projects.checkout.appliances": {
-   "de": "Geräteliste · {1}",
-   "en": "Appliance list · {1}"
-  },
-  "projects.checkout.saveAs": {
-   "de": "Speichern unter …",
-   "en": "Save as …"
   },
   "projects.appliances.title": {
    "de": "Geräteliste",
@@ -719,10 +499,6 @@
     "other": "%lld lines"
    }
   },
-  "projects.facts.stuck": {
-   "de": "Angaben nicht lesbar. Die Datei kommt nicht aus der iCloud; die App versucht es erst wieder auf „Erneut versuchen“.",
-   "en": "Details not readable. The file does not come down from iCloud; the app tries again only on “Try Again”."
-  },
   "projects.folder.adopted": {
    "de": "Schema aus „{1}“ eingelesen",
    "en": "Scheme read from “{1}”"
@@ -731,35 +507,9 @@
    "de": "„{1}“ lässt sich nicht lesen; das Schema bleibt, wie es war",
    "en": "“{1}” cannot be read; the scheme stays as it was"
   },
-  "projects.missing.count": {
-   "de": {
-    "one": "%lld Ordner fehlt laut Schema",
-    "other": "%lld Ordner fehlen laut Schema"
-   },
-   "en": {
-    "one": "%lld folder missing per scheme",
-    "other": "%lld folders missing per scheme"
-   }
-  },
-  "projects.missing.all": {
-   "de": "Alle anlegen",
-   "en": "Create All"
-  },
   "projects.form.complete": {
    "de": "Muss ausgefüllt sein, damit das Projekt vollständig ist",
    "en": "Must be filled for the project to be complete"
-  },
-  "projects.missing.show": {
-   "de": "Ordner zeigen",
-   "en": "Show folders"
-  },
-  "projects.missing.hide": {
-   "de": "Ordner verbergen",
-   "en": "Hide folders"
-  },
-  "projects.tasks": {
-   "de": "Aufgaben",
-   "en": "Tasks"
   },
   "projects.tasks.notConnected": {
    "de": "Nicht verbunden",
@@ -820,10 +570,6 @@
   "projects.tasks.changeFailed": {
    "de": "Der Status ließ sich in ClickUp nicht ändern.",
    "en": "The status could not be changed in ClickUp."
-  },
-  "projects.time": {
-   "de": "Zeiten",
-   "en": "Times"
   },
   "projects.time.notConnected": {
    "de": "Nicht verbunden",
@@ -908,38 +654,6 @@
   "projects.time.bookFailed": {
    "de": "Die Zeit ließ sich in Clockodo nicht buchen.",
    "en": "The time could not be booked in Clockodo."
-  },
-  "projects.mail.notConnected.text": {
-   "de": "Die Mails dieses Projekts kommen aus deinen Postfächern. Lege ein Postfach in den Einstellungen an.",
-   "en": "This project's mails come from your mailboxes. Add a mailbox in Settings."
-  },
-  "projects.mail.noTerms": {
-   "de": "Ohne Nummer und Kunde gibt es nichts zu suchen.",
-   "en": "Without number and customer there is nothing to search for."
-  },
-  "projects.mail.empty": {
-   "de": "Keine Mails zu Nummer oder Kunde.",
-   "en": "No mails for number or customer."
-  },
-  "projects.mail.loading": {
-   "de": "Sucht in den Postfächern …",
-   "en": "Searching the mailboxes …"
-  },
-  "projects.dates.notConnected.text": {
-   "de": "Die Termine kommen aus dem Google-Kalender. Verbinde Google in den Einstellungen.",
-   "en": "The dates come from Google Calendar. Connect Google in Settings."
-  },
-  "projects.dates.failed": {
-   "de": "Die Termine lassen sich nicht laden.",
-   "en": "The dates cannot be loaded."
-  },
-  "projects.dates.empty": {
-   "de": "Keine kommenden Termine zu Nummer oder Kunde.",
-   "en": "No upcoming dates for number or customer."
-  },
-  "projects.dates.loading": {
-   "de": "Lädt aus dem Kalender …",
-   "en": "Loading from the calendar …"
   },
   "projects.layout": {
    "de": "Ansicht",
@@ -1084,18 +798,6 @@
   "projects.amProjekt": {
    "de": "Am Projekt „{1}“",
    "en": "Added to project “{1}”"
-  },
-  "projects.status.open": {
-   "de": "Offen",
-   "en": "Open"
-  },
-  "projects.status.doing": {
-   "de": "In Arbeit",
-   "en": "In progress"
-  },
-  "projects.status.done": {
-   "de": "Erledigt",
-   "en": "Done"
   },
   "projects.folder.newCustomer": {
    "de": "Neu",

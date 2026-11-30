@@ -10,13 +10,13 @@ export class SizeError extends DrawsError {
 }
 
 /** What is wrong with one cabinet. The cabinet stays drawn as far as it can be; the caller words the problem for the user and marks the cabinet. */
-export type ProblemCode =
+type ProblemCode =
   | 'unknownKind' | 'size' | 'noHost' | 'overlap'
   | 'noDrawers' | 'unknownDrawer' | 'frontSize' | 'tooTall' | 'noHeightLeft' | 'tooLow'
   | 'doesNotFit' | 'drawerDoesNotFit' | 'noCorner'
 export interface Problem { id: string; run: number; index: number; code: ProblemCode; args: string[] }
 
-export interface Kitchen { parts: Part[]; materials: string[]; problems: Problem[] }
+interface Kitchen { parts: Part[]; materials: string[]; problems: Problem[] }
 
 interface Frame { ox: number; oy: number; turn: number }
 const cosOf = (f: Frame) => [1, 0, -1, 0][f.turn / 90]
@@ -158,7 +158,7 @@ export const ownConstruction = (h?: VariantHeights): KitchenSpec['construction']
 }
 
 /** `construct`: the carcass of every cabinet as real parts (sides, bottom, top, back, shelves), without fronts, worktop or appliances. */
-export interface GenerateOptions { construct?: boolean }
+interface GenerateOptions { construct?: boolean }
 
 export function generate(spec: KitchenSpec, setup: KitchenSetup, options: GenerateOptions = {}): Kitchen {
   const pack = applyOwn(setup, spec)

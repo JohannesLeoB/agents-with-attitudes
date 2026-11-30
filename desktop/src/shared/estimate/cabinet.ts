@@ -51,24 +51,24 @@ export function seed(pack: Pack): Parameters {
   return { ...base, frontMultipliers: fronts, sources }
 }
 
-export const frontMultiplier = (params: Parameters, front: FrontExecution) => params.frontMultipliers[front.id] ?? front.multiplier
+const frontMultiplier = (params: Parameters, front: FrontExecution) => params.frontMultipliers[front.id] ?? front.multiplier
 
 /** The key a workshop's name stands for: the whole name squeezed, or the first word that has a factor, else the squeezed name. */
-export function workshopKey(params: Parameters, name?: string): string | undefined {
+function workshopKey(params: Parameters, name?: string): string | undefined {
   if (!name) return undefined
   const joined = [...name.toLowerCase()].filter((c) => /[\p{L}\p{N}]/u.test(c)).join('')
   if (params.workshopFactors[joined] !== undefined) return joined
   for (const token of name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)) if (params.workshopFactors[token] !== undefined) return token
   return joined || undefined
 }
-export const workshopFactor = (params: Parameters, name?: string) => {
+const workshopFactor = (params: Parameters, name?: string) => {
   const key = workshopKey(params, name)
   return key === undefined ? 1 : params.workshopFactors[key] ?? 1
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------- fronts
 
-export type FrontExecution = Pick<Front, 'id' | 'label' | 'multiplier' | 'thin' | 'solidDrawers'>
+type FrontExecution = Pick<Front, 'id' | 'label' | 'multiplier' | 'thin' | 'solidDrawers'>
 export const frontNamed = (id: string, pack: Pack): FrontExecution | undefined => pack.fronts.find((front) => front.id === id.toLowerCase())
 /** The first front (in the pack's order) whose signal words one of the materials contains; else the front without signals. */
 export function frontInfer(materials: string[], pack: Pack): FrontExecution {
@@ -79,15 +79,15 @@ export function frontInfer(materials: string[], pack: Pack): FrontExecution {
 
 // ---------------------------------------------------------------------------------------------------------------------------------- engine
 
-export type InstallationBasis = 'included' | 'separate' | 'unknown'
+type InstallationBasis = 'included' | 'separate' | 'unknown'
 export type Spec = {
   cabinetCount: number; frontExecution: FrontExecution; drawersLegrabox: number; drawersSolid: number; distanceKm?: number
   installationBasis: InstallationBasis; installationHourlyRate?: number; workshop?: string
 }
 export type Basis = { key: string; value: number; source: Source }
-export type Exclusion = 'worktop' | 'appliances' | 'margin'
-export const exclusions: Exclusion[] = ['worktop', 'appliances', 'margin']
-export type CabinetEstimate = {
+type Exclusion = 'worktop' | 'appliances' | 'margin'
+const exclusions: Exclusion[] = ['worktop', 'appliances', 'margin']
+type CabinetEstimate = {
   range: Range; fixedCost: number; travel: number; variable: number; drawers: number; installationShare: number; furnitureWithoutInstallation: number
   cabinetCount: number; frontExecution: FrontExecution; assumptions: Note[]; excludes: Exclusion[]; parameterSnapshot: Record<string, number>
   /** The base values this estimate stood on, each with where it came from. */

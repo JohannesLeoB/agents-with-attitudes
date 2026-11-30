@@ -1,4 +1,5 @@
 // Clockodo, as Sources/Connectors/Clockodo has it: API v2, the user and key in the X-Clockodo headers, pages counted in `paging.count_pages`.
+import { isoSeconds } from '../../shared/basics'
 import type { ClockodoChoice, ClockodoChoices, ClockodoEntry } from '../../shared/connector_record'
 import { type Call, type Definition, type Query, type Values, num, object, refuse, send, str, url } from './registry'
 
@@ -6,7 +7,6 @@ const base = () => 'https://my.clockodo.com/api/v2'
 const application = 'alfa_os'
 
 /** Format.isoString: whole seconds, UTC. */
-const stamp = (date: Date) => date.toISOString().replace(/\.\d+Z$/, 'Z')
 
 async function call(values: Values, path: string, options: Call = {}) {
   if (!values.email || !values.key) return refuse('connector.fail.notSet')
@@ -34,8 +34,8 @@ async function all(values: Values, path: string, key: string, query: (page: numb
 }
 
 const entryQuery = (since: Date, until: Date, user: number | undefined, page: number): Query => ({
-  time_since: stamp(since),
-  time_until: stamp(until),
+  time_since: isoSeconds(since),
+  time_until: isoSeconds(until),
   page,
   ...(user !== undefined ? { 'filter[users_id]': user } : {}),
 })
@@ -97,8 +97,8 @@ export const clockodo: Definition = {
         customers_id: customer,
         services_id: booking.service,
         billable: booking.billable ? 1 : 0,
-        time_since: stamp(new Date(booking.start)),
-        time_until: stamp(new Date(booking.end)),
+        time_since: isoSeconds(new Date(booking.start)),
+        time_until: isoSeconds(new Date(booking.end)),
       }
       if (booking.project !== undefined) body.projects_id = booking.project
       if (booking.text?.trim()) body.text = booking.text

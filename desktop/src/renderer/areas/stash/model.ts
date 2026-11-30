@@ -9,7 +9,7 @@ import { exportFile, fileBlob, type StoredFile } from "../../core/files";
 import { fail, notify, reason, record } from "../../core/notices";
 import { type ImportHints, type Mapping, guessMapping as guess, planImport as plan, typed } from "../../core/stash_import";
 import { createStore, newId, onTop, patch, without } from "../../core/store";
-import { locale, money, t, tn } from "../../core/texts";
+import { locale, money, said, t, tn } from "../../core/texts";
 import { shortDate } from "../../core/format";
 
 export type { Mapping };
@@ -40,7 +40,7 @@ export type Item = {
   history: Change[];
 };
 /** A deleted entry, with the aside file that brings it back. */
-export type Binned = Item & { aside: string };
+type Binned = Item & { aside: string };
 export type Dataset = {
   id: string; name: string; pack: string; fields: Field[]; items: Item[]; bin: Binned[];
   /** What the area's pack adds: filters for the left lane, and the icon of a group by its name. */
@@ -122,7 +122,7 @@ export const filtersOf = (d: Dataset) => d.filters.filter((f) => byRole(d, f.rol
 export const sourceText = (source: string) => (source.startsWith("datei/") ? t("stash.origin.file", source.slice(6)) : source);
 
 /** The origin of one value: where from, since when, changed here after. */
-export const originText = (field: Field, origin: ValueOrigin) =>
+const originText = (field: Field, origin: ValueOrigin) =>
   [
     t("stash.origin.from", sourceText(origin.source), field.name),
     origin.since ? t("stash.origin.since", shortDate(origin.since)) : "",
@@ -199,7 +199,7 @@ export async function loadStash() {
   }
 }
 
-const refusal = (result: StashResult) => result.error && fail(t(result.error.key, ...result.error.args));
+const refusal = (result: StashResult) => result.error && fail(said(result.error));
 
 /** Waits for the writes, tells the user what was refused, and reads the dataset again. */
 async function written<R extends StashResult>(datasetId: string, writes: Promise<R>[]): Promise<R[]> {

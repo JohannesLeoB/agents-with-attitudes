@@ -4,13 +4,12 @@
 import { BrowserWindow, safeStorage, shell, type IpcMainInvokeEvent } from 'electron'
 import { execFile } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import type { Failure } from '../../shared/basics'
 import type { ConnectorField, ConnectorReply, ConnectorState } from '../../shared/connector_record'
 import { message } from '../settings'
-import { support } from '../sqlite'
+import { readJson, support, writeJson } from '../sqlite'
 import { airtable } from './airtable'
 import { clickup } from './clickup'
 import { clockodo } from './clockodo'
@@ -51,53 +50,46 @@ export type Values = Record<string, string>
 const secretsFile = () => path.join(support, 'connectors.json')
 const stateFile = () => path.join(support, 'connector_state.json')
 
-function readJson<T>(file: string): Record<string, T> {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return {} }
-}
-
-function writeJson(file: string, value: unknown) {
-  fs.mkdirSync(path.dirname(file), { recursive: true })
-  const temporary = file + '.tmp'
-  fs.writeFileSync(temporary, JSON.stringify(value, null, 1), { mode: 0o600 })
-  fs.renameSync(temporary, file)
-}
+const sealed = () => readJson<Record<string, string>>(secretsFile(), {})
+const checks = () => readJson<Record<string, Last>>(stateFile(), {})
+const keepJson = (file: string, value: unknown) => writeJson(file, value, 1, 0o600)
 
 /** What the connection holds, or nothing when it was never set up. */
 export function read(id: string): Values | undefined {
-  const sealed = readJson<string>(secretsFile())[id]
-  if (!sealed) return undefined
+  const value = sealed()[id]
+  if (!value) return undefined
   if (!safeStorage.isEncryptionAvailable()) return refuse('connector.fail.noStorage')
-  try { return JSON.parse(safeStorage.decryptString(Buffer.from(sealed, 'base64'))) } catch { return refuse('connector.fail.unreadable') }
+  try { return JSON.parse(safeStorage.decryptString(Buffer.from(value, 'base64'))) } catch { return refuse('connector.fail.unreadable') }
 }
 
 export function write(id: string, values: Values) {
   if (!safeStorage.isEncryptionAvailable()) return refuse('connector.fail.noStorage')
-  const all = readJson<string>(secretsFile())
+  const all = sealed()
   all[id] = safeStorage.encryptString(JSON.stringify(values)).toString('base64')
-  writeJson(secretsFile(), all)
+  keepJson(secretsFile(), all)
 }
 
 export function drop(id: string) {
-  const all = readJson<string>(secretsFile())
+  const all = sealed()
   delete all[id]
-  writeJson(secretsFile(), all)
-  const states = readJson<Last>(stateFile())
+  keepJson(secretsFile(), all)
+  const states = checks()
   delete states[id]
-  writeJson(stateFile(), states)
+  keepJson(stateFile(), states)
 }
 
 /** Every connection that holds something. */
-export const ids = (): string[] => Object.keys(readJson<string>(secretsFile()))
+export const ids = (): string[] => Object.keys(sealed())
 
 /** The outcome of the last check. */
-export type Last = { ok: boolean; account?: string; failure?: Failure['error'] }
+type Last = { ok: boolean; account?: string; failure?: Failure['error'] }
 
-export const lastCheck = (id: string): Last | undefined => readJson<Last>(stateFile())[id]
+const lastCheck = (id: string): Last | undefined => checks()[id]
 
 export function remember(id: string, outcome: Last) {
-  const states = readJson<Last>(stateFile())
+  const states = checks()
   states[id] = outcome
-  writeJson(stateFile(), states)
+  keepJson(stateFile(), states)
 }
 
 // ---- The HTTP call ----
@@ -117,7 +109,7 @@ export type Call = {
   accept?: number[]
 }
 
-export type Answer = { status: number; body: Buffer; json: () => unknown; text: () => string }
+type Answer = { status: number; body: Buffer; json: () => unknown; text: () => string }
 
 export function url(base: string, path: string, query: Query = {}): string {
   const made = new URL(base + (path ? '/' + path.replace(/^\/+/, '') : ''))
@@ -153,6 +145,18 @@ export async function send(target: string, call: Call = {}): Promise<Answer> {
       try { return JSON.parse(bytes.toString('utf8')) } catch { return refuse('connector.fail.shape') }
     },
   }
+}
+
+/** The items of every page of a service that hands out a cursor: `fetch` takes the cursor (none for the first page) and answers the page's items and the cursor of the next page (none on the last). */
+export async function pages<T>(fetch: (cursor: string | undefined) => Promise<{ items: T[]; next: string | undefined }>): Promise<T[]> {
+  const found: T[] = []
+  let cursor: string | undefined
+  do {
+    const page = await fetch(cursor)
+    found.push(...page.items)
+    cursor = page.next
+  } while (cursor)
+  return found
 }
 
 export const object = (value: unknown): Record<string, unknown> =>
@@ -206,9 +210,7 @@ export async function keychainHeld(connector: string, names: string[]): Promise<
 // The company's ids (bases, tables, fields; Resources/company.example.json) live in company.json of the support folder, as CompanyValuesStore reads them.
 // Google's client (google-client.json) and Drive's folders (google-drive.json) are the same kind of file.
 
-function supportJson<T>(name: string, empty: T): T {
-  try { return JSON.parse(fs.readFileSync(path.join(support, name), 'utf8')) } catch { return empty }
-}
+export const supportJson = <T>(name: string, empty: T): T => readJson(path.join(support, name), empty)
 
 /** A company value, or '' when it is not set. */
 export function companyValue(key: string): string {
@@ -349,7 +351,7 @@ const fixed = (): Definition[] => [google, microsoft, clickup, clockodo, airtabl
 /** A mail account's connection is made per account (`mail:<id>`). */
 const mailPrefix = 'mail:'
 
-export function definition(id: string): Definition {
+function definition(id: string): Definition {
   if (id.startsWith(mailPrefix)) return mail(id.slice(mailPrefix.length))
   return fixed().find((entry) => entry.id === id) ?? refuse('connector.fail.unknown', id)
 }

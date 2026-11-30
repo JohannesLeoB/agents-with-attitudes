@@ -17,7 +17,7 @@ const valueText = (entry: BasisValue) =>
   entry.unit === 'eur' ? money(entry.value) : entry.unit === 'factor' ? `×${number.format(entry.value)}` : `${number.format(entry.value)} ${t(entry.unit === 'hours' ? 'estimate.unit.hours' : 'estimate.unit.km')}`
 
 /** The name of a base value: a value of an offer names itself, the values of the kitchen model have their texts, a workshop's factor names the workshop. */
-export const basisLabel = (entry: Pick<BasisValue, 'key' | 'label'>) =>
+const basisLabel = (entry: Pick<BasisValue, 'key' | 'label'>) =>
   entry.label ?? (entry.key.startsWith('werkstatt_faktor_') ? `${t('estimate.cabinetTarget.werkstatt_faktor')} ${entry.key.slice('werkstatt_faktor_'.length)}` : named(`estimate.cabinetTarget.${entry.key}`, entry.key))
 
 const sourceText = (entry: BasisValue) => [t(`estimate.source.${entry.source}`), entry.detail].filter(Boolean).join(' · ')
@@ -125,8 +125,8 @@ export function EstimateCorrection({ card, onWhole, onValue }: {
   )
 }
 
-export type EstimateLearned = { summary: Summary; pendingOffers: OfferEntry[]; pendingPositions: Position[]; learnedValues: Record<string, number> }
-export type LearningActions = {
+type EstimateLearned = { summary: Summary; pendingOffers: OfferEntry[]; pendingPositions: Position[]; learnedValues: Record<string, number> }
+type LearningActions = {
   promote: (candidateID: string) => void
   promoteValue: (candidateID: string) => void
   withdraw: (key: string) => void

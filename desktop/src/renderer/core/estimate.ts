@@ -12,7 +12,7 @@ import type { Note, Reason } from "../../shared/estimate/types"
 export const say = (note: Note) => sentence(note);
 
 export type Stored = { sessionID: string; createdAt: string; card: Card };
-export type Learning = { summary: Summary; pendingOffers: OfferEntry[]; pendingPositions: Position[]; learnedValues: Record<string, number> };
+type Learning = { summary: Summary; pendingOffers: OfferEntry[]; pendingPositions: Position[]; learnedValues: Record<string, number> };
 
 const state = createStore("estimate", { cards: {} as Record<string, Stored[]>, learning: undefined as Learning | undefined, working: false }, false);
 export const estimates = state;

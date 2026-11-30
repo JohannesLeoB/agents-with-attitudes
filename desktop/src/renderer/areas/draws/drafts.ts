@@ -10,7 +10,6 @@ import setup from "@resources/draws_setup.json";
 
 /** How sure a measure is. The dot on the dimension shows it. */
 export type Origin = "measured" | "adopted" | "estimated";
-export const ORIGINS: Origin[] = ["measured", "adopted", "estimated"];
 
 export type Point = [x: number, y: number];
 export type Layer = "existing" | "new" | "note" | "remove";
@@ -31,11 +30,11 @@ export type Sketch = {
 export type BoardItem = { id: string; x: number; y: number; w: number; h: number; file?: string; text?: string; size?: number };
 export type BoardPage = { id: string; items: BoardItem[] };
 /** A piece in the collection folder of a moodboard, with the caption the company template made from its roles. */
-export type Collected = Piece & { lines?: string[] };
+type Collected = Piece & { lines?: string[] };
 export type Moodboard = { pages: BoardPage[]; page: number; tray: Collected[] };
 
 /** The caption lines of a piece: the company's template (draws_setup.json, board.captionLines) filled from the piece's roles. */
-export const captionOf = (piece: Piece) => (setup.board.captionLines as string[]).map((line) => fillTemplate(line, piece.roles ?? {})).filter(Boolean);
+const captionOf = (piece: Piece) => (setup.board.captionLines as string[]).map((line) => fillTemplate(line, piece.roles ?? {})).filter(Boolean);
 
 const emptySketch = (): Sketch => ({
   photo: null,
@@ -122,7 +121,7 @@ export function redoDraft() {
 /** Moodboards that can take pieces, for checkout. */
 export const boardChoices = () => Object.keys(drafts.get().boards).map((key) => ({ id: key, label: key.replace("/", " · ") }));
 
-export function addToBoard(key: string, pieces: Piece[]) {
+function addToBoard(key: string, pieces: Piece[]) {
   const before = drafts.get().boards;
   const board = before[key] ?? emptyBoard();
   const after = { ...before, [key]: { ...board, tray: [...board.tray, ...pieces.map((p): Collected => ({ ...p, lines: captionOf(p) }))] } };

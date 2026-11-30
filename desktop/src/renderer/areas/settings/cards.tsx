@@ -8,7 +8,7 @@ import { listedAreas } from "../../core/area";
 import { go } from "../../core/store";
 import { fail, notify } from "../../core/notices";
 import { readNumber, today } from "../../../shared/basics";
-import { t } from "../../core/texts";
+import { said, t } from "../../core/texts";
 import { account, mail } from "../mail/model"
 import { loadProjects, projects } from "../projects/model";
 import { changeDataset, stash } from "../stash/model";
@@ -57,7 +57,7 @@ function LockCard() {
   // A passcode that is set is changed or removed only with the old one.
   const setPasscode = async (code: string) => {
     const result = await lockSetPasscode(code, old);
-    if (result.error) fail(t(result.error.key, ...result.error.args));
+    if (result.error) fail(said(result.error));
     else setOld("");
     await locking.refresh();
   };
@@ -104,7 +104,7 @@ function useFolder() {
   useEffect(read, []);
   const choose = async () => {
     const result = await projectsChooseFolder();
-    if (result.error) return void fail(t(result.error.key, ...result.error.args));
+    if (result.error) return void fail(said(result.error));
     if (!result.path) return;
     await loadSettings(false);
     await loadProjects();

@@ -16,7 +16,7 @@ import { readPack } from '../shared/estimate/pack'
 import { decimal } from '../shared/estimate/parse'
 import { companyValue as company } from './connectors/registry'
 import * as registry from './connectors/registry'
-import { hasTable, open, support, transaction } from './sqlite'
+import { hasTable, reading, support, transaction } from './sqlite'
 
 export const estimatePack = readPack(pack)
 const file = () => path.join(support, 'alfa.sqlite')
@@ -80,31 +80,24 @@ function insert(db: DatabaseSync, table: string, row: Row) {
   db.prepare(`insert into ${table} (${columns.join(', ')}) values (${columns.map(() => '?').join(', ')})`).run(...columns.map((column) => row[column] ?? null))
 }
 
-/** Reads once from the ledger's file: what a missing file or table gives is `empty`. */
-function reading<T>(empty: T, work: (db: DatabaseSync) => T, table: string): T {
-  const db = open(file())
-  if (!db) return empty
-  try { return hasTable(db, table) ? work(db) : empty } finally { db.close() }
-}
-
 /** The ledger's tables on alfa.sqlite. Several adds inside `transact` are one immediate transaction. */
-export function sqliteTables(): Tables {
+function sqliteTables(): Tables {
   let current: DatabaseSync | undefined
   return {
     all(table) {
       if (current) return current.prepare(`select * from ${table} order by pk`).all() as Row[]
-      return reading([] as Row[], (db) => (db.prepare(`select * from ${table} order by pk`).all() as Row[]), table)
+      return reading(file(), [] as Row[], (db) => (db.prepare(`select * from ${table} order by pk`).all() as Row[]), table)
     },
     find(table, column, value) {
       if (!schema[table]?.includes(column)) throw new Error(`no column ${column} in ${table}`)
       const select = (db: DatabaseSync) => db.prepare(`select * from ${table} where ${column} = ? order by pk`).all(value) as Row[]
       if (current) return select(current)
-      return reading([] as Row[], select, table)
+      return reading(file(), [] as Row[], select, table)
     },
     count(table) {
       const count = (db: DatabaseSync) => (db.prepare(`select count(*) as n from ${table}`).get() as { n: number }).n
       if (current) return count(current)
-      return reading(0, count, table)
+      return reading(file(), 0, count, table)
     },
     add(table, row) {
       if (current) return insert(current, table, row)

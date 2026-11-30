@@ -1,19 +1,18 @@
 // Paper: what goes to the printer or into a PDF is put on one print-only sheet. The rest of the window stays off paper.
-import { type ReactNode, useSyncExternalStore } from 'react'
+import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { pdfBytes, savePDF } from './bridge'
 import { pageSize } from './paper'
+import { createStore } from './store'
 import './print.css'
 
 /** A page size in CSS terms, e.g. "297mm 210mm"; the paper chosen in the settings (A4 unless chosen), turned the way a letter stands, when left out. */
 type Sheet = { content: ReactNode; page?: string }
 
-let current: Sheet = { content: null }
-const listeners = new Set<() => void>()
+const sheets = createStore<Sheet>('print', { content: null }, false)
 
 function show(next: Sheet) {
-  current = { ...next, page: next.page ?? pageSize('portrait') }
-  flushSync(() => listeners.forEach((listener) => listener()))
+  flushSync(() => sheets.set({ ...next, page: next.page ?? pageSize('portrait') }))
 }
 
 /** Waits until every picture on the sheet is decoded, so none is missing on paper. */
@@ -44,13 +43,7 @@ export async function pdfBlob(content: ReactNode, page?: string) {
 }
 
 export function Paper() {
-  const sheet = useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener)
-      return () => void listeners.delete(listener)
-    },
-    () => current,
-  )
+  const sheet = sheets.use()
   return (
     <div className="paper">
       {sheet.page && <style>{`@page { size: ${sheet.page}; margin: 0; }`}</style>}

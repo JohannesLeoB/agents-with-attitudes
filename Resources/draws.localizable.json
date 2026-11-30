@@ -1,22 +1,6 @@
 {
  "_rule": "Keys used by the Draws area in App/Draws; text is resolved by the app.",
  "keys": {
-  "draws.failure.unmailed": {
-   "de": "Mail mit Plan konnte nicht angelegt werden",
-   "en": "Mail with plan could not be created"
-  },
-  "draws.failure.unrendered": {
-   "de": "Plan konnte nicht als PDF geschrieben werden",
-   "en": "Plan could not be written as PDF"
-  },
-  "draws.project.choose": {
-   "de": "Projekt wählen",
-   "en": "Choose project"
-  },
-  "draws.project.without": {
-   "de": "Ohne Projekt",
-   "en": "Without project"
-  },
   "draws.editor.draw": {
    "de": "Zeichnen",
    "en": "Draw"
@@ -48,10 +32,6 @@
   "draws.editor.sub.plan": {
    "de": "Blatt mit Plankopf",
    "en": "Sheet with title block"
-  },
-  "draws.canvas.empty": {
-   "de": "{1} · noch leer",
-   "en": "{1} · still empty"
   },
   "draws.zone": {
    "de": "Zeile",
@@ -113,36 +93,6 @@
    "de": "Unterlage",
    "en": "Underlay"
   },
-  "draws.sum": {
-   "de": "Σ {1} mm",
-   "en": "Σ {1} mm"
-  },
-  "draws.kind.plain": {
-   "de": "Unterschrank",
-   "en": "Base unit"
-  },
-  "draws.kind.door": {
-   "de": "Tür",
-   "en": "Door"
-  },
-  "draws.kind.sink": {
-   "de": "Spüle",
-   "en": "Sink"
-  },
-  "draws.kind.dishwasher": {
-   "de": "Geschirrsp.",
-   "en": "Dishwasher"
-  },
-  "draws.kind.drawers": {
-   "de": {
-    "one": "%lld Auszug",
-    "other": "%lld Auszüge"
-   },
-   "en": {
-    "one": "%lld drawer",
-    "other": "%lld drawers"
-   }
-  },
   "draws.fits": {
    "de": "Fächer",
    "en": "Compartments"
@@ -198,50 +148,6 @@
   "draws.fit.remove": {
    "de": "Fach entfernen",
    "en": "Remove compartment"
-  },
-  "draws.parts": {
-   "de": "Teile",
-   "en": "Parts"
-  },
-  "draws.part.size": {
-   "de": "{1} × {2} × {3} mm",
-   "en": "{1} × {2} × {3} mm"
-  },
-  "draws.units": {
-   "de": "Einheiten",
-   "en": "Units"
-  },
-  "draws.unit.kind.drawer": {
-   "de": "Schublade",
-   "en": "Drawer"
-  },
-  "draws.unit.kind.pullout": {
-   "de": "Auszug",
-   "en": "Pull-out"
-  },
-  "draws.unit.kind.door": {
-   "de": "Tür",
-   "en": "Door"
-  },
-  "draws.unit.kind.flap": {
-   "de": "Klappe",
-   "en": "Flap"
-  },
-  "draws.unit.kind.fixed": {
-   "de": "Fest",
-   "en": "Fixed"
-  },
-  "draws.fold.show": {
-   "de": "Aufklappen",
-   "en": "Expand"
-  },
-  "draws.fold.hide": {
-   "de": "Zuklappen",
-   "en": "Collapse"
-  },
-  "draws.segment.label": {
-   "de": "Schrank {1}: {2} mm, {3}",
-   "en": "Segment {1}: {2} mm, {3}"
   },
   "draws.layers": {
    "de": "Ebenen",
@@ -437,137 +343,9 @@
    "de": "Entfernen",
    "en": "Remove"
   },
-  "draws.pack.values": {
-   "de": "Küchen-Setup",
-   "en": "Kitchen setup"
-  },
-  "draws.pack.unconfirmed": {
-   "de": "Werte noch nicht freigegeben",
-   "en": "Values not approved yet"
-  },
-  "draws.pack.source": {
-   "de": "{1} · Ebene {2} · {3}",
-   "en": "{1} · layer {2} · {3}"
-  },
-  "draws.pack.plinth": {
-   "de": "Sockel",
-   "en": "Plinth"
-  },
-  "draws.pack.worktop": {
-   "de": "Arbeitsplatte",
-   "en": "Worktop"
-  },
-  "draws.pack.wallGap": {
-   "de": "Nische",
-   "en": "Niche"
-  },
-  "draws.pack.width": {
-   "de": "Startbreite",
-   "en": "Start width"
-  },
-  "draws.pack.edge": {
-   "de": "Fuge je Kante",
-   "en": "Gap per edge"
-  },
-  "draws.pack.gap": {
-   "de": "Fuge zwischen Fronten",
-   "en": "Gap between fronts"
-  },
-  "draws.pack.thickness": {
-   "de": "Frontstärke",
-   "en": "Front thickness"
-  },
-  "draws.pack.panel": {
-   "de": "Korpusplatte",
-   "en": "Carcass panel"
-  },
-  "draws.pack.back": {
-   "de": "Rückwand",
-   "en": "Back panel"
-  },
-  "draws.status.decided": {
-   "de": "freigegeben",
-   "en": "approved"
-  },
-  "draws.status.proposed": {
-   "de": "vorgeschlagen",
-   "en": "proposed"
-  },
-  "draws.status.open": {
-   "de": "offen",
-   "en": "open"
-  },
-  "draws.status.none": {
-   "de": "ohne Quelle",
-   "en": "no source"
-  },
-  "draws.level.default": {
-   "de": "Standard",
-   "en": "Default"
-  },
-  "draws.level.company": {
-   "de": "Firma",
-   "en": "Company"
-  },
-  "draws.level.workshop": {
-   "de": "Werkstatt",
-   "en": "Workshop"
-  },
-  "draws.level.user": {
-   "de": "Nutzer",
-   "en": "User"
-  },
-  "draws.level.project": {
-   "de": "Projekt",
-   "en": "Project"
-  },
-  "draws.value.mm": {
-   "de": "{1} mm",
-   "en": "{1} mm"
-  },
-  "draws.unit.mm": {
-   "de": "mm",
-   "en": "mm"
-  },
-  "draws.certainty.measured": {
-   "de": "gemessen",
-   "en": "measured"
-  },
-  "draws.certainty.adopted": {
-   "de": "übernommen",
-   "en": "adopted"
-  },
-  "draws.certainty.estimated": {
-   "de": "geschätzt",
-   "en": "estimated"
-  },
   "draws.materials": {
    "de": "Material",
    "en": "Material"
-  },
-  "draws.part.front": {
-   "de": "Front",
-   "en": "Front"
-  },
-  "draws.part.carcass": {
-   "de": "Korpus",
-   "en": "Carcass"
-  },
-  "draws.part.plinth": {
-   "de": "Sockel",
-   "en": "Plinth"
-  },
-  "draws.part.drawers": {
-   "de": "Schubkästen",
-   "en": "Drawers"
-  },
-  "draws.part.handle": {
-   "de": "Griff",
-   "en": "Handle"
-  },
-  "draws.part.worktop": {
-   "de": "Arbeitsplatte",
-   "en": "Worktop"
   },
   "draws.material.none": {
    "de": "Nicht gewählt",
@@ -580,58 +358,6 @@
   "draws.material.likeFront.named": {
    "de": "{1} (wie Front)",
    "en": "{1} (as front)"
-  },
-  "draws.room": {
-   "de": "Raum-Quelle",
-   "en": "Room source"
-  },
-  "draws.room.source": {
-   "de": "Quelle",
-   "en": "Source"
-  },
-  "draws.room.none": {
-   "de": "Kein Raum",
-   "en": "No room"
-  },
-  "draws.room.photo": {
-   "de": "Kundenfoto",
-   "en": "Customer photo"
-  },
-  "draws.room.free": {
-   "de": "Freie Maße",
-   "en": "Free dimensions"
-  },
-  "draws.room.choose": {
-   "de": "Kundenfoto wählen …",
-   "en": "Choose customer photo …"
-  },
-  "draws.room.measure.width": {
-   "de": "Breite",
-   "en": "Width"
-  },
-  "draws.room.measure.depth": {
-   "de": "Tiefe",
-   "en": "Depth"
-  },
-  "draws.room.measure.height": {
-   "de": "Höhe",
-   "en": "Height"
-  },
-  "draws.room.open": {
-   "de": "?",
-   "en": "?"
-  },
-  "draws.room.rest": {
-   "de": "Rest {1} mm",
-   "en": "{1} mm left"
-  },
-  "draws.room.over": {
-   "de": "{1} mm zu breit",
-   "en": "{1} mm too wide"
-  },
-  "draws.room.caption": {
-   "de": "Raum {1} × {2} × {3} mm",
-   "en": "Room {1} × {2} × {3} mm"
   },
   "draws.stage": {
    "de": "Stufe",
@@ -711,10 +437,6 @@
    "de": "{1} × Einlegeboden",
    "en": "{1} × shelf"
   },
-  "draws.compare": {
-   "de": "Vergleich",
-   "en": "Comparison"
-  },
   "draws.compare.pair": {
    "de": "Variante {1} → {2}",
    "en": "Variant {1} → {2}"
@@ -743,56 +465,6 @@
    "de": "{1} entfällt",
    "en": "{1} removed"
   },
-  "draws.mail.none": {
-   "de": "Kein Mail-Konto verbunden",
-   "en": "No mail account connected"
-  },
-  "draws.mail.subject": {
-   "de": "Anfrage Tischler · {2} · Variante {1}",
-   "en": "Joiner request · {2} · Variant {1}"
-  },
-  "draws.mail.head": {
-   "de": "Anfrage zu Variante {1}, Stufe {2}.",
-   "en": "Request for variant {1}, stage {2}."
-  },
-  "draws.mail.line": {
-   "de": "  Schrank {1}: {2} mm, {3}",
-   "en": "  Segment {1}: {2} mm, {3}"
-  },
-  "draws.mail.zones": {
-   "de": "Zeilen:",
-   "en": "Zones:"
-  },
-  "draws.mail.zone": {
-   "de": {
-    "one": "- {1}: %lld Schrank, {2} mm",
-    "other": "- {1}: %lld Schränke, {2} mm"
-   },
-   "en": {
-    "one": "- {1}: %lld segment, {2} mm",
-    "other": "- {1}: %lld segments, {2} mm"
-   }
-  },
-  "draws.mail.cabinets": {
-   "de": "Korpusse gesamt: {1}",
-   "en": "Carcasses in total: {1}"
-  },
-  "draws.mail.materials": {
-   "de": "Material:",
-   "en": "Material:"
-  },
-  "draws.mail.devices": {
-   "de": "Geräte:",
-   "en": "Appliances:"
-  },
-  "draws.mail.attached": {
-   "de": "Plansatz im Anhang: {1}",
-   "en": "Plan set attached: {1}"
-  },
-  "draws.failure.unwritable": {
-   "de": "Variante konnte nicht im Projektordner gespeichert werden",
-   "en": "Variant could not be saved in the project folder"
-  },
   "draws.variant.name": {
    "de": "Variante {1}",
    "en": "Variant {1}"
@@ -819,10 +491,6 @@
    "de": "Varianten",
    "en": "Variants"
   },
-  "draws.editors": {
-   "de": "Editoren",
-   "en": "Editors"
-  },
   "draws.compile.filedLabel": {
    "de": "Im Projektordner abgelegt",
    "en": "Filed in the project folder"
@@ -830,70 +498,6 @@
   "draws.compare.with": {
    "de": "Vergleich mit",
    "en": "Compared with"
-  },
-  "draws.mail.subject.bare": {
-   "de": "Anfrage Tischler · Variante {1}",
-   "en": "Joiner request · Variant {1}"
-  },
-  "draws.project.search": {
-   "de": "Projekt suchen",
-   "en": "Search project"
-  },
-  "draws.project.search.prompt": {
-   "de": "Projekt, Kunde oder Nummer",
-   "en": "Project, customer or number"
-  },
-  "draws.project.search.none": {
-   "de": "Kein Projekt gefunden",
-   "en": "No project found"
-  },
-  "draws.project.folder": {
-   "de": "Ordner wählen …",
-   "en": "Choose folder …"
-  },
-  "draws.project.folder.unknown": {
-   "de": "Dieser Ordner ist kein Projekt im Projektordner.",
-   "en": "This folder is not a project in the project folder."
-  },
-  "settings.draws.projects": {
-   "de": "Draws mit Projektordnern verbinden",
-   "en": "Connect Draws to project folders"
-  },
-  "settings.draws.projects.sub": {
-   "de": "Aus: Draws arbeitet ohne Projekt. An: In Draws ein Projekt suchen oder seinen Ordner wählen.",
-   "en": "Off: Draws works without a project. On: search a project in Draws or choose its folder."
-  },
-  "draws.library.add": {
-   "de": "Korpus ansetzen",
-   "en": "Add cabinet"
-  },
-  "draws.library.empty": {
-   "de": "Noch keine Korpusbibliothek: im Stash einen Datensatz mit dem Pack „Küche · Korpusbibliothek“ anlegen",
-   "en": "No cabinet library yet: create a Stash dataset with the pack “Küche · Korpusbibliothek”"
-  },
-  "draws.library.none": {
-   "de": "Kein Korpus passt zur Suche",
-   "en": "No cabinet matches the search"
-  },
-  "draws.symbols.search": {
-   "de": "Symbole suchen",
-   "en": "Search symbols"
-  },
-  "draws.symbols.search.prompt": {
-   "de": "Name oder Gruppe",
-   "en": "Name or group"
-  },
-  "draws.library.search": {
-   "de": "Korpus suchen",
-   "en": "Search cabinets"
-  },
-  "draws.library.search.prompt": {
-   "de": "Name, Art oder Kürzel",
-   "en": "Name, kind or code"
-  },
-  "draws.library.removed": {
-   "de": "{1} entfernt",
-   "en": "{1} removed"
   },
   "draws.group.base": {
    "de": "Unterschränke",
@@ -922,122 +526,6 @@
   "draws.plan.drawingFailed": {
    "de": "Diese Zeile lässt sich nicht zeichnen: {1}",
    "en": "This zone cannot be drawn: {1}"
-  },
-  "draws.style.look": {
-   "de": "Blick",
-   "en": "View"
-  },
-  "draws.style.azimuth": {
-   "de": "Azimut",
-   "en": "Azimuth"
-  },
-  "draws.style.elevation": {
-   "de": "Elevation",
-   "en": "Elevation"
-  },
-  "draws.style.faces": {
-   "de": "Flächentöne",
-   "en": "Face tones"
-  },
-  "draws.style.top": {
-   "de": "Oben",
-   "en": "Top"
-  },
-  "draws.style.side": {
-   "de": "Seite",
-   "en": "Side"
-  },
-  "draws.style.front": {
-   "de": "Front",
-   "en": "Front"
-  },
-  "draws.style.edges": {
-   "de": "Kanten",
-   "en": "Edges"
-  },
-  "draws.style.edge": {
-   "de": "Innen",
-   "en": "Inner"
-  },
-  "draws.style.outline": {
-   "de": "Umriss",
-   "en": "Outline"
-  },
-  "draws.style.shadow": {
-   "de": "Schatten",
-   "en": "Shadow"
-  },
-  "draws.style.strength": {
-   "de": "Stärke",
-   "en": "Strength"
-  },
-  "draws.style.percent": {
-   "de": "{1} %",
-   "en": "{1} %"
-  },
-  "draws.style.accent": {
-   "de": "Akzent",
-   "en": "Accent"
-  },
-  "draws.style.accentPart": {
-   "de": "Akzentteil",
-   "en": "Accent part"
-  },
-  "draws.style.accentColor": {
-   "de": "Farbe",
-   "en": "Colour"
-  },
-  "draws.style.accentNone": {
-   "de": "Keines",
-   "en": "None"
-  },
-  "draws.style.frontName": {
-   "de": "{1} · Korpus {2} · {3}",
-   "en": "{1} · Cabinet {2} · {3}"
-  },
-  "draws.style.degrees": {
-   "de": "{1}°",
-   "en": "{1}°"
-  },
-  "draws.style.millimetres": {
-   "de": "{1} mm",
-   "en": "{1} mm"
-  },
-  "draws.tone.sheet": {
-   "de": "Papier",
-   "en": "Paper"
-  },
-  "draws.tone.well": {
-   "de": "Mulde",
-   "en": "Well"
-  },
-  "draws.tone.line": {
-   "de": "Linie",
-   "en": "Line"
-  },
-  "draws.tone.lineStrong": {
-   "de": "Linie kräftig",
-   "en": "Strong line"
-  },
-  "draws.tone.handle": {
-   "de": "Griff",
-   "en": "Handle"
-  },
-  "draws.tone.signal": {
-   "de": "Signal",
-   "en": "Signal"
-  },
-  "draws.tone.apricot": {
-   "de": "Apricot",
-   "en": "Apricot"
-  },
-  "draws.tone.coral": {
-   "de": "Koralle",
-   "en": "Coral"
-  },
-  "draws.tone.ink": {
-   "de": "Tinte",
-   "en": "Ink"
   },
   "draws.layout.choose": {
    "de": "Ansicht wählen",
@@ -1138,38 +626,6 @@
   "draws.kitchen.noDrawerSplit": {
    "de": "Für {1} Schubkästen gibt es keine Aufteilung",
    "en": "No split for {1} drawers"
-  },
-  "draws.drawing.empty": {
-   "de": "Nichts zu zeichnen",
-   "en": "Nothing to draw"
-  },
-  "draws.drawing.duplicateID": {
-   "de": "„{1}“ kommt doppelt vor",
-   "en": "“{1}” appears twice"
-  },
-  "draws.drawing.unsupportedView": {
-   "de": "Ansicht „{1}“ gibt es nicht",
-   "en": "There is no view “{1}”"
-  },
-  "draws.drawing.invalidCamera": {
-   "de": "Kamera-Einstellung ungültig",
-   "en": "Invalid camera setting"
-  },
-  "draws.drawing.overflow": {
-   "de": "Passt nicht aufs Blatt",
-   "en": "Does not fit on the sheet"
-  },
-  "draws.drawing.packUnreadable": {
-   "de": "Pack-Datei {1} lässt sich nicht lesen",
-   "en": "Pack file {1} cannot be read"
-  },
-  "draws.drawing.invalidPart": {
-   "de": "Teil „{1}“ hat ungültige Maße",
-   "en": "Part “{1}” has invalid dimensions"
-  },
-  "draws.drawing.tooLarge": {
-   "de": "Teil „{1}“ ist zu groß",
-   "en": "Part “{1}” is too large"
   },
   "draws.sketch.hint": {
    "de": "Klick setzt den Anfang, jeder weitere Klick eine Linie; Länge tippen und Return setzt sie genau. Esc beendet den Zug. V Auswahl, L Linie, M Maß, K Maßstab.",
@@ -1335,34 +791,6 @@
    "de": "Seite",
    "en": "Page"
   },
-  "draws.failure.setAside": {
-   "de": "Eine Datei war nicht lesbar. Sie liegt unverändert daneben (Endung .unreadable), hier geht es leer weiter.",
-   "en": "A file could not be read. It stays unchanged next to it (ending .unreadable); work continues empty here."
-  },
-  "draws.failure.blocked": {
-   "de": "Eine Datei war nicht lesbar. Sie bleibt unverändert, Änderungen daran werden nicht gespeichert.",
-   "en": "A file could not be read. It stays unchanged; changes to it are not saved."
-  },
-  "draws.failure.unkept": {
-   "de": "Arbeit konnte nicht gespeichert werden",
-   "en": "Work could not be saved"
-  },
-  "draws.failure.own": {
-   "de": "Eigene Schränke und Materialien konnten nicht gespeichert werden",
-   "en": "Own cabinets and materials could not be saved"
-  },
-  "draws.failure.renamed": {
-   "de": "Arbeit konnte nicht umbenannt werden",
-   "en": "Work could not be renamed"
-  },
-  "draws.failure.trashed": {
-   "de": "Arbeit konnte nicht in den Papierkorb gelegt werden",
-   "en": "Work could not be moved to the trash"
-  },
-  "draws.failure.masters": {
-   "de": "Musterseiten konnten nicht im Vorlagen-Ordner gespeichert werden",
-   "en": "Masters could not be saved in the templates folder"
-  },
   "draws.board.stash": {
    "de": "Bild aus Stash",
    "en": "Picture from stash"
@@ -1443,22 +871,6 @@
    "de": "Moodboard als PDF",
    "en": "Moodboard as PDF"
   },
-  "draws.price": {
-   "de": "Schätzpreis netto",
-   "en": "Estimated net price"
-  },
-  "draws.price.guess": {
-   "de": "geschätzt",
-   "en": "estimated"
-  },
-  "draws.price.value": {
-   "de": "{1} €",
-   "en": "€{1}"
-  },
-  "draws.preview": {
-   "de": "Druckvorschau",
-   "en": "Print preview"
-  },
   "draws.board.collection": {
    "de": "Sammelmappe",
    "en": "Collection"
@@ -1486,98 +898,6 @@
   "draws.plan.zoom": {
    "de": "Ansicht · {1} der Druckgröße · Zoom mit ⌘+ und ⌘−, Pinch oder ⌘ und Scrollen",
    "en": "View · {1} of print size · zoom with ⌘+ and ⌘−, pinch or ⌘ and scroll"
-  },
-  "draws.overlay": {
-   "de": "Übereinanderlegen · zwei Zeichnungen wie durchgepaust vergleichen, auch per Ablegen von zwei Dateien",
-   "en": "Overlay · compare two drawings as if traced, also by dropping two files"
-  },
-  "draws.overlay.title": {
-   "de": "Übereinander",
-   "en": "Overlay"
-  },
-  "draws.overlay.choose": {
-   "de": "Zwei Zeichnungen wählen: den älteren und den neueren Stand.",
-   "en": "Choose two drawings: the older and the newer state."
-  },
-  "draws.overlay.unreadable": {
-   "de": "Die Zeichnungen lassen sich nicht lesen. PDF oder Bild wählen.",
-   "en": "The drawings cannot be read. Choose a PDF or an image."
-  },
-  "draws.overlay.swap": {
-   "de": "Älter und neuer tauschen",
-   "en": "Swap older and newer"
-  },
-  "draws.overlay.align": {
-   "de": "Ausrichtung zurücksetzen",
-   "en": "Reset alignment"
-  },
-  "draws.overlay.other": {
-   "de": "Andere Zeichnungen wählen …",
-   "en": "Choose other drawings …"
-  },
-  "draws.overlay.close": {
-   "de": "Übereinanderlegen beenden",
-   "en": "End overlay"
-  },
-  "draws.overlay.hint": {
-   "de": "Wo beide Stände gleich sind, druckt es dunkel. Ziehen verschiebt den neueren Stand und rastet dort ein, wo der Vergleich ihn hingelegt hat; Pfeiltasten um einen Punkt, mit ⇧ um zehn. Passpunkte (P): denselben Punkt erst im orangen, dann im petrolfarbenen Stand klicken; ein zweites Paar stellt Maßstab und Drehung.",
-   "en": "Where both states agree, it prints dark. Dragging moves the newer state and snaps where the comparison laid it; arrow keys by one point, with ⇧ by ten. Fit points (P): click the same point first in the orange, then in the petrol state; a second pair sets scale and turn."
-  },
-  "draws.overlay.pick": {
-   "de": "Passpunkte",
-   "en": "Fit points"
-  },
-  "draws.overlay.pick.help": {
-   "de": "Passpunkte · denselben Punkt in beiden Ständen klicken, ein zweites Paar stellt Maßstab und Drehung (P)",
-   "en": "Fit points · click the same point in both states, a second pair sets scale and turn (P)"
-  },
-  "draws.overlay.pick.older": {
-   "de": "Einen Punkt im orangen Stand klicken, etwa eine Wandecke. ⎋ beendet.",
-   "en": "Click a point in the orange state, a wall corner for example. ⎋ ends."
-  },
-  "draws.overlay.pick.newer": {
-   "de": "Denselben Punkt im petrolfarbenen Stand klicken.",
-   "en": "Click the same point in the petrol state."
-  },
-  "draws.overlay.pick.second": {
-   "de": "Für Maßstab und Drehung einen zweiten Punkt weit weg im orangen Stand klicken, oder ⎋.",
-   "en": "For scale and turn click a second point far away in the orange state, or ⎋."
-  },
-  "draws.overlay.next": {
-   "de": "Nächste Fundstelle",
-   "en": "Next finding"
-  },
-  "draws.overlay.comparing": {
-   "de": "Vergleicht …",
-   "en": "Comparing …"
-  },
-  "draws.overlay.laid": {
-   "de": "Maßstab × {1} · Drehung {2}°",
-   "en": "Scale × {1} · turn {2}°"
-  },
-  "draws.overlay.pages": {
-   "de": "Seitenpaare",
-   "en": "Page pairs"
-  },
-  "draws.overlay.pair": {
-   "de": "Seite {1} ↔ {2}",
-   "en": "Page {1} ↔ {2}"
-  },
-  "draws.overlay.findings": {
-   "de": "Fundstellen",
-   "en": "Findings"
-  },
-  "draws.overlay.filter": {
-   "de": "Zeigen",
-   "en": "Show"
-  },
-  "draws.overlay.all": {
-   "de": "Alle {1}",
-   "en": "All {1}"
-  },
-  "draws.overlay.group": {
-   "de": "G{1}",
-   "en": "G{1}"
   },
   "draws.compare.change.added": {
    "de": "Neu {1}",
@@ -1647,62 +967,6 @@
    "de": "Fundstellen",
    "en": "Findings"
   },
-  "draws.overlay.empty": {
-   "de": "Zwei Pläne übereinanderlegen: PDFs oder Bilder hierher ziehen oder wählen. Zwei Fassungen nebeneinander: rechts die zweite Fassung wählen.",
-   "en": "Lay two plans on each other: drop PDFs or images here or choose them. Two variants side by side: choose the second variant on the right."
-  },
-  "draws.overlay.choose.short": {
-   "de": "Zwei Pläne wählen …",
-   "en": "Choose two plans …"
-  },
-  "draws.overlay.more": {
-   "de": "Ansicht und Ausrichtung",
-   "en": "View and alignment"
-  },
-  "draws.overlay.base": {
-   "de": "Basis",
-   "en": "Base"
-  },
-  "draws.overlay.against": {
-   "de": "Gegen",
-   "en": "Against"
-  },
-  "draws.overlay.look.tracing": {
-   "de": "Durchpausen",
-   "en": "Tracing"
-  },
-  "draws.overlay.look.curtain": {
-   "de": "Vorhang",
-   "en": "Curtain"
-  },
-  "draws.overlay.place": {
-   "de": "{1}/{2}",
-   "en": "{1}/{2}"
-  },
-  "draws.overlay.previous": {
-   "de": "Vorige Fundstelle",
-   "en": "Previous finding"
-  },
-  "draws.zoom.ratio": {
-   "de": "≈ 1:{1}",
-   "en": "≈ 1:{1}"
-  },
-  "draws.overlay.states": {
-   "de": "Im selben Ordner",
-   "en": "In the same folder"
-  },
-  "draws.overlay.states.none": {
-   "de": "Sind zwei Pläne aufgelegt, stehen hier alle Zeichnungen aus ihrem Ordner. Ein Klick legt eine als neueren Stand auf.",
-   "en": "Once two plans are laid on, all drawings from their folder stand here. A click lays one on as the newer state."
-  },
-  "draws.overlay.as.base": {
-   "de": "Als Basis",
-   "en": "As base"
-  },
-  "draws.overlay.as.against": {
-   "de": "Als Gegen",
-   "en": "As against"
-  },
   "draws.menu.zoomIn": {
    "de": "Vergrößern",
    "en": "Zoom In"
@@ -1726,18 +990,6 @@
   "draws.inspector.more": {
    "de": "Mehr zum Schrank",
    "en": "More about the cabinet"
-  },
-  "draws.sections": {
-   "de": "Blöcke",
-   "en": "Blocks"
-  },
-  "draws.sections.help": {
-   "de": "Blöcke der rechten Bahn zeigen oder ausblenden",
-   "en": "Show or hide blocks of the right lane"
-  },
-  "draws.sections.all": {
-   "de": "Alle zeigen",
-   "en": "Show all"
   },
   "draws.layer.ink.reset": {
    "de": "Standard",
@@ -1925,10 +1177,6 @@
     "other": "%lld rows"
    }
   },
-  "draws.tools": {
-   "de": "Werkzeuge",
-   "en": "Tools"
-  },
   "draws.view": {
    "de": "Ansicht",
    "en": "View"
@@ -1949,10 +1197,6 @@
    "de": "Checkout …",
    "en": "Checkout …"
   },
-  "draws.project": {
-   "de": "Projekt",
-   "en": "Project"
-  },
   "draws.board.add": {
    "de": "Hinzufügen",
    "en": "Add"
@@ -1961,57 +1205,9 @@
    "de": "Seite oder Bild …",
    "en": "Page or picture …"
   },
-  "draws.overlay.plans": {
-   "de": "Pläne",
-   "en": "Plans"
-  },
-  "draws.overlay.current": {
-   "de": "Nr. {1} · {2}",
-   "en": "No. {1} · {2}"
-  },
-  "draws.overlay.list": {
-   "de": "Alle Fundstellen",
-   "en": "All findings"
-  },
   "draws.fit.choose": {
    "de": "Fach …",
    "en": "Compartment …"
-  },
-  "draws.own.cabinet": {
-   "de": "Eigener Korpus",
-   "en": "Own cabinet"
-  },
-  "draws.own.rename": {
-   "de": "Umbenennen …",
-   "en": "Rename …"
-  },
-  "draws.own.rename.done": {
-   "de": "Umbenennen",
-   "en": "Rename"
-  },
-  "draws.own.replace": {
-   "de": "Durch gewählten Schrank ersetzen",
-   "en": "Replace with chosen cabinet"
-  },
-  "draws.own.remove": {
-   "de": "Löschen",
-   "en": "Delete"
-  },
-  "draws.own.name": {
-   "de": "Name",
-   "en": "Name"
-  },
-  "draws.own.keep": {
-   "de": "Als Korpus sichern",
-   "en": "Keep as cabinet"
-  },
-  "draws.own.kept": {
-   "de": "Gesichert",
-   "en": "Kept"
-  },
-  "draws.own.keep.done": {
-   "de": "Sichern",
-   "en": "Keep"
   },
   "draws.material.add": {
    "de": "Neues Material …",
@@ -2021,10 +1217,6 @@
    "de": "Hinzufügen",
    "en": "Add"
   },
-  "draws.project.add": {
-   "de": "Zu Projekt hinzufügen",
-   "en": "Add to project"
-  },
   "draws.tool.pen": {
    "de": "Stift",
    "en": "Pen"
@@ -2032,22 +1224,6 @@
   "draws.tool.eraser": {
    "de": "Radierer",
    "en": "Eraser"
-  },
-  "draws.pen.points": {
-   "de": "{1} pt",
-   "en": "{1} pt"
-  },
-  "draws.pen.width": {
-   "de": "Strich",
-   "en": "Stroke"
-  },
-  "draws.failure.boardUnrendered": {
-   "de": "Moodboard konnte nicht als PDF geschrieben werden",
-   "en": "Moodboard could not be written as PDF"
-  },
-  "draws.overlay.choose.finding": {
-   "de": "Fundstelle wählen",
-   "en": "Choose a finding"
   },
   "draws.compile.offer.pdf": {
    "de": "PDF",
@@ -2073,54 +1249,6 @@
    "de": "Spalten",
    "en": "Columns"
   },
-  "draws.certainty.given": {
-   "de": "eingegeben",
-   "en": "entered"
-  },
-  "draws.defects": {
-   "de": "Vor dem Checkout",
-   "en": "Before checkout"
-  },
-  "draws.defects.none": {
-   "de": "Keine Mängel gefunden.",
-   "en": "No defects found."
-  },
-  "draws.defects.checking": {
-   "de": "Prüft den Plan …",
-   "en": "Checking the plan …"
-  },
-  "draws.overlay.failed": {
-   "de": "Abgleich nicht möglich",
-   "en": "Comparison not possible"
-  },
-  "draws.overlay.failed.unreadable": {
-   "de": "„{1}“ lässt sich nicht als PDF lesen.",
-   "en": "“{1}” cannot be read as a PDF."
-  },
-  "draws.overlay.failed.empty": {
-   "de": "„{1}“ hat keine Seiten.",
-   "en": "“{1}” has no pages."
-  },
-  "draws.overlay.failed.other": {
-   "de": "Der Abgleich ist gescheitert: {1}",
-   "en": "The comparison failed: {1}"
-  },
-  "draws.setup.problem": {
-   "de": "Das Zeichen-Setup ist nicht lesbar",
-   "en": "The drawing setup cannot be read"
-  },
-  "draws.setup.problem.text": {
-   "de": "Stelle: {1}. Bis zur Korrektur gilt ein leeres Setup.",
-   "en": "Place: {1}. Until it is fixed, an empty setup applies."
-  },
-  "draws.room.photoMissing": {
-   "de": "Foto nicht gefunden",
-   "en": "Photo not found"
-  },
-  "draws.room.findPhoto": {
-   "de": "Foto suchen …",
-   "en": "Find Photo …"
-  },
   "draws.board.check": {
    "de": "Prüfung vor der Ausgabe",
    "en": "Check before output"
@@ -2140,62 +1268,6 @@
   "draws.board.fontMissing": {
    "de": "Schrift fehlt: {1}",
    "en": "Font missing: {1}"
-  },
-  "draws.certainty.sketch": {
-   "de": "aus der Skizze",
-   "en": "from the sketch"
-  },
-  "draws.certainty.assistant": {
-   "de": "vom Assistenten",
-   "en": "from the assistant"
-  },
-  "draws.certainty.unknown": {
-   "de": "Herkunft unbekannt",
-   "en": "origin unknown"
-  },
-  "draws.defects.and": {
-   "de": " und ",
-   "en": " and "
-  },
-  "draws.defects.row": {
-   "de": "Zeile {1}",
-   "en": "Row {1}"
-  },
-  "draws.defects.pack": {
-   "de": "Das Pack „{1}“ fehlt oder ist unvollständig.",
-   "en": "The pack “{1}” is missing or incomplete."
-  },
-  "draws.defects.noSheet": {
-   "de": "Es gibt keine Musterseite und kein Zeichen-Pack.",
-   "en": "There is no master page and no drawing pack."
-  },
-  "draws.defects.empty": {
-   "de": "Keine Zeile hat Schränke.",
-   "en": "No row has cabinets."
-  },
-  "draws.defects.failed": {
-   "de": "{1} lässt sich nicht zeichnen.",
-   "en": "{1} cannot be drawn."
-  },
-  "draws.defects.misfit": {
-   "de": "{1}: Die Ansicht „{2}“ passt nicht in ihr Feld.",
-   "en": "{1}: the view “{2}” does not fit its field."
-  },
-  "draws.defects.drawing": {
-   "de": "{1}: {2}",
-   "en": "{1}: {2}"
-  },
-  "draws.defects.overlap": {
-   "de": "{1}: {2} überschneiden sich.",
-   "en": "{1}: {2} overlap."
-  },
-  "draws.defects.cycle": {
-   "de": "{1}: {2} verdecken sich gegenseitig.",
-   "en": "{1}: {2} hide each other."
-  },
-  "draws.setup.problem.spot": {
-   "de": ", Zeile {1}, Spalte {2}",
-   "en": ", line {1}, column {2}"
   },
   "draws.board.broken": {
    "de": "Bild beschädigt: {1}",
@@ -2341,10 +1413,6 @@
    "de": "Sonst mit gedrückter Umschalttaste",
    "en": "Otherwise hold Shift"
   },
-  "draws.deckkraft": {
-   "de": "Deckkraft",
-   "en": "Opacity"
-  },
   "draws.deckkraftDerUnterlage": {
    "de": "Deckkraft der Unterlage",
    "en": "Opacity of the underlay"
@@ -2360,10 +1428,6 @@
   "draws.ma": {
    "de": "Maß {1}",
    "en": "Measure {1}"
-  },
-  "draws.herkunftAndern": {
-   "de": "Herkunft ändern",
-   "en": "Change origin"
   },
   "draws.maInMm": {
    "de": "Maß {1} in mm",

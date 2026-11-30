@@ -15,7 +15,7 @@ import { GlassPanel } from './tools'
 import './menu.css'
 import './command.css'
 
-export type CommandItem = {
+type CommandItem = {
   id: string
   /** The glyph at the row's start. */
   icon?: Icon
@@ -28,9 +28,9 @@ export type CommandItem = {
   trailing?: string
   run: () => void
 }
-export type CommandGroup = { heading?: string; items: CommandItem[] }
+type CommandGroup = { heading?: string; items: CommandItem[] }
 
-export type CommandMenuProps = {
+type CommandMenuProps = {
   groups: CommandGroup[]
   query: string
   onQuery: (query: string) => void

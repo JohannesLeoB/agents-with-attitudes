@@ -36,7 +36,7 @@ export type Schema = {
   additionalProperties?: boolean
 }
 
-export function validate(schema: Schema, value: unknown, at = 'input'): string[] {
+function validate(schema: Schema, value: unknown, at = 'input'): string[] {
   const problems: string[] = []
   const kind = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value
   switch (schema.type) {

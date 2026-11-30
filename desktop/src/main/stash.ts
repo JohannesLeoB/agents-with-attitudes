@@ -11,7 +11,7 @@ import groupIcons from '../../../Resources/stash_groups.json'
 import { readNumber, type Result, tidy } from '../shared/basics'
 import type { PackFilter, StashPack, ValueOrigin } from '../shared/stash_record'
 import { message } from './settings'
-import { columns, open as openFile, stashSupport, support, text as storedText, transaction as inTransaction } from './sqlite'
+import { columns, open as openFile, stashSupport, support, text as storedText, transaction as inTransaction, writeJson } from './sqlite'
 
 const root = stashSupport
 const packsRoot = path.join(support, 'packs')
@@ -94,10 +94,7 @@ const upper = (name: string) => 'Z' + name.toUpperCase()
 const datasetsFile = () => path.join(root, 'datasets.json')
 const readSaved = (): Row[] => (fs.existsSync(datasetsFile()) ? JSON.parse(fs.readFileSync(datasetsFile(), 'utf8')) : [])
 function writeSaved(saved: Row[]) {
-  fs.mkdirSync(root, { recursive: true })
-  const temporary = datasetsFile() + '.tmp'
-  fs.writeFileSync(temporary, JSON.stringify(saved, null, 2))
-  fs.renameSync(temporary, datasetsFile())
+  writeJson(datasetsFile(), saved, 2)
 }
 
 /** The time an aside file is named for: ISO 8601 to the millisecond, with ":" as "-". */

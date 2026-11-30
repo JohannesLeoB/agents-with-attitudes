@@ -6,7 +6,7 @@ import './orb.css'
 /** How the orb looks: eyes open, curious (a little raised), asleep, closed, listening (wide), joyful, low. */
 export type OrbMood = 'open' | 'curious' | 'sleep' | 'closed' | 'listen' | 'joy' | 'low'
 /** Where the orb looks besides straight ahead. */
-export type OrbLook = 'ahead' | 'file' | 'typing' | 'work' | 'think' | 'notice'
+type OrbLook = 'ahead' | 'file' | 'typing' | 'work' | 'think' | 'notice'
 
 type Curve = number[]
 const glyph = tokens.glyph.orb as unknown as Record<string, { $value: number | number[] }>

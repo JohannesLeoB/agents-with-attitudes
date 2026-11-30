@@ -6,7 +6,7 @@ import { BlockHead, BlockNote, Buttons, Choice, FieldRow, Segmented, SecretField
 import { assistantApi } from "../../core/bridge";
 import { fail } from "../../core/notices";
 import { newId } from "../../core/store";
-import { t } from "../../core/texts";
+import { said, t } from "../../core/texts";
 import type { Checked, KeyKind, McpServer } from "../../../shared/assistant_record";
 import { data, reloadKeys, reloadModels } from "../assistant/model";
 import { settings } from "./model";
@@ -19,7 +19,7 @@ function Credential({ kind, label, check }: { kind: KeyKind; label: string; chec
   const stored = kind === "claude" ? keys?.claude : kind === "github" ? keys?.github : keys?.mcp[kind.slice(4)] ? "app" : "none";
   const keep = async (value: string) => {
     const answer = await assistantApi().setKey(kind, value);
-    if (answer.error) return void fail(t(answer.error.key, ...answer.error.args));
+    if (answer.error) return void fail(said(answer.error));
     setResult(undefined);
     await reloadKeys();
     if (kind === "claude") void reloadModels();
@@ -39,7 +39,7 @@ function Credential({ kind, label, check }: { kind: KeyKind; label: string; chec
       <FieldRow label={label} sub={stored && stored !== "none" ? t(`assistant.keys.state.${stored}`) : t("assistant.keys.state.none")}>
         <SecretField stored={!!stored && stored !== "none"} prompt={t("assistant.keys.prompt")} label={label} onCommit={(value) => void keep(value)} />
       </FieldRow>
-      <FieldRow label={t("assistant.check.label")} sub={result ? (result.ok ? t("assistant.check.ok", result.detail) : result.said ? t(result.said.key, ...result.said.args) : t("assistant.check.failed", result.detail)) : undefined}>
+      <FieldRow label={t("assistant.check.label")} sub={result ? (result.ok ? t("assistant.check.ok", result.detail) : result.said ? said(result.said) : t("assistant.check.failed", result.detail)) : undefined}>
         <Buttons>
           <TextButton disabled={busy || !stored || stored === "none"} onClick={() => void run()}>{busy ? t("assistant.check.running") : t("assistant.check.button")}</TextButton>
           {!!stored && stored !== "none" && stored === "app" && <TextButton signal onClick={() => void keep("")}>{t("assistant.keys.forget")}</TextButton>}

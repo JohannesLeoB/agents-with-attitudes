@@ -5,7 +5,7 @@ import type { ClickUpList, ClickUpStatus, ClickUpTask, ClockodoChoices, Clockodo
 import { connect } from "../../core/bridge";
 import type { Milestone, Task, Time } from "./model";
 
-export type Link = { service: string; kind: string; id: string; name: string; origin: string; chosen: string };
+type Link = { service: string; kind: string; id: string; name: string; origin: string; chosen: string };
 export const TASKS = "tasks";
 export const TIME = "time";
 
@@ -41,7 +41,7 @@ const day = (ms: number) => {
 /** The day as the moment ClickUp stores: noon, so no zone moves it to another day. */
 const moment = (date: string) => new Date(`${date}T12:00:00`).getTime();
 
-export type Fetched = { tasks: Task[]; milestones: Milestone[] };
+type Fetched = { tasks: Task[]; milestones: Milestone[] };
 export type Outcome<T> = { value: T } | Failure;
 
 export async function fetchTasks(link: Link): Promise<Outcome<Fetched>> {

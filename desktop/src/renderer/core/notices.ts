@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from "react";
+import type { Failure } from "../../shared/basics";
+import { createStore, place } from "./store";
 import { notifyShell } from "./bridge";
-import { place } from "./store";
-import { t } from "./texts";
+import { said, t } from "./texts";
 import { token } from "./format";
 
 /** What one notice on screen stands for: identical ones in a row merge into one with a count; `ids` are all of them, the newest `id` last. */
@@ -21,11 +21,10 @@ export const reason = (error: unknown) =>
     .replace(/^(\w*Error: )+/, "");
 
 let singles: Single[] = [];
-let notices: Notice[] = [];
+const shown = createStore("notices", { list: [] as Notice[] }, false);
 // Every area has its own steps: ⌘Z in one area never touches another's. No depth is capped.
 const done: Entry[] = [];
 const undone: Entry[] = [];
-const listeners = new Set<() => void>();
 let counter = 0;
 // While a step is undone or redone, the notices its own code files do not cut the redo line.
 let replaying = 0;
@@ -43,8 +42,7 @@ const publish = (next: Single[]) => {
       last.undo = single.undo;
     } else merged.push({ ...single, ids: [single.id], count: 1 });
   }
-  notices = merged;
-  listeners.forEach((listener) => listener());
+  shown.set({ list: merged });
 };
 
 export const dismiss = (id: number) => publish(singles.filter((notice) => notice.id !== id));
@@ -79,6 +77,14 @@ export function notify(text: string, undo?: () => unknown, options: Options = {}
   publish([...singles, { id, text, undo: undo && (options.own ? () => void undo() : () => run(id)), action }]);
   window.setTimeout(() => dismiss(id), lasts * 1000);
   return id;
+}
+
+/** Says the refusal an answer carries, if it carries one, and tells whether it did. */
+export function refused(result: object): boolean {
+  const error = (result as { error?: Failure["error"] }).error;
+  if (!error) return false;
+  fail(said(error));
+  return true;
 }
 
 /** A failure stays on screen until the user closes it. */
@@ -146,11 +152,4 @@ export function redoLast(area = place.get().area) {
     .finally(() => void replaying--);
 }
 
-export const useNotices = () =>
-  useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-    () => notices,
-  );
+export const useNotices = () => shown.use().list;

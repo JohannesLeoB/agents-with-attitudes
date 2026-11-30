@@ -11,7 +11,7 @@ import { settings } from "../areas/settings/model";
 
 /** Where the blob stands: at home above the first lane, or docked to a side edge at a height. */
 type Edge = "top" | "leading" | "trailing";
-export const blobPlace = createStore("blobPlace", { edge: "top" as Edge, offset: 0 });
+const blobPlace = createStore("blobPlace", { edge: "top" as Edge, offset: 0 });
 /** An answer arrived while the assistant was not in sight: the blob carries a dot until it is looked at. */
 const unseen = createStore("blobUnseen", { answer: false }, false);
 

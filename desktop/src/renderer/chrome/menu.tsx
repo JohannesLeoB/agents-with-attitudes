@@ -1,6 +1,7 @@
 // The one menu: a panel of entries, and the host that opens it below a control or at the pointer.
-import { Fragment, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { matches, token } from '../core/format'
+import { createStore } from '../core/store'
 import { t } from '../core/texts'
 import { cx, Glyph } from './basics'
 import { GlassPanel } from './tools'
@@ -78,13 +79,8 @@ export function Menu({ entries, onDone }: { entries: MenuEntry[]; onDone?: () =>
 }
 
 type Open = { x: number; y: number; entries: MenuEntry[]; dismissed?: () => void } | null
-let current: Open = null
-const listeners = new Set<() => void>()
-
-const show = (next: Open) => {
-  current = next
-  listeners.forEach((listener) => listener())
-}
+const menus = createStore<{ open: Open }>('menu', { open: null }, false)
+const show = (next: Open) => menus.set({ open: next })
 
 /** Closes without an entry having been chosen. */
 const cancel = (menu: NonNullable<Open>) => {
@@ -112,17 +108,11 @@ export function MenuChevron({ help, entries }: { help: string; entries: MenuEntr
 }
 
 /** Opens at a place; `dismissed` runs when the menu is closed without an entry (a click beside it, Escape). */
-export const showMenuAt = (x: number, y: number, entries: MenuEntry[], dismissed?: () => void) => show({ x, y, entries, dismissed })
+const showMenuAt = (x: number, y: number, entries: MenuEntry[], dismissed?: () => void) => show({ x, y, entries, dismissed })
 
 /** Mounted once in the window. Keeps the menu inside the window, arrows move, Escape closes. */
 export function MenuHost() {
-  const menu = useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener)
-      return () => void listeners.delete(listener)
-    },
-    () => current,
-  )
+  const menu = menus.use().open
   const node = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState({ x: 0, y: 0 })
 

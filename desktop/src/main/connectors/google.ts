@@ -1,7 +1,7 @@
 // Google, as Sources/Connectors/Google has it: OAuth with PKCE and a loopback redirect (the client from google-client.json or the fields), Calendar v3, People v1, Drive v3 and Gmail v1.
 // The tokens are kept next to the client in the connection's encrypted values; an access token that is about to end is renewed with the refresh token.
 import type { CalendarEvent, DriveEntry, PeopleContact } from '../../shared/connector_record'
-import { type Call, type Definition, type Query, type Values, driveConfig, googleClient, list, object, refuse, renewedAccess, send, signInBrowser, str, tokenGrant, url } from './registry'
+import { pages, type Call, type Definition, type Query, type Values, driveConfig, googleClient, list, object, refuse, renewedAccess, send, signInBrowser, str, tokenGrant, url } from './registry'
 
 /** The services of Google by the base they answer on. */
 const hosts = {
@@ -146,16 +146,11 @@ async function searchContacts(values: Values, keep: (next: Values) => void, raw:
 }
 
 /** ContactsClient.allContacts: the connections of the user, pages of 1000. */
-async function allContacts(values: Values, keep: (next: Values) => void): Promise<PeopleContact[]> {
-  const found: PeopleContact[] = []
-  let token: string | undefined
-  do {
+const allContacts = (values: Values, keep: (next: Values) => void): Promise<PeopleContact[]> =>
+  pages(async (token) => {
     const answer = object((await call(values, keep, url(hosts.people(), 'people/me/connections', { personFields: 'names,emailAddresses', pageSize: 1000, pageToken: token }))).json())
-    found.push(...(Array.isArray(answer.connections) ? answer.connections : []).map(person))
-    token = str(answer.nextPageToken) || undefined
-  } while (token)
-  return found
-}
+    return { items: (Array.isArray(answer.connections) ? answer.connections : []).map(person), next: str(answer.nextPageToken) || undefined }
+  })
 
 async function createContact(values: Values, keep: (next: Values) => void, draft: { givenName: string; familyName?: string; email?: string; phone?: string; organization?: string }) {
   const body: Record<string, unknown> = { names: [{ givenName: draft.givenName, familyName: draft.familyName ?? '' }] }
@@ -169,40 +164,32 @@ async function createContact(values: Values, keep: (next: Values) => void, draft
 const folderMime = 'application/vnd.google-apps.folder'
 
 /** DriveClient.listFolder: the children of a folder (not trashed), folders first, pages of 100. */
-async function listFolder(values: Values, keep: (next: Values) => void, folder: string): Promise<DriveEntry[]> {
-  const found: DriveEntry[] = []
-  let token: string | undefined
-  do {
+const listFolder = (values: Values, keep: (next: Values) => void, folder: string): Promise<DriveEntry[]> =>
+  pages(async (token) => {
     const answer = object((await call(values, keep, url(hosts.api(), 'drive/v3/files', {
       q: `'${folder}' in parents and trashed=false`, fields: 'nextPageToken,files(id,name,mimeType,modifiedTime,webViewLink,size)', pageSize: 100,
       orderBy: 'folder,name', supportsAllDrives: true, includeItemsFromAllDrives: true, pageToken: token,
     }))).json())
-    for (const value of list(answer.files)) {
+    const items = list(answer.files).map((value): DriveEntry => {
       const entry = object(value)
       const size = str(entry.size)
-      found.push({
+      return {
         id: str(entry.id) ?? refuse('connector.fail.shape'), name: str(entry.name) ?? '', mimeType: str(entry.mimeType) ?? '', folder: str(entry.mimeType) === folderMime,
         modified: str(entry.modifiedTime), link: str(entry.webViewLink), size: size !== undefined && Number.isInteger(Number(size)) ? Number(size) : undefined,
-      })
-    }
-    token = str(answer.nextPageToken) || undefined
-  } while (token)
-  return found
-}
+      }
+    })
+    return { items, next: str(answer.nextPageToken) || undefined }
+  })
 
-async function listDrives(values: Values, keep: (next: Values) => void) {
-  const found: { id: string; name: string }[] = []
-  let token: string | undefined
-  do {
+const listDrives = (values: Values, keep: (next: Values) => void) =>
+  pages(async (token) => {
     const answer = object((await call(values, keep, url(hosts.api(), 'drive/v3/drives', { pageSize: 100, fields: 'nextPageToken,drives(id,name)', pageToken: token }))).json())
-    for (const value of list(answer.drives)) {
+    const items = list(answer.drives).map((value) => {
       const entry = object(value)
-      found.push({ id: str(entry.id) ?? refuse('connector.fail.shape'), name: str(entry.name) ?? '' })
-    }
-    token = str(answer.nextPageToken) || undefined
-  } while (token)
-  return found
-}
+      return { id: str(entry.id) ?? refuse('connector.fail.shape'), name: str(entry.name) ?? '' }
+    })
+    return { items, next: str(answer.nextPageToken) || undefined }
+  })
 
 /** DriveClient.downloadContent, as base64 text so it crosses to the page. */
 async function download(values: Values, keep: (next: Values) => void, file: string) {

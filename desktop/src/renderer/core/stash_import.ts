@@ -3,7 +3,7 @@ import { readNumber } from "../../shared/basics";
 import { newId } from "./store";
 import { t } from "./texts";
 
-export type ColumnType = "text" | "number" | "price" | "link";
+type ColumnType = "text" | "number" | "price" | "link";
 export type Column = { id: string; name: string; type: ColumnType; role?: string };
 export type Value = string | number;
 /** An entry as an import sees it. An id of "" is an entry that does not exist yet. */

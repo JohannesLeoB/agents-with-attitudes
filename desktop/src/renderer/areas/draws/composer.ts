@@ -5,7 +5,7 @@ import type { IsoStyle, Packs } from './setup'
 
 const epsilon = 1e-6
 
-export type ViewKind = 'front' | 'back' | 'top' | 'left' | 'right' | 'iso' | 'perspective'
+type ViewKind = 'front' | 'back' | 'top' | 'left' | 'right' | 'iso' | 'perspective'
 type Vec = [number, number, number]
 type Viewer = { t: 'direction'; v: Vec } | { t: 'eye'; v: Vec }
 
@@ -111,7 +111,7 @@ function farToNear(parts: Part[], viewer: Viewer): Part[] {
 
 // MARK: Projection, flat views
 
-export interface Rect { x: number; y: number; w: number; h: number }
+interface Rect { x: number; y: number; w: number; h: number }
 const maxX = (r: Rect) => r.x + r.w, maxY = (r: Rect) => r.y + r.h
 
 const viewDirs: Partial<Record<ViewKind, Vec>> = { front: [0, 1, 0], back: [0, -1, 0], top: [0, 0, -1], right: [-1, 0, 0], left: [1, 0, 0] }
@@ -368,7 +368,7 @@ export type SheetItem =
 
 export interface Cell { view: ViewKind; x: number; y: number; w: number; h: number; scale?: number; dims: boolean }
 
-export interface Composed { items: SheetItem[]; scales: number[] }
+interface Composed { items: SheetItem[]; scales: number[] }
 
 /** Where a point of the kitchen's space falls on the paper in an iso cell, as `board` draws it; for handles laid over the picture. `undefined` when nothing is drawn. */
 export function isoProjector(parts: Part[], packs: Packs, look: ViewSpec, style: IsoStyle, cell: Cell): ((point: [number, number, number]) => [number, number]) | undefined {

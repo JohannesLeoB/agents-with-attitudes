@@ -7,7 +7,7 @@ import nodemailer from 'nodemailer'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Failure } from '../../shared/basics'
-import { hasTable, open, support, text, transaction } from '../sqlite'
+import { hasTable, open, readJson, support, text, transaction, writeJson } from '../sqlite'
 import { gmail } from './google'
 import { mailValues } from './microsoft'
 import { type Definition, type Values, failureOf, read, refuse, write } from './registry'
@@ -178,7 +178,7 @@ const composer = (mail: Outgoing, messageId: string) =>
 const addresses = (field: string | undefined) => (field ?? '').split(',').map((part) => /<(.*)>/.exec(part)?.[1] ?? part).map((part) => part.trim()).filter(Boolean)
 
 /** What a send leaves: where the Sent copy lies, or the reason the copy could not be filed (the mail itself went out). */
-export type Sent = { sent?: { folder: string; id: string }; copyFailed?: ReturnType<typeof failureOf> }
+type Sent = { sent?: { folder: string; id: string }; copyFailed?: ReturnType<typeof failureOf> }
 
 /** IMAPSMTPClient.send and fileSent: the message goes out over SMTP (`afterSend` hears it at once), then a copy is filed into the sent folder. A copy that fails does not make the send fail. */
 async function imapSend(values: Values, mail: Outgoing, afterSend: () => void): Promise<Sent> {
@@ -416,7 +416,7 @@ export function unsend(token: string): boolean {
 // A mail that could not be sent stays here marked with its failure, until the person takes it back.
 
 /** A mail as it is written to disk: the attachments as base64. */
-export type StoredMail = {
+type StoredMail = {
   from: string
   to: string
   cc?: string
@@ -432,22 +432,19 @@ export type Held = { token: string; inlet: string; mail: StoredMail; dueAt: numb
 const outboxDir = () => path.join(support, 'outbox')
 const outboxFile = (token: string) => path.join(outboxDir(), `${token.replace(/[^A-Za-z0-9-]/g, '')}.json`)
 
-export function writeHeld(entry: Held) {
-  fs.mkdirSync(outboxDir(), { recursive: true })
-  const temporary = outboxFile(entry.token) + '.tmp'
-  fs.writeFileSync(temporary, JSON.stringify(entry), { mode: 0o600 })
-  fs.renameSync(temporary, outboxFile(entry.token))
+function writeHeld(entry: Held) {
+  writeJson(outboxFile(entry.token), entry, undefined, 0o600)
 }
 
-export function readHeld(token: string): Held | undefined {
-  try { return JSON.parse(fs.readFileSync(outboxFile(token), 'utf8')) } catch { return undefined }
+function readHeld(token: string): Held | undefined {
+  return readJson<Held | undefined>(outboxFile(token), undefined)
 }
 
-export function removeHeld(token: string) {
+function removeHeld(token: string) {
   fs.rmSync(outboxFile(token), { force: true })
 }
 
-export function allHeld(): Held[] {
+function allHeld(): Held[] {
   try {
     return fs.readdirSync(outboxDir()).filter((name) => name.endsWith('.json')).flatMap((name) => {
       const entry = readHeld(name.replace(/\.json$/, ''))

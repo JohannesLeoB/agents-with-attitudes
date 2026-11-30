@@ -22,11 +22,11 @@ export type Deps = {
   referenceYear: () => number
 }
 
-export type BasisSource = Source | 'offer'
+type BasisSource = Source | 'offer'
 /** One base value an estimate stood on, with the layer it came from. A value of an offer names the file and page in `detail`. */
 export type BasisValue = { key: string; label?: string; value: number; unit: 'eur' | 'factor' | 'hours' | 'km'; source: BasisSource; detail?: string }
-export type CardLine = { label: Note; amount?: number; kind: 'estimated' | 'open' }
-export type SetupState = { company: Loaded<unknown>['state']; companyFailure?: Note; corpus: Loaded<unknown>['state']; corpusFailure?: Note }
+type CardLine = { label: Note; amount?: number; kind: 'estimated' | 'open' }
+type SetupState = { company: Loaded<unknown>['state']; companyFailure?: Note; corpus: Loaded<unknown>['state']; corpusFailure?: Note }
 export type Card = {
   estimateID: string
   projectID: string

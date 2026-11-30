@@ -5,30 +5,6 @@
    "de": "Ordner anschließen …",
    "en": "Connect folder …"
   },
-  "settings.datasets.folder": {
-   "de": "Ordner",
-   "en": "Folder"
-  },
-  "settings.datasets.folder.change": {
-   "de": "Anderer Ordner …",
-   "en": "Other folder …"
-  },
-  "settings.datasets.folder.unreachable": {
-   "de": "nicht erreichbar",
-   "en": "not reachable"
-  },
-  "settings.datasets.remove.folderQuestion": {
-   "de": "Trennen? Der Ordner, seine Dateien und die Feld-Datei bleiben, wie sie sind.",
-   "en": "Disconnect? The folder, its files and the field file stay as they are."
-  },
-  "settings.datasets.sidecar": {
-   "de": "Feld-Datei",
-   "en": "Field file"
-  },
-  "settings.datasets.sidecar.sub": {
-   "de": "Eigene Felder liegen in dieser JSON-Datei im Ordner, nicht in der App.",
-   "en": "Own fields live in this JSON file inside the folder, not in the app."
-  },
   "stash.media.pick.title": {
    "de": "Ordner als Datensatz anschließen",
    "en": "Connect a folder as dataset"

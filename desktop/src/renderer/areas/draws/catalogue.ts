@@ -63,7 +63,7 @@ interface Archetype { id: string; de: string; en: string; name: { de: string; en
 export function templates(language: 'de' | 'en') {
   return (archetypes as { archetypes: Archetype[] }).archetypes.map((a) => ({ id: a.id, title: a[language] || a.de, zoneName: a.name[language] || a.name.de, count: a.cabinets.length, cabinets: a.cabinets }))
 }
-export type Template = ReturnType<typeof templates>[number]
+type Template = ReturnType<typeof templates>[number]
 
 /** The stored zone a template stands for. The shorthand after each width is the code of the cabinet's type in the library; everything else is typed values. */
 export function templateZone(template: Template, library: LibraryCabinet[]) {

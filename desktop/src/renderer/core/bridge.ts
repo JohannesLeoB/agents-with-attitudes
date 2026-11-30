@@ -170,7 +170,7 @@ export const readSettings = (keys: string[]): Promise<Record<string, unknown>> =
 export const readServices = (): Promise<string[]> => (inApp() ? json('/settings/services') : Promise.resolve(['clickup', 'clockodo']))
 
 /** What the estimator answers: a value, or the sentence (a note of Resources/estimate.localizable.json) of why not. */
-export type EstimateReply = { value: unknown } | { error: Note }
+type EstimateReply = { value: unknown } | { error: Note }
 /** One call of the estimator (ops are those of src/shared/estimate/calls.ts). In the app the main process answers; in a browser the same code does, on a ledger in memory. */
 export const estimateCall = <T>(op: string, args?: unknown): Promise<{ value: T } | { error: Note }> =>
   (inApp() ? window.alfaShell!.estimate(op, args) : sampleProjects.estimate(op, args)) as Promise<{ value: T } | { error: Note }>
@@ -313,15 +313,15 @@ export const mailMessages = (inlet: string, folder: string, offset: number, limi
 export const mailBody = (inlet: string, id: string): Promise<MailBody> =>
   inApp() ? json(`/mail/body?inlet=${encodeURIComponent(inlet)}&id=${encodeURIComponent(id)}`) : sampleMail.body(inlet, id)
 /** What a change to a mail can be: read or unread, flagged, moved to another folder, deleted for good. */
-export type MailChange = { seen?: boolean; flagged?: boolean; folder?: string; deleted?: boolean; restoreLabels?: string[] }
+type MailChange = { seen?: boolean; flagged?: boolean; folder?: string; deleted?: boolean; restoreLabels?: string[] }
 /** What a send answers: where the copy lies, the token of a held mail, or the reason only the copy could not be filed (the mail itself went out). */
-export type MailSent = SettingsResult & { sent?: { folder: string; id: string }; held?: string; copyFailed?: Failure['error'] }
+type MailSent = SettingsResult & { sent?: { folder: string; id: string }; held?: string; copyFailed?: Failure['error'] }
 /** How a held mail's send ended: the send failed, or only the copy in the sent folder. */
-export type MailDone = { failure: Failure['error'] | null; copyFailure: Failure['error'] | null }
+type MailDone = { failure: Failure['error'] | null; copyFailure: Failure['error'] | null }
 /** Marks a message read or flagged, moves it, or deletes it. In the app the server changes first; the result's id is the message's id after a move. */
 export const mailChange = (inlet: string, folder: string, id: string, next: MailChange): Promise<SettingsResult & { id?: string; labels?: string[] }> =>
   inApp() ? window.alfaShell!.mailChange(inlet, folder, id, next) : sampleMail.change(inlet, folder, id, next)
-export type MailOut = { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; html?: string; attachments: MailMessage['attachments'] }
+type MailOut = { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; html?: string; attachments: MailMessage['attachments'] }
 /** Sends a mail. In the app it goes out after `delay` seconds (held: the result's `held` takes it back) or at once (`sent` names the copy in the sent folder); the sample world files it under sent. */
 export async function mailSend(inlet: string, mail: MailOut, delay = 0): Promise<MailSent> {
   if (!inApp()) return sampleMail.send(inlet, mail)
@@ -390,7 +390,7 @@ export async function saveDownload(name: string, blob: Blob, ask = false): Promi
 }
 
 /** The lock's means: what the Mac can unlock with, Touch ID, and the passcode the user set. A browser has none, so nothing locks there. */
-export type UnlockMeans = { touchID: boolean; passcode: boolean; /** The main process holds the app locked: it was locked at the start, or the page asked and it agreed. */ locked: boolean }
+type UnlockMeans = { touchID: boolean; passcode: boolean; /** The main process holds the app locked: it was locked at the start, or the page asked and it agreed. */ locked: boolean }
 export const lockState = (): Promise<UnlockMeans> => (inApp() ? window.alfaShell!.lock.state() : Promise.resolve({ touchID: false, passcode: false, locked: false }))
 export const lockTouch = (reason: string) => (inApp() ? window.alfaShell!.lock.touch(reason) : Promise.resolve('unavailable' as const))
 /** Sets the passcode (an empty one removes it); when there is one, the old one has to be given. */

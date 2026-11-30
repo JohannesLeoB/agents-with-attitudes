@@ -21,7 +21,7 @@ const keyStep = (event: KeyboardEvent, value: number, step: number, set: (v: num
   set(value + by)
 }
 
-export type SliderProps = {
+type SliderProps = {
   label: string
   value: number
   min: number
@@ -91,7 +91,7 @@ export function Slider({ label, value: stored, min, max, step = 1, track, format
   )
 }
 
-export type SwatchesProps = {
+type SwatchesProps = {
   colors: string[]
   names?: string[]
   value?: string
@@ -123,8 +123,8 @@ export const Swatches = ({ colors, names = [], value, onChange, onAdd, addHelp }
   </div>
 )
 
-export type ToolItem = { id: string; icon: Icon; help: string }
-export type ToolTrayProps = { tools: ToolItem[]; value: string; onChange: (id: string) => void; trail?: ReactNode }
+type ToolItem = { id: string; icon: Icon; help: string }
+type ToolTrayProps = { tools: ToolItem[]; value: string; onChange: (id: string) => void; trail?: ReactNode }
 
 /** The tray of drawing tools on glass: the chosen tool rises out of the row. Extras (colour, add) sit at the end. */
 export const ToolTray = ({ tools, value, onChange, trail }: ToolTrayProps) => (

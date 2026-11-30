@@ -5,7 +5,6 @@ import { LearningFailure, type Ledger, type Offer, type Position } from './learn
 import { note, type Note, type Reason, reasons } from './types'
 
 export type Reply<T> = { value: T } | { error: Note }
-export type Offers = { state: 'notSet' } | { state: 'loaded'; report: ReturnType<Ledger['syncOffers']> }
 /** What differs between the app and the browser: where the company's incoming offers come from, and how the company's values are read again. */
 export type Sources = { offers: () => Promise<Loaded<Offer[]>>; refresh: () => void; failure: (note: Note) => string }
 

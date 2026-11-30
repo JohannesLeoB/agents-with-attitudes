@@ -519,7 +519,7 @@ type Script = { models?: any[]; rounds: Round[]; log?: string; githubToken?: str
 
 const chunks = (text: string, size = 24) => (text.match(new RegExp(`[\\s\\S]{1,${size}}`, 'g')) ?? [])
 
-export function stubClient(file: string) {
+function stubClient(file: string) {
   const script = JSON.parse(fs.readFileSync(file, 'utf8')) as Script
   let round = 0
   const log = (entry: unknown) => script.log && fs.appendFileSync(script.log, JSON.stringify(entry) + '\n')

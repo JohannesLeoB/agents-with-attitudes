@@ -8,7 +8,7 @@ import path from 'node:path'
 import type { Result } from '../shared/basics'
 import { keychainRead, keychainRemove, keychainWrite } from './connectors/registry'
 import * as settings from './settings'
-import { support } from './sqlite'
+import { support, writeJson } from './sqlite'
 
 const service = 'com.johannesleoberger.alfaos.lock'
 const account = 'passcode'
@@ -40,8 +40,7 @@ async function keep(value: string | undefined): Promise<Result> {
     if (value === undefined) fs.rmSync(file(), { force: true })
     else {
       if (!safeStorage.isEncryptionAvailable()) return { error: { key: 'shell.lock.passcodeNotSaved', args: [] } }
-      fs.mkdirSync(path.dirname(file()), { recursive: true })
-      fs.writeFileSync(file(), JSON.stringify({ passcode: safeStorage.encryptString(value).toString('base64') }), { mode: 0o600 })
+      writeJson(file(), { passcode: safeStorage.encryptString(value).toString('base64') }, undefined, 0o600)
     }
     return {}
   } catch {

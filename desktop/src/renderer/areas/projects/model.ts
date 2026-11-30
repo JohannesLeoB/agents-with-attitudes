@@ -4,7 +4,7 @@ import type { Piece } from "../../core/checkout";
 import type { Result } from "../../../shared/basics";
 import { connect, connectable, type Facts, type FolderRules, projectFileBlob, type ProjectFileEntry, type ProjectRecord, type ProjectRef, projectsAddFiles, projectsAddFolder, projectsCreate, projectsDemote, projectsFiles, projectsKeep, projectsList, projectsPromote, projectsRemoveFile, projectsRemoveFolder, projectsRename, projectsRestoreFile, projectsWrite, readServices } from "../../core/bridge"
 import { exportFile } from "../../core/files";
-import { fail, notify, reason, record } from "../../core/notices";
+import { fail, notify, reason, record, refused } from "../../core/notices";
 import { createStore, joinStores, newId, onTop, patch, without } from "../../core/store";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts, fieldText } from "../../../shared/project_facts";
@@ -13,7 +13,7 @@ import { settings } from "../settings/model";
 import * as service from "./services";
 import type { CalendarEvent } from "../../../shared/connector_record";
 import { fieldName } from "../settings/form";
-import { statusLabel, t } from "../../core/texts";
+import { said, statusLabel, t } from "../../core/texts";
 import { registerProjects } from "../../core/estimate";
 
 export type Status = "open" | "doing" | "done";
@@ -22,7 +22,7 @@ export type Milestone = { id: string; title: string; date: string; done: boolean
 export type Time = { id: string; date: string; hours: number; text: string };
 export type ProjectFile = ProjectFileEntry;
 /** Which part of a project's material a line belongs to; a line without one was added before the parts existed. */
-export type MaterialPart = "sampling" | "estimate" | "order";
+type MaterialPart = "sampling" | "estimate" | "order";
 export const MATERIAL_PARTS: MaterialPart[] = ["sampling", "estimate", "order"];
 /** A line of a project's material is an entry of the facts file's `cart`: where the entry lies in the Stash (`place`, `position`) and how many. `part` is this app's own key. */
 export type MaterialLine = { id: string; place: string; position: number; amount: number; part?: MaterialPart };
@@ -132,7 +132,7 @@ const calendar = createStore("projects.calendar", { events: [] as CalendarEvent[
 async function loadCalendar() {
   if (!connectable() || !services.get().list.includes("google")) return calendar.set({ events: [] });
   const found = await connect<CalendarEvent[]>("google", "events", "primary", undefined, 90);
-  if ("error" in found) fail(t(found.error.key, ...found.error.args));
+  if ("error" in found) fail(said(found.error));
   else {
     calendar.set({ events: found.value });
     kept.set((s) => ({ list: [...s.list] }));
@@ -154,11 +154,6 @@ const rules = (): FolderRules => {
   return { rootPattern, factsFile, leadFolder, folders: folders as FolderRules["folders"] };
 };
 const refOf = (p: Pick<Project, "name" | "lead">): ProjectRef => ({ name: p.name, lead: !!p.lead });
-const refused = (result: Result) => {
-  if (!result.error) return false;
-  fail(t(result.error.key, ...result.error.args));
-  return true;
-};
 const setProject = (id: string, next: Partial<Project>) => kept.set((s) => ({ list: patch(s.list, id, next) }));
 
 /** The files of a project folder, listed when its card opens. */
@@ -176,7 +171,7 @@ export async function loadProjects() {
   try {
     const { projects: records, problem } = await projectsList(rules());
     kept.set({ list: records.map(toProject) });
-    if (problem) fail(t(problem.key, ...problem.args));
+    if (problem) fail(said(problem));
     await Promise.all(shown.get().cards.map(loadFiles));
     await Promise.all(shown.get().cards.map(loadServices));
     void loadCalendar();
@@ -215,12 +210,12 @@ export async function loadServices(id: string) {
   const time = service.linkOf(project.links, service.TIME);
   if (tasks && services.get().list.includes("clickup")) {
     const found = await service.fetchTasks(tasks);
-    if ("error" in found) fail(t(found.error.key, ...found.error.args));
+    if ("error" in found) fail(said(found.error));
     else setProject(id, found.value);
   }
   if (time && services.get().list.includes("clockodo")) {
     const found = await service.fetchTimes(time);
-    if ("error" in found) fail(t(found.error.key, ...found.error.args));
+    if ("error" in found) fail(said(found.error));
     else setProject(id, { times: found.value });
   }
 }
@@ -571,7 +566,7 @@ export const openTasks = () =>
     .sort((a, b) => (a.task.due ?? "9999").localeCompare(b.task.due ?? "9999"));
 
 /** A date a project holds: a milestone, a task with a due day, or a date field of the project form. */
-export type Dated = { project: Project; id: string; title: string; date: string; kind: string };
+type Dated = { project: Project; id: string; title: string; date: string; kind: string };
 
 /** All the dates of the projects, soonest first: the form says which of its fields hold a date. */
 export function dated(): Dated[] {

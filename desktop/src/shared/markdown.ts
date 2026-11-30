@@ -11,7 +11,7 @@ export type Md =
   | { t: 'code'; language: string; text: string }
   | { t: 'rule' }
 
-export function parseInline(text: string): Inline[] {
+function parseInline(text: string): Inline[] {
   const out: Inline[] = []
   let rest = text
   const push = (value: string) => value && out.push({ t: 'text', text: value })

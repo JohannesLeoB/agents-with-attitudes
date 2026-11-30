@@ -5,7 +5,7 @@ import type { ConnectorState } from '../../shared/connector_record'
 import { connect, connectorsCheck, connectorsDisconnect, connectorsSave, connectorsStates, connectorsTakeOver } from './bridge'
 import { fail } from './notices'
 import { createStore } from './store'
-import { t } from './texts'
+import { said, t } from './texts'
 
 export const connections = createStore('connections', { list: [] as ConnectorState[], busy: [] as string[] }, false)
 
@@ -16,7 +16,6 @@ export const onConnectionsChange = (listen: () => void) => void listeners.add(li
 export const connection = (id: string) => connections.get().list.find((entry) => entry.id === id)
 export const isConnected = (id: string) => connection(id)?.status === 'connected'
 
-const said = (failure: Failure['error']) => t(failure.key, ...failure.args)
 
 function put(state: ConnectorState) {
   connections.set((s) => ({ list: s.list.some((entry) => entry.id === state.id) ? s.list.map((entry) => (entry.id === state.id ? state : entry)) : [...s.list, state] }))

@@ -5,26 +5,6 @@
    "de": "Öffnen",
    "en": "Open"
   },
-  "shell.assistantAttachment.tooLarge": {
-   "de": "{1} ist zu groß",
-   "en": "{1} is too large"
-  },
-  "shell.assistantAttachment.unreadable": {
-   "de": "{1} ist nicht lesbar",
-   "en": "{1} can’t be read"
-  },
-  "shell.assistantAttachment.unsupported": {
-   "de": "{1} wird nicht unterstützt",
-   "en": "{1} isn’t supported"
-  },
-  "shell.assistantAttachment.pasted": {
-   "de": "Eingefügt",
-   "en": "Pasted"
-  },
-  "shell.assistantAttachment.picture": {
-   "de": "Bild",
-   "en": "Picture"
-  },
   "shell.assistantCard.breakdownLines": {
    "de": {
     "one": "%lld Position",
@@ -163,198 +143,6 @@
    "de": "Nicht gesichert, der Ordner Ausgang ist nicht erreichbar",
    "en": "Not saved, the Ausgang folder can’t be reached"
   },
-  "shell.assistantInput.field": {
-   "de": "Frage stellen … @ holt Projekt, Kunde, Datei",
-   "en": "Ask a question … @ brings in project, customer, file"
-  },
-  "shell.assistantInput.stop": {
-   "de": "Anhalten",
-   "en": "Stop"
-  },
-  "shell.assistantMessage.assistant": {
-   "de": "Antwort des Assistenten",
-   "en": "Assistant’s answer"
-  },
-  "shell.assistantMessage.failed": {
-   "de": "Nicht beantwortet",
-   "en": "No answer"
-  },
-  "shell.assistantMessage.thinking": {
-   "de": "Denkt nach …",
-   "en": "Thinking …"
-  },
-  "shell.assistantActivities.running": {
-   "de": {
-    "one": "%lld Schritt",
-    "other": "%lld Schritte"
-   },
-   "en": {
-    "one": "%lld step",
-    "other": "%lld steps"
-   }
-  },
-  "shell.assistantActivities.failed": {
-   "de": {
-    "one": "%lld fehlgeschlagen",
-    "other": "%lld fehlgeschlagen"
-   },
-   "en": {
-    "one": "%lld failed",
-    "other": "%lld failed"
-   }
-  },
-  "shell.assistantActivities.show": {
-   "de": "Schritte zeigen",
-   "en": "Show steps"
-  },
-  "shell.assistantActivities.hide": {
-   "de": "Schritte ausblenden",
-   "en": "Hide steps"
-  },
-  "shell.assistantFeedback.helpful": {
-   "de": "Hilfreich",
-   "en": "Helpful"
-  },
-  "shell.assistantFeedback.notHelpful": {
-   "de": "Nicht hilfreich",
-   "en": "Not helpful"
-  },
-  "shell.assistantFeedback.tooLong": {
-   "de": "Zu lang",
-   "en": "Too long"
-  },
-  "shell.assistantFeedback.inaccurate": {
-   "de": "Ungenau",
-   "en": "Inaccurate"
-  },
-  "shell.assistantFeedback.wrongFile": {
-   "de": "Falsche Datei",
-   "en": "Wrong file"
-  },
-  "shell.assistantFeedback.thanks": {
-   "de": "Danke, gemerkt.",
-   "en": "Thanks, noted."
-  },
-  "shell.assistantFeedback.copy": {
-   "de": "Antwort kopieren",
-   "en": "Copy answer"
-  },
-  "shell.assistantFeedback.copied": {
-   "de": "Kopiert",
-   "en": "Copied"
-  },
-  "shell.assistantFeedback.rephrase": {
-   "de": "Neu formulieren",
-   "en": "Rephrase"
-  },
-  "shell.assistantFeedback.memoryName": {
-   "de": "Rückmeldung {1}, {2}",
-   "en": "Feedback {1}, {2}"
-  },
-  "shell.assistantFeedback.memoryFact": {
-   "de": "Der Nutzer hat eine Antwort so bewertet: {1}. Gespräch „{2}“, {3}. Anfang der Antwort: {4}",
-   "en": "The user rated an answer: {1}. Conversation “{2}”, {3}. Start of the answer: {4}"
-  },
-  "shell.answerFile.ready": {
-   "de": {
-    "one": "Bereit · %lld Datei",
-    "other": "Bereit · %lld Dateien"
-   },
-   "en": {
-    "one": "Ready · %lld file",
-    "other": "Ready · %lld files"
-   }
-  },
-  "shell.answerFile.open": {
-   "de": "Ansehen",
-   "en": "View"
-  },
-  "shell.answerFile.pdf": {
-   "de": {
-    "one": "PDF · %lld Seite",
-    "other": "PDF · %lld Seiten"
-   },
-   "en": {
-    "one": "PDF · %lld page",
-    "other": "PDF · %lld pages"
-   }
-  },
-  "shell.answerFile.image": {
-   "de": "Bild · {1}",
-   "en": "Image · {1}"
-  },
-  "shell.answerFile.text": {
-   "de": {
-    "one": "Text · %lld Zeile",
-    "other": "Text · %lld Zeilen"
-   },
-   "en": {
-    "one": "Text · %lld line",
-    "other": "Text · %lld lines"
-   }
-  },
-  "shell.answerFile.marked": {
-   "de": "Zeilen {1}–{2} · Quelle markiert",
-   "en": "Lines {1}–{2} · source marked"
-  },
-  "shell.answerFile.markedFrom": {
-   "de": "Ab Zeile {1} · Quelle markiert",
-   "en": "From line {1} · source marked"
-  },
-  "shell.answerFile.large": {
-   "de": "Groß ansehen",
-   "en": "View large"
-  },
-  "shell.answerFile.small": {
-   "de": "Klein ansehen",
-   "en": "View small"
-  },
-  "shell.answerFile.projects": {
-   "de": "In Projekte öffnen",
-   "en": "Open in Projects"
-  },
-  "shell.answerFile.close": {
-   "de": "Vorschau schließen",
-   "en": "Close preview"
-  },
-  "shell.answerFile.missing": {
-   "de": "Die Datei ist nicht mehr da.",
-   "en": "The file is gone."
-  },
-  "shell.assistantMessage.user": {
-   "de": "Deine Nachricht",
-   "en": "Your message"
-  },
-  "shell.assistantPanel.failed": {
-   "de": "Der Assistent antwortet gerade nicht. In den Einstellungen neu verbinden.",
-   "en": "The assistant isn’t responding right now. Reconnect in Settings."
-  },
-  "shell.assistantPanel.idle": {
-   "de": "Füge Text, Dateien oder Links ein.",
-   "en": "Add text, files or links."
-  },
-  "shell.assistantPanel.noMessage": {
-   "de": "Keine Nachricht offen.",
-   "en": "No message open."
-  },
-  "shell.assistantThread.deleted": {
-   "de": "„{1}“ gelöscht",
-   "en": "Deleted “{1}”"
-  },
-  "shell.assistantScope.open": {
-   "de": "Im Bereich öffnen",
-   "en": "Open in area"
-  },
-  "shell.attention.newMail": {
-   "de": {
-    "one": "Neue Mail",
-    "other": "%lld neue Mails"
-   },
-   "en": {
-    "one": "New mail",
-    "other": "%lld new mails"
-   }
-  },
   "shell.blobFace.assistant": {
    "de": "Assistent",
    "en": "Assistant"
@@ -362,10 +150,6 @@
   "shell.blobFace.tooltip": {
    "de": "Klick: Bereiche · Doppelklick: Assistent",
    "en": "Click: areas · Double-click: assistant"
-  },
-  "shell.handle.down.tooltip": {
-   "de": "Ziehen · Doppelklick setzt zurück",
-   "en": "Drag · double-click to reset"
   },
   "shell.lock.passwordWrong": {
    "de": "Passwort falsch",
@@ -411,64 +195,6 @@
    "de": "Überall suchen …",
    "en": "Search Everywhere…"
   },
-  "shell.find.label": {
-   "de": "Überall suchen",
-   "en": "Search everywhere"
-  },
-  "shell.find.placeholder": {
-   "de": "Bereiche, Projekte, Kunden, Artikel, Mails …",
-   "en": "Areas, projects, customers, items, mail…"
-  },
-  "shell.find.empty": {
-   "de": "Nichts gefunden",
-   "en": "Nothing found"
-  },
-  "shell.find.projects": {
-   "de": {
-    "one": "%lld Projekt",
-    "other": "%lld Projekte"
-   },
-   "en": {
-    "one": "%lld project",
-    "other": "%lld projects"
-   }
-  },
-  "shell.find.kind.area": {
-   "de": "Bereiche",
-   "en": "Areas"
-  },
-  "shell.find.kind.project": {
-   "de": "Projekte",
-   "en": "Projects"
-  },
-  "shell.find.kind.customer": {
-   "de": "Kunden",
-   "en": "Customers"
-  },
-  "shell.find.kind.contact": {
-   "de": "Kontakte",
-   "en": "Contacts"
-  },
-  "shell.find.kind.item": {
-   "de": "Artikel",
-   "en": "Items"
-  },
-  "shell.find.kind.mail": {
-   "de": "Mails",
-   "en": "Mail"
-  },
-  "shell.find.kind.media": {
-   "de": "Medien",
-   "en": "Media"
-  },
-  "shell.find.kind.note": {
-   "de": "Notizen",
-   "en": "Notes"
-  },
-  "shell.find.kind.setting": {
-   "de": "Einstellungen",
-   "en": "Settings"
-  },
   "shell.menu.message": {
    "de": "E-Mail",
    "en": "Message"
@@ -476,14 +202,6 @@
   "shell.menu.settings": {
    "de": "Einstellungen …",
    "en": "Settings…"
-  },
-  "shell.symbolButton.assistantAttachOff.tooltip": {
-   "de": "Dateien im Chat sind aus",
-   "en": "Files in chat are off"
-  },
-  "shell.symbolButton.assistantNew.tooltip": {
-   "de": "Neues Gespräch",
-   "en": "New conversation"
   },
   "shell.menu.redo": {
    "de": "Wiederholen",
@@ -496,18 +214,6 @@
   "shell.menu.releaseNotes": {
    "de": "Neu in diesem Bau …",
    "en": "New in This Build…"
-  },
-  "shell.releaseNotes.mark": {
-   "de": "{1} · Neu in diesem Bau",
-   "en": "{1} · New in this build"
-  },
-  "shell.releaseNotes.title": {
-   "de": "Bau {1} · {2}",
-   "en": "Build {1} · {2}"
-  },
-  "shell.releaseNotes.done": {
-   "de": "Verstanden",
-   "en": "Got it"
   },
   "area.mail": {
    "de": "Mail",
@@ -595,26 +301,6 @@
    "de": "Bereit",
    "en": "Ready"
   },
-  "assistant.state.listening": {
-   "de": "Hört zu …",
-   "en": "Listening …"
-  },
-  "assistant.state.thinking": {
-   "de": "Denkt nach …",
-   "en": "Thinking …"
-  },
-  "assistant.state.thinkingStep": {
-   "de": "Denkt nach · {1}",
-   "en": "Thinking · {1}"
-  },
-  "assistant.state.answering": {
-   "de": "Antwortet …",
-   "en": "Answering …"
-  },
-  "assistant.state.failed": {
-   "de": "Fehler · Antwort abgebrochen",
-   "en": "Error · answer stopped"
-  },
   "assistant.evidence.sources": {
    "de": "Gelesen",
    "en": "Read"
@@ -675,14 +361,6 @@
    "de": "Karten",
    "en": "Cards"
   },
-  "card.close": {
-   "de": "Schließen",
-   "en": "Close"
-  },
-  "card.pin": {
-   "de": "Anheften · bleibt im Stapel",
-   "en": "Pin · stays in the stack"
-  },
   "chrome.count.less": {
    "de": "Weniger",
    "en": "Less"
@@ -690,26 +368,6 @@
   "chrome.count.more": {
    "de": "Mehr",
    "en": "More"
-  },
-  "chrome.confirm.no": {
-   "de": "Nein",
-   "en": "No"
-  },
-  "error.resources": {
-   "de": "Die Gestaltungswerte fehlen im Bau.",
-   "en": "The design values are missing from the build."
-  },
-  "lane.handle.leading": {
-   "de": "Breite der linken Spalte",
-   "en": "Width of left column"
-  },
-  "lane.handle.trailing": {
-   "de": "Breite der rechten Spalte",
-   "en": "Width of right column"
-  },
-  "lane.handle.value": {
-   "de": "{1} pt",
-   "en": "{1} pt"
   },
   "chrome.lane.grow.named": {
    "de": "{1} groß",
@@ -727,10 +385,6 @@
    "de": "{1} falten",
    "en": "Fold {1}"
   },
-  "chrome.help": {
-   "de": "Erklärung",
-   "en": "Explanation"
-  },
   "chrome.lane.more": {
    "de": "Mehr",
    "en": "More"
@@ -746,38 +400,6 @@
   "menu.findEverywhere": {
    "de": "Überall suchen nach „{1}“",
    "en": "Search everywhere for “{1}”"
-  },
-  "chrome.stack.empty": {
-   "de": "Leere Karte",
-   "en": "Empty card"
-  },
-  "sync.failed": {
-   "de": "Abgleich fehlgeschlagen. Zum Wiederholen drücken.",
-   "en": "Sync failed. Press to retry."
-  },
-  "sync.fresh": {
-   "de": "Neu laden · Gerade abgeglichen",
-   "en": "Reload · Just synced"
-  },
-  "sync.working": {
-   "de": "Gleicht ab …",
-   "en": "Syncing …"
-  },
-  "common.cancel": {
-   "de": "Abbrechen",
-   "en": "Cancel"
-  },
-  "common.done": {
-   "de": "Fertig",
-   "en": "Done"
-  },
-  "shell.signin.close": {
-   "de": "Dieses Fenster kann jetzt geschlossen werden.",
-   "en": "You can close this window now."
-  },
-  "shell.signin.retry": {
-   "de": "Bitte in alfa_os erneut anmelden.",
-   "en": "Please sign in again in alfa_os."
   },
   "area.projects": {
    "de": "Projekte",
@@ -819,38 +441,6 @@
    "de": "Variante",
    "en": "Variant"
   },
-  "partsSheet.raster.head": {
-   "de": "Kopf {1}",
-   "en": "Head {1}"
-  },
-  "partsSheet.raster.baseline": {
-   "de": "Titelgrundlinie {1}",
-   "en": "Title baseline {1}"
-  },
-  "partsSheet.raster.firstRow": {
-   "de": "erste Zeile {1}",
-   "en": "First row {1}"
-  },
-  "partsSheet.raster.pitch": {
-   "de": "Zeilenschritt {1}",
-   "en": "Row pitch {1}"
-  },
-  "partsSheet.raster.mark": {
-   "de": "Zeichen {1}",
-   "en": "Mark {1}"
-  },
-  "partsSheet.raster.textLine": {
-   "de": "Textzeile {1}",
-   "en": "Text line {1}"
-  },
-  "partsSheet.raster.markEdge": {
-   "de": "Zeichenkante {1}",
-   "en": "Mark edge {1}"
-  },
-  "partsSheet.raster.textEdge": {
-   "de": "Textkante {1}",
-   "en": "Text edge {1}"
-  },
   "shell.assistantCard.stockSource": {
    "de": "Herkunft: übernommen von {1}",
    "en": "Origin: taken from {1}"
@@ -878,112 +468,6 @@
   "shell.assistantCard.estimateFacts": {
    "de": "{1} – {2} € · Konfidenz {3} · {4} Preisbelege · netto",
    "en": "{1} – {2} € · confidence {3} · {4} price evidences · net"
-  },
-  "shell.assistantActivities.seconds": {
-   "de": "{1} s",
-   "en": "{1} s"
-  },
-  "shell.assistantSources.count": {
-   "de": {
-    "one": "%lld Quelle",
-    "other": "%lld Quellen"
-   },
-   "en": {
-    "one": "%lld source",
-    "other": "%lld sources"
-   }
-  },
-  "shell.assistantSources.show": {
-   "de": "Quellen zeigen",
-   "en": "Show sources"
-  },
-  "shell.assistantSources.hide": {
-   "de": "Quellen ausblenden",
-   "en": "Hide sources"
-  },
-  "shell.answerFile.preview": {
-   "de": "Vorschau",
-   "en": "Preview"
-  },
-  "shell.answerFile.save": {
-   "de": "Sichern",
-   "en": "Save"
-  },
-  "shell.answerFile.saved": {
-   "de": "Gesichert",
-   "en": "Saved"
-  },
-  "shell.answerFile.toProject": {
-   "de": "In Projekt",
-   "en": "To project"
-  },
-  "shell.answerFile.inProject": {
-   "de": "Im Projekt",
-   "en": "In project"
-  },
-  "shell.answerFile.toMail": {
-   "de": "In Mail",
-   "en": "To mail"
-  },
-  "shell.answerFile.failed": {
-   "de": "Ging nicht",
-   "en": "Failed"
-  },
-  "shell.answerFile.noProject": {
-   "de": "Das Gespräch gehört zu keinem Projekt.",
-   "en": "This conversation belongs to no project."
-  },
-  "shell.answerFile.noMailAccount": {
-   "de": "Kein Mail-Konto verbunden.",
-   "en": "No mail account connected."
-  },
-  "shell.answerFile.unreadable": {
-   "de": "Die Datei ließ sich nicht lesen.",
-   "en": "The file could not be read."
-  },
-  "shell.answerFile.strip": {
-   "de": "Dateien des Gesprächs",
-   "en": "Conversation files"
-  },
-  "shell.answerFile.position": {
-   "de": "{1} / {2}",
-   "en": "{1} / {2}"
-  },
-  "shell.answerFile.previous": {
-   "de": "Vorige Datei",
-   "en": "Previous file"
-  },
-  "shell.answerFile.next": {
-   "de": "Nächste Datei",
-   "en": "Next file"
-  },
-  "shell.answerFile.detail": {
-   "de": "{1} · {2}",
-   "en": "{1} · {2}"
-  },
-  "shell.join.pair": {
-   "de": "{1} · {2}",
-   "en": "{1} · {2}"
-  },
-  "shell.join.more": {
-   "de": "{1} …",
-   "en": "{1} …"
-  },
-  "shell.answerFile.pickProject": {
-   "de": "In welches Projekt?",
-   "en": "Into which project?"
-  },
-  "common.holdTo": {
-   "de": "Halten zum {1}",
-   "en": "Hold to {1}"
-  },
-  "common.reconnect": {
-   "de": "Erneut verbinden",
-   "en": "Reconnect"
-  },
-  "shell.assistantThread.unsaved": {
-   "de": "Die Nachricht ließ sich nicht speichern. Sie steht wieder im Feld.",
-   "en": "The message could not be saved. It is back in the field."
   },
   "shell.action.openSettings": {
    "de": "Einstellungen öffnen",
@@ -1029,14 +513,6 @@
    "de": "An {1}",
    "en": "To {1}"
   },
-  "shell.answerFile.mailed": {
-   "de": "In Mail gelegt",
-   "en": "Put into mail"
-  },
-  "shell.assistantPanel.notConnected": {
-   "de": "Der Assistent ist noch nicht verbunden. In den Einstellungen verbinden.",
-   "en": "The assistant isn’t connected yet. Connect in Settings."
-  },
   "shell.start.failed": {
    "de": "{1} ließ sich nicht laden: {2}",
    "en": "{1} could not be loaded: {2}"
@@ -1048,22 +524,6 @@
   "chrome.search.close": {
    "de": "Suche schließen",
    "en": "Close search"
-  },
-  "chrome.layout.rows": {
-   "de": "Als Liste",
-   "en": "As list"
-  },
-  "chrome.layout.tiles": {
-   "de": "Als Kacheln",
-   "en": "As tiles"
-  },
-  "chrome.selection.clear": {
-   "de": "Auswahl aufheben",
-   "en": "Deselect"
-  },
-  "chrome.selection.count": {
-   "de": "{1} ausgewählt",
-   "en": "{1} selected"
   },
   "area.mail.lane.trailing": {
    "de": "Nachricht",
@@ -1352,134 +812,6 @@
   "knowledge.facet.stage": {
    "de": "Stufe",
    "en": "Stage"
-  },
-  "knowledge.domain.carcass": {
-   "de": "Korpus",
-   "en": "Carcass"
-  },
-  "knowledge.domain.drawer": {
-   "de": "Schubkasten",
-   "en": "Drawer"
-  },
-  "knowledge.domain.front": {
-   "de": "Front",
-   "en": "Front"
-  },
-  "knowledge.domain.board": {
-   "de": "Platte",
-   "en": "Board"
-  },
-  "knowledge.domain.edge": {
-   "de": "Kante",
-   "en": "Edge"
-  },
-  "knowledge.domain.hardware": {
-   "de": "Beschlag",
-   "en": "Hardware"
-  },
-  "knowledge.domain.appliance": {
-   "de": "Gerät",
-   "en": "Appliance"
-  },
-  "knowledge.domain.layout": {
-   "de": "Aufteilung",
-   "en": "Layout"
-  },
-  "knowledge.domain.drawing": {
-   "de": "Zeichnung",
-   "en": "Drawing"
-  },
-  "knowledge.domain.production": {
-   "de": "Fertigung",
-   "en": "Production"
-  },
-  "knowledge.domain.data": {
-   "de": "Daten",
-   "en": "Data"
-  },
-  "knowledge.domain.skill": {
-   "de": "Fähigkeit",
-   "en": "Skill"
-  },
-  "knowledge.kind.rule": {
-   "de": "Regel",
-   "en": "Rule"
-  },
-  "knowledge.kind.dimension": {
-   "de": "Maß",
-   "en": "Dimension"
-  },
-  "knowledge.kind.pattern": {
-   "de": "Muster",
-   "en": "Pattern"
-  },
-  "knowledge.kind.style": {
-   "de": "Stil",
-   "en": "Style"
-  },
-  "knowledge.kind.fact": {
-   "de": "Fakt",
-   "en": "Fact"
-  },
-  "knowledge.kind.problem": {
-   "de": "Problem",
-   "en": "Problem"
-  },
-  "knowledge.kind.solution": {
-   "de": "Lösung",
-   "en": "Solution"
-  },
-  "knowledge.kind.trick": {
-   "de": "Kniff",
-   "en": "Trick"
-  },
-  "knowledge.status.decided": {
-   "de": "entschieden",
-   "en": "decided"
-  },
-  "knowledge.status.proposed": {
-   "de": "Vorschlag",
-   "en": "proposed"
-  },
-  "knowledge.status.open": {
-   "de": "offen",
-   "en": "open"
-  },
-  "knowledge.evidence.verified": {
-   "de": "geprüft",
-   "en": "verified"
-  },
-  "knowledge.evidence.extracted": {
-   "de": "aus Quelle",
-   "en": "from source"
-  },
-  "knowledge.evidence.derived": {
-   "de": "abgeleitet",
-   "en": "derived"
-  },
-  "knowledge.evidence.uncertain": {
-   "de": "unsicher",
-   "en": "uncertain"
-  },
-  "knowledge.evidence.master_data": {
-   "de": "Stammdaten",
-   "en": "master data"
-  },
-  "knowledge.evidence.owner": {
-   "de": "vom Bauherrn",
-   "en": "from the owner"
-  },
-  "knowledge.evidence.interpretation": {
-   "de": "Deutung",
-   "en": "interpretation"
-  },
-  "knowledge.stage.design": {
-   "de": "Planung",
-   "en": "Design"
-  },
-  "knowledge.stage.production": {
-   "de": "Fertigung",
-   "en": "Production"
   },
   "knowledge.field.statement": {
    "de": "Aussage",

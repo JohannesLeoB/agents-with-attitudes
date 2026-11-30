@@ -10,7 +10,7 @@ import * as estimate from './estimate'
 import * as projects from './projects'
 import * as settings from './settings'
 import { message } from './settings'
-import { support, within } from './sqlite'
+import { support, within, writeFileAtomic } from './sqlite'
 import * as knowledge from './knowledge'
 import * as lock from './lock'
 import * as shellParts from './shell'
@@ -310,9 +310,7 @@ app.whenReady().then(() => {
     const folder = snapshot ? path.dirname(snapshot) : works
     const file = path.join(folder, name + '.json')
     if (!within(folder, file)) throw new Error('outside works')
-    const temporary = file + '.saving'
-    fs.writeFileSync(temporary, text)
-    fs.renameSync(temporary, file)
+    writeFileAtomic(file, text)
     return true
   }
   assistant.install(handle)

@@ -16,7 +16,7 @@ const scale = 10
 const isoWorld = 140
 
 /** The cabinet picked in the open variant with everything the lanes need; drawing it is a separate step that may fail. */
-export interface Picked {
+interface Picked {
   cabinet: Cabinet
   kind: KindSetup | undefined
   measures: CabinetMeasures | undefined
@@ -48,7 +48,7 @@ function carcassParts(variant: Variant, picked: Picked, packs: Packs): Part[] | 
 
 type Vec3 = [number, number, number]
 /** The sizes the pack knows, to snap to while dragging; the drag is never held by them. */
-export interface Snaps { width: number[]; height: number[]; depth: number[] }
+interface Snaps { width: number[]; height: number[]; depth: number[] }
 
 /** The twelve edges of a box, drawn over the picture while a handle is dragged. */
 function BoxEdges({ box, project }: { box: { min: Vec3; max: Vec3 }; project: (p: Vec3) => [number, number] }) {

@@ -1,9 +1,8 @@
 // The Times area's state: the Clockodo entries of a period, the clock that may be running, and booking. Everything comes from and goes to Clockodo through the connection.
-import type { Failure } from "../../../shared/basics";
 import type { ClockodoChoices } from "../../../shared/connector_record";
 import { connect } from "../../core/bridge";
 import { isConnected, onConnectionsChange } from "../../core/connectors";
-import { fail, notify } from "../../core/notices";
+import { notify, refused } from "../../core/notices";
 import { createStore } from "../../core/store";
 import { t } from "../../core/texts";
 
@@ -24,18 +23,12 @@ export type Entry = {
   projectName: string;
   serviceName: string;
 };
-export type Clock = { id: number; customer?: number; project?: number; service?: number; text: string; since: string; billable: boolean };
+type Clock = { id: number; customer?: number; project?: number; service?: number; text: string; since: string; billable: boolean };
 
 type State = { period: Period; entries: Entry[]; choices?: ClockodoChoices; clock: Clock | null; loaded: boolean; failed: boolean; busy: boolean };
 
 export const times = createStore<State>("times.data", { period: "today", entries: [], choices: undefined, clock: null, loaded: false, failed: false, busy: false }, false);
 export const form = createStore("times.form", { project: "", service: "", duration: "", note: "", billable: true });
-
-const refused = (result: Failure | { value: unknown }) => {
-  if (!("error" in result)) return false;
-  fail(t(result.error.key, ...result.error.args));
-  return true;
-};
 
 /** The newest read: an answer that comes after a newer read was asked for (the period was switched quickly) is dropped. */
 let latest = 0;

@@ -4,7 +4,7 @@ import { lockCheck, lockState, lockTouch, tellShell } from "./bridge";
 import { createStore } from "./store";
 import { t } from "./texts";
 
-export type LockPhase = "open" | "locked" | "touchID" | "touchIDFailed" | "password" | "passwordWrong";
+type LockPhase = "open" | "locked" | "touchID" | "touchIDFailed" | "password" | "passwordWrong";
 
 /** How long a delay setting lets the app rest: "immediately" locks when the app is left, the others after that much time without input. */
 const PAUSES: Record<string, { leaving: boolean; idle: number }> = {

@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { cx } from './basics'
 import './board.css'
 
-export type BoardColumn = {
+type BoardColumn = {
   id: string
   title: string
   meta?: ReactNode

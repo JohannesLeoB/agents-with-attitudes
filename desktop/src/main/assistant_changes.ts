@@ -720,7 +720,7 @@ type Held = { signature: string; client?: Client; tools: Tool[]; failedAt?: numb
 const held = new Map<string, Held>()
 
 /** The servers as the settings hold them. */
-export function mcpServers(): McpServer[] {
+function mcpServers(): McpServer[] {
   const stored = settings.read(['assistant.mcp'])['assistant.mcp']
   return Array.isArray(stored) ? (stored as McpServer[]).filter((server) => server && typeof server.id === 'string') : []
 }

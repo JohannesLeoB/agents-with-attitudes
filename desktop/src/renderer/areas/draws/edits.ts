@@ -84,7 +84,7 @@ export function splitName(split: Split): string {
 // MARK: Variant and zone changes
 
 /** The zones of a stored variant. An older file keeps its cabinets as `segments` on the variant: that is one zone, read the way decodeVariant reads it. */
-export function zonesOf(variant: RawVariant): RawZone[] {
+function zonesOf(variant: RawVariant): RawZone[] {
   if (Array.isArray(variant.zones) && variant.zones.length) return variant.zones
   if (typeof variant.segments === 'string') return [{ id: crypto.randomUUID().toUpperCase(), name: '', segments: variant.segments, compartments: [], overrides: [] }]
   return Array.isArray(variant.zones) ? variant.zones : []
@@ -137,53 +137,6 @@ export function addZone(variants: RawVariant[], v: number) {
 export function removeZone(variants: RawVariant[], v: number, z: number) {
   return variants.map((variant, i) => (i === v && zonesOf(variant).length > 1 ? withZones(variant, zonesOf(variant).filter((_: unknown, k: number) => k !== z)) : variant))
 }
-
-const key = (group: string) => tokens(group.toLowerCase())[0] ?? ''
-
-/** SegmentParser.origins: for every new group the old group it came from, matched over the longest common run of keys. */
-function origins(old: string, text: string): (number | undefined)[] {
-  const before = groups(old).groups.map(key), after = groups(text).groups.map(key)
-  const n = before.length, m = after.length
-  const length = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0))
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
-    length[i][j] = before[i] === after[j] ? length[i + 1][j + 1] + 1 : Math.max(length[i + 1][j], length[i][j + 1])
-  }
-  const pairs: [number, number][] = []
-  for (let i = 0, j = 0; i < n && j < m;) {
-    if (before[i] === after[j]) { pairs.push([i, j]); i++; j++ } else if (length[i + 1][j] >= length[i][j + 1]) i++; else j++
-  }
-  const kept = [...pairs.map((p) => p[0]), n], placed = [...pairs.map((p) => p[1]), m]
-  const found: (number | undefined)[] = new Array(m).fill(undefined)
-  let start = { old: 0, new: 0 }
-  kept.forEach((o, k) => {
-    const w = placed[k]
-    for (let step = 0; step < Math.min(o - start.old, w - start.new); step++) found[start.new + step] = start.old + step
-    if (w < m) found[w] = o
-    start = { old: o + 1, new: w + 1 }
-  })
-  return found
-}
-
-/** Zone.retype and replaceSegments: compartments and overrides follow their groups; a width that changed at its place is marked typed. */
-export function retype(variants: RawVariant[], v: number, z: number, text: string) {
-  return withZone(variants, v, z, (zone) => {
-    const from = origins(zone.segments ?? '', text)
-    const fits: RawFit[][] = zone.compartments ?? [], overrides: RawOverride[] = zone.overrides ?? []
-    const was = groups(zone.segments ?? '').groups.map(widthOf), now = groups(text).groups.map(widthOf)
-    const nextOverrides = from.map((o, index) => {
-      const kept: RawOverride = o !== undefined ? { ...(overrides[o] ?? {}) } : {}
-      if (was[index] === undefined || was[index] !== now[index]) kept.origin = { ...(kept.origin ?? {}), width: author }
-      return clean(kept)
-    })
-    return {
-      ...zone, segments: text,
-      compartments: trimmed(from.map((o) => (o !== undefined ? fits[o] ?? [] : [])), (f) => !f.length),
-      overrides: trimmed(nextOverrides, emptyOverride),
-    }
-  })
-}
-
-const widthOf = (group: string | undefined) => (group ? runNumber(numberRun(group)) : undefined)
 
 export function setWidth(variants: RawVariant[], v: number, z: number, index: number, width: number) {
   if (!allowed('width', width)) return variants

@@ -86,12 +86,12 @@ export function fillTemplate(template: string, values: Record<string, string | u
     .join("\n");
 }
 
+/** Case and diacritics set aside: "muller" meets "Müller". */
+export const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 /** Case, diacritics and decimal notation set aside: "muller" meets "Müller", "18,5" meets "18.5". */
 export const fold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
+  plain(text)
     .replace(/ß/g, "ss")
     .replace(/(\d),(?=\d)/g, "$1.");
 

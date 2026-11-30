@@ -17,7 +17,7 @@ export const Glyph = ({ icon, small }: { icon: Icon; small?: boolean }) => (
   </svg>
 )
 
-export type MarkProps = { icon?: Icon; letters?: string; logo?: Logo; filled?: boolean; signal?: boolean; color?: string }
+type MarkProps = { icon?: Icon; letters?: string; logo?: Logo; filled?: boolean; signal?: boolean; color?: string }
 
 /** Round sign at the start of a row, tile or head. `color` fills it, e.g. a project's own colour from its data. */
 export const Mark = ({ icon, letters, logo, filled, signal, color }: MarkProps) => (
@@ -26,7 +26,7 @@ export const Mark = ({ icon, letters, logo, filled, signal, color }: MarkProps) 
   </span>
 )
 
-export type SymbolButtonProps = Omit<ComponentProps<'button'>, 'onClick'> & {
+type SymbolButtonProps = Omit<ComponentProps<'button'>, 'onClick'> & {
   icon: Icon
   /** Tooltip and accessible name. */
   help: string
@@ -53,7 +53,7 @@ export const SymbolButton = ({ icon, help, onClick, on, signal, bare, ...rest }:
   </button>
 )
 
-export type TextButtonProps = {
+type TextButtonProps = {
   children: ReactNode
   onClick?: (event: MouseEvent) => void
   onContextMenu?: (event: MouseEvent) => void
@@ -71,7 +71,7 @@ export const TextButton = ({ children, onClick, onContextMenu, accent, signal, d
   </button>
 )
 
-export type ChipProps = { children: ReactNode; icon?: Icon; onClick?: (event: MouseEvent) => void; on?: boolean; filled?: boolean }
+type ChipProps = { children: ReactNode; icon?: Icon; onClick?: (event: MouseEvent) => void; on?: boolean; filled?: boolean }
 
 /** Without `onClick` a chip only shows; with it, it is a button and `on` marks the chosen one. `filled` is the quiet third state between outlined (the default) and `on` (inverted): a well-coloured chip without a contour, e.g. a status that is proposed but not yet decided. */
 export const Chip = ({ children, icon, onClick, on, filled }: ChipProps) => (

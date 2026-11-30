@@ -5,7 +5,7 @@ import { cx, Glyph } from './basics'
 import './table.css'
 
 export type Column = { id: string; title: string; numeric?: boolean; alert?: boolean }
-export type TableRow = { id: string; cells: ReactNode[]; current?: boolean; marked?: boolean; signal?: boolean }
+type TableRow = { id: string; cells: ReactNode[]; current?: boolean; marked?: boolean; signal?: boolean }
 
 type Props = {
   columns: Column[]

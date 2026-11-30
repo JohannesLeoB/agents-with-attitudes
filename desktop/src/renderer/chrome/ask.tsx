@@ -5,9 +5,9 @@ import { t } from '../core/texts'
 import { Chip, cx, Glyph, type Icon, Mark, SymbolButton } from './basics'
 import './ask.css'
 
-export type AskChip = { id: string; label: string; icon: Icon }
+type AskChip = { id: string; label: string; icon: Icon }
 
-export type AskFieldProps = {
+type AskFieldProps = {
   value: string
   onChange: (value: string) => void
   onSend: () => void
@@ -69,7 +69,7 @@ export function AskField({ value, onChange, onSend, onStop, running, placeholder
   )
 }
 
-export type MentionItem = { id: string; icon: Icon; label: string; detail?: string; kind: string }
+type MentionItem = { id: string; icon: Icon; label: string; detail?: string; kind: string }
 
 /** What an @ can name: projects, Stash areas and entries, Draws works, issues; the first is chosen with Return. */
 export function MentionMenu({ items, active, onPick }: { items: MentionItem[]; active: number; onPick: (item: MentionItem) => void }) {

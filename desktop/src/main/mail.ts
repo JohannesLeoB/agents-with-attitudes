@@ -5,20 +5,12 @@ import { bookmarkPath } from './bookmark'
 import * as settings from './settings'
 import { laterFolder, outboxFolder, starredFolder, type FolderRole, type MailAccount, type MailAttachment, type MailBody, type MailFolder, type MailMessage, type MailPage } from '../shared/mail_record'
 import { held } from './connectors/mailbox'
-import { columns, hasTable, open as openFile, support, text } from './sqlite'
+import { columns, hasTable, open as openFile, reading, support, text } from './sqlite'
 import type { DatabaseSync } from 'node:sqlite'
 
-const open = () => openFile(path.join(support, 'alfa.sqlite'))
+const open = () => openFile(alfa())
 
-function reading<T>(empty: T, work: (db: DatabaseSync) => T): T {
-  const db = open()
-  if (!db) return empty
-  try {
-    return work(db)
-  } finally {
-    db.close()
-  }
-}
+const alfa = () => path.join(support, 'alfa.sqlite')
 
 
 /** SettingsKey.mailboxNamePrefix */
@@ -69,7 +61,7 @@ function queued(db: DatabaseSync, inlet: string, later: boolean): Queued[] {
 
 /** The folders of one account by position; Swift's local folders are added where it adds them: starred after a non-empty list, later and outbox when something is queued. */
 export function folders(inlet: string): MailFolder[] {
-  return reading<MailFolder[]>([], (db) => {
+  return reading<MailFolder[]>(alfa(), [], (db) => {
     if (!hasTable(db, 'mail_folder')) return []
     const unseen = new Map<string, number>()
     if (hasTable(db, 'mail_message'))
@@ -115,7 +107,7 @@ type Row = {
 
 /** One page of a folder, newest first (receivedAt, then id), `limit` at a time from `offset`. `more` says there is another page. */
 export function messages(inlet: string, folder: string, offset: number, limit: number): MailPage {
-  return reading<MailPage>({ messages: [], more: false }, (db) => {
+  return reading<MailPage>(alfa(), { messages: [], more: false }, (db) => {
     const take = Math.max(1, Math.min(Math.floor(limit) || 200, 1000))
     const from = Math.max(0, Math.floor(offset) || 0)
     if (folder === laterFolder || folder === outboxFolder) {
@@ -160,7 +152,7 @@ function attachmentRoot(): string | undefined {
 
 /** The cached body of one message and the stored files of its attachments. A message Swift never opened has no body: the text is null. */
 export function body(inlet: string, id: string): MailBody {
-  return reading<MailBody>({ text: null, html: null, images: {}, attachments: [], files: {} }, (db) => {
+  return reading<MailBody>(alfa(), { text: null, html: null, images: {}, attachments: [], files: {} }, (db) => {
     const has = hasTable(db, 'mail_body') ? columns(db, 'mail_body') : new Set<string>()
     const row = has.size
       ? db.prepare(`select text, html, ${has.has('images') ? 'images' : 'null as images'}, ${has.has('attachments') ? 'attachments' : 'null as attachments'} from mail_body where inlet = ? and id = ?`)

@@ -20,7 +20,7 @@ export type Turn = "portrait" | "landscape";
 const POINTS_PER_MM = 72 / 25.4;
 
 /** The paper the setting names (A4 when it names none the app knows), in millimetres, turned the way the setting says or, with "auto", the way `natural` says. */
-export function paperSize(natural: Turn, format?: string) {
+function paperSize(natural: Turn, format?: string) {
   const { paper, paperTurn } = settings.get();
   const found = PAPERS.find((entry) => entry.id === (format ?? paper)) ?? PAPERS[1];
   const turn = paperTurn === "portrait" || paperTurn === "landscape" ? paperTurn : natural;

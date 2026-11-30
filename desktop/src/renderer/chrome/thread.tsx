@@ -6,13 +6,12 @@ import { createPortal } from 'react-dom'
 import type { CardRow, DiffFile, Evidence, NoticeKind, Said, SearchHit, SourceRef } from '../../shared/assistant_record'
 import { counts, hunks, lineDiff } from '../../shared/diff'
 import { type Inline, type Md, parseMarkdown } from '../../shared/markdown'
-import { named, t, tn } from '../core/texts'
+import { named, said, t, tn } from '../core/texts'
 import { Chip, cx, Glyph, type Icon, Mark, TextButton } from './basics'
 import './thread.css'
 
 const KIND_ICON: Record<SourceRef['kind'], Icon> = { stash: 'box', projects: 'folder', mail: 'envelope', knowledge: 'lightbulb', draws: 'plan', github: 'link', web: 'link', file: 'doc' }
 /** A sentence of Resources: its key and values. */
-export const say = (said: Said) => t(said.key, ...said.args)
 const initials = (site: string) => site.replace(/^www\./, '').slice(0, 2).toUpperCase()
 
 // ---------------------------------------------------------------------------------------------------------------------------------- prose
@@ -112,10 +111,10 @@ export const SourceChip = ({ source, onClick }: { source: SourceRef; onClick?: (
   <Chip icon={KIND_ICON[source.kind]} onClick={onClick ? () => onClick(source) : undefined}>{source.label}</Chip>
 )
 
-export type StepView = { tool: string; label: string; state: 'running' | 'done' | 'failed'; seconds?: number; sources?: SourceRef[]; fail?: Said }
+type StepView = { tool: string; label: string; state: 'running' | 'done' | 'failed'; seconds?: number; sources?: SourceRef[]; fail?: Said }
 
 /** What a tool step says: the tool's own sentence with the thing it works on. */
-export const stepText = (tool: string, label: string) => {
+const stepText = (tool: string, label: string) => {
   const sentence = named(`assistant.step.${tool}`, '')
   return (sentence ? sentence.replace('{1}', label) : `${tool} ${label}`).trim()
 }
@@ -134,7 +133,7 @@ export function ToolStep({ step, onSource }: { step: StepView; onSource?: (sourc
       <div className="step failed">
         <Glyph icon="alert" small />
         <span>{stepText(step.tool, step.label)}</span>
-        {step.fail && <small>{say(step.fail)}</small>}
+        {step.fail && <small>{said(step.fail)}</small>}
       </div>
     )
   // A source with no entry behind it (a search across a whole area) is not a chip; the step's own sentence stands for it.
@@ -245,7 +244,7 @@ export function DiffBlock({ files }: { files: DiffFile[] }) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------- the card of a change
 
-export type CardView = { id: string; tool: string; title: string; rows: CardRow[]; diff?: DiffFile[]; state: 'pending' | 'confirmed' | 'declined' | 'failed' | 'unchanged'; result?: Said; link?: string; undo?: boolean; from?: SourceRef }
+type CardView = { id: string; tool: string; title: string; rows: CardRow[]; diff?: DiffFile[]; state: 'pending' | 'confirmed' | 'declined' | 'failed' | 'unchanged'; result?: Said; link?: string; undo?: boolean; from?: SourceRef }
 
 const CARD_ICON: Record<string, Icon> = {
   change_stock: 'box', change_project: 'folder', create_project: 'folder', rename_project: 'folder', add_project_file: 'doc', draft_mail: 'compose', send_mail: 'send', move_mail: 'archive', flag_mail: 'flag',
@@ -285,7 +284,7 @@ export function ConfirmCard({ card, onDecide, onUndo, onOpen, fieldName }: { car
       )}
       {card.state !== 'pending' && (card.result || card.undo || card.link) && (
         <footer className="settled">
-          {card.result && <p>{say(card.result)}</p>}
+          {card.result && <p>{said(card.result)}</p>}
           {card.link && onOpen && <TextButton icon="openLink" onClick={() => onOpen(card.link!)}>{t('assistant.thread.openLink')}</TextButton>}
           {card.undo && <TextButton icon="retry" onClick={onUndo}>{t('assistant.card.undo')}</TextButton>}
         </footer>
@@ -425,7 +424,7 @@ export function EvidenceFoot({ evidence, onSource }: { evidence: Evidence; onSou
       {!!evidence.failed.length && (
         <section className="failed">
           <h5>{t('assistant.evidence.failed')}</h5>
-          <ul>{evidence.failed.map((entry) => <li key={entry.id}><Glyph icon="alert" small />{entry.title}{entry.reason ? <small>{say(entry.reason)}</small> : null}</li>)}</ul>
+          <ul>{evidence.failed.map((entry) => <li key={entry.id}><Glyph icon="alert" small />{entry.title}{entry.reason ? <small>{said(entry.reason)}</small> : null}</li>)}</ul>
         </section>
       )}
     </div>

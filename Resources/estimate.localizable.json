@@ -241,49 +241,6 @@
    "de": "Korpusmodell nach Stückliste",
    "en": "Cabinet model from parts list"
   },
-  "estimate.direction.higher": {
-   "de": "höher",
-   "en": "higher"
-  },
-  "estimate.direction.cheaper": {
-   "de": "günstiger",
-   "en": "cheaper"
-  },
-  "estimate.direction.unchanged": {
-   "de": "unverändert",
-   "en": "unchanged"
-  },
-  "estimate.audit.adjusted": {
-   "de": "Schätzung {1} % {2} angepasst ({3})",
-   "args": [
-    "percent",
-    "direction key",
-    "ground"
-   ],
-   "en": "Estimate adjusted {1} % {2} ({3})"
-  },
-  "estimate.audit.promoted": {
-   "de": "Kalibrierung übernommen: {1} · {2} · {3} % {4} (n={5})",
-   "args": [
-    "reason key",
-    "target key",
-    "percent",
-    "direction key",
-    "sample count"
-   ],
-   "en": "Calibration adopted: {1} · {2} · {3} % {4} (n={5})"
-  },
-  "estimate.audit.cabinetCorrected": {
-   "de": "Korpus-Modell {1} {2} {3} % {4} korrigiert ({5})",
-   "args": [
-    "carcass target key",
-    "workshop name or empty",
-    "percent",
-    "direction key",
-    "note or reason key"
-   ],
-   "en": "Carcass model {1} {2} {3} % {4} corrected ({5})"
-  },
   "estimate.note.runMissing": {
    "de": "Laufmeter fehlt; als ~4 lfm geschätzt — bitte präzisieren.",
    "en": "Running metres missing; estimated as ~4 m — please specify."

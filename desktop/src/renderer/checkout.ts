@@ -3,7 +3,7 @@
 import { connect, connectable } from "./core/bridge";
 import { registerTarget, type Piece } from "./core/checkout";
 import { fail, notify } from "./core/notices";
-import { t } from "./core/texts";
+import { said, t } from "./core/texts";
 import { addPiecesToBoard, boardChoices } from "./areas/draws/drafts";
 import { composeMaterialList } from "./areas/mail/model";
 import { addMaterial, find, label, MATERIAL_PARTS, projectChoices } from "./areas/projects/model";
@@ -27,7 +27,7 @@ async function draftOffer(pieces: Piece[], choice?: string) {
   if (!project || !customer) return void fail(t("stash.checkout.offerNoCustomer"));
   const positions = pieces.map((piece) => ({ label: piece.title, amountNet: (piece.price ?? 0) * piece.amount }));
   const answer = await connect<string>("sevdesk", "saveOffer", { customer, title: label(project), positions });
-  if ("error" in answer) fail(t(answer.error.key, ...answer.error.args));
+  if ("error" in answer) fail(said(answer.error));
   else notify(answer.value);
 }
 if (connectable()) registerTarget({ id: "offer", label: t("stash.checkout.offer"), choices: projectChoices, empty: t("stash.checkout.noProject"), run: draftOffer });

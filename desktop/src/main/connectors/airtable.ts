@@ -1,10 +1,7 @@
 // Airtable, a reader as Sources/Connectors/Airtable has it: TableClient (meta, rows by field id, long queries as listRecords) and AirtableClient (records by field name),
 // both through the RequestPace that spaces the calls per base and waits out a 429.
-import fs from 'node:fs'
-import path from 'node:path'
 import type { AirtableRecord, AirtableSpace } from '../../shared/connector_record'
-import { support } from '../sqlite'
-import { type Call, type Definition, type Query, Refused, type Values, companyValue, list, object, refuse, send, str, url } from './registry'
+import { pages, supportJson, type Call, type Definition, type Query, Refused, type Values, companyValue, list, object, refuse, send, str, url } from './registry'
 
 const base = () => 'https://api.airtable.com/v0'
 const pageSize = 100
@@ -51,25 +48,27 @@ async function whoami(values: Values) {
   return { id: str(answer.id) ?? refuse('connector.fail.shape'), scopes: Array.isArray(answer.scopes) ? answer.scopes.map(String) : [] }
 }
 
-async function spaces(values: Values): Promise<AirtableSpace[]> {
-  const found: AirtableSpace[] = []
-  let offset: string | undefined
-  do {
+const spaces = (values: Values): Promise<AirtableSpace[]> =>
+  pages(async (offset) => {
     const page = object((await meta(values, meter, 'meta/bases', { query: { offset } })).json())
-    for (const entry of list(page.bases).map(object)) found.push({ id: str(entry.id) ?? refuse('connector.fail.shape'), name: str(entry.name) ?? '', permissionLevel: str(entry.permissionLevel) })
-    offset = str(page.offset)
-  } while (offset)
-  return found
-}
+    return {
+      items: list(page.bases).map(object).map((entry) => ({ id: str(entry.id) ?? refuse('connector.fail.shape'), name: str(entry.name) ?? '', permissionLevel: str(entry.permissionLevel) })),
+      next: str(page.offset),
+    }
+  })
+
+/** The records of a page and the offset of the next. */
+const recordsOf = (page: Record<string, unknown>): { items: AirtableRecord[]; next: string | undefined } => ({
+  items: list(page.records).map(object).map((entry) => ({ id: str(entry.id) ?? refuse('connector.fail.shape'), fields: object(entry.fields ?? {}) })),
+  next: str(page.offset),
+})
 
 const schema = async (values: Values, spaceId: string) => list(object((await meta(values, spaceId, `meta/bases/${spaceId}/tables`)).json()).tables)
 
 /** TableClient.rows: by field id, pages of 100; a query too long for a URL goes as a POST to listRecords. */
-async function rows(values: Values, spaceId: string, table: string, options: { view?: string; fieldIds?: string[]; since?: string } = {}) {
-  const found: AirtableRecord[] = []
-  let offset: string | undefined
+function rows(values: Values, spaceId: string, table: string, options: { view?: string; fieldIds?: string[]; since?: string } = {}) {
   const formula = options.since ? `IS_AFTER(LAST_MODIFIED_TIME(),'${options.since}')` : undefined
-  do {
+  return pages(async (offset) => {
     const query: Query = { pageSize, returnFieldsByFieldId: true, 'fields[]': options.fieldIds, view: options.view, filterByFormula: formula, offset }
     const target = url(base(), `${spaceId}/${encodeURIComponent(table)}`, query)
     const page = object(
@@ -81,32 +80,18 @@ async function rows(values: Values, spaceId: string, table: string, options: { v
           })
       ).json(),
     )
-    for (const entry of list(page.records).map(object)) found.push({ id: str(entry.id) ?? refuse('connector.fail.shape'), fields: object(entry.fields ?? {}) })
-    offset = str(page.offset)
-  } while (offset)
-  return found
+    return recordsOf(page)
+  })
 }
 
 /** AirtableClient.fetchRecords: by field name, with a formula. */
-async function records(values: Values, spaceId: string, table: string, formula?: string) {
-  const found: AirtableRecord[] = []
-  let offset: string | undefined
-  do {
-    const page = object((await call(values, spaceId, `${spaceId}/${encodeURIComponent(table)}`, { query: { pageSize, offset, filterByFormula: formula || undefined } })).json())
-    for (const entry of list(page.records).map(object)) found.push({ id: str(entry.id) ?? refuse('connector.fail.shape'), fields: object(entry.fields ?? {}) })
-    offset = str(page.offset)
-  } while (offset)
-  return found
-}
+const records = (values: Values, spaceId: string, table: string, formula?: string) =>
+  pages(async (offset) => recordsOf(object((await call(values, spaceId, `${spaceId}/${encodeURIComponent(table)}`, { query: { pageSize, offset, filterByFormula: formula || undefined } })).json())))
 
 /** The bases the company names (company.json, keys `airtable.base.*`): key and id. */
 function configured(): { key: string; id: string }[] {
-  try {
-    const all = JSON.parse(fs.readFileSync(path.join(support, 'company.json'), 'utf8')) as Record<string, unknown>
-    return Object.entries(all).flatMap(([key, id]) => (key.startsWith('airtable.base.') && typeof id === 'string' && id ? [{ key: key.slice('airtable.base.'.length), id }] : []))
-  } catch {
-    return []
-  }
+  return Object.entries(supportJson<Record<string, unknown> | null>('company.json', {}) ?? {}).flatMap(([key, id]) =>
+    key.startsWith('airtable.base.') && typeof id === 'string' && id ? [{ key: key.slice('airtable.base.'.length), id }] : [])
 }
 
 export const airtable: Definition = {

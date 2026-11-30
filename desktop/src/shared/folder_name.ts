@@ -1,8 +1,8 @@
 // Project folder names, the way the Swift app reads and makes them: RootNameParser (Sources/Project/Logic) and FolderSchemeEngine.safeName.
 // Pure functions, no file access: the main process and the browser's sample adapter both use them, so there is one implementation.
 
-export type RootNamePart = 'STR-Nr' | 'Kunde' | 'JJJJ' | 'NNN'
-export type RootName = { year?: number; serial?: number; customer: string; code: string }
+type RootNamePart = 'STR-Nr' | 'Kunde' | 'JJJJ' | 'NNN'
+type RootName = { year?: number; serial?: number; customer: string; code: string }
 type Piece = { literal: string } | { part: RootNamePart; width: number }
 
 const parts: RootNamePart[] = ['STR-Nr', 'Kunde', 'JJJJ', 'NNN']

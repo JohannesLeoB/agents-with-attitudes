@@ -6,7 +6,7 @@ const base = () => 'https://api-eu.dhl.com/track/shipments'
 const probeNumber = '00000000000000000000'
 
 /** CarrierEngine.detect: DHL numbers start with JJD, GM or LX, or are 12 to 22 digits. Hermes (H and digits) is recognised but not tracked. */
-export function carrier(raw: string): 'dhl' | 'hermes' | 'unknown' {
+function carrier(raw: string): 'dhl' | 'hermes' | 'unknown' {
   const number = raw.replace(/\s/g, '').toUpperCase()
   if (!number) return 'unknown'
   if (/^(JJD|GM|LX)/.test(number)) return 'dhl'

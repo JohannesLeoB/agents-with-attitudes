@@ -70,7 +70,3 @@ export function hintsOf(variant: Variant, packs: Packs, library: LibraryCabinet[
   return found
 }
 
-export const hintName = (variant: Variant, flaw: Flaw, packs: Packs, library: LibraryCabinet[]) => {
-  const zone = variant.zones[flaw.zone]
-  return cabinetTitle(cabinetFor(zone, flaw.segment, library, packs.kitchen), packs.kitchen)
-}

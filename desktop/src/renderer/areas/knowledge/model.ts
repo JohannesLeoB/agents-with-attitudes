@@ -2,7 +2,7 @@ import { knowledgeRead } from "../../core/bridge";
 import { matchesItem } from "../../core/format";
 import { createStore, go } from "../../core/store"
 import { language, named, statusLabel, t } from "../../core/texts";
-import type { Atom, Concept, KnowledgeSet, Problem, Source } from "../../../shared/knowledge_record";
+import { type Atom, type Concept, type KnowledgeSet, plain, type Problem, type Source } from "../../../shared/knowledge_record";
 
 /** The facets an atom can be filtered by, in the order the left lane lists them. */
 export type Facet = "domain" | "kind" | "status" | "evidence" | "stage";
@@ -19,7 +19,7 @@ const KNOWN: Record<Facet, string[]> = {
 
 /** An atom with where it came from. `key` is unique over all sets. */
 export type Item = { key: string; set: string; atom: Atom; haystack: string };
-export type Facets = Partial<Record<Facet, string>>;
+type Facets = Partial<Record<Facet, string>>;
 
 type Data = { sets: KnowledgeSet[]; items: Item[]; concepts: Map<string, Concept>; sources: Map<string, Source>; done: boolean };
 const empty: Data = { sets: [], items: [], concepts: new Map(), sources: new Map(), done: false };
@@ -32,7 +32,6 @@ export const view = createStore("knowledge-view", { facets: {} as Facets, needle
 const keyOf = (set: string, id: string) => `${set}/${id}`;
 const label = (concept: Concept) => (language === "en" ? concept.label_en || concept.label_de : concept.label_de || concept.label_en) || concept.id;
 
-const plain = (value: unknown) => value === null || ["string", "number", "boolean"].includes(typeof value);
 /** A stored field as text: the raw value of a field of the wrong type is shown as it is. */
 export const str = (value: unknown) => (plain(value) && value !== null ? String(value) : "");
 /** A stored list of texts; a single plain value counts as a list of one. */
@@ -89,7 +88,7 @@ export function passing(items: Item[], facets: Facets, needle: string | null, ex
   );
 }
 
-export type FacetValue = { value: string; label: string; count: number };
+type FacetValue = { value: string; label: string; count: number };
 /** The values of a facet with the number of atoms each would show with the other facets and the search applied. */
 export function facetValues(items: Item[], facets: Facets, needle: string | null, facet: Facet): FacetValue[] {
   const rest = passing(items, facets, needle, facet);

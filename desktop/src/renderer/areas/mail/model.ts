@@ -2,7 +2,6 @@
 // In the app a change goes to the server first (IMAP or Gmail) and then into the cache; a refused one changes nothing and says so.
 // Only what is on screen (folder, open cards, drafts, filter) and which messages were filed to a project is kept by this app itself.
 import type { Piece } from "../../core/checkout";
-import type { Result } from "../../../shared/basics";
 import type { Icon } from "../../chrome";
 import {
   mailAccounts,
@@ -20,9 +19,9 @@ import {
 } from "../../core/bridge";
 import { dropFile, keepFile, type StoredFile } from "../../core/files"
 import { matchesItem } from "../../core/format";
-import { fail, notify, reason } from "../../core/notices";
+import { fail, notify, reason, refused } from "../../core/notices";
 import { createStore, go, joinStores, newId, onTop, patch, without } from "../../core/store";
-import { t } from "../../core/texts";
+import { said, t } from "../../core/texts";
 import { addressOf, type FolderRole } from "../../../shared/mail_record";
 import { settings, undoSeconds } from "../settings/model";
 
@@ -74,7 +73,7 @@ export type Filter = "all" | "unread" | "flagged" | "attachments";
 export let NOW = new Date();
 
 /** A folder as the lanes show it: its name and mark come from its role, except a folder the user made. */
-export type FolderView = { id: string; inlet: string; name: string; icon: Icon; empty: string; role: FolderRole; unseen: number };
+type FolderView = { id: string; inlet: string; name: string; icon: Icon; empty: string; role: FolderRole; unseen: number };
 
 const ICONS: Record<FolderRole, Icon> = {
   inbox: "inbox",
@@ -269,12 +268,6 @@ export function visible(state: MailState, needle = ""): Message[] {
     .filter(passes)
     .filter((m) => !needle.trim() || matchesItem(needle, m, m.from, m.subject, m.body));
 }
-
-const refused = (result: Result) => {
-  if (!result.error) return false;
-  fail(t(result.error.key, ...result.error.args));
-  return true;
-};
 
 const failed = (error: unknown) => fail(t("mail.app.readFailed", reason(error)));
 
@@ -586,7 +579,7 @@ export async function send(id: string) {
   );
   if (refused(result)) return;
   // The mail went out; a copy that could not be filed is its own notice and no reason to send again.
-  if (result.copyFailed) fail(t("mail.app.copyFailed", t(result.copyFailed.key, ...result.copyFailed.args)));
+  if (result.copyFailed) fail(t("mail.app.copyFailed", said(result.copyFailed)));
   const { folder, id: uid } = result.sent ?? { folder: "", id: result.held ?? "" };
   if (!uid) return;
   closeCard(id);
@@ -614,9 +607,9 @@ export function composeMaterialList(pieces: Piece[]) {
 
 // A mail that was held for the undo time went out, or did not: the page hears it from the main process.
 onMailSendDone(({ failure, copyFailure }) => {
-  if (failure) fail(t("mail.app.sendFailed", t(failure.key, ...failure.args)));
+  if (failure) fail(t("mail.app.sendFailed", said(failure)));
   else {
-    if (copyFailure) fail(t("mail.app.copyFailed", t(copyFailure.key, ...copyFailure.args)));
+    if (copyFailure) fail(t("mail.app.copyFailed", said(copyFailure)));
     void refresh();
   }
 });

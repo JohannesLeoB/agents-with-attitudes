@@ -9,7 +9,7 @@ import type { Result } from '../shared/basics'
 import { markdownToHtml } from '../shared/markdown'
 import { keychainHeld } from './connectors/registry'
 import * as secrets from './connectors/registry'
-import { hasTable, open, support, text, within } from './sqlite'
+import { hasTable, open, support, text, readJson, within, writeJson } from './sqlite'
 
 // ======== Conversations and files on disk ========
 
@@ -31,9 +31,7 @@ const fileOf = (id: string) => path.join(conversations, id.replace(/[^\w-]/g, ''
  * It is dropped when nothing runs in the conversation any more (`release`). */
 const inUse = new Map<string, Stored>()
 
-const parse = (id: string): Stored | undefined => {
-  try { return JSON.parse(fs.readFileSync(fileOf(id), 'utf8')) as Stored } catch { return undefined }
-}
+const parse = (id: string): Stored | undefined => readJson<Stored | undefined>(fileOf(id), undefined)
 
 /** The conversation, from memory when it is in use, else from disk. A turn that was running when the app closed did not finish: it is settled as interrupted and its open cards as declined.
  * A turn that is running now is never touched (a conversation in memory is the live one). */
@@ -55,11 +53,7 @@ export function getConversation(id: string): Stored | undefined {
 export const releaseConversation = (id: string) => void inUse.delete(id)
 
 export function writeConversation(stored: Stored) {
-  fs.mkdirSync(conversations, { recursive: true })
-  const file = fileOf(stored.id)
-  const temporary = file + '.saving'
-  fs.writeFileSync(temporary, JSON.stringify(stored))
-  fs.renameSync(temporary, file)
+  writeJson(fileOf(stored.id), stored)
 }
 
 export function createConversation(id: string, title: string, area: string, now: number): Stored {
@@ -270,7 +264,7 @@ export async function githubCall(token: string, method: string, route: string, b
 export const insideRepository = (file: string) => !!file && !file.startsWith('/') && !/[\\\0]/.test(file) && file.split('/').every((part) => part !== '' && part !== '.' && part !== '..' && part.toLowerCase() !== '.git')
 
 /** The words of a search without any qualifier that names another place: the repository of the call is the only one searched. */
-export const plainQuery = (query: string) => query.replace(/(^|\s)-?(repo|org|user|owner|repository|path|in):\S*/gi, ' ').replace(/\s+/g, ' ').trim()
+const plainQuery = (query: string) => query.replace(/(^|\s)-?(repo|org|user|owner|repository|path|in):\S*/gi, ' ').replace(/\s+/g, ' ').trim()
 
 /** "owner/name", also from a full GitHub address. */
 export function repoOf(value: string): string {
@@ -421,7 +415,7 @@ const sheetStyle = `
 `
 
 /** The page for a PDF: markdown becomes HTML, HTML stays as written; either way inside one document with print styles. */
-export function pageOf(source: string, format: 'html' | 'markdown', title: string): string {
+function pageOf(source: string, format: 'html' | 'markdown', title: string): string {
   const body = format === 'markdown' ? markdownToHtml(source) : source
   if (format === 'html' && /<html[\s>]/i.test(source)) return source
   const escaped = title.replace(/&/g, '&amp;').replace(/</g, '&lt;')

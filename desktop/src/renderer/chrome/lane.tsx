@@ -11,7 +11,7 @@ import { type MenuEntry, showMenu } from './menu'
 
 export type RailMark = { id: string; icon: Icon; help: string; on?: boolean; run: () => void }
 
-export type LaneProps = {
+type LaneProps = {
   name: string
   title?: ReactNode
   /** A second, quieter line under the title. */

@@ -3,9 +3,9 @@
 // Records are kept as they are: a field the schema does not know stays on the record, a field of the wrong type keeps its raw value (or stays empty when it
 // is no plain value) and is reported with its name. Only a line that is no JSON object with an id is left out.
 
-export type AtomValue = { start?: number; min?: number; max?: number; unit?: string }
-export type AtomSource = { id: string; locator?: string }
-export type AtomLink = { rel: string; to: string }
+type AtomValue = { start?: number; min?: number; max?: number; unit?: string }
+type AtomSource = { id: string; locator?: string }
+type AtomLink = { rel: string; to: string }
 
 /** One atom line. Only the id is required here; the schema's other fields are read leniently, unknown ones stay. */
 export type Atom = {
@@ -69,7 +69,7 @@ export type KnowledgeSet = { id: string; atoms: Atom[]; sources: Source[]; conce
 type Json = Record<string, unknown>
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
 /** A plain value that can be shown as it is: text, number, flag or null. */
-const plain = (value: unknown) => value === null || ['string', 'number', 'boolean'].includes(typeof value)
+export const plain = (value: unknown) => value === null || ['string', 'number', 'boolean'].includes(typeof value)
 
 /** The type a field is read as. `list` is a list of objects, `object` one object, each with its own fields. */
 type Spec = 'text' | 'texts' | 'number' | { list: Record<string, Spec> } | { object: Record<string, Spec> }

@@ -32,7 +32,7 @@ export function usePulled<T>(list: T[], reset: string, step = 120): { shown: T[]
   return { shown: more ? list.slice(0, count) : list, end: more ? <Pull key={count} more={() => setCount((now) => now + step)} /> : null }
 }
 
-export type LaneRowProps = {
+type LaneRowProps = {
   icon?: Icon
   letters?: string
   label: string
@@ -88,7 +88,7 @@ export const FacetList = ({ groups, onPick }: { groups: FacetGroup[]; onPick: (i
   </>
 )
 
-export type RichRowProps = {
+type RichRowProps = {
   mark: ReactNode
   title: ReactNode
   meta?: ReactNode
@@ -135,7 +135,7 @@ export const RichRow = ({ mark, title, meta, lines = [], actions, selected, drag
 /** The line of a rich row that carries what the thing is about (a subject); `strong` for what is new. */
 export const RichEmphasis = ({ children, strong }: { children: ReactNode; strong?: boolean }) => <span className={cx('rich-emphasis', strong && 'strong')}>{children}</span>
 
-export type IdRowProps = {
+type IdRowProps = {
   /** The identifier in the fixed first column, e.g. ATM-BRD-0001. */
   id: string
   title: ReactNode
@@ -165,7 +165,7 @@ export const IdRow = ({ id, title, chips, selected, onClick, onMenu }: IdRowProp
   </div>
 )
 
-export type TileEntry = {
+type TileEntry = {
   id: string
   mark: ReactNode
   title: string

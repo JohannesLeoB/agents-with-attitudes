@@ -1,7 +1,7 @@
 // The lines that differ between two texts: what a card of a code change shows and what a pull request counts. Common head and tail are cut off first, the
 // rest is compared by longest common subsequence; a middle too large for that is shown as removed and added whole.
 
-export type DiffLine = { op: ' ' | '+' | '-'; text: string }
+type DiffLine = { op: ' ' | '+' | '-'; text: string }
 
 const lines = (text: string) => (text === '' ? [] : text.replace(/\r\n?/g, '\n').split('\n'))
 
@@ -37,7 +37,7 @@ export function lineDiff(before: string, after: string): DiffLine[] {
 }
 
 /** The lines of a diff worth showing: the changed ones with `context` lines around them, the rest folded into a gap marker (`op` ' ' with `skipped` set). */
-export type Hunk = DiffLine & { skipped?: number }
+type Hunk = DiffLine & { skipped?: number }
 export function hunks(diff: DiffLine[], context = 3): Hunk[] {
   const near = diff.map(() => false)
   diff.forEach((line, index) => {

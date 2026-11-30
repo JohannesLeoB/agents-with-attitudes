@@ -7,6 +7,12 @@ export type Result = { error?: Failure['error'] }
 /** A sum or difference without the noise of binary fractions: 2.5 - 0.1 is 2.4. */
 export const tidy = (value: number) => Number(value.toPrecision(15))
 
+/** Whether two values hold the same JSON. */
+export const sameJson = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right)
+
+/** A moment as ISO 8601 to the second, the way Swift stores a date. */
+export const isoSeconds = (date = new Date()) => date.toISOString().replace(/\.\d+Z$/, 'Z')
+
 /** Today as yyyy-mm-dd. */
 export const today = () => new Date().toISOString().slice(0, 10)
 
@@ -17,7 +23,7 @@ export const today = () => new Date().toISOString().slice(0, 10)
  * - `comma`: a comma counts as the decimal point. `strict` allows nothing but digits and one separator; otherwise whatever Number reads.
  * - `whole`: an integer, optionally signed.
  */
-export type NumberRule =
+type NumberRule =
   | { kind: 'guess' }
   | { kind: 'locale'; group: string; decimal: string }
   | { kind: 'comma'; strict?: boolean }

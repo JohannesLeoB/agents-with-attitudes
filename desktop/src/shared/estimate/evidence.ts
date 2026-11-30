@@ -10,7 +10,7 @@ const isReleased = (anchor: Anchor) => anchor.proposedStatus.startsWith('release
 const isSuperseded = (anchor: Anchor) => anchor.proposedStatus.startsWith('superseded_') || !!anchor.supersededBy
 
 /** The metres an anchor's own words name ("3,5 m", "4 Meter", "2 lfm"); millimetres and areas are not lengths. */
-export function lengthOf(anchor: Pick<Anchor, 'title' | 'evidenceQuote'>): number | undefined {
+function lengthOf(anchor: Pick<Anchor, 'title' | 'evidenceQuote'>): number | undefined {
   const found = /([0-9]+(?:[,.][0-9]+)?)\s*(?:lfm|meter|m)(?![\p{L}\p{N}_])/iu.exec([anchor.title, anchor.evidenceQuote].join(' '))
   return found ? decimal(found[1]) : undefined
 }
@@ -71,12 +71,12 @@ export const inflationConfidence = (offerYear: number | undefined, referenceYear
   offerYear === undefined ? 0.7 : Math.max(0.55, 1 - Math.max(0, Math.min(referenceYear - offerYear, inflation.maxYears)) * 0.06)
 
 /** Lines that are sums or carry-overs are no prices of a part. */
-export const isSumContext = (text: string, words: string[]) => words.some((word) => text.toLowerCase().includes(word))
+const isSumContext = (text: string, words: string[]) => words.some((word) => text.toLowerCase().includes(word))
 
 // ---------------------------------------------------------------------------------------------------------------------------------- density
 
 const level = (density: Density) => ({ none: 0, low: 1, medium: 2, high: 3, very_high: 4, unknown: undefined })[density]
-export function densityOfQuery(drawerCount: number, lengthM: number | undefined, bands: number[]): Density {
+function densityOfQuery(drawerCount: number, lengthM: number | undefined, bands: number[]): Density {
   if (!(drawerCount > 0) || lengthM === undefined || !(lengthM > 0) || !bands.length) return 'unknown'
   const value = drawerCount / lengthM
   if (value === 0) return 'none'
@@ -116,12 +116,12 @@ const percentile = (sorted: number[], p: number) => {
   const fraction = rank - lower
   return sorted[lower] * (1 - fraction) + sorted[upper] * fraction
 }
-export const sigmaOf = (relativeSpread: number) => {
+const sigmaOf = (relativeSpread: number) => {
   const clamped = Math.min(0.95, Math.max(0, relativeSpread))
   return clamped > 0 ? Math.log((1 + clamped) / (1 - clamped)) / (2 * 1.2816) : 0
 }
 /** The sum of lognormal parts with a common influence: 20 000 draws from a fixed seed, so the same request gives the same band. */
-export function aggregate(parts: { median: number; sigma: number }[], correlation = 0.35, draws = 20_000, seed = 0x5eed1234abcd0001n): Summary {
+function aggregate(parts: { median: number; sigma: number }[], correlation = 0.35, draws = 20_000, seed = 0x5eed1234abcd0001n): Summary {
   const active = parts.filter((part) => part.median > 0).map((part) => ({ median: part.median, sigma: Math.max(0, part.sigma) }))
   if (!active.length) return summary(0, 0, 0, 0)
   const medianSum = active.reduce((sum, part) => sum + part.median, 0)
@@ -143,7 +143,7 @@ export function aggregate(parts: { median: number; sigma: number }[], correlatio
   totals.sort((a, b) => a - b)
   return summary(percentile(totals, 0.1), percentile(totals, 0.5), sumForMean / draws, percentile(totals, 0.9))
 }
-export const confidenceOf = (evidenceScore: number, relativeWidth: number) =>
+const confidenceOf = (evidenceScore: number, relativeWidth: number) =>
   Math.max(0.1, Math.min(0.95, Math.sqrt(Math.max(0, evidenceScore) * Math.max(0.1, Math.min(1, 1 - relativeWidth)))))
 
 // ---------------------------------------------------------------------------------------------------------------------------------- bottom up
@@ -262,7 +262,7 @@ function score(pack: Pack, anchor: Anchor, requirement: Requirement): number {
 }
 
 /** The anchors that may price this part, best first. */
-export function selectCandidates(pack: Pack, requirement: Requirement, anchors: Anchor[]): Anchor[] {
+function selectCandidates(pack: Pack, requirement: Requirement, anchors: Anchor[]): Anchor[] {
   return anchors
     .filter((anchor) => !isSuperseded(anchor) && (isReleased(anchor) || anchor.sourceKind === 'rule_based_anchor'))
     .filter((anchor) => !requirement.forbidden.includes(anchor.componentClass) && requirement.allowed.includes(anchor.componentClass))
@@ -316,7 +316,7 @@ function adjustedPrice(pack: Pack, anchor: Anchor, requirement: Requirement): nu
   return price
 }
 
-export function priceOf(pack: Pack, requirement: Requirement, candidates: Anchor[]): number {
+function priceOf(pack: Pack, requirement: Requirement, candidates: Anchor[]): number {
   if (!candidates.length) return 0
   if (requirement.component.type === 'drawer_addon') {
     const additive = candidates.filter((c) => c.sourceKind === 'rule_based_anchor').reduce((sum, c) => sum + adjustedPrice(pack, c, requirement), 0)
@@ -363,7 +363,7 @@ const evidenceOf = (anchor: Anchor): Evidence => {
 // ---------------------------------------------------------------------------------------------------------------------------------- estimate
 
 export type Applied = { factorID: string; reason: string; target: string; multiplier: number; appliedDeltaNet: number }
-export type EvidenceResult = {
+type EvidenceResult = {
   request: Input; lines: Line[]; baseTotal: Range; total: Range; baseLabor: number; labor: number; applications: Applied[]; confidence: number
   evidence: Evidence[]; dataGaps: Note[]; excludedRisks: Note[]; scopeNotes: Note[]; bottomUp: BottomUp
 }

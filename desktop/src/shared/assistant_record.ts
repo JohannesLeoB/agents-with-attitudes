@@ -14,12 +14,12 @@ export type SourceRef = {
 }
 
 export type Mention = { kind: 'project' | 'dataset' | 'item' | 'work' | 'issue' | 'mail' | 'file'; key: string; sub?: string; name: string; detail?: string }
-export type AttachmentRef = { id: string; name: string; type: string; size: number }
+type AttachmentRef = { id: string; name: string; type: string; size: number }
 
 export type SearchHit = { url: string; title: string; site: string; age?: string }
 export type DiffFile = { path: string; before: string; after: string; created?: boolean }
 export type CardRow = { label: string; value: string }
-export type CardState = 'pending' | 'confirmed' | 'declined' | 'failed' | 'unchanged'
+type CardState = 'pending' | 'confirmed' | 'declined' | 'failed' | 'unchanged'
 /** A sentence the user reads: a text key of Resources and its values. */
 export type Said = { key: string; args: string[] }
 /** Why a turn did not end the way an answer does. Each has its own text; `text` of the notice adds what the server said. */

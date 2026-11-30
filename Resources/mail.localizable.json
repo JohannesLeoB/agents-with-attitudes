@@ -41,114 +41,6 @@
    "de": "Benutzername",
    "en": "Username"
   },
-  "mail.failure.contactsUnreadable": {
-   "de": "Adressbuch unlesbar, nichts geändert",
-   "en": "Address book unreadable, nothing changed"
-  },
-  "mail.failure.contactsUnsaved": {
-   "de": "Adressbuch nicht gesichert",
-   "en": "Address book not saved"
-  },
-  "mail.failure.template": {
-   "de": "Druckvorlage unlesbar, schlichtes Layout verwendet",
-   "en": "Print template unreadable, plain layout used"
-  },
-  "mail.failure.discardBusy": {
-   "de": "Wird gerade gesendet, Verwerfen geht jetzt nicht",
-   "en": "Being sent right now, can’t discard"
-  },
-  "mail.hint.imap.connection.closed": {
-   "de": "Verbindung beendet",
-   "en": "Connection closed"
-  },
-  "mail.hint.imap.connection.failed": {
-   "de": "Keine Verbindung",
-   "en": "No connection"
-  },
-  "mail.hint.imap.connection.timeout": {
-   "de": "Zeitüberschreitung",
-   "en": "Timeout"
-  },
-  "mail.hint.imap.failed": {
-   "de": "Fehler",
-   "en": "Error"
-  },
-  "mail.hint.imap.fields.invalid": {
-   "de": "Angaben ungültig",
-   "en": "Details invalid"
-  },
-  "mail.hint.imap.login.rejected": {
-   "de": "Anmeldung abgelehnt",
-   "en": "Sign-in rejected"
-  },
-  "mail.hint.imap.malformed": {
-   "de": "Antwort ungültig",
-   "en": "Response invalid"
-  },
-  "mail.hint.imap.refused": {
-   "de": "Abgelehnt",
-   "en": "Refused"
-  },
-  "mail.hint.imap.tls": {
-   "de": "TLS fehlt",
-   "en": "TLS missing"
-  },
-  "mail.hint.imap.unsupported": {
-   "de": "Nicht unterstützt",
-   "en": "Not supported"
-  },
-  "mail.hint.capabilityMissing": {
-   "de": "Funktion fehlt",
-   "en": "Function missing"
-  },
-  "mail.hint.noConnector": {
-   "de": "Kein Konto",
-   "en": "No account"
-  },
-  "mail.hint.notConnected": {
-   "de": "Nicht verbunden",
-   "en": "Not connected"
-  },
-  "mail.hint.smtp.auth.rejected": {
-   "de": "Anmeldung abgelehnt",
-   "en": "Sign-in rejected"
-  },
-  "mail.hint.smtp.connection.closed": {
-   "de": "Verbindung beendet",
-   "en": "Connection closed"
-  },
-  "mail.hint.smtp.connection.failed": {
-   "de": "Keine Verbindung",
-   "en": "No connection"
-  },
-  "mail.hint.smtp.connection.timeout": {
-   "de": "Zeitüberschreitung",
-   "en": "Timeout"
-  },
-  "mail.hint.smtp.failed": {
-   "de": "Fehler",
-   "en": "Error"
-  },
-  "mail.hint.smtp.fields.invalid": {
-   "de": "Angaben ungültig",
-   "en": "Details invalid"
-  },
-  "mail.hint.smtp.malformed": {
-   "de": "Antwort ungültig",
-   "en": "Response invalid"
-  },
-  "mail.hint.smtp.refused": {
-   "de": "Abgelehnt",
-   "en": "Refused"
-  },
-  "mail.hint.smtp.tls": {
-   "de": "TLS fehlt",
-   "en": "TLS missing"
-  },
-  "mail.hint.smtp.unsupported": {
-   "de": "Nicht unterstützt",
-   "en": "Not supported"
-  },
   "mail.action.archive": {
    "de": "Archivieren",
    "en": "Archive"
@@ -347,34 +239,6 @@
    "de": "Name oder Adresse",
    "en": "Name or address"
   },
-  "mail.confirm.discard.question": {
-   "de": "Entwurf verwerfen?",
-   "en": "Discard draft?"
-  },
-  "mail.confirm.discard.yes": {
-   "de": "Verwerfen",
-   "en": "Discard"
-  },
-  "mail.confirm.purge.question": {
-   "de": "Endgültig löschen?",
-   "en": "Delete permanently?"
-  },
-  "mail.confirm.purge.yes": {
-   "de": "Löschen",
-   "en": "Delete"
-  },
-  "mail.date.draft": {
-   "de": "Entwurf",
-   "en": "Draft"
-  },
-  "mail.date.todayAt": {
-   "de": "Heute, {1}",
-   "en": "Today, {1}"
-  },
-  "mail.date.yesterday": {
-   "de": "Gestern",
-   "en": "Yesterday"
-  },
   "mail.draft.failed.act": {
    "de": "Erneut senden",
    "en": "Send Again"
@@ -415,26 +279,6 @@
    "de": "Ungelesen",
    "en": "Unread"
   },
-  "mail.hint.failed": {
-   "de": "Fehler",
-   "en": "Error"
-  },
-  "mail.hint.mirrorRefused": {
-   "de": "Abgleich abgelehnt",
-   "en": "Sync refused"
-  },
-  "mail.hint.offline": {
-   "de": "Offline",
-   "en": "Offline"
-  },
-  "mail.hint.rejected": {
-   "de": "Abgelehnt",
-   "en": "Rejected"
-  },
-  "mail.hint.mailboxFull": {
-   "de": "Postfach voll",
-   "en": "Mailbox full"
-  },
   "mail.lane.labels": {
    "de": "Labels",
    "en": "Labels"
@@ -443,41 +287,9 @@
    "de": "Postfach",
    "en": "Mailbox"
   },
-  "mail.deck.hide": {
-   "de": "Postfächer ausblenden",
-   "en": "Hide mailboxes"
-  },
-  "mail.deck.show": {
-   "de": "Postfächer zeigen",
-   "en": "Show mailboxes"
-  },
-  "mail.deck.showUnread": {
-   "de": "Postfächer zeigen · neue Mail in {1}",
-   "en": "Show mailboxes · new mail in {1}"
-  },
-  "mail.strip.outboxNotSent": {
-   "de": "Postausgang · Nicht gesendet",
-   "en": "Outbox · Not sent"
-  },
-  "mail.notice.tooLarge.title": {
-   "de": "Mail zu groß",
-   "en": "Message too large"
-  },
-  "mail.notice.tooLarge.text": {
-   "de": "Mit den Anhängen ist die Mail größer, als das Postfach senden darf.",
-   "en": "With its attachments, the message is larger than the mailbox can send."
-  },
-  "mail.notice.tooLarge.act": {
-   "de": "Anhänge ändern",
-   "en": "Change Attachments"
-  },
   "mail.draft.tooLarge": {
    "de": "Zu groß",
    "en": "Too large"
-  },
-  "mail.image.blocked": {
-   "de": "Bild blockiert",
-   "en": "Image blocked"
   },
   "mail.draft.noSubject": {
    "de": "Ohne Betreff",
@@ -542,32 +354,6 @@
   "mail.list.signInExpired.text": {
    "de": "Anmeldung abgelaufen. Die zuletzt geladenen Mails bleiben lesbar; Gesendetes wartet im Postausgang.",
    "en": "Sign-in expired. The most recently loaded mails stay readable; sent mail waits in the outbox."
-  },
-  "mail.overview.tip": {
-   "de": {
-    "one": "Übersicht · %lld Karte",
-    "other": "Übersicht · %lld Karten"
-   },
-   "en": {
-    "one": "Overview · %lld card",
-    "other": "Overview · %lld cards"
-   }
-  },
-  "mail.pick.add": {
-   "de": "Auswählen",
-   "en": "Select"
-  },
-  "mail.pick.all": {
-   "de": "Alle wählen",
-   "en": "Select all"
-  },
-  "mail.pick.read": {
-   "de": "Gelesen / ungelesen",
-   "en": "Read / unread"
-  },
-  "mail.pick.remove": {
-   "de": "Auswahl entfernen",
-   "en": "Remove from selection"
   },
   "mail.quote.hide": {
    "de": "Zitat ausblenden",
@@ -693,56 +479,6 @@
    "de": "Ungelesen",
    "en": "Unread"
   },
-  "mail.search.label": {
-   "de": "Liste durchsuchen",
-   "en": "Search list"
-  },
-  "mail.search.open": {
-   "de": "In der Liste suchen",
-   "en": "Search in the list"
-  },
-  "mail.search.placeholder.all": {
-   "de": "In allen Ordnern suchen",
-   "en": "Search in all folders"
-  },
-  "mail.search.placeholder.here": {
-   "de": "In {1} suchen",
-   "en": "Search in {1}"
-  },
-  "mail.search.results": {
-   "de": {
-    "one": "%lld Treffer in allen Ordnern",
-    "other": "%lld Treffer in allen Ordnern"
-   },
-   "en": {
-    "one": "%lld result in all folders",
-    "other": "%lld results in all folders"
-   }
-  },
-  "mail.search.scope.all": {
-   "de": "Überall",
-   "en": "Everywhere"
-  },
-  "mail.search.scope.here": {
-   "de": "Nur {1}",
-   "en": "Only {1}"
-  },
-  "mail.search.tip.all": {
-   "de": "Sucht in allen Ordnern außer Spam und Papierkorb. Klicken: nur in {1}",
-   "en": "Searches all folders except spam and trash. Click: only in {1}"
-  },
-  "mail.search.tip.here": {
-   "de": "Sucht nur in {1}. Klicken: überall suchen",
-   "en": "Searches only in {1}. Click: search everywhere"
-  },
-  "mail.suggest.contact": {
-   "de": "Kontakt",
-   "en": "Contact"
-  },
-  "mail.suggest.sender": {
-   "de": "Absender",
-   "en": "Sender"
-  },
   "mail.toast.addressCopied": {
    "de": "Adresse kopiert",
    "en": "Address copied"
@@ -822,14 +558,6 @@
   "mail.toast.attachmentCopied": {
    "de": "Kopiert nach {1}",
    "en": "Copied to {1}"
-  },
-  "mail.failure.projectSave": {
-   "de": "Nicht gesichert · Projektordner nicht erreichbar",
-   "en": "Not saved · project folder unavailable"
-  },
-  "mail.failure.pdf": {
-   "de": "PDF nicht gesichert",
-   "en": "PDF not saved"
   },
   "mail.toast.purged": {
    "de": "Endgültig gelöscht",
@@ -951,72 +679,6 @@
    "de": "Erneut sichern",
    "en": "Save Again"
   },
-  "mail.notice.offline.title": {
-   "de": "Keine Verbindung",
-   "en": "No connection"
-  },
-  "mail.notice.offline.text": {
-   "de": "Die zuletzt geladenen Mails bleiben lesbar.",
-   "en": "The most recently loaded messages stay readable."
-  },
-  "mail.notice.outboxUnsaved.title": {
-   "de": "Postausgang nicht gesichert",
-   "en": "Outbox not saved"
-  },
-  "mail.notice.outboxUnsaved.text": {
-   "de": {
-    "one": "%lld Mail liegt nur im Arbeitsspeicher und geht beim Beenden verloren.",
-    "other": "%lld Mails liegen nur im Arbeitsspeicher und gehen beim Beenden verloren."
-   },
-   "en": {
-    "one": "%lld message exists only in memory and will be lost when you quit.",
-    "other": "%lld messages exist only in memory and will be lost when you quit."
-   }
-  },
-  "mail.failure.archive": {
-   "de": "Archivieren fehlgeschlagen",
-   "en": "Couldn’t archive"
-  },
-  "mail.failure.move": {
-   "de": "Verschieben fehlgeschlagen",
-   "en": "Couldn’t move"
-  },
-  "mail.failure.delete": {
-   "de": "Löschen fehlgeschlagen",
-   "en": "Couldn’t delete"
-  },
-  "mail.failure.flag": {
-   "de": "Markieren fehlgeschlagen",
-   "en": "Couldn’t flag"
-  },
-  "mail.failure.read": {
-   "de": "Nachricht nicht geöffnet",
-   "en": "Couldn’t open message"
-  },
-  "mail.failure.attachment": {
-   "de": "Anhang nicht geladen",
-   "en": "Couldn’t load attachment"
-  },
-  "mail.failure.sentCopy": {
-   "de": "Gesendet · Kopie nicht in „Gesendet“ abgelegt",
-   "en": "Sent · Copy not filed in Sent"
-  },
-  "mail.failure.sentCopy.full": {
-   "de": "Gesendet · Postfach voll, Kopie nicht abgelegt",
-   "en": "Sent · Mailbox full, copy not filed"
-  },
-  "mail.failure.thread": {
-   "de": "Verlauf nicht geladen",
-   "en": "Couldn’t load conversation"
-  },
-  "mail.failure.draft": {
-   "de": "Entwurf nicht geöffnet",
-   "en": "Couldn’t open draft"
-  },
-  "mail.failure.quote": {
-   "de": "Nachricht nicht geladen, Zitat nur aus der Vorschau",
-   "en": "Message not loaded, quote taken from the preview only"
-  },
   "mail.empty.inbox": {
    "de": "Keine Nachrichten im Eingang.",
    "en": "No messages in Inbox."
@@ -1065,38 +727,6 @@
    "de": "Name",
    "en": "Name"
   },
-  "settings.signature.head": {
-   "de": "Signatur · {1}",
-   "en": "Signature · {1}"
-  },
-  "settings.signature.area": {
-   "de": "Signatur {1}",
-   "en": "Signature {1}"
-  },
-  "settings.signature.empty": {
-   "de": "Für dieses Postfach gibt es keine Signatur.",
-   "en": "This mailbox has no signature."
-  },
-  "settings.signature.create": {
-   "de": "Signatur anlegen",
-   "en": "Add Signature"
-  },
-  "settings.signature.new": {
-   "de": "Unter neue Mails setzen",
-   "en": "Place under new messages"
-  },
-  "settings.signature.new.sub": {
-   "de": "Antworten und Weiterleitungen eingeschlossen",
-   "en": "Including replies and forwards"
-  },
-  "settings.signature.above": {
-   "de": "Über zitiertem Text setzen",
-   "en": "Place above quoted text"
-  },
-  "settings.signature.remove": {
-   "de": "Signatur entfernen",
-   "en": "Remove Signature"
-  },
   "mail.compose.signature.none": {
    "de": "Keine Signatur",
    "en": "No Signature"
@@ -1109,101 +739,13 @@
    "de": "Postausgang",
    "en": "Outbox"
   },
-  "mail.outbox.state.waiting": {
-   "de": "Wartet auf Verbindung",
-   "en": "Waiting for connection"
-  },
-  "mail.outbox.state.sending": {
-   "de": "Sendet …",
-   "en": "Sending …"
-  },
-  "mail.outbox.confirm.question": {
-   "de": "Ungeprüft senden?",
-   "en": "Send unchecked?"
-  },
-  "mail.outbox.confirm.yes": {
-   "de": "Ja",
-   "en": "Yes"
-  },
-  "mail.outbox.toast.sent": {
-   "de": "Gesendet",
-   "en": "Sent"
-  },
-  "settings.disconnect.local": {
-   "de": "Die Mails dieses POP-Kontos liegen nur auf diesem Mac und werden gelöscht.",
-   "en": "This POP account's mail exists only on this Mac and will be deleted."
-  },
-  "settings.disconnect.waiting": {
-   "de": {
-    "one": "Eine ungesendete Mail im Postausgang geht verloren.",
-    "other": "%lld ungesendete Mails im Postausgang gehen verloren."
-   },
-   "en": {
-    "one": "One unsent mail in the outbox will be lost.",
-    "other": "%lld unsent mails in the outbox will be lost."
-   }
-  },
-  "mail.signature.hide": {
-   "de": "Signatur ausblenden",
-   "en": "Hide signature"
-  },
-  "mail.signature.show": {
-   "de": "Signatur zeigen",
-   "en": "Show signature"
-  },
   "field.imap.incomingProtocol": {
    "de": "Kontoart",
    "en": "Account type"
   },
-  "mail.projectFiles.noRoot": {
-   "de": "Kein Projektordner gewählt",
-   "en": "No project folder chosen"
-  },
-  "mail.projectFiles.chooseRoot": {
-   "de": "Projektordner wählen …",
-   "en": "Choose Project Folder …"
-  },
-  "mail.projectFiles.loading": {
-   "de": "Lädt …",
-   "en": "Loading …"
-  },
-  "mail.projectFiles.empty": {
-   "de": "Keine Dateien",
-   "en": "No files"
-  },
-  "mail.projectFiles.loadFailed": {
-   "de": "Ordner nicht geladen",
-   "en": "Couldn’t load folder"
-  },
-  "mail.saveMail.menu": {
-   "de": "Mail in Projektordner sichern",
-   "en": "Save Message to Project Folder"
-  },
-  "mail.saveMail.chooseProject": {
-   "de": "Sichern in Projekt",
-   "en": "Save to Project"
-  },
   "mail.toast.notSentInDrafts": {
    "de": "Nicht gesendet · im Ordner Entwürfe",
    "en": "Not sent · in Drafts"
-  },
-  "mail.outbox.state.failed": {
-   "de": "Nicht gesendet · Prüfung fehlgeschlagen",
-   "en": "Not sent · check failed"
-  },
-  "mail.outbox.state.checking": {
-   "de": "Prüft, ob schon gesendet …",
-   "en": "Checking whether already sent …"
-  },
-  "mail.date.inDays": {
-   "de": {
-    "one": "In %lld Tag",
-    "other": "In %lld Tagen"
-   },
-   "en": {
-    "one": "In %lld day",
-    "other": "In %lld days"
-   }
   },
   "mail.action.laterSend": {
    "de": "Später senden …",
@@ -1284,14 +826,6 @@
   "mail.empty.later": {
    "de": "Nichts zum späteren Senden.",
    "en": "Nothing to send later."
-  },
-  "mail.rechnungen": {
-   "de": "Rechnungen",
-   "en": "Invoices"
-  },
-  "mail.lieferanten": {
-   "de": "Lieferanten",
-   "en": "Suppliers"
   },
   "mail.entwurfVerworfen": {
    "de": "Entwurf verworfen",
