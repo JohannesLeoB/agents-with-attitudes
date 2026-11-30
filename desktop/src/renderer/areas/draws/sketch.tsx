@@ -1,6 +1,6 @@
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { CanvasStage, GlassPanel, LayerButton, PrintedSketch, StageCorner, StageHandle, StageNotice, StageTray, SymbolButton, Swatches, TextButton, ToolTray } from "../../chrome";
-import { BlockHead, BlockNote, Buttons, FieldRow, Slider, Toggle, ValueField } from "../../chrome";
+import { BlockHead, BlockNote, Buttons, FieldRow, Slider, Toggle, ValueField, MenuChevron, showMenu } from "../../chrome";
 import { readNumber } from "../../../shared/basics";
 import { exportFile, fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { fail, notify } from "../../core/notices";
@@ -8,7 +8,7 @@ import { createStore, newId, patch } from "../../core/store";
 import { useFileUrl } from "../stash/cards";
 import { t } from "../../core/texts";
 import { pdf } from "../../core/print";
-import { choosePaper, pageSize } from "../../core/paper";
+import { pageSize, paperMenu } from "../../core/paper";
 import {
   drafts,
   editSketch,
@@ -306,7 +306,7 @@ export function SketchCanvas() {
   );
 }
 
-async function exportSketch(as: "png" | "pdf") {
+async function exportSketch(as: "png" | "pdf", format?: string) {
   const sketch = sketchOf();
   const title = drafts.get().title;
   let photo: ImageBitmap | null = null;
@@ -316,8 +316,6 @@ async function exportSketch(as: "png" | "pdf") {
     photo = await createImageBitmap(blob);
   }
   const canvas = s.render(sketch, photo);
-  const format = as === "pdf" ? await choosePaper() : undefined;
-  if (as === "pdf" && !format) return;
   if (as === "png") {
     canvas.toBlob((blob) => blob && void exportFile(`${title}.png`, blob), "image/png");
     return;
@@ -448,9 +446,10 @@ export const SketchFoot = () => (
   <>
     <span className="spacer" />
     <TextButton onClick={() => void exportSketch("png")}>{t("draws.board.picture")}</TextButton>
-    <TextButton accent icon="export" onClick={() => void exportSketch("pdf")}>
+    <TextButton accent icon="export" onClick={() => void exportSketch("pdf")} onContextMenu={(event) => showMenu(event, paperMenu((format) => void exportSketch("pdf", format)))}>
       {t("draws.compile.offer.pdf")}
     </TextButton>
+    <MenuChevron help={t("chrome.paper")} entries={paperMenu((format) => void exportSketch("pdf", format))} />
   </>
 );
 

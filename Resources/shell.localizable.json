@@ -1832,6 +1832,14 @@
   "settings.paper.turn.landscape": {
    "de": "Querformat",
    "en": "Landscape"
+  },
+  "chrome.paper": {
+   "de": "Papierformat wählen",
+   "en": "Choose paper format"
+  },
+  "chrome.more": {
+   "de": "Weitere Möglichkeiten",
+   "en": "More ways"
   }
  }
 }

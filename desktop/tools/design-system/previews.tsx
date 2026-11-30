@@ -19,6 +19,7 @@ import {
   LaneRow,
   Mark,
   Menu,
+  MenuChevron,
   NumberField,
   Placeholder,
   Rail,
@@ -1070,7 +1071,15 @@ scenes.PrintedPage = () => (
 /** The menu panel on its own, without the host that places it. */
 scenes.Menu = () => (
   <div className="menu" style={{ display: 'inline-block' }}>
-    <Menu entries={[{ label: 'Antworten', hint: '⌘R' }, { label: 'Weiterleiten' }, { label: 'Ungelesen', checked: true }, 'separator', { label: 'In Rechnungen legen', disabled: true }, { label: 'Löschen', signal: true }]} />
+    <Menu entries={[{ label: 'Antworten', hint: '⌘R' }, { label: 'Drucken', more: [{ label: 'A4', checked: true }, { label: 'A3' }, { label: 'Letter' }] }, { label: 'Weiterleiten' }, { label: 'Ungelesen', checked: true }, 'separator', { label: 'In Rechnungen legen', disabled: true }, { label: 'Löschen', signal: true }]} />
+  </div>
+)
+
+/** A button that does its thing at once, with the chevron beside it for the other ways. */
+scenes.MenuChevron = () => (
+  <div className="line">
+    <TextButton accent icon="export">PDF</TextButton>
+    <MenuChevron help="Papierformat wählen" entries={[{ label: 'A4', checked: true }, { label: 'A3' }, { label: 'Letter' }]} />
   </div>
 )
 

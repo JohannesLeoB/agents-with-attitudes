@@ -462,5 +462,9 @@
  "EstimateLearning": {
   "group": "Felder",
   "height": 380
+ },
+ "MenuChevron": {
+  "group": "Flächen",
+  "height": 120
  }
 }

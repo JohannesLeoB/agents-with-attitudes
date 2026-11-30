@@ -16,8 +16,8 @@ for (const part of MATERIAL_PARTS)
   registerTarget({ id: part, label: t("projects.part." + part), choices: projectChoices, empty: t("stash.checkout.noProject"), run: (pieces, choice) => addMaterial(pieces, choice, part) });
 registerTarget({ id: "take", label: t("stash.ausDemLagerEntnehmen"), run: takeFromStock });
 registerTarget({ id: "csv", label: t("stash.listeAlsCsv"), run: exportPiecesCsv });
-registerTarget({ id: "samples", label: t("stash.musterlisteAlsPdf"), run: exportPiecesPdf });
-registerTarget({ id: "appliances", label: t("stash.geraeteliste"), choices: projectChoices, run: placeApplianceList });
+registerTarget({ id: "samples", label: t("stash.musterlisteAlsPdf"), paper: true, run: exportPiecesPdf });
+registerTarget({ id: "appliances", label: t("stash.geraeteliste"), choices: projectChoices, paper: true, run: placeApplianceList });
 registerTarget({ id: "zip", label: t("stash.listeAlsZip"), run: exportPiecesZip });
 
 /** The offer target: the pieces become the positions of an offer draft in sevDesk for the project's customer. */

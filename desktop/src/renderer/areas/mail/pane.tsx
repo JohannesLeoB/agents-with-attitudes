@@ -2,12 +2,12 @@ import { type MouseEvent, useEffect, useRef } from "react";
 import { Chip, ChipRow, Glyph, Mark, Placeholder, SymbolButton } from "../../chrome";
 import { FootAction, Lane, LoadMore, PrintedLetter, type StackCard, StackLane } from "../../chrome";
 import { FacetList, RichEmphasis, RichRow, Tiles } from "../../chrome";
-import { type MenuEntry, showMenu } from "../../chrome";
+import { type MenuEntry, MenuChevron, showMenu } from "../../chrome";
 import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { pickFiles } from "../../core/files";
 import { initials, listDate, longDate, matchesItem } from "../../core/format";
-import { choosePaper, pageSize } from "../../core/paper";
+import { pageSize, paperMenu } from "../../core/paper";
 import { print } from "../../core/print";
 import { place } from "../../core/store";
 import { t } from "../../core/texts";
@@ -22,9 +22,7 @@ const FILTERS: [m.Filter, string][] = [
   ["attachments", t("mail.filter.attachments")],
 ];
 
-const printMessage = async (message: m.Message) => {
-  const format = await choosePaper();
-  if (!format) return;
+const printMessage = (message: m.Message, format?: string) => {
   print(
     <PrintedLetter title={message.subject} line={t("mail.print.line", message.from, longDate(message.at), message.to)} body={message.body} />,
     pageSize("portrait", format),
@@ -50,7 +48,7 @@ function commands(message: m.Message): MenuEntry[] {
       label: message.flagged ? t("mail.action.unstar") : t("mail.action.star"),
       run: () => void m.setFlagged(message, !message.flagged),
     },
-    { label: t("mail.drucken"), run: () => printMessage(message) },
+    { label: t("mail.drucken"), run: () => printMessage(message), more: paperMenu((format) => printMessage(message, format)) },
     "separator",
     ...newestFirst(list).map((project) => ({
       find: true,
@@ -269,7 +267,13 @@ function card(state: m.MailState, id: string): StackCard[] {
             <SymbolButton icon="forward" help={t("mail.action.forward")} onClick={() => void m.reply(message, "forward")} />
             <SymbolButton icon="pin" help={t("assistant.area.pin")} on={pinned} onClick={() => m.togglePin(id)} />
             <span className="spacer" />
-            <SymbolButton icon="print" help={t("mail.action.print")} onClick={() => printMessage(message)} />
+            <SymbolButton
+              icon="print"
+              help={t("mail.action.print")}
+              onClick={() => printMessage(message)}
+              onContextMenu={(event) => showMenu(event, paperMenu((format) => printMessage(message, format)))}
+            />
+            <MenuChevron help={t("chrome.paper")} entries={paperMenu((format) => printMessage(message, format))} />
             <SymbolButton icon="trash" help={t("mail.action.trash")} signal onClick={() => m.moveToRole(message, "trash")} />
           </>
         ),

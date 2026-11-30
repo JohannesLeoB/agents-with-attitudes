@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { Mark, PageHandle, PageItem, PagePicture, PageSheet, PageStage, PageTabs, PageText, PageTextArea, PrintedPage, SymbolButton, TextButton } from "../../chrome";
 import { BlockHead, BlockNote, Buttons, FieldRow, Slider } from "../../chrome";
-import { RichRow } from "../../chrome";
+import { RichRow, MenuChevron, showMenu } from "../../chrome";
 import { fileBlob, keepFile, pickFiles, pictureOf } from "../../core/files";
 import { initials } from "../../core/format";
 import { notify } from "../../core/notices";
@@ -9,7 +9,7 @@ import { newId, patch } from "../../core/store";
 import setup from "@resources/draws_setup.json";
 import { useFileUrl } from "../stash/cards";
 import { pdf } from "../../core/print";
-import { choosePaper, pageSize, paperPoints } from "../../core/paper";
+import { pageSize, paperMenu, paperPoints } from "../../core/paper";
 import { t, tn } from "../../core/texts";
 import { type BoardItem, type BoardPage, type Moodboard, boardOf, drafts, editBoard, useBoard } from "./drafts";
 
@@ -304,7 +304,7 @@ export function BoardInspector() {
 }
 
 /** Every page of the moodboard on its own sheet, items where they sit; pictures come from the app's file store. */
-function BoardPaper({ pages, urls, format }: { pages: BoardPage[]; urls: Map<string, string>; format: string }) {
+function BoardPaper({ pages, urls, format }: { pages: BoardPage[]; urls: Map<string, string>; format?: string }) {
   const paper = paperPoints("landscape", format);
   return (
     <>
@@ -325,9 +325,7 @@ function BoardPaper({ pages, urls, format }: { pages: BoardPage[]; urls: Map<str
   );
 }
 
-async function exportBoard() {
-  const format = await choosePaper();
-  if (!format) return;
+async function exportBoard(format?: string) {
   const board = boardOf();
   const title = drafts.get().title;
   const urls = new Map<string, string>();
@@ -347,8 +345,9 @@ async function exportBoard() {
 export const BoardFoot = () => (
   <>
     <span className="spacer" />
-    <TextButton accent icon="export" onClick={() => void exportBoard()}>
+    <TextButton accent icon="export" onClick={() => void exportBoard()} onContextMenu={(event) => showMenu(event, paperMenu((format) => void exportBoard(format)))}>
       {t("draws.compile.offer.pdf")}
     </TextButton>
+    <MenuChevron help={t("chrome.paper")} entries={paperMenu((format) => void exportBoard(format))} />
   </>
 );

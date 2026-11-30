@@ -47,7 +47,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: var(--glow);
+  /* the lights glow softly behind the eyes: the mood's glow, held back by half */
+  opacity: calc(var(--glow) * var(--opacity-55));
   transition: opacity var(--motion-duration-expand) var(--motion-easing-ease);
   animation: orbit-turn calc(var(--motion-duration-blobBlinkInterval) * 2 / var(--pace)) linear infinite;
 }

@@ -1,6 +1,6 @@
 // Paper formats are data the app offers and processes, not tokens (#91): the DIN series and the American sizes, in millimetres, upright.
 // The format and the turn are a setting; A4 is the default, and each export lays its sheet out on the chosen paper.
-import { showMenuAt } from "../chrome";
+import type { MenuEntry } from "../chrome";
 import { t } from "./texts";
 import { settings } from "../areas/settings/model";
 
@@ -40,20 +40,6 @@ export const paperPoints = (natural: Turn, format?: string) => {
   return { width: width * POINTS_PER_MM, height: height * POINTS_PER_MM };
 };
 
-let lastPointer = { x: 0, y: 0 };
-if (typeof addEventListener === "function") addEventListener("pointerdown", (event) => void (lastPointer = { x: event.clientX, y: event.clientY }), true);
-
-/**
- * The small menu at an export: the formats, the one set in Settings ticked. It opens where the click that started the export was.
- * Resolves with the format chosen for this export only, or `undefined` when the menu was dismissed (the export does not happen).
- */
-export const choosePaper = () =>
-  new Promise<string | undefined>((resolve) => {
-    const now = settings.get().paper;
-    showMenuAt(
-      lastPointer.x,
-      lastPointer.y,
-      PAPERS.map((paper) => ({ label: t(`settings.paper.${paper.id}`), checked: paper.id === now, run: () => resolve(paper.id) })),
-      () => resolve(undefined),
-    );
-  });
+/** The formats as menu entries, the one set in Settings ticked; `run` exports at the chosen format, for that export only. */
+export const paperMenu = (run: (format: string) => void): MenuEntry[] =>
+  PAPERS.map((paper) => ({ label: t(`settings.paper.${paper.id}`), checked: paper.id === settings.get().paper, run: () => run(paper.id) }));

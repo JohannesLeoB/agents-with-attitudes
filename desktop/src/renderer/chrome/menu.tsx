@@ -8,7 +8,7 @@ import { GlassPanel } from './tools'
 import './menu.css'
 
 export type MenuEntry =
-  | { label: string; run?: () => void; checked?: boolean; signal?: boolean; disabled?: boolean; hint?: string; find?: boolean }
+  | { label: string; run?: () => void; checked?: boolean; signal?: boolean; disabled?: boolean; hint?: string; find?: boolean; more?: MenuEntry[] }
   | 'separator'
 
 /**
@@ -44,10 +44,31 @@ export function Menu({ entries, onDone }: { entries: MenuEntry[]; onDone?: () =>
                   onDone?.()
                   entry.run?.()
                 }}
+                onContextMenu={
+                  entry.more &&
+                  ((event) => {
+                    event.preventDefault()
+                    showMenuAt(event.clientX, event.clientY, entry.more!)
+                  })
+                }
               >
                 <span>{entry.label}</span>
                 {entry.hint && <small>{entry.hint}</small>}
                 {entry.checked && <Glyph icon="check" small />}
+                {entry.more && (
+                  <span
+                    className="menu-more"
+                    role="button"
+                    aria-label={t('chrome.more')}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      const box = event.currentTarget.getBoundingClientRect()
+                      showMenuAt(box.left, box.bottom + token('--size-4'), entry.more!)
+                    }}
+                  >
+                    <Glyph icon="chevron" small />
+                  </span>
+                )}
               </button>
             )
           )}
@@ -80,6 +101,15 @@ export function showMenu(event: MouseEvent, entries: MenuEntry[]) {
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
   const gap = token('--size-4')
   show({ x: box.left, y: box.bottom + gap, entries })
+}
+
+/** A small chevron beside a button: it opens the menu of the other ways to do what the button does (the button itself does it at once). */
+export function MenuChevron({ help, entries }: { help: string; entries: MenuEntry[] }) {
+  return (
+    <button className="menu-chevron" title={help} aria-label={help} onClick={(event) => showMenu(event, entries)}>
+      <Glyph icon="chevron" small />
+    </button>
+  )
 }
 
 /** Opens at a place; `dismissed` runs when the menu is closed without an entry (a click beside it, Escape). */

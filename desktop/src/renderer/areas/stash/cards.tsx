@@ -1,4 +1,4 @@
-import { choosePaper, pageSize } from "../../core/paper";
+import { pageSize } from "../../core/paper";
 import { useEffect, useState } from "react";
 import { Picture, PrintedList, showMenu, SymbolButton, TextButton } from "../../chrome";
 import { AddRow, BlockHead, BlockNote, Buttons, Choice, FieldRow, ValueField, ValueText } from "../../chrome";
@@ -311,9 +311,7 @@ export function ImportCard({
 }
 
 /** Checkout to a sample list: the pieces as a PDF, each with its picture, its values and its amount. */
-export async function exportPiecesPdf(pieces: Piece[]) {
-  const format = await choosePaper();
-  if (!format) return;
+export async function exportPiecesPdf(pieces: Piece[], _choice?: string, format?: string) {
   const urls = new Map<string, string>();
   for (const piece of pieces) {
     const blob = piece.image ? await fileBlob(piece.image) : undefined;
@@ -331,10 +329,8 @@ export async function exportPiecesPdf(pieces: Piece[]) {
 }
 
 /** Checkout to an appliance list for the joiner: position, maker number, title, maker, group and amount, as a PDF and a CSV in the project's folder for the trades (the project folder when the scheme names none). */
-export async function placeApplianceList(pieces: Piece[], projectId?: string) {
+export async function placeApplianceList(pieces: Piece[], projectId?: string, format?: string) {
   if (!projectId) return;
-  const format = await choosePaper();
-  if (!format) return;
   const head = [t("projects.appliances.position"), t("stash.role.makerNumber"), t("stash.role.title"), t("stash.role.maker"), t("stash.role.group"), t("projects.appliances.quantity")];
   const rows = pieces.map((piece, index) => [String(index + 1), piece.roles?.makerNumber ?? "", piece.title, piece.roles?.maker ?? "", piece.roles?.group ?? "", String(piece.amount)]);
   const title = t("projects.appliances.title");
