@@ -8,7 +8,7 @@
   column-gap: var(--size-12);
   min-height: var(--size-44);
   margin: 0 var(--size-8);
-  padding: var(--size-8) var(--size-8);
+  padding: var(--raster-air-body) var(--raster-air-body);
   border-bottom: var(--size-1) solid var(--color-line);
 }
 /* A label breaks between words, or by hyphenation of the document's language, never in the middle of a word. */
@@ -194,13 +194,13 @@ textarea.value-field {
   padding: var(--size-12) var(--size-16);
 }
 .block-head {
-  padding: var(--size-20) var(--size-16) var(--size-4);
+  padding: calc(var(--raster-air-body) + var(--raster-air-title)) var(--size-16) var(--raster-air-caption);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   font-weight: var(--typography-weight-regular);
 }
 .block-note {
-  padding: var(--size-12) var(--size-16);
+  padding: calc(var(--raster-air-body) + var(--raster-air-caption)) var(--size-16);
   color: var(--color-inkTertiary);
   font-size: var(--typography-size-small);
   line-height: var(--typography-lineHeight-small);

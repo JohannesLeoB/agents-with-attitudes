@@ -16,8 +16,22 @@
   --raster-rowInset: calc(var(--size-16) - var(--raster-listInset));
   --raster-markGap: calc(var(--size-64) - var(--size-16) - var(--size-28));
   --raster-laneRest: calc(var(--size-56) * 5);
+  /* The blob awake covers the two folded lanes and the gap between them; a name that does not fit takes the width of a lane at rest. */
+  --raster-blobAwake: calc(var(--size-56) * 2 + var(--size-12));
+  /* The air a text style carries, in steps of the ladder: bigger and bolder type gets more. Parts take their distance to the text from the style
+     (caption, body, title) and never set an inner padding of their own. Measured to the visible type: above to the cap height, below to the baseline. */
+  --raster-air-caption: var(--size-4);
+  --raster-air-body: var(--size-8);
+  --raster-air-title: var(--size-12);
   /* A folded lane is a pill one step wide: its mark at the top is concentric to the half circle. */
   --raster-railRadius: calc(var(--size-56) / 2);
+}
+/* Text beside a mark: the line box is cut to the cap height above and the baseline below, so the middle of the capitals sits on the middle of the mark.
+   The room the descenders need is given back as padding and taken from the layout again by the margin, so nothing is clipped and nothing moves. */
+.optical {
+  text-box: trim-both cap alphabetic;
+  padding-block-end: var(--raster-air-caption);
+  margin-block-end: calc(var(--raster-air-caption) * -1);
 }
 * {
   box-sizing: border-box;

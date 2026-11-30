@@ -40,6 +40,10 @@
   white-space: nowrap;
 }
 .lane-head h2 > span:first-child {
+  /* beside the marks of the head: .optical */
+  text-box: trim-both cap alphabetic;
+  padding-block-end: var(--raster-air-caption);
+  margin-block-end: calc(var(--raster-air-caption) * -1);
   overflow: hidden;
   text-overflow: ellipsis;
 }
