@@ -1784,6 +1784,58 @@
   "shell.notice.title": {
    "de": "alfa_os",
    "en": "alfa_os"
+  },
+  "settings.section.paper": {
+   "de": "Papier",
+   "en": "Paper"
+  },
+  "settings.section.paper.detail": {
+   "de": "Format und Ausrichtung für Druck und Export",
+   "en": "Format and orientation for print and export"
+  },
+  "settings.paper.format": {
+   "de": "Format",
+   "en": "Format"
+  },
+  "settings.paper.turn": {
+   "de": "Ausrichtung",
+   "en": "Orientation"
+  },
+  "settings.paper.a3": {
+   "de": "A3",
+   "en": "A3"
+  },
+  "settings.paper.a4": {
+   "de": "A4",
+   "en": "A4"
+  },
+  "settings.paper.a5": {
+   "de": "A5",
+   "en": "A5"
+  },
+  "settings.paper.a6": {
+   "de": "A6",
+   "en": "A6"
+  },
+  "settings.paper.letter": {
+   "de": "Letter",
+   "en": "Letter"
+  },
+  "settings.paper.legal": {
+   "de": "Legal",
+   "en": "Legal"
+  },
+  "settings.paper.turn.auto": {
+   "de": "Nach Inhalt",
+   "en": "By content"
+  },
+  "settings.paper.turn.portrait": {
+   "de": "Hochformat",
+   "en": "Portrait"
+  },
+  "settings.paper.turn.landscape": {
+   "de": "Querformat",
+   "en": "Landscape"
   }
  }
 }

@@ -9,6 +9,7 @@ import { newId, patch } from "../../core/store";
 import setup from "@resources/draws_setup.json";
 import { useFileUrl } from "../stash/cards";
 import { pdf } from "../../core/print";
+import { pageSize, paperPoints } from "../../core/paper";
 import { t, tn } from "../../core/texts";
 import { type BoardItem, type BoardPage, type Moodboard, boardOf, drafts, editBoard, useBoard } from "./drafts";
 
@@ -304,10 +305,11 @@ export function BoardInspector() {
 
 /** Every page of the moodboard on its own sheet, items where they sit; pictures come from the app's file store. */
 function BoardPaper({ pages, urls }: { pages: BoardPage[]; urls: Map<string, string> }) {
+  const paper = paperPoints("landscape");
   return (
     <>
       {pages.map((page) => (
-        <PrintedPage key={page.id} width={PAGE.w} height={PAGE.h}>
+        <PrintedPage key={page.id} width={PAGE.w} height={PAGE.h} paper={paper}>
           {page.items.map((item) => {
             const at = { left: `${item.x}pt`, top: `${item.y}pt`, width: `${item.w}pt`, height: `${item.h}pt` };
             if (item.file) return urls.has(item.file) ? <img key={item.id} src={urls.get(item.file)} alt="" style={at} /> : <p key={item.id} style={at}>{t("draws.board.missingPicture")}</p>;
@@ -335,7 +337,7 @@ async function exportBoard() {
       else missing++;
     }
   if (missing) notify(t("draws.board.missingCount", missing));
-  const saved = await pdf(title, <BoardPaper pages={board.pages} urls={urls} />, `${PAGE.w}pt ${PAGE.h}pt`);
+  const saved = await pdf(title, <BoardPaper pages={board.pages} urls={urls} />, pageSize("landscape"));
   urls.forEach((url) => URL.revokeObjectURL(url));
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }

@@ -16,6 +16,7 @@ import {
 import { lockSetPasscode, projectsChooseFolder, projectsRoot } from "../../core/bridge";
 import * as locking from "../../core/lock";
 import { exportFile } from "../../core/files";
+import { PAPERS, TURNS } from "../../core/paper";
 import { listedAreas } from "../../core/area";
 import { go } from "../../core/store";
 import { fail, notify } from "../../core/notices";
@@ -220,6 +221,31 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
       </>
     );
   if (id === "lock") return <LockCard />;
+  if (id === "paper")
+    return (
+      <>
+        <FieldRow label={t("settings.paper.format")}>
+          <Choice
+            value={s.paper}
+            onChange={(v) => set({ paper: v })}
+            options={shown(
+              PAPERS.map((paper) => [paper.id, t(`settings.paper.${paper.id}`)]),
+              s.paper,
+            )}
+          />
+        </FieldRow>
+        <FieldRow label={t("settings.paper.turn")}>
+          <Segmented
+            value={s.paperTurn}
+            onChange={(v) => set({ paperTurn: v })}
+            options={shown(
+              TURNS.map((turn) => [turn, t(`settings.paper.turn.${turn}`)]),
+              s.paperTurn,
+            )}
+          />
+        </FieldRow>
+      </>
+    );
   if (id === "account")
     return (
       <>

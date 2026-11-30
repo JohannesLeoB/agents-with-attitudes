@@ -184,9 +184,19 @@ export const PrintedSketch = ({ picture, caption, facts = [], rows = [], total }
   </figure>
 )
 
-/** One moodboard page on paper, `width` by `height` points; its pieces are laid out where they sit (each a picture or a text with its own place). */
-export const PrintedPage = ({ width, height, children }: { width: number; height: number; children: ReactNode }) => (
-  <section className="printed-page" style={{ width: `${width}pt`, height: `${height}pt` }}>
-    {children}
-  </section>
-)
+/** One moodboard page on paper, `width` by `height` points; its pieces are laid out where they sit (each a picture or a text with its own place).
+ *  On paper of another size (`paper`, in points) the layout is scaled to fit and centred, so nothing is cut. */
+export const PrintedPage = ({ width, height, paper, children }: { width: number; height: number; paper?: { width: number; height: number }; children: ReactNode }) => {
+  const sheet = paper ?? { width, height }
+  const scale = Math.min(sheet.width / width, sheet.height / height)
+  return (
+    <section className="printed-page" style={{ width: `${sheet.width}pt`, height: `${sheet.height}pt` }}>
+      <div
+        className="printed-fit"
+        style={{ zoom: scale, width: `${width}pt`, height: `${height}pt`, left: `${(sheet.width - width * scale) / 2 / scale}pt`, top: `${(sheet.height - height * scale) / 2 / scale}pt` }}
+      >
+        {children}
+      </div>
+    </section>
+  )
+}

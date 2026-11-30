@@ -2,16 +2,17 @@
 import { type ReactNode, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { pdfBytes, savePDF } from './bridge'
+import { pageSize } from './paper'
 import './print.css'
 
-/** A page size in CSS terms, e.g. "297mm 210mm"; the system default when left out. */
+/** A page size in CSS terms, e.g. "297mm 210mm"; the paper chosen in the settings (A4 unless chosen), turned the way a letter stands, when left out. */
 type Sheet = { content: ReactNode; page?: string }
 
 let current: Sheet = { content: null }
 const listeners = new Set<() => void>()
 
 function show(next: Sheet) {
-  current = next
+  current = { ...next, page: next.page ?? pageSize('portrait') }
   flushSync(() => listeners.forEach((listener) => listener()))
 }
 

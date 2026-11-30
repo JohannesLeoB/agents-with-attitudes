@@ -51,6 +51,12 @@ function entries(s: State, live = connections.get().list): Entry[] {
           text: t("settings.section.lock.detail"),
           meta: s.lock ? t("settings.lock.on") : t("settings.lock.off"),
         },
+        {
+          id: "paper",
+          title: t("settings.section.paper"),
+          text: t("settings.section.paper.detail"),
+          meta: t(`settings.paper.${s.paper}`),
+        },
         { id: "account", title: t("settings.section.account"), text: t("settings.section.account.detail"), meta: t("settings.integrationen") },
       ];
     case "company":

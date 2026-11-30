@@ -189,6 +189,16 @@
   overflow: hidden;
   break-after: page;
 }
+.printed-fit {
+  position: absolute;
+}
+.printed-fit > * {
+  position: absolute;
+  margin: 0;
+  object-fit: cover;
+  white-space: pre-wrap;
+  color: var(--color-sheetInk);
+}
 .printed-page > * {
   position: absolute;
   margin: 0;

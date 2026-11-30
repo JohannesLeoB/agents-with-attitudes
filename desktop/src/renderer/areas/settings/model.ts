@@ -14,7 +14,7 @@ import { FORM, TODAY_DAYS, type ProjectForm } from "./form";
 const SETTING_KEYS = [
   'settings.identity.name', 'settings.identity.role', 'settings.identity.code', 'settings.identity.phone', 'settings.identity.birthdays',
   'settings.company.name', 'settings.company.address', 'settings.company.phone', 'settings.company.web', 'settings.company.mail',
-  'appearance', 'settings.startView', 'settings.lock.on', 'settings.lock.delay', 'settings.privacy.loadImages', 'settings.mail.undoSend', 'settings.gait',
+  'appearance', 'settings.startView', 'settings.lock.on', 'settings.lock.delay', 'settings.privacy.loadImages', 'settings.mail.undoSend', 'settings.gait', 'settings.export.paper', 'settings.export.turn',
   'projects.folder.scheme', 'projects.company.form',
   'projects.folder.path', 'projects.today.days',
   'assistant.role', 'assistant.tone', 'assistant.model', 'assistant.repositories', 'assistant.ask', 'assistant.mcp',
@@ -67,6 +67,9 @@ const defaults = {
   lockDelay: "immediately" as string,
   images: false,
   undoSend: "seconds10" as string,
+  /** The paper exports and prints go on (an id of core/paper.ts) and how it is turned; A4 and "by content" unless chosen. */
+  paper: "a4" as string,
+  paperTurn: "auto" as string,
   folder: { rootPattern: "", folders: [], roles: {}, factsFile: "projekt.json", leadFolder: "_LEADS" } as FolderScheme,
   permissions: Object.fromEntries(PERMISSIONS.map((p) => [p, true])) as Record<string, boolean>,
   form: FORM as ProjectForm,
@@ -110,6 +113,8 @@ function toKeys(d: Data): Record<SettingKey, unknown> {
     "settings.lock.delay": d.lockDelay,
     "settings.privacy.loadImages": d.images,
     "settings.mail.undoSend": d.undoSend,
+    "settings.export.paper": d.paper,
+    "settings.export.turn": d.paperTurn,
     "settings.gait": d.motion,
     "projects.folder.scheme": d.folder,
     "projects.company.form": d.form,
@@ -155,6 +160,8 @@ function fromKeys(found: Record<string, unknown>): Data {
     lockDelay: choice(found["settings.lock.delay"], d.lockDelay),
     images: flag(found["settings.privacy.loadImages"], d.images),
     undoSend: choice(found["settings.mail.undoSend"], d.undoSend),
+    paper: choice(found["settings.export.paper"], d.paper),
+    paperTurn: choice(found["settings.export.turn"], d.paperTurn),
     motion: choice(found["settings.gait"], d.motion),
     folder: ((scheme) => ({ ...scheme, folders: Array.isArray(scheme.folders) ? scheme.folders : [], roles: object(scheme.roles, {}) }))(
       object(found["projects.folder.scheme"], d.folder),

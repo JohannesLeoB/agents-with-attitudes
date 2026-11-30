@@ -8,6 +8,7 @@ import { createStore, newId, patch } from "../../core/store";
 import { useFileUrl } from "../stash/cards";
 import { t } from "../../core/texts";
 import { pdf } from "../../core/print";
+import { pageSize } from "../../core/paper";
 import {
   drafts,
   editSketch,
@@ -334,7 +335,7 @@ async function exportSketch(as: "png" | "pdf") {
       rows={sketch.measures.filter((m) => s.shownIn(sketch, m.layer) && m.layer !== "note").map((m, i): [string, string] => [t("draws.ma", i + 1), `${s.measureText(sketch, m)} mm`])}
       total={sketch.measures.some((m) => m.value !== undefined) ? [t("draws.chain.sum"), `${sketch.measures.reduce((sum, m) => sum + (m.value ?? 0), 0).toLocaleString()} mm`] : undefined}
     />,
-    "297mm 210mm",
+    pageSize("landscape"),
   );
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }
