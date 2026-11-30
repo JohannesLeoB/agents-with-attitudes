@@ -2,6 +2,7 @@
   "name": "alfa-os-desktop",
   "private": true,
   "version": "0.1.0",
+  "repository": "JohannesLeoB/agents-with-attitudes",
   "type": "module",
   "main": "out/main/index.js",
   "scripts": {
@@ -12,6 +13,8 @@
     "snapshot": "electron-vite build && ALFA_SNAPSHOT=out/snapshot electron ."
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "idb-keyval": "^6.2.1",
     "imapflow": "^2.12.2",
     "nodemailer": "^10.6.1",

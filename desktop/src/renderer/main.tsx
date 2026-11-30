@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { isCommandKey, MenuHost } from "./chrome";
+import { assistantArea, ThreadOver } from "./areas/assistant/pane";
+import { loadAssistant, view as assistantView } from "./areas/assistant/model";
 import { drawsArea } from "./areas/draws/pane";
 import { mailArea } from "./areas/mail/pane";
 import { knowledgeArea } from "./areas/knowledge/pane";
@@ -25,7 +27,7 @@ import { Avatar, Blob, Frame, Search } from "./shell/Frame";
 import "@resources/tokens.css";
 
 /** Every surface built here. Names, groups and order come from Resources/areas.json; Today is the start page. */
-const AREAS: Listed[] = listAreas([todayArea], [mailArea, projectsArea, drawsArea, knowledgeArea, stashArea, settingsArea]);
+const AREAS: Listed[] = listAreas([todayArea], [mailArea, assistantArea, projectsArea, drawsArea, knowledgeArea, stashArea, settingsArea]);
 reportToToday(AREAS);
 
 const current = (id: string) => AREAS.find((a) => a.id === id) ?? AREAS[0];
@@ -38,6 +40,7 @@ function App() {
   const area = current(place.use().area);
   const s = settings.use();
   const [searching, setSearching] = useState(false);
+  const panel = assistantView.use().panel;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -59,6 +62,12 @@ function App() {
         return;
       }
       if (!event.metaKey) return;
+      // ⌘J: the assistant over the lane of whatever area is open.
+      if (event.key.toLowerCase() === "j") {
+        event.preventDefault();
+        assistantView.set((state) => ({ panel: !state.panel }));
+        return;
+      }
       const target = AREAS[Number(event.key) - 1];
       // Switching area first commits the field being typed in.
       const leave = (area: string) => {
@@ -82,9 +91,10 @@ function App() {
 
   return (
     <div>
-      <Blob areas={AREAS} current={area.id} onSearch={() => setSearching(true)} />
+      <Blob areas={AREAS} current={area.id} onSearch={() => setSearching(true)} onAssistant={() => assistantView.set((state) => ({ panel: !state.panel }))} />
       <Avatar code={s.profile.code} onClick={() => openSettings("me", "profile")} />
       <Stage key={area.id} area={area} />
+      {panel && area.id !== "assistant" && <ThreadOver close={() => assistantView.set({ panel: false })} />}
       {searching && <Search areas={AREAS} close={() => setSearching(false)} />}
       <MenuHost />
       <Paper />
@@ -112,5 +122,6 @@ void hydrate()
     if (editor) view.set({ editor: editor as Editor });
     void loadStash();
     void loadKnowledge();
+    void loadAssistant();
     createRoot(document.getElementById("root")!).render(<App />);
   });

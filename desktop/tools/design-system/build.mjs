@@ -105,10 +105,10 @@ const tokenCss = readFileSync(join(resources, 'tokens.css'), 'utf8')
 const missing = [...tokenCss.matchAll(/^\s*--([A-Za-z0-9-]+):\s*([^;]+);/gm)].filter(([, name]) => !shownNames.has(name))
 const rootBlock = `:root {\n${[...new Map(missing.map(([, name, value]) => [name, value])).entries()].map(([n, v]) => `  --${n}: ${v};`).join('\n')}\n  --typography-family-text: var(--font-text);\n  --typography-family-code: var(--font-code);\n}\n`
 
-// The texts the parts read (chrome.*), in German, so the bundle needs no Resources at run time.
+// The texts the parts read (chrome.*, assistant.*, the open and preview words), in German, so the bundle needs no Resources at run time.
 const texts = {}
 for (const file of readdirSync(resources).filter((f) => f.endsWith('.localizable.json')))
-  for (const [key, entry] of Object.entries(JSON.parse(readFileSync(join(resources, file), 'utf8')).keys)) if (key.startsWith('chrome.')) texts[key] = entry.de
+  for (const [key, entry] of Object.entries(JSON.parse(readFileSync(join(resources, file), 'utf8')).keys)) if (/^(chrome\.|assistant\.|shell\.action\.|projects\.file\.preview)/.test(key)) texts[key] = entry.de
 
 const plugins = [
   {
@@ -128,6 +128,7 @@ const plugins = [
         contents: `const table = ${JSON.stringify(texts)};
           const fill = (s, v) => v.reduce((x, y, i) => x.replaceAll('{' + (i + 1) + '}', String(y)), s);
           export const locale = 'de-DE';
+          export const named = (k, f) => (table[k] === undefined ? f : t(k));
           export const t = (k, ...v) => { const s = table[k]; return fill(typeof s === 'string' ? s : s?.other ?? k, v) };
           export const tn = (k, n, ...v) => { const s = table[k]; const f = typeof s === 'string' ? s : n === 1 ? s?.one ?? s?.other : s?.other; return fill((f ?? k).replace('%lld', String(n)), v) };`,
         loader: 'js',

@@ -9,16 +9,38 @@ import type { MailAccount, MailBody, MailFolder, MailMessage, MailPage } from '.
 import type { KnowledgeSet } from '../../shared/knowledge_record'
 import type { ConnectorReply, ConnectorState } from '../../shared/connector_record'
 import type { PackFilter, StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock, ValueOrigin } from '../../shared/stash_record'
+import * as sampleAssistant from './sample/assistant'
 import * as sampleKnowledge from './sample/knowledge'
 import * as sampleMail from './sample/mail'
 import * as sampleProjects from './sample/projects'
 import * as sampleSettings from './sample/settings'
 import * as sample from './sample/stash'
 import type { ImportHints } from './stash_import'
+import type { Checked, Conversation, ConversationSummary, Envelope, KeyKind, KeyState, McpServer, ModelEntry, NoticeKind, Send } from '../../shared/assistant_record'
+
+/** The assistant's calls: in the app they go to the main process, which holds the keys and runs the turns; in a browser a recorded conversation answers. */
+export type AssistantApi = {
+  send: (input: Send) => Promise<{ conversation: string; turn: string }>
+  stop: (conversation: string) => Promise<boolean>
+  decide: (card: string, accept: boolean) => Promise<boolean>
+  undo: (conversation: string, card: string) => Promise<{ text: string; error?: boolean }>
+  models: () => Promise<{ models: ModelEntry[]; error?: { kind: NoticeKind; text: string } }>
+  keyState: () => Promise<KeyState>
+  setKey: (kind: KeyKind, value: string) => Promise<Result>
+  check: (kind: 'claude' | 'github' | 'mcp', server?: McpServer) => Promise<Checked>
+  list: () => Promise<ConversationSummary[]>
+  read: (id: string) => Promise<Conversation | undefined>
+  change: (id: string, edit: { title?: string; pinned?: boolean }) => Promise<boolean>
+  remove: (id: string) => Promise<boolean>
+  issues: (repo: string) => Promise<{ number: number; title: string }[]>
+  onEvent: (listener: (envelope: Envelope) => void) => () => void
+  onAct: (listener: (request: { id: string; kind: string; args: unknown }) => Promise<unknown>) => () => void
+}
 
 declare global {
   interface Window {
     alfaShell?: {
+      assistant: AssistantApi
       pdf: (name: string) => Promise<string>
       ready: () => void
       saveWork: (name: string, text: string) => Promise<boolean>
@@ -291,6 +313,9 @@ export const mailUnsend = async (inlet: string, folder: string, id: string): Pro
   inApp() ? ((await window.alfaShell!.mailUnsend(id)) ? {} : { error: { key: 'mail.app.alreadySent', args: [] } }) : sampleMail.unsend(inlet, folder, id)
 /** Tells the page when a held mail went out or failed (null: it went out). */
 export const onMailSendDone = (listen: (failure: Failure['error'] | null) => void) => window.alfaShell?.onMailSendDone(listen)
+
+/** The assistant. */
+export const assistantApi = (): AssistantApi => (inApp() ? window.alfaShell!.assistant : sampleAssistant.api)
 
 /** The knowledge sets: every pack folder with atoms in it in the app, the sample copy of the knowledge branch in a browser. */
 export type { KnowledgeSet }

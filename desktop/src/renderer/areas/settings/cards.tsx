@@ -24,6 +24,7 @@ import { loadProjects, projects } from "../projects/model";
 import { changeDataset, stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
 import { account } from "../mail/model";
+import { AddMcpCard, AssistantCard, ClaudeCredential, GithubCard, McpCard } from "./assistant";
 import { CONNECTORS } from "./entries";
 import { ConnectorCard } from "./connection";
 import { ProjectForm, STARTS, fieldName, required } from "./form";
@@ -275,21 +276,11 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
       </>
     );
   if (id === "flows") return <BlockNote>{t("settings.flows.none")}</BlockNote>;
-  if (id === "assistant")
-    return (
-      <>
-        <BlockHead>{t("settings.privacy.categories")}</BlockHead>
-        {Object.keys(s.permissions).map((p) => (
-          <FieldRow key={p} label={t(`settings.privacy.category.${p}`)}>
-            <Toggle
-              label={p}
-              on={s.permissions[p]}
-              onChange={(v) => set({ permissions: { ...s.permissions, [p]: v } })}
-            />
-          </FieldRow>
-        ))}
-      </>
-    );
+  if (id === "assistant") return <AssistantCard />;
+  if (id === "github") return <GithubCard />;
+  if (id === "claude") return <ClaudeCredential />;
+  if (id === "addmcp") return <AddMcpCard />;
+  if (id.startsWith("mcp:")) return <McpCard id={id.slice(4)} />;
   if (id === "about")
     return (
       <>

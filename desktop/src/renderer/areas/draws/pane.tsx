@@ -15,7 +15,6 @@ import {
   LaneRow,
   type MenuEntry,
   Segmented,
-  SheetLayer,
   showMenu,
   SketchLayer,
   Surface,
@@ -34,6 +33,7 @@ import { pdf } from "../../core/print";
 import { language, locale, named, t, tn } from "../../core/texts";
 import { BoardCanvas, BoardFoot, BoardInspector, BoardLibrary } from "./board";
 import type { SheetItem } from "./composer";
+import { SheetItems } from "./render";
 import { CompareCanvas, CompareList, CompareDifferences, useOther } from "./compare";
 import { CarcassCanvas, CarcassFoot, CarcassList, CarcassPanel } from "./carcass";
 import { ConfiguratorCanvas, SegmentPanel, type Editing } from "./configure";
@@ -108,49 +108,6 @@ function useOpen() {
   const editing: Editing = { raws: open.raws, index, apply: w.apply };
   const hints = useMemo(() => (variant ? hintsOf(variant, packs, library, language) : []), [variant, library]);
   return { open, view, variants, index, variant, layout, drawn, editing, hints };
-}
-
-function SheetItems({ items }: { items: SheetItem[] }) {
-  return (
-    <SheetLayer>
-      {items.map((item, i) => {
-        switch (item.t) {
-          case "rect":
-            return <rect key={i} x={item.x} y={item.y} width={item.w} height={item.h} fill={item.fill ?? "none"} stroke={item.stroke} strokeWidth={item.width} />;
-          case "line":
-            return <line key={i} x1={item.x1} y1={item.y1} x2={item.x2} y2={item.y2} stroke={item.color} strokeWidth={item.width} strokeLinecap="square" />;
-          case "polygon":
-            return (
-              <polygon
-                key={i}
-                points={item.points.map((p) => p.join(",")).join(" ")}
-                fill={item.fill ?? "none"}
-                stroke={item.stroke}
-                strokeWidth={item.stroke ? item.width : undefined}
-                strokeLinejoin="round"
-              />
-            );
-          case "text":
-            return (
-              <text
-                key={i}
-                x={item.x}
-                y={item.y}
-                fontSize={item.size}
-                textAnchor={item.anchor}
-                fontWeight={item.weight}
-                fill={item.color}
-                letterSpacing={item.tracking}
-                dominantBaseline={item.baseline === "top" ? "text-before-edge" : undefined}
-                transform={item.rotation ? `rotate(${item.rotation} ${item.x} ${item.y})` : undefined}
-              >
-                {item.text}
-              </text>
-            );
-        }
-      })}
-    </SheetLayer>
-  );
 }
 
 function useImageSize(url: string | undefined) {

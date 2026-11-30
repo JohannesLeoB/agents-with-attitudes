@@ -6,6 +6,8 @@ import { go } from "../../core/store";
 import { fail, reason, record } from "../../core/notices";
 import { createStore, joinStores } from "../../core/store";
 import { t } from "../../core/texts";
+import pkg from "../../../../package.json";
+import type { McpServer } from "../../../shared/assistant_record";
 import { FORM, TODAY_DAYS, type ProjectForm } from "./form";
 
 // The Swift setting keys the settings area reads and shows. It is a list of what the area has fields for, not a limit: the main process writes any key.
@@ -15,6 +17,7 @@ const SETTING_KEYS = [
   'appearance', 'settings.startView', 'settings.lock.on', 'settings.lock.delay', 'settings.privacy.loadImages', 'settings.mail.undoSend', 'settings.gait',
   'projects.folder.scheme', 'projects.company.form',
   'projects.folder.path', 'projects.today.days',
+  'assistant.role', 'assistant.tone', 'assistant.model', 'assistant.repositories', 'assistant.ask', 'assistant.mcp',
 ] as const
 
 export type SettingKey = (typeof SETTING_KEYS)[number]
@@ -71,6 +74,13 @@ const defaults = {
   todayDays: TODAY_DAYS as number | undefined,
   /** The projects folder chosen in this app: used when Swift's bookmark gives no folder. Written by the main process, shown here. */
   projectPath: "",
+  /** The assistant: the company's role and tone for it (empty is neutral), the model chosen from the server's list (empty takes the default), the repositories it may work in (the app's own by default), whether changes show a card first, and the MCP servers whose tools it gets. */
+  assistantRole: "",
+  assistantTone: "",
+  assistantModel: "",
+  assistantRepositories: [pkg.repository] as string[],
+  assistantAsk: false,
+  assistantMcp: [] as McpServer[],
 };
 type Data = typeof defaults;
 const DATA_KEYS = Object.keys(defaults) as (keyof Data)[];
@@ -106,6 +116,12 @@ function toKeys(d: Data): Record<SettingKey, unknown> {
     "projects.folder.path": d.projectPath,
     // Empty means none: written as null, so a cleared field stays cleared and is not read as a missing key (which takes the preset).
     "projects.today.days": d.todayDays ?? null,
+    "assistant.role": d.assistantRole,
+    "assistant.tone": d.assistantTone,
+    "assistant.model": d.assistantModel,
+    "assistant.repositories": d.assistantRepositories,
+    "assistant.ask": d.assistantAsk,
+    "assistant.mcp": d.assistantMcp,
   };
 }
 const KEYS = [...SETTING_KEYS];
@@ -154,6 +170,12 @@ function fromKeys(found: Record<string, unknown>): Data {
       })),
     },
     projectPath: text(found["projects.folder.path"], d.projectPath),
+    assistantRole: text(found["assistant.role"], d.assistantRole),
+    assistantTone: text(found["assistant.tone"], d.assistantTone),
+    assistantModel: text(found["assistant.model"], d.assistantModel),
+    assistantRepositories: Array.isArray(found["assistant.repositories"]) ? (found["assistant.repositories"] as unknown[]).filter((entry): entry is string => typeof entry === "string") : d.assistantRepositories,
+    assistantAsk: flag(found["assistant.ask"], d.assistantAsk),
+    assistantMcp: Array.isArray(found["assistant.mcp"]) ? (found["assistant.mcp"] as McpServer[]) : d.assistantMcp,
     todayDays: ((days) => (days === null ? undefined : typeof days === "number" && Number.isFinite(days) ? days : d.todayDays))(found["projects.today.days"]),
   };
 }

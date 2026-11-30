@@ -1,0 +1,103 @@
+{
+  "_about": "What the assistant's recorded conversation says in the browser's sample world (desktop/src/renderer/core/sample/assistant.ts). The question and the answer's texts and sources come from acceptance/replay_assistant.json; this file holds what the recording adds so that every block shows once.",
+  "thought": "Die Frage hat zwei Teile: die Mail von gestern und das Angebot dazu. Erst die Mail suchen, dann im Projekt nach der Angebotsnummer, dann prüfen, ob die Lieferzeit der Platte stimmt.",
+  "mail": "Küche Huber: neuer Termin und Angebot 4711",
+  "project": {
+    "label": "Küche mit Fensterzeile",
+    "key": "2026-014"
+  },
+  "work": "Küche Huber",
+  "stash": {
+    "label": "Eichenplatte 40 mm",
+    "dataset": "main",
+    "position": "0",
+    "search": "Eiche massiv"
+  },
+  "search": {
+    "query": "Eiche massiv Lieferzeit Arbeitsplatte",
+    "extra": {
+      "url": "https://www.example.net/holz/eiche",
+      "title": "Eiche: Eigenschaften und Verarbeitung",
+      "site": "example.net"
+    },
+    "age": "2 Tage",
+    "extraAge": "3 Wochen"
+  },
+  "csv": {
+    "name": "Huber Zusammenfassung.csv",
+    "content": "Punkt;Stand\nEinbau;zwei Wochen später\nAngebot;4711, 18.400,00 EUR netto, gültig bis 31.12.2026\nArbeitsplatte;Eiche massiv, Lieferzeit sechs Wochen\nAnhang;Skizze Fensterzeile\n"
+  },
+  "pdf": {
+    "name": "Huber Zusammenfassung.pdf",
+    "data": "%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF"
+  },
+  "image": {
+    "name": "Küche Huber A.png",
+    "alt": "Küche Huber, Variante A",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 640\" width=\"1200\" height=\"640\"><rect width=\"1200\" height=\"640\" fill=\"#fff\"/><g fill=\"none\" stroke=\"#171717\" stroke-width=\"2\"><rect x=\"80\" y=\"120\" width=\"140\" height=\"440\"/><rect x=\"220\" y=\"380\" width=\"640\" height=\"180\"/><rect x=\"220\" y=\"360\" width=\"640\" height=\"20\"/><rect x=\"860\" y=\"380\" width=\"260\" height=\"180\"/><rect x=\"860\" y=\"360\" width=\"260\" height=\"20\"/><rect x=\"300\" y=\"140\" width=\"520\" height=\"170\" stroke-dasharray=\"8 6\"/><line x1=\"360\" y1=\"380\" x2=\"360\" y2=\"560\"/><line x1=\"500\" y1=\"380\" x2=\"500\" y2=\"560\"/><line x1=\"640\" y1=\"380\" x2=\"640\" y2=\"560\"/><line x1=\"780\" y1=\"380\" x2=\"780\" y2=\"560\"/><line x1=\"990\" y1=\"440\" x2=\"1090\" y2=\"440\"/><line x1=\"990\" y1=\"500\" x2=\"1090\" y2=\"500\"/></g><g fill=\"#4d4d4d\" font-family=\"Helvetica, Arial, sans-serif\" font-size=\"22\"><text x=\"80\" y=\"600\">Hochschrank 600</text><text x=\"260\" y=\"600\">Unterschränke 3200</text><text x=\"880\" y=\"600\">Insel 1300</text></g></svg>"
+  },
+  "closing": "\n\nDie Punkte liegen als Tabelle und als PDF bereit, die Ansicht der Variante A ist beigelegt.\n\n| Punkt | Stand |\n|---|---|\n| Einbau | zwei Wochen später |\n| Angebot 4711 | 18.400 € netto, gültig bis 31.12.2026 |\n| Platte | Eiche massiv, sechs Wochen |\n",
+  "code": {
+    "title": "projekt.json",
+    "fields": {
+      "Einbautermin": "KW 52"
+    }
+  },
+  "stockCard": {
+    "title": "Eichenplatte 40 mm",
+    "quantity": "6 -> 4",
+    "result": "Eichenplatte 40 mm: 6 -> 4",
+    "undone": "Eichenplatte 40 mm: 4 -> 6"
+  },
+  "issue": {
+    "title": "Assistent: Lieferzeit der Platte aus dem Angebot übernehmen",
+    "body": "Das Angebot 4711 nennt keine Lieferzeit. Die Lieferzeit von sechs Wochen stammt vom Hersteller.\n\n- Lieferzeit am Angebot ablegen\n- In der Projektkarte anzeigen",
+    "number": 112,
+    "comments": 2
+  },
+  "change": {
+    "title": "Lieferzeit in der Projektkarte anzeigen",
+    "result": "Pull Request #113",
+    "path": "desktop/src/renderer/areas/projects/card.tsx",
+    "before": "const rows = [\n  customer,\n  phase,\n  kind,\n  note,\n]\nreturn rows\n",
+    "after": "const rows = [\n  customer,\n  phase,\n  kind,\n  deliveryWeeks && `${deliveryWeeks} Wochen`,\n  note,\n].filter(Boolean)\nreturn rows\n"
+  },
+  "failedComment": {
+    "title": "#98",
+    "text": "Paket 3 ist umgesetzt, die Erwähnung trägt den Schlüssel.",
+    "result": "GitHub answered 403: Resource not accessible by personal access token"
+  },
+  "last": "Der Bestand ist gebucht, der Code als Pull Request offen; der Kommentar an #98 ging nicht durch.",
+  "refusal": "Schreib mir eine Anleitung, wie ich die Zugangsdaten eines Kunden auslese.",
+  "other": {
+    "question": "Wie viele Schrauben 4x40 haben wir noch?",
+    "search": "Schrauben 4x40",
+    "source": "Spax 4x40",
+    "answer": "Im Lager liegen noch **180** Schrauben 4x40, die Hälfte davon im Regal B."
+  },
+  "issues": [
+    {
+      "number": 98,
+      "title": "Assistent: Karten mit Funktion, Belege mit Herkunft"
+    },
+    {
+      "number": 112,
+      "title": "Assistent: Lieferzeit der Platte aus dem Angebot übernehmen"
+    }
+  ],
+  "mailKey": "sample|inbox",
+  "models": [
+    {
+      "id": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "maxTokens": 128000,
+      "adaptive": true
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "maxTokens": 64000,
+      "adaptive": true
+    }
+  ]
+}

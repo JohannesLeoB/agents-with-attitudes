@@ -65,6 +65,13 @@ export const CONNECTORS = [
     hosts: "api.anthropic.com",
   },
   {
+    id: "github",
+    title: t("assistant.github.name"),
+    text: t("assistant.github.text"),
+    section: t("settings.service.group.personal"),
+    hosts: "api.github.com",
+  },
+  {
     id: "airtable",
     title: t("settings.service.airtable.name"),
     logo: { src: airtable, kind: "mark" } as Logo,

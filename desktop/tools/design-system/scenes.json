@@ -350,5 +350,97 @@
  "PrintedPage": {
   "group": "Papier",
   "height": 200
+ },
+ "Prose": {
+  "group": "Assistent",
+  "height": 360
+ },
+ "Thinking": {
+  "group": "Assistent",
+  "height": 110
+ },
+ "SourceChip": {
+  "group": "Assistent",
+  "height": 90
+ },
+ "ToolStep": {
+  "group": "Assistent",
+  "height": 140
+ },
+ "SearchResults": {
+  "group": "Assistent",
+  "height": 190
+ },
+ "ImageBlock": {
+  "group": "Assistent",
+  "height": 340
+ },
+ "FileBlock": {
+  "group": "Assistent",
+  "height": 100
+ },
+ "CodeBlock": {
+  "group": "Assistent",
+  "height": 130
+ },
+ "DiffBlock": {
+  "group": "Assistent",
+  "height": 300
+ },
+ "ConfirmCard": {
+  "group": "Assistent",
+  "height": 760
+ },
+ "IssueCard": {
+  "group": "Assistent",
+  "height": 240
+ },
+ "PullCard": {
+  "group": "Assistent",
+  "height": 170
+ },
+ "Suggestions": {
+  "group": "Assistent",
+  "height": 100
+ },
+ "Notice": {
+  "group": "Assistent",
+  "height": 190
+ },
+ "UserLine": {
+  "group": "Assistent",
+  "height": 110
+ },
+ "AnswerFrame": {
+  "group": "Assistent",
+  "height": 150
+ },
+ "Enter": {
+  "group": "Assistent",
+  "height": 90
+ },
+ "ThreadColumn": {
+  "group": "Assistent",
+  "height": 150
+ },
+ "FloatingLane": {
+  "group": "Assistent",
+  "height": 420
+ },
+ "EvidenceFoot": {
+  "group": "Assistent",
+  "height": 240
+ },
+ "AskField": {
+  "group": "Assistent",
+  "height": 160
+ },
+ "MentionMenu": {
+  "group": "Assistent",
+  "height": 340
+ },
+ "SecretField": {
+  "group": "Assistent",
+  "height": 130
  }
 }
