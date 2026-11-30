@@ -8,7 +8,7 @@ import { createStore, newId, patch } from "../../core/store";
 import { useFileUrl } from "../stash/cards";
 import { t } from "../../core/texts";
 import { pdf } from "../../core/print";
-import { pageSize } from "../../core/paper";
+import { choosePaper, pageSize } from "../../core/paper";
 import {
   drafts,
   editSketch,
@@ -316,6 +316,8 @@ async function exportSketch(as: "png" | "pdf") {
     photo = await createImageBitmap(blob);
   }
   const canvas = s.render(sketch, photo);
+  const format = as === "pdf" ? await choosePaper() : undefined;
+  if (as === "pdf" && !format) return;
   if (as === "png") {
     canvas.toBlob((blob) => blob && void exportFile(`${title}.png`, blob), "image/png");
     return;
@@ -335,7 +337,7 @@ async function exportSketch(as: "png" | "pdf") {
       rows={sketch.measures.filter((m) => s.shownIn(sketch, m.layer) && m.layer !== "note").map((m, i): [string, string] => [t("draws.ma", i + 1), `${s.measureText(sketch, m)} mm`])}
       total={sketch.measures.some((m) => m.value !== undefined) ? [t("draws.chain.sum"), `${sketch.measures.reduce((sum, m) => sum + (m.value ?? 0), 0).toLocaleString()} mm`] : undefined}
     />,
-    pageSize("landscape"),
+    pageSize("landscape", format),
   );
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }

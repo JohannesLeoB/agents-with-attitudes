@@ -15,6 +15,7 @@ export function LockScreen({
   onAsk,
   onSubmit,
   onBack,
+  inline,
 }: {
   initials: string
   name: string
@@ -28,6 +29,8 @@ export function LockScreen({
   onAsk?: () => void
   onSubmit: (code: string) => void
   onBack: () => void
+  /** Fills its container instead of the window (the design system page). */
+  inline?: boolean
 }) {
   const field = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -52,7 +55,7 @@ export function LockScreen({
     onSubmit(code)
   }
   return (
-    <div className="lock-screen" role="dialog" aria-modal="true" aria-label={name}>
+    <div className={inline ? 'lock-screen inline' : 'lock-screen'} role="dialog" aria-modal="true" aria-label={name}>
       <span className="lock-mark">{initials}</span>
       <h2>{name}</h2>
       {asking ? (

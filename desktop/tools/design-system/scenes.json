@@ -442,5 +442,13 @@
  "SecretField": {
   "group": "Assistent",
   "height": 130
+ },
+ "LockScreen": {
+  "group": "Flächen",
+  "height": 360
+ },
+ "OrbFace": {
+  "group": "Grundteile",
+  "height": 96
  }
 }

@@ -7,6 +7,7 @@ import type { Area, LaneControl, Pane } from "../../core/area";
 import { useSignalReady } from "../../core/bridge";
 import { pickFiles } from "../../core/files";
 import { initials, listDate, longDate, matchesItem } from "../../core/format";
+import { choosePaper, pageSize } from "../../core/paper";
 import { print } from "../../core/print";
 import { place } from "../../core/store";
 import { t } from "../../core/texts";
@@ -21,10 +22,14 @@ const FILTERS: [m.Filter, string][] = [
   ["attachments", t("mail.filter.attachments")],
 ];
 
-const printMessage = (message: m.Message) =>
+const printMessage = async (message: m.Message) => {
+  const format = await choosePaper();
+  if (!format) return;
   print(
     <PrintedLetter title={message.subject} line={t("mail.print.line", message.from, longDate(message.at), message.to)} body={message.body} />,
+    pageSize("portrait", format),
   );
+};
 
 /** Leads (no number yet) first, then the highest folder number down. */
 const newestFirst = <T extends { number: string }>(projects: T[]) =>

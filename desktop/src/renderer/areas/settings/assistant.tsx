@@ -75,6 +75,16 @@ export function AssistantCard() {
       <FieldRow label={t("assistant.settings.ask")} sub={t("assistant.settings.ask.sub")}>
         <Toggle label={t("assistant.settings.ask")} on={s.assistantAsk} onChange={(on) => settings.set({ assistantAsk: on })} />
       </FieldRow>
+      <FieldRow label={t("assistant.settings.face")} sub={t("assistant.settings.face.sub")}>
+        <Segmented
+          value={s.assistantFace}
+          onChange={(v) => settings.set({ assistantFace: v })}
+          options={[
+            ["orb", t("assistant.settings.face.orb")],
+            ["eyes", t("assistant.settings.face.eyes")],
+          ]}
+        />
+      </FieldRow>
       {field(t("assistant.settings.role"), s.assistantRole, t("assistant.settings.role.prompt"), (value) => settings.set({ assistantRole: value }), true)}
       {field(t("assistant.settings.tone"), s.assistantTone, t("assistant.settings.tone.prompt"), (value) => settings.set({ assistantTone: value }), true)}
       <BlockNote>{t("assistant.settings.role.note")}</BlockNote>

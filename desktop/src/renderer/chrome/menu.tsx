@@ -57,13 +57,19 @@ export function Menu({ entries, onDone }: { entries: MenuEntry[]; onDone?: () =>
   )
 }
 
-type Open = { x: number; y: number; entries: MenuEntry[] } | null
+type Open = { x: number; y: number; entries: MenuEntry[]; dismissed?: () => void } | null
 let current: Open = null
 const listeners = new Set<() => void>()
 
 const show = (next: Open) => {
   current = next
   listeners.forEach((listener) => listener())
+}
+
+/** Closes without an entry having been chosen. */
+const cancel = (menu: NonNullable<Open>) => {
+  show(null)
+  menu.dismissed?.()
 }
 
 /** Opens below the clicked control, or at the pointer for a right click. */
@@ -75,6 +81,9 @@ export function showMenu(event: MouseEvent, entries: MenuEntry[]) {
   const gap = token('--size-4')
   show({ x: box.left, y: box.bottom + gap, entries })
 }
+
+/** Opens at a place; `dismissed` runs when the menu is closed without an entry (a click beside it, Escape). */
+export const showMenuAt = (x: number, y: number, entries: MenuEntry[], dismissed?: () => void) => show({ x, y, entries, dismissed })
 
 /** Mounted once in the window. Keeps the menu inside the window, arrows move, Escape closes. */
 export function MenuHost() {
@@ -117,7 +126,7 @@ export function MenuHost() {
       const filtering = (event.target as HTMLElement).classList.contains('menu-filter')
       if (filtering && event.key !== 'Escape' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
       event.stopPropagation()
-      if (event.key === 'Escape') return show(null)
+      if (event.key === 'Escape') return cancel(menu)
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
       event.preventDefault()
       const buttons = [...node.current!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
@@ -132,7 +141,7 @@ export function MenuHost() {
   if (!menu) return null
   return (
     <>
-      <div className="veil" onPointerDown={() => show(null)} />
+      <div className="veil" onPointerDown={() => cancel(menu)} />
       <div className="menu-float" role="menu" tabIndex={-1} ref={node} style={{ left: at.x, top: at.y }}>
         <GlassPanel className="menu-panel">
           <Menu entries={menu.entries} onDone={() => show(null)} />

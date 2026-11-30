@@ -9,7 +9,7 @@ import { newId, patch } from "../../core/store";
 import setup from "@resources/draws_setup.json";
 import { useFileUrl } from "../stash/cards";
 import { pdf } from "../../core/print";
-import { pageSize, paperPoints } from "../../core/paper";
+import { choosePaper, pageSize, paperPoints } from "../../core/paper";
 import { t, tn } from "../../core/texts";
 import { type BoardItem, type BoardPage, type Moodboard, boardOf, drafts, editBoard, useBoard } from "./drafts";
 
@@ -304,8 +304,8 @@ export function BoardInspector() {
 }
 
 /** Every page of the moodboard on its own sheet, items where they sit; pictures come from the app's file store. */
-function BoardPaper({ pages, urls }: { pages: BoardPage[]; urls: Map<string, string> }) {
-  const paper = paperPoints("landscape");
+function BoardPaper({ pages, urls, format }: { pages: BoardPage[]; urls: Map<string, string>; format: string }) {
+  const paper = paperPoints("landscape", format);
   return (
     <>
       {pages.map((page) => (
@@ -326,6 +326,8 @@ function BoardPaper({ pages, urls }: { pages: BoardPage[]; urls: Map<string, str
 }
 
 async function exportBoard() {
+  const format = await choosePaper();
+  if (!format) return;
   const board = boardOf();
   const title = drafts.get().title;
   const urls = new Map<string, string>();
@@ -337,7 +339,7 @@ async function exportBoard() {
       else missing++;
     }
   if (missing) notify(t("draws.board.missingCount", missing));
-  const saved = await pdf(title, <BoardPaper pages={board.pages} urls={urls} />, pageSize("landscape"));
+  const saved = await pdf(title, <BoardPaper pages={board.pages} urls={urls} format={format} />, pageSize("landscape", format));
   urls.forEach((url) => URL.revokeObjectURL(url));
   if (saved) notify(t("shell.file.saved", saved.split("/").pop() ?? saved));
 }

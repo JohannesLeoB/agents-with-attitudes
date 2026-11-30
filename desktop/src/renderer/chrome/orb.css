@@ -1,0 +1,86 @@
+/* OrbFace: a dark disc, three soft lights circling in it, a gloss, a rim, two eyes. Mood sets the glow and the pace of the lights. */
+.orb {
+  --glow: var(--opacity-55);
+  --pace: 1;
+  position: relative;
+  display: block;
+  width: var(--size-28);
+  height: var(--size-28);
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at calc(var(--glyph-orb-glossX) * 100%) calc(var(--glyph-orb-glossY) * 100%),
+      color-mix(in srgb, var(--color-orbEye) calc(var(--opacity-28) * 100%), transparent),
+      transparent calc(var(--glyph-orb-glossStop) * 100%)
+    ),
+    var(--color-orb);
+  box-shadow: inset 0 0 0 var(--size-1) color-mix(in srgb, var(--color-orbEye) calc(var(--opacity-12) * 100%), transparent);
+}
+.orb.mood-curious {
+  --glow: var(--opacity-75);
+  --pace: var(--ratio-orbPaceCurious);
+}
+.orb.mood-sleep {
+  --glow: var(--opacity-14);
+  --pace: var(--ratio-orbPaceSleep);
+}
+.orb.mood-listen {
+  --glow: var(--opacity-95);
+  --pace: var(--ratio-orbPaceListen);
+}
+.orb.mood-joy {
+  --glow: var(--opacity-72);
+  --pace: var(--ratio-orbPaceJoy);
+}
+.orb.mood-low {
+  --glow: var(--opacity-12);
+  --pace: var(--ratio-orbPaceLow);
+}
+.orb.busy {
+  --glow: 1;
+  --pace: var(--ratio-orbPaceBusy);
+}
+.orb .orbit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: var(--glow);
+  transition: opacity var(--motion-duration-expand) var(--motion-easing-ease);
+  animation: orbit-turn calc(var(--motion-duration-blobBlinkInterval) * 2 / var(--pace)) linear infinite;
+}
+.orb .orbit.b {
+  animation-duration: calc(var(--motion-duration-blobBlinkInterval) * 3 / var(--pace));
+  animation-direction: reverse;
+}
+.orb .orbit.c {
+  animation-duration: calc(var(--motion-duration-blobBlinkInterval) * 4 / var(--pace));
+}
+.orb .orbit b {
+  width: calc(var(--size-28) * var(--glyph-orb-spotShare));
+  height: calc(var(--size-28) * var(--glyph-orb-spotShare));
+  border-radius: 50%;
+  background: var(--color-orbEye);
+  filter: blur(var(--size-2));
+  transform: translateX(calc(var(--size-28) * var(--glyph-orb-spotShare) * var(--glyph-orb-orbitShare)));
+}
+.orb svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.orb svg path {
+  fill: none;
+  stroke: var(--color-orbEye);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: d var(--motion-duration-expand) var(--motion-easing-ease);
+}
+@keyframes orbit-turn {
+  to {
+    transform: rotate(calc(var(--ratio-quarterTurn) * 4 * 1turn));
+  }
+}

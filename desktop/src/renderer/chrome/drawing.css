@@ -245,7 +245,7 @@
 .carcass-handle {
   fill: var(--color-sheetInk);
   stroke: var(--color-sheet);
-  stroke-width: var(--size-1p5);
+  stroke-width: var(--size-1p3);
   vector-effect: non-scaling-stroke;
   cursor: grab;
 }
@@ -258,7 +258,7 @@
 }
 .carcass-preview line {
   stroke: var(--color-signal);
-  stroke-width: var(--size-1p5);
+  stroke-width: var(--size-1p3);
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }

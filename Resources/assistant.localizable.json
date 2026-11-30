@@ -4562,6 +4562,22 @@
   "assistant.fail.drawNothing": {
    "de": "Nichts hat sich geändert: der Wert ist nicht erlaubt oder den Schrank gibt es nicht.",
    "en": "Nothing changed: the value is not allowed or the cabinet is not there."
+  },
+  "assistant.settings.face": {
+   "de": "Gesicht im Blob",
+   "en": "Face in the blob"
+  },
+  "assistant.settings.face.sub": {
+   "de": "Was der Blob zeigt, solange der Assistent offen ist.",
+   "en": "What the blob shows while the assistant is open."
+  },
+  "assistant.settings.face.orb": {
+   "de": "Kugel",
+   "en": "Orb"
+  },
+  "assistant.settings.face.eyes": {
+   "de": "Augen",
+   "en": "Eyes"
   }
  }
 }
