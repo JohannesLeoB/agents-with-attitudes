@@ -138,6 +138,9 @@ export function McpCard({ id }: { id: string }) {
             {field(t("assistant.mcp.args"), server.args.join("\n"), t("assistant.mcp.args.prompt"), (value) => change({ args: value.split("\n").map((entry) => entry.trim()).filter(Boolean) }), true)}
           </>
         )}
+      <FieldRow label={t("assistant.mcp.readOnly")} sub={t("assistant.mcp.readOnly.sub")}>
+        <Toggle label={t("assistant.mcp.readOnly")} on={!!server.readOnly} onChange={(on) => change({ readOnly: on })} />
+      </FieldRow>
       <Credential kind={`mcp:${id}`} label={t("assistant.mcp.token")} check={() => assistantApi().check("mcp", server)} />
       <BlockNote>{server.transport === "stdio" ? t("assistant.mcp.token.stdio") : t("assistant.mcp.token.http")}</BlockNote>
       <FieldRow label="">

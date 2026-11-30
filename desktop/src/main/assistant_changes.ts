@@ -17,10 +17,12 @@ import * as stash from './stash'
 type Card = Extract<Block, { type: 'card' }>
 type Applied = { said: Said; text: string; link?: string; blocks?: Block[]; sources?: SourceRef[]; undo?: () => Promise<Said> }
 
-/** Makes the change and leaves the card as its record; `apply` runs at once, or after the yes when the settings ask first. */
+/** Makes the change and leaves the card as its record. `apply` runs at once when the change follows only the user's own words; it waits for the yes when the settings ask first, and always when
+ * the turn has read foreign content (a mail, a web page, an issue, a tool's answer): what is written there must not be able to make the assistant act. The card names that source. */
 export async function changing(context: Context, card: Omit<Card, 'type' | 'id' | 'state'>, apply: () => Promise<Applied>): Promise<Outcome> {
-  const shown: Card = { type: 'card', id: context.id(), state: 'pending', ...card }
-  if (context.grounding.ask) {
+  const from = context.tainted()
+  const shown: Card = { type: 'card', id: context.id(), state: 'pending', ...(from ? { from } : {}), ...card }
+  if (context.grounding.ask || from) {
     context.emit(shown)
     if (!(await context.decide(shown))) {
       context.emit({ ...shown, state: 'declined' })
@@ -112,11 +114,11 @@ export const writes: Tool[] = [
   {
     name: 'draft_mail', kind: 'write', subject: (input) => input.subject,
     description: 'Write a mail draft that opens in the user\'s mail program, which the user reads and sends. Use send_mail instead to send from a connected account.',
-    schema: object({ to: text('Recipient address(es), comma separated'), cc: { type: 'string' }, subject: text('Subject'), body: text('Plain text body') }, ['to', 'subject', 'body']),
+    schema: object({ to: text('Recipient address(es), comma separated'), cc: { type: 'string' }, bcc: { type: 'string' }, subject: text('Subject'), body: text('Plain text body') }, ['to', 'subject', 'body']),
     async run(input, context) {
-      const rows: CardRow[] = [{ label: 'to', value: input.to }, ...(input.cc ? [{ label: 'cc', value: input.cc }] : []), { label: 'subject', value: input.subject }, { label: 'text', value: input.body }]
+      const rows: CardRow[] = [{ label: 'to', value: input.to }, ...(input.cc ? [{ label: 'cc', value: input.cc }] : []), ...(input.bcc ? [{ label: 'bcc', value: input.bcc }] : []), { label: 'subject', value: input.subject }, { label: 'text', value: input.body }]
       return changing(context, { tool: 'draft_mail', title: input.subject, rows }, async () => {
-        const url = `mailto:${encodeURIComponent(input.to).replaceAll('%2C', ',')}?subject=${encodeURIComponent(input.subject)}&body=${encodeURIComponent(input.body)}${input.cc ? `&cc=${encodeURIComponent(input.cc)}` : ''}`
+        const url = `mailto:${encodeURIComponent(input.to).replaceAll('%2C', ',')}?subject=${encodeURIComponent(input.subject)}&body=${encodeURIComponent(input.body)}${input.cc ? `&cc=${encodeURIComponent(input.cc)}` : ''}${input.bcc ? `&bcc=${encodeURIComponent(input.bcc)}` : ''}`
         await shell.openExternal(url)
         return { said: { key: 'assistant.done.draft_mail', args: [input.subject] }, text: `Draft "${input.subject}" opened in the mail program` }
       })
@@ -169,7 +171,9 @@ export const writes: Tool[] = [
       const edits = input.files as github.Edit[]
       if (!edits.length) return bad('No files given.', 'assistant.fail.noFiles')
       for (const edit of edits) {
-        if (edit.path.startsWith('/') || edit.path.split('/').some((part) => part === '..' || part === '.git') || edit.path.includes('\0')) return bad(`Not a path inside the repository: ${edit.path}`, 'assistant.fail.badPath', edit.path)
+        if (!github.insideRepository(edit.path)) return bad(`Not a path inside the repository: ${edit.path}`, 'assistant.fail.badPath', edit.path)
+        // Workflows run with the repository's secrets before anyone reviews them: they are changed by hand.
+        if (/^\.github(\/|$)/i.test(edit.path)) return bad(`${edit.path} is under .github: workflows run with the repository's secrets before review, so the user changes them by hand.`, 'assistant.fail.githubDir', edit.path)
         if (!edit.delete && edit.content === undefined) return bad(`${edit.path}: give its whole content, or delete: true.`, 'assistant.fail.noContent', edit.path)
       }
       let diff

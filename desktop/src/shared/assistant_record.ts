@@ -36,7 +36,7 @@ export type Block =
   | { type: 'image'; id: string; name: string; path: string; alt?: string }
   | { type: 'file'; id: string; name: string; path: string; size: number; mime: string }
   | { type: 'code'; id: string; title?: string; language: string; text: string }
-  | { type: 'card'; id: string; tool: string; title: string; summary?: string; rows: CardRow[]; diff?: DiffFile[]; state: CardState; result?: Said; link?: string; undo?: boolean }
+  | { type: 'card'; id: string; tool: string; title: string; summary?: string; rows: CardRow[]; diff?: DiffFile[]; state: CardState; result?: Said; link?: string; undo?: boolean; /** The foreign source the turn read before this change: the card asks first because of it. */ from?: SourceRef }
   | { type: 'issue'; id: string; repo: string; number: number; title: string; state: string; author?: string; labels: string[]; body?: string; url: string; comments?: number }
   | { type: 'pull'; id: string; repo: string; number: number; title: string; branch: string; base: string; state: string; url: string; files: number; additions: number; deletions: number }
   | { type: 'suggestions'; id: string; items: string[] }
@@ -69,13 +69,13 @@ export type Turn = {
 export type ConversationSummary = { id: string; title: string; created: number; updated: number; pinned: boolean; area: string; preview: string; turns: number; running: boolean }
 export type Conversation = Omit<ConversationSummary, 'preview' | 'turns' | 'running'> & { mentions: Mention[]; turns: Turn[] }
 
-export type ModelEntry = { id: string; name: string; maxTokens: number | null; adaptive: boolean }
+export type ModelEntry = { id: string; name: string; maxTokens: number | null; adaptive: boolean; /** The server can compact a conversation that outgrows the window. */ compacts?: boolean }
 /** A key the user entered: the Claude key, the GitHub token, or the token of one MCP server (`mcp:<server id>`). */
 export type KeyKind = 'claude' | 'github' | `mcp:${string}`
 /** Where a key is kept, never the key itself. */
 export type KeyState = { claude: 'app' | 'keychain' | 'environment' | 'none'; github: 'app' | 'none'; mcp: Record<string, boolean>; protected: boolean }
 /** One MCP server the user connected: a web address or a local command. Its token is a key of its own. */
-export type McpServer = { id: string; name: string; transport: 'http' | 'stdio'; url: string; command: string; args: string[] }
+export type McpServer = { id: string; name: string; transport: 'http' | 'stdio'; url: string; command: string; args: string[]; /** "nur lesend": the user says this server's tools only read. Without it every tool of the server counts as a change. */ readOnly?: boolean }
 /** What a check of a credential found: one real call and its outcome. */
 export type Checked = { ok: boolean; detail: string; said?: Said }
 

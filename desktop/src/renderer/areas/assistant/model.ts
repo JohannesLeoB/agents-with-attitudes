@@ -100,7 +100,16 @@ export async function reloadList() {
 /** The turn that is running, if any, in the conversation on screen. */
 export const running = (thread: Conversation | undefined) => !!thread?.turns.some((turn) => turn.status === "running");
 
-function onEvent({ conversation, turn, event }: Envelope) {
+/** Events of a turn the screen does not know yet: the main process starts streaming before `send` has answered with the turn's id. They are kept and applied when the turn is on screen. */
+const early: Envelope[] = [];
+
+function onEvent(envelope: Envelope) {
+  const thread = data.get().threads[envelope.conversation];
+  if (!thread?.turns.some((entry) => entry.id === envelope.turn)) return void early.push(envelope);
+  apply(envelope);
+}
+
+function apply({ conversation, turn, event }: Envelope) {
   patchThread(conversation, (thread) => ({
     ...thread,
     turns: thread.turns.map((entry) => {
@@ -147,7 +156,6 @@ export const newConversation = () => {
   composer.set({ text: "", mentions: [], files: [] });
 };
 
-export const currentThread = (state = data.get(), id = view.get().current) => state.threads[id];
 
 // ---------------------------------------------------------------------------------------------------------------------------------- asking
 
@@ -169,6 +177,7 @@ export async function ask(text: string, mentions: Mention[] = [], files: File[] 
       return { threads: { ...state.threads, [sent.conversation]: { ...have, turns: have.turns.some((entry) => entry.id === turn.id) ? have.turns : [...have.turns, turn] } } };
     });
     view.set({ current: sent.conversation });
+    for (const envelope of early.splice(0).filter((one) => one.turn === sent.turn)) apply(envelope);
     void reloadList();
   } catch (error) {
     fail(t("assistant.error.send", String((error as Error)?.message ?? error)));
@@ -347,19 +356,33 @@ async function perform(kind: string, args: unknown): Promise<unknown> {
 }
 
 /** The Draws edits, through the area's own functions and its undo line. */
-async function editWork(a: Args): Promise<{ result: string; work?: string }> {
-  if (a.op === "undo") return { result: work.undoWork() ? "undone" : "nothing_to_undo" };
+/** What an edit of the assistant changed: the work before and after, so that its undo puts back exactly that and only while nothing came after it. */
+const madeEdits = new Map<string, { before: edits.RawVariant[]; after: edits.RawVariant[] }>();
+const remembered = (before: edits.RawVariant[]) => {
+  const id = newId();
+  madeEdits.set(id, { before, after: work.workState().raws });
+  return id;
+};
+
+async function editWork(a: Args): Promise<{ result: string; work?: string; undoId?: string }> {
+  if (a.op === "undo") {
+    const made = madeEdits.get(a.undoId);
+    if (!made || work.view.get().work !== a.work || work.workState().raws !== made.after) throw refusedWith("assistant.fail.workChanged", String(a.work));
+    madeEdits.delete(a.undoId);
+    work.apply(made.before);
+    return { result: "undone" };
+  }
   const { raws, index } = await workOf(a);
   if (a.op === "add_variant") {
     work.addVariant();
-    return { result: "variant_added", work: a.work };
+    return { result: "variant_added", work: a.work, undoId: remembered(raws) };
   }
   const zone = a.zone ?? 0;
   if (a.op === "add_cabinet") {
     const made = edits.insertCabinet(raws, index, zone, a.at ?? 1e6, a.width);
     if (made.variants === raws) throw refusedWith("assistant.fail.drawRefused");
     work.apply(made.variants);
-    return { result: "cabinet_added", work: a.work };
+    return { result: "cabinet_added", work: a.work, undoId: remembered(raws) };
   }
   const next =
     a.op === "set_width" ? edits.setWidth(raws, index, zone, a.index, a.width)
@@ -368,5 +391,5 @@ async function editWork(a: Args): Promise<{ result: string; work?: string }> {
     : raws;
   if (next === raws) throw refusedWith("assistant.fail.drawNothing");
   work.apply(next);
-  return { result: `${a.op}_done`, work: a.work };
+  return { result: `${a.op}_done`, work: a.work, undoId: remembered(raws) };
 }

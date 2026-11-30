@@ -4602,6 +4602,34 @@
   "assistant.activity.import_offer_positions": {
    "de": "Angebotspositionen aufgenommen",
    "en": "Offer positions taken in"
+  },
+  "assistant.card.after": {
+   "de": "Nach dem Lesen von „{1}“: diese Änderung braucht dein Ja.",
+   "en": "After reading “{1}”: this change needs your yes."
+  },
+  "assistant.mcp.readOnly": {
+   "de": "Nur lesend",
+   "en": "Read only"
+  },
+  "assistant.mcp.readOnly.sub": {
+   "de": "Aus: jedes Werkzeug dieses Servers gilt als Änderung. An: du sagst, dass es nur liest.",
+   "en": "Off: every tool of this server counts as a change. On: you say it only reads."
+  },
+  "assistant.fail.githubDir": {
+   "de": "{1} liegt unter .github: Workflows laufen mit den Geheimnissen des Repositorys, bevor jemand sie prüft. Das änderst du von Hand.",
+   "en": "{1} is under .github: workflows run with the repository's secrets before anyone reviews them. You change that by hand."
+  },
+  "assistant.fail.keyGuarded": {
+   "de": "{1} änderst du selbst in den Einstellungen, nicht der Assistent.",
+   "en": "You change {1} yourself in Settings, not the assistant."
+  },
+  "assistant.fail.workChanged": {
+   "de": "An {1} wurde inzwischen weiter gearbeitet; die Änderung des Assistenten lässt sich nicht mehr allein zurücknehmen.",
+   "en": "{1} was worked on since; the assistant's change can no longer be taken back on its own."
+  },
+  "assistant.field.bcc": {
+   "de": "Bcc",
+   "en": "Bcc"
   }
  }
 }

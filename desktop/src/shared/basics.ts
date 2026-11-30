@@ -58,3 +58,6 @@ export function readNumber(text: string, rule: NumberRule): number | undefined {
   const number = Number(clean)
   return Number.isFinite(number) ? number : undefined
 }
+
+/** The seconds an undo-send setting stands for ("seconds10" is 10); "off" and anything unknown is none. */
+export const undoSeconds = (value: string) => Number(value.replace('seconds', '')) || 0

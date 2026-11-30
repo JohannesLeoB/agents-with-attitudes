@@ -32,6 +32,12 @@ export async function call(token: string, method: string, route: string, body?: 
   return data
 }
 
+/** Whether a path stays inside the repository: no `..` or `.` segment, no empty one, no backslash or NUL, not absolute. */
+export const insideRepository = (file: string) => !!file && !file.startsWith('/') && !/[\\\0]/.test(file) && file.split('/').every((part) => part !== '' && part !== '.' && part !== '..' && part.toLowerCase() !== '.git')
+
+/** The words of a search without any qualifier that names another place: the repository of the call is the only one searched. */
+export const plainQuery = (query: string) => query.replace(/(^|\s)-?(repo|org|user|owner|repository|path|in):\S*/gi, ' ').replace(/\s+/g, ' ').trim()
+
 /** "owner/name", also from a full GitHub address. */
 export function repoOf(value: string): string {
   const match = /^(?:https?:\/\/github\.com\/)?([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(value.trim())
@@ -51,7 +57,7 @@ export function issueBlock(repo: string, data: Json, id: string): Extract<Block,
 export async function listIssues(token: string, repo: string, options: { state?: string; labels?: string; query?: string; page?: number }): Promise<Json[]> {
   const state = options.state ?? 'open'
   if (options.query) {
-    const q = `${options.query} repo:${repo} is:issue${state === 'all' ? '' : ` is:${state}`}`
+    const q = `${plainQuery(options.query)} repo:${repo} is:issue${state === 'all' ? '' : ` is:${state}`}`
     const found = await call(token, 'GET', `/search/issues?q=${encodeURIComponent(q)}&per_page=30&page=${options.page ?? 1}`)
     return found.items
   }
@@ -67,12 +73,13 @@ export async function readIssue(token: string, repo: string, number: number) {
 }
 
 export async function searchCode(token: string, repo: string, query: string): Promise<{ path: string; url: string; fragments: string[] }[]> {
-  const found = await call(token, 'GET', `/search/code?q=${encodeURIComponent(`${query} repo:${repo}`)}&per_page=30`)
+  const found = await call(token, 'GET', `/search/code?q=${encodeURIComponent(`${plainQuery(query)} repo:${repo}`)}&per_page=30`)
   return found.items.map((item: Json) => ({ path: item.path, url: item.html_url, fragments: (item.text_matches ?? []).map((match: Json) => match.fragment) }))
 }
 
 /** A file's text at a ref (the default branch without one); a directory lists its entries. */
 export async function readFile(token: string, repo: string, file: string, ref?: string): Promise<{ text?: string; entries?: string[]; sha: string; url: string }> {
+  if (!insideRepository(file)) throw new GitHubError(0, `not a path inside the repository: ${file}`)
   const data = await call(token, 'GET', `/repos/${repo}/contents/${file.split('/').map(encodeURIComponent).join('/')}${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`)
   if (Array.isArray(data)) return { entries: data.map((entry: Json) => entry.path + (entry.type === 'dir' ? '/' : '')), sha: '', url: '' }
   if (data.encoding === 'base64') return { text: Buffer.from(data.content, 'base64').toString('utf8'), sha: data.sha, url: data.html_url }

@@ -26,8 +26,7 @@ export type SettingKey = (typeof SETTING_KEYS)[number]
 export const GAITS = ["playful", "sober"] as const;
 export const LOCK_DELAYS = ["immediately", "minute1", "minutes5", "minutes15"] as const;
 export const UNDO_SENDS = ["off", "seconds10", "seconds20", "seconds30"] as const;
-/** The seconds an undo-send value stands for; "off" and anything unknown is none. */
-export const undoSeconds = (value: string) => Number(value.replace("seconds", "")) || 0;
+export { undoSeconds } from "../../../shared/basics";
 
 /** The permissions of the assistant, named as PrivacyCategory names them. */
 const PERMISSIONS = [
