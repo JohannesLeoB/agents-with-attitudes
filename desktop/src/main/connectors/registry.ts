@@ -2,12 +2,13 @@
 import type { Failure } from '../../shared/basics'
 import type { ConnectorReply, ConnectorState } from '../../shared/connector_record'
 import { clickup } from './clickup'
+import { clockodo } from './clockodo'
 import { failureOf, refuse } from './failure'
 import * as keychain from './keychain'
 import * as store from './store'
 import type { Definition } from './types'
 
-const fixed: Definition[] = [clickup]
+const fixed: Definition[] = [clickup, clockodo]
 
 /** A mail account's connection is made per account (`mail:<id>`). */
 const mailPrefix = 'mail:'
