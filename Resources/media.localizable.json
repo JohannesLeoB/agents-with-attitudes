@@ -5,6 +5,18 @@
    "de": "Ordner anschließen …",
    "en": "Connect folder …"
   },
+  "settings.datasets.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "settings.datasets.folder.change": {
+   "de": "Anderer Ordner …",
+   "en": "Other folder …"
+  },
+  "settings.datasets.sidecar.sub": {
+   "de": "Eigene Felder liegen in dieser JSON-Datei im Ordner, nicht in der App.",
+   "en": "Own fields live in this JSON file inside the folder, not in the app."
+  },
   "stash.media.pick.title": {
    "de": "Ordner als Datensatz anschließen",
    "en": "Connect a folder as dataset"

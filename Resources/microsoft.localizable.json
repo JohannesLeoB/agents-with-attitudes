@@ -1,5 +1,17 @@
 {
  "_rule": "Keys used by the Microsoft module; text is resolved by the app.",
  "keys": {
+  "microsoft.hint.token": {
+   "de": "Anmeldung fehlgeschlagen",
+   "en": "Sign-in failed"
+  },
+  "microsoft.oauth.accepted": {
+   "de": "Microsoft-Anmeldung übernommen",
+   "en": "Microsoft sign-in accepted"
+  },
+  "microsoft.oauth.unreadable": {
+   "de": "Microsoft-Anmeldung nicht lesbar",
+   "en": "Microsoft sign-in not readable"
+  }
  }
 }

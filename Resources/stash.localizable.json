@@ -87,6 +87,10 @@
    "de": "Alle Zeilen",
    "en": "All rows"
   },
+  "stash.alert.failed": {
+   "de": "Das hat nicht geklappt",
+   "en": "That didn’t work"
+  },
   "stash.area.broken": {
    "de": "Der Ordner dieses Bereichs lässt sich nicht öffnen.",
    "en": "This area’s folder can’t be opened."
@@ -118,6 +122,38 @@
   "stash.area.remove.question": {
    "de": "Bereich entfernen? Seine Ordner wandern in den Papierkorb.",
    "en": "Remove area? Its folders move to the Trash."
+  },
+  "stash.assistant.created": {
+   "de": "Pos {1} {2} angelegt",
+   "en": "Pos {1} {2} created"
+  },
+  "stash.assistant.done": {
+   "de": "Assistent:",
+   "en": "Assistant:"
+  },
+  "stash.assistant.set": {
+   "de": "Pos {1} auf {2} gesetzt",
+   "en": "Pos {1} set to {2}"
+  },
+  "stash.assistant.status.active": {
+   "de": "Pos {1}: Aktiv",
+   "en": "Pos {1}: Active"
+  },
+  "stash.assistant.status.archived": {
+   "de": "Pos {1}: Archiviert",
+   "en": "Pos {1}: Archived"
+  },
+  "stash.assistant.status.draft": {
+   "de": "Pos {1}: Entwurf",
+   "en": "Pos {1}: Draft"
+  },
+  "stash.assistant.status.locked": {
+   "de": "Pos {1}: Gesperrt",
+   "en": "Pos {1}: Locked"
+  },
+  "stash.attachment.remove": {
+   "de": "Anhang entfernen",
+   "en": "Remove attachment"
   },
   "stash.basket.add": {
    "de": "Artikel hinzufügen …",
@@ -178,6 +214,14 @@
   "stash.basket.rename": {
    "de": "Umbenennen",
    "en": "Rename"
+  },
+  "stash.bom.lead": {
+   "de": "Baugruppe: #{1} {2}",
+   "en": "Assembly: #{1} {2}"
+  },
+  "stash.bom.quantity": {
+   "de": "Menge je Baugruppe",
+   "en": "Quantity per assembly"
   },
   "stash.checkout.basket": {
    "de": "Korb: {1}",
@@ -269,6 +313,22 @@
    "de": "Ausgabeschein {1}",
    "en": "Checkout {1}"
   },
+  "stash.checkouts.empty": {
+   "de": "Noch keine Ausgabe",
+   "en": "No checkout yet"
+  },
+  "stash.checkouts.title": {
+   "de": "Ausgaben",
+   "en": "Checkouts"
+  },
+  "stash.condition.defekt": {
+   "de": "defekt",
+   "en": "broken"
+  },
+  "stash.condition.unbekannt": {
+   "de": "unbekannt",
+   "en": "unknown"
+  },
   "stash.dataset.defaultName": {
    "de": "Datensatz",
    "en": "Dataset"
@@ -305,6 +365,10 @@
    "de": "Abgleich mit {1} …",
    "en": "Sync with {1} …"
   },
+  "stash.profile.unsaved": {
+   "de": "Spaltenzuordnung nicht gespeichert",
+   "en": "Column mapping not saved"
+  },
   "stash.dataset.unsaved": {
    "de": "Liste der Datensätze nicht gespeichert",
    "en": "List of datasets not saved"
@@ -312,6 +376,42 @@
   "stash.dataset.fromSource": {
    "de": "Neuer Datensatz aus Quelle …",
    "en": "New dataset from source …"
+  },
+  "stash.deck.hide": {
+   "de": "Datensätze ausblenden",
+   "en": "Hide datasets"
+  },
+  "stash.deck.menu": {
+   "de": "Datensatz",
+   "en": "Dataset"
+  },
+  "stash.drop.already.one": {
+   "de": "Pos {1} ist schon in {2}.",
+   "en": "Pos {1} is already in {2}."
+  },
+  "stash.drop.basket": {
+   "de": "{1} Artikel in „{2}“ gelegt",
+   "en": "{1} items put into “{2}”"
+  },
+  "stash.drop.basket.one": {
+   "de": "Pos {1} in „{2}“ gelegt",
+   "en": "Pos {1} put into “{2}”"
+  },
+  "stash.drop.failed": {
+   "de": "Ablegen nicht möglich",
+   "en": "Can’t drop"
+  },
+  "stash.drop.moved.one": {
+   "de": "Pos {1} nach {2} verschoben",
+   "en": "Pos {1} moved to {2}"
+  },
+  "stash.drop.project": {
+   "de": "{1} Artikel in Projekt „{2}“ übernommen",
+   "en": "{1} items taken into project “{2}”"
+  },
+  "stash.drop.project.one": {
+   "de": "Pos {1} in Projekt „{2}“ übernommen",
+   "en": "Pos {1} taken into project “{2}”"
   },
   "stash.editor.category": {
    "de": "Hauptkategorie",
@@ -401,6 +501,10 @@
    "de": "Breite",
    "en": "Width"
   },
+  "stash.electrics.hint": {
+   "de": "Hinweis",
+   "en": "Note"
+  },
   "stash.empty.text": {
    "de": "Lege einen Artikel an oder schließe eine Quelle an.",
    "en": "Add an item or connect a source."
@@ -417,9 +521,17 @@
    "de": "Bild nicht übernommen",
    "en": "Picture not added"
   },
+  "stash.noMatch.text": {
+   "de": "Passe Suche oder Filter an.",
+   "en": "Adjust search or filter."
+  },
   "stash.empty.title": {
    "de": "Noch keine Artikel",
    "en": "No items yet"
+  },
+  "stash.noMatch.title": {
+   "de": "Keine Treffer",
+   "en": "No matches"
   },
   "stash.error.basketEmpty": {
    "de": "Der Korb ist leer.",
@@ -649,6 +761,10 @@
    "de": "Ansicht als PDF-Liste …",
    "en": "View as PDF list …"
   },
+  "stash.save.done": {
+   "de": "{1} gesichert",
+   "en": "{1} saved"
+  },
   "stash.export.summary": {
    "de": "Nach „{1}“ geschrieben:",
    "en": "Written to “{1}”:"
@@ -865,9 +981,51 @@
    "de": "Ohne Bild",
    "en": "Without picture"
   },
+  "stash.folder.undone.kept": {
+   "de": {
+    "one": "%lld Eintrag wurde seitdem geändert und bleibt",
+    "other": "%lld Einträge wurden seitdem geändert und bleiben"
+   },
+   "en": {
+    "one": "%lld entry changed since and stays",
+    "other": "%lld entries changed since and stay"
+   }
+  },
+  "stash.folder.unverified": {
+   "de": "Die Kopie im Ordner stimmt nicht mit dem Speicher überein",
+   "en": "The folder copy does not match the store"
+  },
+  "stash.group": {
+   "de": "Gruppieren nach",
+   "en": "Group by"
+  },
   "stash.group.none": {
    "de": "Ohne Gruppe",
    "en": "Ungrouped"
+  },
+  "stash.groupBy.category": {
+   "de": "Kategorie",
+   "en": "Category"
+  },
+  "stash.groupBy.container": {
+   "de": "Container",
+   "en": "Container"
+  },
+  "stash.groupBy.custom": {
+   "de": "Gruppe",
+   "en": "Group"
+  },
+  "stash.groupBy.manufacturer": {
+   "de": "Hersteller",
+   "en": "Maker"
+  },
+  "stash.groupBy.status": {
+   "de": "Status",
+   "en": "Status"
+  },
+  "stash.groupBy.subcategory": {
+   "de": "Unterkategorie",
+   "en": "Subcategory"
   },
   "stash.history.after": {
    "de": "danach {1}",
@@ -1189,6 +1347,194 @@
    "de": "Übernommen von {1}",
    "en": "Taken from {1}"
   },
+  "stash.overview.baskets.one": {
+   "de": "Korb",
+   "en": "Basket"
+  },
+  "stash.overview.checkouts.one": {
+   "de": "Ausgabe",
+   "en": "Checkout"
+  },
+  "stash.overview.items": {
+   "de": "Positionen",
+   "en": "Items"
+  },
+  "stash.overview.items.one": {
+   "de": "Position",
+   "en": "Item"
+  },
+  "stash.overview.relations": {
+   "de": "Beziehungen",
+   "en": "Relations"
+  },
+  "stash.overview.relations.one": {
+   "de": "Beziehung",
+   "en": "Relation"
+  },
+  "stash.overview.voltage": {
+   "de": "Mit Spannung",
+   "en": "With voltage"
+  },
+  "stash.part.add": {
+   "de": "Teil hinzufügen",
+   "en": "Add part"
+  },
+  "stash.part.bom.empty": {
+   "de": "Keine Stückliste",
+   "en": "No parts list"
+  },
+  "stash.part.build": {
+   "de": "Fertigen",
+   "en": "Build"
+  },
+  "stash.part.missing": {
+   "de": "(nicht vorhanden)",
+   "en": "(missing)"
+  },
+  "stash.part.relations": {
+   "de": "Beziehungen",
+   "en": "Relations"
+  },
+  "stash.part.relations.empty": {
+   "de": "Keine Beziehungen.",
+   "en": "No relations."
+  },
+  "stash.part.remove": {
+   "de": "Teil entfernen",
+   "en": "Remove part"
+  },
+  "stash.picked.all": {
+   "de": "Alle Artikel zeigen",
+   "en": "Show all items"
+  },
+  "stash.picked.basket": {
+   "de": "In Korb",
+   "en": "Into basket"
+  },
+  "stash.picked.checkout": {
+   "de": "Checkout",
+   "en": "Checkout"
+  },
+  "stash.picked.more": {
+   "de": "+1",
+   "en": "+1"
+  },
+  "stash.picked.status": {
+   "de": "Status",
+   "en": "Status"
+  },
+  "stash.plain": {
+   "de": "{1}",
+   "en": "{1}"
+  },
+  "stash.project.copy": {
+   "de": "Liste kopieren",
+   "en": "Copy list"
+  },
+  "stash.project.empty": {
+   "de": "Das Projekt hat noch keine Teile",
+   "en": "The project has no parts yet"
+  },
+  "stash.project.line.consumed": {
+   "de": "Verbraucht",
+   "en": "Consumed"
+  },
+  "stash.project.line.need": {
+   "de": "Bedarf",
+   "en": "Needed"
+  },
+  "stash.project.menu": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "stash.project.name": {
+   "de": "Projektname",
+   "en": "Project name"
+  },
+  "stash.project.new": {
+   "de": "Neues Projekt anlegen",
+   "en": "New project"
+  },
+  "stash.project.number": {
+   "de": "Nummer ändern",
+   "en": "Change number"
+  },
+  "stash.project.release": {
+   "de": "Freigeben",
+   "en": "Release"
+  },
+  "stash.project.remove": {
+   "de": "Aus dem Projekt nehmen",
+   "en": "Remove from project"
+  },
+  "stash.project.reserve": {
+   "de": "Reservieren",
+   "en": "Reserve"
+  },
+  "stash.project.short": {
+   "de": "{1} mit Mangel",
+   "en": "{1} short"
+  },
+  "stash.project.status": {
+   "de": "Status",
+   "en": "Status"
+  },
+  "stash.project.status.done": {
+   "de": "Abgeschlossen",
+   "en": "Done"
+  },
+  "stash.project.status.open": {
+   "de": "Offen",
+   "en": "Open"
+  },
+  "stash.project.status.running": {
+   "de": "Laufend",
+   "en": "Running"
+  },
+  "stash.quantity.estimated": {
+   "de": "≈ {1}",
+   "en": "≈ {1}"
+  },
+  "stash.range.fill": {
+   "de": "Auffüllen auf {1}",
+   "en": "Refill to {1}"
+  },
+  "stash.range.minimum": {
+   "de": "Mindestbestand",
+   "en": "Minimum"
+  },
+  "stash.range.quantity": {
+   "de": "Bestand {1}",
+   "en": "Stock {1}"
+  },
+  "stash.range.target": {
+   "de": "Sollbestand",
+   "en": "Target"
+  },
+  "stash.relation.add": {
+   "de": "Beziehung hinzufügen",
+   "en": "Add relation"
+  },
+  "stash.relation.alternative": {
+   "de": "Ist Alternative zu",
+   "en": "Is an alternative to"
+  },
+  "stash.relation.preview": {
+   "de": "„{1}“ {2} …",
+   "en": "“{1}” {2} …"
+  },
+  "stash.relation.remove": {
+   "de": "Beziehung entfernen",
+   "en": "Remove relation"
+  },
+  "stash.relation.reverse.alternative": {
+   "de": "Ist Alternative zu",
+   "en": "Is an alternative to"
+  },
+  "stash.relation.type": {
+   "de": "Art",
+   "en": "Kind"
+  },
   "stash.reorder.copied": {
    "de": "Nachbestellliste kopiert",
    "en": "Reorder list copied"
@@ -1401,6 +1747,10 @@
    "de": "PDF ließ sich nicht erzeugen",
    "en": "The PDF could not be created"
   },
+  "stash.save.failed": {
+   "de": "Sichern fehlgeschlagen",
+   "en": "Saving failed"
+  },
   "stash.scan.again": {
    "de": "Weiter scannen",
    "en": "Keep scanning"
@@ -1473,6 +1823,10 @@
    "de": "Im Web suchen",
    "en": "Search the web"
   },
+  "stash.scrub.locked": {
+   "de": "Bestand ist gesperrt",
+   "en": "Stock is locked"
+  },
   "stash.search.label": {
    "de": "Artikel suchen",
    "en": "Search items"
@@ -1480,6 +1834,46 @@
   "stash.search.placeholder": {
    "de": "Name, Schlagwort, Hersteller, EAN …",
    "en": "Name, tag, maker, EAN …"
+  },
+  "stash.sheet.add": {
+   "de": "Hinzufügen",
+   "en": "Add"
+  },
+  "stash.sidebar.filters": {
+   "de": "Filter",
+   "en": "Filters"
+  },
+  "stash.sidebar.checkout": {
+   "de": "Checkout",
+   "en": "Checkout"
+  },
+  "stash.sidebar.projects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "stash.sort.option.container": {
+   "de": "Container",
+   "en": "Container"
+  },
+  "stash.sort.option.custom": {
+   "de": "Eigene Reihenfolge",
+   "en": "Custom order"
+  },
+  "stash.sort.option.maker": {
+   "de": "Hersteller",
+   "en": "Maker"
+  },
+  "stash.sort.option.name": {
+   "de": "Name",
+   "en": "Name"
+  },
+  "stash.sort.option.position": {
+   "de": "Position",
+   "en": "Position"
+  },
+  "stash.sort.option.quantity": {
+   "de": "Menge",
+   "en": "Quantity"
   },
   "stash.source.createFailed": {
    "de": "Der neue Datensatz ließ sich nicht anlegen.",
@@ -1698,6 +2092,74 @@
   "stash.source.unreadableSource": {
    "de": "Die Quelle lässt sich nicht lesen: {1}",
    "en": "The source can’t be read: {1}"
+  },
+  "stash.status.active": {
+   "de": "Aktiv",
+   "en": "Active"
+  },
+  "stash.status.archived": {
+   "de": "Archiviert",
+   "en": "Archived"
+  },
+  "stash.status.draft": {
+   "de": "Entwurf",
+   "en": "Draft"
+  },
+  "stash.status.locked": {
+   "de": "Gesperrt",
+   "en": "Locked"
+  },
+  "stash.stock.change": {
+   "de": "Ändern",
+   "en": "Change"
+  },
+  "stash.stock.estimated": {
+   "de": "geschätzt",
+   "en": "estimated"
+  },
+  "stash.stock.locked": {
+   "de": "{1}: Bestand ist gesperrt.",
+   "en": "{1}: stock is locked."
+  },
+  "stash.stock.minimum": {
+   "de": "Mindestbestand {1}.",
+   "en": "Minimum {1}."
+  },
+  "stash.stock.now": {
+   "de": "Bestand: {1}",
+   "en": "Stock: {1}"
+  },
+  "stash.stock.reason.correction": {
+   "de": "Korrektur",
+   "en": "Correction"
+  },
+  "stash.stock.reason.incoming": {
+   "de": "Zugang",
+   "en": "Incoming"
+  },
+  "stash.stock.reason.outgoing": {
+   "de": "Abgang",
+   "en": "Outgoing"
+  },
+  "stash.stock.reason.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "stash.stock.set": {
+   "de": "Setzen",
+   "en": "Set"
+  },
+  "stash.stock.title": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "stash.stock.undo": {
+   "de": "Letzte Buchung rückgängig",
+   "en": "Undo last booking"
+  },
+  "stash.stock.undone": {
+   "de": "Rückgängig: {1}",
+   "en": "Undone: {1}"
   },
   "stash.sync.added": {
    "de": "{1} neu",
@@ -1923,6 +2385,18 @@
    "de": "ließ sich nicht laden, die Zeile wird trotzdem übernommen",
    "en": "could not be loaded; the row is taken over anyway"
   },
+  "stash.tab.media": {
+   "de": "Medien",
+   "en": "Media"
+  },
+  "stash.tab.parts": {
+   "de": "Teile",
+   "en": "Parts"
+  },
+  "stash.tab.stock": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
   "stash.view.tiles": {
    "de": "Kacheln",
    "en": "Tiles"
@@ -1954,6 +2428,14 @@
   "stash.zip.unsupported": {
    "de": "Dieses ZIP-Format wird nicht unterstützt (verschlüsselt, zip64 oder unbekannte Komprimierung).",
    "en": "This ZIP format is not supported (encrypted, zip64 or unknown compression)."
+  },
+  "stash.handout.order": {
+   "de": "Auftragskennung (von alfa_os)",
+   "en": "Order ID (from alfa_os)"
+  },
+  "stash.unit.m": {
+   "de": "m",
+   "en": "m"
   },
   "stash.item.lane": {
    "de": "Artikel",
@@ -1992,6 +2474,18 @@
     "one": "%lld without picture not taken",
     "other": "%lld without picture not taken"
    }
+  },
+  "stash.read.failed": {
+   "de": "Das Lager ließ sich nicht lesen; es wurde nichts angelegt.",
+   "en": "The stash could not be read; nothing was added."
+  },
+  "stash.read.stopped": {
+   "de": "Das Lager ließ sich nicht lesen; es wurde nichts geändert.",
+   "en": "The stash could not be read; nothing was changed."
+  },
+  "stash.quantity.uncounted": {
+   "de": "–",
+   "en": "–"
   },
   "stash.item.deleted": {
    "de": "„{1}“ gelöscht",

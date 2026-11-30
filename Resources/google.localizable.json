@@ -8,6 +8,22 @@
   "google.oauth.unreadable": {
    "de": "Google-Anmeldung nicht lesbar",
    "en": "Google sign-in not readable"
+  },
+  "google.offer.type.offer": {
+   "de": "Angebote",
+   "en": "Offers"
+  },
+  "google.offer.type.other": {
+   "de": "Sonstige Dokumente",
+   "en": "Other documents"
+  },
+  "google.hint.labels": {
+   "de": "Ordner unlesbar",
+   "en": "Folders unreadable"
+  },
+  "google.hint.token": {
+   "de": "Anmeldung fehlgeschlagen",
+   "en": "Sign-in failed"
   }
  }
 }
