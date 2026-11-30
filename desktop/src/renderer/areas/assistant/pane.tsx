@@ -27,6 +27,7 @@ import {
   Suggestions,
   SymbolButton,
   TextButton,
+  TextField,
   Thinking,
   ToolStep,
   UserLine,
@@ -40,10 +41,16 @@ import { fold, matches } from "../../core/format";
 import { go } from "../../core/store";
 import { t } from "../../core/texts";
 import { answerFiles, cardsOf, evidence, type Block, type Conversation, type Turn } from "../../../shared/assistant_record";
+import { fieldName } from "../settings/form";
 import { settings } from "../settings/model";
 import * as m from "./model";
 
-const KIND_ICON: Record<string, Icon> = { project: "folder", dataset: "box", item: "box", work: "plan", issue: "link", mail: "envelope" };
+const KIND_ICON: Record<string, Icon> = { project: "folder", dataset: "box", item: "box", work: "plan", issue: "link", mail: "envelope", file: "doc" };
+/** A project field as the project form names it (the user's own words), by its id. */
+const projectField = (id: string) => {
+  const found = settings.get().form.sections.flatMap((section) => section.fields).find((field) => field.id === id);
+  return found ? fieldName(found) : id;
+};
 const isDisk = (path: string) => !path.startsWith("data:") && !path.startsWith("blob:");
 
 async function save(name: string, path: string, ask: boolean) {
@@ -78,7 +85,7 @@ function BlockView({ block, turn, last, thread }: { block: Block; turn: Turn; la
     case "code":
       return <CodeBlock code={block.text} language={block.language} title={block.title} />;
     case "card":
-      return <ConfirmCard card={block} onDecide={(accept) => void m.decide(block.id, accept)} onUndo={() => void m.undo(block.id)} onOpen={(url) => window.open(url, "_blank")} />;
+      return <ConfirmCard fieldName={projectField} card={block} onDecide={(accept) => void m.decide(block.id, accept)} onUndo={() => void m.undo(block.id)} onOpen={(url) => window.open(url, "_blank")} />;
     case "issue":
       return <IssueCard {...block} />;
     case "pull":
@@ -212,6 +219,7 @@ function Left({ control }: { control: LaneControl }) {
   const { list } = m.data.use();
   const { current } = m.view.use();
   const [needle, setNeedle] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState("");
   const shown = list.filter((entry) => needle === null || matches(needle, entry.title, entry.preview));
   const day = (time: number) => {
     const ago = Math.floor((Date.now() - time) / 86_400_000);
@@ -249,7 +257,7 @@ function Left({ control }: { control: LaneControl }) {
               <RichRow
                 key={entry.id}
                 mark={<Mark icon={entry.pinned ? "pin" : "docText"} />}
-                title={entry.title}
+                title={renaming === entry.id ? <TextField value={entry.title} label={t("assistant.area.rename.field")} onCommit={(value) => { setRenaming(""); if (value.trim()) m.rename(entry.id, value); }} /> : entry.title}
                 meta={entry.running ? t("assistant.area.running") : undefined}
                 lines={[entry.preview]}
                 selected={entry.id === current}
@@ -257,6 +265,7 @@ function Left({ control }: { control: LaneControl }) {
                 onMenu={(event) =>
                   showMenu(event, [
                     { label: entry.pinned ? t("assistant.area.unpin") : t("assistant.area.pin"), run: () => m.pin(entry.id, !entry.pinned) },
+                    { label: t("assistant.area.rename"), run: () => setRenaming(entry.id) },
                     "separator",
                     { label: t("assistant.area.delete"), signal: true, run: () => void m.remove(entry.id) },
                   ])
@@ -315,7 +324,7 @@ function Right({ control }: { control: LaneControl }) {
       {!!cards.length && (
         <ThreadColumn side>
           <SectionHead note={cards.length}>{t("assistant.area.cards")}</SectionHead>
-          {cards.map((card) => <ConfirmCard key={card.id} card={card} onDecide={(accept) => void m.decide(card.id, accept)} onUndo={() => void m.undo(card.id)} onOpen={(url) => window.open(url, "_blank")} />)}
+          {cards.map((card) => <ConfirmCard key={card.id} fieldName={projectField} card={card} onDecide={(accept) => void m.decide(card.id, accept)} onUndo={() => void m.undo(card.id)} onOpen={(url) => window.open(url, "_blank")} />)}
         </ThreadColumn>
       )}
       {!!files.length && (

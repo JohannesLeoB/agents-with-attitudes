@@ -8,7 +8,8 @@ import type { Checked, McpServer } from '../shared/assistant_record'
 import { readKey } from './assistant_keys'
 import type { Schema } from './assistant_validate'
 import type { Context, Outcome, Tool } from './assistant_tools'
-import { foreign, changing } from './assistant_tools'
+import { changing } from './assistant_changes'
+import { foreign } from './assistant_tools'
 import * as settings from './settings'
 
 const connected = new Map<string, { signature: string; client: Client }>()
@@ -76,7 +77,7 @@ export async function tools(): Promise<Tool[]> {
             return changing(context, { tool: 'mcp_call', title: `${server.name}: ${remote.name}`, rows: Object.entries(input).map(([label, value]) => ({ label, value: typeof value === 'string' ? value : JSON.stringify(value) })) }, async () => {
               const made = await call()
               if (made.error) throw new Error(made.body)
-              return { text: foreign(`mcp:${server.name}`, made.body) }
+              return { said: { key: 'assistant.done.mcp_call', args: [server.name, remote.name] }, text: foreign(`mcp:${server.name}`, made.body) }
             })
           },
         })

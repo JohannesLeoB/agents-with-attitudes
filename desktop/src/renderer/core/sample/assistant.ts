@@ -90,7 +90,7 @@ function recording(): Step[] {
     },
   });
   block(300, { type: "pull", id: id("pull"), repo, number: 113, title: w.change.title, branch: "assistant/change-m3x", base: "main", state: "open", url: `https://github.com/${repo}/pull/113`, files: 1, additions: 4, deletions: 1 });
-  block(200, { type: "card", id: id("card"), tool: "create_issue_comment", title: w.failedComment.title, rows: [{ label: "repository", value: repo }, { label: "text", value: w.failedComment.text }], state: "failed", result: w.failedComment.result });
+  block(200, { type: "card", id: id("card"), tool: "create_issue_comment", title: w.failedComment.title, rows: [{ label: "repository", value: repo }, { label: "text", value: w.failedComment.text }], state: "failed", result: { key: "assistant.fail.github.403", args: [w.failedComment.result] } });
   const last = id("text");
   block(300, { type: "text", id: last, text: "" });
   stream(last, w.last);
@@ -114,7 +114,7 @@ function emit(conversation: string, turn: string, event: AssistantEvent) {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const settled = (card: Card, accept: boolean): Card =>
-  accept ? { ...card, state: "confirmed", result: card.tool === "change_stock" ? w.stockCard.result : w.change.result, undo: card.tool === "change_stock" } : { ...card, state: "declined" };
+  accept ? { ...card, state: "confirmed", result: card.tool === "change_stock" ? { key: "assistant.done.change_stock", args: [w.stockCard.title, "6", "4"] } : { key: "assistant.done.change_code", args: ["113", "assistant/change-m3x"] }, undo: card.tool === "change_stock" } : { ...card, state: "declined" };
 
 /** Plays the recording as a turn. `quick` settles it at once, for the conversation that is already there when the app opens. */
 async function play(conversation: string, turn: string, quick = false) {
@@ -185,9 +185,9 @@ export const api: AssistantApi = {
   async undo(conversation, card) {
     for (const turn of conversations.get(conversation)?.turns ?? []) {
       const found = turn.blocks.find((entry) => entry.id === card);
-      if (found?.type === "card") emit(conversation, turn.id, { type: "block", block: { ...found, state: "declined", undo: false, result: w.stockCard.undone } });
+      if (found?.type === "card") emit(conversation, turn.id, { type: "block", block: { ...found, state: "declined", undo: false, result: { key: "assistant.undone.change_stock", args: [w.stockCard.title, "4", "6"] } } });
     }
-    return { text: w.stockCard.undone };
+    return { said: { key: "assistant.undone.change_stock", args: [w.stockCard.title, "4", "6"] } };
   },
   async models() {
     return { models: w.models };

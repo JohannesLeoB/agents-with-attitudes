@@ -7,7 +7,8 @@ import type { SourceRef } from '../shared/assistant_record'
 import { emptyFacts } from '../shared/project_facts'
 import type { FolderRules } from '../shared/project_record'
 import * as store from './assistant_store'
-import { changing, find, type Context, type Outcome, type Tool } from './assistant_tools'
+import { changing, unchanged } from './assistant_changes'
+import { find, refusal, type Context, type Outcome, type Tool } from './assistant_tools'
 import type { Schema } from './assistant_validate'
 import * as projects from './projects'
 import * as settings from './settings'
@@ -17,7 +18,7 @@ const object = (properties: Record<string, Schema>, required: string[] = []): Sc
 const text = (description: string): Schema => ({ type: 'string', description })
 const whole = (description: string): Schema => ({ type: 'integer', description, minimum: 0 })
 const rulesOf = (context: Context) => context.grounding.rules as FolderRules | undefined
-const failed = (reason: string): Outcome => ({ text: reason, error: true })
+const failed = (reason: string, key = 'assistant.fail.other', ...args: string[]): Outcome => ({ text: reason, error: true, said: { key, args: args.length ? args : [reason] } })
 
 const AREAS = ['today', 'mail', 'assistant', 'projects', 'draws', 'stash', 'knowledge', 'settings']
 
@@ -37,9 +38,11 @@ export const actionTools: Tool[] = [
     schema: object({ target: text('Target id'), choice: text('The choice the target asks for, such as a project id'), pieces: { type: 'array', items: object({ title: text('Name'), amount: { type: 'number' }, unit: text('Unit'), price: { type: 'number' } }, ['title', 'amount']) } }),
     async run(input, context) {
       if (!input.target) return { text: JSON.stringify(await context.act('checkout_targets', {})) }
-      return changing(context, { tool: 'hand_to_checkout', title: input.target, rows: (input.pieces ?? []).map((piece: any) => ({ label: piece.title, value: `${piece.amount} ${piece.unit ?? ''}`.trim() })) }, async () => {
+      const known = (await context.act('checkout_targets', {})) as { id: string; label: string }[]
+      const label = known.find((entry) => entry.id === input.target)?.label ?? input.target
+      return changing(context, { tool: 'hand_to_checkout', title: label, rows: (input.pieces ?? []).map((piece: any) => ({ label: `raw:${piece.title}`, value: `${piece.amount} ${piece.unit ?? ''}`.trim() })) }, async () => {
         await context.act('checkout', input)
-        return { text: `${(input.pieces ?? []).length} pieces handed to ${input.target}` }
+        return { said: { key: 'assistant.done.hand_to_checkout', args: [String((input.pieces ?? []).length), label] }, text: `${(input.pieces ?? []).length} pieces handed to ${input.target}` }
       })
     },
   },
@@ -53,10 +56,13 @@ export const actionTools: Tool[] = [
       width: { type: 'number', description: 'Width in mm' }, value: { type: 'number', description: 'Measure in mm' }, key: { type: 'string', enum: ['height', 'depth'] }, type: text('Cabinet type'),
     }, ['work', 'op']),
     async run(input, context) {
-      const rows = Object.entries(input).filter(([key]) => key !== 'op').map(([label, value]) => ({ label, value: String(value) }))
-      return changing(context, { tool: 'edit_work', title: `${input.work}: ${input.op}`, rows }, async () => {
+      const rows = [{ label: 'op', value: input.op }, ...Object.entries(input).filter(([key]) => key !== 'op' && key !== 'work').map(([label, value]) => ({ label, value: String(value) }))]
+      return changing(context, { tool: 'edit_work', title: input.work, rows }, async () => {
         await context.act('draws', input)
-        return { text: `${input.work}: ${input.op}`, sources: [{ kind: 'draws', label: input.work, key: input.work }], undo: async () => { await context.act('draws', { op: 'undo', work: input.work }); return `${input.work}: ${input.op} undone` } }
+        return {
+          said: { key: `assistant.done.edit_work.${input.op}`, args: [input.work] }, text: `${input.work}: ${input.op}`, sources: [{ kind: 'draws', label: input.work, key: input.work }],
+          undo: async () => { await context.act('draws', { op: 'undo', work: input.work }); return { key: 'assistant.undone.edit_work', args: [input.work] } },
+        }
       })
     },
   },
@@ -66,13 +72,13 @@ export const actionTools: Tool[] = [
     schema: object({ start: { type: 'string', enum: ['project', 'lead', 'supplement'] }, title: text('Project title'), customer: text('Customer'), phase: text('Phase'), kind: text('Kind'), note: text('Note') }, ['start', 'title']),
     async run(input, context) {
       const rules = rulesOf(context)
-      if (!rules) return failed('The project rules were not handed over.')
+      if (!rules) return failed('The project rules were not handed over.', 'assistant.fail.noRules')
       return changing(context, { tool: 'create_project', title: input.title, rows: [{ label: 'start', value: input.start }, { label: 'title', value: input.title }, ...(input.customer ? [{ label: 'customer', value: input.customer }] : [])] }, async () => {
         const facts = { ...emptyFacts(), title: input.title, customer: input.customer ?? '', phase: input.phase ?? '', kind: input.kind ?? '', note: input.note ?? '' }
         const made = projects.create(rules, { start: input.start, year: new Date().getFullYear(), facts })
-        if ('error' in made && made.error) throw new Error(`${made.error.key} ${made.error.args.join(' ')}`)
+        if ('error' in made) refusal(made)
         const record = (made as { record: { id: string; name: string } }).record
-        return { text: `Project ${record.name} created`, sources: [{ kind: 'projects', label: record.name, key: record.id }] }
+        return { said: { key: 'assistant.done.create_project', args: [record.name] }, text: `Project ${record.name} created`, sources: [{ kind: 'projects', label: record.name, key: record.id }] }
       })
     },
   },
@@ -82,20 +88,22 @@ export const actionTools: Tool[] = [
     schema: object({ id: text('Project id from search_projects'), name: text('New name'), number: text('New number') }, ['id']),
     async run(input, context) {
       const rules = rulesOf(context)
-      if (!rules) return failed('The project rules were not handed over.')
+      if (!rules) return failed('The project rules were not handed over.', 'assistant.fail.noRules')
       const project = projects.list(rules).projects.find((entry) => entry.id === input.id)
-      if (!project) return failed(`No project ${input.id}.`)
-      return changing(context, { tool: 'rename_project', title: project.name, rows: [{ label: 'name', value: `${project.name} -> ${input.name ?? project.name}` }, ...(input.number ? [{ label: 'number', value: input.number }] : [])] }, async () => {
+      if (!project) return failed(`No project ${input.id}.`, 'assistant.fail.noProject', String(input.id))
+      const rows = [...(input.name && input.name !== project.name ? [{ label: 'name', value: `${project.name} → ${input.name}` }] : []), ...(input.number ? [{ label: 'number', value: input.number }] : [])]
+      if (!rows.length) return unchanged(context, { tool: 'rename_project', title: project.name, rows: [] })
+      return changing(context, { tool: 'rename_project', title: project.name, rows }, async () => {
         const ref = { name: project.name, lead: project.lead }
         const made = projects.rename(rules, ref, { name: input.name, number: input.number })
-        if ('error' in made && made.error) throw new Error(`${made.error.key} ${made.error.args.join(' ')}`)
+        if ('error' in made) refusal(made)
         const record = (made as { record: { id: string; name: string } }).record
         return {
-          text: `${project.name} is now ${record.name}`, sources: [{ kind: 'projects', label: record.name, key: record.id }],
+          said: { key: 'assistant.done.rename_project', args: [project.name, record.name] }, text: `${project.name} is now ${record.name}`, sources: [{ kind: 'projects', label: record.name, key: record.id }],
           undo: async () => {
             const back = projects.rename(rules, { name: record.name, lead: project.lead }, { name: project.name })
-            if ('error' in back && back.error) throw new Error(`${back.error.key} ${back.error.args.join(' ')}`)
-            return `${record.name} is ${project.name} again`
+            if ('error' in back) refusal(back)
+            return { key: 'assistant.undone.rename_project', args: [record.name, project.name] }
           },
         }
       })
@@ -107,26 +115,26 @@ export const actionTools: Tool[] = [
     schema: object({ id: text('Project id from search_projects'), name: text('File name'), folder: text('Folder in the project; the project folder when left out'), content: text('Text content'), answer_file: text('Path of an answer file') }, ['id', 'name']),
     async run(input, context) {
       const rules = rulesOf(context)
-      if (!rules) return failed('The project rules were not handed over.')
+      if (!rules) return failed('The project rules were not handed over.', 'assistant.fail.noRules')
       const project = projects.list(rules).projects.find((entry) => entry.id === input.id)
-      if (!project) return failed(`No project ${input.id}.`)
+      if (!project) return failed(`No project ${input.id}.`, 'assistant.fail.noProject', String(input.id))
       let bytes: Uint8Array
       if (input.answer_file) {
-        if (!store.kept(input.answer_file) || !fs.existsSync(input.answer_file)) return failed('That is not a file this assistant made.')
+        if (!store.kept(input.answer_file) || !fs.existsSync(input.answer_file)) return failed('That is not a file this assistant made.', 'assistant.fail.notMine')
         bytes = fs.readFileSync(input.answer_file)
       } else if (typeof input.content === 'string') bytes = Buffer.from(input.content, 'utf8')
-      else return failed('Give content or answer_file.')
+      else return failed('Give content or answer_file.', 'assistant.fail.noContentFile')
       return changing(context, { tool: 'add_project_file', title: input.name, rows: [{ label: 'project', value: project.name }, { label: 'file', value: input.name }, { label: 'size', value: `${bytes.length} bytes` }] }, async () => {
         const ref = { name: project.name, lead: project.lead }
         const made = projects.addFiles(rules, ref, input.folder ?? '', [{ name: path.basename(input.name), bytes }])
-        if ('error' in made && made.error) throw new Error(`${made.error.key} ${made.error.args.join(' ')}`)
+        if ('error' in made) refusal(made)
         const added = (made as { files: { id: string; name: string }[] }).files.find((file) => file.name === path.basename(input.name))
         return {
-          text: `${input.name} added to ${project.name}`, sources: [{ kind: 'projects', label: project.name, key: project.id }],
+          said: { key: 'assistant.done.add_project_file', args: [input.name, project.name] }, text: `${input.name} added to ${project.name}`, sources: [{ kind: 'projects', label: project.name, key: project.id }],
           undo: added ? async () => {
             const gone = projects.removeFile(rules, ref, added.id)
-            if ('error' in gone && gone.error) throw new Error(`${gone.error.key} ${gone.error.args.join(' ')}`)
-            return `${input.name} taken out of ${project.name}`
+            if ('error' in gone) refusal(gone)
+            return { key: 'assistant.undone.add_project_file', args: [input.name, project.name] }
           } : undefined,
         }
       })
@@ -150,12 +158,12 @@ export const actionTools: Tool[] = [
     description: 'Change one setting by key, with its whole new value (JSON). The app reads it again afterwards.',
     schema: object({ key: text('Setting key'), value: { description: 'The new value' } as Schema }, ['key']),
     async run(input, context) {
-      if (!/^[\w.-]{1,120}$/.test(input.key)) return failed('Not a setting key.')
+      if (!/^[\w.-]{1,120}$/.test(input.key)) return failed('Not a setting key.', 'assistant.fail.badKey', input.key)
       const before = settings.read([input.key])[input.key]
-      return changing(context, { tool: 'change_setting', title: input.key, rows: [{ label: input.key, value: `${JSON.stringify(before) ?? '-'} -> ${JSON.stringify(input.value)}` }] }, async () => {
-        const answer = settings.write(input.key, input.value ?? null)
-        if (answer.error) throw new Error(`${answer.error.key} ${answer.error.args.join(' ')}`)
-        return { text: `${input.key} changed`, undo: async () => { settings.write(input.key, before ?? null); return `${input.key} is as before` } }
+      if (JSON.stringify(before) === JSON.stringify(input.value ?? null)) return unchanged(context, { tool: 'change_setting', title: input.key, rows: [] })
+      return changing(context, { tool: 'change_setting', title: input.key, rows: [{ label: `raw:${input.key}`, value: `${JSON.stringify(before) ?? '-'} → ${JSON.stringify(input.value)}` }] }, async () => {
+        refusal(settings.write(input.key, input.value ?? null))
+        return { said: { key: 'assistant.done.change_setting', args: [input.key] }, text: `${input.key} changed`, undo: async () => { settings.write(input.key, before ?? null); return { key: 'assistant.undone.change_setting', args: [input.key] } } }
       })
     },
   },
