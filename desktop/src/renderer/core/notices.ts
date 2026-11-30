@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { notifyShell } from "./bridge";
 import { place } from "./store";
 import { t } from "./texts";
 import { token } from "./format";
@@ -83,6 +84,8 @@ export function notify(text: string, undo?: () => unknown, options: Options = {}
 /** A failure stays on screen until the user closes it. */
 export function fail(text: string) {
   const id = ++counter;
+  // While the window is in the background the Mac says it too; the main process decides whether a notification is shown.
+  if (!document.hasFocus()) void notifyShell(t("shell.notice.title"), text);
   publish([...singles, { id, text, action: t("shell.action.dismiss"), fail: true }]);
   return id;
 }

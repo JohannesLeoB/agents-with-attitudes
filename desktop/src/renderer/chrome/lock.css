@@ -1,0 +1,59 @@
+/* LockScreen: the whole window, ground colour, the person's mark and name, the way on. */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-lockScreen);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-16);
+  padding: var(--size-24);
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+.lock-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-64);
+  height: var(--size-64);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
+  font-size: var(--typography-textStyle-title-fontSize);
+  font-weight: var(--typography-textStyle-title-fontWeight);
+  letter-spacing: var(--typography-tracking-mark);
+}
+.lock-screen h2 {
+  font-size: var(--typography-textStyle-title-fontSize);
+  font-weight: var(--typography-textStyle-title-fontWeight);
+  line-height: var(--typography-textStyle-title-lineHeight);
+}
+.lock-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-8);
+}
+.lock-row {
+  display: flex;
+  gap: var(--size-8);
+}
+.lock-field {
+  width: var(--size-200);
+  height: var(--size-32);
+  padding: 0 var(--size-12);
+  border-radius: calc(var(--size-32) / 2);
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-lineStrong);
+  text-align: center;
+}
+.lock-field:focus {
+  box-shadow: inset 0 0 0 var(--size-1) var(--color-ink);
+}
+.lock-error {
+  color: var(--color-signal);
+}
+/* Under the lock nothing else is readable or reachable: the rest of the window is not shown at all. */
+#root > div.locked > *:not(.lock-screen) {
+  display: none !important;
+}

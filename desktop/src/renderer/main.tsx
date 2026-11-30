@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { isCommandKey, MenuHost } from "./chrome";
+import { isCommandKey, LockScreen, MenuHost } from "./chrome";
 import { assistantArea, ThreadOver } from "./areas/assistant/pane";
 import { loadAssistant, view as assistantView } from "./areas/assistant/model";
 import { drawsArea } from "./areas/draws/pane";
@@ -8,7 +8,7 @@ import { mailArea } from "./areas/mail/pane";
 import { knowledgeArea } from "./areas/knowledge/pane";
 import { loadKnowledge } from "./areas/knowledge/model";
 import { projectsArea } from "./areas/projects/pane";
-import { loadMail } from "./areas/mail/model";
+import { folderViews, loadMail, mail } from "./areas/mail/model";
 import { loadProjects } from "./areas/projects/model";
 import { loadConnections } from "./core/connectors";
 import { loadSettings, openSettings, settings } from "./areas/settings/model";
@@ -23,6 +23,9 @@ import { flush, hydrate } from "./core/store";
 import { go, place } from "./core/store";
 import { view, type Editor } from "./areas/draws/work";
 import { redoLast, undoLast } from "./core/notices";
+import { onShellCommand, tellShell } from "./core/bridge";
+import * as locking from "./core/lock";
+import { t } from "./core/texts";
 import { Paper } from "./core/print";
 import { Avatar, Blob, Frame, Search } from "./shell/Frame";
 import "@resources/tokens.css";
@@ -37,11 +40,33 @@ function Stage({ area }: { area: Listed }) {
   return <Frame area={area.id} pane={area.usePane()} />;
 }
 
+/** The unread mails of every inbox: what the Dock icon shows. */
+const unreadMail = () =>
+  mail
+    .get()
+    .accounts.flatMap((account) => folderViews(account.id).filter((folder) => folder.role === "inbox"))
+    .reduce((sum, folder) => sum + folder.unseen, 0);
+
+/** The key or the menu names something to do; both can reach the page, so the same command twice in a breath acts once. */
+let lastCommand = { key: "", at: 0 };
+const once = (key: string) => {
+  const now = Date.now();
+  const again = lastCommand.key === key && now - lastCommand.at < 80;
+  lastCommand = { key, at: now };
+  return !again;
+};
+
+const typingIn = (target: EventTarget | null) =>
+  !!(target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable=true], [contenteditable='']");
+
 function App() {
   const area = current(place.use().area);
   const s = settings.use();
   const [searching, setSearching] = useState(false);
   const panel = assistantView.use().panel;
+  const phase = locking.lock.use();
+  const shut = phase.phase !== "open";
+  const unread = (mail.use(), unreadMail());
 
   useEffect(() => {
     const root = document.documentElement;
@@ -50,48 +75,85 @@ function App() {
     root.classList.toggle("still", s.motion === "sober");
   }, [s.appearance, s.motion]);
 
+  // The lock follows its settings.
+  useEffect(() => locking.configure({ on: s.lock, delay: s.lockDelay }), [s.lock, s.lockDelay]);
+  // The Mac's menu bar lists the areas; the Dock icon counts the unread mails.
+  useEffect(() => tellShell({ areas: AREAS.map((a) => ({ id: a.id, title: a.title })) }), []);
+  useEffect(() => tellShell({ unread }), [unread]);
+
   useEffect(() => {
+    // Switching area first commits the field being typed in.
+    const leave = (area: string) => {
+      (document.activeElement as HTMLElement | null)?.blur();
+      go(area);
+    };
+    // Each area takes back its own steps: ⌘Z and ⌘⇧Z. In a text field the field takes its own steps first.
+    const step = (redo: boolean, typing: boolean) => {
+      if (typing) return void document.execCommand(redo ? "redo" : "undo");
+      const own = current(place.get().area);
+      if (redo) {
+        if (!own.redo?.()) redoLast(own.id);
+      } else if (!own.undo?.()) undoLast(own.id);
+    };
+    // The menu bar's commands.
+    const stop = onShellCommand((name, value) => {
+      if (locking.shut() || !once(`${name}:${value ?? ""}`)) return;
+      if (name === "search") setSearching((open) => !open);
+      else if (name === "assistant") assistantView.set((state) => ({ panel: !state.panel }));
+      else if (name === "area" && value) leave(value);
+      else if (name === "undo" || name === "redo") step(name === "redo", typingIn(document.activeElement));
+      else if (name === "lock") locking.lockNow();
+    });
     // The open command menu keeps every key to itself (⌘K and Ctrl+K close it there), so none of these act behind it.
     const keys = (event: KeyboardEvent) => {
-      const typing = !!(event.target as HTMLElement).closest("input, textarea, select, [contenteditable=true], [contenteditable='']");
+      locking.touch();
+      // Under the lock no key reaches the window behind it.
+      if (locking.shut()) return;
+      const typing = typingIn(event.target);
       const bare = !event.metaKey && !event.ctrlKey && !event.altKey;
       // ⌘K from anywhere, Ctrl+K and "/" outside a text field. "/" only opens; a held key acts once.
       const chord = isCommandKey(event) && (event.metaKey || !typing);
       if (chord || (event.key === "/" && bare && !typing)) {
         event.preventDefault();
-        if (!event.repeat) setSearching((open) => (chord ? !open : true));
+        if (!event.repeat && once("search:")) setSearching((open) => (chord ? !open : true));
         return;
       }
       if (!event.metaKey) return;
       // ⌘J: the assistant over the lane of whatever area is open.
       if (event.key.toLowerCase() === "j") {
         event.preventDefault();
-        assistantView.set((state) => ({ panel: !state.panel }));
+        if (once("assistant:")) assistantView.set((state) => ({ panel: !state.panel }));
         return;
       }
       const target = AREAS[Number(event.key) - 1];
-      // Switching area first commits the field being typed in.
-      const leave = (area: string) => {
-        (document.activeElement as HTMLElement | null)?.blur();
-        go(area);
-      };
       if (event.key === ",") leave("settings");
       else if (target) leave(target.id);
       else if (event.key.toLowerCase() === "z" && !typing) {
-        // Each area takes back its own steps: ⌘Z and ⌘⇧Z.
-        const own = current(place.get().area);
-        if (event.shiftKey) {
-          if (!own.redo?.()) redoLast(own.id);
-        } else if (!own.undo?.()) undoLast(own.id);
+        if (once(event.shiftKey ? "redo:" : "undo:")) step(event.shiftKey, false);
+      } else if (event.key.toLowerCase() === "l" && event.shiftKey) {
+        if (once("lock:")) locking.lockNow();
       } else return;
       event.preventDefault();
     };
     addEventListener("keydown", keys);
-    return () => removeEventListener("keydown", keys);
+    // Every input of the person starts the idle time again; leaving the app and coming back are the lock's business too.
+    const input = () => locking.touch();
+    const inputs = ["pointerdown", "pointermove", "wheel", "touchstart"] as const;
+    for (const type of inputs) addEventListener(type, input, { capture: true, passive: true });
+    addEventListener("blur", locking.resign);
+    addEventListener("focus", locking.arrive);
+    return () => {
+      stop?.();
+      removeEventListener("keydown", keys);
+      for (const type of inputs) removeEventListener(type, input, { capture: true });
+      removeEventListener("blur", locking.resign);
+      removeEventListener("focus", locking.arrive);
+    };
   }, []);
 
+  const asking = phase.phase === "password" || phase.phase === "passwordWrong";
   return (
-    <div>
+    <div className={shut ? "locked" : undefined}>
       <Blob areas={AREAS} current={area.id} onSearch={() => setSearching(true)} onAssistant={() => assistantView.set((state) => ({ panel: !state.panel }))} />
       <Avatar code={s.profile.code} onClick={() => openSettings("me", "profile")} />
       <Stage key={area.id} area={area} />
@@ -99,6 +161,28 @@ function App() {
       {searching && <Search areas={AREAS} close={() => setSearching(false)} />}
       <MenuHost />
       <Paper />
+      {shut && (
+        <LockScreen
+          initials={s.profile.code}
+          name={s.profile.name}
+          asking={asking}
+          touch={phase.touchID}
+          waiting={phase.phase === "touchID"}
+          error={phase.phase === "touchIDFailed" ? t("shell.lock.touchFailed") : phase.phase === "passwordWrong" ? t("shell.lock.passwordWrong") : undefined}
+          labels={{
+            touch: t("shell.lock.touch"),
+            touchWaiting: t("shell.lock.touchWaiting"),
+            password: t("shell.lock.usePassword"),
+            unlock: t("shell.lock.unlock"),
+            useTouch: t("shell.lock.useTouch"),
+            prompt: t("shell.lock.passcode.enter"),
+          }}
+          onTouch={() => void locking.useTouch()}
+          onAsk={phase.passcode ? locking.usePassword : undefined}
+          onSubmit={(code) => void locking.submit(code)}
+          onBack={locking.backToTouch}
+        />
+      )}
     </div>
   );
 }
@@ -114,6 +198,12 @@ void hydrate()
   .then(() => loadConnections())
   .then(() => loadProjects())
   .then(() => loadMail())
+  .then(() => {
+    // The lock is shut before the first paint when it is on.
+    const { lock, lockDelay } = settings.get();
+    locking.configure({ on: lock, delay: lockDelay });
+    return locking.launch();
+  })
   .then(() => {
     const start = settings.get().start;
     if (start !== "lastOpen") go(start);

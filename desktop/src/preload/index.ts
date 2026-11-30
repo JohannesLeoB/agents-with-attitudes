@@ -4,6 +4,22 @@ import type { Result } from '../shared/basics'
 contextBridge.exposeInMainWorld('alfaShell', {
   pdf: (name: string): Promise<string> => ipcRenderer.invoke('pdf', name),
   ready: () => ipcRenderer.send('ready'),
+  lock: {
+    state: (): Promise<{ touchID: boolean; passcode: boolean }> => ipcRenderer.invoke('lockState'),
+    touch: (reason: string): Promise<'granted' | 'refused' | 'cancelled' | 'unavailable'> => ipcRenderer.invoke('lockTouch', reason),
+    setPasscode: (code: string): Promise<Result> => ipcRenderer.invoke('lockSetPasscode', code),
+    check: (code: string): Promise<boolean> => ipcRenderer.invoke('lockCheck', code),
+  },
+  shell: {
+    report: (next: { areas?: { id: string; title: string }[]; locked?: boolean; unread?: number }): Promise<void> => ipcRenderer.invoke('shellReport', next),
+    notify: (title: string, body: string): Promise<boolean> => ipcRenderer.invoke('shellNotify', title, body),
+    /** The commands of the menu bar; returns the way to stop listening. */
+    onCommand: (listener: (name: string, value?: string) => void): (() => void) => {
+      const wrapped = (_event: unknown, name: string, value?: string) => listener(name, value)
+      ipcRenderer.on('shell:command', wrapped)
+      return () => void ipcRenderer.removeListener('shell:command', wrapped)
+    },
+  },
   saveWork: (name: string, text: string): Promise<boolean> => ipcRenderer.invoke('saveWork', name, text),
   pdfPage: (bytes: Uint8Array): Promise<Uint8Array> => ipcRenderer.invoke('pdfPage', bytes),
   saveWorkSync: (name: string, text: string): boolean => ipcRenderer.sendSync('saveWorkSync', name, text),

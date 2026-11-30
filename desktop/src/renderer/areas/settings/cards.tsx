@@ -8,11 +8,13 @@ import {
   Choice,
   FieldRow,
   Segmented,
+  SecretField,
   Toggle,
   ValueField,
   ValueText,
 } from "../../chrome";
-import { projectsChooseFolder, projectsRoot } from "../../core/bridge";
+import { lockSetPasscode, projectsChooseFolder, projectsRoot } from "../../core/bridge";
+import * as locking from "../../core/lock";
 import { exportFile } from "../../core/files";
 import { listedAreas } from "../../core/area";
 import { go } from "../../core/store";
@@ -59,6 +61,46 @@ const exportAll = () =>
       1,
     ),
   );
+
+/** The lock: the switch, the delay, the passcode for where Touch ID is not there, and locking at once. */
+function LockCard() {
+  const s = settings.use();
+  const means = locking.lock.use();
+  const setPasscode = async (code: string) => {
+    const result = await lockSetPasscode(code);
+    if (result.error) fail(t(result.error.key, ...result.error.args));
+    await locking.refresh();
+  };
+  const unlockable = means.touchID || means.passcode;
+  return (
+    <>
+      <FieldRow label={t("settings.lock.label")} sub={s.lock && !unlockable ? t("shell.lock.passcode.needed") : t("shell.lock.sub")}>
+        <Toggle label={t("settings.lock.label")} on={s.lock} onChange={(v) => settings.set({ lock: v })} />
+      </FieldRow>
+      {s.lock && (
+        <FieldRow label={t("settings.lock.after")}>
+          <Choice
+            value={s.lockDelay}
+            onChange={(v) => settings.set({ lockDelay: v })}
+            options={shown(
+              LOCK_DELAYS.map((k) => [k, t(`settings.lock.delay.${k}`)]),
+              s.lockDelay,
+            )}
+          />
+        </FieldRow>
+      )}
+      <FieldRow label={t("shell.lock.passcode.label")} sub={t("shell.lock.passcode.sub")}>
+        <SecretField stored={means.passcode} prompt={t("shell.lock.passcode.prompt")} label={t("shell.lock.passcode.label")} onCommit={(code) => void setPasscode(code)} />
+        {means.passcode && <TextButton onClick={() => void setPasscode("")}>{t("shell.lock.passcode.remove")}</TextButton>}
+      </FieldRow>
+      <FieldRow label={t("shell.lock.now")}>
+        <TextButton disabled={!unlockable} onClick={locking.lockNow}>
+          {t("shell.lock.now")}
+        </TextButton>
+      </FieldRow>
+    </>
+  );
+}
 
 const later = () => notify(t("settings.imNeuenBauNoch"));
 
@@ -177,26 +219,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
         </FieldRow>
       </>
     );
-  if (id === "lock")
-    return (
-      <>
-        <FieldRow label={t("settings.lock.label")} sub={t("settings.imNeuenBauNoch2")}>
-          <Toggle label={t("settings.lock.label")} on={s.lock} onChange={(v) => set({ lock: v })} />
-        </FieldRow>
-        {s.lock && (
-          <FieldRow label={t("settings.lock.after")}>
-            <Choice
-              value={s.lockDelay}
-              onChange={(v) => set({ lockDelay: v })}
-              options={shown(
-                LOCK_DELAYS.map((k) => [k, t(`settings.lock.delay.${k}`)]),
-                s.lockDelay,
-              )}
-            />
-          </FieldRow>
-        )}
-      </>
-    );
+  if (id === "lock") return <LockCard />;
   if (id === "account")
     return (
       <>

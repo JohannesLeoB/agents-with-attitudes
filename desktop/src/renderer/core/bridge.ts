@@ -43,6 +43,17 @@ declare global {
       assistant: AssistantApi
       pdf: (name: string) => Promise<string>
       ready: () => void
+      lock: {
+        state: () => Promise<{ touchID: boolean; passcode: boolean }>
+        touch: (reason: string) => Promise<'granted' | 'refused' | 'cancelled' | 'unavailable'>
+        setPasscode: (code: string) => Promise<SettingsResult>
+        check: (code: string) => Promise<boolean>
+      }
+      shell: {
+        report: (next: { areas?: { id: string; title: string }[]; locked?: boolean; unread?: number }) => Promise<void>
+        notify: (title: string, body: string) => Promise<boolean>
+        onCommand: (listener: (name: string, value?: string) => void) => () => void
+      }
       saveWork: (name: string, text: string) => Promise<boolean>
       saveWorkSync: (name: string, text: string) => boolean
       pdfPage: (bytes: Uint8Array) => Promise<Uint8Array>
@@ -365,3 +376,17 @@ export async function saveDownload(name: string, blob: Blob, ask = false): Promi
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   return name
 }
+
+/** The lock's means: what the Mac can unlock with, Touch ID, and the passcode the user set. A browser has none, so nothing locks there. */
+export type UnlockMeans = { touchID: boolean; passcode: boolean }
+export const lockState = (): Promise<UnlockMeans> => (inApp() ? window.alfaShell!.lock.state() : Promise.resolve({ touchID: false, passcode: false }))
+export const lockTouch = (reason: string) => (inApp() ? window.alfaShell!.lock.touch(reason) : Promise.resolve('unavailable' as const))
+export const lockSetPasscode = (code: string): Promise<SettingsResult> => (inApp() ? window.alfaShell!.lock.setPasscode(code) : Promise.resolve({}))
+export const lockCheck = (code: string) => (inApp() ? window.alfaShell!.lock.check(code) : Promise.resolve(false))
+
+/** What the window tells the Mac: the areas for the menu bar, the lock, the unread mails for the Dock icon. */
+export const tellShell = (next: { areas?: { id: string; title: string }[]; locked?: boolean; unread?: number }) => void window.alfaShell?.shell.report(next)
+/** A system notification while the window is in the background; false when none was shown. */
+export const notifyShell = (title: string, body: string) => (inApp() ? window.alfaShell!.shell.notify(title, body) : Promise.resolve(false))
+/** The commands the menu bar sends; the way to stop listening. */
+export const onShellCommand = (listen: (name: string, value?: string) => void) => window.alfaShell?.shell.onCommand(listen)

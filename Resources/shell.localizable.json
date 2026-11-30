@@ -1169,10 +1169,6 @@
    "de": "In der Datenbank fehlt: {1}. Es gelten die Voreinstellungen.",
    "en": "Missing in the database: {1}. The defaults apply."
   },
-  "settings.imNeuenBauNoch2": {
-   "de": "Im neuen Bau noch ohne Wirkung",
-   "en": "No effect in the new build yet"
-  },
   "settings.integrationen": {
    "de": "2 Integrationen",
    "en": "2 integrations"
@@ -1680,6 +1676,114 @@
   "shell.file.saveAs": {
    "de": "Sichern unter …",
    "en": "Save as …"
+  },
+  "shell.menu.about": {
+   "de": "Über {1}",
+   "en": "About {1}"
+  },
+  "shell.menu.services": {
+   "de": "Dienste",
+   "en": "Services"
+  },
+  "shell.menu.hide": {
+   "de": "{1} ausblenden",
+   "en": "Hide {1}"
+  },
+  "shell.menu.hideOthers": {
+   "de": "Andere ausblenden",
+   "en": "Hide Others"
+  },
+  "shell.menu.showAll": {
+   "de": "Alle einblenden",
+   "en": "Show All"
+  },
+  "shell.menu.quit": {
+   "de": "{1} beenden",
+   "en": "Quit {1}"
+  },
+  "shell.menu.edit": {
+   "de": "Bearbeiten",
+   "en": "Edit"
+  },
+  "shell.menu.view": {
+   "de": "Darstellung",
+   "en": "View"
+  },
+  "shell.menu.assistant": {
+   "de": "Assistent über dem Bereich",
+   "en": "Assistant over the Area"
+  },
+  "shell.menu.fullScreen": {
+   "de": "Vollbild",
+   "en": "Enter Full Screen"
+  },
+  "shell.menu.window": {
+   "de": "Fenster",
+   "en": "Window"
+  },
+  "shell.menu.minimize": {
+   "de": "Im Dock ablegen",
+   "en": "Minimize"
+  },
+  "shell.menu.zoom": {
+   "de": "Zoomen",
+   "en": "Zoom"
+  },
+  "shell.menu.bringAllToFront": {
+   "de": "Alle nach vorne bringen",
+   "en": "Bring All to Front"
+  },
+  "shell.menu.close": {
+   "de": "Fenster schließen",
+   "en": "Close Window"
+  },
+  "shell.lock.passcodeNotSaved": {
+   "de": "Das Passwort ließ sich nicht sichern.",
+   "en": "The passcode could not be saved."
+  },
+  "shell.lock.passcode.label": {
+   "de": "Passwort",
+   "en": "Passcode"
+  },
+  "shell.lock.passcode.prompt": {
+   "de": "Neues Passwort",
+   "en": "New passcode"
+  },
+  "shell.lock.passcode.stored": {
+   "de": "Gesetzt",
+   "en": "Set"
+  },
+  "shell.lock.passcode.none": {
+   "de": "Nicht gesetzt",
+   "en": "Not set"
+  },
+  "shell.lock.passcode.remove": {
+   "de": "Entfernen",
+   "en": "Remove"
+  },
+  "shell.lock.passcode.sub": {
+   "de": "Entsperrt, wenn Touch ID fehlt oder nicht erkennt.",
+   "en": "Unlocks when Touch ID is missing or does not recognise you."
+  },
+  "shell.lock.passcode.needed": {
+   "de": "Ohne Touch ID und ohne Passwort sperrt die App nicht.",
+   "en": "Without Touch ID and without a passcode the app does not lock."
+  },
+  "shell.lock.passcode.enter": {
+   "de": "Passwort",
+   "en": "Passcode"
+  },
+  "shell.lock.now": {
+   "de": "Jetzt sperren",
+   "en": "Lock now"
+  },
+  "shell.lock.sub": {
+   "de": "Sperrt nach der gewählten Zeit und auf Wunsch sofort.",
+   "en": "Locks after the chosen time, and at once on request."
+  },
+  "shell.notice.title": {
+   "de": "alfa_os",
+   "en": "alfa_os"
   }
  }
 }

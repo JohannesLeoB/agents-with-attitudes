@@ -11,6 +11,8 @@ import * as settings from './settings'
 import { message } from './settings'
 import { support, within } from './sqlite'
 import * as knowledge from './knowledge'
+import * as lock from './lock'
+import * as shellParts from './shell'
 import * as stash from './stash'
 import { zip, type ZipEntry } from './zip'
 
@@ -213,10 +215,14 @@ async function steps(window: BrowserWindow) {
 
 function open() {
   const area = screen.getPrimaryDisplay().workAreaSize
+  // Where the window stood the last time, unless this is a snapshot: that one is always the same size.
+  const kept = snapshot ? undefined : shellParts.restored()
   const window = new BrowserWindow({
     show: !snapshot,
-    width: snapshot ? 1512 : area.width,
-    height: snapshot ? 944 : area.height,
+    width: snapshot ? 1512 : kept?.width ?? area.width,
+    height: snapshot ? 944 : kept?.height ?? area.height,
+    x: kept?.x,
+    y: kept?.y,
     minWidth: 896,
     minHeight: 600,
     title: '',
@@ -224,6 +230,9 @@ function open() {
     webPreferences: { preload: path.join(__dirname, '../preload/index.cjs'), contextIsolation: true, sandbox: true },
   })
   window.on('page-title-updated', (event) => event.preventDefault())
+  shellParts.attach(window, !snapshot)
+  if (kept?.maximized) window.maximize()
+  if (kept?.fullScreen) window.setFullScreen(true)
   // The window stays on the app's page; every other target goes to the Mac, which opens it in its program.
   window.webContents.on('will-navigate', (event, url) => {
     if (isAppPage(url)) return
@@ -297,6 +306,12 @@ app.whenReady().then(() => {
   }
   assistant.install(handle)
   handle('saveWork', (_event, name: string, text: string) => writeWork(name, text))
+  handle('lockState', () => lock.state())
+  handle('lockTouch', (_event, reason: string) => lock.touch(reason))
+  handle('lockSetPasscode', (_event, code: string) => lock.setPasscode(code))
+  handle('lockCheck', (_event, code: string) => lock.check(code))
+  handle('shellReport', (_event, next: shellParts.Report) => shellParts.report(next))
+  handle('shellNotify', (_event, title: string, body: string) => shellParts.notify(title, body))
   // The first page of a PDF as a picture: the system's own PDF viewer shows it in a window nobody sees, and the page is captured.
   handle('pdfPage', async (_event, bytes: Uint8Array) => {
     const file = path.join(app.getPath('temp'), 'alfa-page-' + process.pid + '-' + Date.now() + '.pdf')
