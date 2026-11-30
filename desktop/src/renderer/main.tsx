@@ -49,7 +49,9 @@ const unreadMail = () =>
 
 /** The key or the menu names something to do; both can reach the page, so the same command twice in a breath acts once. */
 let lastCommand = { key: "", at: 0 };
-const once = (key: string) => {
+type Command = "search" | "assistant" | "undo" | "redo" | "lock" | "area";
+const once = (command: Command, value = "") => {
+  const key = command + value;
   const now = Date.now();
   const again = lastCommand.key === key && now - lastCommand.at < 80;
   lastCommand = { key, at: now };
@@ -97,7 +99,7 @@ function App() {
     };
     // The menu bar's commands.
     const stop = onShellCommand((name, value) => {
-      if (locking.shut() || !once(`${name}:${value ?? ""}`)) return;
+      if (locking.shut() || !once(name as Command, value)) return;
       if (name === "search") setSearching((open) => !open);
       else if (name === "assistant") assistantView.set((state) => ({ panel: !state.panel }));
       else if (name === "area" && value) leave(value);
@@ -115,23 +117,23 @@ function App() {
       const chord = isCommandKey(event) && (event.metaKey || !typing);
       if (chord || (event.key === "/" && bare && !typing)) {
         event.preventDefault();
-        if (!event.repeat && once("search:")) setSearching((open) => (chord ? !open : true));
+        if (!event.repeat && once("search")) setSearching((open) => (chord ? !open : true));
         return;
       }
       if (!event.metaKey) return;
       // ⌘J: the assistant over the lane of whatever area is open.
       if (event.key.toLowerCase() === "j") {
         event.preventDefault();
-        if (once("assistant:")) assistantView.set((state) => ({ panel: !state.panel }));
+        if (once("assistant")) assistantView.set((state) => ({ panel: !state.panel }));
         return;
       }
       const target = AREAS[Number(event.key) - 1];
       if (event.key === ",") leave("settings");
       else if (target) leave(target.id);
       else if (event.key.toLowerCase() === "z" && !typing) {
-        if (once(event.shiftKey ? "redo:" : "undo:")) step(event.shiftKey, false);
+        if (once(event.shiftKey ? "redo" : "undo")) step(event.shiftKey, false);
       } else if (event.key.toLowerCase() === "l" && event.shiftKey) {
-        if (once("lock:")) locking.lockNow();
+        if (once("lock")) locking.lockNow();
       } else return;
       event.preventDefault();
     };

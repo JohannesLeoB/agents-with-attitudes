@@ -70,7 +70,7 @@
   margin-top: auto;
 }
 
-/* Blob (the areas menu) and avatar: dark pills on the ground */
+/* Blob (the areas menu) and avatar: dark pills on the ground. The blob is placed by the code (left, top, width); its widths are the raster's. */
 .blob,
 .avatar {
   position: fixed;
@@ -85,15 +85,40 @@
   background: var(--color-orb);
   box-shadow: var(--shadow-floating);
 }
-.blob {
-  left: var(--size-16);
-}
 .avatar {
   right: var(--size-16);
   justify-content: flex-end;
 }
-.blob span,
+.blob {
+  gap: var(--size-8);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    width var(--motion-duration-expand) var(--motion-easing-bloom),
+    border-radius var(--motion-duration-short) var(--motion-easing-ease);
+}
+.blob.dragging {
+  transition: none;
+  cursor: grabbing;
+  box-shadow: var(--shadow-dragImage);
+}
+/* Docked to a side edge: a tab that shows only its inner rounding, and grows under the pointer. */
+.blob.docked.left {
+  border-radius: 0 var(--raster-laneRadius) var(--raster-laneRadius) 0;
+}
+.blob.docked.right {
+  border-radius: var(--raster-laneRadius) 0 0 var(--raster-laneRadius);
+  flex-direction: row-reverse;
+}
+.blob.docked {
+  padding: 0;
+  justify-content: center;
+}
+.blob .face,
 .avatar span {
+  flex: none;
   width: var(--size-28);
   height: var(--size-28);
   display: flex;
@@ -102,15 +127,32 @@
   border-radius: 50%;
   box-shadow: inset 0 0 0 var(--size-1) var(--color-orbEye);
   color: var(--color-orbEye);
-  transition: transform var(--motion-duration-expand) var(--motion-easing-ease);
 }
 .avatar span {
   font-size: var(--typography-size-blobFace);
   font-weight: var(--typography-weight-semibold);
   letter-spacing: var(--typography-tracking-mark);
 }
-.blob:hover span {
-  transform: translateX(calc(var(--size-56) - 2 * var(--raster-cornerInset) - var(--size-28)));
+.blob .name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-orbEye);
+  font-size: var(--typography-textStyle-bodyEmphasis-fontSize);
+  font-weight: var(--typography-textStyle-bodyEmphasis-fontWeight);
+  opacity: 0;
+  transition: opacity var(--motion-duration-short) var(--motion-easing-ease);
+}
+.blob.awake .name {
+  opacity: 1;
+  transition-delay: var(--motion-duration-short);
+}
+/* The eyes follow the pointer: the code sets where to look. */
+.blob em {
+  display: flex;
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform var(--motion-duration-short) var(--motion-easing-ease);
 }
 .blob i {
   width: var(--size-4);
@@ -121,8 +163,56 @@
   transition: height var(--motion-duration-short) var(--motion-easing-ease);
   animation: blink var(--motion-duration-blobBlinkInterval) infinite;
 }
+.blob.awake i,
 .blob:hover i {
   height: var(--size-8);
+}
+.blob.failed i {
+  height: calc(var(--size-8) * var(--scale-blobEyeLow));
+}
+/* News: a dot at the corner; a failure's dot is the signal colour. */
+.blob .dot {
+  position: absolute;
+  top: var(--size-8);
+  right: var(--size-8);
+  width: var(--size-4);
+  height: var(--size-4);
+  border-radius: 50%;
+  background: var(--color-orbEye);
+  animation: pulse var(--motion-duration-blobBlinkInterval) infinite;
+}
+.blob .dot.signal {
+  background: var(--color-signal);
+}
+/* Something syncs: a ring turns around the face. */
+.blob.syncing .face::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--size-28) + var(--size-8));
+  height: calc(var(--size-28) + var(--size-8));
+  margin: calc(var(--size-4) * -1);
+  border-radius: 50%;
+  border: var(--size-1) solid transparent;
+  border-top-color: var(--color-orbEye);
+  animation: turn calc(var(--motion-duration-expand) * 4) linear infinite;
+}
+.blob .face {
+  position: relative;
+  overflow: visible;
+}
+@keyframes turn {
+  to {
+    transform: rotate(calc(var(--ratio-quarterTurn) * 4 * 1turn));
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(var(--scale-blobPulse));
+  }
 }
 @keyframes blink {
   0%,
