@@ -36,13 +36,8 @@ export function stubClient(file: string) {
     yield { type: 'message_stop' }
   }
 
-  return {
-    githubToken: script.githubToken,
-    models: {
-      list: async () => ({ data: script.models ?? [{ id: 'claude-opus-5-5', display_name: 'Claude Opus 5.5', max_tokens: 64000, lifecycle: 'active', capabilities: { thinking: { supported: true, types: { adaptive: { supported: true } } } } }] }),
-    },
-    messages: {
-      stream(params: unknown, options?: { signal?: AbortSignal }) {
+  const messages = {
+    stream(params: unknown, options?: { signal?: AbortSignal }) {
         const made = script.rounds[Math.min(round++, script.rounds.length - 1)]
         log({ round: round - 1, params })
         const generator = events(made)
@@ -62,6 +57,16 @@ export function stubClient(file: string) {
           finalMessage: async () => final,
         }
       },
+  }
+  let uploads = 0
+  return {
+    githubToken: script.githubToken,
+    models: {
+      list: async () => ({ data: script.models ?? [{ id: 'claude-opus-5-5', display_name: 'Claude Opus 5.5', max_tokens: 64000, lifecycle: 'active', capabilities: { thinking: { supported: true, types: { adaptive: { supported: true } } }, context_management: { compact_20260112: { supported: true } } } }] }),
     },
+    // The loop streams through the beta namespace (Files API references, compaction); both names reach the same script.
+    messages,
+    beta: { messages },
+    files: { upload: async (params: { file: { name?: string } }) => { log({ upload: params.file?.name }); return { id: `file_stub_${++uploads}` } } },
   }
 }

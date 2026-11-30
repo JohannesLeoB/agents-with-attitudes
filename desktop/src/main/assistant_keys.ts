@@ -1,27 +1,37 @@
-// The two keys of the assistant: the Claude API key and the GitHub token. The app keeps what the user enters in Settings with Electron's safeStorage
-// (the system's keychain encrypts it); nothing is ever written in plain text. A Claude key the Swift app stored in the Keychain is read as it is.
-// The renderer learns only where a key is kept, never the key.
+// The keys of the assistant: the Claude API key, the GitHub token and the token of each MCP server. They are kept the way every connection keeps its values: in the one
+// encrypted store of the connections (connectors/store.ts), under the connection id `assistant`; the Swift app's Keychain item is read through the one Keychain reader
+// (connectors/keychain.ts). Nothing is written in plain text. The renderer learns only where a key is kept, never the key.
 import { safeStorage } from 'electron'
-import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import type { KeyKind, KeyState } from '../shared/assistant_record'
 import type { Result } from '../shared/basics'
+import * as keychain from './connectors/keychain'
+import * as secrets from './connectors/store'
 import { hasTable, open, support, text } from './sqlite'
 
-const run = promisify(execFile)
-const folder = path.join(support, 'Assistant')
-const file = path.join(folder, 'keys.json')
-/** AppIdentity.keychainPrefix + "hub." + the connector's id: the service the Swift app stores a connector's keys under, the account is the key's name. */
-const servicePrefix = 'com.johannesleoberger.alfaos.hub.'
-
-const kept = (): Record<string, string> => {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return {} }
-}
+const connection = 'assistant'
+/** Where the first version kept the keys: one file of encrypted entries. Read once, moved into the store, removed. */
+const earlier = path.join(support, 'Assistant', 'keys.json')
 
 const protectedHere = () => {
   try { return safeStorage.isEncryptionAvailable() } catch { return false }
+}
+
+function moveEarlier() {
+  if (!fs.existsSync(earlier) || !protectedHere()) return
+  try {
+    const old = JSON.parse(fs.readFileSync(earlier, 'utf8')) as Record<string, string>
+    const next = { ...(secrets.read(connection) ?? {}) }
+    for (const [kind, sealed] of Object.entries(old)) next[kind] ??= safeStorage.decryptString(Buffer.from(sealed, 'base64'))
+    secrets.write(connection, next)
+    fs.rmSync(earlier)
+  } catch { /* what cannot be moved stays where it is */ }
+}
+
+const kept = (): Record<string, string> => {
+  moveEarlier()
+  try { return secrets.read(connection) ?? {} } catch { return {} }
 }
 
 /** The connector the Swift app made for Claude: its id names the Keychain service. */
@@ -40,48 +50,33 @@ function claudeConnector(): string | undefined {
 }
 
 async function fromKeychain(): Promise<string | undefined> {
-  if (process.platform !== 'darwin') return undefined
   const id = claudeConnector()
-  if (!id) return undefined
-  try {
-    const { stdout } = await run('security', ['find-generic-password', '-s', servicePrefix + id, '-a', 'key', '-w'])
-    return stdout.trim() || undefined
-  } catch {
-    return undefined
-  }
-}
-
-function fromApp(kind: string): string | undefined {
-  const stored = kept()[kind]
-  if (!stored || !protectedHere()) return undefined
-  try { return safeStorage.decryptString(Buffer.from(stored, 'base64')) } catch { return undefined }
+  return id ? (await keychain.held(id, ['key'])).key : undefined
 }
 
 /** The key, or undefined when none is kept. The Claude key is looked for in the app's own store, then the Swift app's Keychain item, then ANTHROPIC_API_KEY. */
 export async function readKey(kind: KeyKind): Promise<string | undefined> {
-  const own = fromApp(kind)
+  const own = kept()[kind]
   if (own || kind !== 'claude') return own
   return (await fromKeychain()) ?? (process.env.ANTHROPIC_API_KEY || undefined)
 }
 
 export async function keyState(): Promise<KeyState> {
-  const claude: KeyState['claude'] = fromApp('claude') ? 'app' : (await fromKeychain()) ? 'keychain' : process.env.ANTHROPIC_API_KEY ? 'environment' : 'none'
-  const mcp = Object.fromEntries(Object.keys(kept()).filter((name) => name.startsWith('mcp:')).map((name) => [name.slice(4), !!fromApp(name)]))
-  return { claude, github: fromApp('github') ? 'app' : 'none', mcp, protected: protectedHere() }
+  const own = kept()
+  const claude: KeyState['claude'] = own.claude ? 'app' : (await fromKeychain()) ? 'keychain' : process.env.ANTHROPIC_API_KEY ? 'environment' : 'none'
+  const mcp = Object.fromEntries(Object.keys(own).filter((name) => name.startsWith('mcp:')).map((name) => [name.slice(4), true]))
+  return { claude, github: own.github ? 'app' : 'none', mcp, protected: protectedHere() }
 }
 
 /** Keeps a key encrypted; an empty value forgets it. Without the system's encryption nothing is written. */
 export function setKey(kind: KeyKind, value: string): Result {
   try {
-    const next = kept()
+    const next = { ...kept() }
     if (value.trim()) {
       if (!protectedHere()) return { error: { key: 'assistant.keys.unprotected', args: [] } }
-      next[kind] = safeStorage.encryptString(value.trim()).toString('base64')
+      next[kind] = value.trim()
     } else delete next[kind]
-    fs.mkdirSync(folder, { recursive: true })
-    const temporary = file + '.saving'
-    fs.writeFileSync(temporary, JSON.stringify(next), { mode: 0o600 })
-    fs.renameSync(temporary, file)
+    secrets.write(connection, next)
     return {}
   } catch (error) {
     return { error: { key: 'settings.app.writeFailed', args: [String((error as Error).message ?? error)] } }

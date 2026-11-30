@@ -5,7 +5,7 @@ import type { Card } from '../shared/estimate/engine'
 import type { Position } from '../shared/estimate/learning'
 import { note, type Note } from '../shared/estimate/notes'
 import type { ComponentType } from '../shared/estimate/types'
-import { SaidError, object, text, type Context, type Outcome, type Tool } from './assistant_tools'
+import { SaidError, foreign, object, text, type Context, type Outcome, type Tool } from './assistant_tools'
 import { estimator, lookupIn, sentence, theLedger } from './estimate'
 import type { Schema } from './assistant_validate'
 
@@ -62,7 +62,7 @@ const estimate: Tool = {
         ...card.hints.slice(0, 3).map((hint) => ({ label: `raw:${lookupIn(language)('estimate.card.hint') ?? ''}`, value: sentence(hint, language) })),
       ]
       context.emit({ type: 'card', id: context.id(), tool: 'estimate_project', title: input.description, rows, state: 'confirmed', result: { key: 'estimate.card.done', args: [euro(card.midNet, language)] } })
-      return { text: lines.join('\n'), sources: card.projectID ? [{ kind: 'projects', label: card.projectID, key: card.projectID }] : [] }
+      return { text: foreign('estimate', lines.join('\n')), sources: card.projectID ? [{ kind: 'projects', label: card.projectID, key: card.projectID }] : [] }
     } catch (error) {
       if (error instanceof SaidError) throw error
       return { text: String((error as Error).message ?? error), error: true, said: { key: 'assistant.estimate.failed', args: [String((error as Error).message ?? error)] } }
@@ -87,7 +87,7 @@ const importPositions: Tool = {
     const language = context.grounding.language
     const done = sentence(note('estimate.positions.imported', String(report.imported), String(report.skippedDuplicate)), language)
     context.emit({ type: 'card', id: context.id(), tool: 'import_offer_positions', title: input.file, rows: positions.slice(0, 8).map((p) => ({ label: `raw:${p.title}`, value: euro(p.netPrice, language) })), state: 'confirmed', result: { key: 'estimate.positions.cardDone', args: [String(report.imported)] } })
-    return { text: done }
+    return { text: foreign('estimate', done) }
   },
 }
 

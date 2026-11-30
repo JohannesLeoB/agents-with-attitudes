@@ -4,14 +4,17 @@
 import { app, BrowserWindow, session } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { markdownToHtml } from '../shared/markdown'
 
 const partition = 'assistant-render'
+/** The page files the windows are showing: the only `file://` address a render window may load. A page the model wrote cannot reach any other file of the machine. */
+const pages = new Set<string>()
 
 function quiet() {
   const ses = session.fromPartition(partition)
   if (!(ses as unknown as { __quiet?: boolean }).__quiet) {
-    ses.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !(details.url.startsWith('file://') || details.url.startsWith('data:')) }))
+    ses.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !(details.url.startsWith('data:') || pages.has(details.url)) }))
     ;(ses as unknown as { __quiet: boolean }).__quiet = true
   }
   return ses
@@ -21,6 +24,8 @@ function quiet() {
 async function onPage<T>(html: string, size: { width: number; height: number }, work: (window: BrowserWindow) => Promise<T>): Promise<T> {
   const file = path.join(app.getPath('temp'), `alfa-render-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.html`)
   fs.writeFileSync(file, html)
+  const address = pathToFileURL(file).href
+  pages.add(address)
   const window = new BrowserWindow({
     show: false, width: size.width, height: size.height, useContentSize: true, backgroundColor: '#ffffff',
     webPreferences: { sandbox: true, javascript: false, session: quiet(), backgroundThrottling: false },
@@ -30,6 +35,7 @@ async function onPage<T>(html: string, size: { width: number; height: number }, 
     return await work(window)
   } finally {
     window.destroy()
+    pages.delete(address)
     fs.rmSync(file, { force: true })
   }
 }

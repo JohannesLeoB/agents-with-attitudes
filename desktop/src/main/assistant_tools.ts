@@ -27,6 +27,8 @@ export type Context = {
   decide: (card: Extract<Block, { type: 'card' }>) => Promise<boolean>
   /** Keeps the way back for a settled card; the card's undo button runs it. */
   undoWith: (card: string, undo: () => Promise<Said>) => void
+  /** The first foreign source this turn has read, or none: a change after it shows its card first and names it. */
+  tainted: () => SourceRef | undefined
   /** Asks the renderer to do something only its models can: open an area at an entry, hand material to a checkout target, edit a Draws work. */
   act: (kind: string, args: unknown) => Promise<unknown>
   token: () => Promise<string | undefined>
@@ -290,7 +292,7 @@ export function repositoryOf(input: { repo?: string }, context: Context): { repo
 export const needToken = async (context: Context) => (await context.token()) ?? undefined
 export const noToken: Outcome = { text: 'No GitHub token is stored. The user adds one in Settings > Connections.', error: true }
 export const repoSchema = text('owner/name; the first configured repository when left out')
-export const failure = (error: unknown): Outcome => ({ text: error instanceof github.GitHubError ? `GitHub answered ${error.status}: ${error.message}` : String((error as Error).message ?? error), error: true, said: saidOf(error) })
+export const failure = (error: unknown): Outcome => ({ text: foreign('github', error instanceof github.GitHubError ? `GitHub answered ${error.status}: ${error.message}` : String((error as Error).message ?? error)), error: true, said: saidOf(error) })
 export const link = (repo: string, url: string, label: string): SourceRef => ({ kind: 'github', label, url, key: repo })
 
 async function withRepo(input: { repo?: string }, context: Context, work: (token: string, repo: string) => Promise<Outcome>): Promise<Outcome> {
@@ -336,6 +338,7 @@ const githubRead: Tool[] = [
     description: 'Read a file of a configured GitHub repository at the default branch or at `ref`. A directory lists its entries.',
     schema: object({ repo: repoSchema, path: text('Path in the repository'), ref: text('Branch, tag or commit'), offset: whole('Start at this character') }, ['path']),
     run: (input, context) => withRepo(input, context, async (token, repo) => {
+      if (!github.insideRepository(input.path)) return { text: `Not a path inside the repository: ${input.path}`, error: true, said: { key: 'assistant.fail.badPath', args: [String(input.path)] } }
       const file = await github.readFile(token, repo, input.path, input.ref)
       return { text: foreign('github', file.entries ? file.entries.join('\n') : chunked(file.text ?? '', input.offset)), sources: [link(repo, file.url || `https://github.com/${repo}`, `${repo}:${input.path}`)] }
     }),
@@ -410,9 +413,6 @@ const filesOut: Tool[] = [
 const all: Tool[] = [...stashRead, ...projectRead, ...mailRead, ...knowledgeRead, ...worksRead, ...githubRead, ...filesOut].sort((a, b) => a.name.localeCompare(b.name))
 export const tools = all
 export const find = (name: string) => all.find((tool) => tool.name === name)
-
-/** The tools as the API takes them, in a fixed order, with eager input streaming; the system prompt and these are the stable prefix that is cached. */
-export const definitions = () => all.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema as { type: 'object' }, eager_input_streaming: true }))
 
 /** The input as the model gave it, checked against the tool's schema. Empty when it is fine. */
 export const check = (tool: Tool, input: unknown) => validate(tool.schema, input ?? {})
