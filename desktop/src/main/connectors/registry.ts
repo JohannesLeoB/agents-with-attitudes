@@ -6,13 +6,15 @@ import { clickup } from './clickup'
 import { clockodo } from './clockodo'
 import { failureOf, refuse } from './failure'
 import { google } from './google'
+import { dhl } from './dhl'
+import { microsoft } from './microsoft'
 import * as keychain from './keychain'
 import { imapInlets, mail } from './mailbox'
 import { sevdesk } from './sevdesk'
 import * as store from './store'
 import type { Definition } from './types'
 
-const fixed: Definition[] = [google, clickup, clockodo, airtable, sevdesk]
+const fixed: Definition[] = [google, microsoft, clickup, clockodo, airtable, sevdesk, dhl]
 
 /** A mail account's connection is made per account (`mail:<id>`). */
 const mailPrefix = 'mail:'

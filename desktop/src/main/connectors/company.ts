@@ -20,6 +20,11 @@ export function googleClient(): { clientId: string; clientSecret: string } {
   return { clientId: raw.clientID ?? '', clientSecret: raw.clientSecret ?? '' }
 }
 
+/** The client of the Microsoft sign-in: microsoft-client.json (OutlookAccess.clientFileName). */
+export function microsoftClient(): { clientId: string } {
+  return { clientId: file<{ clientID?: string }>('microsoft-client.json', {}).clientID ?? '' }
+}
+
 /** DriveConfigStore.load: the Drive folder holding the projects, and the folders nothing may be uploaded into. */
 export function driveConfig(): { projectsRoot: string; forbiddenFolderIDs: string[] } {
   const raw = file<{ projectsRoot?: string; forbiddenFolderIDs?: string[] }>('google-drive.json', {})

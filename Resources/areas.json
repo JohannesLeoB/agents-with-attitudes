@@ -32,6 +32,14 @@
           }
         },
         {
+          "id": "times",
+          "titleKey": "area.times",
+          "lanes": {
+            "leadingKey": "area.times.lane.leading",
+            "trailingKey": "area.times.lane.trailing"
+          }
+        },
+        {
           "id": "draws",
           "titleKey": "area.draws",
           "lanes": {

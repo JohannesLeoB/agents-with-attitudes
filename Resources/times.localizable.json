@@ -1,0 +1,49 @@
+{
+ "_rule": "Keys used by times; text is resolved by the app.",
+ "keys": {
+  "times.period.today": {
+   "de": "Heute",
+   "en": "Today"
+  },
+  "times.period.week": {
+   "de": "Diese Woche",
+   "en": "This week"
+  },
+  "times.period.month": {
+   "de": "Dieser Monat",
+   "en": "This month"
+  },
+  "times.total": {
+   "de": "Gebucht: {1} Std.",
+   "en": "Booked: {1} h"
+  },
+  "times.none": {
+   "de": "In diesem Zeitraum ist nichts gebucht.",
+   "en": "Nothing is booked in this period."
+  },
+  "times.project": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "times.clock": {
+   "de": "Uhr",
+   "en": "Clock"
+  },
+  "times.clock.idle": {
+   "de": "Die Uhr läuft nicht.",
+   "en": "The clock is not running."
+  },
+  "times.clock.running": {
+   "de": "Läuft seit {1} · {2}",
+   "en": "Running since {1} · {2}"
+  },
+  "times.clock.start": {
+   "de": "Uhr starten",
+   "en": "Start clock"
+  },
+  "times.clock.stop": {
+   "de": "Uhr stoppen",
+   "en": "Stop clock"
+  }
+ }
+}

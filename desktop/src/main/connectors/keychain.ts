@@ -6,8 +6,8 @@ const prefix = 'com.johannesleoberger.alfaos.hub.'
 
 function find(connector: string, name: string): Promise<string | undefined> {
   return new Promise((resolve) => {
-    if (process.platform !== 'darwin' && !process.env.ALFA_SECURITY) return resolve(undefined)
-    execFile(process.env.ALFA_SECURITY ?? 'security', ['find-generic-password', '-s', prefix + connector, '-a', name, '-w'], (error, stdout) => {
+    if (process.platform !== 'darwin') return resolve(undefined)
+    execFile('security', ['find-generic-password', '-s', prefix + connector, '-a', name, '-w'], (error, stdout) => {
       const value = stdout.replace(/\n$/, '')
       resolve(error || !value ? undefined : value)
     })

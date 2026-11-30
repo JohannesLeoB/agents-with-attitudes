@@ -1,11 +1,11 @@
 // ClickUp, as Sources/Connectors/ClickUp has it: the same endpoints, fields and paging. The token goes in the Authorization header as it is.
-import type { ClickUpList, ClickUpMember, ClickUpTask } from '../../shared/connector_record'
+import type { ClickUpList, ClickUpMember, ClickUpStatus, ClickUpTask } from '../../shared/connector_record'
 import { refuse } from './failure'
-import { endpoint, list, num, object, send, str, url, type Call } from './http'
+import { list, num, object, send, str, url, type Call } from './http'
 import type { Definition } from './types'
 import type { Values } from './store'
 
-const base = () => endpoint('clickup', 'https://api.clickup.com/api/v2')
+const base = () => 'https://api.clickup.com/api/v2'
 const pageSize = 100
 /** ClickUpResponseParser.milestoneItem: the custom task type that marks a milestone. */
 const milestoneItem = 1
@@ -32,6 +32,7 @@ function task(value: unknown): ClickUpTask {
     id: str(entry.id) ?? refuse('connector.fail.shape'),
     name: str(entry.name) ?? refuse('connector.fail.shape'),
     status: status ?? '',
+    statusType: entry.status && typeof entry.status === 'object' ? (str((entry.status as Record<string, unknown>).type) ?? '') : '',
     due: due !== undefined && Number.isFinite(Number(due)) ? Number(due) : undefined,
     assignee: first,
     urgent: priority?.toLowerCase() === 'urgent',
@@ -69,12 +70,12 @@ async function lists(values: Values): Promise<ClickUpList[]> {
   return found
 }
 
-async function statuses(values: Values, listId: string): Promise<string[]> {
+async function statuses(values: Values, listId: string): Promise<ClickUpStatus[]> {
   const entries = list(object((await call(values, ['list', listId])).json()).statuses).map((value) => {
     const entry = object(value)
-    return { status: str(entry.status) ?? refuse('connector.fail.shape'), order: num(entry.orderindex) ?? refuse('connector.fail.shape') }
+    return { status: str(entry.status) ?? refuse('connector.fail.shape'), type: str(entry.type) ?? '', order: num(entry.orderindex) ?? refuse('connector.fail.shape') }
   })
-  return entries.sort((a, b) => a.order - b.order).map((entry) => entry.status)
+  return entries.sort((a, b) => a.order - b.order).map(({ status, type }) => ({ status, type }))
 }
 
 async function members(values: Values, listId: string): Promise<ClickUpMember[]> {
@@ -100,13 +101,18 @@ export const clickup: Definition = {
     lists: (values) => lists(values),
     statuses: (values, [listId]) => statuses(values, listId),
     members: (values, [listId]) => members(values, listId),
-    /** Creates a task (with a due date when given) and answers its id. */
-    async createTask(values, [listId, name, content, due]: [string, string, string | undefined, number | undefined]) {
+    /** Creates a task, or a milestone (ClickUp's custom task type 1), with a due date when given; answers its id. */
+    async createTask(values, [listId, name, content, due, milestone]: [string, string, string | undefined, number | undefined, boolean | undefined]) {
       const body: Record<string, unknown> = { name }
       if (content) body.content = content
-      const id = str(object((await call(values, ['list', listId, 'task'], { method: 'POST', json: body })).json()).id) ?? refuse('connector.fail.shape')
-      if (due !== undefined) await call(values, ['task', id], { method: 'PUT', json: { due_date: due } })
-      return id
+      if (milestone) body.custom_item_id = milestoneItem
+      if (due !== undefined) body.due_date = due
+      return str(object((await call(values, ['list', listId, 'task'], { method: 'POST', json: body })).json()).id) ?? refuse('connector.fail.shape')
+    },
+    /** Deletes a task or a milestone. */
+    async deleteTask(values, [taskId]) {
+      await call(values, ['task', taskId], { method: 'DELETE' })
+      return true
     },
     async setStatus(values, [taskId, status]) {
       await call(values, ['task', taskId], { method: 'PUT', json: { status } })

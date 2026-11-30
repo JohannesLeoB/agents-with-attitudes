@@ -1171,10 +1171,6 @@
    "de": "Das Projekt ließ sich nicht schreiben: {1}",
    "en": "The project could not be written: {1}"
   },
-  "projects.app.notYet": {
-   "de": "Aufgaben, Termine und Zeiten kommen von ClickUp und Clockodo und sind im neuen Bau noch nicht angeschlossen.",
-   "en": "Tasks, dates and times come from ClickUp and Clockodo and are not connected in the new build yet."
-  },
   "projects.app.unknown": {
    "de": "Der Ordner des Projekts wurde nicht gefunden.",
    "en": "The project's folder was not found."
@@ -1352,6 +1348,10 @@
   "projects.link.unlink": {
    "de": "Verknüpfung lösen",
    "en": "Remove link"
+  },
+  "projects.link.missing": {
+   "de": "Dem Projekt ist noch keine Liste oder kein Projekt des Dienstes zugeordnet",
+   "en": "The project is not linked to a list or project of the service yet"
   }
  }
 }

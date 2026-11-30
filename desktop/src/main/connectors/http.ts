@@ -1,13 +1,5 @@
 // The one way the connectors talk to a service: fetch with the failures the Swift clients throw (status, shape, offline).
-// `ALFA_ENDPOINTS` (a JSON object, id to base URL) points a connection at another server: the stub servers of the checks.
 import { refuse } from './failure'
-
-const overrides = (): Record<string, string> => {
-  try { return JSON.parse(process.env.ALFA_ENDPOINTS ?? '{}') } catch { return {} }
-}
-
-/** The base URL of a service: its own, or the one `ALFA_ENDPOINTS` names. */
-export const endpoint = (id: string, own: string): string => (overrides()[id] ?? own).replace(/\/+$/, '')
 
 export type Query = Record<string, string | number | boolean | undefined | (string | number | boolean)[]>
 

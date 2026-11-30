@@ -24,8 +24,10 @@ export type ConnectorState = {
 export type ConnectorReply<T> = { value: T } | Failure
 
 /** A task of a ClickUp list. `due` is epoch milliseconds. */
-export type ClickUpTask = { id: string; name: string; status: string; due?: number; assignee?: string; urgent: boolean; url?: string; milestone: boolean }
+export type ClickUpTask = { id: string; name: string; status: string; statusType: string; due?: number; assignee?: string; urgent: boolean; url?: string; milestone: boolean }
 export type ClickUpList = { id: string; name: string; place: string }
+/** A status of a list, with ClickUp's type for it: open, custom, done or closed. */
+export type ClickUpStatus = { status: string; type: string }
 export type ClickUpMember = { id: string; username: string }
 
 export type ClockodoEntry = { id: number; customer: number; project?: number; service: number; text: string; start: string; seconds: number; billable: boolean }

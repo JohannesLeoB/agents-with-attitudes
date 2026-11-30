@@ -8,6 +8,7 @@ import path from 'node:path'
 import { hasTable, open, support, text, transaction } from '../sqlite'
 import { refuse, failureOf } from './failure'
 import { gmail } from './google'
+import { mailValues } from './microsoft'
 import * as store from './store'
 import type { Definition } from './types'
 
@@ -25,7 +26,14 @@ export type Outgoing = {
 export type Change = { seen?: boolean; flagged?: boolean; folder?: string; deleted?: boolean }
 
 /** Where a connection's values live: an account of the IMAP kind has its own, a Google account uses the Google connection. */
-const connection = (inlet: string, provider: string) => (provider === 'google' ? 'google' : `mail:${inlet}`)
+const connection = (inlet: string, provider: string) => (provider === 'google' || provider === 'microsoft' ? provider : `mail:${inlet}`)
+
+/** The values a mailbox is opened with: for a Microsoft account the servers and the renewed token, else what the connection holds. */
+async function opened(inlet: string, provider: string): Promise<store.Values> {
+  const id = connection(inlet, provider)
+  const values = store.read(id) ?? refuse('connector.fail.notSet')
+  return provider === 'microsoft' ? mailValues(values, (next) => store.write(id, next)) : values
+}
 
 /** The provider of an account (the `inlet` table of the Swift app). */
 function providerOf(inlet: string): string {
@@ -72,11 +80,11 @@ const smtpSettings = (values: store.Values) => {
 }
 
 async function withImap<T>(values: store.Values, work: (client: ImapFlow) => Promise<T>): Promise<T> {
-  if (!values.password) return refuse('connector.fail.notSet')
+  if (!values.password && !values.accessToken) return refuse('connector.fail.notSet')
   const settings = imapSettings(values)
   const client = new ImapFlow({
     host: settings.host, port: settings.port, secure: settings.security === 'ssl', doSTARTTLS: settings.security === 'starttls' ? true : undefined,
-    auth: { user: settings.user, pass: values.password }, logger: false,
+    auth: values.accessToken ? { user: settings.user, accessToken: values.accessToken } : { user: settings.user, pass: values.password }, logger: false,
   })
   client.on('error', () => {})
   try {
@@ -96,7 +104,7 @@ const transport = (values: store.Values) => {
   const settings = smtpSettings(values)
   return nodemailer.createTransport({
     host: settings.host, port: settings.port, secure: settings.security === 'ssl', requireTLS: settings.security === 'starttls',
-    auth: { user: settings.user, pass: values.password },
+    auth: values.accessToken ? { type: 'OAuth2', user: settings.user, accessToken: values.accessToken } : { user: settings.user, pass: values.password },
   })
 }
 
@@ -169,6 +177,8 @@ async function imapSend(values: store.Values, mail: Outgoing): Promise<{ folder:
     const failed = error as { responseCode?: number; code?: string }
     return failed.code === 'EAUTH' ? refuse('connector.fail.status', 401) : failed.responseCode ? refuse('connector.fail.status', failed.responseCode) : refuse('connector.fail.offline')
   }
+  // A server that files sent mail itself (Outlook) is not given a copy.
+  if (values.serverFiles === 'sent') return undefined
   return withImap(values, async (client) => {
     const folder = await sentFolder(client)
     if (!folder) return undefined
@@ -178,8 +188,8 @@ async function imapSend(values: store.Values, mail: Outgoing): Promise<{ folder:
 }
 
 /** ConnectionCheck: IMAP login and the folder list, then SMTP login. */
-async function imapCheck(values: store.Values): Promise<string | undefined> {
-  for (const key of ['address', 'password', 'incomingHost', 'outgoingHost'])
+export async function probeMail(values: store.Values): Promise<string | undefined> {
+  for (const key of ['address', values.accessToken ? 'accessToken' : 'password', 'incomingHost', 'outgoingHost'])
     if (!values[key]) return refuse('connector.fail.field', key)
   if (!values.address.includes('@')) return refuse('connector.fail.field', 'address')
   await withImap(values, (client) => client.list())
@@ -207,7 +217,7 @@ export function mail(inlet: string): Definition {
       { id: 'outgoingPort', secret: false, optional: true },
       { id: 'outgoingSecurity', secret: false, optional: true },
     ],
-    check: imapCheck,
+    check: probeMail,
     ops: {},
   }
 }
@@ -277,7 +287,7 @@ function remember(inlet: string, folder: string, id: string, next: Change, moved
 /** Marks a message read or flagged, moves it, or deletes it for good. Answers the message's id after a move. */
 export async function change(inlet: string, folder: string, id: string, next: Change): Promise<{ id: string }> {
   const provider = providerOf(inlet)
-  const values = store.read(connection(inlet, provider)) ?? refuse('connector.fail.notSet')
+  const values = await opened(inlet, provider)
   let now = id
   if (provider === 'google') await gmailChange(values, id, next)
   else now = (await imapChange(values, id, next)) ?? id
@@ -290,7 +300,7 @@ const pending = new Map<string, { timer: ReturnType<typeof setTimeout>; mail: Ou
 /** UndoSend: the message is held for `delay` seconds and then sent; `unsend` inside that time takes it back. Without a delay it goes at once. The sent callback hears how a held send went. */
 export async function send(inlet: string, mail: Outgoing, delay: number, done: (failure?: ReturnType<typeof failureOf>) => void): Promise<{ sent?: { folder: string; id: string }; held?: string }> {
   const provider = providerOf(inlet)
-  const values = store.read(connection(inlet, provider)) ?? refuse('connector.fail.notSet')
+  const values = await opened(inlet, provider)
   const deliver = async () => {
     if (provider === 'google') await gmailSend(values, mail)
     else return imapSend(values, mail)

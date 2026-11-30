@@ -6,11 +6,11 @@ import type { AirtableRecord, AirtableSpace } from '../../shared/connector_recor
 import { support } from '../sqlite'
 import { value as company } from './company'
 import { Refused, refuse } from './failure'
-import { endpoint, list, object, send, str, url, type Call, type Query } from './http'
+import { list, object, send, str, url, type Call, type Query } from './http'
 import type { Definition } from './types'
 import type { Values } from './store'
 
-const base = () => endpoint('airtable', 'https://api.airtable.com/v0')
+const base = () => 'https://api.airtable.com/v0'
 const pageSize = 100
 const longURL = 2000
 const baseSpacing = 220

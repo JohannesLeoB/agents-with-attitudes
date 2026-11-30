@@ -1,25 +1,24 @@
 // Google, as Sources/Connectors/Google has it: OAuth with PKCE and a loopback redirect (the client from google-client.json or the fields), Calendar v3, People v1, Drive v3 and Gmail v1.
 // The tokens are kept next to the client in the connection's encrypted values; an access token that is about to end is renewed with the refresh token.
 import { createHash, randomBytes } from 'node:crypto'
-import { execFile } from 'node:child_process'
 import http from 'node:http'
 import { shell } from 'electron'
 import type { CalendarEvent, DriveEntry, PeopleContact } from '../../shared/connector_record'
 import { message } from '../settings'
 import { driveConfig, googleClient } from './company'
 import { refuse } from './failure'
-import { endpoint, list, object, send, str, url, type Call, type Query } from './http'
+import { list, object, send, str, url, type Call, type Query } from './http'
 import type { Definition } from './types'
 import type { Values } from './store'
 
-/** The services of Google by the base they answer on; `ALFA_ENDPOINTS` can name each. */
+/** The services of Google by the base they answer on. */
 const hosts = {
-  authorize: () => endpoint('google.authorize', 'https://accounts.google.com/o/oauth2/v2/auth'),
-  token: () => endpoint('google.token', 'https://oauth2.googleapis.com/token'),
-  revoke: () => endpoint('google.revoke', 'https://oauth2.googleapis.com/revoke'),
-  api: () => endpoint('google.api', 'https://www.googleapis.com'),
-  gmail: () => endpoint('google.gmail', 'https://gmail.googleapis.com/gmail/v1/users/me'),
-  people: () => endpoint('google.people', 'https://people.googleapis.com/v1'),
+  authorize: () => 'https://accounts.google.com/o/oauth2/v2/auth',
+  token: () => 'https://oauth2.googleapis.com/token',
+  revoke: () => 'https://oauth2.googleapis.com/revoke',
+  api: () => 'https://www.googleapis.com',
+  gmail: () => 'https://gmail.googleapis.com/gmail/v1/users/me',
+  people: () => 'https://people.googleapis.com/v1',
 }
 
 /** ScopeEngine.scopes with every capability: mail, calendar, contacts, files. */
@@ -72,10 +71,7 @@ async function call(values: Values, keep: (next: Values) => void, target: string
   return send(target, { ...options, headers: { ...options.headers, Authorization: 'Bearer ' + token } })
 }
 
-function open(target: string) {
-  if (process.env.ALFA_BROWSER) execFile(process.env.ALFA_BROWSER, [target], () => {})
-  else void shell.openExternal(target)
-}
+const open = (target: string) => void shell.openExternal(target)
 
 const page = (body: string) => `<!doctype html><meta charset="utf-8"><title></title><body style="font-family:system-ui;margin:3em">${body}</body>`
 
