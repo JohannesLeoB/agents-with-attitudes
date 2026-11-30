@@ -91,6 +91,26 @@ export function ValueField({ value, prompt, label, type = 'text', wide, single, 
   )
 }
 
+/** A secret typed in: masked, taken on Return or when the field is left, and emptied at once; what is stored is never shown again, only that something is (`stored`). */
+export function SecretField({ stored, prompt, label, onCommit }: { stored: boolean; prompt: string; label: string; onCommit: (value: string) => void }) {
+  return (
+    <input
+      className="value-field"
+      type="password"
+      autoComplete="off"
+      spellCheck={false}
+      placeholder={stored ? '••••••••' : prompt}
+      aria-label={label}
+      onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+      onBlur={(event) => {
+        const typed = event.target.value.trim()
+        event.target.value = ''
+        if (typed) onCommit(typed)
+      }}
+    />
+  )
+}
+
 /** A value that is only read, on the right of a field row. */
 export const ValueText = ({ children }: { children: ReactNode }) => <span className="value-text">{children}</span>
 

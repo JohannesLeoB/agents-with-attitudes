@@ -1,0 +1,440 @@
+// The assistant: the Claude client and the conversation loop of the main process. Every request streams; thinking is adaptive and summarized; client
+// tools stream their input eagerly and are validated before they run; tools and system are the cached prefix; refusal, max_tokens and pause_turn are
+// handled by name; errors are the SDK's typed ones. The loop has no cap of its own: it ends when the model ends or the user stops it.
+// The events go to the renderer as a stream (text and thinking deltas, a step per tool, blocks); the same events are folded here into the stored turn.
+import Anthropic from '@anthropic-ai/sdk'
+import { app, ipcMain, type WebContents } from 'electron'
+import fs from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import texts from '../../../Resources/assistant.localizable.json'
+import { fold, takeSuggestions, type AssistantEvent, type Block, type Checked, type Conversation, type Grounding, type KeyKind, type McpServer, type ModelEntry, type NoticeKind, type Send, type SourceRef, type Turn, type TurnStatus } from '../shared/assistant_record'
+import { actionTools } from './assistant_actions'
+import * as github from './assistant_github'
+import { keyState, readKey, setKey } from './assistant_keys'
+import * as mcp from './assistant_mcp'
+import * as store from './assistant_store'
+import { stubClient } from './assistant_stub'
+import * as tools from './assistant_tools'
+import * as stash from './stash'
+
+const DEFAULT_MODEL = 'claude-opus-5-5'
+const stubFile = process.env.ALFA_ASSISTANT_STUB
+
+type Entry = Record<'de' | 'en', string>
+const say = (key: string, language: 'de' | 'en', ...values: string[]) =>
+  values.reduce((made, value, index) => made.replaceAll(`{${index + 1}}`, value), ((texts.keys as unknown as Record<string, Entry>)[key]?.[language]) ?? key)
+
+// ---------------------------------------------------------------------------------------------------------------------------------- the client
+
+type Client = Anthropic | ReturnType<typeof stubClient>
+let stub: ReturnType<typeof stubClient> | undefined
+
+async function clientFor(): Promise<Client | undefined> {
+  if (stubFile) return (stub ??= stubClient(stubFile))
+  const key = await readKey('claude')
+  return key ? new Anthropic({ apiKey: key }) : undefined
+}
+
+async function githubToken() {
+  return stubFile ? (stub ??= stubClient(stubFile)).githubToken : readKey('github')
+}
+
+export async function models(): Promise<{ models: ModelEntry[]; error?: { kind: NoticeKind; text: string } }> {
+  const client = await clientFor()
+  if (!client) return { models: [], error: { kind: 'no_key', text: '' } }
+  try {
+    const found: ModelEntry[] = []
+    const page = (await client.models.list({ limit: 1000 } as never)) as { data: any[] }
+    for (const model of page.data)
+      if (!model.lifecycle || model.lifecycle === 'active')
+        found.push({ id: model.id, name: model.display_name || model.id, maxTokens: model.max_tokens ?? null, adaptive: !!model.capabilities?.thinking?.types?.adaptive?.supported })
+    return { models: found }
+  } catch (error) {
+    return { models: [], error: classify(error) }
+  }
+}
+
+/** One real call per credential, and what it said. */
+export async function check(kind: 'claude' | 'github' | 'mcp', server?: McpServer): Promise<Checked> {
+  if (kind === 'mcp') return server ? mcp.check(server) : { ok: false, detail: '' }
+  if (kind === 'claude') {
+    const list = await models()
+    return list.error ? { ok: false, detail: `${list.error.kind}${list.error.text ? ': ' + list.error.text : ''}` } : { ok: true, detail: String(list.models.length) }
+  }
+  const token = await githubToken()
+  if (!token) return { ok: false, detail: 'no_key' }
+  try {
+    const me = await github.call(token, 'GET', '/user')
+    return { ok: true, detail: me.login }
+  } catch (error) {
+    return { ok: false, detail: error instanceof github.GitHubError ? `${error.status}: ${error.message}` : String((error as Error).message ?? error) }
+  }
+}
+
+/** What went wrong, by the SDK's own typed errors, as a kind the screen has a text for and the server's detail. */
+export function classify(error: unknown): { kind: NoticeKind; text: string } {
+  const text = String((error as Error)?.message ?? error)
+  if (error instanceof Anthropic.APIUserAbortError) return { kind: 'stopped', text: '' }
+  if (error instanceof Anthropic.AuthenticationError) return { kind: 'auth', text }
+  if (error instanceof Anthropic.PermissionDeniedError) return { kind: 'permission', text }
+  if (error instanceof Anthropic.NotFoundError) return { kind: 'not_found', text }
+  if (error instanceof Anthropic.RateLimitError) return { kind: 'rate_limit', text }
+  if (error instanceof Anthropic.BadRequestError) return { kind: /credit|billing/i.test(text) ? 'billing' : 'bad_request', text }
+  if (error instanceof Anthropic.APIConnectionError) return { kind: 'network', text }
+  if (error instanceof Anthropic.APIError) return { kind: error.status === 402 ? 'billing' : error.status === 529 ? 'overloaded' : 'error', text }
+  return { kind: 'error', text }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------- what the model sees
+
+/** The stable prefix: the same bytes every request while the settings stay the same. Today's date and what is open come with the question instead. */
+function systemText(grounding: Grounding): string {
+  const language = grounding.language
+  const parts = [say('assistant.desktop.prompt.identity', language)]
+  if (grounding.role.trim()) parts.push(say('assistant.desktop.prompt.role', language, grounding.role.trim()))
+  if (grounding.tone.trim()) parts.push(say('assistant.desktop.prompt.tone', language, grounding.tone.trim()))
+  parts.push(say('assistant.desktop.prompt.language', language, say(language === 'en' ? 'assistant.desktop.language.en' : 'assistant.desktop.language.de', language)))
+  const packs = [...new Set(stash.listDatasets().flatMap((dataset) => dataset.packs))]
+  const titles = stash.packs().filter((pack) => packs.includes(pack.id)).map((pack) => pack.title)
+  if (titles.length) parts.push(say('assistant.desktop.prompt.packs', language, titles.join(', ')))
+  parts.push(say('assistant.desktop.prompt.foreign', language), say('assistant.desktop.prompt.tools', language), say('assistant.desktop.prompt.style', language))
+  if (grounding.repositories.length) parts.push(say('assistant.desktop.prompt.repositories', language, grounding.repositories.join(', ')))
+  return parts.join('\n\n')
+}
+
+/** What changes with every question: the day, the area and what is open in it, who asks, what was mentioned (with the keys the tools take). */
+function contextText(grounding: Grounding, mentions: Send['mentions']): string {
+  const language = grounding.language
+  const lines = [say('assistant.desktop.context.today', language, new Date().toLocaleDateString(language === 'en' ? 'en-GB' : 'de-DE', { dateStyle: 'full' })), say('assistant.desktop.context.area', language, grounding.area)]
+  if (grounding.profile.name) lines.push(say('assistant.desktop.context.user', language, grounding.profile.name, grounding.profile.role))
+  if (grounding.company) lines.push(say('assistant.desktop.context.company', language, grounding.company))
+  const all = [...(grounding.selection ? [grounding.selection] : []), ...mentions]
+  if (all.length) {
+    lines.push(say('assistant.desktop.context.mentions', language))
+    for (const mention of all) lines.push(`- ${mention.kind}: ${tools.foreign('mention', `${mention.name} (key: ${mention.key}${mention.sub ? `, ${mention.sub}` : ''})`)}`)
+  }
+  return lines.join('\n')
+}
+
+/** A user message of a turn: its context, the attachments and the question. Attachments stay on disk and are resolved when a request is made. */
+function userMessage(turn: Turn, context: string) {
+  return {
+    role: 'user',
+    content: [
+      { type: 'text', text: context },
+      ...turn.attachments.map((file) => ({ type: 'text', text: '', __attachment: file })),
+      { type: 'text', text: turn.text },
+    ],
+  }
+}
+
+const TEXTUAL = /^(text\/|application\/(json|xml|x-yaml|yaml|csv))|\.(txt|md|csv|json|xml|yaml|yml|html|css|js|ts|tsx|swift|py)$/i
+
+/** Replaces the attachment markers of a message by what the API takes: a picture, a PDF, or the text of the file. */
+function resolved(conversation: string, message: any): any {
+  if (!Array.isArray(message.content)) return message
+  return {
+    ...message,
+    content: message.content.map((block: any) => {
+      if (!block.__attachment) return block
+      const file = block.__attachment as { id: string; name: string; type: string; size: number }
+      let bytes: Buffer
+      try { bytes = fs.readFileSync(store.attachedFile(conversation, file.id, file.name)) } catch { return { type: 'text', text: `[attachment ${file.name} is no longer on disk]` } }
+      if (/^image\/(png|jpe?g|gif|webp)$/.test(file.type)) return { type: 'image', source: { type: 'base64', media_type: file.type === 'image/jpg' ? 'image/jpeg' : file.type, data: bytes.toString('base64') } }
+      if (file.type === 'application/pdf') return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: bytes.toString('base64') }, title: file.name }
+      if (TEXTUAL.test(file.type) || TEXTUAL.test(file.name)) return { type: 'text', text: tools.foreign(`file ${file.name}`, bytes.toString('utf8')) }
+      return { type: 'text', text: `[attachment ${file.name} (${file.type || 'unknown type'}, ${file.size} bytes) cannot be read as text]` }
+    }),
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------- turns
+
+type Running = { abort: AbortController; conversation: string; turn: string }
+const running = new Map<string, Running>()
+const deciding = new Map<string, (accept: boolean) => void>()
+const undoing = new Map<string, () => Promise<string>>()
+const acting = new Map<string, (answer: { value?: unknown; error?: string }) => void>()
+let counter = 0
+
+const isRunning = (conversation: string) => [...running.values()].some((entry) => entry.conversation === conversation)
+export const list = () => store.list(isRunning)
+export const read = (id: string): Conversation | undefined => store.view(id)
+
+export function install(handle: (channel: string, work: (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown) => void) {
+  handle('assistantSend', (event, input: Send) => send(event.sender, input))
+  handle('assistantStop', (_event, conversation: string) => stop(conversation))
+  handle('assistantDecide', (_event, card: string, accept: boolean) => { deciding.get(card)?.(accept); return true })
+  handle('assistantUndo', async (_event, conversation: string, card: string) => undo(conversation, card))
+  handle('assistantModels', () => models())
+  handle('assistantKeyState', () => keyState())
+  handle('assistantSetKey', (_event, kind: KeyKind, value: string) => setKey(kind, value))
+  handle('assistantCheck', (_event, kind: 'claude' | 'github' | 'mcp', server?: McpServer) => check(kind, server))
+  handle('assistantList', () => list())
+  handle('assistantIssues', async (_event, repo: string) => {
+    const token = await githubToken()
+    return token ? (await github.listIssues(token, repo, {})).map((issue) => ({ number: issue.number, title: issue.title })) : []
+  })
+  handle('assistantRead', (_event, id: string) => read(id))
+  handle('assistantChange', (_event, id: string, edit: { title?: string; pinned?: boolean }) => { store.change(id, edit); return true })
+  handle('assistantRemove', (_event, id: string) => { stop(id); store.remove(id); return true })
+  // The renderer's answer to a request of the main process (a drawing, an opened area, an edit of a work).
+  ipcMain.handle('assistantActed', (_event, id: string, answer: { value?: unknown; error?: string }) => { acting.get(id)?.(answer); acting.delete(id); return true })
+  app.on('before-quit', () => mcp.closeAll())
+}
+
+function stop(conversation: string) {
+  for (const entry of running.values()) if (entry.conversation === conversation) entry.abort.abort()
+}
+
+async function undo(conversation: string, card: string): Promise<{ text: string; error?: boolean }> {
+  const how = undoing.get(card)
+  if (!how) return { text: '', error: true }
+  undoing.delete(card)
+  try {
+    const text = await how()
+    const stored = store.read(conversation)
+    if (stored) {
+      for (const turn of stored.turns) turn.blocks = turn.blocks.map((block) => (block.type === 'card' && block.id === card ? { ...block, state: 'declined' as const, undo: false, result: text } : block))
+      store.write(stored)
+    }
+    return { text }
+  } catch (error) {
+    return { text: String((error as Error).message ?? error), error: true }
+  }
+}
+
+async function send(sender: WebContents, input: Send): Promise<{ conversation: string; turn: string }> {
+  const now = Date.now()
+  const stored = (input.conversation && store.read(input.conversation)) || store.create(randomUUID().slice(0, 8), input.text.split('\n')[0].trim().slice(0, 60) || '…', input.grounding.area, now)
+  const turn: Turn = {
+    id: randomUUID().slice(0, 8), at: now, text: input.text, mentions: input.mentions, area: input.grounding.area, blocks: [], status: 'running', attachments: [],
+  }
+  for (const file of input.attachments) {
+    const ref = { id: randomUUID().slice(0, 8), name: file.name, type: file.type, size: file.bytes.length }
+    store.attach(stored.id, ref.id, file.name, file.bytes)
+    turn.attachments.push(ref)
+  }
+  stored.turns.push(turn)
+  stored.updated = now
+  stored.mentions = [...stored.mentions.filter((have) => !input.mentions.some((mention) => mention.kind === have.kind && mention.key === have.key)), ...input.mentions]
+  stored.wire[turn.id] = [userMessage(turn, contextText(input.grounding, input.mentions))]
+  store.write(stored)
+  const abort = new AbortController()
+  running.set(turn.id, { abort, conversation: stored.id, turn: turn.id })
+  void run(sender, stored, turn, input.grounding, abort).finally(() => running.delete(turn.id))
+  return { conversation: stored.id, turn: turn.id }
+}
+
+const secondsSince = (from: number) => Math.round((Date.now() - from) / 100) / 10
+
+async function run(sender: WebContents, stored: store.Stored, turn: Turn, grounding: Grounding, abort: AbortController) {
+  const language = grounding.language
+  let status: TurnStatus = 'running'
+  const emit = (event: AssistantEvent) => {
+    turn.blocks = fold(turn.blocks, event)
+    if (!sender.isDestroyed()) sender.send('assistant:event', { conversation: stored.id, turn: turn.id, event })
+  }
+  const block = (made: Block) => emit({ type: 'block', block: made })
+  const id = () => `${turn.id}-${(++counter).toString(36)}`
+  const notice = (kind: NoticeKind, text = '') => block({ type: 'notice', id: id(), kind, text })
+  const save = () => { stored.updated = Date.now(); store.write(stored) }
+  const wire = stored.wire[turn.id]
+
+  try {
+    const client = await clientFor()
+    if (!client) {
+      notice('no_key')
+      status = 'failed'
+      return
+    }
+    const known = await models()
+    const model = known.models.find((entry) => entry.id === grounding.model) ?? known.models.find((entry) => entry.id === DEFAULT_MODEL) ?? known.models[0]
+    if (!model) {
+      const why = known.error ?? { kind: 'not_found' as NoticeKind, text: '' }
+      notice(why.kind, why.text)
+      status = 'failed'
+      return
+    }
+    turn.model = model.id
+
+    const all = [...tools.tools, ...actionTools, ...(await mcp.tools())].sort((a, b) => a.name.localeCompare(b.name))
+    const definitions = [
+      ...all.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema as { type: 'object' }, eager_input_streaming: true })),
+      { type: 'web_search_20260209', name: 'web_search' },
+      { type: 'web_fetch_20260209', name: 'web_fetch' },
+    ]
+    const system = [{ type: 'text', text: systemText(grounding), cache_control: { type: 'ephemeral' } }]
+    const context: tools.Context = {
+      conversation: stored.id, grounding, signal: abort.signal, sender, emit: block, id, token: githubToken,
+      decide: (card) => new Promise<boolean>((resolve) => {
+        deciding.set(card.id, (accept) => { deciding.delete(card.id); resolve(accept) })
+        abort.signal.addEventListener('abort', () => { if (deciding.delete(card.id)) resolve(false) }, { once: true })
+      }),
+      undoWith: (card, how) => void undoing.set(card, how),
+      act: (kind, args) => new Promise((resolve, reject) => {
+        const request = `act-${process.pid}-${++counter}`
+        abort.signal.addEventListener('abort', () => { acting.delete(request); reject(new Error('stopped')) }, { once: true })
+        acting.set(request, (answer) => (answer.error ? reject(new Error(answer.error)) : resolve(answer.value)))
+        sender.send('assistant:act', { id: request, kind, args })
+      }),
+    }
+
+    const history = () => stored.turns.flatMap((past) => (stored.wire[past.id] ?? []).map((message) => resolved(stored.id, message)))
+    let finished = false
+    while (!finished) {
+      const stream = (client as Anthropic).messages.stream(
+        {
+          model: model.id,
+          max_tokens: model.maxTokens ?? 64000,
+          ...(model.adaptive ? { thinking: { type: 'adaptive', display: 'summarized' } } : {}),
+          system,
+          tools: definitions,
+          messages: history(),
+        } as never,
+        { signal: abort.signal },
+      )
+      const open = new Map<number, { id: string; type: string; json: string; started: number; call?: string; name?: string }>()
+      const steps = new Map<string, { id: string; started: number; tool: string }>()
+      for await (const event of stream as AsyncIterable<any>) {
+        if (event.type === 'content_block_start') {
+          const start = event.content_block
+          const mine = { id: id(), type: start.type as string, json: '', started: Date.now(), call: start.id as string | undefined, name: start.name as string | undefined }
+          open.set(event.index, mine)
+          if (start.type === 'thinking') block({ type: 'thinking', id: mine.id, text: '', live: true })
+          else if (start.type === 'text') block({ type: 'text', id: mine.id, text: '' })
+          else if (start.type === 'tool_use' || start.type === 'server_tool_use') {
+            block({ type: 'step', id: mine.id, tool: start.name, label: '', state: 'running' })
+            steps.set(start.id, { id: mine.id, started: mine.started, tool: start.name })
+          } else if (start.type === 'web_search_tool_result' || start.type === 'web_fetch_tool_result') {
+            const step = steps.get(start.tool_use_id)
+            const content = start.content
+            const failed = !Array.isArray(content) && content?.type?.endsWith('_error')
+            if (step) block({ type: 'step', id: step.id, tool: step.tool, label: current(turn, step.id), state: failed ? 'failed' : 'done', seconds: secondsSince(step.started), detail: failed ? content.error_code : undefined, ...(start.type === 'web_fetch_tool_result' && !failed ? { source: { kind: 'web', label: content.content?.title || content.url, url: content.url } as SourceRef } : {}) })
+            if (start.type === 'web_search_tool_result' && Array.isArray(content))
+              block({ type: 'search', id: id(), query: current(turn, step?.id ?? ''), hits: content.map((hit: any) => ({ url: hit.url, title: hit.title, site: hostOf(hit.url), age: hit.page_age ?? undefined })) })
+          }
+        } else if (event.type === 'content_block_delta') {
+          const mine = open.get(event.index)
+          if (!mine) continue
+          if (event.delta.type === 'thinking_delta') emit({ type: 'delta', id: mine.id, text: event.delta.thinking })
+          else if (event.delta.type === 'text_delta') emit({ type: 'delta', id: mine.id, text: event.delta.text })
+          else if (event.delta.type === 'input_json_delta') mine.json += event.delta.partial_json
+        } else if (event.type === 'content_block_stop') {
+          const mine = open.get(event.index)
+          if (!mine) continue
+          if (mine.type === 'thinking') block({ ...(turn.blocks.find((entry) => entry.id === mine.id) as Extract<Block, { type: 'thinking' }>), live: false })
+          if (mine.type === 'tool_use' || mine.type === 'server_tool_use') {
+            let input: any = {}
+            try { input = mine.json ? JSON.parse(mine.json) : {} } catch { /* a cut-off input is reported when the tool is called */ }
+            const label = mine.type === 'server_tool_use' ? String(input.query ?? input.url ?? '') : (all.find((tool) => tool.name === mine.name)?.subject(input) ?? '')
+            block({ type: 'step', id: mine.id, tool: mine.name!, label, state: 'running' })
+          }
+        }
+      }
+      const message = await (stream as { finalMessage: () => Promise<any> }).finalMessage()
+      if (message.usage) turn.usage = { input: (turn.usage?.input ?? 0) + (message.usage.input_tokens ?? 0), output: (turn.usage?.output ?? 0) + (message.usage.output_tokens ?? 0), cacheRead: (turn.usage?.cacheRead ?? 0) + (message.usage.cache_read_input_tokens ?? 0), cacheWrite: (turn.usage?.cacheWrite ?? 0) + (message.usage.cache_creation_input_tokens ?? 0) }
+
+      // Sources the text cites.
+      message.content.forEach((part: any, index: number) => {
+        const mine = open.get(index)
+        if (part.type !== 'text' || !part.citations?.length || !mine) return
+        const sources: SourceRef[] = []
+        for (const citation of part.citations)
+          if (citation.url && !sources.some((have) => have.url === citation.url)) sources.push({ kind: 'web', label: citation.title || hostOf(citation.url), url: citation.url })
+        const shown = turn.blocks.find((entry) => entry.id === mine.id)
+        if (shown?.type === 'text') block({ ...shown, sources })
+      })
+
+      const reason: string = message.stop_reason
+      if (reason === 'refusal') {
+        notice('refusal', message.stop_details?.explanation ?? '')
+        status = 'refused'
+        break
+      }
+      // A turn cut off at the limit may hold a tool call that was never finished: such a call is not kept, and not run.
+      const calls = message.content.filter((part: any) => part.type === 'tool_use')
+      const kept = reason === 'max_tokens' ? message.content.filter((part: any) => part.type !== 'tool_use') : message.content
+      if (kept.length) wire.push({ role: 'assistant', content: kept })
+      if (reason === 'max_tokens') {
+        notice('max_tokens')
+        block({ type: 'suggestions', id: id(), items: [say('assistant.desktop.continue', language)] })
+        status = 'max_tokens'
+        break
+      }
+      if (reason === 'model_context_window_exceeded') {
+        notice('context_full')
+        status = 'failed'
+        break
+      }
+      if (reason === 'pause_turn') { save(); continue }
+      if (reason !== 'tool_use' || !calls.length) {
+        finished = true
+        break
+      }
+
+      const results = await Promise.all(
+        calls.map(async (call: any) => {
+          const tool = all.find((entry) => entry.name === call.name)
+          const step = steps.get(call.id)!
+          const started = step?.started ?? Date.now()
+          const settle = (state: 'done' | 'failed', sources?: SourceRef[], detail?: string) => block({ type: 'step', id: step.id, tool: call.name, label: current(turn, step.id), state, seconds: secondsSince(started), sources, source: sources?.[0], detail })
+          if (!tool) { settle('failed', undefined, 'unknown tool'); return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: `No tool named ${call.name}.` } }
+          const problems = tools.check(tool, call.input)
+          if (problems.length) {
+            settle('failed', undefined, problems.join('; '))
+            return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: `The input is not valid: ${problems.join('; ')}. Input was: ${JSON.stringify(call.input)}` }
+          }
+          try {
+            const outcome = await tool.run(call.input, context)
+            settle(outcome.error ? 'failed' : 'done', outcome.sources, outcome.error ? outcome.text.slice(0, 200) : undefined)
+            return { type: 'tool_result', tool_use_id: call.id, ...(outcome.error ? { is_error: true } : {}), content: outcome.text }
+          } catch (error) {
+            const why = String((error as Error).message ?? error)
+            settle('failed', undefined, why)
+            return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: why }
+          }
+        }),
+      )
+      wire.push({ role: 'user', content: results })
+      save()
+      if (abort.signal.aborted) throw new Anthropic.APIUserAbortError()
+    }
+
+    // The next steps the answer ends with become buttons.
+    const last = [...turn.blocks].reverse().find((entry) => entry.type === 'text')
+    if (finished && last?.type === 'text') {
+      const taken = takeSuggestions(last.text)
+      if (taken.items.length) {
+        block({ ...last, text: taken.text })
+        block({ type: 'suggestions', id: id(), items: taken.items })
+      }
+    }
+    if (status === 'running') status = 'complete'
+  } catch (error) {
+    const why = classify(error)
+    if (why.kind === 'stopped' || abort.signal.aborted) {
+      notice('stopped')
+      status = 'stopped'
+      // What was open at the stop is settled: a card nobody answered is declined.
+      turn.blocks = turn.blocks.map((entry) => (entry.type === 'card' && entry.state === 'pending' ? { ...entry, state: 'declined' as const } : entry.type === 'step' && entry.state === 'running' ? { ...entry, state: 'failed' as const } : entry))
+    } else {
+      notice(why.kind, why.text)
+      status = 'failed'
+    }
+  } finally {
+    turn.status = status === 'running' ? 'failed' : status
+    // The model's part of a turn that stopped in the middle must not end on a call nobody answered: the next request would be refused.
+    const tail = wire.at(-1) as { role: string; content: { type: string }[] } | undefined
+    if (tail?.role === 'assistant' && Array.isArray(tail.content) && tail.content.some((part) => part.type === 'tool_use' || part.type === 'server_tool_use' && part === tail.content.at(-1))) wire.pop()
+    emit({ type: 'end', status: turn.status })
+    save()
+  }
+}
+
+/** The text of a step's label as it stands now. */
+const current = (turn: Turn, stepId: string) => {
+  const found = turn.blocks.find((entry) => entry.id === stepId)
+  return found?.type === 'step' ? found.label : ''
+}
+const hostOf = (url: string) => { try { return new URL(url).host.replace(/^www\./, '') } catch { return url } }

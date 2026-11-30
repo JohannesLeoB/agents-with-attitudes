@@ -55,4 +55,33 @@ contextBridge.exposeInMainWorld('alfaShell', {
   saveZip: (name: string, entries: { name: string; bytes: Uint8Array }[]): Promise<string> => ipcRenderer.invoke('saveZip', name, entries),
   pdfData: (): Promise<Uint8Array> => ipcRenderer.invoke('pdfData'),
   saveDownload: (name: string, bytes: Uint8Array, ask: boolean): Promise<string> => ipcRenderer.invoke('saveDownload', name, bytes, ask),
+  assistant: {
+    send: (input: unknown): Promise<{ conversation: string; turn: string }> => ipcRenderer.invoke('assistantSend', input),
+    stop: (conversation: string): Promise<boolean> => ipcRenderer.invoke('assistantStop', conversation),
+    decide: (card: string, accept: boolean): Promise<boolean> => ipcRenderer.invoke('assistantDecide', card, accept),
+    undo: (conversation: string, card: string): Promise<{ text: string; error?: boolean }> => ipcRenderer.invoke('assistantUndo', conversation, card),
+    models: (): Promise<unknown> => ipcRenderer.invoke('assistantModels'),
+    keyState: (): Promise<unknown> => ipcRenderer.invoke('assistantKeyState'),
+    setKey: (kind: string, value: string): Promise<unknown> => ipcRenderer.invoke('assistantSetKey', kind, value),
+    check: (kind: string, server?: unknown): Promise<unknown> => ipcRenderer.invoke('assistantCheck', kind, server),
+    list: (): Promise<unknown> => ipcRenderer.invoke('assistantList'),
+    issues: (repo: string): Promise<unknown> => ipcRenderer.invoke('assistantIssues', repo),
+    read: (id: string): Promise<unknown> => ipcRenderer.invoke('assistantRead', id),
+    change: (id: string, edit: unknown): Promise<boolean> => ipcRenderer.invoke('assistantChange', id, edit),
+    remove: (id: string): Promise<boolean> => ipcRenderer.invoke('assistantRemove', id),
+    /** The stream of a turn's events. Returns the way to stop listening. */
+    onEvent: (listener: (envelope: unknown) => void): (() => void) => {
+      const wrapped = (_event: unknown, envelope: unknown) => listener(envelope)
+      ipcRenderer.on('assistant:event', wrapped)
+      return () => void ipcRenderer.removeListener('assistant:event', wrapped)
+    },
+    /** What the main process asks of the renderer's models; `answer` says how it went. */
+    onAct: (listener: (request: { id: string; kind: string; args: unknown }) => Promise<unknown>): (() => void) => {
+      const wrapped = (_event: unknown, request: { id: string; kind: string; args: unknown }) => {
+        listener(request).then((value) => ipcRenderer.invoke('assistantActed', request.id, { value }), (error) => ipcRenderer.invoke('assistantActed', request.id, { error: String(error?.message ?? error) }))
+      }
+      ipcRenderer.on('assistant:act', wrapped)
+      return () => void ipcRenderer.removeListener('assistant:act', wrapped)
+    },
+  },
 })

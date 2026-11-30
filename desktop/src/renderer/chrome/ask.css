@@ -1,0 +1,76 @@
+/* The question field of the assistant and the menu of what an @ names. */
+.ask-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-8);
+  padding: var(--size-8);
+  border-radius: var(--raster-laneRadius);
+  background: var(--color-lane);
+  box-shadow: var(--surface-glass-card);
+  transition: box-shadow var(--motion-duration-short) var(--motion-easing-ease);
+}
+.ask-field.over {
+  box-shadow: var(--surface-glass-card), 0 0 0 var(--size-2) var(--color-ink);
+}
+.ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-8);
+  padding: 0 var(--size-4);
+}
+.ask-line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--size-8);
+}
+.ask-line textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-28);
+  max-height: var(--size-168);
+  padding: var(--size-4) 0;
+  resize: none;
+  line-height: var(--typography-lineHeight-body);
+}
+.mention-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + var(--size-8));
+  display: flex;
+  flex-direction: column;
+  padding: var(--size-4);
+  border-radius: var(--raster-laneRadius);
+  background: var(--color-lane);
+  box-shadow: var(--shadow-floating);
+  z-index: var(--layer-glassSheet);
+  animation: enter var(--motion-duration-short) var(--motion-easing-ease) both;
+}
+.mention-menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--size-12);
+  padding: var(--size-4) var(--size-8);
+  border-radius: var(--raster-rowRadius);
+}
+.mention-menu button.active,
+.mention-menu button:hover {
+  background: var(--color-hover);
+}
+.mention-menu button span {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.mention-menu b,
+.mention-menu small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mention-menu small {
+  color: var(--color-inkTertiary);
+  font-size: var(--typography-size-small);
+}

@@ -129,7 +129,7 @@ function Notices() {
   );
 }
 
-export function Blob({ areas, current, onSearch }: { areas: Listed[]; current: string; onSearch: () => void }) {
+export function Blob({ areas, current, onSearch, onAssistant }: { areas: Listed[]; current: string; onSearch: () => void; onAssistant: () => void }) {
   const entry = (area: Listed, index: number): MenuEntry => ({
     label: area.title,
     checked: area.id === current,
@@ -141,7 +141,7 @@ export function Blob({ areas, current, onSearch }: { areas: Listed[]; current: s
     if (index && areas[index - 1].group !== area.group) entries.push("separator");
     entries.push(entry(area, index));
   });
-  entries.push("separator", { label: t("shell.search.go"), hint: "⌘K", run: onSearch });
+  entries.push("separator", { label: t("assistant.panel.toggle"), hint: "⌘J", run: onAssistant }, { label: t("shell.search.go"), hint: "⌘K", run: onSearch });
   return (
     <button className="blob" title={t("shell.blob.areas")} aria-label={t("shell.blob.areas")} onClick={(event) => showMenu(event, entries)}>
       <span>

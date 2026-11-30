@@ -51,6 +51,8 @@ function entries(s: State): Entry[] {
         ...CONNECTORS.map((c) => ({ ...c, meta: t("settings.link.notConnected") })),
         ...(mailAccount().id ? [{ ...accountEntry, section: t("settings.mailAccounts.head") }] : []),
         { ...add, section: t("settings.mailAccounts.head") },
+        ...s.assistantMcp.map((server) => ({ id: `mcp:${server.id}`, title: server.name || t("assistant.mcp.unnamed"), text: server.transport === "http" ? server.url : server.command, meta: t("assistant.mcp.name.short"), section: t("assistant.mcp.head") })),
+        { id: "addmcp", title: t("assistant.mcp.add"), text: "", add: true, section: t("assistant.mcp.head") },
       ];
     case "mail":
       return [
@@ -240,7 +242,7 @@ function useSettingsPane(): Pane {
         );
       const cards = s.open.flatMap((id) => {
         const e = find(s, id);
-        const connect = CONNECTORS.some((c) => c.id === id);
+        const connect = CONNECTORS.some((c) => c.id === id) && id !== "github" && id !== "claude";
         return e
           ? [
               {

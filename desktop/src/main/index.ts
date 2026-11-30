@@ -3,6 +3,7 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent, type MenuItemConstructorOptions } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
+import * as assistant from './assistant'
 import * as mail from './mail'
 import * as projects from './projects'
 import * as settings from './settings'
@@ -293,6 +294,7 @@ app.whenReady().then(() => {
     fs.renameSync(temporary, file)
     return true
   }
+  assistant.install(handle)
   handle('saveWork', (_event, name: string, text: string) => writeWork(name, text))
   // The first page of a PDF as a picture: the system's own PDF viewer shows it in a window nobody sees, and the page is captured.
   handle('pdfPage', async (_event, bytes: Uint8Array) => {
