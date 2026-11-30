@@ -61,20 +61,6 @@ export function read(keys: string[]): Record<string, unknown> {
   }
 }
 
-/** The providers of the connected services (the `inlet` table of the Swift app): clickup, clockodo, google, microsoft, imap ... */
-export function services(): string[] {
-  const db = open(file())
-  if (!db) return []
-  try {
-    if (!hasTable(db, 'inlet')) return []
-    return (db.prepare('select json from inlet').all() as { json: unknown }[]).flatMap((row) => {
-      try { return [String(JSON.parse(text(row.json)).provider)] } catch { return [] }
-    })
-  } finally {
-    db.close()
-  }
-}
-
 /** What each permission shares; a missing row, table or column shares everything, like PrivacyStore.load. */
 export function permissions(): { values: Record<string, boolean> } {
   const values = Object.fromEntries(Object.keys(permissionColumns).map((name) => [name, true]))

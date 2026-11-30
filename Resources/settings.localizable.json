@@ -1,0 +1,17 @@
+{
+ "_rule": "Keys used by settings; text is resolved by the app.",
+ "keys": {
+  "settings.service.google.field.clientId": {
+   "de": "Client-ID",
+   "en": "Client ID"
+  },
+  "settings.service.google.field.clientSecret": {
+   "de": "Client-Geheimnis",
+   "en": "Client secret"
+  },
+  "settings.row.account": {
+   "de": "Konto",
+   "en": "Account"
+  }
+ }
+}

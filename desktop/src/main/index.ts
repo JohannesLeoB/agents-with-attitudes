@@ -4,6 +4,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, prot
 import fs from 'node:fs'
 import path from 'node:path'
 import * as mail from './mail'
+import * as connectors from './connectors'
 import * as projects from './projects'
 import * as settings from './settings'
 import { message } from './settings'
@@ -124,7 +125,7 @@ function answer(request: Request): Response {
     case '/settings':
       return Response.json(settings.read((url.searchParams.get('keys') ?? '').split(',').filter(Boolean)))
     case '/settings/services':
-      return Response.json(settings.services())
+      return Response.json(connectors.connected())
     case '/settings/permissions':
       return Response.json(settings.permissions())
     case '/stash/datasets':
@@ -338,6 +339,7 @@ app.whenReady().then(() => {
   handle('stashRenameDataset', (_event, dataset: string, name: string) => stash.renameDataset(dataset, name))
   handle('stashSetImageFile', (_event, dataset: string, position: number, file: string) => stash.setImageFile(dataset, position, file))
   handle('stashSetPack', (_event, dataset: string, pack: string) => stash.setPack(dataset, pack))
+  connectors.install(handle)
   handle('settingsWrite', (_event, key: string, value: unknown) => settings.write(key, value))
   handle('settingsSetPermission', (_event, name: string, on: boolean) => settings.setPermission(name, on))
   handle('projectsWrite', (_event, rules: projects.Rules, ref: projects.Ref, old: unknown, next: unknown) =>

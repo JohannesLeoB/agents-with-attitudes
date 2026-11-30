@@ -3398,6 +3398,14 @@
   "stash.geraeteliste": {
    "de": "Geräteliste",
    "en": "Appliance list"
+  },
+  "stash.checkout.offer": {
+   "de": "Angebot in sevDesk",
+   "en": "Offer in sevDesk"
+  },
+  "stash.checkout.offerNoCustomer": {
+   "de": "Dem Projekt fehlt der Kunde für das Angebot",
+   "en": "The project has no customer for the offer"
   }
  }
 }

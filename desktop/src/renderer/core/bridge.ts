@@ -7,6 +7,7 @@ import type { FolderRules, ProjectDraft, ProjectFileEntry, ProjectRecord, Projec
 import type { Failure, Result } from '../../shared/basics'
 import type { MailAccount, MailBody, MailFolder, MailMessage, MailPage } from '../../shared/mail_record'
 import type { KnowledgeSet } from '../../shared/knowledge_record'
+import type { ConnectorReply, ConnectorState } from '../../shared/connector_record'
 import type { PackFilter, StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock, ValueOrigin } from '../../shared/stash_record'
 import * as sampleKnowledge from './sample/knowledge'
 import * as sampleMail from './sample/mail'
@@ -42,6 +43,16 @@ declare global {
       projectsPromote: (rules: FolderRules, ref: ProjectRef, year: number) => Promise<{ record: ProjectRecord } | Failure>
       projectsDemote: (rules: FolderRules, ref: ProjectRef, leadName: string) => Promise<{ record: ProjectRecord } | Failure>
       projectsChooseFolder: () => Promise<SettingsResult & { path?: string }>
+      connectorsStates: () => Promise<ConnectorState[] | Failure>
+      connectorsSave: (id: string, values: Record<string, string>) => Promise<ConnectorState | Failure>
+      connectorsCheck: (id: string) => Promise<ConnectorState | Failure>
+      connectorsDisconnect: (id: string) => Promise<ConnectorState | Failure>
+      connectorsTakeOver: (id: string) => Promise<ConnectorState | Failure>
+      connectorsCall: (id: string, op: string, args: unknown[]) => Promise<ConnectorReply<unknown>>
+      mailChange: (inlet: string, folder: string, id: string, next: MailChange) => Promise<SettingsResult & { id?: string }>
+      mailSend: (inlet: string, mail: unknown, delay: number) => Promise<SettingsResult & { sent?: { folder: string; id: string }; held?: string }>
+      mailUnsend: (token: string) => Promise<boolean>
+      onMailSendDone: (listen: (failure: Failure['error'] | null) => void) => void
       stashRenameDataset: (dataset: string, name: string) => Promise<StashResult>
       stashSetPack: (dataset: string, pack: string) => Promise<StashResult>
       stashSetImageFile: (dataset: string, position: number, file: string) => Promise<StashResult>
@@ -122,6 +133,21 @@ export const readSettings = (keys: string[]): Promise<Record<string, unknown>> =
   inApp() ? json('/settings?keys=' + encodeURIComponent(keys.join(','))) : sampleSettings.read(keys)
 /** The providers of the services the user connected (clickup, clockodo, google ...). A browser has the sample world's. */
 export const readServices = (): Promise<string[]> => (inApp() ? json('/settings/services') : Promise.resolve(['clickup', 'clockodo']))
+
+/** The service connections: their state, the entry of their credentials and their calls. A browser has none set up; its projects carry the sample world's tasks and times. */
+const notSet = { error: { key: 'connector.fail.notSet', args: [] as string[] } }
+export const connectorsStates = (): Promise<ConnectorState[] | Failure> => (inApp() ? window.alfaShell!.connectorsStates() : Promise.resolve([]))
+export const connectorsSave = (id: string, values: Record<string, string>): Promise<ConnectorState | Failure> => (inApp() ? window.alfaShell!.connectorsSave(id, values) : Promise.resolve(notSet))
+export const connectorsCheck = (id: string): Promise<ConnectorState | Failure> => (inApp() ? window.alfaShell!.connectorsCheck(id) : Promise.resolve(notSet))
+export const connectorsDisconnect = (id: string): Promise<ConnectorState | Failure> => (inApp() ? window.alfaShell!.connectorsDisconnect(id) : Promise.resolve(notSet))
+export const connectorsTakeOver = (id: string): Promise<ConnectorState | Failure> => (inApp() ? window.alfaShell!.connectorsTakeOver(id) : Promise.resolve(notSet))
+/** One call of a service (the operations are those of src/main/connectors); the value is what the service answered. */
+export async function connect<T>(id: string, op: string, ...args: unknown[]): Promise<{ value: T } | Failure> {
+  return inApp() ? ((await window.alfaShell!.connectorsCall(id, op, args)) as { value: T } | Failure) : notSet
+}
+/** Whether the app talks to the services itself; a browser shows the sample world. */
+export const connectable = () => inApp()
+
 /** What each permission shares; `missing` names a table or column of the Swift database that is not there, the rest are the defaults. */
 export const readPermissions = (): Promise<{ values: Record<string, boolean>; missing?: string }> =>
   inApp() ? json('/settings/permissions') : sampleSettings.permissions()
@@ -152,9 +178,8 @@ export const projectsRename = (rules: FolderRules, ref: ProjectRef, change: Proj
 export const projectsChooseFolder = (): Promise<SettingsResult & { path?: string }> =>
   inApp() ? window.alfaShell!.projectsChooseFolder() : Promise.resolve({})
 // What only the sample world has: the data of the networked services (tasks, milestones, times). The app refuses them until it has those connections.
-const projectsNotYet = async (): Promise<Failure> => ({ error: { key: 'projects.app.notYet', args: [] } })
 export const projectsKeep = (ref: ProjectRef, extras: Record<string, unknown>): Promise<SettingsResult> =>
-  inApp() ? projectsNotYet() : sampleProjects.keep(ref, extras)
+  inApp() ? Promise.resolve({}) : sampleProjects.keep(ref, extras)
 /** Copies files into a folder of the project ("" is the project folder). */
 export async function projectsAddFiles(rules: FolderRules, ref: ProjectRef, folder: string, files: File[]): Promise<{ files: ProjectFileEntry[] } | Failure> {
   if (!inApp()) return sampleProjects.addFiles(ref, folder, files)
@@ -234,7 +259,7 @@ export const stashSetImage = async (dataset: string, position: number, file: Fil
     ? window.alfaShell!.stashSetImage(dataset, position, file && { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })
     : sample.setImage(dataset, position, file)
 
-/** The mail. In the app it is the Swift app's cache in alfa.sqlite, read through alfa://data and not written: Swift syncs with IMAP and SMTP, so a local change would be overwritten.
+/** The mail. In the app it is the Swift app's cache in alfa.sqlite, read through alfa://data; changes go to the server over IMAP or Gmail and into the cache.
  * In a browser it is the sample world, which takes writes. */
 export type { PackFilter, StashContent, StashDataset, StashField, StashItem, StashPack, StashRow, StashStock, ValueOrigin }
 export type { MailAccount, MailBody, MailFolder, MailMessage, MailPage }
@@ -246,15 +271,26 @@ export const mailMessages = (inlet: string, folder: string, offset: number, limi
   inApp() ? json(`/mail/messages?inlet=${encodeURIComponent(inlet)}&folder=${encodeURIComponent(folder)}&offset=${offset}&limit=${limit}`) : sampleMail.messages(inlet, folder, offset, limit)
 export const mailBody = (inlet: string, id: string): Promise<MailBody> =>
   inApp() ? json(`/mail/body?inlet=${encodeURIComponent(inlet)}&id=${encodeURIComponent(id)}`) : sampleMail.body(inlet, id)
-const mailNotYet = async (): Promise<SettingsResult> => ({ error: { key: 'mail.app.notYet', args: [] } })
-/** Marks a message read or flagged, or moves it to another folder. The app refuses. */
-export const mailChange = (inlet: string, folder: string, id: string, next: { seen?: boolean; flagged?: boolean; folder?: string }): Promise<SettingsResult> =>
-  inApp() ? mailNotYet() : sampleMail.change(inlet, folder, id, next)
-/** Sends a mail; the sample world files it under sent. The app refuses. */
-export const mailSend = (inlet: string, mail: { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; attachments: MailMessage['attachments'] }): Promise<SettingsResult & { sent?: { folder: string; id: string } }> =>
-  inApp() ? mailNotYet() : sampleMail.send(inlet, mail)
-export const mailUnsend = (inlet: string, folder: string, id: string): Promise<SettingsResult> =>
-  inApp() ? mailNotYet() : sampleMail.unsend(inlet, folder, id)
+/** What a change to a mail can be: read or unread, flagged, moved to another folder, deleted for good. */
+export type MailChange = { seen?: boolean; flagged?: boolean; folder?: string; deleted?: boolean }
+/** Marks a message read or flagged, moves it, or deletes it. In the app the server changes first; the result's id is the message's id after a move. */
+export const mailChange = (inlet: string, folder: string, id: string, next: MailChange): Promise<SettingsResult & { id?: string }> =>
+  inApp() ? window.alfaShell!.mailChange(inlet, folder, id, next) : sampleMail.change(inlet, folder, id, next)
+export type MailOut = { from: string; to: string; cc?: string; bcc?: string; subject: string; text: string; html?: string; attachments: MailMessage['attachments'] }
+/** Sends a mail. In the app it goes out after `delay` seconds (held: the result's `held` takes it back) or at once (`sent` names the copy in the sent folder); the sample world files it under sent. */
+export async function mailSend(inlet: string, mail: MailOut, delay = 0): Promise<SettingsResult & { sent?: { folder: string; id: string }; held?: string }> {
+  if (!inApp()) return sampleMail.send(inlet, mail)
+  const attachments = await Promise.all(mail.attachments.map(async (a) => {
+    const blob = await get<Blob>(`file:${a.id}`)
+    return { filename: a.filename, mimeType: a.mimeType, bytes: new Uint8Array(blob ? await blob.arrayBuffer() : new ArrayBuffer(0)) }
+  }))
+  return window.alfaShell!.mailSend(inlet, { ...mail, attachments }, delay)
+}
+/** Takes back a held mail (`id` is the token `mailSend` gave), or removes the filed copy in the sample world. */
+export const mailUnsend = async (inlet: string, folder: string, id: string): Promise<SettingsResult> =>
+  inApp() ? ((await window.alfaShell!.mailUnsend(id)) ? {} : { error: { key: 'mail.app.alreadySent', args: [] } }) : sampleMail.unsend(inlet, folder, id)
+/** Tells the page when a held mail went out or failed (null: it went out). */
+export const onMailSendDone = (listen: (failure: Failure['error'] | null) => void) => window.alfaShell?.onMailSendDone(listen)
 
 /** The knowledge sets: every pack folder with atoms in it in the app, the sample copy of the knowledge branch in a browser. */
 export type { KnowledgeSet }

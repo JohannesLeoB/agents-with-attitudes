@@ -25,6 +25,7 @@ import { changeDataset, stash } from "../stash/model";
 import { drafts } from "../draws/drafts";
 import { account } from "../mail/model";
 import { CONNECTORS } from "./entries";
+import { ConnectorCard } from "./connection";
 import { ProjectForm, STARTS, fieldName, required } from "./form";
 import pkg from "../../../../package.json";
 import { GAITS, LOCK_DELAYS, UNDO_SENDS, loadSettings, settings, undoSeconds } from "./model";
@@ -239,7 +240,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
         <FieldRow label={t("settings.account.email")}>
           <ValueText>{account().account}</ValueText>
         </FieldRow>
-        <BlockNote>{t("settings.beispielpostfachEchtePostfacherSind")}</BlockNote>
+        {account().provider === "imap" ? <ConnectorCard id={`mail:${account().id}`} hosts="" supplies="" /> : <BlockNote>{t("settings.beispielpostfachEchtePostfacherSind")}</BlockNote>}
       </>
     );
   if (id === "addaccount") return <BlockNote>{t("settings.dasAnschlieenEinesPostfachs")}</BlockNote>;
@@ -302,17 +303,7 @@ export function SettingsCard({ id }: { id: string }): ReactNode {
     );
   const connector = CONNECTORS.find((c) => c.id === id);
   if (!connector) return null;
-  return (
-    <>
-      <FieldRow label={t("settings.row.state")}>
-        <ValueText>{t("settings.link.notConnected")}</ValueText>
-      </FieldRow>
-      <FieldRow label={t("settings.row.hosts")} sub={connector.hosts} />
-      <FieldRow label={t("settings.socket.head")}>
-        <ValueText>{connector.text}</ValueText>
-      </FieldRow>
-    </>
-  );
+  return <ConnectorCard id={id} hosts={connector.hosts} supplies={connector.text} />;
 }
 
 function FormCard({ part }: { part: string }) {

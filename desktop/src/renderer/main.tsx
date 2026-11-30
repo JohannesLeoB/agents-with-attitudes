@@ -8,6 +8,7 @@ import { loadKnowledge } from "./areas/knowledge/model";
 import { projectsArea } from "./areas/projects/pane";
 import { loadMail } from "./areas/mail/model";
 import { loadProjects } from "./areas/projects/model";
+import { loadConnections } from "./core/connectors";
 import { loadSettings, openSettings, settings } from "./areas/settings/model";
 import { settingsArea } from "./areas/settings/pane";
 import { loadStash } from "./areas/stash/model";
@@ -99,6 +100,7 @@ document.addEventListener("visibilitychange", () => void flush());
 void hydrate()
   .catch((error) => console.error("Gespeicherter Stand nicht lesbar", error))
   .then(() => loadSettings())
+  .then(() => loadConnections())
   .then(() => loadProjects())
   .then(() => loadMail())
   .then(() => {

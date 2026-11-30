@@ -1392,6 +1392,14 @@
   "mail.app.readFailed": {
    "de": "Die Mail ist nicht lesbar: {1}",
    "en": "The mail cannot be read: {1}"
+  },
+  "mail.app.alreadySent": {
+   "de": "Die Mail ist schon unterwegs",
+   "en": "The mail is already on its way"
+  },
+  "mail.app.sendFailed": {
+   "de": "Die Mail konnte nicht gesendet werden: {1}",
+   "en": "The mail could not be sent: {1}"
   }
  }
 }

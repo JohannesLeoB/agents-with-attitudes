@@ -13,8 +13,8 @@ export function CheckRow({ title, state, done, diamond, due, onToggle, onRemove,
   diamond?: boolean
   due: Due
   onToggle: () => void
-  onRemove: () => void
-  removeHelp: string
+  onRemove?: () => void
+  removeHelp?: string
 }) {
   return (
     <div className={cx('check-row', done && 'done')}>
@@ -31,7 +31,7 @@ export function CheckRow({ title, state, done, diamond, due, onToggle, onRemove,
           onChange={(event) => due.onChange(event.target.value)}
         />
       </div>
-      <SymbolButton icon="close" help={removeHelp} bare onClick={onRemove} />
+      {onRemove && <SymbolButton icon="close" help={removeHelp ?? ''} bare onClick={onRemove} />}
     </div>
   )
 }

@@ -1,0 +1,57 @@
+{
+ "_rule": "Keys used by connector; text is resolved by the app.",
+ "keys": {
+  "connector.fail.notSet": {
+   "de": "Noch nicht eingerichtet",
+   "en": "Not set up yet"
+  },
+  "connector.fail.status": {
+   "de": "Der Dienst antwortet mit Fehler {1}",
+   "en": "The service answers with error {1}"
+  },
+  "connector.fail.shape": {
+   "de": "Die Antwort des Dienstes hat ein unerwartetes Format",
+   "en": "The service's answer has an unexpected format"
+  },
+  "connector.fail.offline": {
+   "de": "Keine Verbindung zum Dienst",
+   "en": "No connection to the service"
+  },
+  "connector.fail.noStorage": {
+   "de": "Die verschlüsselte Ablage des Macs ist nicht verfügbar",
+   "en": "The Mac's encrypted storage is not available"
+  },
+  "connector.fail.unreadable": {
+   "de": "Die gespeicherten Zugangsdaten lassen sich nicht lesen",
+   "en": "The saved credentials can't be read"
+  },
+  "connector.fail.field": {
+   "de": "Die Angabe „{1}“ fehlt oder passt nicht",
+   "en": "The entry “{1}” is missing or doesn't fit"
+  },
+  "connector.fail.unknown": {
+   "de": "„{1}“ ist unbekannt",
+   "en": "“{1}” is unknown"
+  },
+  "connector.fail.signIn": {
+   "de": "Die Anmeldung ist nicht zustande gekommen",
+   "en": "The sign-in did not come through"
+  },
+  "connector.fail.other": {
+   "de": "Das hat nicht geklappt: {1}",
+   "en": "That didn't work: {1}"
+  },
+  "connector.takeOver": {
+   "de": "Schlüssel aus dem Schlüsselbund übernehmen",
+   "en": "Take over the key from the keychain"
+  },
+  "connector.secret.kept": {
+   "de": "gespeichert",
+   "en": "saved"
+  },
+  "connector.secret.prompt": {
+   "de": "Neu eintragen",
+   "en": "Enter again"
+  }
+ }
+}

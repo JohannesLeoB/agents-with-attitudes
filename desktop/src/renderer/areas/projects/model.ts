@@ -3,6 +3,7 @@
 import type { Piece } from "../../core/checkout";
 import type { Result } from "../../../shared/basics";
 import {
+  connectable,
   projectFileBlob,
   projectsAddFiles,
   projectsAddFolder,
@@ -29,7 +30,11 @@ import { fail, notify, reason, record } from "../../core/notices";
 import { createStore, joinStores, newId, onTop, patch, without } from "../../core/store";
 import * as folderName from "../../../shared/folder_name";
 import { emptyFacts, fieldText } from "../../../shared/project_facts";
+import { onConnectionsChange } from "../../core/connectors";
 import { settings } from "../settings/model";
+import * as service from "./services";
+import type { CalendarEvent } from "../../../shared/connector_record";
+import { connect } from "../../core/bridge";
 import { fieldName } from "../settings/form";
 import { statusLabel, t } from "../../core/texts";
 
@@ -143,6 +148,19 @@ function toProject(record: ProjectRecord): Project {
 const shown = createStore("projects.view", { scope: "all" as Scope, view: "list" as View, cards: [] as string[] });
 const kept = createStore("projects.data", { list: [] as Project[] }, false);
 
+/** The next appointments of the connected Google calendar; the dates of a project take those that name its number or customer. */
+const calendar = createStore("projects.calendar", { events: [] as CalendarEvent[] }, false);
+
+async function loadCalendar() {
+  if (!connectable() || !services.get().list.includes("google")) return calendar.set({ events: [] });
+  const found = await connect<CalendarEvent[]>("google", "events", "primary", undefined, 90);
+  if ("error" in found) fail(t(found.error.key, ...found.error.args));
+  else {
+    calendar.set({ events: found.value });
+    kept.set((s) => ({ list: [...s.list] }));
+  }
+}
+
 /** The providers of the connected services; what a section shows when its service is not among them. */
 export const services = createStore("projects.services", { list: [] as string[] }, false);
 
@@ -182,6 +200,8 @@ export async function loadProjects() {
     kept.set({ list: records.map(toProject) });
     if (problem) fail(t(problem.key, ...problem.args));
     await Promise.all(shown.get().cards.map(loadFiles));
+    await Promise.all(shown.get().cards.map(loadServices));
+    void loadCalendar();
   } catch (error) {
     fail(t("projects.app.readFailed", reason(error)));
   }
@@ -209,10 +229,38 @@ export function inScope(p: Project, scope: Scope) {
   return true;
 }
 
+/** Reads what the project's links bring: the tasks and milestones of its ClickUp list, the times of its Clockodo project. Only the app talks to the services. */
+export async function loadServices(id: string) {
+  const project = find(id);
+  if (!project || !connectable()) return;
+  const tasks = service.linkOf(project.links, service.TASKS);
+  const time = service.linkOf(project.links, service.TIME);
+  if (tasks && services.get().list.includes("clickup")) {
+    const found = await service.fetchTasks(tasks);
+    if ("error" in found) fail(t(found.error.key, ...found.error.args));
+    else setProject(id, found.value);
+  }
+  if (time && services.get().list.includes("clockodo")) {
+    const found = await service.fetchTimes(time);
+    if ("error" in found) fail(t(found.error.key, ...found.error.args));
+    else setProject(id, { times: found.value });
+  }
+}
+
 export const openProject = (id: string) => {
   shown.set((s) => ({ cards: onTop(s.cards, id) }));
   void loadFiles(id);
+  void loadServices(id);
 };
+
+/** The connections changed: which services answer is read again, and the open cards with them. */
+onConnectionsChange(() => {
+  void readServices().then((list) => {
+    services.set({ list });
+    void loadCalendar();
+    shown.get().cards.forEach((id) => void loadServices(id));
+  });
+});
 export const closeProject = (id: string) => shown.set((s) => ({ cards: without(s.cards, id) }));
 
 /** The fields the facts file holds (values are its `fields`), and what only the sample world keeps or the services deliver. */
@@ -284,6 +332,14 @@ export async function change(id: string, next: Partial<Project>): Promise<boolea
   return kept;
 }
 
+/** Tasks, milestones and times: in the app they belong to ClickUp and Clockodo, in a browser the sample world keeps them. A change to the services is read back. */
+async function keepExtras(before: Project, extras: Record<string, unknown>): Promise<Result> {
+  if (!connectable()) return projectsKeep(refOf(before), extras);
+  const failure = await service.sync(before.links, before, extras as Partial<Pick<Project, "tasks" | "milestones" | "times">>);
+  void loadServices(before.id);
+  return failure ?? {};
+}
+
 /** Shows the change at once and writes it; a refused write puts the old values back. Resolves to whether it was kept. */
 async function write(id: string, next: Partial<Project>): Promise<boolean> {
   const before = find(id);
@@ -295,7 +351,7 @@ async function write(id: string, next: Partial<Project>): Promise<boolean> {
   try {
     const results = await Promise.all([
       facts ? projectsWrite(rules(), refOf(before), before.facts, facts) : {},
-      Object.keys(extras).length ? projectsKeep(refOf(before), extras) : {},
+      Object.keys(extras).length ? keepExtras(before, extras) : {},
     ]);
     if (!results.map(refused).some(Boolean)) {
       const aside = (results[0] as { aside?: string }).aside;
@@ -550,6 +606,10 @@ export function dated(): Dated[] {
       ...p.tasks
         .filter((task) => task.status !== "done" && task.due)
         .map((task) => ({ project: p, id: task.id, title: task.title, date: task.due!, kind: t("shell.assistantCard.kind.task") })),
+      ...calendar
+        .get()
+        .events.filter((e) => e.start && [p.number, p.facts.customer || p.customer].some((word) => word.trim() && `${e.title} ${e.location ?? ""}`.toLowerCase().includes(word.trim().toLowerCase())))
+        .map((e) => ({ project: p, id: `${e.id}/${p.id}`, title: e.title, date: e.start!.slice(0, 10), kind: t("shell.assistantCard.kind.appointment") })),
       ...fields
         .filter((f) => /^\d{4}-\d{2}-\d{2}/.test(p.values[f.id] ?? ""))
         .map((f) => ({ project: p, id: `${f.id}/${p.id}`, title: fieldName(f), date: p.values[f.id].slice(0, 10), kind: t("projects.kind.reminder") })),

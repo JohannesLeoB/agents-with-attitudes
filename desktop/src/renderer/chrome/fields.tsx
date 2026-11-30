@@ -21,7 +21,7 @@ export type ValueFieldProps = {
   value: string
   prompt?: string
   label?: string
-  type?: 'text' | 'date' | 'number'
+  type?: 'text' | 'date' | 'number' | 'password'
   wide?: boolean
   /** One line only: for values that become a file or folder name. */
   single?: boolean

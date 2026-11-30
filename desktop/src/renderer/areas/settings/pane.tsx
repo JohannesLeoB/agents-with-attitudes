@@ -11,13 +11,14 @@ import { t } from "../../core/texts";
 import { account as mailAccount } from "../mail/model";
 import { addDataset, stash } from "../stash/model";
 import { SettingsCard } from "./cards";
+import { checkConnection, connections, statusText } from "../../core/connectors";
 import { CONNECTORS, Entry, GROUPS, groupName } from "./entries";
 import { STARTS, fieldName, required, sectionName } from "./form";
 import { openSettings, settings } from "./model";
 
 type State = ReturnType<typeof settings.get>;
 
-function entries(s: State): Entry[] {
+function entries(s: State, live = connections.get().list): Entry[] {
   const accountEntry: Entry = {
     id: "mailaccount",
     title: mailAccount().account,
@@ -48,7 +49,7 @@ function entries(s: State): Entry[] {
       return [{ id: "company", title: s.company.name || t("settings.group.company"), text: s.company.address }];
     case "connections":
       return [
-        ...CONNECTORS.map((c) => ({ ...c, meta: t("settings.link.notConnected") })),
+        ...CONNECTORS.map((c) => ({ ...c, meta: statusText(live.find((state) => state.id === c.id)) })),
         ...(mailAccount().id ? [{ ...accountEntry, section: t("settings.mailAccounts.head") }] : []),
         { ...add, section: t("settings.mailAccounts.head") },
       ];
@@ -141,8 +142,9 @@ const face = (e: Entry) => (
 function useSettingsPane(): Pane {
   useSignalReady();
   const s = settings.use();
+  const live = connections.use().list;
   stash.use();
-  const list = entries(s);
+  const list = entries(s, live);
   const tiles = s.tiles[s.group] ?? false;
   const sections = [...new Set(list.map((e) => e.section ?? ""))];
   const front = s.open[s.open.length - 1];
@@ -248,7 +250,7 @@ function useSettingsPane(): Pane {
                 mark: face(e),
                 title: e.title,
                 meta: e.meta,
-                tools: connect && <SymbolButton icon="plug" help={t("settings.action.connect")} onClick={() => notify(t("settings.imNeuenBauNoch"))} />,
+                tools: connect && live.some((state) => state.id === id) && <SymbolButton icon="plug" help={t("settings.action.check")} onClick={() => void checkConnection(id)} />,
                 body: <SettingsCard id={id} />,
               },
             ]

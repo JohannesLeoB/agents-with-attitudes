@@ -49,6 +49,18 @@ contextBridge.exposeInMainWorld('alfaShell', {
   projectsPromote: (rules: unknown, ref: unknown, year: number): Promise<unknown> => ipcRenderer.invoke('projectsPromote', rules, ref, year),
   projectsDemote: (rules: unknown, ref: unknown, leadName: string): Promise<unknown> => ipcRenderer.invoke('projectsDemote', rules, ref, leadName),
   projectsChooseFolder: (): Promise<unknown> => ipcRenderer.invoke('projectsChooseFolder'),
+  connectorsStates: (): Promise<unknown> => ipcRenderer.invoke('connectorsStates'),
+  connectorsSave: (id: string, values: Record<string, string>): Promise<unknown> => ipcRenderer.invoke('connectorsSave', id, values),
+  connectorsCheck: (id: string): Promise<unknown> => ipcRenderer.invoke('connectorsCheck', id),
+  connectorsDisconnect: (id: string): Promise<unknown> => ipcRenderer.invoke('connectorsDisconnect', id),
+  connectorsTakeOver: (id: string): Promise<unknown> => ipcRenderer.invoke('connectorsTakeOver', id),
+  connectorsCall: (id: string, op: string, args: unknown[]): Promise<unknown> => ipcRenderer.invoke('connectorsCall', id, op, args),
+  mailChange: (inlet: string, folder: string, id: string, next: unknown): Promise<unknown> => ipcRenderer.invoke('mailChange', inlet, folder, id, next),
+  mailSend: (inlet: string, mail: unknown, delay: number): Promise<unknown> => ipcRenderer.invoke('mailSend', inlet, mail, delay),
+  mailUnsend: (token: string): Promise<boolean> => ipcRenderer.invoke('mailUnsend', token),
+  onMailSendDone: (listen: (failure: { key: string; args: string[] } | null) => void) => {
+    ipcRenderer.on('mailSendDone', (_event, failure) => listen(failure))
+  },
   openFile: (file: string): Promise<boolean> => ipcRenderer.invoke('openFile', file),
   revealFile: (file: string): Promise<boolean> => ipcRenderer.invoke('revealFile', file),
   previewFile: (file: string): Promise<boolean> => ipcRenderer.invoke('previewFile', file),

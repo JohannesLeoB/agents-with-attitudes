@@ -1332,6 +1332,26 @@
   "projects.app.notEmpty": {
    "de": "Im Ordner liegen Dateien.",
    "en": "There are files in the folder."
+  },
+  "projects.link.chooseList": {
+   "de": "Liste wählen",
+   "en": "Choose a list"
+  },
+  "projects.link.chooseProject": {
+   "de": "Clockodo-Projekt wählen",
+   "en": "Choose a Clockodo project"
+  },
+  "projects.link.service": {
+   "de": "Leistung",
+   "en": "Service"
+  },
+  "projects.link.failed": {
+   "de": "Die Daten des Dienstes konnten nicht gelesen werden",
+   "en": "The service's data could not be read"
+  },
+  "projects.link.unlink": {
+   "de": "Verknüpfung lösen",
+   "en": "Remove link"
   }
  }
 }

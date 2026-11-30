@@ -1,7 +1,9 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { CheckRow, Mark, showMenu, SymbolButton, TextButton, TreeRow } from "../../chrome";
 import { AddRow, BlockHead, BookRow, BlockNote, Buttons, Choice, FieldRow, Toggle, ValueField, ValueText } from "../../chrome";
 import { RichRow } from "../../chrome";
+import { connectable } from "../../core/bridge";
+import { isConnected } from "../../core/connectors";
 import { fileEntries, pickFiles, showFile } from "../../core/files";
 import { fileSize, initials, listDate, shortDate } from "../../core/format";
 import { readNumber, today } from "../../../shared/basics";
@@ -13,6 +15,7 @@ import * as stashModel from "../stash/model";
 import { fieldName, required, sectionName } from "../settings/form";
 import { settings } from "../settings/model";
 import * as m from "./model";
+import * as service from "./services";
 
 /** The fields of the form that have a place of their own: a row in their section, or a block of the card. Every other field is a free value. */
 const ROWS = new Set(["number", "customer", "title", "supplementTo"]);
@@ -163,9 +166,45 @@ function Links({ project }: { project: m.Project }) {
   );
 }
 
+/** Links the project to a list of ClickUp or a project of Clockodo when it has none and the service is connected. */
+function LinkPicker({ project, kind }: { project: m.Project; kind: "tasks" | "time" }) {
+  const name = kind === "tasks" ? "clickup" : "clockodo";
+  const [options, setOptions] = useState<[string, string][]>([]);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!connectable() || !isConnected(name) || service.linkOf(project.links, kind)) return;
+    void (kind === "tasks" ? service.clickupLists() : service.clockodoChoices()).then((found) => {
+      if ("error" in found) return setFailed(true);
+      const value = found.value;
+      setOptions(
+        "projects" in value
+          ? value.projects.map((x): [string, string] => [String(x.id), [value.customers.find((c) => c.id === x.customer)?.name, x.name].filter(Boolean).join(" · ")])
+          : value.map((x): [string, string] => [x.id, [x.place, x.name].filter(Boolean).join(" · ")]),
+      );
+    });
+  }, [project.id, project.links.length, kind, name]);
+  if (!connectable() || !isConnected(name) || service.linkOf(project.links, kind)) return null;
+  if (failed) return <BlockNote>{t("projects.link.failed")}</BlockNote>;
+  return (
+    <FieldRow label={t(kind === "tasks" ? "projects.link.chooseList" : "projects.link.chooseProject")}>
+      <Choice
+        value=""
+        text={t(kind === "tasks" ? "projects.link.chooseList" : "projects.link.chooseProject")}
+        options={options}
+        label={t(kind === "tasks" ? "projects.link.chooseList" : "projects.link.chooseProject")}
+        onChange={(id) => {
+          const picked = options.find(([key]) => key === id);
+          if (picked) void m.change(project.id, { links: service.linked(project.links, name, kind, id, picked[1]) }).then(() => m.loadServices(project.id));
+        }}
+      />
+    </FieldRow>
+  );
+}
+
 function Tasks({ project }: { project: m.Project }) {
   return (
     <>
+      <LinkPicker project={project} kind="tasks" />
       {project.tasks.map((task) => (
         <CheckRow
           key={task.id}
@@ -181,7 +220,7 @@ function Tasks({ project }: { project: m.Project }) {
           }}
           onToggle={() => m.moveTask(project.id, task.id, task.status === "done" ? "open" : "done")}
           removeHelp={t("projects.aufgabeEntfernen")}
-          onRemove={() => m.remove(project.id, "tasks", task.id)}
+          onRemove={connectable() ? undefined : () => m.remove(project.id, "tasks", task.id)}
         />
       ))}
       <AddRow prompt={t("projects.neueAufgabe")} add={(title) => m.addTask(project.id, title)} />
@@ -209,17 +248,17 @@ function Milestones({ project }: { project: m.Project }) {
             }}
             onToggle={() => set(stone.id, { done: !stone.done })}
             removeHelp={t("projects.meilensteinEntfernen")}
-            onRemove={() => m.remove(project.id, "milestones", stone.id)}
+            onRemove={connectable() ? undefined : () => m.remove(project.id, "milestones", stone.id)}
           />
         ))}
-      <AddRow
+      {!connectable() && <AddRow
         prompt={t("projects.neuerMeilenstein")}
         add={(title) =>
           m.change(project.id, {
             milestones: [...project.milestones, { id: newId(), title, date: today(), done: false }],
           })
         }
-      />
+      />}
     </>
   );
 }
@@ -236,8 +275,36 @@ function Times({ project }: { project: m.Project }) {
     setHours("");
     setText("");
   };
+  const [services, setServices] = useState<[string, string][]>([]);
+  const [chosen, setChosen] = useState("");
+  useEffect(() => {
+    if (!connectable() || !isConnected("clockodo")) return;
+    void service.clockodoChoices().then((found) => {
+      if ("error" in found) return;
+      setServices(found.value.services.map((x): [string, string] => [String(x.id), x.name]));
+      const first = found.value.services[0]?.id;
+      if (first !== undefined) {
+        service.chooseService(Number(service.bookingService() ?? first));
+        setChosen(String(service.bookingService()));
+      }
+    });
+  }, []);
   return (
     <>
+      <LinkPicker project={project} kind="time" />
+      {services.length > 0 && service.linkOf(project.links, "time") && (
+        <FieldRow label={t("projects.link.service")}>
+          <Choice
+            value={chosen}
+            options={services}
+            label={t("projects.link.service")}
+            onChange={(id) => {
+              service.chooseService(Number(id));
+              setChosen(id);
+            }}
+          />
+        </FieldRow>
+      )}
       {project.times.map((time) => (
         <FieldRow key={time.id} label={time.text || t("shell.assistantCard.kind.time")} sub={shortDate(time.date)}>
           <ValueText>{time.hours.toLocaleString(locale)} h</ValueText>
