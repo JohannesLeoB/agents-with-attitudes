@@ -46,7 +46,7 @@ export function create(id: string, title: string, area: string, now: number): St
 const previewOf = (turns: Turn[]) => {
   const last = [...turns].reverse().find((turn) => turn.blocks.some((block) => block.type === 'text'))
   const block = last?.blocks.filter((entry) => entry.type === 'text').at(-1)
-  return block && block.type === 'text' ? block.text.replace(/\s+/g, ' ').slice(0, 140) : ''
+  return block && block.type === 'text' ? block.text.replace(/[*_`#>|]|-{2,}/g, '').replace(/\s+/g, ' ').trim().slice(0, 140) : ''
 }
 
 export function list(running: (id: string) => boolean): ConversationSummary[] {

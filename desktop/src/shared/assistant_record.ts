@@ -123,7 +123,8 @@ export function evidence(turns: Turn[]): Evidence {
     for (const block of turn.blocks) {
       if (block.type === 'step') {
         for (const source of block.sources ?? (block.source ? [block.source] : []))
-          if (block.state === 'done' && !read.some((have) => sameSource(have, source))) read.push(source)
+          // A source with no entry behind it (a search across an area) names nothing to open.
+          if (block.state === 'done' && (source.key || source.url) && !read.some((have) => sameSource(have, source))) read.push(source)
         if (block.state === 'failed') failed.set(`${block.tool}:${block.label}`, { id: block.id, title: block.label, reason: block.detail ?? '' })
       } else if (block.type === 'card') {
         if (block.state === 'confirmed') changed.set(block.title, { id: block.id, title: block.title, link: block.link })

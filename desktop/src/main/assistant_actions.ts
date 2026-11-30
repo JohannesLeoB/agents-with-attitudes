@@ -55,8 +55,8 @@ export const actionTools: Tool[] = [
     async run(input, context) {
       const rows = Object.entries(input).filter(([key]) => key !== 'op').map(([label, value]) => ({ label, value: String(value) }))
       return changing(context, { tool: 'edit_work', title: `${input.work}: ${input.op}`, rows }, async () => {
-        const done = await context.act('draws', input)
-        return { text: JSON.stringify(done), sources: [{ kind: 'draws', label: input.work, key: input.work }], undo: async () => JSON.stringify(await context.act('draws', { op: 'undo', work: input.work })) }
+        await context.act('draws', input)
+        return { text: `${input.work}: ${input.op}`, sources: [{ kind: 'draws', label: input.work, key: input.work }], undo: async () => { await context.act('draws', { op: 'undo', work: input.work }); return `${input.work}: ${input.op} undone` } }
       })
     },
   },

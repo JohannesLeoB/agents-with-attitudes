@@ -73,7 +73,8 @@ export async function check(kind: 'claude' | 'github' | 'mcp', server?: McpServe
 
 /** What went wrong, by the SDK's own typed errors, as a kind the screen has a text for and the server's detail. */
 export function classify(error: unknown): { kind: NoticeKind; text: string } {
-  const text = String((error as Error)?.message ?? error)
+  const body = (error as { error?: { error?: { message?: string } } })?.error?.error?.message
+  const text = body ?? String((error as Error)?.message ?? error)
   if (error instanceof Anthropic.APIUserAbortError) return { kind: 'stopped', text: '' }
   if (error instanceof Anthropic.AuthenticationError) return { kind: 'auth', text }
   if (error instanceof Anthropic.PermissionDeniedError) return { kind: 'permission', text }
@@ -427,6 +428,8 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
     // The model's part of a turn that stopped in the middle must not end on a call nobody answered: the next request would be refused.
     const tail = wire.at(-1) as { role: string; content: { type: string }[] } | undefined
     if (tail?.role === 'assistant' && Array.isArray(tail.content) && tail.content.some((part) => part.type === 'tool_use' || part.type === 'server_tool_use' && part === tail.content.at(-1))) wire.pop()
+    // A step that never ran (its call was cut off or the turn stopped) is not left looking busy.
+    for (const open of turn.blocks) if (open.type === 'step' && open.state === 'running') block({ ...open, state: 'failed' })
     emit({ type: 'end', status: turn.status })
     save()
   }

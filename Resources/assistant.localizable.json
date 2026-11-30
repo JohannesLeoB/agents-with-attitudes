@@ -3188,8 +3188,8 @@
    "en": "That could not be taken back."
   },
   "assistant.ask.placeholder": {
-   "de": "Frag etwas. Mit @ nennst du ein Projekt, einen Artikel, eine Zeichnung oder ein Issue.",
-   "en": "Ask something. With @ you name a project, an item, a drawing or an issue."
+   "de": "Frag etwas oder nenn mit @ ein Projekt …",
+   "en": "Ask something or name a project with @ …"
   },
   "assistant.ask.attach": {
    "de": "Datei anhängen",
@@ -3440,12 +3440,24 @@
    "en": "merged"
   },
   "assistant.github.comments": {
-   "de": "{1} Kommentare",
-   "en": "{1} comments"
+   "de": {
+    "one": "%lld Kommentar",
+    "other": "%lld Kommentare"
+   },
+   "en": {
+    "one": "%lld comment",
+    "other": "%lld comments"
+   }
   },
   "assistant.github.files": {
-   "de": "{1} Dateien",
-   "en": "{1} files"
+   "de": {
+    "one": "%lld Datei",
+    "other": "%lld Dateien"
+   },
+   "en": {
+    "one": "%lld file",
+    "other": "%lld files"
+   }
   },
   "assistant.notice.refusal": {
    "de": "Das Modell hat diese Anfrage abgelehnt.",

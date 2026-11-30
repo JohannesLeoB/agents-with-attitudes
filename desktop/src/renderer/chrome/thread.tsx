@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 import type { CardRow, DiffFile, Evidence, NoticeKind, SearchHit, SourceRef } from '../../shared/assistant_record'
 import { counts, hunks, lineDiff } from '../../shared/diff'
 import { type Inline, type Md, parseMarkdown } from '../../shared/markdown'
-import { named, t } from '../core/texts'
+import { named, t, tn } from '../core/texts'
 import { Chip, cx, Glyph, type Icon, Mark, TextButton } from './basics'
 import './thread.css'
 
@@ -135,9 +135,11 @@ export function ToolStep({ step, onSource }: { step: StepView; onSource?: (sourc
         {step.detail && <small>{step.detail}</small>}
       </div>
     )
+  // A source with no entry behind it (a search across a whole area) is not a chip; the step's own sentence stands for it.
+  const opened = (step.sources ?? []).filter((source) => source.key || source.url)
   return (
     <div className="step done">
-      {step.sources?.length ? step.sources.map((source, index) => <SourceChip key={index} source={source} onClick={onSource} />) : <Chip icon="check">{stepText(step.tool, step.label)}</Chip>}
+      {opened.length ? opened.map((source, index) => <SourceChip key={index} source={source} onClick={onSource} />) : <Chip icon="check">{stepText(step.tool, step.label)}</Chip>}
       {step.seconds !== undefined && <small>{t('assistant.thread.seconds', step.seconds.toLocaleString())}</small>}
     </div>
   )
@@ -295,7 +297,7 @@ export function IssueCard({ repo, number, title, state, labels, body, comments, 
       {!!labels.length && <div className="github-labels">{labels.map((label) => <Chip key={label}>{label}</Chip>)}</div>}
       {body && <div className="github-body"><Prose text={body.slice(0, 600)} /></div>}
       <footer>
-        {!!comments && <small>{t('assistant.github.comments', comments)}</small>}
+        {!!comments && <small>{tn('assistant.github.comments', comments)}</small>}
         {link(url, <>{t('assistant.thread.openLink')}<Glyph icon="openLink" small /></>)}
       </footer>
     </section>
@@ -313,7 +315,7 @@ export function PullCard({ repo, number, title, branch, base, state, files, addi
       </header>
       <p className="github-branch"><code>{branch}</code><Glyph icon="next" small /><code>{base}</code></p>
       <footer>
-        <small>{t('assistant.github.files', files)} <i className="plus">+{additions}</i> <i className="minus">−{deletions}</i></small>
+        <small>{tn('assistant.github.files', files)} <i className="plus">+{additions}</i> <i className="minus">−{deletions}</i></small>
         {link(url, <>{t('assistant.thread.openLink')}<Glyph icon="openLink" small /></>)}
       </footer>
     </section>

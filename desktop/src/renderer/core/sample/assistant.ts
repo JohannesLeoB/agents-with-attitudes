@@ -152,7 +152,7 @@ seed();
 
 const summary = (conversation: Conversation): ConversationSummary => {
   const text = [...conversation.turns].reverse().flatMap((turn) => turn.blocks).find((entry) => entry.type === "text");
-  return { id: conversation.id, title: conversation.title, created: conversation.created, updated: conversation.updated, pinned: conversation.pinned, area: conversation.area, preview: text?.type === "text" ? text.text.slice(0, 140) : "", turns: conversation.turns.length, running: conversation.turns.some((turn) => turn.status === "running") };
+  return { id: conversation.id, title: conversation.title, created: conversation.created, updated: conversation.updated, pinned: conversation.pinned, area: conversation.area, preview: text?.type === "text" ? text.text.replace(/[*_`#>|]|-{2,}/g, "").replace(/\s+/g, " ").trim().slice(0, 140) : "", turns: conversation.turns.length, running: conversation.turns.some((turn) => turn.status === "running") };
 };
 
 export const api: AssistantApi = {

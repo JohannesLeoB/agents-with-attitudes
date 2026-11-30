@@ -1,6 +1,9 @@
 /* The question field of the assistant and the menu of what an @ names. */
 .ask-field {
   position: relative;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--size-8);
