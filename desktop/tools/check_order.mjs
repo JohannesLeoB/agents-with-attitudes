@@ -10,6 +10,8 @@ const renderer = join(src, 'renderer')
 const chrome = join(renderer, 'chrome')
 const areasDir = join(renderer, 'areas')
 const resources = join(repo, 'Resources')
+// Text prefixes that live in another topic's file: the frame's own words in shell, the start page with the areas, the connection fields with settings, the sign-in offers with the hub.
+const placed = { app: 'shell', card: 'shell', chrome: 'shell', common: 'shell', lane: 'shell', menu: 'shell', partsSheet: 'shell', sync: 'shell', today: 'area', field: 'settings', offer: 'hub' }
 
 const read = (file) => readFileSync(file, 'utf8')
 const walk = (dir) => readdirSync(dir, { recursive: true }).map((f) => join(dir, f)).filter((f) => statSync(f).isFile())
@@ -34,13 +36,13 @@ for (const area of readdirSync(areasDir)) {
   if (area !== 'today' && !listed.has(area)) report('area folders', `desktop/src/renderer/areas/${area}: no area "${area}" in Resources/areas.json`)
 }
 
-// 3. Text files: a key starts with its file's name, so every area has one text file.
+// 3. Text files: a key starts with its file's name, so every topic has one text file. The exceptions are in `placed`.
 for (const file of readdirSync(resources).filter((f) => f.endsWith('.localizable.json'))) {
   const owner = file.replace('.localizable.json', '')
   const foreign = {}
   for (const key of Object.keys(JSON.parse(read(join(resources, file))).keys)) {
     const prefix = key.split('.')[0]
-    if (prefix !== owner) foreign[prefix] = (foreign[prefix] ?? 0) + 1
+    if ((placed[prefix] ?? prefix) !== owner) foreign[prefix] = (foreign[prefix] ?? 0) + 1
   }
   for (const [prefix, count] of Object.entries(foreign))
     report('text files', `Resources/${file}: ${count} keys "${prefix}.*" belong in ${prefix}.localizable.json`)

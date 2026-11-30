@@ -24,14 +24,6 @@
   "shipping.status.unknown": {
    "de": "Unbekannt",
    "en": "Unknown"
-  },
-  "settings.service.dhl.name": {
-   "de": "DHL",
-   "en": "DHL"
-  },
-  "settings.service.dhl.field.key": {
-   "de": "Tracking-Schlüssel",
-   "en": "Tracking key"
   }
  }
 }

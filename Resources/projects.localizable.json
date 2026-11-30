@@ -1127,10 +1127,6 @@
    "de": "Ungültiges Jahr: {1}",
    "en": "Invalid year: {1}"
   },
-  "settings.projectFolder.from.bookmark": {
-   "de": "Aus dem Lesezeichen der bisherigen App gelesen. Wählst du hier einen Ordner, gilt er stattdessen.",
-   "en": "Read from the earlier app's bookmark. If you choose a folder here, it is used instead."
-  },
   "projects.field.empty": {
    "de": "leer",
    "en": "empty"
@@ -1180,18 +1176,6 @@
   "projects.app.setAside": {
    "de": "Die Projektdatei war nicht lesbar: zur Seite gelegt als {1}, die Änderung steht in einer neuen Datei.",
    "en": "The project file could not be read: set aside as {1}, the change is in a new file."
-  },
-  "settings.projectFolder.from.setting": {
-   "de": "In dieser App gewählt; es gilt vor dem Lesezeichen der bisherigen App.",
-   "en": "Chosen in this app; it takes precedence over the earlier app's bookmark."
-  },
-  "settings.today.days": {
-   "de": "Heute: Tage im Voraus",
-   "en": "Today: days ahead"
-  },
-  "settings.today.days.sub": {
-   "de": "Aufgaben der Projekte, die in so vielen Tagen fällig sind, erscheinen auf Heute.",
-   "en": "Tasks of the projects due within this many days appear on Today."
   },
   "projects.role.name": {
    "de": "Name der Rolle",

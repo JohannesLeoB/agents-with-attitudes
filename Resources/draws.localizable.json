@@ -793,14 +793,6 @@
    "de": "Dieser Ordner ist kein Projekt im Projektordner.",
    "en": "This folder is not a project in the project folder."
   },
-  "settings.draws.projects": {
-   "de": "Draws mit Projektordnern verbinden",
-   "en": "Connect Draws to project folders"
-  },
-  "settings.draws.projects.sub": {
-   "de": "Aus: Draws arbeitet ohne Projekt. An: In Draws ein Projekt suchen oder seinen Ordner wählen.",
-   "en": "Off: Draws works without a project. On: search a project in Draws or choose its folder."
-  },
   "draws.library.add": {
    "de": "Korpus ansetzen",
    "en": "Add cabinet"

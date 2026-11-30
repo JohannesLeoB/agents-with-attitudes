@@ -1,46 +1,6 @@
 {
  "_rule": "Keys used by the Mail module; text is resolved by the app.",
  "keys": {
-  "field.imap.address": {
-   "de": "Adresse",
-   "en": "Address"
-  },
-  "field.imap.incomingHost": {
-   "de": "IMAP-Server",
-   "en": "IMAP server"
-  },
-  "field.imap.incomingPort": {
-   "de": "IMAP-Port",
-   "en": "IMAP port"
-  },
-  "field.imap.incomingSecurity": {
-   "de": "IMAP-Sicherheit",
-   "en": "IMAP security"
-  },
-  "field.imap.name": {
-   "de": "Anzeigename",
-   "en": "Display name"
-  },
-  "field.imap.outgoingHost": {
-   "de": "SMTP-Server",
-   "en": "SMTP server"
-  },
-  "field.imap.outgoingPort": {
-   "de": "SMTP-Port",
-   "en": "SMTP port"
-  },
-  "field.imap.outgoingSecurity": {
-   "de": "SMTP-Sicherheit",
-   "en": "SMTP security"
-  },
-  "field.imap.password": {
-   "de": "App-Passwort",
-   "en": "App password"
-  },
-  "field.imap.username": {
-   "de": "Benutzername",
-   "en": "Username"
-  },
   "mail.failure.template": {
    "de": "Druckvorlage unlesbar, schlichtes Layout verwendet",
    "en": "Print template unreadable, plain layout used"
@@ -925,46 +885,6 @@
    "de": "Beim Laden erfährt der Absender, dass die Mail geöffnet wurde.",
    "en": "Loading them tells the sender that you opened this message."
   },
-  "settings.account.name": {
-   "de": "Name in Mail",
-   "en": "Name in Mail"
-  },
-  "settings.account.name.prompt": {
-   "de": "Name",
-   "en": "Name"
-  },
-  "settings.signature.head": {
-   "de": "Signatur · {1}",
-   "en": "Signature · {1}"
-  },
-  "settings.signature.area": {
-   "de": "Signatur {1}",
-   "en": "Signature {1}"
-  },
-  "settings.signature.empty": {
-   "de": "Für dieses Postfach gibt es keine Signatur.",
-   "en": "This mailbox has no signature."
-  },
-  "settings.signature.create": {
-   "de": "Signatur anlegen",
-   "en": "Add Signature"
-  },
-  "settings.signature.new": {
-   "de": "Unter neue Mails setzen",
-   "en": "Place under new messages"
-  },
-  "settings.signature.new.sub": {
-   "de": "Antworten und Weiterleitungen eingeschlossen",
-   "en": "Including replies and forwards"
-  },
-  "settings.signature.above": {
-   "de": "Über zitiertem Text setzen",
-   "en": "Place above quoted text"
-  },
-  "settings.signature.remove": {
-   "de": "Signatur entfernen",
-   "en": "Remove Signature"
-  },
   "mail.compose.signature.none": {
    "de": "Keine Signatur",
    "en": "No Signature"
@@ -993,27 +913,9 @@
    "de": "Gesendet",
    "en": "Sent"
   },
-  "settings.disconnect.local": {
-   "de": "Die Mails dieses POP-Kontos liegen nur auf diesem Mac und werden gelöscht.",
-   "en": "This POP account's mail exists only on this Mac and will be deleted."
-  },
-  "settings.disconnect.waiting": {
-   "de": {
-    "one": "Eine ungesendete Mail im Postausgang geht verloren.",
-    "other": "%lld ungesendete Mails im Postausgang gehen verloren."
-   },
-   "en": {
-    "one": "One unsent mail in the outbox will be lost.",
-    "other": "%lld unsent mails in the outbox will be lost."
-   }
-  },
   "mail.signature.hide": {
    "de": "Signatur ausblenden",
    "en": "Hide signature"
-  },
-  "field.imap.incomingProtocol": {
-   "de": "Kontoart",
-   "en": "Account type"
   },
   "mail.projectFiles.empty": {
    "de": "Keine Dateien",

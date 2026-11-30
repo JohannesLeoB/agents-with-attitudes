@@ -12,6 +12,130 @@
   "area.times.lane.trailing": {
    "de": "Buchen",
    "en": "Book"
+  },
+  "area.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "area.mail.lane.leading": {
+   "de": "Postfach",
+   "en": "Mailbox"
+  },
+  "area.assistant": {
+   "de": "Assistent",
+   "en": "Assistant"
+  },
+  "area.assistant.lane.leading": {
+   "de": "Gespräche",
+   "en": "Conversations"
+  },
+  "area.assistant.lane.trailing": {
+   "de": "Belege",
+   "en": "Evidence"
+  },
+  "area.settings": {
+   "de": "Einstellungen",
+   "en": "Settings"
+  },
+  "area.settings.lane.leading": {
+   "de": "Einstellungen",
+   "en": "Settings"
+  },
+  "area.settings.lane.trailing": {
+   "de": "Offen",
+   "en": "Open"
+  },
+  "area.settings.lane.cards": {
+   "de": "Karten",
+   "en": "Cards"
+  },
+  "area.projects": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "area.projects.lane.leading": {
+   "de": "Projekte",
+   "en": "Projects"
+  },
+  "area.projects.lane.trailing": {
+   "de": "Projekt",
+   "en": "Project"
+  },
+  "area.stash": {
+   "de": "DIY Stash",
+   "en": "DIY Stash"
+  },
+  "area.stash.lane.leading": {
+   "de": "Bestand",
+   "en": "Stock"
+  },
+  "area.stash.lane.center": {
+   "de": "Artikel",
+   "en": "Items"
+  },
+  "area.stash.lane.trailing": {
+   "de": "Detail",
+   "en": "Detail"
+  },
+  "area.draws": {
+   "de": "Draws",
+   "en": "Draws"
+  },
+  "area.draws.lane.leading": {
+   "de": "Editoren",
+   "en": "Editors"
+  },
+  "area.draws.lane.trailing": {
+   "de": "Variante",
+   "en": "Variant"
+  },
+  "area.mail.lane.trailing": {
+   "de": "Nachricht",
+   "en": "Message"
+  },
+  "area.today": {
+   "de": "Heute",
+   "en": "Today"
+  },
+  "today.linksWahlenWasHier": {
+   "de": "Links wählen, was hier stehen soll.",
+   "en": "Choose on the left what should appear here."
+  },
+  "today.nichtsOffen": {
+   "de": "Nichts offen.",
+   "en": "Nothing open."
+  },
+  "today.karten": {
+   "de": "Karten",
+   "en": "Cards"
+  },
+  "today.kartenAufDerStartseite": {
+   "de": "Karten auf der Startseite",
+   "en": "Cards on the start page"
+  },
+  "today.zuletzt": {
+   "de": "Zuletzt",
+   "en": "Recent"
+  },
+  "today.nochKeinProjektGeoffnet": {
+   "de": "Noch kein Projekt geöffnet.",
+   "en": "No project opened yet."
+  },
+  "area.knowledge": {
+   "de": "Wissen",
+   "en": "Knowledge"
+  },
+  "area.knowledge.lane.leading": {
+   "de": "Filter",
+   "en": "Filters"
+  },
+  "area.knowledge.lane.center": {
+   "de": "Atome",
+   "en": "Atoms"
+  },
+  "area.knowledge.lane.trailing": {
+   "de": "Atom",
+   "en": "Atom"
   }
  }
 }

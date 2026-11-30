@@ -1361,50 +1361,6 @@
    "de": "Fragt den Lieferstatus einer DHL-Sendung zu einer Sendungsnummer ab. Nur lesen.",
    "en": "Queries the delivery status of a DHL shipment by tracking number. Read only."
   },
-  "settings.usage.head": {
-   "de": "Verbrauch",
-   "en": "Usage"
-  },
-  "settings.usage.tokens": {
-   "de": "Tokens seit {1} · {2}",
-   "en": "Tokens since {1} · {2}"
-  },
-  "settings.usage.tokens.none": {
-   "de": "Tokens in diesem Monat",
-   "en": "Tokens this month"
-  },
-  "settings.usage.tokens.empty": {
-   "de": "Noch keine",
-   "en": "None yet"
-  },
-  "settings.usage.tokens.value": {
-   "de": "Eingabe {1} · Ausgabe {2}",
-   "en": "Input {1} · Output {2}"
-  },
-  "settings.usage.price.input": {
-   "de": "Preis je Mio. Tokens · Eingabe",
-   "en": "Price per million tokens · input"
-  },
-  "settings.usage.estimate": {
-   "de": "Geschätzt",
-   "en": "Estimated"
-  },
-  "settings.usage.estimate.value": {
-   "de": "ca. {1} €",
-   "en": "approx. €{1}"
-  },
-  "settings.usage.prices.missing": {
-   "de": "Preise fehlen. Trage die Preise je Million Tokens ein, dann schätzt alfa_os die Kosten.",
-   "en": "Prices are missing. Enter the prices per million tokens and alfa_os estimates the cost."
-  },
-  "settings.usage.reset": {
-   "de": "Verbrauch zurücksetzen",
-   "en": "Reset usage"
-  },
-  "settings.usage.reset.ask": {
-   "de": "Verbrauch zurücksetzen?",
-   "en": "Reset usage?"
-  },
   "assistant.prompt.tools.web": {
    "de": "- Web (web_search, web_fetch): Du kannst im Web suchen und Seiten lesen, auch Datenblätter als PDF. Nutze das, wenn der Nutzer Angaben zu einem Artikel, Hersteller oder Produkt sucht oder ergänzen will. Bevorzuge Seiten des Herstellers und seine Datenblätter, danach Shops und Händler. Lässt sich eine Seite nicht lesen (manche Shops sperren das), nimm die Suchergebnisse oder einen anderen Shop. Jeder Wert, den du aus dem Web nennst, nennt seine Quelle: in der Antwort die Seite. Was keine Seite eindeutig sagt, lässt du leer statt zu raten.",
    "en": "- Web (web_search, web_fetch): You can search the web and read pages, including PDF datasheets. Use this when the user looks for or wants to complete details about an item, maker or product. Prefer the maker's pages and datasheets, then shops and dealers. If a page cannot be read (some shops block it), use the search results or another shop. Every value you name from the web names its source: the page in your answer. Leave empty what no page states clearly instead of guessing."
@@ -3460,6 +3416,132 @@
   "assistant.field.bcc": {
    "de": "Bcc",
    "en": "Bcc"
+  },
+  "assistant.area.new": {
+   "de": "Neues Gespräch",
+   "en": "New conversation"
+  },
+  "assistant.area.start": {
+   "de": "Frag, was du sonst nachschlagen und herüberkopieren würdest. Mit @ holst du ein Projekt, einen Kunden, einen Artikel, eine Mail oder eine Datei dazu, oder zieh es herein.",
+   "en": "Ask what you would otherwise look up and copy over. Type @ to bring in a project, customer, item, mail or file, or drag it in."
+  },
+  "assistant.area.search": {
+   "de": "Gespräche durchsuchen",
+   "en": "Search conversations"
+  },
+  "assistant.area.search.placeholder": {
+   "de": "Gespräche durchsuchen",
+   "en": "Search conversations"
+  },
+  "assistant.area.unreadable": {
+   "de": {
+    "one": "%lld Gespräch ließ sich nicht lesen",
+    "other": "%lld Gespräche ließen sich nicht lesen"
+   },
+   "en": {
+    "one": "%lld conversation could not be read",
+    "other": "%lld conversations could not be read"
+   }
+  },
+  "assistant.area.empty": {
+   "de": "Noch keine Gespräche. Frag unten oder doppelklicke den Blob.",
+   "en": "No conversations yet. Ask below or double-click the blob."
+  },
+  "assistant.area.noResults": {
+   "de": "Kein Gespräch passt.",
+   "en": "No conversation matches."
+  },
+  "assistant.area.group.pinned": {
+   "de": "Angeheftet",
+   "en": "Pinned"
+  },
+  "assistant.area.group.today": {
+   "de": "Heute",
+   "en": "Today"
+  },
+  "assistant.area.group.yesterday": {
+   "de": "Gestern",
+   "en": "Yesterday"
+  },
+  "assistant.area.group.earlier": {
+   "de": "Früher",
+   "en": "Earlier"
+  },
+  "assistant.area.pin": {
+   "de": "Anheften",
+   "en": "Pin"
+  },
+  "assistant.area.unpin": {
+   "de": "Lösen",
+   "en": "Unpin"
+  },
+  "assistant.area.delete": {
+   "de": "Löschen",
+   "en": "Delete"
+  },
+  "assistant.area.ready": {
+   "de": "Bereit",
+   "en": "Ready"
+  },
+  "assistant.state.listening": {
+   "de": "Hört zu …",
+   "en": "Listening …"
+  },
+  "assistant.state.thinking": {
+   "de": "Denkt nach …",
+   "en": "Thinking …"
+  },
+  "assistant.state.answering": {
+   "de": "Antwortet …",
+   "en": "Answering …"
+  },
+  "assistant.state.failed": {
+   "de": "Fehler · Antwort abgebrochen",
+   "en": "Error · answer stopped"
+  },
+  "assistant.evidence.sources": {
+   "de": "Gelesen",
+   "en": "Read"
+  },
+  "assistant.evidence.links": {
+   "de": "Seiten im Netz",
+   "en": "Web pages"
+  },
+  "assistant.evidence.reads": {
+   "de": "In der App",
+   "en": "In the app"
+  },
+  "assistant.evidence.proposals": {
+   "de": "Vorschläge",
+   "en": "Proposals"
+  },
+  "assistant.evidence.files": {
+   "de": "Dateien",
+   "en": "Files"
+  },
+  "assistant.evidence.estimate": {
+   "de": "Schätzung",
+   "en": "Estimate"
+  },
+  "assistant.evidence.euros": {
+   "de": "{1} €",
+   "en": "€{1}"
+  },
+  "assistant.evidence.net": {
+   "de": "netto",
+   "en": "net"
+  },
+  "assistant.evidence.range": {
+   "de": "Spanne",
+   "en": "Range"
+  },
+  "assistant.evidence.mail": {
+   "de": "Mail",
+   "en": "Mail"
+  },
+  "assistant.evidence.steps": {
+   "de": "Schritte",
+   "en": "Steps"
   }
  }
 }
