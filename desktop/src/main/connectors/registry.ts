@@ -5,12 +5,13 @@ import { airtable } from './airtable'
 import { clickup } from './clickup'
 import { clockodo } from './clockodo'
 import { failureOf, refuse } from './failure'
+import { google } from './google'
 import * as keychain from './keychain'
 import { sevdesk } from './sevdesk'
 import * as store from './store'
 import type { Definition } from './types'
 
-const fixed: Definition[] = [clickup, clockodo, airtable, sevdesk]
+const fixed: Definition[] = [google, clickup, clockodo, airtable, sevdesk]
 
 /** A mail account's connection is made per account (`mail:<id>`). */
 const mailPrefix = 'mail:'

@@ -4,6 +4,7 @@
 import { app } from 'electron'
 import path from 'node:path'
 import shell from '../../../Resources/shell.localizable.json'
+import googleTexts from '../../../Resources/google.localizable.json'
 import sevdeskTexts from '../../../Resources/sevdesk.localizable.json'
 import stashTexts from '../../../Resources/stash.localizable.json'
 import type { Result } from '../shared/basics'
@@ -11,7 +12,7 @@ import { columns, hasTable, open, support, text, transaction } from './sqlite'
 
 // The few texts the main process shows (the native context menu, the names of fields it makes), from the same Resources files as the app.
 type Entry = { de: string; en: string }
-const keys = { ...(shell.keys as unknown as Record<string, Entry>), ...(stashTexts.keys as unknown as Record<string, Entry>), ...(sevdeskTexts.keys as unknown as Record<string, Entry>) }
+const keys = { ...(shell.keys as unknown as Record<string, Entry>), ...(stashTexts.keys as unknown as Record<string, Entry>), ...(sevdeskTexts.keys as unknown as Record<string, Entry>), ...(googleTexts.keys as unknown as Record<string, Entry>) }
 
 /** A text of the app's language; {1}, {2} are filled from the values. */
 export function message(key: string, ...values: string[]): string {
