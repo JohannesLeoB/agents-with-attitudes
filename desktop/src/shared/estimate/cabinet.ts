@@ -138,7 +138,7 @@ export function cabinetEstimate(params: Parameters, spec: Spec): CabinetEstimate
   const sourceOf = (key: string): Source => (key === 'montage_stundensatz_default' && spec.installationHourlyRate !== undefined ? 'input' : params.sources[key] ?? 'pack')
   const keys = [...Object.keys(snapshot), ...(travel > 0 ? ['anfahrt_frei_km'] : []), ...(spec.frontExecution.thin ? ['band_low_thin', 'band_high_thin'] : ['band_low', 'band_high'])]
   const values: Record<string, number> = { ...snapshot, anfahrt_frei_km: params.travelFreeKm, [spec.frontExecution.thin ? 'band_low_thin' : 'band_low']: lo, [spec.frontExecution.thin ? 'band_high_thin' : 'band_high']: hi }
-  const basis = keys.map((key) => ({ key, value: values[key], source: sourceOf(key) }))
+  const basis = keys.filter((key) => !key.startsWith(workshopPrefix) || params.workshopFactors[key.slice(workshopPrefix.length)] !== undefined).map((key) => ({ key, value: values[key], source: sourceOf(key) }))
 
   return { range, fixedCost: fix, travel, variable, drawers, installationShare, furnitureWithoutInstallation: withoutInstallation, cabinetCount: spec.cabinetCount, frontExecution: spec.frontExecution, assumptions, excludes: exclusions, parameterSnapshot: snapshot, basis }
 }
