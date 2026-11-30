@@ -1,6 +1,7 @@
 // The one connector mechanism: every connection is a Definition; this file keeps their values (encrypted), checks them, answers Settings with their state and runs their calls.
 import type { Failure } from '../../shared/basics'
 import type { ConnectorReply, ConnectorState } from '../../shared/connector_record'
+import { airtable } from './airtable'
 import { clickup } from './clickup'
 import { clockodo } from './clockodo'
 import { failureOf, refuse } from './failure'
@@ -8,7 +9,7 @@ import * as keychain from './keychain'
 import * as store from './store'
 import type { Definition } from './types'
 
-const fixed: Definition[] = [clickup, clockodo]
+const fixed: Definition[] = [clickup, clockodo, airtable]
 
 /** A mail account's connection is made per account (`mail:<id>`). */
 const mailPrefix = 'mail:'
