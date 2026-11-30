@@ -3938,6 +3938,630 @@
   "assistant.desktop.continue": {
    "de": "Weiter",
    "en": "Continue"
+  },
+  "assistant.card.state.unchanged": {
+   "de": "unverändert",
+   "en": "unchanged"
+  },
+  "assistant.nochange": {
+   "de": "Nichts war anders, darum wurde nichts geändert.",
+   "en": "Nothing was different, so nothing was changed."
+  },
+  "assistant.card.send_mail": {
+   "de": "Mail senden",
+   "en": "Send mail"
+  },
+  "assistant.card.move_mail": {
+   "de": "Mail verschieben",
+   "en": "Move mail"
+  },
+  "assistant.card.flag_mail": {
+   "de": "Mail markieren",
+   "en": "Mark mail"
+  },
+  "assistant.card.create_task": {
+   "de": "Aufgabe anlegen",
+   "en": "Create task"
+  },
+  "assistant.card.change_task": {
+   "de": "Aufgabe ändern",
+   "en": "Change task"
+  },
+  "assistant.card.book_time": {
+   "de": "Zeit buchen",
+   "en": "Book time"
+  },
+  "assistant.card.create_event": {
+   "de": "Termin anlegen",
+   "en": "Create event"
+  },
+  "assistant.card.create_contact": {
+   "de": "Kontakt anlegen",
+   "en": "Create contact"
+  },
+  "assistant.card.create_offer": {
+   "de": "Angebot anlegen",
+   "en": "Create offer"
+  },
+  "assistant.step.list_mail_accounts": {
+   "de": "Liest die Mail-Konten",
+   "en": "Reading the mail accounts"
+  },
+  "assistant.step.send_mail": {
+   "de": "Sendet die Mail {1}",
+   "en": "Sending the mail {1}"
+  },
+  "assistant.step.move_mail": {
+   "de": "Verschiebt eine Mail",
+   "en": "Moving a mail"
+  },
+  "assistant.step.flag_mail": {
+   "de": "Markiert eine Mail",
+   "en": "Marking a mail"
+  },
+  "assistant.step.list_tasks": {
+   "de": "Liest die Aufgaben {1}",
+   "en": "Reading the tasks {1}"
+  },
+  "assistant.step.create_task": {
+   "de": "Legt die Aufgabe {1} an",
+   "en": "Creating the task {1}"
+  },
+  "assistant.step.change_task": {
+   "de": "Ändert die Aufgabe {1}",
+   "en": "Changing the task {1}"
+  },
+  "assistant.step.list_time_choices": {
+   "de": "Liest Projekte und Leistungen der Zeiterfassung",
+   "en": "Reading projects and services of time tracking"
+  },
+  "assistant.step.read_time_report": {
+   "de": "Liest die gebuchten Zeiten {1}",
+   "en": "Reading the booked times {1}"
+  },
+  "assistant.step.book_time": {
+   "de": "Bucht Zeit {1}",
+   "en": "Booking time {1}"
+  },
+  "assistant.step.list_events": {
+   "de": "Liest den Kalender {1}",
+   "en": "Reading the calendar {1}"
+  },
+  "assistant.step.create_event": {
+   "de": "Legt den Termin {1} an",
+   "en": "Creating the event {1}"
+  },
+  "assistant.step.search_contacts": {
+   "de": "Sucht Kontakte: {1}",
+   "en": "Searching contacts: {1}"
+  },
+  "assistant.step.create_contact": {
+   "de": "Legt den Kontakt {1} an",
+   "en": "Creating the contact {1}"
+  },
+  "assistant.step.create_offer": {
+   "de": "Legt das Angebot {1} an",
+   "en": "Creating the offer {1}"
+  },
+  "assistant.step.read_airtable": {
+   "de": "Liest Airtable {1}",
+   "en": "Reading Airtable {1}"
+  },
+  "assistant.step.read_project_file": {
+   "de": "Liest die Projektdatei {1}",
+   "en": "Reading the project file {1}"
+  },
+  "assistant.field.work": {
+   "de": "Zeichnung",
+   "en": "Drawing"
+  },
+  "assistant.field.zone": {
+   "de": "Zone",
+   "en": "Zone"
+  },
+  "assistant.field.width": {
+   "de": "Breite (mm)",
+   "en": "Width (mm)"
+  },
+  "assistant.field.index": {
+   "de": "Schrank",
+   "en": "Cabinet"
+  },
+  "assistant.field.at": {
+   "de": "Stelle",
+   "en": "Position"
+  },
+  "assistant.field.value": {
+   "de": "Maß (mm)",
+   "en": "Measure (mm)"
+  },
+  "assistant.field.key": {
+   "de": "Maß",
+   "en": "Measure"
+  },
+  "assistant.field.type": {
+   "de": "Typ",
+   "en": "Type"
+  },
+  "assistant.field.op": {
+   "de": "Aktion",
+   "en": "Action"
+  },
+  "assistant.field.letter": {
+   "de": "Variante",
+   "en": "Variant"
+  },
+  "assistant.field.format": {
+   "de": "Format",
+   "en": "Format"
+  },
+  "assistant.field.folder": {
+   "de": "Ordner",
+   "en": "Folder"
+  },
+  "assistant.field.target": {
+   "de": "Ziel",
+   "en": "Target"
+  },
+  "assistant.field.from": {
+   "de": "Von",
+   "en": "From"
+  },
+  "assistant.field.hours": {
+   "de": "Stunden",
+   "en": "Hours"
+  },
+  "assistant.field.end": {
+   "de": "Ende",
+   "en": "End"
+  },
+  "assistant.field.location": {
+   "de": "Ort",
+   "en": "Place"
+  },
+  "assistant.field.guests": {
+   "de": "Gäste",
+   "en": "Guests"
+  },
+  "assistant.field.organization": {
+   "de": "Firma",
+   "en": "Company"
+  },
+  "assistant.field.net": {
+   "de": "Netto",
+   "en": "Net"
+  },
+  "assistant.field.due": {
+   "de": "Fällig",
+   "en": "Due"
+  },
+  "assistant.field.seen": {
+   "de": "Gelesen",
+   "en": "Read"
+  },
+  "assistant.field.flagged": {
+   "de": "Markiert",
+   "en": "Flagged"
+  },
+  "assistant.field.status": {
+   "de": "Status",
+   "en": "Status"
+  },
+  "assistant.field.priority": {
+   "de": "Priorität",
+   "en": "Priority"
+  },
+  "assistant.field.favorite": {
+   "de": "Favorit",
+   "en": "Favourite"
+  },
+  "assistant.field.archived": {
+   "de": "Archiviert",
+   "en": "Archived"
+  },
+  "assistant.field.choice": {
+   "de": "Auswahl",
+   "en": "Choice"
+  },
+  "assistant.field.id": {
+   "de": "Kennung",
+   "en": "Id"
+  },
+  "assistant.value.yes": {
+   "de": "ja",
+   "en": "yes"
+  },
+  "assistant.value.no": {
+   "de": "nein",
+   "en": "no"
+  },
+  "assistant.value.reason.correction": {
+   "de": "Korrektur",
+   "en": "Correction"
+  },
+  "assistant.value.reason.project": {
+   "de": "Für ein Projekt",
+   "en": "For a project"
+  },
+  "assistant.value.reason.purchase": {
+   "de": "Einkauf",
+   "en": "Purchase"
+  },
+  "assistant.value.reason.loss": {
+   "de": "Verlust",
+   "en": "Loss"
+  },
+  "assistant.value.reason.return": {
+   "de": "Rückgabe",
+   "en": "Return"
+  },
+  "assistant.value.op.add_variant": {
+   "de": "Variante anlegen",
+   "en": "Add a variant"
+  },
+  "assistant.value.op.add_cabinet": {
+   "de": "Schrank einfügen",
+   "en": "Insert a cabinet"
+  },
+  "assistant.value.op.set_width": {
+   "de": "Breite setzen",
+   "en": "Set the width"
+  },
+  "assistant.value.op.set_measure": {
+   "de": "Maß setzen",
+   "en": "Set a measure"
+  },
+  "assistant.value.op.remove_cabinet": {
+   "de": "Schrank entfernen",
+   "en": "Remove a cabinet"
+  },
+  "assistant.value.key.height": {
+   "de": "Höhe",
+   "en": "Height"
+  },
+  "assistant.value.key.depth": {
+   "de": "Tiefe",
+   "en": "Depth"
+  },
+  "assistant.done.change_stock": {
+   "de": "{1}: Bestand von {2} auf {3} gebucht.",
+   "en": "{1}: stock booked from {2} to {3}."
+  },
+  "assistant.done.change_project": {
+   "de": "{1}: {2} Angaben geändert.",
+   "en": "{1}: {2} details changed."
+  },
+  "assistant.done.draft_mail": {
+   "de": "Entwurf „{1}“ im Mailprogramm geöffnet.",
+   "en": "Draft “{1}” opened in the mail program."
+  },
+  "assistant.done.create_issue": {
+   "de": "Issue #{1} angelegt.",
+   "en": "Issue #{1} created."
+  },
+  "assistant.done.create_issue_comment": {
+   "de": "Kommentar an #{1} geschrieben.",
+   "en": "Comment on #{1} written."
+  },
+  "assistant.done.change_code": {
+   "de": "Pull Request #{1} auf dem Zweig {2} geöffnet.",
+   "en": "Pull request #{1} opened on the branch {2}."
+  },
+  "assistant.done.edit_work.add_variant": {
+   "de": "Neue Variante in {1} angelegt.",
+   "en": "New variant made in {1}."
+  },
+  "assistant.done.edit_work.add_cabinet": {
+   "de": "Schrank in {1} eingefügt.",
+   "en": "Cabinet inserted in {1}."
+  },
+  "assistant.done.edit_work.set_width": {
+   "de": "Breite in {1} gesetzt.",
+   "en": "Width set in {1}."
+  },
+  "assistant.done.edit_work.set_measure": {
+   "de": "Maß in {1} gesetzt.",
+   "en": "Measure set in {1}."
+  },
+  "assistant.done.edit_work.remove_cabinet": {
+   "de": "Schrank aus {1} entfernt.",
+   "en": "Cabinet removed from {1}."
+  },
+  "assistant.done.create_project": {
+   "de": "Projekt {1} angelegt.",
+   "en": "Project {1} created."
+  },
+  "assistant.done.rename_project": {
+   "de": "{1} heißt jetzt {2}.",
+   "en": "{1} is now called {2}."
+  },
+  "assistant.done.add_project_file": {
+   "de": "{1} liegt jetzt im Projekt {2}.",
+   "en": "{1} is now in the project {2}."
+  },
+  "assistant.done.change_setting": {
+   "de": "Einstellung {1} geändert.",
+   "en": "Setting {1} changed."
+  },
+  "assistant.done.hand_to_checkout": {
+   "de": "An {2} übergeben (Positionen: {1}).",
+   "en": "Handed to {2} (items: {1})."
+  },
+  "assistant.done.mcp_call": {
+   "de": "Aufruf von {2} bei {1} ausgeführt.",
+   "en": "Call of {2} at {1} made."
+  },
+  "assistant.done.send_mail": {
+   "de": "Mail an {1} gesendet.",
+   "en": "Mail to {1} sent."
+  },
+  "assistant.done.send_mail.held": {
+   "de": "Mail an {1} geht in {2} s raus; bis dahin lässt sie sich zurücknehmen.",
+   "en": "Mail to {1} goes out in {2} s; until then it can be taken back."
+  },
+  "assistant.done.move_mail": {
+   "de": "Mail nach {1} verschoben.",
+   "en": "Mail moved to {1}."
+  },
+  "assistant.done.flag_mail": {
+   "de": "Mail markiert.",
+   "en": "Mail marked."
+  },
+  "assistant.done.create_task": {
+   "de": "Aufgabe „{1}“ in ClickUp angelegt.",
+   "en": "Task “{1}” created in ClickUp."
+  },
+  "assistant.done.change_task": {
+   "de": "Aufgabe {1} in ClickUp geändert.",
+   "en": "Task {1} changed in ClickUp."
+  },
+  "assistant.done.book_time": {
+   "de": "{1} Stunden in Clockodo gebucht.",
+   "en": "{1} hours booked in Clockodo."
+  },
+  "assistant.done.create_event": {
+   "de": "Termin „{1}“ im Kalender angelegt.",
+   "en": "Event “{1}” created in the calendar."
+  },
+  "assistant.done.create_contact": {
+   "de": "Kontakt {1} angelegt.",
+   "en": "Contact {1} created."
+  },
+  "assistant.done.create_offer": {
+   "de": "Angebot „{2}“ für {1} in sevDesk angelegt.",
+   "en": "Offer “{2}” for {1} created in sevDesk."
+  },
+  "assistant.undone.change_stock": {
+   "de": "{1}: Bestand wieder von {2} auf {3}.",
+   "en": "{1}: stock back from {2} to {3}."
+  },
+  "assistant.undone.edit_work": {
+   "de": "Änderung an {1} zurückgenommen.",
+   "en": "Change to {1} taken back."
+  },
+  "assistant.undone.rename_project": {
+   "de": "{1} heißt wieder {2}.",
+   "en": "{1} is called {2} again."
+  },
+  "assistant.undone.add_project_file": {
+   "de": "{1} ist wieder aus dem Projekt {2} genommen.",
+   "en": "{1} is taken out of the project {2} again."
+  },
+  "assistant.undone.change_setting": {
+   "de": "Einstellung {1} ist wieder wie vorher.",
+   "en": "Setting {1} is as before."
+  },
+  "assistant.undone.send_mail": {
+   "de": "Die Mail an {1} wurde nicht gesendet.",
+   "en": "The mail to {1} was not sent."
+  },
+  "assistant.undone.move_mail": {
+   "de": "Mail wieder nach {1} verschoben.",
+   "en": "Mail moved back to {1}."
+  },
+  "assistant.undone.flag_mail": {
+   "de": "Markierung zurückgenommen.",
+   "en": "Marking taken back."
+  },
+  "assistant.undone.book_time": {
+   "de": "Buchung von {1} Stunden gelöscht.",
+   "en": "Booking of {1} hours deleted."
+  },
+  "assistant.fail.other": {
+   "de": "Das ging schief: {1}",
+   "en": "That went wrong: {1}"
+  },
+  "assistant.fail.invalid": {
+   "de": "Die Eingabe des Modells war nicht gültig: {1}",
+   "en": "The model's input was not valid: {1}"
+  },
+  "assistant.fail.unknownTool": {
+   "de": "Das Werkzeug {1} gibt es nicht.",
+   "en": "There is no tool {1}."
+  },
+  "assistant.fail.web": {
+   "de": "Die Websuche meldet: {1}",
+   "en": "The web search reports: {1}"
+  },
+  "assistant.fail.noItem": {
+   "de": "Im Lager gibt es den Eintrag #{1} mit einer Menge nicht.",
+   "en": "The stock has no entry #{1} with a quantity."
+  },
+  "assistant.fail.needTarget": {
+   "de": "Es fehlt die neue Menge oder die Differenz.",
+   "en": "The new quantity or the difference is missing."
+  },
+  "assistant.fail.noRules": {
+   "de": "Die Projektregeln sind nicht angekommen.",
+   "en": "The project rules did not arrive."
+  },
+  "assistant.fail.noProject": {
+   "de": "Es gibt kein Projekt {1}.",
+   "en": "There is no project {1}."
+  },
+  "assistant.fail.repository": {
+   "de": "{1}",
+   "en": "{1}"
+  },
+  "assistant.fail.noFiles": {
+   "de": "Es wurden keine Dateien angegeben.",
+   "en": "No files were given."
+  },
+  "assistant.fail.badPath": {
+   "de": "{1} liegt nicht im Repository.",
+   "en": "{1} is not inside the repository."
+  },
+  "assistant.fail.noContent": {
+   "de": "Für {1} fehlt der ganze neue Inhalt.",
+   "en": "The whole new content of {1} is missing."
+  },
+  "assistant.fail.notMine": {
+   "de": "Das ist keine Datei, die der Assistent gemacht hat.",
+   "en": "That is not a file the assistant made."
+  },
+  "assistant.fail.noContentFile": {
+   "de": "Es fehlt der Inhalt der Datei.",
+   "en": "The content of the file is missing."
+  },
+  "assistant.fail.badKey": {
+   "de": "{1} ist kein Einstellungsschlüssel.",
+   "en": "{1} is not a setting key."
+  },
+  "assistant.fail.noAccount": {
+   "de": "Es ist kein Mail-Konto verbunden.",
+   "en": "No mail account is connected."
+  },
+  "assistant.fail.sameFolder": {
+   "de": "Die Mail liegt schon dort.",
+   "en": "The mail is already there."
+  },
+  "assistant.fail.noFlag": {
+   "de": "Es fehlt, ob gelesen oder markiert werden soll.",
+   "en": "It is missing whether to mark read or flagged."
+  },
+  "assistant.fail.badDate": {
+   "de": "{1} ist keine Zeitangabe.",
+   "en": "{1} is not a date or time."
+  },
+  "assistant.fail.badRange": {
+   "de": "Das Ende liegt nicht nach dem Beginn.",
+   "en": "The end is not after the start."
+  },
+  "assistant.fail.noChange": {
+   "de": "Es gibt nichts zu ändern.",
+   "en": "There is nothing to change."
+  },
+  "assistant.fail.noPositions": {
+   "de": "Das Angebot hat keine Positionen.",
+   "en": "The offer has no positions."
+  },
+  "assistant.fail.alreadySent": {
+   "de": "Die Mail ist schon gesendet.",
+   "en": "The mail has already been sent."
+  },
+  "assistant.fail.github.401": {
+   "de": "Der GitHub-Token wurde abgelehnt: {1}",
+   "en": "The GitHub token was rejected: {1}"
+  },
+  "assistant.fail.github.403": {
+   "de": "Der GitHub-Token darf das nicht: {1}",
+   "en": "The GitHub token is not allowed to do that: {1}"
+  },
+  "assistant.fail.github.404": {
+   "de": "GitHub kennt das nicht oder der Token sieht es nicht: {1}",
+   "en": "GitHub does not know it, or the token cannot see it: {1}"
+  },
+  "assistant.fail.github.422": {
+   "de": "GitHub nimmt das so nicht an: {1}",
+   "en": "GitHub does not accept that: {1}"
+  },
+  "assistant.fail.github.other": {
+   "de": "GitHub meldet: {1}",
+   "en": "GitHub reports: {1}"
+  },
+  "assistant.check.failed.no_key": {
+   "de": "Es ist nichts hinterlegt.",
+   "en": "Nothing is stored."
+  },
+  "assistant.check.failed.auth": {
+   "de": "Der Schlüssel wurde abgelehnt: {1}",
+   "en": "The key was rejected: {1}"
+  },
+  "assistant.check.failed.permission": {
+   "de": "Der Schlüssel darf das nicht: {1}",
+   "en": "The key is not allowed to do that: {1}"
+  },
+  "assistant.check.failed.billing": {
+   "de": "Zahlung oder Guthaben nicht in Ordnung: {1}",
+   "en": "Payment or credit is not in order: {1}"
+  },
+  "assistant.check.failed.rate_limit": {
+   "de": "Zu viele Anfragen: {1}",
+   "en": "Too many requests: {1}"
+  },
+  "assistant.check.failed.overloaded": {
+   "de": "Der Dienst ist überlastet: {1}",
+   "en": "The service is overloaded: {1}"
+  },
+  "assistant.check.failed.network": {
+   "de": "Keine Verbindung: {1}",
+   "en": "No connection: {1}"
+  },
+  "assistant.check.failed.bad_request": {
+   "de": "Der Dienst nahm die Anfrage nicht an: {1}",
+   "en": "The service did not accept the request: {1}"
+  },
+  "assistant.check.failed.not_found": {
+   "de": "Nicht gefunden: {1}",
+   "en": "Not found: {1}"
+  },
+  "assistant.check.failed.error": {
+   "de": "Fehlgeschlagen: {1}",
+   "en": "Failed: {1}"
+  },
+  "assistant.check.failed.mcp": {
+   "de": "Der Server antwortet nicht: {1}",
+   "en": "The server does not answer: {1}"
+  },
+  "assistant.check.failed.stopped": {
+   "de": "Abgebrochen.",
+   "en": "Cancelled."
+  },
+  "assistant.desktop.who": {
+   "de": "Assistent für {1}",
+   "en": "Assistant for {1}"
+  },
+  "assistant.area.rename": {
+   "de": "Umbenennen",
+   "en": "Rename"
+  },
+  "assistant.area.rename.field": {
+   "de": "Neuer Name",
+   "en": "New name"
+  },
+  "assistant.fail.noFile": {
+   "de": "Die Datei {1} gibt es im Projekt nicht.",
+   "en": "There is no file {1} in the project."
+  },
+  "assistant.fail.noTarget": {
+   "de": "Es gibt kein Ziel {1} in der Kasse.",
+   "en": "There is no checkout target {1}."
+  },
+  "assistant.fail.noVariant": {
+   "de": "Die Zeichnung {1} hat keine Variante.",
+   "en": "The drawing {1} has no variant."
+  },
+  "assistant.fail.unknownAct": {
+   "de": "Die App kennt die Anfrage {1} nicht.",
+   "en": "The app does not know the request {1}."
+  },
+  "assistant.fail.drawRefused": {
+   "de": "Dieser Schrank lässt sich so nicht zeichnen.",
+   "en": "That cabinet cannot be drawn that way."
+  },
+  "assistant.fail.drawNothing": {
+   "de": "Nichts hat sich geändert: der Wert ist nicht erlaubt oder den Schrank gibt es nicht.",
+   "en": "Nothing changed: the value is not allowed or the cabinet is not there."
   }
  }
 }

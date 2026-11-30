@@ -12,11 +12,19 @@ import { account as mailAccount } from "../mail/model";
 import { addDataset, stash } from "../stash/model";
 import { SettingsCard } from "./cards";
 import { checkConnection, connections, statusText } from "../../core/connectors";
+import { data as assistantData } from "../assistant/model";
 import { CONNECTORS, Entry, GROUPS, groupName } from "./entries";
 import { STARTS, fieldName, required, sectionName } from "./form";
 import { openSettings, settings } from "./model";
 
 type State = ReturnType<typeof settings.get>;
+
+/** The state of the two connections that are a key of the assistant (Claude, GitHub), from what the main process says is kept. */
+function keyMeta(id: string): string | undefined {
+  const keys = assistantData.get().keys;
+  if (id !== "claude" && id !== "github") return undefined;
+  return keys && keys[id] !== "none" ? t("settings.link.connected") : t("settings.link.notConnected");
+}
 
 function entries(s: State, live = connections.get().list): Entry[] {
   const accountEntry: Entry = {
@@ -49,7 +57,7 @@ function entries(s: State, live = connections.get().list): Entry[] {
       return [{ id: "company", title: s.company.name || t("settings.group.company"), text: s.company.address }];
     case "connections":
       return [
-        ...CONNECTORS.map((c) => ({ ...c, meta: statusText(live.find((state) => state.id === c.id)) })),
+        ...CONNECTORS.map((c) => ({ ...c, meta: keyMeta(c.id) ?? statusText(live.find((state) => state.id === c.id)) })),
         ...(mailAccount().id ? [{ ...accountEntry, section: t("settings.mailAccounts.head") }] : []),
         { ...add, section: t("settings.mailAccounts.head") },
         ...s.assistantMcp.map((server) => ({ id: `mcp:${server.id}`, title: server.name || t("assistant.mcp.unnamed"), text: server.transport === "http" ? server.url : server.command, meta: t("assistant.mcp.name.short"), section: t("assistant.mcp.head") })),
@@ -145,6 +153,7 @@ function useSettingsPane(): Pane {
   useSignalReady();
   const s = settings.use();
   const live = connections.use().list;
+  assistantData.use();
   stash.use();
   const list = entries(s, live);
   const tiles = s.tiles[s.group] ?? false;

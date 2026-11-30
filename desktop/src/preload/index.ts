@@ -90,7 +90,7 @@ contextBridge.exposeInMainWorld('alfaShell', {
     /** What the main process asks of the renderer's models; `answer` says how it went. */
     onAct: (listener: (request: { id: string; kind: string; args: unknown }) => Promise<unknown>): (() => void) => {
       const wrapped = (_event: unknown, request: { id: string; kind: string; args: unknown }) => {
-        listener(request).then((value) => ipcRenderer.invoke('assistantActed', request.id, { value }), (error) => ipcRenderer.invoke('assistantActed', request.id, { error: String(error?.message ?? error) }))
+        listener(request).then((value) => ipcRenderer.invoke('assistantActed', request.id, { value }), (error) => ipcRenderer.invoke('assistantActed', request.id, { error: String(error?.message ?? error), said: error?.said }))
       }
       ipcRenderer.on('assistant:act', wrapped)
       return () => void ipcRenderer.removeListener('assistant:act', wrapped)

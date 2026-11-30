@@ -6,9 +6,11 @@ import Anthropic from '@anthropic-ai/sdk'
 import { app, ipcMain, type WebContents } from 'electron'
 import fs from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import texts from '../../../Resources/assistant.localizable.json'
-import { fold, takeSuggestions, type AssistantEvent, type Block, type Checked, type Conversation, type Grounding, type KeyKind, type McpServer, type ModelEntry, type NoticeKind, type Send, type SourceRef, type Turn, type TurnStatus } from '../shared/assistant_record'
+import { fold, takeSuggestions, type AssistantEvent, type Block, type Checked, type Conversation, type Grounding, type KeyKind, type McpServer, type Said, type ModelEntry, type NoticeKind, type Send, type SourceRef, type Turn, type TurnStatus } from '../shared/assistant_record'
 import { actionTools } from './assistant_actions'
+import { writes } from './assistant_changes'
+import { connectorTools } from './assistant_connect'
+import { say } from './assistant_say'
 import * as github from './assistant_github'
 import { keyState, readKey, setKey } from './assistant_keys'
 import * as mcp from './assistant_mcp'
@@ -18,11 +20,8 @@ import * as tools from './assistant_tools'
 import * as stash from './stash'
 
 const DEFAULT_MODEL = 'claude-opus-5-5'
-const stubFile = process.env.ALFA_ASSISTANT_STUB
-
-type Entry = Record<'de' | 'en', string>
-const say = (key: string, language: 'de' | 'en', ...values: string[]) =>
-  values.reduce((made, value, index) => made.replaceAll(`{${index + 1}}`, value), ((texts.keys as unknown as Record<string, Entry>)[key]?.[language]) ?? key)
+// A test-only override: a packaged app ignores it, and nothing in the app's texts or settings mentions it.
+const stubFile = app.isPackaged ? undefined : process.env.ALFA_ASSISTANT_STUB
 
 // ---------------------------------------------------------------------------------------------------------------------------------- the client
 
@@ -54,20 +53,25 @@ export async function models(): Promise<{ models: ModelEntry[]; error?: { kind: 
   }
 }
 
-/** One real call per credential, and what it said. */
+/** One real call per credential, and what it said: how many models, which account, how many tools; a failure as a sentence with the reason. */
 export async function check(kind: 'claude' | 'github' | 'mcp', server?: McpServer): Promise<Checked> {
-  if (kind === 'mcp') return server ? mcp.check(server) : { ok: false, detail: '' }
+  if (kind === 'mcp') {
+    if (!server) return { ok: false, detail: '', said: { key: 'assistant.check.failed.error', args: [''] } }
+    const made = await mcp.check(server)
+    return made.ok ? made : { ...made, said: { key: 'assistant.check.failed.mcp', args: [made.detail] } }
+  }
   if (kind === 'claude') {
     const list = await models()
-    return list.error ? { ok: false, detail: `${list.error.kind}${list.error.text ? ': ' + list.error.text : ''}` } : { ok: true, detail: String(list.models.length) }
+    return list.error ? { ok: false, detail: list.error.text, said: { key: `assistant.check.failed.${list.error.kind}`, args: [list.error.text] } } : { ok: true, detail: String(list.models.length) }
   }
   const token = await githubToken()
-  if (!token) return { ok: false, detail: 'no_key' }
+  if (!token) return { ok: false, detail: '', said: { key: 'assistant.check.failed.no_key', args: [''] } }
   try {
     const me = await github.call(token, 'GET', '/user')
     return { ok: true, detail: me.login }
   } catch (error) {
-    return { ok: false, detail: error instanceof github.GitHubError ? `${error.status}: ${error.message}` : String((error as Error).message ?? error) }
+    const said = tools.saidOf(error)
+    return { ok: false, detail: said.args[0] ?? '', said }
   }
 }
 
@@ -154,8 +158,8 @@ function resolved(conversation: string, message: any): any {
 type Running = { abort: AbortController; conversation: string; turn: string }
 const running = new Map<string, Running>()
 const deciding = new Map<string, (accept: boolean) => void>()
-const undoing = new Map<string, () => Promise<string>>()
-const acting = new Map<string, (answer: { value?: unknown; error?: string }) => void>()
+const undoing = new Map<string, () => Promise<Said>>()
+const acting = new Map<string, (answer: { value?: unknown; error?: string; said?: Said }) => void>()
 let counter = 0
 
 const isRunning = (conversation: string) => [...running.values()].some((entry) => entry.conversation === conversation)
@@ -180,7 +184,7 @@ export function install(handle: (channel: string, work: (event: Electron.IpcMain
   handle('assistantChange', (_event, id: string, edit: { title?: string; pinned?: boolean }) => { store.change(id, edit); return true })
   handle('assistantRemove', (_event, id: string) => { stop(id); store.remove(id); return true })
   // The renderer's answer to a request of the main process (a drawing, an opened area, an edit of a work).
-  ipcMain.handle('assistantActed', (_event, id: string, answer: { value?: unknown; error?: string }) => { acting.get(id)?.(answer); acting.delete(id); return true })
+  ipcMain.handle('assistantActed', (_event, id: string, answer: { value?: unknown; error?: string; said?: Said }) => { acting.get(id)?.(answer); acting.delete(id); return true })
   app.on('before-quit', () => mcp.closeAll())
 }
 
@@ -188,20 +192,20 @@ function stop(conversation: string) {
   for (const entry of running.values()) if (entry.conversation === conversation) entry.abort.abort()
 }
 
-async function undo(conversation: string, card: string): Promise<{ text: string; error?: boolean }> {
+async function undo(conversation: string, card: string): Promise<{ said: Said; error?: boolean }> {
   const how = undoing.get(card)
-  if (!how) return { text: '', error: true }
+  if (!how) return { said: { key: 'assistant.undo.failed', args: [] }, error: true }
   undoing.delete(card)
   try {
-    const text = await how()
+    const said = await how()
     const stored = store.read(conversation)
     if (stored) {
-      for (const turn of stored.turns) turn.blocks = turn.blocks.map((block) => (block.type === 'card' && block.id === card ? { ...block, state: 'declined' as const, undo: false, result: text } : block))
+      for (const turn of stored.turns) turn.blocks = turn.blocks.map((block) => (block.type === 'card' && block.id === card ? { ...block, state: 'declined' as const, undo: false, result: said } : block))
       store.write(stored)
     }
-    return { text }
+    return { said }
   } catch (error) {
-    return { text: String((error as Error).message ?? error), error: true }
+    return { said: tools.saidOf(error), error: true }
   }
 }
 
@@ -259,7 +263,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
     }
     turn.model = model.id
 
-    const all = [...tools.tools, ...actionTools, ...(await mcp.tools())].sort((a, b) => a.name.localeCompare(b.name))
+    const all = [...tools.tools, ...writes, ...actionTools, ...(await connectorTools()), ...(await mcp.tools())].sort((a, b) => a.name.localeCompare(b.name))
     const definitions = [
       ...all.map((tool) => ({ name: tool.name, description: tool.description, input_schema: tool.schema as { type: 'object' }, eager_input_streaming: true })),
       { type: 'web_search_20260209', name: 'web_search' },
@@ -276,7 +280,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
       act: (kind, args) => new Promise((resolve, reject) => {
         const request = `act-${process.pid}-${++counter}`
         abort.signal.addEventListener('abort', () => { acting.delete(request); reject(new Error('stopped')) }, { once: true })
-        acting.set(request, (answer) => (answer.error ? reject(new Error(answer.error)) : resolve(answer.value)))
+        acting.set(request, (answer) => (answer.error ? reject(answer.said ? new tools.SaidError(answer.said) : new Error(answer.error)) : resolve(answer.value)))
         sender.send('assistant:act', { id: request, kind, args })
       }),
     }
@@ -311,7 +315,7 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
             const step = steps.get(start.tool_use_id)
             const content = start.content
             const failed = !Array.isArray(content) && content?.type?.endsWith('_error')
-            if (step) block({ type: 'step', id: step.id, tool: step.tool, label: current(turn, step.id), state: failed ? 'failed' : 'done', seconds: secondsSince(step.started), detail: failed ? content.error_code : undefined, ...(start.type === 'web_fetch_tool_result' && !failed ? { source: { kind: 'web', label: content.content?.title || content.url, url: content.url } as SourceRef } : {}) })
+            if (step) block({ type: 'step', id: step.id, tool: step.tool, label: current(turn, step.id), state: failed ? 'failed' : 'done', seconds: secondsSince(step.started), fail: failed ? { key: 'assistant.fail.web', args: [String(content.error_code)] } : undefined, ...(start.type === 'web_fetch_tool_result' && !failed ? { source: { kind: 'web', label: content.content?.title || content.url, url: content.url } as SourceRef } : {}) })
             if (start.type === 'web_search_tool_result' && Array.isArray(content))
               block({ type: 'search', id: id(), query: current(turn, step?.id ?? ''), hits: content.map((hit: any) => ({ url: hit.url, title: hit.title, site: hostOf(hit.url), age: hit.page_age ?? undefined })) })
           }
@@ -379,20 +383,20 @@ async function run(sender: WebContents, stored: store.Stored, turn: Turn, ground
           const tool = all.find((entry) => entry.name === call.name)
           const step = steps.get(call.id)!
           const started = step?.started ?? Date.now()
-          const settle = (state: 'done' | 'failed', sources?: SourceRef[], detail?: string) => block({ type: 'step', id: step.id, tool: call.name, label: current(turn, step.id), state, seconds: secondsSince(started), sources, source: sources?.[0], detail })
-          if (!tool) { settle('failed', undefined, 'unknown tool'); return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: `No tool named ${call.name}.` } }
+          const settle = (state: 'done' | 'failed', sources?: SourceRef[], fail?: Said) => block({ type: 'step', id: step.id, tool: call.name, label: current(turn, step.id), state, seconds: secondsSince(started), sources, source: sources?.[0], fail })
+          if (!tool) { settle('failed', undefined, { key: 'assistant.fail.unknownTool', args: [call.name] }); return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: `No tool named ${call.name}.` } }
           const problems = tools.check(tool, call.input)
           if (problems.length) {
-            settle('failed', undefined, problems.join('; '))
+            settle('failed', undefined, { key: 'assistant.fail.invalid', args: [problems.join('; ')] })
             return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: `The input is not valid: ${problems.join('; ')}. Input was: ${JSON.stringify(call.input)}` }
           }
           try {
             const outcome = await tool.run(call.input, context)
-            settle(outcome.error ? 'failed' : 'done', outcome.sources, outcome.error ? outcome.text.slice(0, 200) : undefined)
+            settle(outcome.error ? 'failed' : 'done', outcome.sources, outcome.error ? (outcome.said ?? { key: 'assistant.fail.other', args: [outcome.text.slice(0, 200)] }) : undefined)
             return { type: 'tool_result', tool_use_id: call.id, ...(outcome.error ? { is_error: true } : {}), content: outcome.text }
           } catch (error) {
             const why = String((error as Error).message ?? error)
-            settle('failed', undefined, why)
+            settle('failed', undefined, tools.saidOf(error))
             return { type: 'tool_result', tool_use_id: call.id, is_error: true, content: why }
           }
         }),

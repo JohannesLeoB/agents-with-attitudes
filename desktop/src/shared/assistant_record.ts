@@ -13,13 +13,15 @@ export type SourceRef = {
   url?: string
 }
 
-export type Mention = { kind: 'project' | 'dataset' | 'item' | 'work' | 'issue' | 'mail'; key: string; sub?: string; name: string; detail?: string }
+export type Mention = { kind: 'project' | 'dataset' | 'item' | 'work' | 'issue' | 'mail' | 'file'; key: string; sub?: string; name: string; detail?: string }
 export type AttachmentRef = { id: string; name: string; type: string; size: number }
 
 export type SearchHit = { url: string; title: string; site: string; age?: string }
 export type DiffFile = { path: string; before: string; after: string; created?: boolean }
 export type CardRow = { label: string; value: string }
-export type CardState = 'pending' | 'confirmed' | 'declined' | 'failed'
+export type CardState = 'pending' | 'confirmed' | 'declined' | 'failed' | 'unchanged'
+/** A sentence the user reads: a text key of Resources and its values. */
+export type Said = { key: string; args: string[] }
 /** Why a turn did not end the way an answer does. Each has its own text; `text` of the notice adds what the server said. */
 export type NoticeKind =
   | 'refusal' | 'max_tokens' | 'context_full' | 'paused' | 'stopped' | 'interrupted'
@@ -29,12 +31,12 @@ export type NoticeKind =
 export type Block =
   | { type: 'text'; id: string; text: string; sources?: SourceRef[] }
   | { type: 'thinking'; id: string; text: string; live: boolean }
-  | { type: 'step'; id: string; tool: string; label: string; state: 'running' | 'done' | 'failed'; seconds?: number; source?: SourceRef; sources?: SourceRef[]; detail?: string }
+  | { type: 'step'; id: string; tool: string; label: string; state: 'running' | 'done' | 'failed'; seconds?: number; source?: SourceRef; sources?: SourceRef[]; fail?: Said }
   | { type: 'search'; id: string; query: string; hits: SearchHit[] }
   | { type: 'image'; id: string; name: string; path: string; alt?: string }
   | { type: 'file'; id: string; name: string; path: string; size: number; mime: string }
   | { type: 'code'; id: string; title?: string; language: string; text: string }
-  | { type: 'card'; id: string; tool: string; title: string; summary?: string; rows: CardRow[]; diff?: DiffFile[]; state: CardState; result?: string; link?: string; undo?: boolean }
+  | { type: 'card'; id: string; tool: string; title: string; summary?: string; rows: CardRow[]; diff?: DiffFile[]; state: CardState; result?: Said; link?: string; undo?: boolean }
   | { type: 'issue'; id: string; repo: string; number: number; title: string; state: string; author?: string; labels: string[]; body?: string; url: string; comments?: number }
   | { type: 'pull'; id: string; repo: string; number: number; title: string; branch: string; base: string; state: string; url: string; files: number; additions: number; deletions: number }
   | { type: 'suggestions'; id: string; items: string[] }
@@ -75,7 +77,7 @@ export type KeyState = { claude: 'app' | 'keychain' | 'environment' | 'none'; gi
 /** One MCP server the user connected: a web address or a local command. Its token is a key of its own. */
 export type McpServer = { id: string; name: string; transport: 'http' | 'stdio'; url: string; command: string; args: string[] }
 /** What a check of a credential found: one real call and its outcome. */
-export type Checked = { ok: boolean; detail: string }
+export type Checked = { ok: boolean; detail: string; said?: Said }
 
 /** What the renderer hands with a question: where the user is and what the settings say. Grounding, not instruction. */
 export type Grounding = {
@@ -111,24 +113,24 @@ export function fold(blocks: Block[], event: AssistantEvent): Block[] {
 }
 
 /** What the evidence at the foot of an answer shows: read, changed and failed, each thing once. */
-export type Evidence = { read: SourceRef[]; changed: { id: string; title: string; link?: string }[]; failed: { id: string; title: string; reason: string }[] }
+export type Evidence = { read: SourceRef[]; changed: { id: string; title: string; link?: string }[]; failed: { id: string; title: string; reason?: Said }[] }
 
 const sameSource = (a: SourceRef, b: SourceRef) => a.kind === b.kind && (a.key ?? a.url ?? a.label) === (b.key ?? b.url ?? b.label) && (a.sub ?? '') === (b.sub ?? '')
 
 export function evidence(turns: Turn[]): Evidence {
   const read: SourceRef[] = []
   const changed = new Map<string, { id: string; title: string; link?: string }>()
-  const failed = new Map<string, { id: string; title: string; reason: string }>()
+  const failed = new Map<string, { id: string; title: string; reason?: Said }>()
   for (const turn of turns)
     for (const block of turn.blocks) {
       if (block.type === 'step') {
         for (const source of block.sources ?? (block.source ? [block.source] : []))
           // A source with no entry behind it (a search across an area) names nothing to open.
           if (block.state === 'done' && (source.key || source.url) && !read.some((have) => sameSource(have, source))) read.push(source)
-        if (block.state === 'failed') failed.set(`${block.tool}:${block.label}`, { id: block.id, title: block.label, reason: block.detail ?? '' })
+        if (block.state === 'failed') failed.set(`${block.tool}:${block.label}`, { id: block.id, title: block.label, reason: block.fail })
       } else if (block.type === 'card') {
         if (block.state === 'confirmed') changed.set(block.title, { id: block.id, title: block.title, link: block.link })
-        if (block.state === 'failed') failed.set(`${block.tool}:${block.title}`, { id: block.id, title: block.title, reason: block.result ?? '' })
+        if (block.state === 'failed') failed.set(`${block.tool}:${block.title}`, { id: block.id, title: block.title, reason: block.result })
       } else if (block.type === 'text') {
         for (const source of block.sources ?? []) if (!read.some((have) => sameSource(have, source))) read.push(source)
       }

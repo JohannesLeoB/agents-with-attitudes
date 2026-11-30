@@ -16,14 +16,14 @@ import * as sampleProjects from './sample/projects'
 import * as sampleSettings from './sample/settings'
 import * as sample from './sample/stash'
 import type { ImportHints } from './stash_import'
-import type { Checked, Conversation, ConversationSummary, Envelope, KeyKind, KeyState, McpServer, ModelEntry, NoticeKind, Send } from '../../shared/assistant_record'
+import type { Said, Checked, Conversation, ConversationSummary, Envelope, KeyKind, KeyState, McpServer, ModelEntry, NoticeKind, Send } from '../../shared/assistant_record'
 
 /** The assistant's calls: in the app they go to the main process, which holds the keys and runs the turns; in a browser a recorded conversation answers. */
 export type AssistantApi = {
   send: (input: Send) => Promise<{ conversation: string; turn: string }>
   stop: (conversation: string) => Promise<boolean>
   decide: (card: string, accept: boolean) => Promise<boolean>
-  undo: (conversation: string, card: string) => Promise<{ text: string; error?: boolean }>
+  undo: (conversation: string, card: string) => Promise<{ said: Said; error?: boolean }>
   models: () => Promise<{ models: ModelEntry[]; error?: { kind: NoticeKind; text: string } }>
   keyState: () => Promise<KeyState>
   setKey: (kind: KeyKind, value: string) => Promise<Result>

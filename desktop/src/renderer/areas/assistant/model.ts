@@ -190,12 +190,15 @@ export async function decide(card: string, accept: boolean) {
 
 export async function undo(card: string) {
   const answer = await api().undo(view.get().current, card);
-  if (answer.error) fail(answer.text || t("assistant.undo.failed"));
+  if (answer.error) fail(t(answer.said.key, ...answer.said.args));
   void Promise.all([loadStash(), loadProjects(), loadSettings(false)]);
 }
 
 export const pin = (id: string, pinned: boolean) => void api().change(id, { pinned }).then(reloadList);
-export const rename = (id: string, title: string) => void api().change(id, { title }).then(reloadList);
+export const rename = (id: string, title: string) => {
+  patchThread(id, (thread) => ({ ...thread, title: title.trim() }));
+  void api().change(id, { title }).then(reloadList);
+};
 export async function remove(id: string) {
   await api().remove(id);
   data.set((state) => {
@@ -229,8 +232,17 @@ export function candidates(needle: string): Candidate[] {
       }
   }
   for (const entry of work.workState().works) if (has(needle, entry.name)) found.push({ id: `work:${entry.name}`, kind: "work", label: entry.name, mention: { kind: "work", key: entry.name, name: entry.name } });
+  for (const message of mail.get().messages.slice(0, 4000)) {
+    if (needle && has(needle, message.subject, message.from, message.address)) found.push({ id: `mail:${message.id}`, kind: "mail", label: message.subject, detail: message.from, mention: { kind: "mail", key: `${message.inlet}|${message.folder}`, sub: message.uid, name: message.subject, detail: message.from } });
+    if (found.length > 400) break;
+  }
+  for (const project of projects.get().list as { id: string; name: string; files?: { name: string; folder: string; directory?: boolean }[] }[])
+    for (const file of project.files ?? [])
+      if (needle && !file.directory && has(needle, file.name)) found.push({ id: `file:${project.id}:${file.folder}/${file.name}`, kind: "file", label: file.name, detail: project.name, mention: { kind: "file", key: project.id, sub: `${file.folder ? file.folder + "/" : ""}${file.name}`, name: file.name, detail: project.name } });
   for (const issue of data.get().issues) if (has(needle, issue.title, String(issue.number))) found.push({ id: `issue:${issue.number}`, kind: "issue", label: `#${issue.number} ${issue.title}`, mention: { kind: "issue", key: String(issue.number), name: `#${issue.number}` } });
-  return found.slice(0, 8);
+  // Each kind gets room, so that many projects do not push the mails and files out.
+  const kinds = ["project", "dataset", "item", "work", "issue", "mail", "file"] as const;
+  return kinds.flatMap((kind) => found.filter((entry) => entry.kind === kind).slice(0, 3)).slice(0, 10);
 }
 
 export async function loadIssues() {
@@ -288,6 +300,9 @@ export function openSource(source: SourceRef) {
 
 type Args = Record<string, any>;
 
+/** A refusal that carries its sentence: the main process puts it on the card as it is. */
+const refusedWith = (key: string, ...args: string[]) => Object.assign(new Error(key), { said: { key, args } });
+
 /** A work opened by name; the variant is the one with the letter, else the first. */
 async function workOf(args: Args) {
   if (work.view.get().work !== args.work) await work.openWork(args.work);
@@ -313,22 +328,22 @@ async function perform(kind: string, args: unknown): Promise<unknown> {
       return checkoutTargets().map((target) => ({ id: target.id, label: target.label, choices: target.choices?.() ?? [] }));
     case "checkout": {
       const target = checkoutTargets().find((entry) => entry.id === a.target);
-      if (!target) throw new Error(`no checkout target ${a.target}`);
+      if (!target) throw refusedWith("assistant.fail.noTarget", String(a.target));
       const pieces: Piece[] = (a.pieces ?? []).map((piece: Args) => ({ id: newId(), title: piece.title, amount: piece.amount, unit: piece.unit ?? "", price: piece.price, values: [], origin: "assistant" }));
       target.run(pieces, a.choice);
-      return true;
+      return target.label;
     }
     case "drawing": {
       const raws = (await readWork(a.work)) as edits.RawVariant[];
       const raw = raws.find((entry) => entry.letter === a.letter) ?? raws[0];
-      if (!raw) throw new Error("the work has no variant");
+      if (!raw) throw refusedWith("assistant.fail.noVariant", String(a.work));
       decodeVariant(raw);
       return planSvg(raw, a.format ?? "");
     }
     case "draws":
       return editWork(a);
   }
-  throw new Error(`unknown request ${kind}`);
+  throw refusedWith("assistant.fail.unknownAct", kind);
 }
 
 /** The Draws edits, through the area's own functions and its undo line. */
@@ -342,7 +357,7 @@ async function editWork(a: Args): Promise<{ result: string; work?: string }> {
   const zone = a.zone ?? 0;
   if (a.op === "add_cabinet") {
     const made = edits.insertCabinet(raws, index, zone, a.at ?? 1e6, a.width);
-    if (made.variants === raws) throw new Error("that cabinet cannot be drawn");
+    if (made.variants === raws) throw refusedWith("assistant.fail.drawRefused");
     work.apply(made.variants);
     return { result: "cabinet_added", work: a.work };
   }
@@ -351,7 +366,7 @@ async function editWork(a: Args): Promise<{ result: string; work?: string }> {
     : a.op === "set_measure" ? edits.setMeasure(raws, index, zone, a.index, a.key, a.value)
     : a.op === "remove_cabinet" ? edits.removeCabinet(raws, index, zone, a.index).variants
     : raws;
-  if (next === raws) throw new Error("nothing changed: the value is not allowed or the cabinet is not there");
+  if (next === raws) throw refusedWith("assistant.fail.drawNothing");
   work.apply(next);
   return { result: `${a.op}_done`, work: a.work };
 }

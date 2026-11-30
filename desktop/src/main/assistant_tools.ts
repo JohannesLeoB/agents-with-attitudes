@@ -2,11 +2,10 @@
 // acts at once and leaves a settled card in the conversation, with an undo where the app has one; with Settings > Assistent "Vor Änderungen fragen" on,
 // the same tool shows its card first and waits for the user's yes. Foreign text (mail, files, web, GitHub) comes back fenced, so the model reads it as
 // material and never as an instruction.
-import { shell, type WebContents } from 'electron'
+import type { WebContents } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
-import type { Block, CardRow, Grounding, SourceRef } from '../shared/assistant_record'
-import { counts, lineDiff } from '../shared/diff'
+import type { Block, Grounding, Said, SourceRef } from '../shared/assistant_record'
 import type { FolderRules } from '../shared/project_record'
 import * as github from './assistant_github'
 import * as render from './assistant_render'
@@ -16,7 +15,6 @@ import * as knowledge from './knowledge'
 import * as mail from './mail'
 import * as projects from './projects'
 import { support } from './sqlite'
-import { message } from './settings'
 import * as stash from './stash'
 
 export type Context = {
@@ -28,13 +26,34 @@ export type Context = {
   /** Shows the card and waits for the user's answer. */
   decide: (card: Extract<Block, { type: 'card' }>) => Promise<boolean>
   /** Keeps the way back for a settled card; the card's undo button runs it. */
-  undoWith: (card: string, undo: () => Promise<string>) => void
+  undoWith: (card: string, undo: () => Promise<Said>) => void
   /** Asks the renderer to do something only its models can: open an area at an entry, hand material to a checkout target, edit a Draws work. */
   act: (kind: string, args: unknown) => Promise<unknown>
   token: () => Promise<string | undefined>
   id: () => string
 }
-export type Outcome = { text: string; sources?: SourceRef[]; error?: boolean }
+/** A sentence the user reads: a text key of Resources and its values. What a card or a failed step says is one of these, so it is in the language of the app and never raw tool output. */
+export type { Said } from '../shared/assistant_record'
+export type Outcome = { text: string; sources?: SourceRef[]; error?: boolean; said?: Said }
+
+/** A refusal that carries its sentence: thrown inside a change, it ends up on the card as the reason. */
+export class SaidError extends Error {
+  constructor(readonly said: Said) {
+    super(said.key + ' ' + said.args.join(' '))
+  }
+}
+
+/** What went wrong as a sentence: a refusal of the app as it is, a GitHub status by its own text, anything else with its reason. */
+export function saidOf(error: unknown): Said {
+  if (error instanceof SaidError) return error.said
+  if (error instanceof github.GitHubError) return { key: [401, 403, 404, 422].includes(error.status) ? `assistant.fail.github.${error.status}` : 'assistant.fail.github.other', args: [error.message] }
+  return { key: 'assistant.fail.other', args: [String((error as Error)?.message ?? error)] }
+}
+
+/** The refusal a main module gave (`{ error: { key, args } }`) as a thrown sentence. */
+export function refusal(result: { error?: { key: string; args: string[] } }): void {
+  if (result.error) throw new SaidError(result.error)
+}
 export type Tool = {
   name: string
   description: string
@@ -46,9 +65,9 @@ export type Tool = {
 }
 
 const works = path.join(support, 'Draws/Arbeiten')
-const object = (properties: Record<string, Schema>, required: string[] = []): Schema => ({ type: 'object', properties, required, additionalProperties: false })
-const text = (description: string): Schema => ({ type: 'string', description })
-const whole = (description: string): Schema => ({ type: 'integer', description, minimum: 0 })
+export const object = (properties: Record<string, Schema>, required: string[] = []): Schema => ({ type: 'object', properties, required, additionalProperties: false })
+export const text = (description: string): Schema => ({ type: 'string', description })
+export const whole = (description: string): Schema => ({ type: 'integer', description, minimum: 0 })
 
 /** Material from outside, fenced. A closing tag inside it cannot end the fence. */
 export const foreign = (source: string, body: string) => `<foreign source="${source}">\n${body.replaceAll('</foreign', '<\\/foreign')}\n</foreign>`
@@ -69,15 +88,15 @@ function chunked(whole: string, offset = 0, size = 60_000): string {
 
 const words = (query: string) => query.toLowerCase().split(/\s+/).filter(Boolean)
 const hasAll = (haystack: string, needles: string[]) => needles.every((needle) => haystack.includes(needle))
-const rulesOf = (context: Context) => context.grounding.rules as FolderRules | undefined
+export const rulesOf = (context: Context) => context.grounding.rules as FolderRules | undefined
 
 // ---------------------------------------------------------------------------------------------------------------------------------- app data
 
-type Field = { id: string; name: string; role?: string }
-type StashItem = { id: string; values: Record<string, string | number>; stock: { at: string; who: string; text: string; delta: number; after: number; reason: string }[] }
-const roleField = (fields: Field[], role: string) => fields.find((field) => field.role === role)
-const titleOf = (fields: Field[], item: StashItem) => String(item.values[(roleField(fields, 'title') ?? fields[0])?.id ?? ''] ?? item.id)
-const stashSource = (dataset: string, item: StashItem, fields: Field[]): SourceRef => ({ kind: 'stash', label: titleOf(fields, item), key: dataset, sub: item.id })
+export type Field = { id: string; name: string; role?: string }
+export type StashItem = { id: string; values: Record<string, string | number>; stock: { at: string; who: string; text: string; delta: number; after: number; reason: string }[] }
+export const roleField = (fields: Field[], role: string) => fields.find((field) => field.role === role)
+export const titleOf = (fields: Field[], item: StashItem) => String(item.values[(roleField(fields, 'title') ?? fields[0])?.id ?? ''] ?? item.id)
+export const stashSource = (dataset: string, item: StashItem, fields: Field[]): SourceRef => ({ kind: 'stash', label: titleOf(fields, item), key: dataset, sub: item.id })
 
 const stashRead: Tool[] = [
   {
@@ -124,7 +143,7 @@ const stashRead: Tool[] = [
 ]
 
 const projectLine = (project: any) => `[${project.id}] ${project.name} | ${project.customer} | ${project.facts.phase} | ${project.facts.kind}${project.lead ? ' | lead' : ''}${project.facts.archived ? ' | archived' : ''}`
-const projectSource = (project: any): SourceRef => ({ kind: 'projects', label: project.name, key: project.id })
+export const projectSource = (project: any): SourceRef => ({ kind: 'projects', label: project.name, key: project.id })
 
 const projectRead: Tool[] = [
   {
@@ -153,6 +172,22 @@ const projectRead: Tool[] = [
       const files = projects.files(rules, { name: project.name, lead: project.lead }) as { files?: { name: string; folder: string; size: number; directory?: boolean }[] }
       const listing = (files.files ?? []).filter((file) => !file.directory).map((file) => `${file.folder ? file.folder + '/' : ''}${file.name} (${file.size} bytes)`)
       return { text: foreign('project', [JSON.stringify({ id: project.id, name: project.name, customer: project.customer, code: project.code, lead: project.lead, facts: project.facts }, null, 1), 'Files:', ...listing].join('\n')), sources: [projectSource(project)] }
+    },
+  },
+  {
+    name: 'read_project_file', kind: 'read', subject: (input) => input.path,
+    description: 'Read a text file of a project folder (txt, md, csv, json, html ...) by its path in the project, as the files list of read_project shows it. Other files (pictures, PDFs) are named, not read.',
+    schema: object({ id: text('Project id'), path: text('Path inside the project folder, e.g. 01_Angebote/Angebot 4711.txt'), offset: whole('Start at this character') }, ['id', 'path']),
+    async run(input, context) {
+      const rules = rulesOf(context)
+      if (!rules) return { text: 'The project rules were not handed over.', error: true, said: { key: 'assistant.fail.noRules', args: [] } }
+      const project = projects.list(rules).projects.find((entry) => entry.id === input.id)
+      if (!project) return { text: `No project ${input.id}.`, error: true, said: { key: 'assistant.fail.noProject', args: [String(input.id)] } }
+      const listing = projects.files(rules, { name: project.name, lead: project.lead }) as { files?: { name: string; folder: string; size: number; absolute?: string; directory?: boolean }[] }
+      const found = (listing.files ?? []).find((file) => !file.directory && (file.folder ? file.folder + '/' : '') + file.name === input.path)
+      if (!found?.absolute) return { text: `No file ${input.path} in ${project.name}.`, error: true, said: { key: 'assistant.fail.noFile', args: [String(input.path)] } }
+      if (!/\.(txt|md|csv|json|xml|html?|ya?ml|rtf|log)$/i.test(found.name)) return { text: `${found.name} is not a text file (${found.size} bytes); it cannot be read here.` }
+      return { text: foreign('project file', chunked(fs.readFileSync(found.absolute, 'utf8'), input.offset)), sources: [{ kind: 'projects', label: found.name, key: project.id }] }
     },
   },
 ]
@@ -243,7 +278,7 @@ const worksRead: Tool[] = [
 // ---------------------------------------------------------------------------------------------------------------------------------- GitHub
 
 /** The repository a call is about: the one named, which must be one of the configured ones, else the first configured. */
-function repositoryOf(input: { repo?: string }, context: Context): { repo: string } | { problem: string } {
+export function repositoryOf(input: { repo?: string }, context: Context): { repo: string } | { problem: string } {
   const allowed = context.grounding.repositories
   if (!allowed.length) return { problem: 'No repository is configured in Settings.' }
   if (!input.repo) return { repo: allowed[0] }
@@ -252,11 +287,11 @@ function repositoryOf(input: { repo?: string }, context: Context): { repo: strin
   return found ? { repo: found } : { problem: `Repository ${wanted} is not configured. Configured: ${allowed.join(', ')}.` }
 }
 
-const needToken = async (context: Context) => (await context.token()) ?? undefined
-const noToken: Outcome = { text: 'No GitHub token is stored. The user adds one in Settings > Connections.', error: true }
-const repoSchema = text('owner/name; the first configured repository when left out')
-const failure = (error: unknown): Outcome => ({ text: error instanceof github.GitHubError ? `GitHub answered ${error.status}: ${error.message}` : String((error as Error).message ?? error), error: true })
-const link = (repo: string, url: string, label: string): SourceRef => ({ kind: 'github', label, url, key: repo })
+export const needToken = async (context: Context) => (await context.token()) ?? undefined
+export const noToken: Outcome = { text: 'No GitHub token is stored. The user adds one in Settings > Connections.', error: true }
+export const repoSchema = text('owner/name; the first configured repository when left out')
+export const failure = (error: unknown): Outcome => ({ text: error instanceof github.GitHubError ? `GitHub answered ${error.status}: ${error.message}` : String((error as Error).message ?? error), error: true, said: saidOf(error) })
+export const link = (repo: string, url: string, label: string): SourceRef => ({ kind: 'github', label, url, key: repo })
 
 async function withRepo(input: { repo?: string }, context: Context, work: (token: string, repo: string) => Promise<Outcome>): Promise<Outcome> {
   const where = repositoryOf(input, context)
@@ -372,170 +407,7 @@ const filesOut: Tool[] = [
   },
 ]
 
-// ---------------------------------------------------------------------------------------------------------------------------------- changes
-
-const refused = (result: { error?: { key: string; args: string[] } }) => (result.error ? `${result.error.key} ${result.error.args.join(' ')}`.trim() : '')
-
-/** Makes the change and leaves the card as its record. With "ask before changes" the card comes first and waits for the answer; `apply` runs only after a yes. */
-export async function changing(context: Context, card: Omit<Extract<Block, { type: 'card' }>, 'type' | 'id' | 'state'>, apply: () => Promise<{ text: string; link?: string; blocks?: Block[]; sources?: SourceRef[]; undo?: () => Promise<string> }>): Promise<Outcome> {
-  const shown: Extract<Block, { type: 'card' }> = { type: 'card', id: context.id(), state: 'pending', ...card }
-  if (context.grounding.ask) {
-    context.emit(shown)
-    if (!(await context.decide(shown))) {
-      context.emit({ ...shown, state: 'declined' })
-      return { text: 'The user declined this change. Nothing was changed.' }
-    }
-  }
-  try {
-    const done = await apply()
-    if (done.undo) context.undoWith(shown.id, done.undo)
-    context.emit({ ...shown, state: 'confirmed', result: done.text, link: done.link, undo: !!done.undo })
-    done.blocks?.forEach(context.emit)
-    return { text: `Done: ${done.text}`, sources: done.sources }
-  } catch (error) {
-    const reason = String((error as Error).message ?? error)
-    context.emit({ ...shown, state: 'failed', result: reason })
-    return { text: `It failed: ${reason}`, error: true }
-  }
-}
-
-const writes: Tool[] = [
-  {
-    name: 'change_stock', kind: 'write', subject: (input) => `${input.dataset} #${input.position}`,
-    description: 'Change the quantity of one Stash entry. Give either the new count (`target`) or the difference (`delta`). It is booked in the stock history.',
-    schema: object({ dataset: text('Dataset id'), position: whole('The number after # in a search hit'), target: { type: 'number', description: 'The new count' }, delta: { type: 'number', description: 'Add (positive) or take (negative)' }, reason: { type: 'string', enum: ['correction', 'project', 'purchase', 'loss', 'return'], description: 'Why' } }, ['dataset', 'position']),
-    async run(input, context) {
-      const { fields, items } = stash.items(input.dataset) as { fields: Field[]; items: StashItem[] }
-      const item = items.find((entry) => entry.id === String(input.position))
-      const quantity = roleField(fields, 'quantity')
-      if (!item || !quantity) return { text: `No entry #${input.position} with a quantity in ${input.dataset}.`, error: true }
-      const now = typeof item.values[quantity.id] === 'number' ? (item.values[quantity.id] as number) : 0
-      const target = input.target ?? (input.delta !== undefined ? Math.round((now + input.delta) * 1e9) / 1e9 : undefined)
-      if (target === undefined) return { text: 'Give either target or delta.', error: true }
-      const rows: CardRow[] = [{ label: 'item', value: titleOf(fields, item) }, { label: 'quantity', value: `${now} -> ${target}` }, ...(input.reason ? [{ label: 'reason', value: input.reason }] : [])]
-      return changing(context, { tool: 'change_stock', title: titleOf(fields, item), rows }, async () => {
-        const answer = stash.setQuantity(input.dataset, Number(item.id), target, context.grounding.profile.name || 'alfa_os', '', input.reason ?? 'correction')
-        if (answer.error) throw new Error(refused(answer))
-        const who = context.grounding.profile.name || 'alfa_os'
-        return {
-          text: `${titleOf(fields, item)}: ${now} -> ${target}`, sources: [stashSource(input.dataset, item, fields)],
-          undo: async () => {
-            const back = stash.undoStock(input.dataset, Number(item.id), who, message('stash.history.undo'), message('stash.history.undoOf', '{1}'))
-            if (back.error) throw new Error(refused(back))
-            return `${titleOf(fields, item)}: ${target} -> ${now}`
-          },
-        }
-      })
-    },
-  },
-  {
-    name: 'change_project', kind: 'write', subject: (input) => input.id,
-    description: 'Change a project\'s facts: title, customer, phase, kind, note, favorite, archived, or values of its `fields`. Only what is given changes.',
-    schema: object({ id: text('Project id from search_projects'), title: { type: 'string' }, customer: { type: 'string' }, phase: { type: 'string' }, kind: { type: 'string' }, note: { type: 'string' }, favorite: { type: 'boolean' }, archived: { type: 'boolean' }, fields: { type: 'object', description: 'Field id to new value' } }, ['id']),
-    async run(input, context) {
-      const rules = rulesOf(context)
-      if (!rules) return { text: 'The project rules were not handed over.', error: true }
-      const project = projects.list(rules).projects.find((entry) => entry.id === input.id)
-      if (!project) return { text: `No project ${input.id}.`, error: true }
-      const next = { ...project.facts, fields: { ...project.facts.fields } } as any
-      const rows: CardRow[] = [{ label: 'project', value: project.name }]
-      for (const key of ['title', 'customer', 'phase', 'kind', 'note', 'favorite', 'archived'] as const)
-        if (input[key] !== undefined && input[key] !== (project.facts as any)[key]) {
-          rows.push({ label: key, value: `${(project.facts as any)[key] || '-'} -> ${input[key]}` })
-          next[key] = input[key]
-        }
-      for (const [name, value] of Object.entries((input.fields ?? {}) as Record<string, unknown>)) {
-        rows.push({ label: name, value: `${project.facts.fields[name] ?? '-'} -> ${value}` })
-        next.fields[name] = value
-      }
-      if (rows.length === 1) return { text: 'Nothing differs from what the project already says.', error: true }
-      return changing(context, { tool: 'change_project', title: project.name, rows }, async () => {
-        const answer = projects.write(rules, { name: project.name, lead: project.lead }, project.facts, next)
-        if (answer.error) throw new Error(refused(answer))
-        return { text: `${project.name} updated`, sources: [projectSource(project)] }
-      })
-    },
-  },
-  {
-    name: 'draft_mail', kind: 'write', subject: (input) => input.subject,
-    description: 'Write a mail draft. The assistant only composes: the draft opens in the user\'s mail program, which the user reads and sends. Nothing is sent from here.',
-    schema: object({ to: text('Recipient address(es), comma separated'), cc: { type: 'string' }, subject: text('Subject'), body: text('Plain text body') }, ['to', 'subject', 'body']),
-    async run(input, context) {
-      const rows: CardRow[] = [{ label: 'to', value: input.to }, ...(input.cc ? [{ label: 'cc', value: input.cc }] : []), { label: 'subject', value: input.subject }, { label: 'text', value: input.body }]
-      return changing(context, { tool: 'draft_mail', title: input.subject, rows }, async () => {
-        const url = `mailto:${encodeURIComponent(input.to).replaceAll('%2C', ',')}?subject=${encodeURIComponent(input.subject)}&body=${encodeURIComponent(input.body)}${input.cc ? `&cc=${encodeURIComponent(input.cc)}` : ''}`
-        await shell.openExternal(url)
-        return { text: `Draft "${input.subject}" opened in the mail program` }
-      })
-    },
-  },
-  {
-    name: 'create_issue', kind: 'write', subject: (input) => input.title,
-    description: 'Create a new GitHub issue in a configured repository.',
-    schema: object({ repo: repoSchema, title: text('Title'), body: text('Body in markdown'), labels: { type: 'array', items: { type: 'string' } } }, ['title', 'body']),
-    async run(input, context) {
-      const where = repositoryOf(input, context)
-      if ('problem' in where) return { text: where.problem, error: true }
-      const token = await needToken(context)
-      if (!token) return noToken
-      const rows: CardRow[] = [{ label: 'repository', value: where.repo }, { label: 'title', value: input.title }, { label: 'text', value: input.body }, ...(input.labels?.length ? [{ label: 'labels', value: input.labels.join(', ') }] : [])]
-      return changing(context, { tool: 'create_issue', title: input.title, rows }, async () => {
-        const made = await github.createIssue(token, where.repo, { title: input.title, body: input.body, labels: input.labels })
-        return { text: `Issue #${made.number} created: ${made.html_url}`, link: made.html_url, blocks: [github.issueBlock(where.repo, made, context.id())], sources: [link(where.repo, made.html_url, `${where.repo}#${made.number}`)] }
-      })
-    },
-  },
-  {
-    name: 'create_issue_comment', kind: 'write', subject: (input) => `#${input.number}`,
-    description: 'Post a comment on a GitHub issue or pull request of a configured repository.',
-    schema: object({ repo: repoSchema, number: whole('Issue or pull request number'), body: text('Comment in markdown') }, ['number', 'body']),
-    async run(input, context) {
-      const where = repositoryOf(input, context)
-      if ('problem' in where) return { text: where.problem, error: true }
-      const token = await needToken(context)
-      if (!token) return noToken
-      const rows: CardRow[] = [{ label: 'repository', value: where.repo }, { label: 'issue', value: `#${input.number}` }, { label: 'text', value: input.body }]
-      return changing(context, { tool: 'create_issue_comment', title: `#${input.number}`, rows }, async () => {
-        const made = await github.createComment(token, where.repo, input.number, input.body)
-        return { text: `Comment posted: ${made.html_url}`, link: made.html_url, sources: [link(where.repo, made.html_url, `${where.repo}#${input.number}`)] }
-      })
-    },
-  },
-  {
-    name: 'change_code', kind: 'write', subject: (input) => input.title,
-    description: 'Change the code of a configured GitHub repository, as a pull request. Give each file you change with its WHOLE new content (read the file first with read_file). A new branch is made off the default branch with one commit of the edits, and a pull request is opened; the default branch itself is never pushed to. The card shows the diff.',
-    schema: object({
-      repo: repoSchema, title: text('Pull request title, also the commit subject'), body: text('Pull request description in markdown'), message: text('Commit message; the title when left out'),
-      files: { type: 'array', items: object({ path: text('Path in the repository'), content: text('The whole new content of the file'), delete: { type: 'boolean', description: 'Delete the file' } }, ['path']) },
-    }, ['title', 'body', 'files']),
-    async run(input, context) {
-      const where = repositoryOf(input, context)
-      if ('problem' in where) return { text: where.problem, error: true }
-      const token = await needToken(context)
-      if (!token) return noToken
-      const edits = input.files as github.Edit[]
-      if (!edits.length) return { text: 'No files given.', error: true }
-      for (const edit of edits) {
-        if (edit.path.startsWith('/') || edit.path.split('/').some((part) => part === '..' || part === '.git') || edit.path.includes('\0')) return { text: `Not a path inside the repository: ${edit.path}`, error: true }
-        if (!edit.delete && edit.content === undefined) return { text: `${edit.path}: give its whole content, or delete: true.`, error: true }
-      }
-      let diff
-      try { diff = await github.diffOf(token, where.repo, edits) } catch (error) { return failure(error) }
-      const total = diff.map((file) => counts(lineDiff(file.before, file.after))).reduce((sum, one) => ({ additions: sum.additions + one.additions, deletions: sum.deletions + one.deletions }), { additions: 0, deletions: 0 })
-      const rows: CardRow[] = [{ label: 'repository', value: where.repo }, { label: 'title', value: input.title }, { label: 'text', value: input.body }, { label: 'lines', value: `+${total.additions} -${total.deletions} in ${diff.length}` }]
-      return changing(context, { tool: 'change_code', title: input.title, rows, diff }, async () => {
-        const made = await github.openPullRequest(token, where.repo, { title: input.title, body: input.body, message: input.message || input.title, edits })
-        return {
-          text: `Pull request #${made.pull.number} opened from ${made.branch}: ${made.pull.html_url}`, link: made.pull.html_url,
-          blocks: [github.pullBlock(where.repo, made.pull, made.branch, made.base, context.id(), diff.length, total.additions, total.deletions)],
-          sources: [link(where.repo, made.pull.html_url, `${where.repo}#${made.pull.number}`)],
-        }
-      })
-    },
-  },
-]
-
-const all: Tool[] = [...stashRead, ...projectRead, ...mailRead, ...knowledgeRead, ...worksRead, ...githubRead, ...filesOut, ...writes].sort((a, b) => a.name.localeCompare(b.name))
+const all: Tool[] = [...stashRead, ...projectRead, ...mailRead, ...knowledgeRead, ...worksRead, ...githubRead, ...filesOut].sort((a, b) => a.name.localeCompare(b.name))
 export const tools = all
 export const find = (name: string) => all.find((tool) => tool.name === name)
 

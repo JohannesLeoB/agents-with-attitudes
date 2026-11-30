@@ -1044,40 +1044,41 @@ scenes.Menu = () => (
   </div>
 )
 
+const Spaced = ({ children }: { children: ReactNode }) => <div className="plate column" style={{ gap: 'var(--size-12)' }}>{children}</div>
 /** The assistant's parts, each on the sample of a conversation about Huber's kitchen. */
 const answerText = 'Herr Huber schreibt, dass der Einbau **zwei Wochen später** kommen soll, und fragt, ob das Angebot 4711 noch gilt.\n\n| Punkt | Stand |\n|---|---|\n| Angebot | 18.400 € netto |\n| Platte | Eiche, sechs Wochen |\n\n- Gültig bis `31.12.2026`\n- [Lieferzeiten](https://www.example.com)'
 const webSource = { kind: 'web' as const, label: 'example.com', url: 'https://www.example.com' }
 const mailSource = { kind: 'mail' as const, label: 'Neuer Termin und Angebot 4711', key: 'a|inbox', sub: 'm1' }
 const drawingSource = { kind: 'draws' as const, label: 'Küche Huber', key: 'Küche Huber' }
 const diffFile = { path: 'desktop/src/renderer/areas/projects/card.tsx', before: 'const rows = [\n  customer,\n  phase,\n  note,\n]\n', after: 'const rows = [\n  customer,\n  phase,\n  deliveryWeeks,\n  note,\n]\n' }
-const stockCard = { id: 'c1', tool: 'change_stock', title: 'Eichenplatte 40 mm', rows: [{ label: 'item', value: 'Eichenplatte 40 mm' }, { label: 'quantity', value: '6 -> 4' }, { label: 'reason', value: 'project' }] }
+const stockCard = { id: 'c1', tool: 'change_stock', title: 'Eichenplatte 40 mm', rows: [{ label: 'item', value: 'Eichenplatte 40 mm' }, { label: 'quantity', value: '6 → 4' }, { label: 'reason', value: 'project' }] }
 scenes.Prose = () => <Plate><Stateful initial={false}>{() => <Prose text={answerText} sources={[webSource]} />}</Stateful></Plate>
-scenes.Thinking = () => <Plate><Thinking text="Erst die Mail suchen, dann das Angebot." live /><Thinking text="Erst die Mail suchen, dann das Angebot." live={false} /></Plate>
+scenes.Thinking = () => <Spaced><Thinking text="Erst die Mail suchen, dann das Angebot." live /><Thinking text="Erst die Mail suchen, dann das Angebot." live={false} /></Spaced>
 scenes.SourceChip = () => <Plate line><SourceChip source={mailSource} onClick={noop} /><SourceChip source={drawingSource} onClick={noop} /><SourceChip source={webSource} /></Plate>
 scenes.ToolStep = () => (
-  <Plate>
+  <Spaced>
     <ToolStep step={{ tool: 'search_mail', label: 'Huber', state: 'running' }} />
     <ToolStep step={{ tool: 'search_mail', label: 'Huber', state: 'done', seconds: 0.4, sources: [mailSource, drawingSource] }} onSource={noop} />
-    <ToolStep step={{ tool: 'read_project', label: '2026-014', state: 'failed', detail: 'No project 2026-014.' }} />
-  </Plate>
+    <ToolStep step={{ tool: 'read_project', label: '2026-014', state: 'failed', fail: { key: 'assistant.fail.noProject', args: ['2026-014'] } }} />
+  </Spaced>
 )
 scenes.SearchResults = () => <Plate><SearchResults query="Eiche massiv Lieferzeit" hits={[{ url: 'https://www.example.org/eiche', title: 'Eiche massiv: Pflege und Lieferzeit', site: 'example.org', age: '2 Tage' }, { url: 'https://www.example.com/lieferzeiten', title: 'Lieferzeiten Arbeitsplatten', site: 'example.com' }]} /></Plate>
 scenes.ImageBlock = () => <Plate><ImageBlock src={sampleSvg} name="Küche Huber A.png" caption="Küche Huber, Variante A" /></Plate>
 scenes.FileBlock = () => <Plate><FileBlock name="Huber Zusammenfassung.pdf" bytes={48213} onOpen={noop} onPreview={noop} onSave={noop} /></Plate>
 scenes.CodeBlock = () => <Plate><CodeBlock title="projekt.json" code={'{\n  "phase": "Planung"\n}'} /></Plate>
-scenes.DiffBlock = () => <Plate><DiffBlock files={[diffFile, { path: 'desktop/src/shared/neu.ts', before: '', after: 'export const a = 1\n', created: true }]} /></Plate>
+scenes.DiffBlock = () => <Spaced><DiffBlock files={[diffFile, { path: 'desktop/src/shared/neu.ts', before: '', after: 'export const a = 1\n', created: true }]} /></Spaced>
 scenes.ConfirmCard = () => (
-  <Plate>
+  <Spaced>
     <ConfirmCard card={{ ...stockCard, state: 'pending' }} onDecide={noop} onUndo={noop} />
-    <ConfirmCard card={{ ...stockCard, state: 'confirmed', result: 'Eichenplatte 40 mm: 6 -> 4', undo: true }} onDecide={noop} onUndo={noop} />
+    <ConfirmCard card={{ ...stockCard, state: 'confirmed', result: { key: 'assistant.done.change_stock', args: ['Eichenplatte 40 mm', '6', '4'] }, undo: true }} onDecide={noop} onUndo={noop} />
     <ConfirmCard card={{ id: 'c2', tool: 'change_code', title: 'Lieferzeit anzeigen', rows: [{ label: 'repository', value: 'owner/name' }], diff: [diffFile], state: 'pending' }} onDecide={noop} onUndo={noop} />
-    <ConfirmCard card={{ ...stockCard, id: 'c3', state: 'failed', result: 'The stock cannot be written.' }} onDecide={noop} onUndo={noop} />
-  </Plate>
+    <ConfirmCard card={{ ...stockCard, id: 'c3', state: 'failed', result: { key: 'assistant.fail.github.403', args: ['Resource not accessible'] } }} onDecide={noop} onUndo={noop} />
+  </Spaced>
 )
 scenes.IssueCard = () => <Plate><IssueCard repo="owner/name" number={112} title="Lieferzeit aus dem Angebot übernehmen" state="open" labels={['assistant', 'bauauftrag']} body={'Das Angebot nennt keine Lieferzeit.\n\n- am Angebot ablegen'} comments={2} url="https://github.com" /></Plate>
 scenes.PullCard = () => <Plate><PullCard repo="owner/name" number={113} title="Lieferzeit anzeigen" branch="assistant/lieferzeit-m3x" base="main" state="open" files={1} additions={4} deletions={1} url="https://github.com" /></Plate>
 scenes.Suggestions = () => <Plate><Suggestions items={['Antwort an Herrn Huber entwerfen', 'Liefertermin der Platte vormerken']} onPick={noop} /></Plate>
-scenes.Notice = () => <Plate><Notice kind="refusal" /><Notice kind="max_tokens" /><Notice kind="rate_limit" text="Retry after 20 s" /><Notice kind="stopped" /></Plate>
+scenes.Notice = () => <Spaced><Notice kind="refusal" /><Notice kind="max_tokens" /><Notice kind="rate_limit" text="Retry after 20 s" /><Notice kind="stopped" /></Spaced>
 scenes.UserLine = () => <Plate><UserLine attachments={<Chip icon="doc">Skizze.pdf</Chip>}>Fass die Mail von gestern zusammen und such das Angebot dazu.</UserLine></Plate>
 scenes.AnswerFrame = () => <Plate><AnswerFrame><ToolStep step={{ tool: 'search_mail', label: 'Huber', state: 'done', seconds: 0.4, sources: [mailSource] }} /><Prose text="Das Angebot gilt bis 31.12.2026." /></AnswerFrame></Plate>
 scenes.Enter = () => <Plate><Enter><Chip>Tritt mit der Bewegung der App ein</Chip></Enter></Plate>
@@ -1089,7 +1090,7 @@ scenes.FloatingLane = () => (
     </FloatingLane>
   </div>
 )
-scenes.EvidenceFoot = () => <Plate><EvidenceFoot evidence={{ read: [mailSource, drawingSource, webSource], changed: [{ id: 'a', title: 'Eichenplatte 40 mm' }], failed: [{ id: 'b', title: '#98', reason: 'GitHub answered 403' }] }} onSource={noop} /></Plate>
+scenes.EvidenceFoot = () => <Spaced><EvidenceFoot evidence={{ read: [mailSource, drawingSource, webSource], changed: [{ id: 'a', title: 'Eichenplatte 40 mm' }], failed: [{ id: 'b', title: '#98', reason: { key: 'assistant.fail.github.403', args: ['Resource not accessible'] } }] }} onSource={noop} /></Spaced>
 scenes.AskField = () => (
   <Plate>
     <Stateful initial="Fass zusammen">
@@ -1104,7 +1105,7 @@ scenes.MentionMenu = () => (
     </div>
   </div>
 )
-scenes.SecretField = () => <Plate><SecretField stored prompt="Schlüssel eintragen" label="Schlüssel" onCommit={noop} /><SecretField stored={false} prompt="Schlüssel eintragen" label="Schlüssel" onCommit={noop} /></Plate>
+scenes.SecretField = () => <Spaced><SecretField stored prompt="Schlüssel eintragen" label="Schlüssel" onCommit={noop} /><SecretField stored={false} prompt="Schlüssel eintragen" label="Schlüssel" onCommit={noop} /></Spaced>
 
 export function mount(name: string, element: HTMLElement) {
   const style = document.createElement('style')

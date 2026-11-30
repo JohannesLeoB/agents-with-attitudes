@@ -123,12 +123,14 @@ const plugins = [
           module.exports = { jsx, jsxs: jsx, jsxDEV: jsx, Fragment: R.Fragment }`,
         loader: 'js',
       }))
-      b.onResolve({ filter: /core\/texts$/ }, () => ({ path: 'texts', namespace: 'texts' }))
+      b.onResolve({ filter: /(core\/|^\.\/)texts$/ }, () => ({ path: 'texts', namespace: 'texts' }))
       b.onLoad({ filter: /.*/, namespace: 'texts' }, () => ({
         contents: `const table = ${JSON.stringify(texts)};
           const fill = (s, v) => v.reduce((x, y, i) => x.replaceAll('{' + (i + 1) + '}', String(y)), s);
           export const locale = 'de-DE';
           export const named = (k, f) => (table[k] === undefined ? f : t(k));
+          export const language = 'de';
+          export const statusLabel = (v, s) => named(v + '.status.' + s, s);
           export const t = (k, ...v) => { const s = table[k]; return fill(typeof s === 'string' ? s : s?.other ?? k, v) };
           export const tn = (k, n, ...v) => { const s = table[k]; const f = typeof s === 'string' ? s : n === 1 ? s?.one ?? s?.other : s?.other; return fill((f ?? k).replace('%lld', String(n)), v) };`,
         loader: 'js',

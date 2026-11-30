@@ -29,7 +29,7 @@ function Credential({ kind, label, check }: { kind: KeyKind; label: string; chec
     try {
       setResult(await check());
     } catch (error) {
-      setResult({ ok: false, detail: String((error as Error)?.message ?? error) });
+      setResult({ ok: false, detail: String((error as Error)?.message ?? error), said: { key: "assistant.fail.other", args: [String((error as Error)?.message ?? error)] } });
     } finally {
       setBusy(false);
     }
@@ -39,7 +39,7 @@ function Credential({ kind, label, check }: { kind: KeyKind; label: string; chec
       <FieldRow label={label} sub={stored && stored !== "none" ? t(`assistant.keys.state.${stored}`) : t("assistant.keys.state.none")}>
         <SecretField stored={!!stored && stored !== "none"} prompt={t("assistant.keys.prompt")} label={label} onCommit={(value) => void keep(value)} />
       </FieldRow>
-      <FieldRow label={t("assistant.check.label")} sub={result ? (result.ok ? t("assistant.check.ok", result.detail) : t("assistant.check.failed", result.detail)) : undefined}>
+      <FieldRow label={t("assistant.check.label")} sub={result ? (result.ok ? t("assistant.check.ok", result.detail) : result.said ? t(result.said.key, ...result.said.args) : t("assistant.check.failed", result.detail)) : undefined}>
         <Buttons>
           <TextButton disabled={busy || !stored || stored === "none"} onClick={() => void run()}>{busy ? t("assistant.check.running") : t("assistant.check.button")}</TextButton>
           {!!stored && stored !== "none" && stored === "app" && <TextButton signal onClick={() => void keep("")}>{t("assistant.keys.forget")}</TextButton>}

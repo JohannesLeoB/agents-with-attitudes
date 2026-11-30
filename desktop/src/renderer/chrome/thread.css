@@ -394,6 +394,10 @@
   background: var(--color-well);
   overflow: hidden;
 }
+.diff-block header b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .diff-block header {
   display: flex;
   align-items: center;
@@ -426,7 +430,8 @@
 .diff-block .line {
   display: flex;
   padding: 0 var(--size-12) 0 0;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   color: var(--color-inkSecondary);
 }
 .diff-block .line i {
@@ -464,27 +469,36 @@
   background: var(--color-lane);
   box-shadow: var(--surface-glass-card);
 }
+/* The head: the kind as a small label over the title; the title breaks between words only, and the state chip drops to its own line when the lane is too narrow. */
 .confirm-card > header,
 .github-card > header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--size-12);
+  gap: var(--size-8) var(--size-12);
 }
 .confirm-card > header > span:nth-child(2),
 .github-card > header > span:nth-child(2) {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 1 var(--size-120);
   min-width: 0;
+}
+.confirm-card > header > .chip,
+.github-card > header > .chip {
+  margin-left: auto;
 }
 .confirm-card > header b,
 .github-card > header b {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 .confirm-card.pending {
   box-shadow: var(--surface-glass-card), 0 0 0 var(--size-2) var(--color-lineStrong);
 }
 .confirm-card.declined,
+.confirm-card.unchanged,
 .confirm-card.failed {
   opacity: var(--opacity-72);
 }
