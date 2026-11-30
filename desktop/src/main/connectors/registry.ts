@@ -7,6 +7,7 @@ import { clockodo } from './clockodo'
 import { failureOf, refuse } from './failure'
 import { google } from './google'
 import * as keychain from './keychain'
+import { imapInlets, mail } from './mailbox'
 import { sevdesk } from './sevdesk'
 import * as store from './store'
 import type { Definition } from './types'
@@ -17,6 +18,7 @@ const fixed: Definition[] = [google, clickup, clockodo, airtable, sevdesk]
 const mailPrefix = 'mail:'
 
 export function definition(id: string): Definition {
+  if (id.startsWith(mailPrefix)) return mail(id.slice(mailPrefix.length))
   return fixed.find((entry) => entry.id === id) ?? refuse('connector.fail.unknown', id)
 }
 
@@ -46,7 +48,7 @@ export async function state(id: string): Promise<ConnectorState> {
 export const states = (ids: string[]) => Promise.all(ids.map(state))
 
 /** Every connection that can exist here: the fixed ones, and one for each mail account of the IMAP kind. */
-export const known = (): string[] => fixed.map((entry) => entry.id)
+export const known = (): string[] => [...fixed.map((entry) => entry.id), ...imapInlets().map((inlet) => mailPrefix + inlet)]
 
 /** Runs the check of a connection with what it holds and remembers how it went. */
 export async function check(id: string): Promise<ConnectorState> {

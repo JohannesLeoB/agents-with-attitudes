@@ -2,6 +2,7 @@
 import type { IpcMainInvokeEvent } from 'electron'
 import type { Failure } from '../../shared/basics'
 import { failureOf } from './failure'
+import * as mailbox from './mailbox'
 import * as registry from './registry'
 
 type Handle = (channel: string, work: (event: IpcMainInvokeEvent, ...args: any[]) => unknown) => void
@@ -17,6 +18,10 @@ export function install(handle: Handle) {
   handle('connectorsDisconnect', (_event, id: string) => guarded(() => registry.disconnect(id)))
   handle('connectorsTakeOver', (_event, id: string) => guarded(() => registry.takeOver(id)))
   handle('connectorsCall', (_event, id: string, op: string, args: unknown[]) => registry.call(id, op, args))
+  handle('mailChange', (_event, inlet: string, folder: string, id: string, next: mailbox.Change) => guarded(() => mailbox.change(inlet, folder, id, next)))
+  handle('mailSend', (event, inlet: string, mail: mailbox.Outgoing, delay: number) =>
+    guarded(() => mailbox.send(inlet, mail, delay, (failure) => event.sender.send('mailSendDone', failure ?? null))))
+  handle('mailUnsend', (_event, token: string) => mailbox.unsend(token))
 }
 
 export const connected = registry.connected

@@ -1,5 +1,5 @@
 // The mail area's state. The mail is the Swift app's cache (in a plain browser, the sample world); both come through the bridge, read per folder.
-// In the app it is read only: a change would be overwritten by Swift's sync, so every write is refused with a notice and changes nothing.
+// In the app a change goes to the server first (IMAP or Gmail) and then into the cache; a refused one changes nothing and says so.
 // Only what is on screen (folder, open cards, drafts, filter) and which messages were filed to a project is kept by this app itself.
 import type { Piece } from "../../core/checkout";
 import type { Result } from "../../../shared/basics";
@@ -12,6 +12,7 @@ import {
   mailMessages,
   mailSend,
   mailUnsend,
+  onMailSendDone,
   type MailAccount,
   type MailBody,
   type MailFolder,
@@ -360,7 +361,7 @@ async function loadBody(message: Message) {
   }
 }
 
-/** Marks a mail read or unread, or flags it. The app refuses (with a notice, unless `quiet`) and changes nothing. */
+/** Marks a mail read or unread, or flags it. A refusal (with a notice, unless `quiet`) changes nothing. */
 async function change(message: Message, next: { unread?: boolean; flagged?: boolean }, quiet = false) {
   const result = await mailChange(message.inlet, message.folder, message.uid, {
     seen: next.unread === undefined ? undefined : !next.unread,
@@ -412,7 +413,7 @@ export const closeCard = (id: string) =>
 export const togglePin = (id: string) =>
   view.set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned.filter((c) => c !== id) : [...s.pinned, id] }));
 
-/** Moves a mail to a folder of its account; the app refuses. */
+/** Moves a mail to a folder of its account. The server gives the mail a new id there; taking the move back needs it. */
 export async function moveTo(id: string, to: string) {
   const state = mail.get();
   const message = state.messages.find((m) => m.id === id);
@@ -420,22 +421,31 @@ export async function moveTo(id: string, to: string) {
   const list = visible(state, search.get().needle);
   const at = list.findIndex((m) => m.id === id);
   const next = list[at + 1] ?? list[at - 1];
-  if (refused(await mailChange(message.inlet, message.folder, message.uid, { folder: to }))) return;
+  const moved = await mailChange(message.inlet, message.folder, message.uid, { folder: to });
+  if (refused(moved)) return;
+  const uid = moved.id ?? message.uid;
   closeCard(id);
   await refresh();
   if (next && state.selected === id) openMessage(next.id);
   const role = roleOf(message.inlet, to);
   const said = role === "archive" ? "mail.toast.archived" : role === "trash" ? "mail.toast.inTrash" : "mail.toast.moved";
+  let there = uid;
+  let back = message.uid;
   notify(
     t(said),
     async () => {
-      await mailChange(message.inlet, to, message.uid, { folder: message.folder });
+      const result = await mailChange(message.inlet, to, there, { folder: message.folder });
+      if (refused(result)) return;
+      back = result.id ?? back;
       await refresh();
-      openMessage(id);
+      const again = mail.get().messages.find((m) => m.inlet === message.inlet && m.uid === back);
+      if (again) openMessage(again.id);
     },
     {
       redo: async () => {
-        await mailChange(message.inlet, message.folder, message.uid, { folder: to });
+        const result = await mailChange(message.inlet, message.folder, back, { folder: to });
+        if (refused(result)) return;
+        there = result.id ?? there;
         closeCard(id);
         await refresh();
       },
@@ -551,28 +561,34 @@ export function plainText(html: string) {
   return document.body.textContent?.trim() ?? "";
 }
 
-/** Sends a draft. The app refuses and the draft stays open; the sample world files the mail under sent. */
+/** Sends a draft. In the app the mail is held for the undo time and then goes out; the sample world files it under sent. A refusal leaves the draft open. */
 export async function send(id: string) {
   const draft = mail.get().drafts.find((d) => d.id === id);
   if (!draft) return;
   if (!hasRecipient(draft)) return void notify(t("mail.toast.recipientMissing"));
   const inlet = draft.inlet ?? account().id;
   const from = `${senderName(inlet)} <${mail.get().accounts.find((a) => a.id === inlet)?.account ?? ""}>`;
-  const result = await mailSend(inlet, {
-    from,
-    to: draft.to,
-    cc: draft.cc,
-    bcc: draft.bcc,
-    subject: draft.subject,
-    text: plainText(draft.html),
-    attachments: draft.attachments.map((a) => ({ id: a.id, filename: a.name, mimeType: a.type, sizeBytes: a.size })),
-  });
-  if (refused(result) || !result.sent) return;
-  const { folder, id: uid } = result.sent;
+  const seconds = undoSeconds(settings.get().undoSend);
+  const result = await mailSend(
+    inlet,
+    {
+      from,
+      to: draft.to,
+      cc: draft.cc,
+      bcc: draft.bcc,
+      subject: draft.subject,
+      text: plainText(draft.html),
+      html: draft.html,
+      attachments: draft.attachments.map((a) => ({ id: a.id, filename: a.name, mimeType: a.type, sizeBytes: a.size })),
+    },
+    seconds,
+  );
+  if (refused(result)) return;
+  const { folder, id: uid } = result.sent ?? { folder: "", id: result.held ?? "" };
+  if (!uid) return;
   closeCard(id);
   view.set((s) => ({ drafts: s.drafts.filter((d) => d.id !== id) }));
   await refresh();
-  const seconds = undoSeconds(settings.get().undoSend);
   const takeBack = async () => {
     await mailUnsend(inlet, folder, uid);
     await refresh();
@@ -592,3 +608,9 @@ export function composeMaterialList(pieces: Piece[]) {
   compose({ subject: t("mail.materialList"), html: `<p><br></p><ul>${lines}</ul>` });
   go("mail");
 }
+
+// A mail that was held for the undo time went out, or did not: the page hears it from the main process.
+onMailSendDone((failure) => {
+  if (failure) fail(t("mail.app.sendFailed", t(failure.key, ...failure.args)));
+  else void refresh();
+});
