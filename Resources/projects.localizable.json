@@ -1264,10 +1264,6 @@
   "projects.link.missing": {
    "de": "Dem Projekt ist noch keine Liste oder kein Projekt des Dienstes zugeordnet",
    "en": "The project is not linked to a list or project of the service yet"
-  },
-  "projects.task.statusChanged": {
-   "de": "„{1}“: {2}",
-   "en": "“{1}”: {2}"
   }
  }
 }

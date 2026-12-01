@@ -428,7 +428,7 @@ export async function moveTask(projectId: string, taskId: string, status: Status
   const task = project?.tasks.find((t) => t.id === taskId);
   if (!project || !task || task.status === status) return;
   if (await setTask(projectId, taskId, { status }))
-    notify(t("projects.task.statusChanged", task.title, STATUS.find(([s]) => s === status)![1]), () => setTask(projectId, taskId, { status: task.status }), {
+    notify(`„${task.title}“: ${STATUS.find(([s]) => s === status)![1]}`, () => setTask(projectId, taskId, { status: task.status }), {
       redo: () => setTask(projectId, taskId, { status }),
     });
 }
