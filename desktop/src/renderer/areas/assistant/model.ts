@@ -235,13 +235,13 @@ export function candidates(needle: string): Candidate[] {
   for (const d of stash.get().datasets) {
     if (has(needle, d.name)) found.push({ id: `dataset:${d.id}`, kind: "dataset", label: d.name, mention: { kind: "dataset", key: d.id, name: d.name } });
     if (needle)
-      for (const item of d.items.slice(0, 4000)) {
+      for (const item of d.items) {
         const name = stashText(d, item, "title");
         if (name && has(needle, name)) found.push({ id: `item:${d.id}:${item.id}`, kind: "item", label: name, detail: d.name, mention: { kind: "item", key: d.id, sub: item.id, name, detail: d.name } });
       }
   }
   for (const entry of work.workState().works) if (has(needle, entry.name)) found.push({ id: `work:${entry.name}`, kind: "work", label: entry.name, mention: { kind: "work", key: entry.name, name: entry.name } });
-  for (const message of mail.get().messages.slice(0, 4000)) {
+  for (const message of mail.get().messages) {
     if (needle && has(needle, message.subject, message.from, message.address)) found.push({ id: `mail:${message.id}`, kind: "mail", label: message.subject, detail: message.from, mention: { kind: "mail", key: `${message.inlet}|${message.folder}`, sub: message.uid, name: message.subject, detail: message.from } });
     if (found.length > 400) break;
   }
@@ -249,9 +249,8 @@ export function candidates(needle: string): Candidate[] {
     for (const file of project.files ?? [])
       if (needle && !file.directory && has(needle, file.name)) found.push({ id: `file:${project.id}:${file.folder}/${file.name}`, kind: "file", label: file.name, detail: project.name, mention: { kind: "file", key: project.id, sub: `${file.folder ? file.folder + "/" : ""}${file.name}`, name: file.name, detail: project.name } });
   for (const issue of data.get().issues) if (has(needle, issue.title, String(issue.number))) found.push({ id: `issue:${issue.number}`, kind: "issue", label: `#${issue.number} ${issue.title}`, mention: { kind: "issue", key: String(issue.number), name: `#${issue.number}` } });
-  // Each kind gets room, so that many projects do not push the mails and files out.
   const kinds = ["project", "dataset", "item", "work", "issue", "mail", "file"] as const;
-  return kinds.flatMap((kind) => found.filter((entry) => entry.kind === kind).slice(0, 3)).slice(0, 10);
+  return kinds.flatMap((kind) => found.filter((entry) => entry.kind === kind));
 }
 
 export async function loadIssues() {

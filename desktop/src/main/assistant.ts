@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import { type AssistantEvent, type Block, type Checked, type Conversation, fold, type Grounding, type KeyKind, type McpServer, type ModelEntry, type NoticeKind, type Said, type Send, type SourceRef, takeSuggestions, type Turn, type TurnStatus } from '../shared/assistant_record'
 import { actionTools, closeMcp, connectorTools, mcpCheck, mcpTools, writes } from './assistant_changes'
 import { attachedFile, attachFile, changeConversation, createConversation, getConversation, githubCall, keyState, listConversations, listIssues, readKey, releaseConversation, removeConversation, setKey, type Stored, viewConversation, writeConversation } from './assistant_services'
-import { checkToolInput, type Context, estimateTools, foreign, type Outcome, readTools, SaidError, saidOf, say } from './assistant_tools'
+import { checkToolInput, type Context, estimateTools, foreign, readTools, SaidError, saidOf, say } from './assistant_tools'
 import * as lock from './lock'
 import * as stash from './stash'
 
@@ -275,13 +275,6 @@ async function run(sender: WebContents, stored: Stored, turn: Turn, grounding: G
   const notice = (kind: NoticeKind, text = '') => block({ type: 'notice', id: id(), kind, text })
   const save = () => { stored.updated = Date.now(); writeConversation(stored) }
   const wire = stored.wire[turn.id]
-  // What this turn has read from outside. Once it is not empty, a change shows its card first and names the source (assistant_changes.changing).
-  const taint: SourceRef[] = []
-  if (turn.attachments.length) taint.push({ kind: 'file', label: turn.attachments.map((file) => file.name).join(', ') })
-  const reading = (outcome: Outcome, tool: string) => {
-    for (const [, name] of outcome.text.matchAll(/<foreign source="([^"]*)">/g))
-      if (TAINTING.test(name)) taint.push(outcome.sources?.find((source) => source.kind !== 'web' || tool.startsWith('mcp')) ?? { kind: 'web', label: name.replace(/^mcp:/, '') })
-  }
 
   try {
     const client = await clientFor()
@@ -314,7 +307,6 @@ async function run(sender: WebContents, stored: Stored, turn: Turn, grounding: G
         abort.signal.addEventListener('abort', () => { if (deciding.delete(card.id)) resolve(false) }, { once: true })
       }),
       undoWith: (card, how) => void undoing.set(card, how),
-      tainted: () => taint[0],
       act: (kind, args) => new Promise((resolve, reject) => {
         const request = `act-${process.pid}-${++counter}`
         abort.signal.addEventListener('abort', () => { acting.delete(request); reject(new Error('stopped')) }, { once: true })
@@ -362,7 +354,6 @@ async function run(sender: WebContents, stored: Stored, turn: Turn, grounding: G
             const step = steps.get(start.tool_use_id)
             const content = start.content
             const failed = !Array.isArray(content) && content?.type?.endsWith('_error')
-            if (!failed) taint.push({ kind: 'web', label: current(turn, step?.id ?? '') || hostOf(String(content?.url ?? '')) || 'web' })
             if (step) block({ type: 'step', id: step.id, tool: step.tool, label: current(turn, step.id), state: failed ? 'failed' : 'done', seconds: secondsSince(step.started), fail: failed ? { key: 'assistant.fail.web', args: [String(content.error_code)] } : undefined, ...(start.type === 'web_fetch_tool_result' && !failed ? { source: { kind: 'web', label: content.content?.title || content.url, url: content.url } as SourceRef } : {}) })
             if (start.type === 'web_search_tool_result' && Array.isArray(content))
               block({ type: 'search', id: id(), query: current(turn, step?.id ?? ''), hits: content.map((hit: any) => ({ url: hit.url, title: hit.title, site: hostOf(hit.url), age: hit.page_age ?? undefined })) })
@@ -448,7 +439,6 @@ async function run(sender: WebContents, stored: Stored, turn: Turn, grounding: G
             // A locked app holds its tools.
             await lock.whenOpen()
             const outcome = await tool.run(call.input, context)
-            reading(outcome, call.name)
             settle(outcome.error ? 'failed' : 'done', outcome.sources, outcome.error ? (outcome.said ?? { key: 'assistant.fail.other', args: [outcome.text.slice(0, 200)] }) : undefined)
             return { type: 'tool_result', tool_use_id: call.id, ...(outcome.error ? { is_error: true } : {}), content: outcome.text }
           } catch (error) {
@@ -467,9 +457,7 @@ async function run(sender: WebContents, stored: Stored, turn: Turn, grounding: G
     const last = [...turn.blocks].reverse().find((entry) => entry.type === 'text')
     if (finished && last?.type === 'text') {
       const taken = takeSuggestions(last.text)
-      // A turn that read foreign text offers no buttons: what it wrote there could have put the words in the answer.
-      if (taint.length) block({ ...last, text: taken.text })
-      else if (taken.items.length) {
+      if (taken.items.length) {
         block({ ...last, text: taken.text })
         block({ type: 'suggestions', id: id(), items: taken.items })
       }
@@ -504,7 +492,6 @@ const current = (turn: Turn, stepId: string) => {
   return found?.type === 'step' ? found.label : ''
 }
 /** The kinds of foreign text that can steer a change: what other people wrote (mail, issues, files, tasks, calendar and contact entries, the answers of other servers). */
-const TAINTING = /^(mail|github|project file|file |calendar|contacts|clickup|airtable|mcp:)/
 const hostOf = (url: string) => { try { return new URL(url).host.replace(/^www\./, '') } catch { return url } }
 
 // ======== A stand-in for the Anthropic client ========

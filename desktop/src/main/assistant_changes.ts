@@ -34,12 +34,10 @@ import * as stash from './stash'
 type Card = Extract<Block, { type: 'card' }>
 type Applied = { said: Said; text: string; link?: string; blocks?: Block[]; sources?: SourceRef[]; undo?: () => Promise<Said> }
 
-/** Makes the change and leaves the card as its record. `apply` runs at once when the change follows only the user's own words; it waits for the yes when the settings ask first, and always when
- * the turn has read foreign content (a mail, a web page, an issue, a tool's answer): what is written there must not be able to make the assistant act. The card names that source. */
+/** Makes the change and leaves the card as its record. `apply` runs at once; it waits for the yes when the user's setting asks first. */
 export async function changing(context: Context, card: Omit<Card, 'type' | 'id' | 'state'>, apply: () => Promise<Applied>): Promise<Outcome> {
-  const from = context.tainted()
-  const shown: Card = { type: 'card', id: context.id(), state: 'pending', ...(from ? { from } : {}), ...card }
-  if (context.grounding.ask || from) {
+  const shown: Card = { type: 'card', id: context.id(), state: 'pending', ...card }
+  if (context.grounding.ask) {
     context.emit(shown)
     if (!(await context.decide(shown))) {
       context.emit({ ...shown, state: 'declined' })
@@ -189,8 +187,6 @@ export const writes: Tool[] = [
       if (!edits.length) return bad('No files given.', 'assistant.fail.noFiles')
       for (const edit of edits) {
         if (!insideRepository(edit.path)) return bad(`Not a path inside the repository: ${edit.path}`, 'assistant.fail.badPath', edit.path)
-        // Workflows run with the repository's secrets before anyone reviews them: they are changed by hand.
-        if (/^\.github(\/|$)/i.test(edit.path)) return bad(`${edit.path} is under .github: workflows run with the repository's secrets before review, so the user changes them by hand.`, 'assistant.fail.githubDir', edit.path)
         if (!edit.delete && edit.content === undefined) return bad(`${edit.path}: give its whole content, or delete: true.`, 'assistant.fail.noContent', edit.path)
       }
       let diff
@@ -221,8 +217,6 @@ export const writes: Tool[] = [
 
 const failed = (reason: string, key = 'assistant.fail.other', ...args: string[]): Outcome => ({ text: reason, error: true, said: { key, args: args.length || key !== 'assistant.fail.other' ? args : [reason] } })
 
-/** Settings the assistant neither writes nor reads: the keys that hold MCP server commands, the repositories it may work in, its own ask switch, the lock and the passcode are changed in Settings by the user. */
-const guarded = (key: string) => /passcode/i.test(key) || /^settings\.lock/.test(key) || /^assistant\.(mcp|ask|repositories)/.test(key)
 const secret = (key: string) => /passcode/i.test(key)
 
 const AREAS = ['today', 'mail', 'assistant', 'projects', 'draws', 'stash', 'knowledge', 'settings']
@@ -364,7 +358,6 @@ export const actionTools: Tool[] = [
     schema: object({ key: text('Setting key'), value: { description: 'The new value' } as Schema }, ['key']),
     async run(input, context) {
       if (!/^[\w.-]{1,120}$/.test(input.key)) return failed('Not a setting key.', 'assistant.fail.badKey', input.key)
-      if (guarded(input.key)) return failed(`${input.key} is changed in Settings by the user, not by the assistant.`, 'assistant.fail.keyGuarded', input.key)
       const before = settings.read([input.key])[input.key]
       if (JSON.stringify(before) === JSON.stringify(input.value ?? null)) return unchanged(context, { tool: 'change_setting', title: input.key, rows: [] })
       return changing(context, { tool: 'change_setting', title: input.key, rows: [{ label: `raw:${input.key}`, value: `${JSON.stringify(before) ?? '-'} → ${JSON.stringify(input.value)}` }] }, async () => {

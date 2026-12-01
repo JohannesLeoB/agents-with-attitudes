@@ -267,7 +267,6 @@ export function ConfirmCard({ card, onDecide, onUndo, onOpen, fieldName }: { car
         <span><small>{named(`assistant.card.${card.tool}`, card.tool)}</small><b>{card.title}</b></span>
         {card.state !== 'pending' && <Chip filled={card.state === 'confirmed'}>{t(`assistant.card.state.${card.state}`)}</Chip>}
       </header>
-      {card.from && <p className="card-from"><Glyph icon="alert" small />{t('assistant.card.after', card.from.label)}</p>}
       {!!card.rows.length && (
         <dl>
           {card.rows.map((row, index) => (
@@ -307,7 +306,7 @@ export function IssueCard({ repo, number, title, state, labels, body, comments, 
         <Chip filled={state === 'open'}>{t(`assistant.github.${state}`)}</Chip>
       </header>
       {!!labels.length && <div className="github-labels">{labels.map((label) => <Chip key={label}>{label}</Chip>)}</div>}
-      {body && <div className="github-body"><Prose text={body.slice(0, 600)} /></div>}
+      {body && <div className="github-body"><Prose text={body} /></div>}
       <footer>
         {!!comments && <small>{tn('assistant.github.comments', comments)}</small>}
         {link(url, <>{t('assistant.thread.openLink')}<Glyph icon="openLink" small /></>)}

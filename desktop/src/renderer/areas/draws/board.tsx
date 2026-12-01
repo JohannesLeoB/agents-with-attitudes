@@ -78,9 +78,9 @@ function Item({ item, scale, selected }: { item: BoardItem; scale: number; selec
     if (!start) return;
     const dx = (event.clientX - start.x) / scale;
     const dy = (event.clientY - start.y) / scale;
-    const w = Math.max(30, start.item.w + dx);
+    const w = Math.max(1, start.item.w + dx);
     const next = start.resize
-      ? { w, h: start.item.file ? (w * start.item.h) / start.item.w : Math.max(20, start.item.h + dy) }
+      ? { w, h: start.item.file ? (w * start.item.h) / start.item.w : Math.max(1, start.item.h + dy) }
       : { x: Math.round(start.item.x + dx), y: Math.round(start.item.y + dy) };
     onPage((page) => ({ ...page, items: patch(page.items, item.id, next) }), `move:${item.id}`);
   };

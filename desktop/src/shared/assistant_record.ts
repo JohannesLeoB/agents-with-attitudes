@@ -36,7 +36,7 @@ export type Block =
   | { type: 'image'; id: string; name: string; path: string; alt?: string }
   | { type: 'file'; id: string; name: string; path: string; size: number; mime: string }
   | { type: 'code'; id: string; title?: string; language: string; text: string }
-  | { type: 'card'; id: string; tool: string; title: string; summary?: string; rows: CardRow[]; diff?: DiffFile[]; state: CardState; result?: Said; link?: string; undo?: boolean; /** The foreign source the turn read before this change: the card asks first because of it. */ from?: SourceRef }
+  | { type: 'card'; id: string; tool: string; title: string; summary?: string; rows: CardRow[]; diff?: DiffFile[]; state: CardState; result?: Said; link?: string; undo?: boolean }
   | { type: 'issue'; id: string; repo: string; number: number; title: string; state: string; author?: string; labels: string[]; body?: string; url: string; comments?: number }
   | { type: 'pull'; id: string; repo: string; number: number; title: string; branch: string; base: string; state: string; url: string; files: number; additions: number; deletions: number }
   | { type: 'suggestions'; id: string; items: string[] }

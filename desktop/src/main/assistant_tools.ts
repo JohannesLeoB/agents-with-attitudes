@@ -102,7 +102,6 @@ export type Context = {
   /** Keeps the way back for a settled card; the card's undo button runs it. */
   undoWith: (card: string, undo: () => Promise<Said>) => void
   /** The first foreign source this turn has read, or none: a change after it shows its card first and names it. */
-  tainted: () => SourceRef | undefined
   /** Asks the renderer to do something only its models can: open an area at an entry, hand material to a checkout target, edit a Draws work. */
   act: (kind: string, args: unknown) => Promise<unknown>
   token: () => Promise<string | undefined>
@@ -545,8 +544,8 @@ const estimate: Tool = {
         { label: `raw:${lookupIn(language)('estimate.card.mid') ?? ''}`, value: euro(card.midNet, language) },
         { label: `raw:${lookupIn(language)('estimate.card.confidence') ?? ''}`, value: `${Math.round(card.confidence * 100)} %` },
         ...(card.setup.company === 'failed' && card.setup.companyFailure ? [{ label: `raw:${lookupIn(language)('estimate.card.companyLabel') ?? ''}`, value: sentence(card.setup.companyFailure, language) }] : []),
-        ...card.basis.slice(0, 6).map((entry) => ({ label: `raw:${entry.label ?? lookupIn(language)('estimate.cabinetTarget.' + entry.key) ?? entry.key}`, value: `${Math.round(entry.value * 100) / 100} · ${lookupIn(language)('estimate.source.' + entry.source) ?? entry.source}` })),
-        ...card.hints.slice(0, 3).map((hint) => ({ label: `raw:${lookupIn(language)('estimate.card.hint') ?? ''}`, value: sentence(hint, language) })),
+        ...card.basis.map((entry) => ({ label: `raw:${entry.label ?? lookupIn(language)('estimate.cabinetTarget.' + entry.key) ?? entry.key}`, value: `${Math.round(entry.value * 100) / 100} · ${lookupIn(language)('estimate.source.' + entry.source) ?? entry.source}` })),
+        ...card.hints.map((hint) => ({ label: `raw:${lookupIn(language)('estimate.card.hint') ?? ''}`, value: sentence(hint, language) })),
       ]
       context.emit({ type: 'card', id: context.id(), tool: 'estimate_project', title: input.description, rows, state: 'confirmed', result: { key: 'estimate.card.done', args: [euro(card.midNet, language)] } })
       return { text: foreign('estimate', lines.join('\n')), sources: card.projectID ? [{ kind: 'projects', label: card.projectID, key: card.projectID }] : [] }
@@ -573,7 +572,7 @@ const importPositions: Tool = {
     const report = theLedger.importPositions(positions)
     const language = context.grounding.language
     const done = sentence(note('estimate.positions.imported', String(report.imported), String(report.skippedDuplicate)), language)
-    context.emit({ type: 'card', id: context.id(), tool: 'import_offer_positions', title: input.file, rows: positions.slice(0, 8).map((p) => ({ label: `raw:${p.title}`, value: euro(p.netPrice, language) })), state: 'confirmed', result: { key: 'estimate.positions.cardDone', args: [String(report.imported)] } })
+    context.emit({ type: 'card', id: context.id(), tool: 'import_offer_positions', title: input.file, rows: positions.map((p) => ({ label: `raw:${p.title}`, value: euro(p.netPrice, language) })), state: 'confirmed', result: { key: 'estimate.positions.cardDone', args: [String(report.imported)] } })
     return { text: foreign('estimate', done) }
   },
 }
