@@ -37,4 +37,3 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 ## Rechte auf dem Mac
 
 - Wenn eine Datei auf dem Schreibtisch liegt → die Sitzung darf sie nicht lesen. Den Bauherrn bitten, sie nach ~/alfa_earth/Eingang zu legen.
-- Wenn ein Schritt den Finder oder Apple Events braucht (auch `osascript`) → ist nicht erlaubt. Mit Shell-Befehlen arbeiten oder den Bauherrn bitten.
