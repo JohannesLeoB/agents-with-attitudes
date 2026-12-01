@@ -1,3 +1,4 @@
+import { app } from 'electron'
 // DHL shipment tracking, as Sources/Connectors/Shipping has it: api-eu.dhl.com/track/shipments with the key in the DHL-API-Key header, language de.
 import { type Definition, type Values, list, object, refuse, send, str, url } from './registry'
 
@@ -30,7 +31,7 @@ export function statusOf(code: string, text?: string): string {
 
 async function track(values: Values, number: string, accept: number[] = []) {
   if (!values.key) return refuse('connector.fail.notSet')
-  return send(url(base(), '', { trackingNumber: number, language: 'de' }), { headers: { 'DHL-API-Key': values.key }, accept })
+  return send(url(base(), '', { trackingNumber: number, language: app.getLocale().slice(0, 2) }), { headers: { 'DHL-API-Key': values.key }, accept })
 }
 
 export const dhl: Definition = {

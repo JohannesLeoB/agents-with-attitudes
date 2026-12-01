@@ -7,8 +7,6 @@ description: Kleine bekannte Stolperstellen beim Arbeiten mit Werkzeugen in alfa
 
 Kleine Schnitte, die Zeit kosten. Jede Zeile: Wenn … → dann …
 
-Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was nicht mehr stimmt, wird gestrichen.
-
 ## Git
 
 - Wenn `git revert` oder `git commit --amend` ansteht und der Baum nicht sauber ist → erst den Baum sauber machen. Nach einem gescheiterten Revert nie `--amend`, sonst wird der falsche Commit umgeschrieben.
@@ -18,13 +16,10 @@ Passiert ein neuer Papercut, schreibt die Sitzung sofort eine Zeile hierher. Was
 ## Workflows
 
 - Wenn ein Prompt in einem Workflow-Skript ein Apostroph enthält („Mail's“) → bricht ein String in einfachen Anführungszeichen. Prompts immer in Backticks schreiben.
-- Wenn ein Workflow-Agent einen Bericht liefert → vollen Bericht als .txt-Datei in den Ordner berichte unter .build (Agenten dürfen keine neuen md-Dateien anlegen), Rückgabe höchstens 10 Zeilen (Urteil, Befunde als Datei:Zeile, Pfad). Das Skript gibt nur Kurzfassungen zurück; Volltexte gehen höchstens in den Prompt eines Zusammenfassers.
 
 ## Platte und Arbeitskopien
 
-- Wenn die Platte voll ist → meist liegen Arbeitskopien unter .claude/worktrees und ihre Bauten in ~/Library/Developer/Xcode/DerivedData oder in .build. Dort zuerst aufräumen.
 - Wenn Agenten-Arbeitskopien zusammengeführt sind → gleich mit `git worktree remove` entfernen, nie mit `--force`.
-- Wenn ein Agent in seiner Arbeitskopie gebaut hat → danach ihren Ordner .build löschen.
 
 ## Bauen und Installieren
 
