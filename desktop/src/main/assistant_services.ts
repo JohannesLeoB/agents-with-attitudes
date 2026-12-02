@@ -240,12 +240,12 @@ export class GitHubError extends Error {
 
 type Json = Record<string, any>
 
-export async function githubCall(token: string, method: string, route: string, body?: unknown): Promise<any> {
+export async function githubCall(token: string | undefined, method: string, route: string, body?: unknown): Promise<any> {
   const response = await fetch(route.startsWith('http') ? route : api + route, {
     method,
     headers: {
       accept: 'application/vnd.github+json',
-      authorization: `Bearer ${token}`,
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
       'x-github-api-version': '2022-11-28',
       'user-agent': 'alfa_os',
       ...(body ? { 'content-type': 'application/json' } : {}),
@@ -281,7 +281,7 @@ export function issueBlock(repo: string, data: Json, id: string): Extract<Block,
   }
 }
 
-export async function listIssues(token: string, repo: string, options: { state?: string; labels?: string; query?: string; page?: number }): Promise<Json[]> {
+export async function listIssues(token: string | undefined, repo: string, options: { state?: string; labels?: string; query?: string; page?: number }): Promise<Json[]> {
   const state = options.state ?? 'open'
   if (options.query) {
     const q = `${plainQuery(options.query)} repo:${repo} is:issue${state === 'all' ? '' : ` is:${state}`}`
@@ -293,19 +293,19 @@ export async function listIssues(token: string, repo: string, options: { state?:
   return all.filter((entry: Json) => !entry.pull_request)
 }
 
-export async function readIssue(token: string, repo: string, number: number) {
+export async function readIssue(token: string | undefined, repo: string, number: number) {
   const issue = await githubCall(token, 'GET', `/repos/${repo}/issues/${number}`)
   const comments = issue.comments ? await githubCall(token, 'GET', `/repos/${repo}/issues/${number}/comments?per_page=100`) : []
   return { issue, comments: comments as Json[] }
 }
 
-export async function searchCode(token: string, repo: string, query: string): Promise<{ path: string; url: string; fragments: string[] }[]> {
+export async function searchCode(token: string | undefined, repo: string, query: string): Promise<{ path: string; url: string; fragments: string[] }[]> {
   const found = await githubCall(token, 'GET', `/search/code?q=${encodeURIComponent(`${plainQuery(query)} repo:${repo}`)}&per_page=30`)
   return found.items.map((item: Json) => ({ path: item.path, url: item.html_url, fragments: (item.text_matches ?? []).map((match: Json) => match.fragment) }))
 }
 
 /** A file's text at a ref (the default branch without one); a directory lists its entries. */
-export async function readRepositoryFile(token: string, repo: string, file: string, ref?: string): Promise<{ text?: string; entries?: string[]; sha: string; url: string }> {
+export async function readRepositoryFile(token: string | undefined, repo: string, file: string, ref?: string): Promise<{ text?: string; entries?: string[]; sha: string; url: string }> {
   if (!insideRepository(file)) throw new GitHubError(0, `not a path inside the repository: ${file}`)
   const data = await githubCall(token, 'GET', `/repos/${repo}/contents/${file.split('/').map(encodeURIComponent).join('/')}${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`)
   if (Array.isArray(data)) return { entries: data.map((entry: Json) => entry.path + (entry.type === 'dir' ? '/' : '')), sha: '', url: '' }
@@ -315,7 +315,7 @@ export async function readRepositoryFile(token: string, repo: string, file: stri
   return { text: await raw.text(), sha: data.sha, url: data.html_url }
 }
 
-export async function listCommits(token: string, repo: string, options: { path?: string; ref?: string; page?: number }): Promise<Json[]> {
+export async function listCommits(token: string | undefined, repo: string, options: { path?: string; ref?: string; page?: number }): Promise<Json[]> {
   const query = [options.path && `path=${encodeURIComponent(options.path)}`, options.ref && `sha=${encodeURIComponent(options.ref)}`, `per_page=30`, `page=${options.page ?? 1}`].filter(Boolean).join('&')
   return githubCall(token, 'GET', `/repos/${repo}/commits?${query}`)
 }

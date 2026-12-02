@@ -364,11 +364,10 @@ export const repoSchema = text('owner/name; the first configured repository when
 export const failure = (error: unknown): Outcome => ({ text: foreign('github', error instanceof GitHubError ? `GitHub answered ${error.status}: ${error.message}` : String((error as Error).message ?? error)), error: true, said: saidOf(error) })
 export const link = (repo: string, url: string, label: string): SourceRef => ({ kind: 'github', label, url, key: repo })
 
-async function withRepo(input: { repo?: string }, context: Context, work: (token: string, repo: string) => Promise<Outcome>): Promise<Outcome> {
+async function withRepo(input: { repo?: string }, context: Context, work: (token: string | undefined, repo: string) => Promise<Outcome>): Promise<Outcome> {
   const where = repositoryOf(input, context)
   if ('problem' in where) return { text: where.problem, error: true }
   const token = await needToken(context)
-  if (!token) return noToken
   try { return await work(token, where.repo) } catch (error) { return failure(error) }
 }
 
