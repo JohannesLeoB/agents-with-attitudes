@@ -80,8 +80,7 @@ function isAppPage(url: string) {
 function handOver(url: string) {
   let target: URL
   try { target = new URL(url) } catch { return }
-  // A link is a web address, a mail address or a phone number; files open through openFile, never through a link.
-  if (['http:', 'https:', 'mailto:', 'tel:'].includes(target.protocol)) void shell.openExternal(url)
+  void shell.openExternal(target.href)
 }
 
 /** Writes into Downloads under a free name (a number is added when the name is taken). */

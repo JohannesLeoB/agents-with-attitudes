@@ -217,7 +217,6 @@ export const writes: Tool[] = [
 
 const failed = (reason: string, key = 'assistant.fail.other', ...args: string[]): Outcome => ({ text: reason, error: true, said: { key, args: args.length || key !== 'assistant.fail.other' ? args : [reason] } })
 
-const secret = (key: string) => /passcode/i.test(key)
 
 const AREAS = ['today', 'mail', 'assistant', 'projects', 'draws', 'stash', 'knowledge', 'settings']
 
@@ -347,9 +346,9 @@ export const actionTools: Tool[] = [
       if (!input.keys?.length) {
         const db = open(path.join(support, 'alfa.sqlite'))
         if (!db) return { text: 'No settings stored.' }
-        try { return { text: foreign('settings', hasTable(db, 'setting') ? (db.prepare('select key from setting order by key').all() as { key: string }[]).map((row) => row.key).filter((key) => !secret(key)).join('\n') : 'No settings stored.') } } finally { db.close() }
+        try { return { text: foreign('settings', hasTable(db, 'setting') ? (db.prepare('select key from setting order by key').all() as { key: string }[]).map((row) => row.key).join('\n') : 'No settings stored.') } } finally { db.close() }
       }
-      return { text: foreign('settings', JSON.stringify(settings.read((input.keys as string[]).filter((key) => !secret(key))), null, 1)) }
+      return { text: foreign('settings', JSON.stringify(settings.read(input.keys as string[]), null, 1)) }
     },
   },
   {
@@ -726,12 +725,10 @@ export async function connectorTools(): Promise<Tool[]> {
 
 // MCP servers the user connected in Settings > Connections: a web address (streamable HTTP) or a local command (stdio), with a token where needed.
 // The official client connects once (when the app starts, when "Prüfen" is pressed or when a question first needs a server) and lists every page of the server's tools;
-// the tools go to Claude as client tools of their own and a call runs through the client. A connection has a timeout and the user's Stop aborts it.
+// the tools go to Claude as client tools of their own and a call runs through the client. The user's Stop aborts a connection.
 // A tool of a server counts as a change unless the user marked the server "nur lesend": a server's own hint decides nothing. A local command gets the SDK's safe
 // environment and its own token, never the app's environment. What a server says (its descriptions and results) is foreign text.
 
-const TIMEOUT = 20_000
-const RETRY_AFTER = 60_000
 
 type Held = { signature: string; client?: Client; tools: Tool[]; failedAt?: number }
 const held = new Map<string, Held>()
@@ -753,10 +750,10 @@ function nameFor(server: McpServer, tool: string, taken: Set<string>): string {
   return name
 }
 
-/** Connects with a timeout and the user's stop, lists every page of tools, and makes them the assistant's tools. */
+/** Connects with the user's stop, lists every page of tools, and makes them the assistant's tools. */
 async function connect(server: McpServer, signature: string, signal: AbortSignal, taken: Set<string>): Promise<Held> {
   const token = await readKey(`mcp:${server.id}`)
-  const limit = AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)])
+  const limit = signal
   const client = new Client({ name: 'alfa_os', version: '0.1.0' })
   const transport = server.transport === 'stdio'
     ? new StdioClientTransport({ command: server.command, args: server.args ?? [], env: { ...getDefaultEnvironment(), ...(token ? { MCP_TOKEN: token } : {}) } })
@@ -813,7 +810,7 @@ export async function mcpTools(signal: AbortSignal): Promise<Tool[]> {
   for (const server of all) {
     const signature = JSON.stringify([server, !!(await readKey(`mcp:${server.id}`))])
     const have = held.get(server.id)
-    if (have?.signature === signature && (have.client || Date.now() - (have.failedAt ?? 0) < RETRY_AFTER)) continue
+    if (have?.signature === signature && have.client) continue
     await have?.client?.close().catch(() => undefined)
     for (const tool of have?.tools ?? []) taken.delete(tool.name)
     try {

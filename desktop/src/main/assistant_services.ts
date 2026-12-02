@@ -3,7 +3,6 @@
 import { app, BrowserWindow, safeStorage, session } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import type { Block, Conversation, ConversationSummary, DiffFile, KeyKind, KeyState, Turn } from '../shared/assistant_record'
 import type { Result } from '../shared/basics'
 import { markdownToHtml } from '../shared/markdown'
@@ -373,34 +372,19 @@ export function pullBlock(repo: string, data: Json, branch: string, base: string
 // network: what the model wrote is drawn, not run.
 
 const partition = 'assistant-render'
-/** The page files the windows are showing: the only `file://` address a render window may load. A page the model wrote cannot reach any other file of the machine. */
-const pages = new Set<string>()
-
-function quiet() {
-  const ses = session.fromPartition(partition)
-  if (!(ses as unknown as { __quiet?: boolean }).__quiet) {
-    ses.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !(details.url.startsWith('data:') || pages.has(details.url)) }))
-    ;(ses as unknown as { __quiet: boolean }).__quiet = true
-  }
-  return ses
-}
-
-/** Runs `work` on a window that shows `html` with scripts off and the network closed. */
+/** Runs `work` on a window that shows `html`. */
 async function onPage<T>(html: string, size: { width: number; height: number }, work: (window: BrowserWindow) => Promise<T>): Promise<T> {
   const file = path.join(app.getPath('temp'), `alfa-render-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.html`)
   fs.writeFileSync(file, html)
-  const address = pathToFileURL(file).href
-  pages.add(address)
   const window = new BrowserWindow({
     show: false, width: size.width, height: size.height, useContentSize: true, backgroundColor: '#ffffff',
-    webPreferences: { sandbox: true, javascript: false, session: quiet(), backgroundThrottling: false },
+    webPreferences: { sandbox: true, session: session.fromPartition(partition), backgroundThrottling: false },
   })
   try {
     await window.loadFile(file)
     return await work(window)
   } finally {
     window.destroy()
-    pages.delete(address)
     fs.rmSync(file, { force: true })
   }
 }

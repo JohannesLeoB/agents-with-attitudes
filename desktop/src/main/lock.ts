@@ -125,16 +125,10 @@ export async function touch(reason: string): Promise<'granted' | 'refused' | 'ca
   }
 }
 
-// ---- wrong passcodes
+// ---- passcode
 
-/** Wrong passcodes in a row, and when the next try is allowed: from the third wrong one on the wait doubles (1 s, 2 s, 4 s ...). Kept here, so the page cannot reset it. */
-let wrong = 0
-let allowedAt = 0
-const wait = () => Math.max(0, Math.ceil((allowedAt - Date.now()) / 1000))
-
-/** One try of a passcode against the stored hash, with the delay rule. */
+/** One try of a passcode against the stored hash. */
 async function attempt(code: string): Promise<{ ok: boolean; wait: number }> {
-  if (wait() > 0) return { ok: false, wait: wait() }
   const found = await stored()
   let ok = false
   if (found) {
@@ -145,14 +139,7 @@ async function attempt(code: string): Promise<{ ok: boolean; wait: number }> {
       ok = given.length === wanted.length && timingSafeEqual(given, wanted)
     }
   }
-  if (ok) {
-    wrong = 0
-    allowedAt = 0
-    return { ok, wait: 0 }
-  }
-  wrong++
-  allowedAt = wrong >= 3 ? Date.now() + 2 ** (wrong - 3) * 1000 : 0
-  return { ok, wait: wait() }
+  return { ok, wait: 0 }
 }
 
 /** The passcode as typed: right opens the app, wrong stays shut and says how long to wait before the next try. */

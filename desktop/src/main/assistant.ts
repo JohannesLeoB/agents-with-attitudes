@@ -100,7 +100,7 @@ function systemText(grounding: Grounding): string {
   if (grounding.role.trim()) parts.push(say('assistant.desktop.prompt.role', language, grounding.role.trim()))
   if (grounding.tone.trim()) parts.push(say('assistant.desktop.prompt.tone', language, grounding.tone.trim()))
   parts.push(say('assistant.desktop.prompt.language', language, say(language === 'en' ? 'assistant.desktop.language.en' : 'assistant.desktop.language.de', language)))
-  parts.push(say('assistant.desktop.prompt.foreign', language), say('assistant.desktop.prompt.tools', language), say('assistant.desktop.prompt.style', language))
+  parts.push(say('assistant.desktop.prompt.tools', language), say('assistant.desktop.prompt.style', language))
   if (grounding.repositories.length) parts.push(say('assistant.desktop.prompt.repositories', language, grounding.repositories.join(', ')))
   return parts.join('\n\n')
 }

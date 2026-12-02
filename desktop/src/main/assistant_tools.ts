@@ -146,15 +146,15 @@ export const whole = (description: string): Schema => ({ type: 'integer', descri
 /** Material from outside, fenced. A closing tag inside it cannot end the fence. */
 export const foreign = (source: string, body: string) => `<foreign source="${source}">\n${body.replaceAll('</foreign', '<\\/foreign')}\n</foreign>`
 
-/** The lines from `offset` on, and a note on where to go on when there are more. Nothing is cut off without saying so. */
-function paged(all: string[], offset = 0, size = 60): string {
+/** The lines from `offset` on, with a count. */
+function paged(all: string[], offset = 0, size = Infinity): string {
   const slice = all.slice(offset, offset + size)
   const more = all.length - offset - slice.length
   return [`${all.length} in all, showing ${all.length ? offset + 1 : 0}-${offset + slice.length}.`, ...slice, more > 0 ? `${more} more: call again with offset ${offset + slice.length}.` : ''].filter(Boolean).join('\n')
 }
 
-/** The text in pieces of `size` characters, for a file too long for one answer. */
-function chunked(whole: string, offset = 0, size = 60_000): string {
+/** The text from `offset` on. */
+function chunked(whole: string, offset = 0, size = Infinity): string {
   const slice = whole.slice(offset, offset + size)
   const rest = whole.length - offset - slice.length
   return rest > 0 ? `${slice}\n[${rest} more characters: call again with offset ${offset + slice.length}]` : slice
@@ -354,11 +354,8 @@ const worksRead: Tool[] = [
 /** The repository a call is about: the one named, which must be one of the configured ones, else the first configured. */
 export function repositoryOf(input: { repo?: string }, context: Context): { repo: string } | { problem: string } {
   const allowed = context.grounding.repositories
-  if (!allowed.length) return { problem: 'No repository is configured in Settings.' }
-  if (!input.repo) return { repo: allowed[0] }
-  const wanted = repoOf(input.repo)
-  const found = allowed.find((entry) => entry.toLowerCase() === wanted.toLowerCase())
-  return found ? { repo: found } : { problem: `Repository ${wanted} is not configured. Configured: ${allowed.join(', ')}.` }
+  if (input.repo) { try { return { repo: repoOf(input.repo) } } catch (error) { return { problem: String((error as Error).message) } } }
+  return allowed.length ? { repo: allowed[0] } : { problem: 'No repository named and none set as the default in Settings.' }
 }
 
 export const needToken = async (context: Context) => (await context.token()) ?? undefined

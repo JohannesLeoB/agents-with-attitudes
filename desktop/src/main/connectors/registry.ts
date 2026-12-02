@@ -304,7 +304,6 @@ export async function signInBrowser(options: {
   let received: (code: string) => void = () => {}
   let refused: (error: Error) => void = () => {}
   const waiting = new Promise<string>((resolve, reject) => { received = resolve; refused = reject })
-  const timer = setTimeout(() => refused(new Error('timeout')), 5 * 60_000)
   const listener = await listen(options.host, (request, response) => {
     const query = new URL(request.url ?? '/', 'http://localhost').searchParams
     const code = query.get('code')
@@ -320,7 +319,6 @@ export async function signInBrowser(options: {
     try { code = await waiting } catch { return refuse('connector.fail.signIn') }
     return await options.exchange(code, verifier, listener.redirect)
   } finally {
-    clearTimeout(timer)
     listener.close()
   }
 }
