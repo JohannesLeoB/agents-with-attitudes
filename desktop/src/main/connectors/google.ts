@@ -216,6 +216,15 @@ export const gmail = {
   remove: async (values: Values, keep: (next: Values) => void, id: string) => {
     await call(values, keep, `${hosts.gmail()}/messages/${encodeURIComponent(id)}`, { method: 'DELETE' })
   },
+  /** GmailClient.downloadAttachment: the bytes of one attachment of a message. */
+  attachment: async (values: Values, keep: (next: Values) => void, id: string, attachment: string): Promise<Buffer> => {
+    const answer = object((await call(values, keep, `${hosts.gmail()}/messages/${encodeURIComponent(id)}/attachments/${encodeURIComponent(attachment)}`)).json())
+    return Buffer.from(str(answer.data) ?? '', 'base64url')
+  },
+  /** A draft in the account: the raw message, base64url. */
+  draft: async (values: Values, keep: (next: Values) => void, raw: Buffer) => {
+    await call(values, keep, `${hosts.gmail()}/drafts`, { method: 'POST', json: { message: { raw: raw.toString('base64url') } } })
+  },
   /** GmailClient.sendMessage: the raw message, base64url, as the whole body. */
   send: async (values: Values, keep: (next: Values) => void, raw: Buffer) => {
     await call(values, keep, `${hosts.gmail()}/messages/send`, { method: 'POST', json: { raw: raw.toString('base64url') } })

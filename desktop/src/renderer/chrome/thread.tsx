@@ -247,7 +247,7 @@ export function DiffBlock({ files }: { files: DiffFile[] }) {
 type CardView = { id: string; tool: string; title: string; rows: CardRow[]; diff?: DiffFile[]; state: 'pending' | 'confirmed' | 'declined' | 'failed' | 'unchanged'; result?: Said; link?: string; undo?: boolean; from?: SourceRef }
 
 const CARD_ICON: Record<string, Icon> = {
-  change_stock: 'box', change_project: 'folder', create_project: 'folder', rename_project: 'folder', add_project_file: 'doc', draft_mail: 'compose', send_mail: 'send', move_mail: 'archive', flag_mail: 'flag',
+  change_stock: 'box', change_project: 'folder', create_project: 'folder', rename_project: 'folder', add_project_file: 'doc', draft_mail: 'compose', save_mail_draft: 'compose', send_mail: 'send', move_mail: 'archive', flag_mail: 'flag',
   create_issue: 'plus', create_issue_comment: 'reply', change_code: 'tools', edit_work: 'plan', change_setting: 'system', hand_to_checkout: 'cart', mcp_call: 'plug',
   create_task: 'checkCircle', change_task: 'checkCircle', book_time: 'clock', create_event: 'clock', create_contact: 'personAdd', create_offer: 'docText',
 }

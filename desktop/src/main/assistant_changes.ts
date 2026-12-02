@@ -439,6 +439,30 @@ const mailTools: Tool[] = [
     },
   },
   {
+    name: 'save_mail_draft', kind: 'write', subject: (input) => input.subject,
+    description: 'Save a draft in a connected mail account (it lies in the account\'s drafts, nothing is sent). `collect` names mails (account and id from a search hit) whose attachments are all attached to the draft.',
+    schema: object({
+      account: accountSchema, to: text('Recipient address(es), comma separated'), cc: { type: 'string' }, bcc: { type: 'string' }, subject: text('Subject'), body: text('Plain text body'),
+      collect: { type: 'array', description: 'Mails whose attachments are attached', items: { type: 'object', properties: { account: { type: 'string' }, id: { type: 'string' } }, required: ['account', 'id'] } } as never,
+    }, ['to', 'subject', 'body']),
+    async run(input, context) {
+      const { account, unknown } = accountOf(input.account)
+      if (!account) return failed(unknown ?? 'No mail account.', 'assistant.fail.noAccount')
+      const wanted = (input.collect ?? []) as { account: string; id: string }[]
+      const names = wanted.flatMap((entry) => mail.body(entry.account, entry.id).attachments.map((file) => file.filename))
+      const rows = [{ label: 'from', value: account.account }, { label: 'to', value: input.to }, ...(input.cc ? [{ label: 'cc', value: input.cc }] : []), { label: 'subject', value: input.subject }, { label: 'text', value: input.body }, ...(names.length ? [{ label: 'attachments', value: names.join(', ') }] : [])]
+      return changing(context, { tool: 'save_mail_draft', title: input.subject, rows }, async () => {
+        const attachments: { filename: string; mimeType: string; bytes: Uint8Array }[] = []
+        for (const entry of wanted)
+          for (const file of mail.body(entry.account, entry.id).attachments)
+            attachments.push({ filename: file.filename, mimeType: file.mimeType, bytes: await mailbox.attachmentBytes(entry.account, entry.id, file.id) })
+        if (wanted.length && !attachments.length) throw new SaidError({ key: 'assistant.fail.noAttachment', args: [] })
+        await mailbox.saveDraft(account.id, { from: account.account, to: input.to, cc: input.cc, bcc: input.bcc, subject: input.subject, text: input.body, attachments })
+        return { said: { key: 'assistant.done.save_mail_draft', args: [input.subject, String(attachments.length)] }, text: `Draft "${input.subject}" with ${attachments.length} attachments saved in ${account.account}` }
+      })
+    },
+  },
+  {
     name: 'send_mail', kind: 'write', subject: (input) => input.subject,
     description: 'Send a mail from a connected account. It is held for the undo-send time of the settings, so the user can take it back from its card; without a hold it goes at once.',
     schema: object({ account: accountSchema, to: text('Recipient address(es), comma separated'), cc: { type: 'string' }, bcc: { type: 'string' }, subject: text('Subject'), body: text('Plain text body') }, ['to', 'subject', 'body']),

@@ -345,6 +345,39 @@ export const onSendDone = (listen: Heard) => void (anyone = listen)
 const stored = (mail: Outgoing): StoredMail => ({ ...mail, attachments: mail.attachments.map((a) => ({ filename: a.filename, mimeType: a.mimeType, data: Buffer.from(a.bytes).toString('base64') })) })
 const unstored = (mail: StoredMail): Outgoing => ({ ...mail, attachments: mail.attachments.map((a) => ({ filename: a.filename, mimeType: a.mimeType, bytes: Buffer.from(a.data, 'base64') })) })
 
+/** The bytes of one attachment of a message of the account: Gmail by its attachment id, an IMAP account by the section the id names. */
+export async function attachmentBytes(inlet: string, id: string, attachment: string): Promise<Buffer> {
+  const provider = providerOf(inlet)
+  const values = await opened(inlet, provider)
+  if (provider === 'google') return gmail.attachment(values, (changed) => write('google', changed), id, attachment)
+  const { uid, folder } = reference(id)
+  return withImap(values, async (client) => {
+    const lock = await client.getMailboxLock(folder)
+    try {
+      const part = await client.download(String(uid), attachment, { uid: true })
+      const chunks: Buffer[] = []
+      for await (const chunk of part.content ?? []) chunks.push(Buffer.from(chunk))
+      return Buffer.concat(chunks)
+    } finally {
+      lock.release()
+    }
+  })
+}
+
+/** A draft in the account itself: Gmail's drafts, or the folder the server marks \Drafts for an IMAP account. */
+export async function saveDraft(inlet: string, mail: Outgoing): Promise<void> {
+  const provider = providerOf(inlet)
+  const values = await opened(inlet, provider)
+  const raw = await composer(mail, `<${crypto.randomUUID()}@alfa_os>`).compile().build()
+  if (provider === 'google') return gmail.draft(values, (changed) => write('google', changed), raw)
+  return withImap(values, async (client) => {
+    const folders = await client.list()
+    const target = (folders.find((entry) => entry.specialUse === '\\Drafts') ?? folders.find((entry) => /^draft/i.test(entry.name)))?.path
+    if (!target) return refuse('connector.fail.unknown', 'Drafts')
+    await client.append(target, raw, ['\\Draft', '\\Seen'])
+  })
+}
+
 /** The mail goes out through the account's own way; `afterSend` runs the moment the server has taken it. */
 async function transmit(inlet: string, mail: Outgoing, afterSend: () => void): Promise<Sent> {
   const provider = providerOf(inlet)

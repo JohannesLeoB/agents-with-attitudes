@@ -3530,6 +3530,22 @@
   "assistant.evidence.steps": {
    "de": "Schritte",
    "en": "Steps"
+  },
+  "assistant.card.save_mail_draft": {
+   "de": "Entwurf im Konto",
+   "en": "Draft in the account"
+  },
+  "assistant.step.save_mail_draft": {
+   "de": "Legt den Entwurf {1} im Konto an",
+   "en": "Saving the draft {1} in the account"
+  },
+  "assistant.done.save_mail_draft": {
+   "de": "Entwurf „{1}“ mit {2} Anhängen liegt im Konto.",
+   "en": "Draft “{1}” with {2} attachments is in the account."
+  },
+  "assistant.fail.noAttachment": {
+   "de": "Die Mail hat keine Anhänge, die sich holen lassen.",
+   "en": "The mail has no attachments that can be fetched."
   }
  }
 }

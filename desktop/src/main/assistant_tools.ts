@@ -269,8 +269,8 @@ const projectRead: Tool[] = [
 const mailRead: Tool[] = [
   {
     name: 'search_mail', kind: 'read', subject: (input) => input.query,
-    description: 'Search the cached mail (subject, sender, preview) in every folder except trash and spam. A hit shows account, folder and id, which read_mail takes.',
-    schema: object({ query: text('Words that must all appear'), offset: whole('Skip this many hits') }, ['query']),
+    description: 'Search the cached mail (subject, sender, preview, attachment names) in every folder except trash and spam. A hit shows account, folder and id, which read_mail takes, and the names of its attachments. With attachments: true only mails that have attachments are found.',
+    schema: object({ query: text('Words that must all appear'), attachments: { type: 'boolean', description: 'Only mails with attachments' } as never, offset: whole('Skip this many hits') }, ['query']),
     async run(input) {
       const needles = words(input.query)
       const lines: string[] = []
@@ -279,8 +279,8 @@ const mailRead: Tool[] = [
           for (let offset = 0; ; offset += 500) {
             const page = mail.messages(account.id, folder.id, offset, 500)
             for (const message of page.messages)
-              if (hasAll([message.subject, message.sender, message.fromRaw, message.snippet].join(' ').toLowerCase(), needles))
-                lines.push(`[${account.id} | ${folder.id} | ${message.id}] ${message.receivedAt ? new Date(message.receivedAt * 1000).toISOString().slice(0, 16) : ''} ${message.sender}: ${message.subject}`)
+              if ((!input.attachments || message.attachments.length) && hasAll([message.subject, message.sender, message.fromRaw, message.snippet, ...message.attachments.map((file) => file.filename)].join(' ').toLowerCase(), needles))
+                lines.push(`[${account.id} | ${folder.id} | ${message.id}] ${message.receivedAt ? new Date(message.receivedAt * 1000).toISOString().slice(0, 16) : ''} ${message.sender}: ${message.subject}${message.attachments.length ? ` {attachments: ${message.attachments.map((file) => file.filename).join(', ')}}` : ''}`)
             if (!page.more) break
           }
         }
