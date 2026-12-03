@@ -1,0 +1,3070 @@
+{
+ "$description": "Blob-Vertrag: der Charakter von alfa_os, Plugin und alf_ons. Ein Typ, drei Orte. Werte in px (= pt auf Apple-Geräten), Zeiten in ms. $extensions.app.alfa.blob.status: same = wie alfa_os; new = fehlt in alfa_os; change = alfa_os zieht nach (Grund in note).",
+ "blob": {
+  "color": {
+   "light": {
+    "pill": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0902,
+       0.0902,
+       0.0902
+      ],
+      "alpha": 1,
+      "hex": "#171717"
+     },
+     "$description": "Körper der Pille und der Flächen (Menü, Assistent) in hellem System: dunkel.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.inverse"
+      }
+     }
+    },
+    "onPill": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 1,
+      "hex": "#ffffff"
+     },
+     "$description": "Schrift, Ring und Augen auf der Pille.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.onInverse"
+      }
+     }
+    },
+    "onPillSecondary": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 0.8,
+      "hex": "#ffffff"
+     },
+     "$description": "Zähler, Nebenwerte.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.onInverseSecondary"
+      }
+     }
+    },
+    "onPillTertiary": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 0.6,
+      "hex": "#ffffff"
+     },
+     "$description": "Platzhalter, Hinweise, Rubriken.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.onInverseTertiary"
+      }
+     }
+    },
+    "hot": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 0.12,
+      "hex": "#ffffff"
+     },
+     "$description": "Zeile unter Zeiger oder Tastatur, Nutzerblase.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.inverseHot"
+      }
+     }
+    },
+    "line": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 0.2,
+      "hex": "#ffffff"
+     },
+     "$description": "Trennlinien in der Fläche.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.inverseLine"
+      }
+     }
+    },
+    "field": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 0.08,
+      "hex": "#ffffff"
+     },
+     "$description": "Eingabefeld, Sprechleiste.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.inverseField"
+      }
+     }
+    },
+    "signal": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.702,
+       0.2549,
+       0.1804
+      ],
+      "alpha": 1,
+      "hex": "#b3412e"
+     },
+     "$description": "Fehlerpunkt.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.signal"
+      }
+     }
+    },
+    "focus": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.4196,
+       0.4196,
+       0.4196
+      ],
+      "alpha": 1,
+      "hex": "#6b6b6b"
+     },
+     "$description": "Fokusring bei Tastaturbedienung.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.light.focus"
+      }
+     }
+    }
+   },
+   "dark": {
+    "pill": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9608,
+       0.9608,
+       0.9608
+      ],
+      "alpha": 1,
+      "hex": "#f5f5f5"
+     },
+     "$description": "Körper in dunklem System: hell. Die Pille bleibt Gegenfarbe zum Grund.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.inverse"
+      }
+     }
+    },
+    "onPill": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.051,
+       0.051,
+       0.051
+      ],
+      "alpha": 1,
+      "hex": "#0d0d0d"
+     },
+     "$description": "Schrift, Ring und Augen auf der hellen Pille.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.onInverse"
+      }
+     }
+    },
+    "onPillSecondary": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "alpha": 0.72,
+      "hex": "#000000"
+     },
+     "$description": "Zähler, Nebenwerte.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.onInverseSecondary"
+      }
+     }
+    },
+    "onPillTertiary": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "alpha": 0.55,
+      "hex": "#000000"
+     },
+     "$description": "Platzhalter, Hinweise, Rubriken.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.onInverseTertiary"
+      }
+     }
+    },
+    "hot": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "alpha": 0.08,
+      "hex": "#000000"
+     },
+     "$description": "Zeile unter Zeiger oder Tastatur, Nutzerblase.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.inverseHot"
+      }
+     }
+    },
+    "line": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "alpha": 0.14,
+      "hex": "#000000"
+     },
+     "$description": "Trennlinien in der Fläche.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.inverseLine"
+      }
+     }
+    },
+    "field": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "alpha": 0.05,
+      "hex": "#000000"
+     },
+     "$description": "Eingabefeld, Sprechleiste.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.inverseField"
+      }
+     }
+    },
+    "signal": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.8784,
+       0.5412,
+       0.4549
+      ],
+      "alpha": 1,
+      "hex": "#e08a74"
+     },
+     "$description": "Fehlerpunkt.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.signal"
+      }
+     }
+    },
+    "focus": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.6392,
+       0.6392,
+       0.6392
+      ],
+      "alpha": 1,
+      "hex": "#a3a3a3"
+     },
+     "$description": "Fokusring.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.dark.focus"
+      }
+     }
+    }
+   },
+   "orb": {
+    "body": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.051,
+       0.051,
+       0.051
+      ],
+      "alpha": 1,
+      "hex": "#0d0d0d"
+     },
+     "$description": "Kugel des Assistenten-Gesichts, in beiden Systemen dunkel.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.*.orb"
+      }
+     }
+    },
+    "rim": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 0.12,
+      "hex": "#ffffff"
+     },
+     "$description": "Haarlinie um die Kugel.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.*.orbRim"
+      }
+     }
+    },
+    "gloss": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "alpha": 0.28,
+      "hex": "#ffffff"
+     },
+     "$description": "Glanz oben links.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.*.orbGloss"
+      }
+     }
+    },
+    "eye": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9804,
+       0.9804,
+       0.9804
+      ],
+      "alpha": 1,
+      "hex": "#fafafa"
+     },
+     "$description": "Augen auf der Kugel.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Colors.*.orbEye"
+      }
+     }
+    },
+    "coral": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9765,
+       0.3608,
+       0.2941
+      ],
+      "alpha": 1,
+      "hex": "#f95c4b"
+     },
+     "$description": "Erstes Licht in der Kugel.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Moods.coral"
+      }
+     }
+    },
+    "apricot": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9529,
+       0.6235,
+       0.3529
+      ],
+      "alpha": 1,
+      "hex": "#f39f5a"
+     },
+     "$description": "Zweites Licht, läuft gegen die anderen.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Moods.apricot"
+      }
+     }
+    },
+    "rose": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9098,
+       0.7373,
+       0.7255
+      ],
+      "alpha": 1,
+      "hex": "#e8bcb9"
+     },
+     "$description": "Drittes Licht.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Moods.rose"
+      }
+     }
+    }
+   },
+   "iosFace": {
+    "disc": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.051,
+       0.051,
+       0.051
+      ],
+      "alpha": 1,
+      "hex": "#0d0d0d"
+     },
+     "$description": "Gesichtsscheibe auf heller Pille (alf_ons): statt Ring eine dunkle Scheibe, Augen hell.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "new",
+       "note": "alf_ons zeigt die Scheibe; auf dem Mac bleibt der Ring. Vorschlag: Scheibe immer, wenn die Pille hell ist."
+      }
+     }
+    }
+   }
+  },
+  "shadow": {
+   "light": {
+    "$type": "shadow",
+    "$value": [
+     {
+      "inset": false,
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 0,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 0,
+       "unit": "px"
+      },
+      "spread": {
+       "value": 1,
+       "unit": "px"
+      },
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "alpha": 0.08,
+       "hex": "#000000"
+      }
+     },
+     {
+      "inset": false,
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 8,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 24,
+       "unit": "px"
+      },
+      "spread": {
+       "value": 0,
+       "unit": "px"
+      },
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "alpha": 0.1,
+       "hex": "#000000"
+      }
+     }
+    ],
+    "$description": "Schweben über dem Inhalt, helles System.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.shadow.floating (light)"
+     }
+    }
+   },
+   "dark": {
+    "$type": "shadow",
+    "$value": [
+     {
+      "inset": false,
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 0,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 0,
+       "unit": "px"
+      },
+      "spread": {
+       "value": 1,
+       "unit": "px"
+      },
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "alpha": 0.1,
+       "hex": "#ffffff"
+      }
+     },
+     {
+      "inset": false,
+      "offsetX": {
+       "value": 0,
+       "unit": "px"
+      },
+      "offsetY": {
+       "value": 8,
+       "unit": "px"
+      },
+      "blur": {
+       "value": 24,
+       "unit": "px"
+      },
+      "spread": {
+       "value": 0,
+       "unit": "px"
+      },
+      "color": {
+       "colorSpace": "srgb",
+       "components": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "alpha": 0.5,
+       "hex": "#000000"
+      }
+     }
+    ],
+    "$description": "Schweben, dunkles System.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.shadow.floating (dark)"
+     }
+    }
+   }
+  },
+  "size": {
+   "height": {
+    "$type": "dimension",
+    "$value": {
+     "value": 40,
+     "unit": "px"
+    },
+    "$description": "Höhe der Pille und der Kopfzeile jeder Fläche.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobHeight"
+     }
+    }
+   },
+   "restWidth": {
+    "$type": "dimension",
+    "$value": {
+     "value": 56,
+     "unit": "px"
+    },
+    "$description": "Breite in Ruhe: nur das Gesicht.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobWidth"
+     }
+    }
+   },
+   "awakeWidth": {
+    "$type": "dimension",
+    "$value": {
+     "value": 124,
+     "unit": "px"
+    },
+    "$description": "Mindestbreite mit Namen. Passt der Name nicht, springt sie auf panelWidth.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobAwakeWidth"
+     }
+    }
+   },
+   "panelWidth": {
+    "$type": "dimension",
+    "$value": {
+     "value": 280,
+     "unit": "px"
+    },
+    "$description": "Breite von Menü und Assistent.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobPanelWidth"
+     }
+    }
+   },
+   "dockDepth": {
+    "$type": "dimension",
+    "$value": {
+     "value": 36,
+     "unit": "px"
+    },
+    "$description": "Sichtbare Breite, wenn angedockt (flache Kante zur Wand).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobDockDistance"
+     }
+    }
+   },
+   "dockHoverGrow": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Angedockt und Zeiger darüber: so viel tritt er hervor.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobDockHoverGrow"
+     }
+    }
+   },
+   "face": {
+    "$type": "dimension",
+    "$value": {
+     "value": 28,
+     "unit": "px"
+    },
+    "$description": "Durchmesser des Gesichts (Ring, Scheibe oder Orb).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.symbolSize"
+     }
+    }
+   },
+   "faceInset": {
+    "$type": "dimension",
+    "$value": {
+     "value": 6,
+     "unit": "px"
+    },
+    "$description": "Abstand Gesicht zum Pillenrand: (height − face) / 2.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "note": "In alfa_os als capsuleMarkInset abgeleitet."
+     }
+    }
+   },
+   "ringStroke": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1,
+     "unit": "px"
+    },
+    "$description": "Strich des Rings.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.hairline"
+     }
+    }
+   },
+   "eyeWidth": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Kapsel-Auge, Breite.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobEyeWidth"
+     }
+    }
+   },
+   "eyeHeight": {
+    "$type": "dimension",
+    "$value": {
+     "value": 8,
+     "unit": "px"
+    },
+    "$description": "Kapsel-Auge, Höhe.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobEyeHeight"
+     }
+    }
+   },
+   "eyeGap": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Lücke zwischen den Augen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobEyeGap"
+     }
+    }
+   },
+   "eyeRadius": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2,
+     "unit": "px"
+    },
+    "$description": "Rundung der Kapsel.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Radius.stroke"
+     }
+    }
+   },
+   "joyWidth": {
+    "$type": "dimension",
+    "$value": {
+     "value": 6,
+     "unit": "px"
+    },
+    "$description": "Froh-Auge (Bogen), Breite.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobJoyWidth"
+     }
+    }
+   },
+   "joyHeight": {
+    "$type": "dimension",
+    "$value": {
+     "value": 3.5,
+     "unit": "px"
+    },
+    "$description": "Froh-Auge, Höhe.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobJoyHeight"
+     }
+    }
+   },
+   "joyStroke": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1.6,
+     "unit": "px"
+    },
+    "$description": "Froh-Auge, Strich.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobJoyStroke"
+     }
+    }
+   },
+   "eyeTravelX": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2,
+     "unit": "px"
+    },
+    "$description": "Weitester Blick zur Seite.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobEyeTravelX"
+     }
+    }
+   },
+   "eyeTravelY": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1.6,
+     "unit": "px"
+    },
+    "$description": "Weitester Blick nach oben/unten.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobEyeTravelY"
+     }
+    }
+   },
+   "eyeSink": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2,
+     "unit": "px"
+    },
+    "$description": "Augen sinken bei Fehler.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobEyeSink"
+     }
+    }
+   },
+   "lidOffset": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1.4,
+     "unit": "px"
+    },
+    "$description": "Augen halb zu: so weit tiefer.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobLidOffset"
+     }
+    }
+   },
+   "labelGap": {
+    "$type": "dimension",
+    "$value": {
+     "value": 8,
+     "unit": "px"
+    },
+    "$description": "Abstand Gesicht zu Name.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.menuRowGap"
+     }
+    }
+   },
+   "labelPadding": {
+    "$type": "dimension",
+    "$value": {
+     "value": 22,
+     "unit": "px"
+    },
+    "$description": "Luft rechts nach dem Namen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobLabelPadding"
+     }
+    }
+   },
+   "labelMax": {
+    "$type": "dimension",
+    "$value": {
+     "value": 200,
+     "unit": "px"
+    },
+    "$description": "Längster Name.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobLabelMaxWidth"
+     }
+    }
+   },
+   "noticeDot": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Hinweis- und Fehlerpunkt.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Spacing.step4"
+     }
+    }
+   },
+   "badgeInset": {
+    "$type": "dimension",
+    "$value": {
+     "value": 8,
+     "unit": "px"
+    },
+    "$description": "Abstand des Punkts zur Ecke.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Spacing.step8"
+     }
+    }
+   },
+   "menuEdge": {
+    "$type": "dimension",
+    "$value": {
+     "value": 8,
+     "unit": "px"
+    },
+    "$description": "Innenrand der Fläche.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.menuEdge"
+     }
+    }
+   },
+   "menuRow": {
+    "$type": "dimension",
+    "$value": {
+     "value": 28,
+     "unit": "px"
+    },
+    "$description": "Zeilenhöhe im Menü (Mac).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.menuRowHeight",
+      "platform": {
+       "ios": 36
+      }
+     }
+    }
+   },
+   "menuRowPadding": {
+    "$type": "dimension",
+    "$value": {
+     "value": 12,
+     "unit": "px"
+    },
+    "$description": "Text-Einzug in der Zeile.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.menuRowPadding"
+     }
+    }
+   },
+   "separatorInset": {
+    "$type": "dimension",
+    "$value": {
+     "value": 12,
+     "unit": "px"
+    },
+    "$description": "Trennlinie, Einzug links und rechts.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.menuSeparatorInset"
+     }
+    }
+   },
+   "separatorSpace": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Luft über und unter der Trennlinie.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.menuSeparatorSpace"
+     }
+    }
+   },
+   "menuMinHeight": {
+    "$type": "dimension",
+    "$value": {
+     "value": 160,
+     "unit": "px"
+    },
+    "$description": "Kleinste Fläche, wenn wenig Platz ist.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobMenuMinHeight"
+     }
+    }
+   },
+   "field": {
+    "$type": "dimension",
+    "$value": {
+     "value": 40,
+     "unit": "px"
+    },
+    "$description": "Eingabefeld und Sprechleiste.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.assistantFieldHeight"
+     }
+    }
+   },
+   "control": {
+    "$type": "dimension",
+    "$value": {
+     "value": 28,
+     "unit": "px"
+    },
+    "$description": "Rund-Knöpfe in der Fläche (Senden, Mikrofon, X, Stopp).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.controlHeight"
+     }
+    }
+   },
+   "chip": {
+    "$type": "dimension",
+    "$value": {
+     "value": 24,
+     "unit": "px"
+    },
+    "$description": "Schritt-Zeile, Anhang-Chip.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.chipHeight"
+     }
+    }
+   },
+   "stepDot": {
+    "$type": "dimension",
+    "$value": {
+     "value": 7,
+     "unit": "px"
+    },
+    "$description": "Punkt im aufgeklappten Ablauf.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.stepDot"
+     }
+    }
+   },
+   "spinnerStroke": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1.5,
+     "unit": "px"
+    },
+    "$description": "Strich von Spinner und Ring-Fortschritt.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.spinnerStroke"
+     }
+    }
+   },
+   "focusRing": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2,
+     "unit": "px"
+    },
+    "$description": "Fokusring, Strich.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.focusRingWidth"
+     }
+    }
+   },
+   "focusOffset": {
+    "$type": "dimension",
+    "$value": {
+     "value": 1,
+     "unit": "px"
+    },
+    "$description": "Fokusring, Abstand.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.focusRingOffset"
+     }
+    }
+   },
+   "hitMin": {
+    "$type": "dimension",
+    "$value": {
+     "value": 44,
+     "unit": "px"
+    },
+    "$description": "Kleinste Trefferfläche auf Touch. Die 40er-Pille bekommt 2 px unsichtbaren Rand oben und unten.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new",
+      "note": "Apple empfiehlt 44 × 44 pt für Touch-Ziele."
+     }
+    }
+   },
+   "wordInBlur": {
+    "$type": "dimension",
+    "$value": {
+     "value": 3,
+     "unit": "px"
+    },
+    "$description": "Live-Text: Unschärfe beim Einblenden eines Worts.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.wordInBlur"
+     }
+    }
+   },
+   "wordInLift": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2,
+     "unit": "px"
+    },
+    "$description": "Live-Text: Wort steigt so viel auf.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.wordInLift"
+     }
+    }
+   },
+   "levelHeight": {
+    "$type": "dimension",
+    "$value": {
+     "value": 24,
+     "unit": "px"
+    },
+    "$description": "Höhe der Pegellinie.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new"
+     }
+    }
+   },
+   "levelDotGap": {
+    "$type": "dimension",
+    "$value": {
+     "value": 4,
+     "unit": "px"
+    },
+    "$description": "Punktabstand der Pegellinie.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new"
+     }
+    }
+   }
+  },
+  "radius": {
+   "pill": {
+    "$type": "dimension",
+    "$value": {
+     "value": 20,
+     "unit": "px"
+    },
+    "$description": "Pille und alle Flächen des Blobs.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Radius.blob"
+     }
+    }
+   },
+   "row": {
+    "$type": "dimension",
+    "$value": {
+     "value": 14,
+     "unit": "px"
+    },
+    "$description": "Menüzeile, Feld, Nutzerblase.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Radius.row"
+     }
+    }
+   },
+   "notice": {
+    "$type": "dimension",
+    "$value": {
+     "value": 8,
+     "unit": "px"
+    },
+    "$description": "Codeblock, kleine Karten.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Radius.notice"
+     }
+    }
+   }
+  },
+  "distance": {
+   "edge": {
+    "$type": "dimension",
+    "$value": {
+     "value": 16,
+     "unit": "px"
+    },
+    "$description": "Abstand zum Fenster- oder Bildschirmrand, wenn offen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.edge"
+     }
+    }
+   },
+   "wake": {
+    "$type": "dimension",
+    "$value": {
+     "value": 212,
+     "unit": "px"
+    },
+    "$description": "Zeiger näher als das: wach.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobWakeDistance"
+     }
+    }
+   },
+   "wakeHold": {
+    "$type": "dimension",
+    "$value": {
+     "value": 40,
+     "unit": "px"
+    },
+    "$description": "Wach bleibt er bis wake + wakeHold (Hysterese gegen Flackern).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new",
+      "note": "Aus dem Plugin (alfa-clip BlobController)."
+     }
+    }
+   },
+   "eyeFollow": {
+    "$type": "dimension",
+    "$value": {
+     "value": 200,
+     "unit": "px"
+    },
+    "$description": "Augen folgen innerhalb dieses Abstands.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobEyeFollowDistance"
+     }
+    }
+   },
+   "eyeFollowRamp": {
+    "$type": "dimension",
+    "$value": {
+     "value": 40,
+     "unit": "px"
+    },
+    "$description": "Auf diesen ersten px wächst der Blick von 0 auf voll.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobEyeFollowRamp"
+     }
+    }
+   },
+   "flingMin": {
+    "$type": "dimension",
+    "$value": {
+     "value": 48,
+     "unit": "px"
+    },
+    "$description": "Schnelles Vorbeiwischen weiter weg als das weckt nicht.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobFlingMinDistance"
+     }
+    }
+   },
+   "dragStart": {
+    "$type": "dimension",
+    "$value": {
+     "value": 3,
+     "unit": "px"
+    },
+    "$description": "Zeiger: ab dieser Strecke wird aus Klick Ziehen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobDragThreshold",
+      "platform": {
+       "ios": 8
+      }
+     }
+    }
+   },
+   "home": {
+    "$type": "dimension",
+    "$value": {
+     "value": 200,
+     "unit": "px"
+    },
+    "$description": "Landet er näher als das an seinem Zuhause, fällt er zurück dorthin.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobHomeRadius"
+     }
+    }
+   },
+   "magnet": {
+    "$type": "dimension",
+    "$value": {
+     "value": 140,
+     "unit": "px"
+    },
+    "$description": "Plugin: ab hier zieht der Rand ihn beim Ziehen an (Gummiband).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new",
+      "note": "Aus dem Plugin; alfa_os zieht nach, Grund: Andocken soll man vorher fühlen."
+     }
+    }
+   },
+   "magnetPull": {
+    "$type": "number",
+    "$value": 0.45,
+    "$description": "Stärke des Gummibands (0 = keins, 1 = klebt).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new"
+     }
+    }
+   },
+   "iosHomeBand": {
+    "$type": "dimension",
+    "$value": {
+     "value": 160,
+     "unit": "px"
+    },
+    "$description": "iPhone: Landet er unten in diesem Band und nahe der Mitte, geht er nach Hause.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new"
+     }
+    }
+   },
+   "iosHomeHalfWidth": {
+    "$type": "dimension",
+    "$value": {
+     "value": 90,
+     "unit": "px"
+    },
+    "$description": "iPhone: halbe Breite der Heimzone um die Mitte.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new"
+     }
+    }
+   },
+   "iosHomeLift": {
+    "$type": "dimension",
+    "$value": {
+     "value": 20,
+     "unit": "px"
+    },
+    "$description": "iPhone: Abstand Zuhause über dem unteren Sicherheitsbereich.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new",
+      "note": "Hält Abstand zur Home-Leiste."
+     }
+    }
+   }
+  },
+  "duration": {
+   "width": {
+    "$type": "duration",
+    "$value": {
+     "value": 240,
+     "unit": "ms"
+    },
+    "$description": "Pille wird breiter oder schmaler.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blobWidth"
+     }
+    }
+   },
+   "grow": {
+    "$type": "duration",
+    "$value": {
+     "value": 520,
+     "unit": "ms"
+    },
+    "$description": "Pille wird Fläche (Menü, Assistent) und zurück.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.stack"
+     }
+    }
+   },
+   "flight": {
+    "$type": "duration",
+    "$value": {
+     "value": 416,
+     "unit": "ms"
+    },
+    "$description": "Fliegt nach dem Loslassen an ihren Platz.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blobFlight"
+     }
+    }
+   },
+   "toggle": {
+    "$type": "duration",
+    "$value": {
+     "value": 200,
+     "unit": "ms"
+    },
+    "$description": "Name ein- und ausblenden, Druck.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.toggle"
+     }
+    }
+   },
+   "labelDelay": {
+    "$type": "duration",
+    "$value": {
+     "value": 80,
+     "unit": "ms"
+    },
+    "$description": "Name kommt nach der Breite.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.labelDelay"
+     }
+    }
+   },
+   "eyes": {
+    "$type": "duration",
+    "$value": {
+     "value": 320,
+     "unit": "ms"
+    },
+    "$description": "Augen wechseln die Form.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blobEyes"
+     }
+    }
+   },
+   "blink": {
+    "$type": "duration",
+    "$value": {
+     "value": 140,
+     "unit": "ms"
+    },
+    "$description": "Blinzeln.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blobBlinkClose"
+     }
+    }
+   },
+   "blinkInterval": {
+    "$type": "duration",
+    "$value": {
+     "value": 3000,
+     "unit": "ms"
+    },
+    "$description": "Wach: blinzelt nach interval + Zufall bis interval.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blobBlinkInterval"
+     }
+    }
+   },
+   "wink": {
+    "$type": "duration",
+    "$value": {
+     "value": 1700,
+     "unit": "ms"
+    },
+    "$description": "Zwinkern beim Doppelklick.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blink"
+     }
+    }
+   },
+   "hop": {
+    "$type": "duration",
+    "$value": {
+     "value": 420,
+     "unit": "ms"
+    },
+    "$description": "Hüpfer bei Fertig.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blobHop"
+     }
+    }
+   },
+   "shake": {
+    "$type": "duration",
+    "$value": {
+     "value": 480,
+     "unit": "ms"
+    },
+    "$description": "Kopfschütteln bei Fehler.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blobShake"
+     }
+    }
+   },
+   "pulse": {
+    "$type": "duration",
+    "$value": {
+     "value": 1800,
+     "unit": "ms"
+    },
+    "$description": "Hinweispunkt pulsiert.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.pulse"
+     }
+    }
+   },
+   "moodHold": {
+    "$type": "duration",
+    "$value": {
+     "value": 1400,
+     "unit": "ms"
+    },
+    "$description": "Fertig und Fehler bleiben so lange sichtbar.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.moodHold"
+     }
+    }
+   },
+   "bloom": {
+    "$type": "duration",
+    "$value": {
+     "value": 300,
+     "unit": "ms"
+    },
+    "$description": "Gesicht blüht zum Orb auf.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.bloom"
+     }
+    }
+   },
+   "spinner": {
+    "$type": "duration",
+    "$value": {
+     "value": 800,
+     "unit": "ms"
+    },
+    "$description": "Eine Umdrehung des Spinners.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.spinner"
+     }
+    }
+   },
+   "orbFrame": {
+    "$type": "duration",
+    "$value": {
+     "value": 50,
+     "unit": "ms"
+    },
+    "$description": "Bildtakt des Orbs (20 Bilder/s). Sonst keine Dauerschleife.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.orbFrame"
+     }
+    }
+   },
+   "orbOrbit1": {
+    "$type": "duration",
+    "$value": {
+     "value": 7000,
+     "unit": "ms"
+    },
+    "$description": "Umlauf erstes Licht.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.orbOrbitFirst"
+     }
+    }
+   },
+   "orbOrbit2": {
+    "$type": "duration",
+    "$value": {
+     "value": 9000,
+     "unit": "ms"
+    },
+    "$description": "Umlauf zweites Licht (gegenläufig).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.orbOrbitSecond"
+     }
+    }
+   },
+   "orbOrbit3": {
+    "$type": "duration",
+    "$value": {
+     "value": 11000,
+     "unit": "ms"
+    },
+    "$description": "Umlauf drittes Licht.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.orbOrbitThird"
+     }
+    }
+   },
+   "sleepAfter": {
+    "$type": "duration",
+    "$value": {
+     "value": 60000,
+     "unit": "ms"
+    },
+    "$description": "Ohne Zuwendung so lange, dann Schlaf.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.orbSleep"
+     }
+    }
+   },
+   "menuReelDelay": {
+    "$type": "duration",
+    "$value": {
+     "value": 34,
+     "unit": "ms"
+    },
+    "$description": "Menüzeilen starten nach so viel.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.menuReelDelay"
+     }
+    }
+   },
+   "reelStagger": {
+    "$type": "duration",
+    "$value": {
+     "value": 40,
+     "unit": "ms"
+    },
+    "$description": "Abstand zwischen zwei Menüzeilen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.reelStagger"
+     }
+    }
+   },
+   "reelTransform": {
+    "$type": "duration",
+    "$value": {
+     "value": 600,
+     "unit": "ms"
+    },
+    "$description": "Kippen einer Menüzeile.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.menuReelTransform"
+     }
+    }
+   },
+   "rowSequence": {
+    "$type": "duration",
+    "$value": {
+     "value": 360,
+     "unit": "ms"
+    },
+    "$description": "Einblenden einer Menüzeile.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.rowSequence"
+     }
+    }
+   },
+   "menuHover": {
+    "$type": "duration",
+    "$value": {
+     "value": 160,
+     "unit": "ms"
+    },
+    "$description": "Zeiger muss so lange auf einer Zeile sein, bis sie heiß wird.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.menuHoverDelay"
+     }
+    }
+   },
+   "searchUnroll": {
+    "$type": "duration",
+    "$value": {
+     "value": 900,
+     "unit": "ms"
+    },
+    "$description": "Suchfeld rollt sich ab.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.searchUnroll"
+     }
+    }
+   },
+   "releaseSpan": {
+    "$type": "duration",
+    "$value": {
+     "value": 16,
+     "unit": "ms"
+    },
+    "$description": "Mindestzeitfenster für die Wurfgeschwindigkeit.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.blobReleaseSpan"
+     }
+    }
+   },
+   "lift": {
+    "$type": "duration",
+    "$value": {
+     "value": 350,
+     "unit": "ms"
+    },
+    "$description": "iPhone: so lange halten, dann hebt er sich und lässt sich ziehen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new",
+      "note": "Trennt Ziehen klar von Tippen und von Systemgesten am Rand."
+     }
+    }
+   },
+   "doubleTap": {
+    "$type": "duration",
+    "$value": {
+     "value": 280,
+     "unit": "ms"
+    },
+    "$description": "Zweiter Tipp innerhalb davon = Doppeltippen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new",
+      "note": "alfa_os nutzt die Klickzahl des Systems; Touch braucht ein Fenster."
+     }
+    }
+   },
+   "wordIn": {
+    "$type": "duration",
+    "$value": {
+     "value": 320,
+     "unit": "ms"
+    },
+    "$description": "Live-Text: Wort blendet ein.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new"
+     }
+    }
+   },
+   "streamFrame": {
+    "$type": "duration",
+    "$value": {
+     "value": 33,
+     "unit": "ms"
+    },
+    "$description": "Takt von Pegel und Textstrom.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Duration.streamFrame"
+     }
+    }
+   },
+   "quiet": {
+    "$type": "duration",
+    "$value": {
+     "value": 420,
+     "unit": "ms"
+    },
+    "$description": "Kein Ton so lange: Pegel wird still. Beendet nichts.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new"
+     }
+    }
+   }
+  },
+  "easing": {
+   "standard": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.2,
+     0.8,
+     0.2,
+     1
+    ],
+    "$description": "Breite, Name, Zeilen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Easing.standard"
+     }
+    }
+   },
+   "flight": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.2,
+     1.15,
+     0.3,
+     1
+    ],
+    "$description": "Flug an den Platz, leicht über das Ziel.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Easing.blobFlight"
+     }
+    }
+   },
+   "grow": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.22,
+     1.08,
+     0.36,
+     1
+    ],
+    "$description": "Pille wird Fläche.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Easing.stack"
+     }
+    }
+   },
+   "bloom": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.3,
+     1.42,
+     0.4,
+     1
+    ],
+    "$description": "Orb blüht auf.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Easing.bloom"
+     }
+    }
+   },
+   "easeOut": {
+    "$type": "cubicBezier",
+    "$value": [
+     0,
+     0,
+     0.58,
+     1
+    ],
+    "$description": "Hüpfer hoch, Schütteln aus.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Easing.easeOut"
+     }
+    }
+   },
+   "easeIn": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.42,
+     0,
+     1,
+     1
+    ],
+    "$description": "Hüpfer runter.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Easing.easeIn"
+     }
+    }
+   },
+   "easeInOut": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.42,
+     0,
+     0.58,
+     1
+    ],
+    "$description": "Schütteln.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Easing.easeInOut"
+     }
+    }
+   },
+   "linear": {
+    "$type": "cubicBezier",
+    "$value": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "$description": "Blinzeln, Spinner.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Easing.linear"
+     }
+    }
+   }
+  },
+  "spring": {
+   "follow": {
+    "$type": "spring",
+    "$value": {
+     "response": {
+      "value": 60,
+      "unit": "ms"
+     },
+     "dampingFraction": 1
+    },
+    "$description": "Folgt dem Finger beim Ziehen (fast direkt).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Spring.follow",
+      "derived": {
+       "mass": 1,
+       "stiffness": 10966.23,
+       "damping": 209.44,
+       "formula": "stiffness = (2π / response)², damping = 4π · dampingFraction / response, mass = 1"
+      }
+     }
+    }
+   },
+   "lift": {
+    "$type": "spring",
+    "$value": {
+     "response": {
+      "value": 260,
+      "unit": "ms"
+     },
+     "dampingFraction": 1
+    },
+    "$description": "Abheben beim Halten (iPhone).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Spring.lift",
+      "derived": {
+       "mass": 1,
+       "stiffness": 584.0,
+       "damping": 48.33,
+       "formula": "stiffness = (2π / response)², damping = 4π · dampingFraction / response, mass = 1"
+      }
+     }
+    }
+   },
+   "drop": {
+    "$type": "spring",
+    "$value": {
+     "response": {
+      "value": 400,
+      "unit": "ms"
+     },
+     "dampingFraction": 1
+    },
+    "$description": "Landen ohne Überschwingen (sanft abgelegt).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Spring.drop",
+      "derived": {
+       "mass": 1,
+       "stiffness": 246.74,
+       "damping": 31.42,
+       "formula": "stiffness = (2π / response)², damping = 4π · dampingFraction / response, mass = 1"
+      }
+     }
+    }
+   },
+   "settle": {
+    "$type": "spring",
+    "$value": {
+     "response": {
+      "value": 500,
+      "unit": "ms"
+     },
+     "dampingFraction": 0.45
+    },
+    "$description": "Landen nach kräftigem Wurf, schwingt einmal nach.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Spring.settle",
+      "derived": {
+       "mass": 1,
+       "stiffness": 157.91,
+       "damping": 11.31,
+       "formula": "stiffness = (2π / response)², damping = 4π · dampingFraction / response, mass = 1"
+      }
+     }
+    }
+   }
+  },
+  "transition": {
+   "width": {
+    "$type": "transition",
+    "$value": {
+     "duration": "{blob.duration.width}",
+     "delay": {
+      "value": 0,
+      "unit": "ms"
+     },
+     "timingFunction": "{blob.easing.standard}"
+    },
+    "$description": "Breite der Pille.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same"
+     }
+    }
+   },
+   "grow": {
+    "$type": "transition",
+    "$value": {
+     "duration": "{blob.duration.grow}",
+     "delay": {
+      "value": 0,
+      "unit": "ms"
+     },
+     "timingFunction": "{blob.easing.grow}"
+    },
+    "$description": "Pille zu Fläche.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same"
+     }
+    }
+   },
+   "flight": {
+    "$type": "transition",
+    "$value": {
+     "duration": "{blob.duration.flight}",
+     "delay": {
+      "value": 0,
+      "unit": "ms"
+     },
+     "timingFunction": "{blob.easing.flight}"
+    },
+    "$description": "Lage nach dem Loslassen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same"
+     }
+    }
+   },
+   "label": {
+    "$type": "transition",
+    "$value": {
+     "duration": "{blob.duration.toggle}",
+     "delay": {
+      "value": 80,
+      "unit": "ms"
+     },
+     "timingFunction": "{blob.easing.standard}"
+    },
+    "$description": "Name ein/aus.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same"
+     }
+    }
+   },
+   "eyes": {
+    "$type": "transition",
+    "$value": {
+     "duration": "{blob.duration.eyes}",
+     "delay": {
+      "value": 0,
+      "unit": "ms"
+     },
+     "timingFunction": "{blob.easing.standard}"
+    },
+    "$description": "Augenform.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same"
+     }
+    }
+   },
+   "bloom": {
+    "$type": "transition",
+    "$value": {
+     "duration": "{blob.duration.bloom}",
+     "delay": {
+      "value": 0,
+      "unit": "ms"
+     },
+     "timingFunction": "{blob.easing.bloom}"
+    },
+    "$description": "Ring → Orb.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same"
+     }
+    }
+   },
+   "reel": {
+    "$type": "transition",
+    "$value": {
+     "duration": "{blob.duration.reelTransform}",
+     "delay": {
+      "value": 0,
+      "unit": "ms"
+     },
+     "timingFunction": "{blob.easing.standard}"
+    },
+    "$description": "Menüzeile kippt ein; Verzögerung = menuReelDelay + Index · reelStagger (höchstens 14).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same"
+     }
+    }
+   }
+  },
+  "scale": {
+   "press": {
+    "$type": "number",
+    "$value": 0.96,
+    "$description": "Gedrückt.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Scale.pressButton"
+     }
+    }
+   },
+   "lift": {
+    "$type": "number",
+    "$value": 1.06,
+    "$description": "Abgehoben zum Ziehen (iPhone).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "new",
+      "alfaOs": "Tokens.Scale.grab",
+      "note": "In alfa_os als Scale.grab für Kacheln; hier für die Pille."
+     }
+    }
+   },
+   "eyeShut": {
+    "$type": "number",
+    "$value": 0.15,
+    "$description": "Augen halb zu (Ruhe, Schlaf).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Scale.blobEyeShut"
+     }
+    }
+   },
+   "eyeLow": {
+    "$type": "number",
+    "$value": 0.55,
+    "$description": "Augen bei Fehler.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Scale.blobEyeLow"
+     }
+    }
+   },
+   "eyeListen": {
+    "$type": "number",
+    "$value": 1.15,
+    "$description": "Augen beim Zuhören.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Scale.blobEyeListen"
+     }
+    }
+   },
+   "blink": {
+    "$type": "number",
+    "$value": 0.1,
+    "$description": "Tiefster Punkt beim Blinzeln.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Scale.blobBlink"
+     }
+    }
+   },
+   "wink": {
+    "$type": "number",
+    "$value": 0.08,
+    "$description": "Tiefster Punkt beim Zwinkern.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Scale.blobWink"
+     }
+    }
+   },
+   "pulse": {
+    "$type": "number",
+    "$value": 2,
+    "$description": "Hinweispunkt auf dem Höhepunkt.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Scale.blobPulse"
+     }
+    }
+   },
+   "bloomFrom": {
+    "$type": "number",
+    "$value": 0.72,
+    "$description": "Orb startet so klein.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Scale.bloomFrom"
+     }
+    }
+   }
+  },
+  "motion": {
+   "hop": {
+    "$type": "dimension",
+    "$value": {
+     "value": 3,
+     "unit": "px"
+    },
+    "$description": "Höhe des Hüpfers.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobHop"
+     }
+    }
+   },
+   "shake": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2,
+     "unit": "px"
+    },
+    "$description": "Weite des Kopfschüttelns.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.blobShake"
+     }
+    }
+   },
+   "shakes": {
+    "$type": "number",
+    "$value": 3,
+    "$description": "Anzahl Hin-und-her.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Count.blobShakes"
+     }
+    }
+   },
+   "flingSpeed": {
+    "$type": "number",
+    "$value": 900,
+    "$description": "px/s: schneller vorbei weckt nicht.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Motion.blobFlingSpeed"
+     }
+    }
+   },
+   "stretchPerSpeed": {
+    "$type": "number",
+    "$value": 0.00012,
+    "$description": "Dehnung je px/s beim Ziehen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Motion.blobStretchPerSpeed"
+     }
+    }
+   },
+   "stretchMax": {
+    "$type": "number",
+    "$value": 0.16,
+    "$description": "Größte Dehnung.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Ratio.blobStretchMax"
+     }
+    }
+   },
+   "deceleration": {
+    "$type": "number",
+    "$value": 0.998,
+    "$description": "Abbremsen je ms beim Werfen. Wurfweite = v · d / (1 − d) / 1000.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Motion.deceleration"
+     }
+    }
+   },
+   "releaseSamples": {
+    "$type": "number",
+    "$value": 6,
+    "$description": "Zeigerproben für die Wurfgeschwindigkeit.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Count.blobReleaseSamples"
+     }
+    }
+   },
+   "reelTilt": {
+    "$type": "number",
+    "$value": 60,
+    "$description": "Grad, aus denen eine Menüzeile einkippt.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Motion.menuReelTilt"
+     }
+    }
+   },
+   "reelPerspective": {
+    "$type": "dimension",
+    "$value": {
+     "value": 600,
+     "unit": "px"
+    },
+    "$description": "Perspektive beim Einkippen.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.menuReelPerspective"
+     }
+    }
+   },
+   "reelMax": {
+    "$type": "number",
+    "$value": 14,
+    "$description": "Ab dieser Zeile keine weitere Verzögerung.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Count.menuStaggerMax"
+     }
+    }
+   },
+   "lidBlinkTurn": {
+    "$type": "number",
+    "$value": 0.5,
+    "$description": "Blinzeln: Wendepunkt (0–1).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.lidBlinkTurn"
+     }
+    }
+   },
+   "lidWinkShut": {
+    "$type": "number",
+    "$value": 0.44,
+    "$description": "Zwinkern: zu ab.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.lidWinkShut"
+     }
+    }
+   },
+   "lidWinkOpen": {
+    "$type": "number",
+    "$value": 0.68,
+    "$description": "Zwinkern: auf ab.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.lidWinkOpen"
+     }
+    }
+   },
+   "pulsePeakAt": {
+    "$type": "number",
+    "$value": 0.5,
+    "$description": "Hinweispunkt: Höhepunkt (0–1).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.pulsePeakAt"
+     }
+    }
+   }
+  },
+  "orb": {
+   "spotShare": {
+    "$type": "number",
+    "$value": 0.58,
+    "$description": "Durchmesser eines Lichts relativ zur Kugel.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.orbSpotShare"
+     }
+    }
+   },
+   "orbitShare": {
+    "$type": "number",
+    "$value": 0.24,
+    "$description": "Umlaufradius relativ zum Licht.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.orbOrbitShare"
+     }
+    }
+   },
+   "glowBlur": {
+    "$type": "dimension",
+    "$value": {
+     "value": 2.4,
+     "unit": "px"
+    },
+    "$description": "Unschärfe der Lichter.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Size.orbGlowBlur"
+     }
+    }
+   },
+   "glossX": {
+    "$type": "number",
+    "$value": 0.35,
+    "$description": "Glanzmitte x (0–1).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.orbGlossX"
+     }
+    }
+   },
+   "glossY": {
+    "$type": "number",
+    "$value": 0.28,
+    "$description": "Glanzmitte y (0–1).",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.orbGlossY"
+     }
+    }
+   },
+   "glossStop": {
+    "$type": "number",
+    "$value": 0.45,
+    "$description": "Glanz endet bei.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.orbGlossStop"
+     }
+    }
+   },
+   "eyeBox": {
+    "$type": "number",
+    "$value": 28,
+    "$description": "Koordinatenraum der Augenkurven.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.orbEyeBox"
+     }
+    }
+   },
+   "eyeGap": {
+    "$type": "number",
+    "$value": 8,
+    "$description": "Versatz zweites Auge in der Box.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Glyph.orbEyeGap"
+     }
+    }
+   },
+   "glow": {
+    "open": {
+     "$type": "number",
+     "$value": 0.55,
+     "$description": "Ruhig.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Opacity.orbGlowOpen"
+      }
+     }
+    },
+    "curious": {
+     "$type": "number",
+     "$value": 0.75,
+     "$description": "Assistent offen.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Opacity.orbGlowCurious"
+      }
+     }
+    },
+    "listen": {
+     "$type": "number",
+     "$value": 0.95,
+     "$description": "Hört zu, antwortet.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Opacity.orbGlowListen"
+      }
+     }
+    },
+    "joy": {
+     "$type": "number",
+     "$value": 0.72,
+     "$description": "Fertig.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Opacity.orbGlowJoy"
+      }
+     }
+    },
+    "low": {
+     "$type": "number",
+     "$value": 0.12,
+     "$description": "Fehler.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Opacity.orbGlowLow"
+      }
+     }
+    },
+    "busy": {
+     "$type": "number",
+     "$value": 1.0,
+     "$description": "Denkt, arbeitet.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Opacity.orbGlowBusy"
+      }
+     }
+    },
+    "sleep": {
+     "$type": "number",
+     "$value": 0.14,
+     "$description": "Schlaf.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Opacity.orbSleep"
+      }
+     }
+    }
+   },
+   "pace": {
+    "open": {
+     "$type": "number",
+     "$value": 1,
+     "$description": "Grundtempo der Lichter.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same"
+      }
+     }
+    },
+    "curious": {
+     "$type": "number",
+     "$value": 1.4,
+     "$description": "",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Ratio.orbPaceCurious"
+      }
+     }
+    },
+    "listen": {
+     "$type": "number",
+     "$value": 2.3,
+     "$description": "",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Ratio.orbPaceListen"
+      }
+     }
+    },
+    "joy": {
+     "$type": "number",
+     "$value": 1.25,
+     "$description": "",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Ratio.orbPaceJoy"
+      }
+     }
+    },
+    "low": {
+     "$type": "number",
+     "$value": 0.375,
+     "$description": "",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Ratio.orbPaceLow"
+      }
+     }
+    },
+    "busy": {
+     "$type": "number",
+     "$value": 3.3,
+     "$description": "",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Ratio.orbPaceBusy"
+      }
+     }
+    },
+    "sleep": {
+     "$type": "number",
+     "$value": 0.25,
+     "$description": "",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Ratio.orbPaceSleep"
+      }
+     }
+    }
+   },
+   "curve": {
+    "open": {
+     "$type": "blobEyeCurve",
+     "$value": [
+      10,
+      12,
+      10,
+      14,
+      10,
+      16,
+      3.6
+     ],
+     "$description": "Offen: senkrechte Kapsel. Werte: x0 y0, Kontrollpunkt x y, x1 y1, Strichstärke; Box 28.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbEyeOpen"
+      }
+     }
+    },
+    "curious": {
+     "$type": "blobEyeCurve",
+     "$value": [
+      10,
+      11.2,
+      10,
+      14,
+      10,
+      16.8,
+      3.6
+     ],
+     "$description": "Neugierig: etwas länger.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbEyeCurious"
+      }
+     }
+    },
+    "sleep": {
+     "$type": "blobEyeCurve",
+     "$value": [
+      8,
+      16.2,
+      10,
+      16.2,
+      12,
+      16.2,
+      1.5
+     ],
+     "$description": "Schlaf: tiefer Strich.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbEyeSleep"
+      }
+     }
+    },
+    "closed": {
+     "$type": "blobEyeCurve",
+     "$value": [
+      8,
+      14.5,
+      10,
+      14.5,
+      12,
+      14.5,
+      1.5
+     ],
+     "$description": "Zu (Blinzeln).",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbEyeClosed"
+      }
+     }
+    },
+    "listen": {
+     "$type": "blobEyeCurve",
+     "$value": [
+      8,
+      12.8,
+      10,
+      16.6,
+      12,
+      12.8,
+      1.5
+     ],
+     "$description": "Hört zu: offener Bogen nach unten.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbEyeListen"
+      }
+     }
+    },
+    "joy": {
+     "$type": "blobEyeCurve",
+     "$value": [
+      8,
+      15.6,
+      10,
+      11.6,
+      12,
+      15.6,
+      1.5
+     ],
+     "$description": "Froh: Bogen nach oben.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbEyeJoy"
+      }
+     }
+    },
+    "low": {
+     "$type": "blobEyeCurve",
+     "$value": [
+      10,
+      15,
+      10,
+      16.1,
+      10,
+      17.2,
+      3.6
+     ],
+     "$description": "Fehler: kurz und tief.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbEyeLow"
+      }
+     }
+    }
+   },
+   "look": {
+    "file": {
+     "$type": "blobLook",
+     "$value": [
+      2,
+      -1.2
+     ],
+     "$description": "Schaut zur Datei.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbLookFile"
+      }
+     }
+    },
+    "typing": {
+     "$type": "blobLook",
+     "$value": [
+      0.6,
+      0.2
+     ],
+     "$description": "Schaut aufs Feld, während du tippst.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbLookTyping"
+      }
+     }
+    },
+    "work": {
+     "$type": "blobLook",
+     "$value": [
+      0.4,
+      1.5
+     ],
+     "$description": "Schaut nach unten auf die Arbeit.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbLookWork"
+      }
+     }
+    },
+    "think": {
+     "$type": "blobLook",
+     "$value": [
+      -1.4,
+      -1.5
+     ],
+     "$description": "Schaut nach oben zur Seite.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbLookThink"
+      }
+     }
+    },
+    "notice": {
+     "$type": "blobLook",
+     "$value": [
+      1.6,
+      -1.4
+     ],
+     "$description": "Schaut zum Hinweispunkt.",
+     "$extensions": {
+      "app.alfa.blob": {
+       "status": "same",
+       "alfaOs": "Tokens.Glyph.orbLookNotice"
+      }
+     }
+    }
+   }
+  },
+  "layer": {
+   "toast": {
+    "$type": "number",
+    "$value": 4,
+    "$description": "Einblendung neben dem Blob.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Layer.toast"
+     }
+    }
+   },
+   "blob": {
+    "$type": "number",
+    "$value": 6,
+    "$description": "Der Blob über dem Inhalt.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Layer.blob"
+     }
+    }
+   },
+   "drag": {
+    "$type": "number",
+    "$value": 8,
+    "$description": "Während des Ziehens über allem.",
+    "$extensions": {
+     "app.alfa.blob": {
+      "status": "same",
+      "alfaOs": "Tokens.Layer.drag"
+     }
+    }
+   }
+  }
+ }
+}

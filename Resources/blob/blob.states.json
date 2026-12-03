@@ -1,0 +1,244 @@
+{
+ "$description": "Zustände des Blobs. Spalten: Gesicht (ring = Knopf/Menü, orb = Assistent), Augen (Ring-Gesicht), Kurve (Orb-Gesicht), Blick, Form, Name, Blinzeln, Bewegung. Werte verweisen auf blob.tokens.json.",
+ "faces": {
+  "ring": "Ring (oder Scheibe auf heller Pille) mit zwei Kapsel-Augen.",
+  "orb": "Dunkle Kugel mit drei kreisenden Lichtern, Glanz und Augenkurven."
+ },
+ "eyes": {
+  "open": {
+   "scaleY": 1,
+   "offsetY": 0,
+   "scale": 1
+  },
+  "shut": {
+   "scaleY": "{blob.scale.eyeShut}",
+   "offsetY": "{blob.size.lidOffset}",
+   "scale": 1
+  },
+  "wide": {
+   "scaleY": 1,
+   "offsetY": 0,
+   "scale": "{blob.scale.eyeListen}"
+  },
+  "low": {
+   "scaleY": "{blob.scale.eyeLow}",
+   "offsetY": "{blob.size.eyeSink}",
+   "scale": 1
+  },
+  "joy": {
+   "shape": "arc",
+   "width": "{blob.size.joyWidth}",
+   "height": "{blob.size.joyHeight}",
+   "stroke": "{blob.size.joyStroke}"
+  }
+ },
+ "states": [
+  {
+   "id": "rest",
+   "de": "Ruhe",
+   "when": "Niemand in der Nähe.",
+   "face": "ring",
+   "eyes": "shut",
+   "orbCurve": "open",
+   "orbGlow": "open",
+   "look": "none",
+   "shape": "rest",
+   "label": null,
+   "blink": "none",
+   "motion": "none",
+   "alfaOs": "same"
+  },
+  {
+   "id": "sleep",
+   "de": "Schlaf",
+   "when": "sleepAfter ohne Zuwendung.",
+   "face": "ring",
+   "eyes": "shut",
+   "orbCurve": "sleep",
+   "orbGlow": "sleep",
+   "look": "none",
+   "shape": "rest",
+   "label": null,
+   "blink": "none",
+   "motion": "none",
+   "alfaOs": "change: kein Atmen (blobBreath entfällt). Grund: In Ruhe soll sich nichts bewegen, was Aufmerksamkeit zieht."
+  },
+  {
+   "id": "awake",
+   "de": "Wach",
+   "when": "Zeiger näher als distance.wake und nicht im Vorbeiwischen.",
+   "face": "ring",
+   "eyes": "open",
+   "orbCurve": "curious",
+   "orbGlow": "curious",
+   "look": "follow",
+   "shape": "awake",
+   "label": "area",
+   "blink": "interval",
+   "motion": "none",
+   "alfaOs": "same"
+  },
+  {
+   "id": "notice",
+   "de": "Hinweis",
+   "when": "Neues wartet (Antwort, Freigabe).",
+   "face": "ring",
+   "eyes": "open",
+   "orbCurve": "open",
+   "orbGlow": "open",
+   "look": "notice",
+   "shape": "rest",
+   "label": null,
+   "blink": "quick",
+   "motion": "pulseDot",
+   "alfaOs": "same"
+  },
+  {
+   "id": "menu",
+   "de": "Menü",
+   "when": "Klick / Tippen.",
+   "face": "ring",
+   "eyes": "open",
+   "orbCurve": "open",
+   "orbGlow": "open",
+   "look": "follow",
+   "shape": "panel",
+   "label": null,
+   "blink": "quick",
+   "motion": "reel",
+   "alfaOs": "same"
+  },
+  {
+   "id": "assistant",
+   "de": "Assistent",
+   "when": "Doppelklick / Doppeltippen.",
+   "face": "orb",
+   "eyes": "open",
+   "orbCurve": "curious",
+   "orbGlow": "curious",
+   "look": "follow",
+   "shape": "panel",
+   "label": "Assistent",
+   "blink": "wink",
+   "motion": "bloom",
+   "alfaOs": "change: Orb immer im Assistenten. Heute nur, wenn Einstellung face = orb. Grund: ein Typ, zwei Gesichter mit fester Bedeutung."
+  },
+  {
+   "id": "listening",
+   "de": "Hört zu",
+   "when": "Mikrofon getippt; bis X, Stopp oder Senden.",
+   "face": "orb",
+   "eyes": "wide",
+   "orbCurve": "listen",
+   "orbGlow": "listen",
+   "look": "none",
+   "shape": "panel",
+   "label": null,
+   "blink": "none",
+   "motion": "level",
+   "alfaOs": "new: Sprechleiste fehlt in alfa_os."
+  },
+  {
+   "id": "thinking",
+   "de": "Denkt",
+   "when": "Anfrage läuft, noch kein Werkzeug.",
+   "face": "orb",
+   "eyes": "open",
+   "orbCurve": "open",
+   "orbGlow": "busy",
+   "look": "think",
+   "shape": "panel",
+   "label": "Denkt nach …",
+   "blink": "none",
+   "motion": "spinner",
+   "alfaOs": "same"
+  },
+  {
+   "id": "working",
+   "de": "Arbeitet",
+   "when": "Werkzeug läuft.",
+   "face": "orb",
+   "eyes": "open",
+   "orbCurve": "open",
+   "orbGlow": "busy",
+   "look": "work",
+   "shape": "panel",
+   "label": "Arbeitet …",
+   "blink": "none",
+   "motion": "spinner",
+   "alfaOs": "same"
+  },
+  {
+   "id": "answering",
+   "de": "Antwortet",
+   "when": "Text kommt.",
+   "face": "orb",
+   "eyes": "wide",
+   "orbCurve": "listen",
+   "orbGlow": "listen",
+   "look": "none",
+   "shape": "panel",
+   "label": "Antwortet …",
+   "blink": "none",
+   "motion": "stream",
+   "alfaOs": "same"
+  },
+  {
+   "id": "done",
+   "de": "Fertig",
+   "when": "Antwort fertig; moodHold lang.",
+   "face": "same",
+   "eyes": "joy",
+   "orbCurve": "joy",
+   "orbGlow": "joy",
+   "look": "none",
+   "shape": "keep",
+   "label": "Erledigt",
+   "blink": "double",
+   "motion": "hop",
+   "alfaOs": "same"
+  },
+  {
+   "id": "failed",
+   "de": "Fehler",
+   "when": "Anfrage gescheitert; moodHold lang.",
+   "face": "same",
+   "eyes": "low",
+   "orbCurve": "low",
+   "orbGlow": "low",
+   "look": "sink",
+   "shape": "keep",
+   "label": null,
+   "blink": "slow",
+   "motion": "shake",
+   "alfaOs": "same"
+  }
+ ],
+ "shapes": {
+  "rest": {
+   "width": "{blob.size.restWidth}",
+   "height": "{blob.size.height}"
+  },
+  "awake": {
+   "width": "max(awakeWidth, faceInset + face + labelGap + label + labelPadding); > awakeWidth → panelWidth",
+   "height": "{blob.size.height}"
+  },
+  "docked": {
+   "width": "{blob.size.dockDepth} (+ dockHoverGrow bei Zeiger)",
+   "height": "{blob.size.height}",
+   "corners": "flach zur Wand"
+  },
+  "panel": {
+   "width": "{blob.size.panelWidth}",
+   "height": "height + Inhalt, höchstens bis distance.edge zum Rand; öffnet nach oben, wenn die Mitte des Kopfs unter der Mitte liegt"
+  }
+ },
+ "blinks": {
+  "none": "nie",
+  "interval": "nur wach oder offen: alle blinkInterval + Zufall(0…blinkInterval)",
+  "quick": "einmal (verstanden)",
+  "double": "zweimal, 260 ms Abstand (geschafft)",
+  "slow": "einmal 520 ms (schade)",
+  "wink": "Zwinkern 1700 ms (Doppelklick)"
+ }
+}
